@@ -82,6 +82,13 @@ const EMPTY = /* @__PURE__ */ Object.freeze({});
 export function _onForRow(fn: ForRowHook): void {
   rowHook = fn;
 }
+/** Resume rows hook (UIROWS): called once per For whose rows went through the row hook, after the last row, with the rows
+ * array (owned: it may replace entries). Not for an incremental list (`$incr`): its cold rows keep the cached rows' bytes. */
+let rowsHook: ((rows: unknown[]) => void) | null = null;
+/** @internal `server-derived` installs its rows hook. */
+export function _onForRowsDone(fn: (rows: unknown[]) => void): void {
+  rowsHook = fn;
+}
 /** Resume list hook (ROW-KEYS): called once per For of a resumable render, first (before `each`, empty lists too); its
  * object is the `list` the row hook gets for each of the For's rows. */
 let listHook: (() => object) | null = null;
@@ -251,6 +258,7 @@ function forRows<T, K>(
     render = (get: () => unknown, at: () => number) => children(get as () => T, at);
   const rows: unknown[] = new Array(items.length);
   for (let index = 0; index < items.length; index++) rows[index] = hook(instance ?? EMPTY, items[index], list[index], index, render);
+  if (rowsHook !== null && $incr === undefined && rows.length) rowsHook(rows);
   return rows;
 }
 

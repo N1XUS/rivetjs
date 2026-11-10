@@ -586,7 +586,7 @@ function forHook(props: { each: unknown; by: unknown; children: (item: () => nev
     bad: false,
     tick: signal(0),
     // Live: a slot that flattened the token reconciles against these nodes as they are (rows re-rendered since, NULL-SLOT).
-    token: { n: () => (hole.sole ? kids(hole.sole) : hole.span!.length ? spanOf(hole.span![0]!, hole.span![hole.span!.length - 1]!) : hole.span!) },
+    token: { n: () => (hole.sole ? kids(hole.sole) : rowsSpan(hole.span!)) },
     children: props.children as Lazy["children"],
     read: itemRead,
     owner: getOwner(),
@@ -615,7 +615,13 @@ function forHook(props: { each: unknown; by: unknown; children: (item: () => nev
         building = false;
       }
     });
-  } else rowsOf(lazy);
+  } else {
+    // A list beside other content: its slot's current is the server span, read once (`lazyNodes`) by the insertion right
+    // after this run — bare rows get their anchors now, inside that span (UIROWS: anchors a later materialise put outside
+    // it were nodes the slot never knew; a cdk Tree's `[rootIndicator, rows]` reconcile then lost its last row).
+    const rows = rowsOf(lazy);
+    if (LISTS) for (let i = 0; i < rows.length; i++) if (rows[i]!.start === rows[i]!.end) anchorRow(rows[i]!);
+  }
   u.fors.push(lazy);
   // While the items are the server's the slot keeps its server rows; their first change builds the client `_for`
   // (over the server rows, adopted by key) and the slot follows it from then on.
@@ -726,6 +732,15 @@ function spanOf(start: Node, end: Node): Node[] {
   const out: Node[] = [];
   for (let n: Node | null = start; n !== null; n = n === end ? null : n.nextSibling) out.push(n);
   return out;
+}
+// A non-sole list's server rows as they are now: from its first row to its last, a bare row's element widened to its
+// anchors once materialised (`anchorRow` puts them outside the element: a span from element to element left them out, and
+// a slot reconciling an array child against it — a cdk Tree's `[rootIndicator, rows]` — lost the list's last row, UIROWS).
+function rowsSpan(nodes: Node[]): Node[] {
+  if (!nodes.length) return nodes;
+  const first = nodes[0]!,
+    last = nodes[nodes.length - 1]!;
+  return spanOf((first as RowMark).$re?.start ?? first, (last as RowMark).$re?.end ?? last);
 }
 // After the adopt run of the unit holding it: the hole's content adopts with its value (a unit of its own, its `load`
 // not run: the first call answers the server's value), waits for its segment (the document still parses), or renders
@@ -1139,7 +1154,7 @@ function claim(a: UnitAlign, hole: Hole, ll: Node[], j: number, at: Node): numbe
     hole.span = nodes;
     a.span.set(
       hole.nodes[0]!,
-      lazyNodes(() => (nodes.length ? spanOf(nodes[0]!, nodes[nodes.length - 1]!) : [])),
+      lazyNodes(() => rowsSpan(nodes)),
     );
     a.span.set(hole.nodes[1]!, []);
     return j;

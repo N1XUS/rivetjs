@@ -24,7 +24,7 @@ Files: `server.ts` (renderer), `template.ts`, `omitted.ts`, `server-structural.t
 - `omitted.ts` and `Symbol.for` brands must stay the only cross-instance identities.
 - Error boundaries buffer: a failed buffered child replaces its buffer with the fallback; streamed renders write the fallback as a segment (`resume.md`).
 - Resume-mode modules lower `.map` rows to list mounts only when the row holds no resume site (recorder slots are not modeled by list plans); keyed `<For>` list mounts are non-resume only.
-- Server `For` `$list: [plan, each]` (compiler-private, FLATTEN-CMP-3): the rows render through `_list` (`server.ts` installs it via `_forListMount`: no import cycle); with a row hook (`_onForRow`, derived `_rFor`) installed `children` runs per row.
+- Server `For` `$list: [plan, each]` (compiler-private, FLATTEN-CMP-3): the rows render through `_list` (`server.ts` installs it via `_forListMount`: no import cycle); with a row hook (`_onForRow`, derived `_rFor`) installed `children` runs per row; after the last row `_onForRowsDone` (not for `$incr`) may replace the rows array's entries (derived: drops the row markers when every row writes one element, UIROWS).
 - `.ts` modules are not rewritten per target: never import `@rivetjs/runtime/dom` from a `.ts` file that runs on the server.
 
 ## Gotchas

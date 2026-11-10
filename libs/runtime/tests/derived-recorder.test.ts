@@ -148,10 +148,13 @@ test("hand-lowered page: boundary records, keyed values, wake lists, markers; no
   // Page's body read App's `theme` signal: App's key wakes Page. Page's own reads (`selected()` in rows, `open()` in the
   // Show condition, rendered under Page's frame) wake nobody.
   assert.deepEqual(tail.w, { "1.k-3": [3] });
-  // Markers: comment pairs (no `_rBAttr` in the hand lowering), row + branch regions kept, no `data-r` / text markers.
+  // Markers: comment pairs (no `_rBAttr` in the hand lowering), branch regions kept, no `data-r` / text markers; the rows
+  // (one `<article>` each, through the row hook) are bare (UIROWS).
   assert.match(html, /<!--b2--><div data-layout="resume">/);
   assert.ok(html.includes("<!--/b-->"));
-  assert.equal(html.match(/<!--r\d*\[-->/g)?.length, 201, "200 rows + 1 Show branch");
+  assert.equal(html.match(/<!--r\d*\[-->/g)?.length, 1, "1 Show branch, 200 bare rows");
+  assert.equal(html.match(/<section data-grid="">(?:<!--\[-->)?<article /g)?.length, 1);
+  assert.equal(html.match(/<\/article><article /g)?.length, 199);
   assert.ok(!html.includes("data-r="));
   assert.ok(!html.includes('type="rivet/state"'));
   assert.ok(!html.includes("<!--r1-->"));

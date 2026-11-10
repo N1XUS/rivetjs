@@ -44,9 +44,9 @@ import {
 import type { Disposer, EqualsOptions, Owner, Signal } from "@rivetjs/reactivity";
 import { createStore, read } from "@rivetjs/reactivity/store";
 import type { Store } from "@rivetjs/reactivity/store";
-import { ATTRIBUTE, COMPILED, compiledTemplate, template, MARK_CHAIN, _attributeRecord, _markFragments } from "./template.ts";
+import { ATTRIBUTE, COMPILED, MARK, TEMPLATE, compiledTemplate, template, MARK_CHAIN, _attributeRecord, _markFragments } from "./template.ts";
 import type { AttributeRecord, TemplateRecord } from "./template.ts";
-import { CONSTANT, For, _forIncr, _forKeys, _onBranch, _onForList, _onForRow, _scopedRecord } from "./server-structural.ts";
+import { CONSTANT, For, SCOPED, _forIncr, _forKeys, _onBranch, _onForList, _onForRow, _onForRowsDone, _scopedRecord } from "./server-structural.ts";
 import type { ConstantGetter } from "./server-structural.ts";
 import { _onErrorBoundary } from "./server-boundary.ts";
 import { _onSlot } from "./slot.ts";
@@ -2249,6 +2249,115 @@ function oneRoot(plan: Pick<ListPlan, "fragments" | "attributes">): boolean {
 }
 /** @internal Test hook: `oneRoot` over a plan (`tests/derived-rows.test.ts`). */
 export const _oneRoot = oneRoot;
+
+// UIROWS (2026-11-10): rows a For renders through the resume row hook (no list mount: a component or a fragment as the row
+// — every cdk / ui collection item) are written bare when EVERY row's rendered value writes exactly one element at the
+// top (`roots`, checked on the values after the last row: all rows or none, a list never mixes). The wire rule is
+// MARKERS': an element at a list's top level is one row. The row's marker id was taken (`recorder.next`): the browser
+// never reads row ids, the chain only writes the next marker's id. A ui ListBox / Table / GridList row: 2 comment nodes
+// and ~17 B less per row.
+_onForRowsDone((rows) => {
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] as TemplateRecord | null;
+    if (r === null || typeof r !== "object" || r.fragments !== REGION || roots(r.slots[1], 0) !== 1) return;
+  }
+  for (let i = 0; i < rows.length; i++) rows[i] = (rows[i] as TemplateRecord).slots[1];
+});
+const VARIANTS = Symbol.for("rivet.variants");
+/** A template's top level: its own elements there, and the slots it writes there (their values decide the rest). */
+interface Top {
+  els: number;
+  slots: number[];
+}
+const tops = new WeakMap<readonly string[], Top | null>();
+/**
+ * The number of elements `value` writes at its top level when it writes nothing else there (no text, comment, raw text
+ * element), else -1. Recognised: nothing (null / undefined / boolean / ""), arrays, scoped records (their value), template
+ * records (fragments scanned once, `top`; slots at their top level counted the same way). Anything else — text, a function
+ * or promise rendered later, a list tape, a translated template, marker fragments, an unknown record — is not proven.
+ */
+function roots(value: unknown, depth: number): number {
+  if (value == null || typeof value === "boolean" || value === "") return 0;
+  if (typeof value !== "object" || depth > 24) return -1;
+  if (Array.isArray(value)) {
+    let n = 0;
+    for (let i = 0; i < value.length; i++) {
+      const c = roots(value[i], depth + 1);
+      if (c < 0) return -1;
+      n += c;
+    }
+    return n;
+  }
+  const v = value as { [SCOPED]?: true; [TEMPLATE]?: true; value?: unknown; fragments?: readonly string[]; slots?: readonly unknown[] };
+  if (v[SCOPED] === true) return roots(v.value, depth + 1);
+  if (v[TEMPLATE] !== true || (v as { [VARIANTS]?: unknown })[VARIANTS] !== undefined) return -1;
+  const fragments = v.fragments!;
+  let t = tops.get(fragments);
+  if (t === undefined) tops.set(fragments, (t = top(fragments)));
+  if (t === null) return -1;
+  let n = t.els;
+  for (let i = 0; i < t.slots.length; i++) {
+    const c = roots(v.slots![t.slots[i]!], depth + 1);
+    if (c < 0) return -1;
+    n += c;
+  }
+  return n;
+}
+// `oneRoot`'s scan over a template's fragments: elements opened at the top, the slots written there (between elements; a
+// slot inside a start tag or an element's content writes nothing at the top). Null: text / a comment at the top, raw
+// text elements, marker fragments, anything unrecognised.
+function top(fragments: readonly string[]): Top | null {
+  if ((fragments as { [MARK]?: number })[MARK] !== undefined) return null;
+  const slots: number[] = [];
+  let depth = 0,
+    tag: string | null = null,
+    quote = "",
+    els = 0;
+  for (let f = 0; f < fragments.length; f++) {
+    if (f > 0) {
+      if (quote) return null;
+      if (tag === null && depth === 0) slots.push(f - 1);
+    }
+    const s = fragments[f]!;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i]!;
+      if (tag !== null) {
+        if (quote) c === quote && (quote = "");
+        else if (c === '"' || c === "'") quote = c;
+        else if (c === ">") {
+          const name = tag;
+          tag = null;
+          if (RAW_TAG.test(name)) return null;
+          if (!VOID_TAG.test(name) && s[i - 1] !== "/") depth++;
+        }
+        continue;
+      }
+      if (c !== "<") {
+        if (depth === 0) return null;
+        continue;
+      }
+      if (s.startsWith("<!--", i)) {
+        const end = s.indexOf("-->", i + 4);
+        if (depth === 0 || end < 0) return null;
+        i = end + 2;
+      } else if (s[i + 1] === "/") {
+        const end = s.indexOf(">", i);
+        if (end < 0 || depth === 0) return null;
+        i = end;
+        depth--;
+      } else {
+        const m = /^<([A-Za-z][^\s/>]*)/.exec(s.slice(i, i + 64));
+        if (m === null) return null;
+        if (depth === 0) els++;
+        tag = m[1]!;
+        i += m[0].length - 1;
+      }
+    }
+  }
+  return depth === 0 && tag === null ? { els, slots } : null;
+}
+/** @internal Test hook: `roots` over a server value (`tests/derived-row-hook-bare.test.ts`). */
+export const _roots = (value: unknown): number => roots(value, 0);
 type ForProps = Parameters<typeof For>[0];
 const noRow = (): never => {
   throw new Error("unreachable");
@@ -2316,19 +2425,22 @@ function derivedRows(props: ForProps, $list: NonNullable<ForProps["$list"]>, ctx
         );
       return ctx.dom !== null && items.length ? derivedDom.api!.list(ctx.dom, items, $list[0], marked, list) : list;
     }
-    // Holes / subclasses: row by row, each between its row region markers (as the resume row hook writes them).
+    // Holes / subclasses: row by row, each between its row region markers (as the resume row hook writes them) — bare
+    // when every row writes one element at the top (UIROWS: `roots`, as the row hook's rows; not an incremental list).
     const rows: ServerValue[] = new Array(items.length);
+    let bare = props.$incr === undefined;
     for (let index = 0; index < items.length; index++) {
       const item = items[index];
       ctx.rk = index;
       ctx.rs = null;
-      rows[index] = compiledTemplate(ROW, [
-        (children as (get: () => unknown, at: () => number) => ServerValue)(
-          () => item,
-          () => index,
-        ),
-      ]) as unknown as ServerValue;
+      const value = (children as (get: () => unknown, at: () => number) => ServerValue)(
+        () => item,
+        () => index,
+      );
+      if (bare) bare = roots(value, 0) === 1;
+      rows[index] = value;
     }
+    if (!bare) for (let index = 0; index < rows.length; index++) rows[index] = compiledTemplate(ROW, [rows[index]!]) as unknown as ServerValue;
     return rows;
   } finally {
     ctx.rl = rl;

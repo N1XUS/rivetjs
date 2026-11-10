@@ -64,7 +64,6 @@ const groups = [
   { name: "b", items: [] },
   { name: "c<", items: ["z&"] },
 ];
-const ids = (html: string): string => html.replace(/<!--r\d*\[-->/g, "<!--r[-->");
 // Bare rows (MARKERS 2026-11-06: a one-root row plan writes no row markers): compared with the row hook's marked rows with
 // every row region marker dropped (`<!--]-->` also closes other regions: dropped on both sides alike).
 const unmarked = (html: string): string => html.replace(/<!--r\d*\[-->|<!--\]-->/g, "");
@@ -112,12 +111,16 @@ async function both(App: AppModule["App"], data: Data): Promise<{ tape: [string,
     assert.equal(tape[0], tape[1], `rows=${n}: string and byte writer agree`);
     assert.equal(unmarked(tape[0]), unmarked(perRow[0]), `rows=${n}: string writer`);
     assert.equal(unmarked(tape[1]), unmarked(perRow[1]), `rows=${n}: byte writer`);
-    // Tape rows: one root element each, bare (no row markers); the row hook's rows keep theirs.
+    // Tape rows: one root element each, bare (no row markers); the row hook's rows too (UIROWS: every row's value writes one
+    // element at the top).
     assert.equal((tape[0].match(/<!--r\[--><li /g) ?? []).length, 0);
     assert.equal((tape[0].match(/<li data-row/g) ?? []).length, n);
-    assert.equal((perRow[0].match(/<!--r\d*\[--><li /g) ?? []).length, n);
-    // `Cell` is a boundary (never a flattened twin): no list mount, its rows keep the row hook (and their ids).
-    assert.equal((tape[0].match(/<!--r\d*\[--><td /g) ?? []).length, n);
+    assert.equal((perRow[0].match(/<!--r\d*\[--><li /g) ?? []).length, 0);
+    assert.equal((perRow[0].match(/<li data-row/g) ?? []).length, n);
+    // `Cell` is a boundary (never a flattened twin): no list mount, its rows take the row hook — bare, its root `<td>` is one
+    // element (UIROWS).
+    assert.equal((tape[0].match(/<!--r\d*\[--><td /g) ?? []).length, 0);
+    assert.equal((tape[0].match(/<td data-k/g) ?? []).length, n);
     // A row whose nested list and Show sit inside its root element is bare too.
     assert.equal((tape[0].match(/<!--r\[--><section /g) ?? []).length, 0);
     assert.equal((tape[0].match(/<section data-group/g) ?? []).length, groups.length);
@@ -153,10 +156,32 @@ test("holes and array subclasses: row by row, same markers and content as the ro
     _setDerivedRows(false);
     const perRow = (await derivedToString(page(items), { manifest })) as string;
     _setDerivedRows(true);
-    // Holes / subclasses keep their row markers; a plain dense array of one-root rows is bare (MARKERS).
-    const plain = Object.getPrototypeOf(items) === Array.prototype && Object.keys(items).length === items.length;
-    assert.equal(plain ? unmarked(tape) : ids(tape), plain ? unmarked(perRow) : ids(perRow));
-    assert.equal((tape.match(/<!--r\[-->/g) ?? []).length, plain ? 0 : items.length);
+    // A plain dense array of one-root rows is bare (MARKERS); holes / subclasses whose every row writes one element too
+    // (UIROWS, `roots` on the row values), as the row hook writes them.
+    assert.equal(tape, perRow);
+    assert.equal((tape.match(/<!--r\d*\[-->/g) ?? []).length, 0);
+    assert.equal((perRow.match(/<!--r\d*\[-->/g) ?? []).length, 0);
+  }
+  // A hole / subclass list with a row that writes text keeps every row's markers (all rows or none).
+  {
+    const texts = () => {
+      const B = _rB("P", 0);
+      try {
+        return _rBOut(
+          B,
+          _rFor({
+            each: Sub.from(["a", "b"]),
+            by: (_item: unknown, index: number) => index,
+            children: (get: () => unknown, at: () => number) => (at() ? String(get()) : compiledTemplate(["<p>", "</p>"], [String(get())])),
+            $list: [plan, (tape: unknown[], base: number, item: unknown, index: number) => ((tape[base] = index), (tape[base + 1] = String(item)))],
+          } as never),
+        );
+      } finally {
+        _rBEnd(B);
+      }
+    };
+    const html = (await derivedToString(texts, { manifest })) as string;
+    assert.match(html, /<!--r\[--><p>a<\/p><!--\]--><!--r\[-->b<!--\]-->/);
   }
   // Outside a derived render `_rFor` is `For`: no markers.
   assert.equal(renderToString(page(["q"])() as never), '<p data-i="0">q</p>');
