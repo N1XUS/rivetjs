@@ -214,6 +214,23 @@ export async function planCoload(options: { dir: string; client: string; base?: 
         owner.set(file, fresh);
       }
     }
+    // Visit order can split a cycle-free set: a member checked against a part sees a same-set chunk not visited yet
+    // as an outside chunk on the path back (m → b → a with b still unplaced). Rejoin parts whose union closes no cycle
+    // (FRAG 2026-11-10: 5 of 10 split ui-docs page sets, e.g. calendar / calendar-year-picker, lightbox, kanban).
+    for (let joined = true; joined;) {
+      joined = false;
+      for (let i = 0; i < parts.length && !joined; i++)
+        for (let j = i + 1; j < parts.length; j++) {
+          const union = [...parts[i]!, ...parts[j]!];
+          if (closesCycle(union)) continue;
+          union.sort((a, b) => chunks[b]!.size - chunks[a]!.size || (a < b ? -1 : 1));
+          for (const file of union) owner.set(file, union);
+          parts.splice(j, 1);
+          parts[i] = union;
+          joined = true;
+          break;
+        }
+    }
     groups.push(...parts.filter((part) => part.length > 1));
   }
   groups.sort((a, b) => (a[0]! < b[0]! ? -1 : 1));

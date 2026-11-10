@@ -113,6 +113,32 @@ test("planCoload: two groups that would import each other (a chunk cycle between
   assert.ok(!(merged("src/a1.ts", "src/a2.ts") && merged("src/b1.ts", "src/b2.ts")), JSON.stringify(plan.groups));
 });
 
+test("planCoload: a same-set member split off by visit order rejoins when the whole group closes no cycle (FRAG)", async () => {
+  const work = join(dir, "order");
+  const client = join(work, "client");
+  await mkdir(client, { recursive: true });
+  // a, m, b: one page set, visited largest first. m → b → a: checking a + m alone sees b as an outside chunk on a path
+  // back into the group, so the greedy pass split m off; a + m + b together import only each other (calendar /
+  // calendar-year-picker, lightbox, kanban on ui-docs: 10 page sets split this way, 5 cycle-free as a whole).
+  const chunks = {
+    "assets/e-AAAAAAAA.js": chunk(["src/e.tsx"], ["assets/a-AAAAAAAA.js", "assets/m-AAAAAAAA.js", "assets/b-AAAAAAAA.js"], true),
+    "assets/a-AAAAAAAA.js": chunk(["src/a.ts"], [], false, 900),
+    "assets/m-AAAAAAAA.js": chunk(["src/m.ts"], ["assets/b-AAAAAAAA.js"], false, 500),
+    "assets/b-AAAAAAAA.js": chunk(["src/b.ts"], ["assets/a-AAAAAAAA.js"], false, 100),
+  };
+  await writeFile(join(work, "chunks.json"), JSON.stringify({ v: 1, chunks }));
+  await writeFile(
+    join(client, "index.html"),
+    Object.keys(chunks)
+      .map((f) => `<link rel="modulepreload" href="/${f}">`)
+      .join(""),
+  );
+  const report = await planCoload({ dir: work, client });
+  const plan = JSON.parse(await readFile(join(work, "plan.json"), "utf8")) as ColoadPlan;
+  assert.deepEqual(plan.groups, [{ name: "a", modules: ["src/a.ts", "src/m.ts", "src/b.ts"] }]);
+  assert.equal(report.chunks, 3);
+});
+
 test("planCoload: an intent-only fetch-ahead list (lean page) is not before input", async () => {
   const work = join(dir, "intent");
   const client = join(work, "client");
