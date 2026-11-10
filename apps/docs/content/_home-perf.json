@@ -1,19 +1,19 @@
 {
   "loader": {
-    "bytes": 4157,
-    "brotli": 1866
+    "bytes": 3997,
+    "brotli": 1812
   },
   "cdk": {
     "tests": 5517,
     "a11y": 669
   },
   "inlineJs": {
-    "bytes": 12383,
+    "bytes": 12223,
     "scripts": 3
   },
   "html": {
-    "bytes": 113239,
-    "brotli": 21258
+    "bytes": 112989,
+    "brotli": 21208
   },
   "lighthouse": {
     "date": "2026-10-12",
