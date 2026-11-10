@@ -28,6 +28,13 @@
       "reason": "first response not yet recorded when asserted under host load (load ~18); passed on rerun 2026-10-27",
       "owner": "router",
       "since": "2026-10-27"
+    },
+    {
+      "gate": "vitest:ui-components",
+      "match": "libs/ui/tests-components/visual.test.ts > visual: avatar",
+      "reason": "the frozen clock of the visual harness (node Date fake + page.clock.setFixedTime) stalls page timers, so the delayMs fallback (idle-triggered since CEFF 2026-10-28, 600 ms setTimeout) never shows; baseline predates that change; red on main before BCHAIN",
+      "owner": "ui visual harness",
+      "since": "2026-11-10"
     }
   ]
 }
