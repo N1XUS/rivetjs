@@ -36,7 +36,7 @@ const rowsOf = (page: Page, root: string, host: string, selector: string) =>
       for (const node of [el, ...el.querySelectorAll("*")]) {
         const attrs = node
           .getAttributeNames()
-          .filter((name) => !/^data-r[a-z]*$/.test(name))
+          .filter((name) => !/^data-(r[a-z]*|b)$/.test(name))
           .sort()
           .map((name) => [name, name === "style" ? (node as HTMLElement).style.cssText : node.getAttribute(name)!] as const);
         for (const name of node.getAttributeNames()) node.removeAttribute(name);

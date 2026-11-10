@@ -95,9 +95,9 @@ test("server: tail with chunk names, held keys, runtime URL and the derived load
   assert.deepEqual(
     tail.b.map((r: unknown[]) => r.slice(0, 4)),
     [
-      [1, 0, 1, "App"],
-      [2, 1, 0, "Header"],
-      [3, 1, 1, "Counter"],
+      [1, 0, 3, "App"],
+      [2, 1, 2, "Header"],
+      [3, 1, 3, "Counter"],
     ],
   );
   // The delegated types the boundaries use (`_rB` events); no `data-boot` (no trigger): the pattern above ends the tag.

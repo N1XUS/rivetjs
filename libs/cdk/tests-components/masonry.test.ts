@@ -14,7 +14,7 @@ afterAll(async () => s?.close());
 
 test("masonry: server markup places every item", async () => {
   const html = await (await fetch(s.origin + "/masonry")).text();
-  assert.match(html, /class="rv-Masonry"[^>]*data-layout="exact"(?: data-b="\d+")?><div role="grid"[^>]*id="photos"/);
+  assert.match(html, /class="rv-Masonry"[^>]*data-layout="exact"(?: data-b="[\d ]+")?><div role="grid"[^>]*id="photos"/);
   assert.equal((html.match(/data-rv-item=""/g) ?? []).length, 12 + 5);
   assert.match(html, /--rv-w0:calc\(\(100cqw - 16px\) \/ 3\)/);
   assert.match(html, /class="rv-Bento"[^>]*data-layout="dense"/);

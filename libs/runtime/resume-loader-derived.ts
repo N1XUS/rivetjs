@@ -120,8 +120,9 @@ export function derivedLoader(): void {
         return (x == null || ((x = t.n[x]![2]) && (!type || x == "*" || (" " + x + " ").includes(" " + type + " ")))) && out.push(id);
       };
     for (let n = node; n && n.nodeType != 9; n = n.parentNode) {
+      // (BCHAIN: a list of ids, innermost first.)
       const b = (n as Element).getAttribute?.("data-b");
-      if (b) add(b);
+      if (b) b.split(" ").map(add);
       // A sole list's row opener (`$rs`, set by the runtime): the siblings before it are whole rows (dom-derived `RowMark`).
       for (let s = n.previousSibling, depth = 0; s && !(s as Node & { $rs?: 1 }).$rs; s = s.previousSibling)
         if (s.nodeType == 8) {
@@ -312,7 +313,7 @@ export function derivedVisibleBoot(script: HTMLScriptElement, boot: (bg?: unknow
   const d = document,
     io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && (io.disconnect(), boot(1).catch(fail)));
   for (const id of script.dataset.boot!.split(" ")) {
-    let el: Node | null = d.querySelector('[data-b="' + id + '"]');
+    let el: Node | null = d.querySelector("[data-b~='" + id + "']");
     if (!el) {
       const walk = d.createTreeWalker(d, 128);
       while ((el = walk.nextNode()) && (el as Comment).data != "b" + id);

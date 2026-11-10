@@ -65,9 +65,9 @@ test("LIT keys still holding their literal init ship nothing; a non-literal key 
   assert.deepEqual(
     after.b.map((r) => r.slice(0, 5)),
     [
-      [1, 0, 1, "App", []],
-      [2, 1, 0, "Header", []],
-      [3, 1, 1, "Counter", ["c-0", 5]],
+      [1, 0, 3, "App", []],
+      [2, 1, 2, "Header", []],
+      [3, 1, 3, "Counter", ["c-0", 5]],
     ],
   );
   // Wake lists name keys, not values: unchanged.

@@ -154,8 +154,10 @@ export interface Boundary {
   /** Occurrences per key once the unit registered many (a site registering twice in one boundary gets `key#2`, `key#3`, …;
    * `register`; keyed state of its lists' rows counts per row, ROW-KEYS), else null. */
   keys: Map<string, number> | null;
-  /** `_rBAttr` ran: the element root carries `data-b`, `_rBOut` writes no comment pair. */
-  attr: boolean;
+  /** Its `data-b` attribute record (`_rBAttr` ran, or BCHAIN: `_rBOut` put its id on its one root element — its own
+   * record, or the same-root inner boundary's it joined): the element root carries `data-b`, `_rBOut` writes no comment
+   * pair. Else null. */
+  attr: AttributeRecord | null;
   /** `_rBOut` ran. */
   out: boolean;
   /** `Async`s with a fallback constructed while it was the current boundary (their `k` in `BoundaryTail.a`). */
@@ -873,7 +875,7 @@ export function _rB(name: string, flags: number, props?: object | null, events?:
     props: keep,
     signals: NO_SIGNALS,
     keys: null,
-    attr: false,
+    attr: null,
     out: false,
     an: 0,
     fo: null,
@@ -1127,6 +1129,7 @@ export const NOLAZY = 1;
 export function _rBOut(token: Boundary | null, value: ServerValue, flags?: number): ServerValue {
   if (!token) return value;
   token.out = true;
+  if (token.attr === null) value = onRoot(token, value);
   // Nothing in it runs code while it renders (a scalar, a compiled template of scalars; `NOLAZY`: the compiler knows the
   // returned value holds no lazy part): no context frame, owner, scope.
   if ((flags !== undefined && flags & NOLAZY) || inert(value)) return token.attr ? value : compiledTemplate(COMMENTS, [token.id, value]);
@@ -1138,6 +1141,133 @@ export function _rBOut(token: Boundary | null, value: ServerValue, flags?: numbe
   const scoped = _scopedRecord(owner, content, () => _dispose(owner)) as unknown as ServerValue;
   return token.attr ? scoped : compiledTemplate(COMMENTS, [token.id, scoped]);
 }
+
+// BCHAIN (2026-11-10): a boundary whose output is exactly one element carries its id on that element (`data-b`, the ATTR
+// flag) instead of a comment pair — the compiler's ATTR boundaries (`_rBAttr`, every return one native element), and at
+// render (`onRoot` / `place`): the value writes one element at its top and nothing else, found through compiled templates
+// (their one root element, or their one top-level slot that writes it), arrays and scoped records (`roots` proves the
+// rest writes nothing at the top). That element's start tag already holding a `data-b` attribute record (an inner
+// boundary with the same root: `return <Inner/>`, a provider around it) → this id joins it after its own
+// (`data-b="<inner> … <outer>"`, innermost first); else an attribute slot is spliced in last in its start tag (`rootTag`).
+// Values are never mutated: templates and arrays on the path are copied (a module-level constant stays as it is); a scoped
+// record (made per call) takes the new value. A chain of same-root boundaries = one attribute instead of a comment pair
+// each (ui / cdk: Select's label / trigger / popover anchor parts, every Table cell, Tag, kanban card). The wire stays
+// self-describing: an element's `data-b` lists the boundaries whose output it is, innermost first; a page mixes both forms
+// freely. Not for a name with a lite residual (`manifest.lite`): a residual compiled without ATTR walks from the opener.
+function onRoot(token: Boundary, value: ServerValue): ServerValue {
+  if (value === null || typeof value !== "object") return value;
+  const lite = token.x.options?.manifest?.lite;
+  if (lite !== undefined && lite.symbols[token.name] !== undefined) return value;
+  const out = place(token, value, 0);
+  if (out === null) return value;
+  token.flags |= ATTR;
+  return out as ServerValue;
+}
+// `value` with `token`'s id on its one root element (`token.attr` set), else null (not proven: nothing changed).
+function place(token: Boundary, value: unknown, depth: number): unknown {
+  if (value === null || typeof value !== "object" || depth > 16) return null;
+  if (Array.isArray(value)) {
+    const at = only(value.length, (i) => value[i], depth);
+    if (at < 0) return null;
+    const r = place(token, value[at], depth + 1);
+    if (r === null) return null;
+    const copy = value.slice();
+    copy[at] = r;
+    return copy;
+  }
+  if ((value as { [SCOPED]?: true })[SCOPED] === true) {
+    const r = place(token, (value as { value: unknown }).value, depth + 1);
+    if (r === null) return null;
+    (value as { value: unknown }).value = r;
+    return value;
+  }
+  if ((value as { [COMPILED]?: true })[COMPILED] !== true || (value as { [VARIANTS]?: unknown })[VARIANTS] !== undefined) return null;
+  const t = value as unknown as TemplateRecord,
+    fragments = t.fragments;
+  // (An inner boundary's comment pair: not one element.)
+  if (fragments === COMMENTS) return null;
+  let tp = tops.get(fragments);
+  if (tp === undefined) tops.set(fragments, (tp = top(fragments)));
+  if (tp === null) return null;
+  // (`at0`: the slots written at the template's top level.)
+  const slots = t.slots,
+    at0 = tp.slots;
+  if (tp.els === 0) {
+    const at = only(at0.length, (i) => slots[at0[i]!], depth);
+    if (at < 0) return null;
+    const r = place(token, slots[at0[at]!], depth + 1);
+    if (r === null) return null;
+    const copy = slots.slice();
+    copy[at0[at]!] = r as ServerValue;
+    return compiledTemplate(fragments, copy);
+  }
+  if (tp.els !== 1) return null;
+  for (let i = 0; i < at0.length; i++) if (roots(slots[at0[i]!], depth + 1) !== 0) return null;
+  const at = rootTag(fragments);
+  if (at === null) return null;
+  // The start tag's slots (before the fragment holding its `>`): an inner boundary's `data-b` there takes this id too;
+  // the page's own `data-b` attribute (not a boundary's) keeps the comments.
+  for (let i = 0; i < at[1]; i++) {
+    const a = slots[i] as unknown as AttributeRecord | null;
+    if (a !== null && typeof a === "object" && (a as { [ATTRIBUTE]?: true })[ATTRIBUTE] === true && a.name === "data-b") {
+      if (!OWN.has(a)) return null;
+      (a as { value: unknown }).value = a.value + " " + token.id;
+      token.attr = a;
+      return value;
+    }
+  }
+  const copy = slots.slice();
+  copy.splice(at[1], 0, own(token) as unknown as ServerValue);
+  return compiledTemplate(at[0], copy);
+}
+// The one entry of `n` that writes one element at the top while the others write nothing there, else -1.
+function only(n: number, get: (i: number) => unknown, depth: number): number {
+  let at = -1;
+  for (let i = 0; i < n; i++) {
+    const c = roots(get(i), depth + 1);
+    if (c === 0) continue;
+    if (c !== 1 || at >= 0) return -1;
+    at = i;
+  }
+  return at;
+}
+/** Fragments that write one element at the top and nothing else → the fragments with an attribute slot at the end of
+ * its start tag, and that slot's index; else null. Scanned once per fragments array. */
+const rootTags = new WeakMap<readonly string[], readonly [readonly string[], number] | null>();
+function rootTag(fragments: readonly string[]): readonly [readonly string[], number] | null {
+  const hit = rootTags.get(fragments);
+  if (hit !== undefined) return hit;
+  let r: readonly [readonly string[], number] | null | false = null;
+  const t = tops.get(fragments) ?? top(fragments);
+  tops.set(fragments, t);
+  if (t !== null && t.els === 1 && t.slots.length === 0) {
+    // The root opens first (`top`: nothing but elements at the top); its start tag ends at the first `>` outside quotes
+    // (slots before it are attribute slots of that tag).
+    let quote = "";
+    for (let f = 0; f < fragments.length && r === null; f++) {
+      const s = fragments[f]!;
+      for (let i = f === 0 ? 1 : 0; i < s.length; i++) {
+        const c = s[i]!;
+        if (quote) c === quote && (quote = "");
+        else if (c === '"' || c === "'") quote = c;
+        else if (c === ">") {
+          const end = s[i - 1] === "/" ? i - 1 : i,
+            out = fragments.slice(0, f);
+          out.push(s.slice(0, end), s.slice(end));
+          for (let k = f + 1; k < fragments.length; k++) out.push(fragments[k]!);
+          // (A static `data-b` of the page's own in the start tag: not ours to join, keep the comments.)
+          r = /\sdata-b\s*=/.test(out.slice(0, f + 1).join("")) ? false : [Object.freeze(out), f];
+          break;
+        }
+      }
+    }
+  }
+  if (r === false) r = null;
+  rootTags.set(fragments, r);
+  return r;
+}
+/** @internal Test hook: `rootTag` (`tests/derived-bchain-browser.test.ts`). */
+export const _rootTag = rootTag;
 
 // A scalar, or a compiled template whose slots are scalars / attribute records of scalars (the boundary's own element:
 // `<div data-b class={c()}>{text()}</div>` once evaluated); collection build passes return null.
@@ -1161,8 +1291,14 @@ function inert(value: ServerValue): boolean {
 /** `data-b="<id>"` on the boundary's element root (an attribute slot the compiler writes into the root's start tag). */
 export function _rBAttr(token: Boundary | null): ServerValue {
   if (!token) return null;
-  token.attr = true;
-  return _attributeRecord("data-b", token.id, "html") as unknown as ServerValue;
+  return own(token) as unknown as ServerValue;
+}
+// A boundary's `data-b` record (`OWN`: the ones a chain may join, never the page's own `data-b` attribute).
+const OWN = new WeakSet<object>();
+function own(token: Boundary): AttributeRecord {
+  const a = (token.attr = _attributeRecord("data-b", "" + token.id, "html"));
+  OWN.add(a);
+  return a;
 }
 
 // Its wire key (`key`, a repeat in the same unit `key#2`, `key#3`, …). A unit registers a handful of keys: counted by a scan

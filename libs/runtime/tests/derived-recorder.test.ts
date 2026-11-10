@@ -140,26 +140,29 @@ test("hand-lowered page: boundary records, keyed values, wake lists, markers; no
   const { tail } = tailOf(html);
   // Records in creation (parent-first) order: App (page root) → Layout → Page (Layout's lazy child renders under it).
   assert.deepEqual(tail.b, [
-    [1, 0, 0, "App", ["k-3", "x"]],
-    [2, 1, 0, "Layout", ["k-0", "light"]],
+    // BCHAIN: each one renders one element (ATTR 2 at render: `data-b` on it, no comment pair).
+    [1, 0, 2, "App", ["k-3", "x"]],
+    [2, 1, 2, "Layout", ["k-0", "light"]],
     // Page is independent per the compiler (flags 1) but its `theme` prop is a function: demoted (8), no props.
-    [3, 2, 8, "Page", ["k-1", -1, "k-2", false]],
+    [3, 2, 10, "Page", ["k-1", -1, "k-2", false]],
   ]);
   // Page's body read App's `theme` signal: App's key wakes Page. Page's own reads (`selected()` in rows, `open()` in the
   // Show condition, rendered under Page's frame) wake nobody.
   assert.deepEqual(tail.w, { "1.k-3": [3] });
-  // Markers: comment pairs (no `_rBAttr` in the hand lowering), branch regions kept, no `data-r` / text markers; the rows
-  // (one `<article>` each, through the row hook) are bare (UIROWS).
-  assert.match(html, /<!--b2--><div data-layout="resume">/);
-  assert.ok(html.includes("<!--/b-->"));
+  // Markers: no `_rBAttr` in the hand lowering, but every boundary renders one element (BCHAIN: `data-b` at render, the
+  // App → Layout chain one list, innermost first); branch regions kept, no `data-r` / text markers; the rows (one
+  // `<article>` each, through the row hook) are bare (UIROWS).
+  assert.match(html, /^<div data-layout="resume" data-b="2 1">/);
+  assert.ok(!html.includes("<!--b"));
+  assert.ok(!html.includes("<!--/b-->"));
   assert.equal(html.match(/<!--r\d*\[-->/g)?.length, 1, "1 Show branch, 200 bare rows");
   assert.equal(html.match(/<section data-grid="">(?:<!--\[-->)?<article /g)?.length, 1);
   assert.equal(html.match(/<\/article><article /g)?.length, 199);
   assert.ok(!html.includes("data-r="));
   assert.ok(!html.includes('type="rivet/state"'));
   assert.ok(!html.includes("<!--r1-->"));
-  // The App boundary rendered a component call as its root (no own element): comment markers around Layout's output.
-  assert.match(html, /<!--b1--><!--b2--><div data-layout="resume">/);
+  // The App boundary rendered a component call as its root (no own element): its id joins Layout's `data-b` (BCHAIN).
+  assert.match(html, /<div data-layout="resume" data-b="2 1">/);
 });
 
 test("ABI outside a derived render: null tokens, plain signals, plain values", async () => {
@@ -315,7 +318,8 @@ test("_rBOut: inert values (scalars, compiled templates of scalars, NOLAZY) rend
     },
     { manifest },
   );
-  assert.ok(html.startsWith('<!--b1--><!--b2--><!--/b--><i data-b="3">c</i><!--b4--><b>d</b><!--/b--><!--b5-->7<!--/b--><!--/b-->'), html);
+  // (BCHAIN: D's one compiled element takes `data-b` at render.)
+  assert.ok(html.startsWith('<!--b1--><!--b2--><!--/b--><i data-b="3">c</i><b data-b="4">d</b><!--b5-->7<!--/b--><!--/b-->'), html);
   const { tail } = tailOf(html);
   assert.deepEqual(
     tail.b.map((r) => [r[0], r[3], r[4]]),
@@ -395,13 +399,14 @@ const derived = hasDerivedModel();
   assert.deepEqual(
     tail.b.map(([id, parent, flags, name, signals]) => [id, parent, flags, name, signals.length / 2]),
     [
-      [1, 0, 0, "src/page.tsx#App", 1 * lit],
+      // BCHAIN: App returns Layout's element: its id joins Layout's `data-b` (ATTR at render).
+      [1, 0, 2, "src/page.tsx#App", 1 * lit],
       [2, 1, 2, "src/page.tsx#Layout", 1 * lit],
       // `open` is a `const` signal over a literal that is only ever read (ZERO A2): the compiler keys `selected` alone.
       [3, 2, 2, "src/page.tsx#Page", 1 * lit],
     ],
   );
-  assert.ok(html.includes('<div data-layout="resume" data-b="2">'));
+  assert.ok(html.includes('<div data-layout="resume" data-b="2 1">'));
   assert.ok(html.includes('data-b="3"'));
   assert.ok(!html.includes("data-r="));
   assert.ok(!html.includes('type="rivet/state"'));

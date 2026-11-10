@@ -35,7 +35,7 @@ test("dev middleware renders pages, data, guards, nearest 404 and errors", async
     assert.match(html, /<title>Home<\/title>/);
     assert.match(html, /<link rel="stylesheet" href="\/src\/styles.css">/);
     // Rendered through the resume recorder, like production: boundary markers.
-    assert.match(html, /<div data-rivet-dev="resume" style="display:contents"><!--b1-->/);
+    assert.match(html, /<div data-rivet-dev="resume" style="display:contents">(<!--b1-->|<div id="shell" data-b="[\d ]+ 1">)/);
     assert.match(bare(html), /<p id="site">Fixture<\/p>/);
     assert.match(bare(html), /<main><div data-rivet-routes=""><!--\[--><section><h1>Home<\/h1>/);
 

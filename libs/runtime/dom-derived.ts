@@ -502,7 +502,7 @@ function woken(r: Rec): true | Promise<void> {
   const p = need(r);
   if (p !== true) return p.then(() => void (r.done || woken(r)));
   if (r.done || r.hole || !r.parent || r.flags & INDEPENDENT) return true;
-  const at = r.flags & ATTR ? doc!.querySelector('[data-b="' + r.id + '"]') : opener(r.id);
+  const at = r.flags & ATTR ? attrOf(r.id) : opener(r.id);
   return at ? around(at) : true;
 }
 function wakeLoose(): void {
@@ -1052,6 +1052,8 @@ interface UnitAlign extends Align {
   fail: boolean;
   /** The probe's created nodes (built on first use, `decorated`). */
   made: () => Set<Node>;
+  /** The unit's record id (0: none): a `data-b` list names the holes inside its own element after it (BCHAIN, `claim`). */
+  id: number;
 }
 // A row group opener (`<!--r…[-->`): the char checks skip the regex for other comments.
 const rowOpen = (d: string): boolean => d.charCodeAt(0) === 114 && d.charCodeAt(d.length - 1) === 91 && R_OPEN.test(d);
@@ -1170,7 +1172,12 @@ function claim(a: UnitAlign, hole: Hole, ll: Node[], j: number, at: Node): numbe
     (hole as BHole).range = ll.slice(j, e + 1);
     j = e + 1;
   } else if (n !== undefined && n.nodeType === 1 && (n as Element).hasAttribute("data-b")) {
-    id = +(n as Element).getAttribute("data-b")!;
+    // BCHAIN: the element's records, innermost first — this hole is the one inside the unit's own (its own element: the
+    // id before the unit's), else the outermost.
+    const ids = (n as Element).getAttribute("data-b")!.split(" "),
+      i = a.id ? ids.indexOf("" + a.id) : -1;
+    if (!i) return (mismatch(a, at, n, (hole as BHole).nodes[0]), j);
+    id = +ids[(i < 0 ? ids.length : i) - 1]!;
     (hole as BHole).range = anchored(n as Element);
     j++;
   }
@@ -1368,6 +1375,7 @@ function adoptUnit(parent: Owner | null, run: () => unknown, start: Node, end: N
     span: new Map(),
     fail: false,
     made: () => (made ??= new Set(probe.made.flat())),
+    id: rec === null ? 0 : rec.id,
   };
   for (const hole of pu.holes) a.holes.set(hole.nodes[0]!, hole);
   alignUnit(a, fresh, between(start, end), end.parentNode!, end);
@@ -1525,9 +1533,12 @@ function pathOf(n: Node): EventTarget[] {
 // Records whose markup leaves the page (a unit rendered in the browser instead): nothing to adopt any more.
 function dead(n: Node): void {
   const d = data(n),
-    id = d !== null && B_OPEN.test(d) ? +d.slice(1) : n.nodeType === 1 ? +((n as Element).getAttribute("data-b") ?? 0) : 0;
-  const r = id ? recs.get(id) : undefined;
-  if (r) ((r.done = true), unwatch(r));
+    b = d !== null ? (B_OPEN.test(d) ? d.slice(1) : null) : n.nodeType === 1 ? (n as Element).getAttribute("data-b") : null;
+  if (b)
+    for (const id of b.split(" ")) {
+      const r = recs.get(+id);
+      if (r) ((r.done = true), unwatch(r));
+    }
   for (let c = n.firstChild; c !== null; c = c.nextSibling) dead(c);
 }
 
@@ -1947,6 +1958,8 @@ function materialiseRow(row: LRow): void {
   }
 }
 
+// The element carrying record `id` in its `data-b` (ATTR records; BCHAIN: a list of ids, innermost first).
+const attrOf = (id: number): Element | null => doc!.querySelector('[data-b~="' + id + '"]');
 // The opening comment of record `id` (`<!--b<id>-->`): one walk over the page's comments in document order, resumed
 // where it stopped (DERIVED-C: a top-level root opener is found at once, not after the whole page's comments). A parked
 // comment app code detached since (a Show swap, a removed row) restarts the walk from the root: `nextNode()` from a
@@ -1963,7 +1976,7 @@ function opener(id: number): Node | undefined {
 function rangeOf(r: Rec): Node[] | null {
   // `ATTR` records carry `data-b` on their element root (a comment pair when it had none); others the comment pair.
   let start = r.flags & ATTR ? undefined : opener(r.id);
-  const el = start ? null : doc!.querySelector('[data-b="' + r.id + '"]');
+  const el = start ? null : attrOf(r.id);
   if (el) return anchored(el);
   start ??= opener(r.id);
   if (!start?.parentNode) return null;
@@ -1981,7 +1994,7 @@ function rangeOf(r: Rec): Node[] | null {
  */
 function propsOf(r: Rec): object {
   const spec = readBack.get(r.name),
-    root = spec && doc!.querySelector('[data-b="' + r.id + '"]');
+    root = spec && attrOf(r.id);
   let p = r.props as Record<string, unknown> | null;
   // (A key already in the record: read before, or shipped — a value that was no string / number.)
   if (root)
@@ -2054,7 +2067,7 @@ function lite(r: Rec, module: Record<string, unknown>): true | false | Promise<v
     residual = module[name + "$a"] as ((node: Node, rec: object) => void) | undefined;
   if (!residual) return false;
   if (!fallen.has(r)) {
-    const node = r.flags & ATTR ? doc!.querySelector('[data-b="' + r.id + '"]') : opener(r.id);
+    const node = r.flags & ATTR ? attrOf(r.id) : opener(r.id);
     const holder = { owner: null as Owner | null };
     try {
       if (!node) throw Error("LiteMiss");
@@ -2257,7 +2270,8 @@ const unitsOf = (event: Event): [kind: number, id: number, at: Node][] =>
 function enclosing(node: Node | null): [kind: number, id: number, at: Node][] {
   const out: [number, number, Node][] = [];
   for (let n = node; n !== null && n.nodeType !== 9; n = n.parentNode ?? (n as unknown as ShadowRoot).host ?? null) {
-    if (n.nodeType === 1 && (n as Element).hasAttribute("data-b")) out.push([0, +(n as Element).getAttribute("data-b")!, n]);
+    // (BCHAIN: a `data-b` list is innermost first, as `out` before its reversal.)
+    if (n.nodeType === 1 && (n as Element).hasAttribute("data-b")) for (const id of (n as Element).getAttribute("data-b")!.split(" ")) out.push([0, +id, n]);
     if (LISTS && n.nodeType === 1 && bareRow(n, out)) continue;
     let b = 0,
       r = 0,

@@ -146,7 +146,7 @@ const load = (r: Rec): Record<string, unknown> | Promise<unknown> => {
   return m;
 };
 const nodeOf = (r: Rec): Element | Comment | null => {
-  if (r[2] & 2 /* ATTR */) return doc.querySelector('[data-b="' + r[0] + '"]');
+  if (r[2] & 2 /* ATTR */) return doc.querySelector('[data-b~="' + r[0] + '"]');
   const walk = doc.createTreeWalker(doc.body, 128);
   for (let n: Node | null; (n = walk.nextNode());) if ((n as Comment).data == "b" + r[0]) return n as Comment;
   return null;

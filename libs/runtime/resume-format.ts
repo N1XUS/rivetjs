@@ -635,7 +635,8 @@ export function escapeJSON(json: string): string {
 /**
  * One boundary as the server's flush holds it (encoded by `server-tail.ts` into a `BoundaryTail` entry): `[id, parent id
  * (0 = page root), flags, component name, keyed values, props?]`. `flags`: 1 independent (props are values: `props`
- * present), 2 the element root carries `data-b` (else `<!--b<id>-->` … `<!--/b-->` around its output), 4 a keyed value was
+ * present), 2 the element root carries `data-b` (one id, or BCHAIN: the ids of a chain of boundaries with that one root,
+ * innermost first; else `<!--b<id>-->` … `<!--/b-->` around its output), 4 a keyed value was
  * not JSON data (left out: render, do not adopt), 8 independence demoted at render (props held a non-data value), 16 no
  * output (`_rBOut` never ran). Keyed values: a flat `[key, value, key, value, …]` list in creation order (key = module
  * prefix + site ordinal from the compiler, `#n` suffix for a repeated site); a `LIT` key still holding its literal init is

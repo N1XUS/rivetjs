@@ -74,7 +74,7 @@ test("server (RT-DIET2): below a weak root, records that cannot become live (no 
   const { Quiet } = await server();
   const html = (await derivedToString(() => Quiet(), { manifest })) as string;
   assert.ok(!html.includes("<script"), html);
-  assert.match(html, /<p>2<\/p>/);
+  assert.match(html, /<p(?: data-b="[\d ]+")?>2<\/p>/);
 });
 
 test("server: a kept boundary that is not weak keeps the weak records with it", async () => {

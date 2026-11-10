@@ -36,11 +36,12 @@ test("server: an instance that read a source from outside keeps its record, the 
   assert.deepEqual(
     tail.b.map((r: unknown[]) => r.slice(0, 4)),
     [
-      [1, 0, 1, "App"],
-      [4, 1, 0, "Box"],
+      [1, 0, 3, "App"],
+      [4, 1, 2, "Box"],
     ],
   );
-  assert.ok(html.includes("<!--b2-->"), "markers stay");
+  // (BCHAIN: a one-element output carries its id as `data-b`.)
+  assert.ok(html.includes("<!--b2-->") || /data-b="(?:\d+ )*2[ "]/.test(html), "markers stay");
 });
 
 test("server: a page of static conditional instances ships no tail and no loader", async () => {

@@ -50,8 +50,9 @@ test("table static: native markup, no record, input leaves the server nodes", as
       for (const root of document.querySelectorAll("#ts-large, #ts-auto")) {
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_ELEMENT);
         for (let n: Node | null = walk.currentNode; n; n = walk.nextNode()) {
-          const id = n.nodeType === 8 ? /^b(\d+)$/.exec((n as Comment).data)?.[1] : (n as Element).getAttribute("data-b");
-          if (id && recorded.has(id)) inside.push(id);
+          // (A `data-b` holds a list of ids, BCHAIN.)
+          const ids = n.nodeType === 8 ? [/^b(\d+)$/.exec((n as Comment).data)?.[1]] : ((n as Element).getAttribute("data-b")?.split(" ") ?? []);
+          for (const id of ids) if (id && recorded.has(id)) inside.push(id);
         }
       }
       return { inside, chunks: state.u.filter((u) => /table/.test(u)) };
@@ -59,11 +60,13 @@ test("table static: native markup, no record, input leaves the server nodes", as
     assert.deepEqual(covered, { inside: [], chunks: [] });
     assert.deepEqual(seen.scripts, [], "nothing before input");
     // Input: pointer, keyboard, a text selection. The tables keep their server nodes and markup (the shell's adopt run
-    // renders the native branch over them: same markup on both sides).
+    // renders the native branch over them: same markup on both sides; a claimed `data-b` element gets empty comment
+    // anchors around it, BCHAIN).
     const html = await page.evaluate(() => {
       (window as { __ts?: Element }).__ts = document.querySelector("#ts-large-table")!;
       return document.querySelector("#ts-large")!.outerHTML + document.querySelector("#ts-auto")!.outerHTML;
     });
+    const anchors = (s: string) => s.replace(/<!---->/g, "");
     await page.hover(`${t} tbody tr:nth-child(3)`);
     await page.click(`${t} tbody tr:nth-child(3) td:nth-child(2)`);
     await page.keyboard.press("Tab");
@@ -72,7 +75,10 @@ test("table static: native markup, no record, input leaves the server nodes", as
     await page.click("#ts-auto tbody th");
     await page.waitForLoadState("networkidle");
     assert.equal(await page.evaluate(() => (window as { __ts?: Element }).__ts === document.querySelector("#ts-large-table")), true, "same table node");
-    assert.equal(await page.evaluate(() => document.querySelector("#ts-large")!.outerHTML + document.querySelector("#ts-auto")!.outerHTML), html);
+    assert.equal(
+      anchors(await page.evaluate(() => document.querySelector("#ts-large")!.outerHTML + document.querySelector("#ts-auto")!.outerHTML)),
+      anchors(html),
+    );
     assert.deepEqual(seen.errors, []);
   } finally {
     await page.close();
