@@ -15,14 +15,38 @@
 //   for the views to clear their own selection; here the selection is the one root signal).
 // - non-modal: no underlay, nothing outside goes inert, so a right-click elsewhere reaches the scheduler and re-targets
 //   (malva: overlay without a backdrop); Escape, an item action and focus leaving the panel close it.
+// - the cdk `Menu` loads on demand (`import()` of `./menu-panel.ts`): a scheduler without menus never reaches the menu /
+//   selection / typeahead modules (~30 KB br and 15 files off the first interaction of a menu-less ui-docs scheduler
+//   frame); one with menus starts the load when it is created (`preloadSchedulerMenu`; on a resumed page its render
+//   functions' `MenuItem`s usually load the same module already); an open that beats the load (a cold first right-click /
+//   Shift+F10) opens the panel once it landed (`openSchedulerMenu`: the native event is prevented at once). Not
+//   `lazyComponent`: its `Async` region cost the menu pages +1.1 KB br, and a panel opened before its items loaded never
+//   showed them (story `scheduler-crud`, cold Shift+F10).
 import { schedulerPart, type SchedulerClassNames } from "./context.tsx";
 import { untrack, type Signal } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
-import { Menu } from "../menu/index.tsx";
+import { DEV } from "#dev";
 import { Popover } from "../popover/index.tsx";
 import type { SchedulerEvent, SchedulerRange, SchedulerView } from "./layout.ts";
 import type { SchedulerAxis } from "./context.tsx";
 import type { SchedulerLayoutRange } from "./layout.ts";
+
+/** The cdk `Menu` once `./menu-panel.ts` loaded. */
+let Menu: typeof import("./menu-panel.ts").Menu | undefined;
+let menuLoading: Promise<void> | undefined;
+
+/** Load the menu panel's `Menu` (a scheduler with `renderSlotMenu` / `renderEventMenu` starts it at creation). */
+export function preloadSchedulerMenu(): Promise<void> {
+  return (menuLoading ??= import("./menu-panel.ts").then(
+    (module) => {
+      Menu = module.Menu;
+    },
+    (error: unknown) => {
+      menuLoading = undefined; // the next open retries
+      if (DEV) console.error("[rivet:cdk] scheduler: the context menu chunk failed to load.", error);
+    },
+  ));
+}
 
 /** Second argument of `renderSlotMenu` (malva `MlvSchedulerSlotMenuContext` minus `$implicit`). */
 export interface SchedulerSlotMenuContext {
@@ -84,13 +108,14 @@ function keyboardInitiated(event: MouseEvent): boolean {
 export function openSchedulerMenu<T>(menu: Signal<SchedulerMenuOpen<T> | null>, request: SchedulerMenuRequest<T>, native: MouseEvent | KeyboardEvent): void {
   const pointer = native instanceof MouseEvent && native.type === "contextmenu" && !keyboardInitiated(native);
   if (native instanceof MouseEvent) native.preventDefault();
-  const previous = untrack(menu);
-  menu.set({
-    ...request,
-    point: pointer ? { x: (native as MouseEvent).clientX, y: (native as MouseEvent).clientY } : null,
-    holds: !!previous?.holds || request.selection,
-    sequence: (previous?.sequence ?? 0) + 1,
-  });
+  const point = pointer ? { x: (native as MouseEvent).clientX, y: (native as MouseEvent).clientY } : null;
+  const open = () => {
+    const previous = untrack(menu);
+    menu.set({ ...request, point, holds: !!previous?.holds || request.selection, sequence: (previous?.sequence ?? 0) + 1 });
+  };
+  // Rivet: the panel opens once the on-demand `Menu` is there (at once unless the first open beats the preload).
+  if (Menu) open();
+  else void preloadSchedulerMenu().then(() => Menu && open());
 }
 
 /**
@@ -141,8 +166,11 @@ export function SchedulerMenu<T>(props: {
         const open = menu();
         // Re-rendered per open: a re-target renders the new items and focuses again.
         if (!open) return null;
+        // Opens only once the on-demand `Menu` loaded (`openSchedulerMenu`).
+        const Menu_ = Menu;
+        if (!Menu_) return null;
         return (
-          <Menu
+          <Menu_
             class={schedulerPart("rv-SchedulerMenu", props.classNames?.(), "menu")}
             aria-label={open.label}
             dir={getComputedStyle(open.anchor).direction as "ltr" | "rtl"}
@@ -152,7 +180,7 @@ export function SchedulerMenu<T>(props: {
             {open.kind === "event"
               ? renderEventMenu!(open.event!, { view: open.view, close: () => close() })
               : renderSlotMenu!(open.range!, { selection: open.selection, view: open.view, close: () => close() })}
-          </Menu>
+          </Menu_>
         );
       }}
     </Popover>

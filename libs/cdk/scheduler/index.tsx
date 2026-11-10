@@ -25,6 +25,7 @@ import { SchedulerToolbar, type SchedulerHeaderApi, type SchedulerRenderHeader }
 import {
   SchedulerMenu,
   openSchedulerMenu,
+  preloadSchedulerMenu,
   slotMenuRange,
   type SchedulerMenuOpen,
   type SchedulerRenderEventMenu,
@@ -382,6 +383,7 @@ export function Scheduler<T = unknown>(props: SchedulerProps<T>): DOMValue {
     goTo: (date) => schedulerGoTo(state, date),
   };
   const hasMenus = !!(renderSlotMenu || renderEventMenu);
+  if (hasMenus) void preloadSchedulerMenu();
 
   return (
     <div

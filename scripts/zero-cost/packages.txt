@@ -424,6 +424,6 @@
 @rivetjs/cdk/masonry [server] 5dee8f78dc6b 81233
 @rivetjs/cdk/masonry/behaviour 535dc96a527b 16138
 @rivetjs/cdk/flip 94e1c39bc99c 3782
-@rivetjs/cdk/scheduler [dom] a97f550af0b1 199423
-@rivetjs/cdk/scheduler [server] b3b1d4330963 182463
+@rivetjs/cdk/scheduler [dom] 9e89fff96144 107557
+@rivetjs/cdk/scheduler [server] 0f0d64b881f4 91628
 @rivetjs/cdk/scheduler/layout f4c2c747b346 23962

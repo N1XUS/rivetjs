@@ -1595,18 +1595,18 @@
     },
     "cdk-example:scheduler-views-binding": {
       "totalJS": {
-        "files": 82,
-        "min": 452717,
-        "br": 152239
+        "files": 83,
+        "min": 453333,
+        "br": 152580
       },
       "serverJS": {
-        "min": 437698,
-        "br": 131756
+        "min": 438672,
+        "br": 133476
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 5577,
+          "htmlBr": 5506,
           "cssSheets": 1,
           "css": {
             "min": 43102,
@@ -1614,10 +1614,10 @@
           },
           "stateBytes": 963,
           "inlineBytes": 4311,
-          "eagerRequests": 51,
+          "eagerRequests": 46,
           "eagerJS": {
-            "min": 386883,
-            "br": 129766
+            "min": 308361,
+            "br": 106420
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -1627,7 +1627,6 @@
             "a11y.js",
             "bidi.js",
             "button.js",
-            "components.js",
             "context.js",
             "context.js",
             "controllable.js",
@@ -1647,9 +1646,7 @@
             "i18n.js",
             "id-dom.js",
             "intl-cache.js",
-            "keyboard.js",
             "keys.js",
-            "menu.js",
             "menus.js",
             "month.js",
             "overlays.js",
@@ -1658,17 +1655,15 @@
             "preload-helper.js",
             "press.js",
             "pressable.js",
-            "render.js",
             "scheduler.js",
             "server-off.js",
             "slot.js",
             "slots.js",
-            "text.js",
             "time.js",
             "time-grid.js",
             "time-grid-client.js",
-            "toggle-button-group.js",
             "toggle-button.js",
+            "toggle-button-group.js",
             "toolbar.js",
             "transition.js"
           ],
@@ -1677,8 +1672,8 @@
             "br": 31059
           },
           "pageJS": {
-            "min": 386883,
-            "br": 129766
+            "min": 308361,
+            "br": 106420
           },
           "interactionRequests": 0,
           "interactionJS": {
