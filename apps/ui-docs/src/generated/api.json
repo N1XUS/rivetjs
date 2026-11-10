@@ -336628,8 +336628,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/scheduler/menus.tsx",
-    "line": 38,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/menus.tsx#L38"
+    "line": 62,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/menus.tsx#L62"
    },
    "href": "/api/rivetjs/ui/scheduler/SchedulerEventMenuContext/"
   },
@@ -338008,8 +338008,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/scheduler/menus.tsx",
-    "line": 46,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/menus.tsx#L46"
+    "line": 70,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/menus.tsx#L70"
    },
    "href": "/api/rivetjs/ui/scheduler/SchedulerRenderEventMenu/"
   },
@@ -338052,8 +338052,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/scheduler/menus.tsx",
-    "line": 44,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/menus.tsx#L44"
+    "line": 68,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/menus.tsx#L68"
    },
    "href": "/api/rivetjs/ui/scheduler/SchedulerRenderSlotMenu/"
   },
@@ -338147,8 +338147,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/scheduler/menus.tsx",
-    "line": 28,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/menus.tsx#L28"
+    "line": 52,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/menus.tsx#L52"
    },
    "href": "/api/rivetjs/ui/scheduler/SchedulerSlotMenuContext/"
   },

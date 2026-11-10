@@ -4,20 +4,23 @@
 Drag and drop for collections: react-aria dnd hooks + react-stately dnd states + RAC `useDragAndDrop` / `DropIndicator`. Consumer today: `Tree` (`../tree/dnd.tsx`; RAC also ListBox / GridList / Table — not wired yet).
 
 ## Entry points
-- `@rivetjs/cdk/dnd` -> `index.tsx`: `useDragAndDrop(options)` → `{ dragAndDropHooks }`, `DropIndicator`, `DragAndDropContext`, `DropIndicatorContext`, `useRenderDropIndicator`, `useDndPersistedKeys`, `dropIndicatorRenderProps`, `dropIndicatorRow`, `dragPreviewOf`, `isVirtualDragging`; hooks `useDrag`, `useDrop`, `useDraggableCollection`, `useDraggableItem`, `useDroppableCollection`, `useDroppableItem`, `useDropIndicator`, `ListDropTargetDelegate`, `DragPreview` / `createDragPreviewRenderer`; states `useDraggableCollectionState`, `useDroppableCollectionState` (`../state/draggable-collection.ts`, `../state/droppable-collection.ts`); constants + `isTextDropItem` / `isFileDropItem` / `isDirectoryDropItem`, `DIRECTORY_DRAG_TYPE`; all types (`types.ts`).
+- `@rivetjs/cdk/dnd` -> `index.tsx`: `useDragAndDrop(options)` → `{ dragAndDropHooks }`, re-exported from `collection.tsx`: `DropIndicator`, `DragAndDropContext`, `DropIndicatorContext`, `useRenderDropIndicator`, `useDndPersistedKeys`, `dropIndicatorRenderProps`, `dropIndicatorRow`, `dragPreviewOf`, `isVirtualDragging`; hooks `useDrag`, `useDrop`, `useDraggableCollection`, `useDraggableItem`, `useDroppableCollection`, `useDroppableItem`, `useDropIndicator`, `ListDropTargetDelegate`, `DragPreview` / `createDragPreviewRenderer`; states `useDraggableCollectionState`, `useDroppableCollectionState` (`../state/draggable-collection.ts`, `../state/droppable-collection.ts`); constants + `isTextDropItem` / `isFileDropItem` / `isDirectoryDropItem`, `DIRECTORY_DRAG_TYPE`; all types (`types.ts`).
 
 ## Layout
 - `types.ts`, `constants.ts`, `utils.ts` (global dnd state: dragging keys / collection refs, `readFromDataTransfer`, `writeToDataTransfer`), `intl.ts` (generated `// @rivet-locale-table`, every upstream locale)
+- `session.ts` — the drag session signal (`session`, `useDragSession`, `isVirtualDragging`; written by `drag-manager.ts`, which re-exports the two readers)
 - `drag-manager.ts` — keyboard / screen reader drag session (Tab / Shift+Tab between drop targets, Enter drops, Escape cancels, `ariaHideOutside` with `inert`); `useDragSession()` / `useDragModality()` are signal accessors
 - `use-drag.ts`, `use-drop.tsx`, `use-virtual-drop.ts`, `use-auto-scroll.ts`, `drag-preview.tsx`
 - `use-draggable-collection.tsx`, `use-draggable-item.ts`, `use-droppable-collection.tsx`, `use-droppable-item.tsx`, `use-drop-indicator.ts`, `drop-target-keyboard-navigation.ts`, `list-drop-target-delegate.ts`
-- `index.tsx` — RAC `useDragAndDrop.tsx` + `DragAndDrop.tsx`
+- `collection.tsx` — what a collection imports (UIJS 2026-11-10): RAC `DragAndDrop.tsx` (`DragAndDropContext`, `DropIndicatorContext`, `DropIndicator`, `useRenderDropIndicator`, `useDndPersistedKeys`, `dropIndicatorRenderProps`), drop indicator rows (`afterDropIndicatorKeys`, `dropIndicatorRow`), `dragPreviewOf`, the `DragAndDropHooks` / `DragAndDrop` types; imports no hook module (types only) and reads `session.ts`, never `drag-manager.ts`
+- `index.tsx` — RAC `useDragAndDrop.tsx` (`useDragAndDrop` + the hook modules it hands out) + re-exports
 - tests: `../tests/tree.browser.test.tsx` "drag and drop" (RAC `test/Tree.test.tsx`), story `../tests-components/tree-dnd.test.ts` (cold keyboard + mouse drags; a mouse drag before any code loaded, Chromium + WebKit: replayed by the runtime, COLD-DND — `docs/guides/resumability.md` "Cold drag and drop")
 
 ## Upstream
 - react-spectrum 06891de: `packages/react-aria/src/dnd/*`, `packages/react-aria/intl/dnd/*.json`, `packages/react-stately/src/dnd/*`, `packages/react-aria-components/src/{useDragAndDrop,DragAndDrop,Tree}.tsx`, `test/Tree.test.tsx` (Apache-2.0, `../NOTICE`)
 
 ## Rules / invariants
+- Collections (`../tree/`) import `./collection.tsx`, never `./index.tsx`: Rolldown places a module by static reachability, not use, so an import of `index.tsx` put every hook module (drag manager, drop handling, `intl.ts` strings, `../drop-zone/dnd.ts`) into the Tree's chunk: ui-docs file-tree frames without `dragAndDropHooks` −15.1 KB br first-interaction JS (−2 files); the drag-and-drop frame +0.6 KB br (one more chunk). The hooks reach a collection only through `dragAndDropHooks`.
 - Hooks are factories run once in a component body; results are accessors (`isDragging()`, `isDropTarget()`, `aria-*` props that change during a drag are accessors) and DOM event handlers. React re-render dependencies → signals (`draggingKeys`, drop `target`, drag session).
 - `useDragAndDrop` merges `options` over the collection's props keeping accessor properties (`withOptions`; a spread would snapshot the Tree's `keyboardDelegate` getter on an empty first collection).
 - Element refs are `{ current }` getters over Rivet `ref` signals (`ElementRef`); drop targets / items register in `clientEffect(…, { when: "interaction" })`: nothing runs at load on a resumed page.

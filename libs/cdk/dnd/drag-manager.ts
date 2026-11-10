@@ -2,17 +2,17 @@
 // The keyboard / screen reader drag session: a module-level session that cycles focus between the registered drop
 // targets (Tab / Shift+Tab), hides everything else (`ariaHideOutside`, inert) and drops on Enter / a virtual click.
 // Rivet:
-// - The session is a module signal (`useDragSession()` returns its accessor); React re-rendered `useDragSession`
+// - The session is a module signal (`./session.ts`; `useDragSession()` returns its accessor); React re-rendered `useDragSession`
 //   subscribers through a callback set.
 // - `stringFormatter` is a `format(key)` function (the `./intl.ts` table formatted for the drag source's locale).
 // - Drop targets / items register from client effects of the components that render them; their `activateButtonRef`
 //   is an `ElementRef`.
-import { signal } from "@rivetjs/reactivity";
 import { announce } from "../announcer/live-announcer.ts";
 import { ariaHideOutside } from "../overlay/aria-hide-outside.ts";
 import { isVirtualClick, isVirtualPointerEvent } from "../platform/index.ts";
 import { getActiveElement, getEventTarget, nodeContains } from "../utils/dom-core.ts";
 import { getDragModality, getTypes } from "./utils.ts";
+import { session } from "./session.ts";
 import type {
   DragEndEvent,
   DragItem,
@@ -31,8 +31,7 @@ type FocusableElement = HTMLElement;
 const dropTargets = new Map<Element, DropTarget>();
 const dropItems = new Map<Element, DroppableItem>();
 let dragSession: DragSession | null = null;
-// Rivet: `useDragSession` subscribers (React state per hook upstream).
-const session = signal<DragSession | null>(null);
+// Rivet: `useDragSession` subscribers (React state per hook upstream) read `./session.ts`.
 
 export interface DropTarget {
   element: FocusableElement;
@@ -101,15 +100,7 @@ export function beginDragging(target: DragTarget, stringFormatter: DragFormat): 
   session.set(dragSession);
 }
 
-/** The current drag session (an accessor: bindings reading it update when a session starts / ends). */
-export function useDragSession(): () => DragSession | null {
-  return session;
-}
-
-/** @private */
-export function isVirtualDragging(): boolean {
-  return !!session();
-}
+export { isVirtualDragging, useDragSession } from "./session.ts";
 
 function endDragging() {
   dragSession = null;

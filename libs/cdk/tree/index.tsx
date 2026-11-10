@@ -103,7 +103,7 @@ import { InternalNavigationTreeContext, NavigationTreeItemLinkContext, Navigatio
 import { treeItemExpandPress, treeItemProps, treeProps, type AriaTreeItemOptions, type AriaTreeOptions } from "./behaviour.tsx";
 import { hasLive, liveKeys } from "../utils/live.tsx";
 import { liveRenderProps } from "../slots/index.tsx";
-import { DragAndDropContext, type DragAndDropHooks } from "../dnd/index.tsx";
+import { DragAndDropContext, type DragAndDropHooks } from "../dnd/collection.tsx";
 import type { DropTargetDelegate } from "../dnd/types.ts";
 import { treeDnd, treeItemDnd } from "./dnd.tsx";
 

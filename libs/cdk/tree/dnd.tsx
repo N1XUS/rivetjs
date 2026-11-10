@@ -25,7 +25,7 @@ import {
   useRenderDropIndicator,
   type DragAndDropHooks,
   type DropIndicatorProps,
-} from "../dnd/index.tsx";
+} from "../dnd/collection.tsx";
 import type { DropTargetDelegate, ElementRef, ItemDropTarget } from "../dnd/types.ts";
 import type { DraggableCollectionState } from "../state/draggable-collection.ts";
 import type { DroppableCollectionState } from "../state/droppable-collection.ts";
