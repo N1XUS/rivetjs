@@ -17,7 +17,7 @@
     "@rivetjs/reactivity": "0.1.0-alpha.2",
     "@rivetjs/router": "0.1.0-alpha.2",
     "@rivetjs/runtime": "0.1.0-alpha.2",
-    "ws": "7.5.13"
+    "ws": "7.5.14"
   },
   "devDependencies": {
     "@types/node": "26.6.4",
