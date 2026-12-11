@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "hugo-extended": "0.167.0"
+    "hugo-extended": "0.171.2"
   }
 }
