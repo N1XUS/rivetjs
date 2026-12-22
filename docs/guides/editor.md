@@ -61,6 +61,10 @@ Public reference: one page per code at `/errors/RVxxxx` on the framework docs si
 | RV1015 | Event handler is a literal (`onClick="go()"`, `onClick={1}`): never callable — pass a function |
 | RV1016 | Event handler reads state when it binds (`onClick={s() ? a : b}`, `onClick={getHandler()}`): handlers bind once (`f.bind(…)`, function literals, identifiers, member reads, call-free conditionals compile); quick fix wraps it as `(event) => (…)?.(event)` |
 | RV1017 | Signal written from its own read in an effect / computed (`effect(() => x.set(x() + 1))`): the read subscribes the scope to its own write (warning; language service, type-aware); quick fix (effects) → `x.update((v) => v + 1)` |
+| RV1018 | Write to a destructured prop (`size = 1`, `n++`) or to a member of its rest object (`rest.x = 1`, `delete rest.x`): props are read-only (error, both targets) |
+| RV1019 | Props pattern that cannot stay live: default or rest inside a nested pattern, array pattern, computed key (error, both targets) |
+| RV1020 | `users().map((u) => <li>…</li>)` over a signal in JSX: every change rebuilds all rows (warning; language service, type-aware); quick fix (one-element rows with a `key`) → `<For each={users()} by={…}>` |
+| RV1021 | `u.name` / `i.length` on a `<For>` row or index accessor (warning; language service); quick fix → `u().name` |
 | RV1101 / RV1102 | Unsafe attribute / `preload` value |
 | RV2001 | Browser global read during server rendering (resume) |
 | RV1103, RV2002, RV2003, RV2005–RV2016, RV2101, RV2102, RV2105, RV2106 | Retired (M6, 2026-10-22): serialized resume model deleted (captures, refs, `.bind`, module references, resources, lazy rows); RV2004 retired earlier (`onXCapture` resumes) |

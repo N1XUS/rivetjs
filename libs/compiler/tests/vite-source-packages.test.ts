@@ -98,3 +98,27 @@ export function Page() { const n = signal(0); return <main><Button onPress={() =
     await rm(pkg, { recursive: true, force: true });
   }
 });
+
+test("build start invalidates missing packages and changed source opt-ins", async () => {
+  const { packageLookup } = await import("../vite-packages.ts");
+  const root = await mkdtemp(resolve(".artifacts/vite-source-pkg-"));
+  const dir = resolve(root, "node_modules/widgets");
+  const manifest = resolve(dir, "package.json");
+  const lookup = packageLookup(
+    () => root,
+    () => false,
+  );
+  const imports = () => lookup.sourcePackagesOf(resolve(root, "main.ts"), 'import { Widget } from "widgets";');
+  try {
+    assert.deepEqual(imports(), []);
+    await mkdir(dir, { recursive: true });
+    await writeFile(manifest, JSON.stringify({ name: "widgets", rivet: { source: true } }));
+    lookup.reset();
+    assert.deepEqual(imports(), ["widgets"]);
+    await writeFile(manifest, JSON.stringify({ name: "widgets" }));
+    lookup.reset();
+    assert.deepEqual(imports(), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

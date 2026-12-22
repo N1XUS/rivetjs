@@ -18,7 +18,7 @@ Unit-test Rivet components with Vitest. Test entries (`@rivetjs/runtime/testing*
 - Node projects run on Node's own loader (`experimental.viteModuleRunner: false`): type stripping, package `exports`, `.tsx` through the register hook in `execArgv` (`--import @rivetjs/runtime/testing/register`).
 - Vite resolve conditions cleared (`nodeConditions()` from `@rivetjs/testing/vite`), else Vitest forwards `--conditions development` to workers and suites silently run against the development façades. Deliberate dev run: `--conditions=development` in `execArgv`.
 - `@rivetjs/testing/node-env` (setup file): plain-`node` defaults (no `NODE_ENV=test`, source maps off) + the headless cursor guard in every Playwright browser context.
-- No per-test timeout (`testTimeout: 0`, `hookTimeout: 0`).
+- Node and browser projects allow 60 seconds per test and 120 seconds per hook by default. Component and resume fuzz projects allow 600 seconds per test and 300 seconds per hook. The docs project allows 300 seconds for both, and examples allow 180 seconds. Individual tests can set an explicit deadline.
 
 ```ts
 // vitest.config.ts — minimal app setup mirroring the repository's node projects

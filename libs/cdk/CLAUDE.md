@@ -3,6 +3,8 @@
 
 Headless, accessible, resumable UI toolkit: 1:1 ports of React Aria / React Stately / React Aria Components (RAC), `@internationalized/date` and Angular CDK, on Rivet signals + SSR resume. Source package (`"rivet": { "source": true }`): `.tsx` is compiled by the app build; one subpath per module, unused module = 0 B (no barrel).
 
+`#scheduler-format` keeps the clock and label caches server-only. Browser builds use the ordinary clock and message formatters. See `scheduler/CLAUDE.md`.
+
 ## Entry points (package.json `exports`)
 Pattern rules: `./<name>` → `<name>/index.ts(x)`; `./<name>/behaviour` → `<name>/behaviour.ts`; `./state/*`, `./collections/*`, `./selection/*`, `./interactions/*`, `./a11y/*` → files in those folders. Flat subpaths of grouped folders map explicitly (file name = subpath tail):
 
@@ -125,6 +127,7 @@ Not exported: `_adapters/` (older local react-stately/react-aria collection / se
 - `ref` in `{...props}` spreads works (runtime `_spread` binds it): do not add a redundant explicit `ref={props.ref}` next to the spread (double callback).
 - Global DOM props: `globalDOMProps(props, OWNED)` spread on the root; `OWNED` = events the component handles itself (+ `style`); own handler runs first, then the user's.
 - RESUMABLE CLOSURES: handlers / functions in bags are inline arrows in object literals (`{ onPress: () => … }`), never assigned after creation; a function given to a computed recipe (e.g. `collectionOf`) is an object-literal value (`const build = { content: () => … }`), not a bare argument arrow.
+- Destructured component props are live reads since 2026-12-22 (compiler `live_props.rs`): `const { x } = props` in a component's own body no longer snapshots, `...rest` is a live read-only view (`rest.x = …` = RV1018); a one-time read is `const x = props.x`. Helpers (`xProps(props)`, hooks) still copy.
 - PROPS-CAPTURE: destructure props into locals before building closures / literals (capturing `props` captures children); never capture a class instance (`node`, collection) when a key / boolean will do; reference module-level defaults by import (`customRenderer ?? DefaultCollectionRenderer`), not via a captured context value.
 - PER-ITEM STATE (CELL-DIET 2026-10-19): a part rendered once per collection item (row, cell, option) pays one resume entry per closure / object its handlers and bindings reach (+ a computed's provider list) — a 13-accessor render-props bag captured by `renderProps` closures was ~25 entries per table cell. Build ONE plain data object per instance (keys, options, the item's signals, static render props or the live views) that every handler / binding captures; put the logic in module functions taking it (`cellOn(c, e, fn)`, `{...cellAttrs(c)}`) and derive the state computed / render-prop values / `renderProps` accessors / interaction options per object through a module `WeakMap` memo (`cellOf(c)`), never stored on the object. Share constant provider values (module constants) and one value for twin contexts. Reference: `table/index.tsx` Row / Cell (`table/CLAUDE.md`).
 - Children inside providers: `{provide(Ctx, value, () => rp.children())}` inside an element (a `{expr}` in a fragment root or JSX `<Provider>` child is not reactive).

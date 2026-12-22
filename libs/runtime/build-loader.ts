@@ -88,7 +88,8 @@ export const minifiedDerivedDrag = async (loader: string): Promise<string> => sp
  * pairs; each regex finds one minified text, replaced by the replacement (default: deleted). 0 the cold-key hold (`data-rk` /
  * tail `k`: no record listens to `keydown`), 1 the cold pointer capture (`data-rv-capture`: no record listens to
  * `pointerdown`), 2 the `invalid` / `contextmenu` hold (neither in `data-events`), 3 the `data-g` document clicks (no
- * `data-g`), 4 the `intent` hover hold + pruning (`data-fw` is not `intent`: the flag is gone), 5 the `data-boot` start +
+ * `data-g`), 4 the `intent` hover hold + pruning (`data-fw` is not `intent`: the flag is gone), 5 the run decoder when the initial tail
+ * has no compressed records, 6 the `data-boot` start +
  * prime check (no `data-boot`; never on a visible-boot loader, whose `data-boot` start is spliced — keep it last).
  */
 const CUTS: [RegExp, string?][][] = [
@@ -105,6 +106,7 @@ const CUTS: [RegExp, string?][][] = [
     [/\([\w$]+\|\|!\([\w$]+&&[\w$]+\.test\([\w$]+\)\)\)&&/],
     [/;[\w$]+\|\|(?=[\w$]+\?\.saveData)/, ";"],
   ],
+  [[/if\(\w+\[3\]<0\)for\(let \w+=\w+\[4\]\*\w+\[5\]\.length;\w+--;\)\w+\.set\([^;]+\);else /]],
   [[/,\w+\.hasAttribute\("data-boot"\)&&\w+\(1\)\.catch\(\w+\)(?=;)/], [/\w+\.hasAttribute\("data-boot"\)\|\|/]],
 ];
 /** The cut [text, replacement] pairs of the minified loader, by bit. */

@@ -6,7 +6,7 @@ status: experimental
 related: [guides/tooling/language-service, start/coming-from-other-frameworks, learn/resuming]
 ---
 
-AI assistants have seen a lot of React and Solid code and very little Rivet. Without help they write `useState`, destructure props, pass functions from the module scope as overlay content, or draw icons with hand-written SVG paths. Rivet gives them three things to work from:
+AI assistants have seen a lot of React and Solid code and very little Rivet. Without help they write `useState`, render changing lists with `.map`, pass functions from the module scope as overlay content, or draw icons with hand-written SVG paths. Rivet gives them three things to work from:
 
 - **llms.txt**: every docs site publishes its pages as Markdown for language models.
 - **The Rivet MCP server** (`@rivetjs/mcp`): docs search, component reference, and the Rivet compiler's checks, as tools the assistant calls.

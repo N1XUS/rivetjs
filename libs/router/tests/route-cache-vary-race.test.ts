@@ -32,3 +32,16 @@ test("a concurrent first fill cannot share a newly learned Vary representation w
   assert.equal(alphaCalls, 1);
   for (let i = 0; i < 3; i++) assert.equal(await (await page(request("beta"))).text(), "<p>beta</p>");
 });
+
+test("concurrent paths publish under the Vary fields learned by their shared rule", async () => {
+  const handler: AppHandler = async (request) => new Response(request.url, { headers: { "content-type": "text/html", vary: "x-view" } });
+  const app = withRouteRules(handler, { "/**": { swr: 60 } }, { policy: () => false, hash: null }, "", { origin: "http://local.test" });
+  const get = (path: string) => app(new Request("http://local.test" + path, { headers: { "x-view": "grid" } }));
+
+  await Promise.all([get("/first"), get("/second")]);
+  for (const path of ["/first", "/second"]) {
+    const hit = await get(path);
+    assert.equal(hit.headers.get("x-rivet-cache"), "HIT", path);
+    assert.equal(await hit.text(), "http://local.test" + path);
+  }
+});

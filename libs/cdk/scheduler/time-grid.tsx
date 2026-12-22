@@ -137,6 +137,7 @@ export function SchedulerTimeGrid<T>(): DOMValue {
       };
     });
   });
+  const columnAt = (dayIndex: number) => computed(() => columns()[dayIndex]!, { equals: keep });
   const lanesByDay = computed(() => {
     const byDay = new Map<number, SchedulerLaneSegment<T>[]>();
     for (const segment of layout().allDay.visible) {
@@ -233,7 +234,7 @@ export function SchedulerTimeGrid<T>(): DOMValue {
               <For each={dayKeys} by={(i) => i}>
                 {(indexOf) => {
                   const dayIndex = indexOf();
-                  const column = computed(() => columns()[dayIndex]!, { equals: keep });
+                  const column = columnAt(dayIndex);
                   return (
                     <div
                       class={schedulerPart("rv-SchedulerTimeGrid-day-header", ctx.classNames?.(), "header")}
@@ -258,7 +259,7 @@ export function SchedulerTimeGrid<T>(): DOMValue {
               <For each={dayKeys} by={(i) => i}>
                 {(indexOf) => {
                   const dayIndex = indexOf();
-                  const column = computed(() => columns()[dayIndex]!, { equals: keep });
+                  const column = columnAt(dayIndex);
                   const lanes = () => lanesByDay().get(dayIndex) ?? NO_LANES;
                   return (
                     <div
@@ -277,7 +278,7 @@ export function SchedulerTimeGrid<T>(): DOMValue {
                         <For each={lanes} by={(segment) => segment.key}>
                           {(segment) => (
                             <SchedulerEventChip
-                              segment={() => segment()}
+                              segment={segment}
                               lane={true}
                               spanning={() => segment().endIndex > segment().startIndex}
                               geometry={() => ({
@@ -307,7 +308,7 @@ export function SchedulerTimeGrid<T>(): DOMValue {
             <For each={dayKeys} by={(i) => i}>
               {(indexOf) => {
                 const dayIndex = indexOf();
-                const column = computed(() => columns()[dayIndex]!, { equals: keep });
+                const column = columnAt(dayIndex);
                 const slotsOf = () => column().slots;
                 const segments = () => layout().columns[dayIndex] ?? NO_COLUMNS;
                 return (
@@ -344,15 +345,9 @@ export function SchedulerTimeGrid<T>(): DOMValue {
                       <For each={segments} by={(segment) => segment.key}>
                         {(segment) => (
                           <SchedulerEventChip
-                            segment={() => segment()}
+                            segment={segment}
                             lane={false}
-                            slot={() => {
-                              // The slot owning the chip (malva `_owningSlotMinutes`): its start snapped down to a rendered row.
-                              const { min } = window();
-                              const step = slotDuration();
-                              const last = min + (slots() - 1) * step;
-                              return min + Math.floor((Math.min(last, segment().startMinutes) - min) / step) * step;
-                            }}
+                            slot={() => snapToSlot(segment().startMinutes, window().min, window().max, slotDuration())}
                             geometry={() => {
                               const s = segment();
                               const { min } = window();

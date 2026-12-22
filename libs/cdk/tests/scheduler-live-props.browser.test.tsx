@@ -81,6 +81,26 @@ describe("Scheduler live props", () => {
     expect(t.q('[data-rv-event-id="b"]')).toBeNull();
   });
 
+  it("updates the same timed chip and both resize handles when a keyed event changes", async () => {
+    const t = await mount();
+    t.view.set("week");
+    await settle();
+    const chip = t.q('[data-rv-event-id="a"]');
+    expect(chip.querySelectorAll("[data-edge]")).toHaveLength(2);
+    const moved = { ...t.events()[0]!, title: "Moved", start: "2031-03-04T10:15", end: "2031-03-04T11:45" } satisfies SchedulerEvent;
+    t.events.set([{ ...moved, isResizable: false }]);
+    await settle();
+    expect(t.q('[data-rv-event-id="a"]')).toBe(chip);
+    expect(chip.getAttribute("aria-label")).toBe("Moved, 10:15 AM to 11:45 AM");
+    expect(chip.textContent).toContain("10:15 AM – 11:45 AM");
+    expect(chip.querySelector("[data-edge]")).toBeNull();
+    t.events.set([moved]);
+    await settle();
+    const handles = chip.querySelectorAll<HTMLElement>("[data-edge]");
+    expect([...handles].map((handle) => handle.dataset.edge)).toEqual(["start", "end"]);
+    for (const handle of handles) expect(handle.style.touchAction).toBe("none");
+  });
+
   it("firstDayOfWeek, hiddenDays, weekendDays and week numbers rederive the month", async () => {
     const t = await mount();
     expect(t.q(".rv-SchedulerMonth-weekday").textContent).toBe("Mon");
@@ -95,10 +115,18 @@ describe("Scheduler live props", () => {
 
   it("locale and strings update names without remounting", async () => {
     const t = await mount();
+    const chip = () => t.q('[data-rv-event-id="a"]');
+    const time = () => chip().querySelector(".rv-SchedulerEvent-time")!.textContent!;
+    const english = time();
+    expect(english).toContain("AM");
     await t.set({ locale: "de-DE", strings: { scheduler: "Planer", today: "Jetzt" } });
     expect(t.root.getAttribute("aria-label")).toBe("Planer");
     expect(t.q(".rv-SchedulerToolbar-today").textContent).toBe("Jetzt");
     expect(t.q(".rv-SchedulerToolbar-title").textContent).toContain("März");
+    expect(time()).not.toContain("AM");
+    expect(chip().getAttribute("aria-label")).toContain(time());
+    await t.set({ locale: "en-US" });
+    expect(time()).toBe(english);
   });
 
   it("timeZone moves a zoned event on the visible time axis", async () => {

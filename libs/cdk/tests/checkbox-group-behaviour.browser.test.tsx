@@ -2,10 +2,11 @@
 // Changes: `useCheckboxGroupState` / `useCheckboxGroup` / `useCheckboxGroupItem` → `createCheckboxGroupState` /
 // `checkboxGroupProps` / `checkboxGroupItemProps`; `render` from `@rivetjs/runtime/testing` (Chromium); queries via
 // `@testing-library/dom` `within`; `useRef` → `ref()`; `isInvalid` is an accessor; `jest.fn` → `vi.fn`; the item
-// label/input bags are spread as returned (accessor values are read by the spread bindings).
+// label/input bags are spread as returned (accessor values are read by the spread bindings); `rest.x ??= …` → `mergeProps`.
 import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import "@rivetjs/testing/jest-dom";
 import { ref as createRef } from "@rivetjs/runtime/dom";
+import { mergeProps } from "@rivetjs/runtime/props";
 import { cleanup, render } from "@rivetjs/runtime/testing";
 import { within } from "@testing-library/dom";
 import { userEvent } from "@testing-library/user-event";
@@ -17,10 +18,10 @@ afterEach(cleanup);
 type ItemProps = AriaCheckboxGroupItemProps & { children?: string };
 
 function Checkbox(props: ItemProps & { checkboxGroupState: CheckboxGroupState }) {
-  const { checkboxGroupState, ...rest } = props;
+  const { checkboxGroupState, ...own } = props;
+  const rest = mergeProps({ validationBehavior: "native" as const }, own);
   const inputRef = createRef<HTMLInputElement>();
   const { children } = rest;
-  rest.validationBehavior ??= "native";
   const { inputProps, labelProps } = checkboxGroupItemProps(rest, checkboxGroupState, inputRef);
   return (
     <label {...labelProps}>

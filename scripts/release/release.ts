@@ -2,7 +2,7 @@
 // nothing is tagged, nothing leaves the machine except `npm publish --dry-run` (which uploads nothing).
 //
 //   node scripts/release/release.ts <major|minor|patch|prerelease|x.y.z[-pre]> [--preid alpha] [--tag <dist-tag>]
-//        [--apply] [--skip-package] [--skip-smoke] [--skip-e2e] [--publish | --registry <local url>]
+//        [--apply] [--skip-package] [--skip-smoke] [--skip-e2e] [--publish [--resume-from <lib|all-published>] | --registry <local url>]
 //
 //   1. version: current (all libs agree) → next
 //   2. changelog: conventional commits since the last `v*` tag (printed; `--apply` prepends it to CHANGELOG.md)
@@ -40,6 +40,7 @@ const step = (title: string) => console.log(`\n== ${title}`);
 /** Recovery skips only packages whose exact tarball is already published. */
 export function resumeIndex(libs: Lib[], from: string | undefined): number {
   if (!from) return 0;
+  if (from === "all-published") return libs.length;
   const index = libs.findIndex((lib) => lib.dir === from);
   if (index < 0) throw new Error(`unknown recovery package: ${from}`);
   return index;
@@ -47,6 +48,11 @@ export function resumeIndex(libs: Lib[], from: string | undefined): number {
 
 export function assertPublishedIntegrity(name: string, local: string, remote: unknown): void {
   if (!local || local !== remote) throw new Error(`${name}: published contents differ; refusing to skip this package`);
+}
+
+/** Verify all skipped uploads before allowing any further publication or a Git-only retry. */
+export function verifyPublished(packages: { name: string; integrity: string }[], count: number, lookup: (name: string) => unknown): void {
+  for (const { name, integrity } of packages.slice(0, count)) assertPublishedIntegrity(name, integrity, lookup(name));
 }
 
 /** The local path's pre-publish probe: same flags as the real publish, `--dry-run --offline` (no request to any host). */
@@ -185,15 +191,22 @@ export function main(argv: string[]): void {
     }
     assertNpmTargets(local, npmArgs, process.env);
   }
-  // Check every skipped package before uploading any new package. Registry errors, pending scans,
-  // and different tarballs all stop recovery rather than silently accepting an inconsistent release.
-  for (const lib of libs.slice(0, resume)) {
-    const packed = JSON.parse(sh("npm", ["pack", lib.dist, "--dry-run", "--json"], { capture: true, stdoutOnly: true }));
-    const published = JSON.parse(
-      sh("npm", ["view", `${lib.name}@${next}`, "dist.integrity", "--json", "--registry", "https://registry.npmjs.org/"], { capture: true, stdoutOnly: true }),
+  if (values.publish) {
+    const packages = libs.map((lib) => {
+      const packed = JSON.parse(sh("npm", ["pack", lib.dist, "--dry-run", "--json"], { capture: true, stdoutOnly: true }));
+      const integrity = packed[0]?.integrity;
+      if (!integrity) throw new Error(`${lib.name}: missing package integrity`);
+      return { name: lib.name, integrity };
+    });
+    const manifest = { source: process.env.GITHUB_SHA, version: next, tag, packages };
+    writeFileSync(join(ROOT, "dist/release-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+    // Verify the entire skipped prefix before the first upload, including a retry after the final publish.
+    verifyPublished(packages, resume, (name) =>
+      JSON.parse(
+        sh("npm", ["view", `${name}@${next}`, "dist.integrity", "--json", "--registry", "https://registry.npmjs.org/"], { capture: true, stdoutOnly: true }),
+      ),
     );
-    assertPublishedIntegrity(lib.name, packed[0]?.integrity, published);
-    console.log(`  verified existing ${lib.name}@${next}: identical tarball`);
+    if (resume) console.log(`  verified ${resume} published tarballs for ${next}`);
   }
   for (const lib of libs.slice(resume)) {
     if (local) {

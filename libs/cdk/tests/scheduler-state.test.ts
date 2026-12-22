@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { signal } from "@rivetjs/reactivity";
 import { CalendarDateTime } from "../date/CalendarDate.ts";
+import { formatString } from "../i18n/index.ts";
 import { dayFromCivil } from "../scheduler/dates.ts";
 import { schedulerMessages, schedulerString, schedulerStrings } from "../scheduler/intl.ts";
 import type { SchedulerEvent, SchedulerVisibleRange } from "../scheduler/layout.ts";
@@ -498,6 +499,16 @@ describe("scheduler intl", () => {
     const many = schedulerString(pl, "moreEventsLabel", { count: 5, date: "x" }, "pl-PL");
     expect(few).not.toBe(many);
     expect(schedulerString(schedulerStrings("ja-JP"), "moreEvents", { count: 2 }, "ja-JP")).toContain("2");
+  });
+
+  it("formats repeated labels like the browser, including overrides and literal placeholders", () => {
+    const custom = schedulerStrings("en-US", { eventLabel: "{title} {start}{end} {title} {missing}" });
+    for (const strings of [...Object.values(schedulerMessages), custom]) {
+      for (const title of ["A {start}", "$& <B>"]) {
+        const vars = { title, start: "09:00", end: "11:00" };
+        expect(schedulerString(strings, "eventLabel", vars, "en-US")).toBe(formatString(strings.eventLabel, vars));
+      }
+    }
   });
 
   it("flat keys interpolate {name}", () => {

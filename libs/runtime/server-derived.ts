@@ -57,7 +57,7 @@ import { _onSuspense, _SUSPENSE } from "./server-suspense-slot.ts";
 import type { AsyncStream } from "./server-async.ts";
 import { _CLASSES, _builtinKinds, _setUnrecorded, createEncoder, serialize, typeName } from "./resume-format.ts";
 import type { BoundaryRecord, ClassHooks, ClassRegistry, DerivedAsync, DerivedDom, FlushTail, TableEntry } from "./resume-format.ts";
-import { encodeTail, tailPieces } from "./server-tail.ts";
+import { encodeTail, tailOf as wireTail, tailPieces } from "./server-tail.ts";
 import { DOM_DATA_SERVER, derivedDom } from "./dom-data-derived.ts";
 import type { DomList } from "./server-derived-dom.ts";
 import {
@@ -75,10 +75,8 @@ import {
 import { _onEager, _onIsland, _onWeak } from "./derived-eager.ts";
 import type { DerivedIsland } from "./derived-eager.ts";
 import type { ListPlan, ServerValue } from "./server.ts";
-import { _idScope } from "./id.ts";
 import { omitted } from "./omitted.ts";
 import { _trigger, EFFECT, ONLY as ONLY_KIND } from "./server-trigger.ts";
-import type { ShellHole, ShellHookOptions, ShellSeal, _FrameSignals as FrameSignals } from "./server-shell.ts";
 import { DEV } from "#dev";
 
 /** Boundary flags (`_rB`'s `flags`; wire `BoundaryRecord[2]`); the compiler sets `INDEPENDENT` / `ATTR`. */
@@ -245,8 +243,6 @@ export interface DerivedRender {
   wakeup: (() => void) | null;
   /** The swap add-on (`$rD`) is on the page. */
   addon: boolean;
-  /** Shell cache (`server-shell.ts`, DERIVED-C3): the derived half of a stored shell's fill / replay / H-holes hit. */
-  readonly shell: DerivedShell;
   /** H-holes hit: boundaries numbered below it are the stored shell's (their keyed state is not this render's). */
   base: number;
   /** H-holes hit: the next `Async` is a retained hole (its unit key and place, as the fill counted them). */
@@ -291,32 +287,6 @@ export interface DerivedSeal {
   /** Per retained hole (`Async` id order): its unit key and place. */
   readonly holes: readonly (readonly [b: number, k: number])[];
 }
-/** @internal The shell cache's view of a derived render (`server-shell.ts` calls it through `DerivedRender.shell`). */
-export interface DerivedShell {
-  /** `shellHook`'s root tail of a derived render: fill (seal / retained holes) or replay (muted); true = written nothing. */
-  tail(
-    ctx: DerivedRender,
-    options: ShellHookOptions,
-    recorder: Recorder,
-    kept: ShellHole[] | null,
-    refused: string | null,
-    reset: () => void,
-    frameSignals: FrameSignals,
-  ): boolean;
-  /** Replay: the shell tail writes nothing; its records count as written (the segments number on from them). */
-  mute(ctx: DerivedRender): void;
-  /** Fill, at the cut: the numbering for H-holes hits, or why not. */
-  seal(ctx: DerivedRender): DerivedSeal | string;
-  /** H-holes hit: before the holes run (the content numbers on from the fill's shell). */
-  begin(ctx: DerivedRender, seal: DerivedSeal): void;
-  /** H-holes hit: run hole `i` (`fn` constructs its `Async`) under this render's recorder. */
-  hole<T>(ctx: DerivedRender, seal: DerivedSeal, i: number, fn: () => T): T;
-  /** Fill, once its holes ended: why hits cannot re-run the holes alone (their content's reads woke shell boundaries). */
-  crossed(ctx: DerivedRender, seal: DerivedSeal): string | null;
-  /** A keyed signal getter's signal (`_rSig` wraps it), else undefined. */
-  source(ctx: DerivedRender, fn: object): (() => unknown) | undefined;
-}
-
 /** A pending `Async` of a derived render (wire: `BoundaryTail.a`). */
 interface DerivedAsyncState {
   id: number;
@@ -392,7 +362,6 @@ export function createDerived(): DerivedRender {
     segment: null,
     wakeup: null,
     addon: false,
-    shell: SHELL,
     base: 0,
     forced: null,
     sources: options && (options as { shell?: unknown }).shell ? new WeakMap() : null,
@@ -523,7 +492,7 @@ export interface StreamingResumableOptions extends ResumableOptions {
 }
 /** @internal `server-shell.ts`: at the root tail; true = the tail writes nothing (a replay). */
 export interface ShellHook {
-  tail(recorder: Recorder): boolean;
+  tail(recorder: Recorder, flush: (ctx: DerivedRender) => void): boolean;
   /** A streamed top-level `Async` (its props, its root owner) whose compiler fact marks it retainable (`$hole`, PPR-T6). */
   hole?(props: object, owner: Owner | null | undefined): void;
   /** H-holes hit: the request's deferred loader promises per data slot. */
@@ -719,7 +688,7 @@ const tailOf = (recorder: Recorder) => (): ServerValue =>
     islandStyleMarkup(recorder.derived),
     recorder.derived.held !== null
       ? heldContents(recorder.derived, () => derivedTail(recorder.derived))
-      : recorder.options.shell?.tail(recorder)
+      : recorder.options.shell?.tail(recorder, flush)
         ? null
         : derivedTail(recorder.derived),
   ] as ServerValue;
@@ -2943,12 +2912,15 @@ export function derivedTail(ctx: DerivedRender): ServerValue {
   // IDLE-PREFETCH: the lazy parts the fetch-ahead list reaches (`data-fl`), fetched after it (not on lite pages).
   const later = ahead && manifest.lazy && !tail.l ? fetchLater(manifest, ahead) : "";
   // (Encoded after the fetch-ahead list: encoding rewrites the records' names in place.)
-  const pieces = tailPieces(tail);
+  const wire = wireTail(tail);
+  // Only a compressed run replaces multiple boundary records with one entry.
+  const hasRuns = wire.b.length !== tail.b.length;
+  const pieces = tailPieces(wire);
   let events = "";
   dragTypes(ctx.events);
   for (const type of ctx.events) if (!DEFAULT_TYPES.has(type)) events += events ? " " + type : type;
   const boot = ctx.boot ? visibleBoot(ctx) : null,
-    cut = loaderCuts(ctx, tail, events, boot, !!ahead && when === "intent");
+    cut = loaderCuts(ctx, tail, events, hasRuns, boot, !!ahead && when === "intent");
   // (`later` is a function of the manifest and `ahead`.)
   const key =
     cut +
@@ -3112,7 +3084,7 @@ const DERIVED_LOADERS = [
 // HTMLBYTES: per [variant, cut bits] the loader with those parts deleted, made on first use.
 const LOADERS: string[] = [];
 const loaderOf = (variant: number, cut: number): string =>
-  (LOADERS[variant * 64 + cut] ??= DERIVED_LOADER_CUTS.reduce(
+  (LOADERS[cut * DERIVED_LOADERS.length + variant] ??= DERIVED_LOADER_CUTS.reduce(
     (loader, pairs, bit) => (cut & (1 << bit) ? pairs.reduce((l, [from, to]) => l.replace(from, () => to), loader) : loader),
     DERIVED_LOADERS[variant]!,
   ));
@@ -3122,11 +3094,12 @@ const loaderOf = (variant: number, cut: number): string =>
  * `k` — their `data-rk` / `data-rv-capture` belong to widgets whose handlers make their record listen —, only when the
  * listened types cover every record the loader can meet (no `Async`: a streamed record listens to everything; no shell
  * cache render, no island); 4 the `invalid` / `contextmenu` hold without either in `data-events`; 8 the document click
- * listeners' match without `data-g`; 16 the hover hold + pruning of `intent` pages on any other `data-fw`; 32 the
+ * listeners' match without `data-g`; 16 the hover hold + pruning outside intent pages; 32 the run decoder without runs; 64 the
  * `data-boot` checks without `data-boot`.
  */
-function loaderCuts(ctx: DerivedRender, tail: FlushTail, events: string, boot: string | null, intent: boolean): number {
-  let cut = (/(?:^| )(?:invalid|contextmenu)(?: |$)/.test(events) ? 0 : 4) | (ctx.clicks ? 0 : 8) | (intent ? 0 : 16) | (boot === null ? 32 : 0);
+function loaderCuts(ctx: DerivedRender, tail: FlushTail, events: string, hasRuns: boolean, boot: string | null, intent: boolean): number {
+  let cut =
+    (/(?:^| )(?:invalid|contextmenu)(?: |$)/.test(events) ? 0 : 4) | (ctx.clicks ? 0 : 8) | (intent ? 0 : 16) | (hasRuns ? 0 : 32) | (boot === null ? 64 : 0);
   if (ctx.listened && !ctx.asyncs.length && ctx.base === 0 && ctx.sources === null && !ctx.lean.length && !tail.i) {
     let typed = false,
       keys = !tail.k,
@@ -3152,110 +3125,3 @@ export function derivedPatch(ctx: DerivedRender, marker: number): string {
   const tail = flush(ctx);
   return tail ? '<script type="rivet/boundaries" data-patch="' + marker + '">' + encodeTail(tail) + "</script>" : "";
 }
-
-// ---- Shell cache (DERIVED-C3, 2026-10-21) ----
-// A stored shell of a derived page (router route rule `shell`, `server-shell.ts`): the prefix ends after the derived tail
-// (boundaries script + loader). Muted replay: the shell renders again, its tail is flushed (records count as written) but
-// not written. H-holes: the fill retains its top-level `Async` holes (`$hole`) with their unit key / place and the next
-// boundary id; a hit renders no shell, re-runs each hole under its frame with this render's recorder (`hole`: the fill's
-// key / place forced, content boundaries numbered from the fill's `next`), and its patches carry what the fill's did — not
-// wake lists from the content's reads of shell boundaries: a fill whose content made one keeps the entry on replays.
-const DERIVED_SEAL: ShellSeal = Object.freeze({ d: 1 });
-/**
- * The shell tail of a derived render (DERIVED-C3; `server-shell.ts` `shellHook` calls it as `DerivedShell.tail`, so servers
- * of serialized builds carry none of it): the tail is the boundaries script + the loader, values only (no
- * numbering to seal or thaw). Fill: the default tail writes (the prefix ends after it); with `holes`, the top-level holes
- * retained with the derived recorder's keys and numbering. Replay: the tail is flushed, not written; an H-holes hit checks
- * its holes against the fill's.
- */
-function shellTail(
-  derived: DerivedRender,
-  options: ShellHookOptions,
-  recorder: Recorder,
-  kept: ShellHole[] | null,
-  refused: string | null,
-  reset: () => void,
-  frameSignals: FrameSignals,
-): boolean {
-  // Not covered: no stream.
-  const covered = derived.stream;
-  const replay = options.replay;
-  if (!replay) {
-    if (options.holes) {
-      const seal = covered ? SHELL.seal(derived) : null;
-      const why = !covered
-        ? "no streamed resumable state of the derived model"
-        : typeof seal === "string"
-          ? seal
-          : (refused ??
-            ((kept ??= []).length === 0
-              ? "no streamed boundary"
-              : kept.length !== derived.asyncs.length
-                ? "a streamed boundary is not a top-level `Async` the compiler marked `$hole`"
-                : null));
-      const scope = why === null ? runWithOwner(kept![0]!.pin, _idScope) : null;
-      if (why !== null || !scope) options.holes(null, why ?? "no id scope");
-      else {
-        const sealed = seal as DerivedSeal;
-        options.holes(
-          {
-            holes: kept!,
-            n: recorder.next,
-            ids: scope.n,
-            prefix: scope.prefix,
-            watch: frameSignals(kept!, (fn) => SHELL.source(derived, fn)),
-            derived: sealed,
-            check: () => SHELL.crossed(derived, sealed),
-          },
-          null,
-        );
-      }
-      reset();
-    }
-    if (covered) options.seal?.(DERIVED_SEAL);
-    options.cut?.();
-    return false;
-  }
-  if (!covered) {
-    options.mismatch?.("the replay's page has no streamed resumable state of the derived model");
-    options.cut?.();
-    return false;
-  }
-  const retained = options.retained;
-  if (retained) {
-    const holes = retained.derived?.holes ?? [];
-    if (derived.asyncs.length !== holes.length) options.mismatch?.("the hit opened " + derived.asyncs.length + " boundaries, the stored shell " + holes.length);
-    else if (derived.asyncs.some((a, i) => a.id !== i + 1 || a.b !== holes[i]![0] || a.k !== holes[i]![1]))
-      options.mismatch?.("the hit's boundaries number differently from the stored shell's");
-  }
-  SHELL.mute(derived);
-  options.cut?.();
-  return true;
-}
-
-const SHELL: DerivedShell = {
-  tail: shellTail,
-  mute: (ctx) => void flush(ctx),
-  seal(ctx) {
-    if (ctx.asyncs.some((a) => a.state !== 0 || a.parent !== null)) return "a hole's content rendered before the shell ended";
-    return { next: ctx.next, holes: ctx.asyncs.map((a) => [a.b, a.k] as const) };
-  },
-  begin(ctx, seal) {
-    ctx.next = ctx.base = seal.next;
-  },
-  hole(ctx, seal, i, fn) {
-    ctx.forced = seal.holes[i] ?? null;
-    try {
-      return withDerived(ctx, fn);
-    } finally {
-      ctx.forced = null;
-    }
-  },
-  crossed(ctx, seal) {
-    for (const [id, readers] of ctx.wake)
-      if (+id.slice(0, id.indexOf(".")) < seal.next)
-        for (const reader of readers) if (reader >= seal.next) return "a hole's content reads keyed state of a shell boundary (wake list)";
-    return null;
-  },
-  source: (ctx, fn) => ctx.sources?.get(fn),
-};

@@ -259,3 +259,33 @@ test("build: prop joins drop the provider in pass 2 of a co-load build when no c
     (needed ? assert.match : assert.doesNotMatch)(await run(entry, dir), merged, `pass 2 (${entry})`);
   }
 });
+
+test("reusing a plugin after edits or removal makes the same merge decisions as a clean build", async () => {
+  const entry = join(root, "rebuild.ts");
+  const dependency = join(root, "override.ts");
+  const plugin = rivet();
+  const bundle = async (instance: ReturnType<typeof rivet>) => {
+    const result = (await build({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      plugins: [instance],
+      build: { write: false, minify: false, rollupOptions: { input: entry } },
+    })) as Rollup.RollupOutput;
+    return result.output
+      .filter((chunk) => chunk.type === "chunk")
+      .map((chunk) => chunk.code)
+      .join("\n");
+  };
+  const plain = 'export const style = { class: "w-full" };';
+  await writeFile(entry, 'import { style } from "./override.ts"; console.log(style);');
+  await writeFile(dependency, plain);
+  assert.doesNotMatch(await bundle(plugin), /provideMerge/);
+  await writeFile(dependency, 'export const style = { class: ["w-full", window.name].join(" ") };');
+  const clean = await bundle(rivet());
+  assert.match(clean, /provideMerge/);
+  assert.equal((await bundle(plugin)) === clean, true, "changed override");
+  await rm(dependency);
+  await writeFile(entry, plain + " console.log(style);");
+  assert.equal((await bundle(plugin)) === (await bundle(rivet())), true, "removed import");
+});

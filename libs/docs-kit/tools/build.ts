@@ -9,6 +9,7 @@ import { mb, memoryBudget, watchMemory } from "./memory.ts";
 import { loadApp } from "./app.ts";
 import type { ExampleData } from "../components/types.ts";
 import { coloadBuild } from "./coload.ts";
+import { buildCacheOn } from "./build-cache.ts";
 import { prunedNote, renderPages } from "./pages.ts";
 
 export interface BuildOptions {
@@ -19,7 +20,7 @@ export interface BuildOptions {
   /** Output dir (default `<root>/dist`): `<dist>/client`, `<dist>/server`. */
   dist?: string;
   /**
-   * Reuse the checks of unchanged example frame pages and the per-page pass results (code tokens, critical CSS:
+   * Reuse checks for unchanged examples, co-load plans and per-page results (code tokens, critical CSS:
    * `build-cache.ts`) of earlier builds (default true; `false` = `--no-cache`).
    */
   cache?: boolean;
@@ -81,7 +82,7 @@ export interface SiteBuildOptions {
   /** Example checks (default true): `false` skips them; `{ cache: false }` re-checks every example. */
   checks?: boolean | { cache: boolean };
   /**
-   * Persistent per-page pass results (default true, env `DOCS_KIT_BUILD_CACHE=0` = off; `build-cache.ts`): code tokens
+   * Persistent co-load plans and per-page results (default true, env `DOCS_KIT_BUILD_CACHE=0` = off; `build-cache.ts`): code tokens
    * (`highlight-pages.ts`) and critical CSS (`critical-css.ts`) of unchanged inputs are reused. Byte-identical output.
    */
   pageCache?: boolean;
@@ -118,13 +119,12 @@ export async function buildSite(root: string, options: SiteBuildOptions): Promis
   for (const dir of ["client", "server"]) await rm(resolve(dist, dir), { recursive: true, force: true });
   // In a child process: its ~1.9 GB (rolldown + module graph) is released before prerender and the Chromium checks.
   // Co-load passes (`coload.ts`): shared chunks the pages always fetch together are merged (incremental: the previous plan).
-  await coloadBuild(root, { dist, graph: true, lean: true, log, ...(options.incremental ? { reuse: options.incremental.previous } : {}) });
+  const pageCache = options.pageCache !== false && buildCacheOn();
+  await coloadBuild(root, { dist, cache: pageCache, graph: true, lean: true, log, ...(options.incremental ? { reuse: options.incremental.previous } : {}) });
   lap("vite");
   const client = resolve(dist, "client");
   // Prerender, code colouring, host files, AI outputs: in a child process too (`pages.ts`): the server bundle and the
   // prerender's memory are released before the Chromium checks.
-  const { buildCacheOn } = await import("./build-cache.ts");
-  const pageCache = options.pageCache !== false && buildCacheOn();
   const { base, ...report } = await renderPages(root, { dist, pageCache, ...(options.incremental ? { incremental: options.incremental } : {}) }, log);
   lap("prerender");
   if (options.checks !== false) {

@@ -79,11 +79,11 @@ const messages = signal(0);
 Rules:
 
 - **Read props where you show them.** `props.count` inside JSX, `computed`, handlers or effects stays live. `const n = props.count;` in the component body reads once.
-- **Destructuring reads once.** `function Badge({ count }) { … {count} … }` copies the value when the component is created and loses updates. Use `props.count`, or `splitProps` / `mergeProps` to forward and default props.
+- **Destructured props are live too.** `function Badge({ count = 0, ...rest }) { … {count} … }` follows the parent: the compiler turns each read of `count` into a read of the prop. It also covers `const { count } = props` in the component body. See [destructuring props](#destructuring-props).
 - **JSX spreads stay live, object spreads do not.** `<button {...props} />` and `<Card {...props} />` follow later changes. A JavaScript object spread (`const copy = { ...props }`, `Object.assign`) reads every getter once. Use `mergeProps` and `splitProps` to combine or split props without reading them.
 - **Accessor props still work.** A prop typed `() => number` (`count={messages}`) is just a function the child calls. Use it for values the child also writes (`Signal<number>`), or when you want an explicit accessor.
-- **Getters re-run on every read.** A prop holding JSX (`icon={<Star />}`) creates new nodes each time the child reads it. Read it once, or pass a render function.
-- **Resumed pages.** The parent rebuilds live getters when it adopts, and the child reads those getters as in a client render. Destructuring or copying a prop still reads it once; resuming does not make that snapshot reactive. Use `props.count` in the binding that should update.
+- **Getters re-run on every read, destructured or not.** A prop holding JSX (`icon={<Star />}`) creates new nodes each time the child reads it, and `store={createStore({})}` creates a new store. Create the value first and pass the variable, read it once (`const s = props.store`), or pass a render function.
+- **Resumed pages.** The parent rebuilds live getters when it adopts, and the child reads those getters as in a client render, through `props.count` or a destructured `count`. Copying a prop (`const n = props.count`) reads it once; resuming does not make that snapshot reactive.
 
 ```tsx
 import { mergeProps, splitProps } from "@rivetjs/runtime/props";
@@ -95,6 +95,27 @@ export function Button(props: { size?: "sm" | "md"; class?: string; children?: C
   return <button class={`btn-${own.size}`} {...rest} />;
 }
 ```
+
+### Destructuring props
+
+```tsx title="src/components/Meter.tsx"
+export function Meter({ value, max = 100, label: name, ...rest }: { value: number; max?: number; label: string; id?: string }) {
+  const percent = () => (value / max) * 100;
+  return (
+    <p {...rest}>
+      {name}: {percent()}%
+    </p>
+  );
+}
+```
+
+`value`, `max`, `name` and everything in `rest` follow the parent. The rules:
+
+- **Which functions.** A component at the top level of a `.tsx` / `.jsx` module: a capitalized function that renders JSX and takes one parameter. Also `const { … } = props` in its body, and `const [own, rest] = splitProps(props, […])`. Hooks, helpers and `let { … } = props` copy the values, as in plain JavaScript.
+- **When it is read matters.** `const double = value * 2` in the body still reads once. Use a function, a `computed` or the JSX expression itself.
+- **Defaults** apply while the prop is `undefined`, not for `null`. A default that creates an object, an array or a function is created once per component.
+- **Read-only.** `value++`, `value = 1`, `rest.id = "a"` and `delete rest.id` are compile errors ([RV1018](../../errors/RV1018.md)). Keep a changing copy in a signal; use `mergeProps` or `splitProps` to change what `rest` holds.
+- **Nested patterns** (`{ user: { name } }`) are live. A default or a rest inside one, an array pattern and a computed key are compile errors ([RV1019](../../errors/RV1019.md)).
 
 ## Children
 
@@ -141,7 +162,7 @@ See [Vite setup](/guides/tooling/vite.md#resume-options).
 ## Common mistakes
 
 - **Expecting the component to run again.** It does not. Put changing values in signals and read them in JSX. See [the component did not run again](/gotchas/component-did-not-run-again.md).
-- **Destructuring props.** `function Badge({ count })` copies `count` once. Read `props.count`. See [props are live](#props-are-live).
+- **Computing from a prop in the component body.** `const double = props.count * 2` (or `count * 2` with a destructured `count`) runs once. Write `const double = () => props.count * 2`. See [props are live](#props-are-live).
 - **Passing `count` when the child wants a value.** `count={count}` passes the signal itself; the child must call it (`props.count()`). Pass `count={count()}` for a live value, and the signal only when the child writes it.
 - **Turning off `resume.appModules` and not listing the file.** The page renders, but clicks do nothing.
 - **Using `style="..."`.** Style strings are compile errors. Use classes, a style object (`style={{ color: c() }}`) or `style:color={c()}`. See [spread props and style](/gotchas/spread-props-and-style.md).

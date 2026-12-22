@@ -35,10 +35,10 @@ it("props in live code: computeds, bindings, handlers and list sources read the 
       "__rivetLr.p",
     ),
   );
-  // A destructured parameter has no name to declare.
-  assert.equal(
-    because(HEAD + `export function App({ step }) { const n = signal(0); return <button onClick={() => n.set(step)}>{n()}</button>; }`),
-    "props pattern",
+  // A destructured parameter reads the same props object (`live_props.rs`).
+  assert.match(
+    flat(HEAD + `export function App({ step }) { const n = signal(0); return <button onClick={() => n.set(step)}>{n()}</button>; }`)!,
+    /const __props = __rivetLr\.p; .*"click", \(\) => n\.set\(__props\.step\)\);/,
   );
 });
 

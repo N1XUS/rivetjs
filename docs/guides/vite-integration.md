@@ -42,6 +42,7 @@ Tailwind remains an application build dependency; it is not a Rivet runtime depe
 - `data:` allowed only on media sources — `img`/`source` `src`/`srcset`, `video` `src`/`poster`, `audio` `src` — and only `data:image/*` (not `image/svg+xml`), `data:video/*`, `data:audio/*`. `track`, `iframe`, `embed`, `link imagesrcset`, `a href`: never.
 - Static literal → compile error `Unsafe URL attribute` (RV1101), both targets.
 - Dynamic value (server `attribute`/compiled slots/list mounts/resume bindings/`Dynamic`/spread `{...x}`, DOM `bindAttribute`/spread keys) → rendered as `about:invalid#rivet`; no throw, SSR completes (no 500 from user-controlled hrefs), DOM effect does not fail.
+- Outside URL attributes: `safeHref(url)` from `@rivetjs/runtime/url` applies the `<a href>` rule to a string (cdk synthetic links: `data-href` on rows / tags / tree items and the temporary anchor that opens them).
 - `#dev` (`development` condition): `console.warn` once per attribute + scheme (DOM: + component name); spread values too (DOM: accessor values checked when read). Production: silent, no extra code (DOM check lives in the dev façade `dev/dom.ts`).
 - Server media context: the compiler emits the attribute namespace `"media"` for media source attributes (`attribute("src", v, "media")`); other output unchanged.
 - Shared rule: [url.ts](../../libs/runtime/url.ts) (runtime) and [html.rs](../../libs/compiler/rust/src/html.rs) (compiler); tests: [url.test.ts](../../libs/runtime/tests/url.test.ts).

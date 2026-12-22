@@ -160,7 +160,7 @@ test("tailPieces: joined pieces are exactly encodeTail (long fields alone, short
     { b: [rec(1, 0, "App", ["x"])], c: { "2": 8 }, d: big(50) as unknown as FlushTail["d"] },
   ];
   for (const t of cases) {
-    const pieces = tailPieces(copy(t), "/assets/");
+    const pieces = tailPieces(tailOf(copy(t), "/assets/"));
     assert.equal(pieces.join(""), encodeTail(copy(t), "/assets/"));
     assert.ok(pieces.length === 1 || pieces.some((p) => p.length >= 512), "a long field is a piece of its own");
   }

@@ -3,7 +3,9 @@
 // docs/design/specs/2026-10-12-route-cache.md. Pay-per-use: `createApp` imports this module only when the app has
 // rules. Web-standard (Web Crypto; no Node APIs): every adapter gets the cache, the node adapter also takes the
 // `ROUTE_CACHE` fast path (a hit before any `Request` is built).
+import { KEPT_304, notModified } from "./validators.ts";
 import type { AppHandler } from "./handler.ts";
+import { FillBuffer } from "./cache-body.ts";
 import { DIRECT_BODY, type DirectBody } from "./body.ts";
 import type { CSPOptions } from "../shared/csp.ts";
 import { hashPolicy, noncedSources } from "../shared/csp-hash.ts";
@@ -90,7 +92,10 @@ export interface ShellRule {
 export type RouteRules = Readonly<Record<string, RouteRule>>;
 /** Bounds of the in-process page store (`createApp({ routeCache })`). */
 export interface RouteCacheOptions {
-  /** Stored bytes — bodies, their br / gzip copies, keys, headers (default 32 MiB); a page over a quarter of it is never stored. */
+  /**
+   * Stored bytes (bodies, compressed copies, keys and headers, default 32 MiB). In-progress page bodies
+   * share a separate budget of the same size. A single page can use at most a quarter of either budget.
+   */
   readonly maxBytes?: number;
   /** Stored pages (default 5000). */
   readonly maxEntries?: number;
@@ -330,14 +335,26 @@ export function compileRules(rules: RouteRules, origin = false): (pathname: stri
   };
 }
 
+interface Filling {
+  readonly path: string;
+  readonly tags: readonly string[];
+  void: boolean;
+}
+
+interface PageFill extends Filling {
+  readonly buffer: FillBuffer;
+  readonly refresh: boolean;
+}
+
 /** Bounded page store, CLOCK eviction (a hit sets one bit). Shell entries (`shell-cache.ts`) live here too (key `…\0shell`). */
 class Store {
   readonly pages = new Map<string, CachedPage>();
   /** Shell cache: rejected fills per route id (3 in a row → no more attempts until a `revalidate()`). */
   readonly sticky = new Map<string, number>();
   bytes = 0;
+  buffered = 0;
   /** Fills running now (`path`, `tags`): a `revalidate()` matching one voids it (it answers but does not store). */
-  readonly filling = new Set<{ readonly path: string; readonly tags: readonly string[]; void: boolean }>();
+  readonly filling = new Set<Filling>();
   readonly maxBytes: number;
   readonly maxEntries: number;
   readonly base: string;
@@ -396,7 +413,7 @@ const encodeSegment = (segment: string): string => {
 };
 /**
  * The router's view of a raw pathname: `match` — segments percent-decoded (a decoded `/` stays `%2F`: one segment),
- * what rules match and keys use; `canonical` — the raw path is that path's one encoding (only those are stored, so
+ * what rules and invalidations match; `canonical` — the raw path is that path's one encoding (only those are stored, so
  * `/%61dmin` neither escapes an `/admin/**` rule nor adds a copy of `/admin`). Malformed escapes: not canonical.
  */
 export function normalPath(pathname: string): { readonly match: string; readonly canonical: boolean } {
@@ -457,20 +474,7 @@ function dropLocal(target: { readonly path?: string; readonly tag?: string }): n
   return dropped;
 }
 
-/** `If-None-Match` (weak comparison) / `If-Modified-Since` (when no `If-None-Match`) hold for `page`. */
-export function notModified(page: CachedPage, match: string | null | undefined, since: string | null | undefined): boolean {
-  if (match) {
-    if (match.trim() === "*") return true;
-    const own = page.etag.slice(2);
-    for (const tag of match.split(",")) if (tag.trim().replace(/^W\//, "") === own) return true;
-    return false;
-  }
-  if (!since) return false;
-  const date = Date.parse(since);
-  return date === date && page.modifiedAt <= date;
-}
-/** Headers a 304 repeats (RFC 9110 15.4.5). */
-const KEPT_304 = new Set(["cache-control", "etag", "last-modified", "vary", "expires", "content-location"]);
+export { notModified } from "./validators.ts";
 
 /** Content-Security-Policy handling of stored pages (from `createApp` `csp`). */
 export interface CachePolicy {
@@ -528,37 +532,17 @@ const varyNames = (value: string | null): string[] =>
         .map((name) => name.trim().toLowerCase())
         .filter(Boolean)
     : [];
-/** The whole body of a rendered page: from the renderer's slabs (`DIRECT_BODY`) when it has them, else its stream. */
-function bodyOf(response: Response): Promise<Uint8Array> {
-  const direct = (response as { [DIRECT_BODY]?: DirectBody })[DIRECT_BODY];
-  if (!direct || response.body?.locked) return response.arrayBuffer().then((buffer) => new Uint8Array(buffer));
-  return new Promise((resolve, reject) => {
-    const chunks: Uint8Array[] = [];
-    const releases: (() => void)[] = [];
-    let size = 0;
-    const attached = direct({
-      // Views into pooled slabs: held (not released) until the end, then copied once.
-      write(chunk, done) {
-        chunks.push(chunk);
-        releases.push(done);
-        size += chunk.byteLength;
-        return undefined;
-      },
-      end() {
-        const body = new Uint8Array(size);
-        let at = 0;
-        for (const chunk of chunks) body.set(chunk, (at += chunk.byteLength) - chunk.byteLength);
-        for (const done of releases) done();
-        resolve(body);
-      },
-      error(error) {
-        for (const done of releases) done();
-        reject(error);
-      },
-    });
-    if (!attached) response.arrayBuffer().then((buffer) => resolve(new Uint8Array(buffer)), reject);
-  });
+/** A successful response can withdraw a public page. A transient failure keeps it for another retry. */
+function admission(response: Response, vary: string[], cache: Cache): "store" | "evict" | "retry" {
+  const { headers, status } = response;
+  if (headers.has("set-cookie") || status === 404 || status === 410 || (status >= 300 && status < 400)) return "evict";
+  if (!response.ok) return "retry";
+  if (vary.includes("*") || /\b(?:private|no-store)\b/i.test(headers.get("cache-control") ?? "")) return "evict";
+  if ((!cache.varies.length || cache.cookies) && vary.some((name) => CREDENTIALS.has(name))) return "evict";
+  if (status !== 200 || !response.body || !/^text\/html\b/i.test(headers.get("content-type") ?? "")) return "retry";
+  return "store";
 }
+
 /** A Response of known bytes that the node adapter writes without reading a stream (`DIRECT_BODY`). */
 function bytesResponse(body: Uint8Array | null, init: ResponseInit): Response {
   const response = new Response(body as Uint8Array<ArrayBuffer> | null, init);
@@ -588,8 +572,23 @@ const warn = (path: string, why: string) => {
 /** Refresh backoff after `failures` failed background renders: 1 s doubling to 5 min. */
 const backoff = (failures: number) => Math.min(1000 * 2 ** (failures - 1), 300_000);
 
+/** A complete oversized response can answer current waiters, but never enters the store. */
+interface Replay {
+  readonly key: string;
+  replay(method: string): Response;
+}
+
+/** A completed overflow can only use keys we knew before the render. */
+function replayable(response: Response, cache: Cache): boolean {
+  if (response.headers.has("content-security-policy")) return false;
+  const vary = varyNames(response.headers.get("vary"));
+  return admission(response, vary, cache) === "store" && vary.every((name) => cache.varies.includes(name));
+}
+
 /** A fill's stored page (null: not stored) and the response for its own request. */
 interface Filled {
+  readonly withdraw?: boolean;
+  readonly completed?: Replay;
   readonly page: CachedPage | null;
   readonly response: Response;
 }
@@ -603,7 +602,7 @@ export interface ShellHost {
   readonly dev: boolean;
   /** Build identity (the resume runtime's URL): part of each shell's `h`. */
   readonly build: string;
-  keyOf(cache: Cache, origin: string, path: string, search: string, header: HeaderOf): string;
+  keyOf(cache: Cache, pageUrl: string, search: string, header: HeaderOf): string;
   secondMiss(cache: Cache, search: string, header: HeaderOf): boolean;
   readonly doorkeeper: Set<string>;
   withHeaders(response: Response, headers: Resolved["headers"]): Response;
@@ -614,6 +613,7 @@ export type ShellServe = (
   context: Parameters<AppHandler>[1],
   resolved: Resolved,
   origin: string,
+  pathname: string,
   path: string,
   search: string,
 ) => Promise<Response> | undefined;
@@ -641,7 +641,7 @@ export function withRouteRules(
   // Keys of client-chosen input are stored on their second miss (`secondMiss`: attacker-chosen query strings,
   // hosts, header values never evict pages).
   const doorkeeper = new Set<string>();
-  const flights = new Map<string, Promise<CachedPage | null>>();
+  const flights = new Map<string, { result: Promise<CachedPage | Replay | null>; buffer: FillBuffer }>();
   // Keys whose page the credentials choose (`cookies: true` + `Vary: cookie`): never stored, so for a while requests
   // render once, as themselves, instead of an anonymous fill first (two renders per cookie request).
   const personal = new Map<string, number>();
@@ -658,7 +658,7 @@ export function withRouteRules(
   const below = (pathname: string): string | null =>
     !base ? pathname : pathname === base ? "/" : pathname.startsWith(base + "/") ? pathname.slice(base.length) : null;
 
-  const keyOf = (cache: Cache, origin: string, path: string, search: string, header: HeaderOf): string => {
+  const keyOf = (cache: Cache, pageUrl: string, search: string, header: HeaderOf): string => {
     let query = "";
     if (search && cache.query !== false) {
       if (cache.query === true) query = search;
@@ -669,9 +669,11 @@ export function withRouteRules(
         query = kept.size ? "?" + kept : "";
       }
     }
-    let key = origin + path + "\0" + query;
-    for (const name of cache.varies) key += "\0" + (header(name) ?? "");
-    for (const name of cache.learned) key += "\0" + (header(name) ?? "");
+    // Use the canonical URL spelling. Decoding for rule matching folds both %2F and %252F into %2F.
+    // Newlines cannot occur in header values, so an absent header stays distinct from an empty one.
+    let key = pageUrl + "\0" + query;
+    for (const name of cache.varies) key += "\0" + (header(name) ?? "\n");
+    for (const name of cache.learned) key += "\0" + (header(name) ?? "\n");
     return key;
   };
   /** The rule's cache for a request, or undefined when it bypasses the cache. */
@@ -697,7 +699,7 @@ export function withRouteRules(
     const { match, canonical } = normalPath(raw);
     const cache = cacheFor(resolve(match), method, origin, canonical, search, header);
     if (!cache) return undefined;
-    const page = store.get(keyOf(cache, origin, match, search, header));
+    const page = store.get(keyOf(cache, origin + pathname, search, header));
     if (!page || Date.now() >= page.fresh) return undefined;
     page.used = true;
     return page;
@@ -732,7 +734,7 @@ export function withRouteRules(
   const serve = (page: CachedPage, request: Request, state: string): Response => {
     page.used = true;
     const headers = new Headers();
-    const unchanged = notModified(page, request.headers.get("if-none-match"), request.headers.get("if-modified-since"));
+    const unchanged = notModified(page.etag, page.modifiedAt, request.headers.get("if-none-match"), request.headers.get("if-modified-since"));
     for (const [name, value] of page.headers) if (!unchanged || KEPT_304.has(name)) headers.set(name, value);
     headers.set("age", age(page, Date.now()));
     headers.set("x-rivet-cache", state);
@@ -748,16 +750,16 @@ export function withRouteRules(
    */
   async function fill(
     key: string,
-    origin: string,
-    path: string,
+    pageUrl: string,
+    filling: PageFill,
     search: string,
     cache: Cache,
     resolved: Resolved,
     request: Request,
     context: Parameters<AppHandler>[1],
   ): Promise<Filled> {
-    const filling = { path, tags: cache.tags, void: false };
-    store.filling.add(filling);
+    const { path } = filling;
+    const learnedAtStart = cache.learned.length;
     // Anonymous, visitor-neutral render: no credentials, no client address / per-visitor proxy headers (unless keyed).
     const sent = new Headers();
     request.headers.forEach((value, name) => {
@@ -765,78 +767,72 @@ export function withRouteRules(
     });
     const detached = new Request(request.url, { headers: sent });
     let platformRead = false;
-    let response: Response;
-    try {
-      const { address: _address, ...neutral } = context ?? {};
-      if (neutral.platform) {
-        // Adapter context can carry the original request (Node req/res, Netlify ctx, custom facts). Removing the
-        // Web Request's cookies cannot make those anonymous. Bindings in `env` are deployment-wide; other facts
-        // invalidate sharing, including reflection and reads made while the response body streams.
-        const note = (key: PropertyKey) => {
-          if (key !== "env") platformRead = true;
-        };
-        neutral.platform = new Proxy(neutral.platform, {
-          get: (target, key) => (note(key), Reflect.get(target, key, target)),
-          has: (target, key) => (note(key), Reflect.has(target, key)),
-          getOwnPropertyDescriptor: (target, key) => (note(key), Reflect.getOwnPropertyDescriptor(target, key)),
-          ownKeys: (target) => ((platformRead = true), Reflect.ownKeys(target)),
-          getPrototypeOf: (target) => ((platformRead = true), Reflect.getPrototypeOf(target)),
-        });
-      }
-      response = await handler(detached, neutral);
-    } catch (error) {
-      store.filling.delete(filling);
-      throw error;
-    }
-    let vary = varyNames(response.headers.get("vary"));
-    const shareable = () =>
-      response.status === 200 &&
-      response.body !== null &&
-      /^text\/html\b/i.test(response.headers.get("content-type") ?? "") &&
-      !response.headers.has("set-cookie") &&
-      !/\b(?:private|no-store)\b/i.test(response.headers.get("cache-control") ?? "") &&
-      !vary.includes("*") &&
-      // A credential-selected response needs keyed inputs, and must never share cookie visitors' fills.
-      !(vary.some((name) => CREDENTIALS.has(name)) && (!cache.varies.length || cache.cookies));
-    if (!shareable()) {
-      store.filling.delete(filling);
-      if (vary.some((name) => CREDENTIALS.has(name))) {
-        if (personal.size >= 10_000) personal.clear();
-        personal.set(key, Date.now() + PERSONAL_MS);
-      }
-      // Not stored, so not shared: a visitor whose credentials the anonymous render left out (`cookies: true`) gets
-      // a render of their own request (their cookie may choose the locale, the session, …).
-      if (request.headers.has("cookie") || request.headers.has("authorization")) {
-        void response.body?.cancel().catch(() => {});
-        response = await handler(request, context);
-      }
-      return { page: null, response: withHeaders(response, resolved.headers) };
-    }
-    // The whole page (a stream failure rejects: a miss answers 500).
-    let rendered: Uint8Array;
-    try {
-      rendered = await bodyOf(response);
-    } finally {
-      store.filling.delete(filling);
-    }
-    // A custom streamed Response may finish its headers while its body is being consumed. Admission and keys
-    // must use that final policy; the original snapshot could otherwise publish private bytes or Set-Cookie.
-    vary = varyNames(response.headers.get("vary"));
-    if (!shareable()) {
-      if (vary.some((name) => CREDENTIALS.has(name))) {
-        if (personal.size >= 10_000) personal.clear();
-        personal.set(key, Date.now() + PERSONAL_MS);
-      }
-      const own = request.headers.has("cookie") || request.headers.has("authorization");
-      return {
-        page: null,
-        response: withHeaders(
-          own
-            ? await handler(request, context)
-            : bytesResponse(request.method === "HEAD" ? null : rendered, { status: response.status, headers: response.headers }),
-          resolved.headers,
-        ),
+    const { address: _address, ...neutral } = context ?? {};
+    if (neutral.platform) {
+      // Adapter context can carry the original request (Node req/res, Netlify ctx, custom facts). Removing the
+      // Web Request's cookies cannot make those anonymous. Bindings in `env` are deployment-wide; other facts
+      // invalidate sharing, including reflection and reads made while the response body streams.
+      const note = (key: PropertyKey) => {
+        if (key !== "env") platformRead = true;
       };
+      neutral.platform = new Proxy(neutral.platform, {
+        get: (target, key) => (note(key), Reflect.get(target, key, target)),
+        has: (target, key) => (note(key), Reflect.has(target, key)),
+        getOwnPropertyDescriptor: (target, key) => (note(key), Reflect.getOwnPropertyDescriptor(target, key)),
+        ownKeys: (target) => ((platformRead = true), Reflect.ownKeys(target)),
+        getPrototypeOf: (target) => ((platformRead = true), Reflect.getPrototypeOf(target)),
+      });
+    }
+    let response = await handler(detached, neutral);
+    let vary = varyNames(response.headers.get("vary"));
+    let decision = admission(response, vary, cache);
+    const captured = decision === "store" ? await filling.buffer.read(response) : null;
+    const overflow = captured instanceof Response;
+    const rendered = overflow ? null : captured;
+    const renderFailed = (detached as unknown as Record<symbol, unknown>)[RENDER_FAILED] === true;
+    if (overflow) {
+      // The response now owns the prefix. A partial stream always stays private.
+      filling.buffer.release();
+      response = captured;
+      decision = "evict";
+    } else if (rendered) {
+      // Streamed responses may change their sharing policy or Vary fields before the body ends.
+      vary = varyNames(response.headers.get("vary"));
+      decision = admission(response, vary, cache);
+    }
+    if (!rendered || decision !== "store") {
+      if (vary.some((name) => CREDENTIALS.has(name))) {
+        if (personal.size >= 10_000) personal.clear();
+        personal.set(key, Date.now() + PERSONAL_MS);
+      }
+      const withdraw = decision === "evict";
+      // A background refresh has no consumer. Never start a second render for the stale visitor.
+      if (filling.refresh) {
+        if (!rendered) void response.body?.cancel().catch(() => {});
+        return { page: null, withdraw, response };
+      }
+      if (overflow && request.signal.aborted) {
+        void response.body?.cancel(request.signal.reason).catch(() => {});
+        request.signal.throwIfAborted();
+      }
+      // The anonymous response omitted this visitor's credentials. Render their own request instead.
+      const credentialed = request.headers.has("cookie") || request.headers.has("authorization");
+      if (credentialed) {
+        if (!rendered) void response.body?.cancel().catch(() => {});
+        response = await handler(request, context);
+      } else if (rendered) {
+        response = bytesResponse(request.method === "HEAD" ? null : rendered, response);
+      }
+      const complete = filling.buffer.completedStream;
+      const share = complete && !credentialed && !platformRead && !renderFailed && !context?.nonce && replayable(response, cache);
+      const headers: Resolved["headers"] = overflow
+        ? [...resolved.headers, ["cache-control", "private, no-store"], ["x-rivet-cache", "MISS"]]
+        : resolved.headers;
+      const answer = withHeaders(response, headers);
+      if (!share) return { page: null, withdraw, response: answer };
+      const snapshot = new Headers(answer.headers);
+      const replay = (method: string) => new Response(method === "HEAD" ? null : complete(), { headers: snapshot });
+      return { page: null, completed: { key, replay }, response: answer };
     }
     const nonce = context?.nonce?.replace(/[^\w+/=-]/g, "");
     const own = response.headers.get("content-security-policy");
@@ -873,19 +869,25 @@ export function withRouteRules(
       }
     }
     if (platformRead) warn(path, "it reads request-specific platform facts");
-    const stored = body !== null && !platformRead && (detached as unknown as Record<symbol, unknown>)[RENDER_FAILED] !== true && !filling.void;
+    if (platformRead || renderFailed || filling.void) body = null;
+    let etag = "";
+    if (body) {
+      const hash = await digest("SHA-1", body);
+      etag = `W/"${hash.replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")}"`;
+    }
+    // No awaits between this invalidation check and publication.
+    if (filling.void) body = null;
     const now = Date.now();
     const modifiedAt = Math.floor(now / 1000) * 1000;
     const headers: [string, string][] = [];
     response.headers.forEach((value, name) => {
       if (name === "content-length" || name === "content-security-policy" || name === "age" || name === "vary") return;
-      if (!stored || (name !== "cache-control" && name !== "etag" && name !== "last-modified")) headers.push([name, value]);
+      if (!body || (name !== "cache-control" && name !== "etag" && name !== "last-modified")) headers.push([name, value]);
     });
     // Vary: the response's names and the rule's (CDNs keep one copy per value too).
     const varies = [...new Set([...vary, ...cache.varies])];
     if (varies.length) headers.push(["vary", varies.join(", ")]);
-    const etag = stored ? `W/"${(await digest("SHA-1", body!)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")}"` : "";
-    if (stored) headers.push(["cache-control", cache.control], ["etag", etag], ["last-modified", new Date(modifiedAt).toUTCString()]);
+    if (body) headers.push(["cache-control", cache.control], ["etag", etag], ["last-modified", new Date(modifiedAt).toUTCString()]);
     for (const header of resolved.headers) {
       const at = headers.findIndex(([name]) => name === header[0]);
       if (at >= 0) headers.splice(at, 1);
@@ -894,27 +896,27 @@ export function withRouteRules(
     // This request's copy: its own nonce (and policy).
     const out = new Headers(headers);
     if (own !== null) out.set("content-security-policy", own);
-    if (stored) {
+    if (body) {
       out.set("age", "0");
       out.set("x-rivet-cache", "MISS");
     }
     const answer = bytesResponse(request.method === "HEAD" ? null : rendered, { status: 200, headers: out });
-    if (!stored) return { page: null, response: answer };
-    // Response Vary names beyond the rule's: keyed from now on (this page under its full key).
-    let storedKey = key;
-    const extra = vary.filter((name) => name !== "accept-encoding" && !CREDENTIALS.has(name) && !cache.varies.includes(name) && !cache.learned.includes(name));
-    if (extra.length) {
-      cache.learned.push(...extra);
-      storedKey = keyOf(cache, origin, path, search, (name) => request.headers.get(name));
+    if (!body) return { page: null, response: answer };
+    for (const name of vary) {
+      if (name !== "accept-encoding" && !CREDENTIALS.has(name) && !cache.varies.includes(name) && !cache.learned.includes(name)) {
+        cache.learned.push(name);
+      }
     }
+    // A concurrent fill on another path may have expanded this rule's key while we rendered.
+    const storedKey = cache.learned.length === learnedAtStart ? key : keyOf(cache, pageUrl, search, (name) => request.headers.get(name));
     const pageHeaders: [string, string][] = policy === null ? headers : [...headers, ["content-security-policy", policy]];
-    let size = body!.byteLength + storedKey.length * 2;
+    let size = body.byteLength + storedKey.length * 2;
     for (const [name, value] of pageHeaders) size += name.length + value.length;
     const page: CachedPage = {
       key: storedKey,
       path,
       tags: cache.tags,
-      body: body!,
+      body,
       headers: pageHeaders,
       etag,
       modified: new Date(modifiedAt).toUTCString(),
@@ -933,11 +935,11 @@ export function withRouteRules(
   }
   /**
    * One render per key at a time: the filler's promise, whose page concurrent misses are served. `stale`: the stored
-   * page a background refresh replaces — a 404 / 410 drops it, any other failure keeps it and backs off.
+   * page a background refresh replaces — withdrawal drops it, transient failures back off.
    */
   const start = (
     key: string,
-    origin: string,
+    pageUrl: string,
     path: string,
     search: string,
     cache: Cache,
@@ -946,21 +948,28 @@ export function withRouteRules(
     context: Parameters<AppHandler>[1],
     stale?: CachedPage,
   ) => {
-    const run = fill(key, origin, path, search, cache, resolved, request, context);
-    // A page that is gone (404 / 410), moved (3xx) or now personal (Set-Cookie): drop it; else keep it and back off.
-    const failed = (status: number, cookie: boolean) => {
+    const filling = { path, tags: cache.tags, void: false, buffer: new FillBuffer(store), refresh: !!stale };
+    store.filling.add(filling);
+    const run = fill(key, pageUrl, filling, search, cache, resolved, request, context).finally(() => {
+      store.filling.delete(filling);
+      filling.buffer.release();
+    });
+    const failed = (withdraw: boolean) => {
       if (!stale || store.get(key) !== stale) return;
-      if (status === 404 || status === 410 || (status >= 300 && status < 400) || cookie) store.delete(key);
+      if (withdraw) store.delete(key);
       else stale.retry = Date.now() + backoff(++stale.failures);
     };
     const flight = run.then(
       (result) => {
-        if (!result.page) failed(result.response.status, result.response.headers.has("set-cookie"));
-        return result.page;
+        if (!result.page) failed(result.withdraw || result.response.headers.has("set-cookie"));
+        return filling.void ? null : (result.page ?? result.completed ?? null);
       },
-      () => (failed(500, false), null),
+      () => {
+        failed(false);
+        return null;
+      },
     );
-    flights.set(key, flight);
+    flights.set(key, { result: flight, buffer: filling.buffer });
     void flight.then(() => flights.delete(key));
     return run;
   };
@@ -976,19 +985,20 @@ export function withRouteRules(
     if (context?.locals) return withHeaders(await handler(request, context), resolved.headers);
     // Shell rules (documents): stored shell + live holes (`shell-cache.ts`); undefined = render as usual.
     if (resolved.shell && shellServe && canonical) {
-      const served = shellServe(request, context, resolved, origin, path, search);
+      const served = shellServe(request, context, resolved, origin, pathname, path, search);
       if (served) return served;
     }
     const header: HeaderOf = (name) => request.headers.get(name);
     const cache = cacheFor(resolved, request.method, origin, canonical, search, header);
     if (!cache) return withHeaders(await handler(request, context), resolved.headers);
-    const key = keyOf(cache, origin, path, search, header);
+    const pageUrl = origin + pathname;
+    const key = keyOf(cache, pageUrl, search, header);
     const page = store.get(key);
     const now = Date.now();
     if (page) {
       if (now < page.fresh) return serve(page, request, "HIT");
       if (now < page.stale) {
-        if (!flights.has(key) && now >= page.retry) start(key, origin, path, search, cache, resolved, request, context, page).catch(() => {});
+        if (!flights.has(key) && now >= page.retry) start(key, pageUrl, path, search, cache, resolved, request, context, page).catch(() => {});
         return serve(page, request, "STALE");
       }
       store.delete(key);
@@ -1000,14 +1010,18 @@ export function withRouteRules(
     }
     const flight = flights.get(key);
     if (flight) {
-      const filled = await flight;
+      flight.buffer.hasWaiters = true;
+      const filled = await flight.result;
       // The response may have taught this rule new Vary names while we waited. Only the matching representation
       // can be shared; another variant renders for its own request and is admitted under the expanded key later.
-      if (filled && filled.key === keyOf(cache, origin, path, search, header)) return serve(filled, request, "HIT");
+      if (filled && filled.key === keyOf(cache, pageUrl, search, header)) {
+        if (!("replay" in filled)) return serve(filled, request, "HIT");
+        if (!request.headers.has("cookie")) return filled.replay(request.method);
+      }
     } else if (request.method === "GET") {
       // Client-chosen keys are stored on their second miss (the doorkeeper remembers the first).
       if (!secondMiss(cache, search, header) || doorkeeper.has(key))
-        return (await start(key, origin, path, search, cache, resolved, request, context)).response;
+        return (await start(key, pageUrl, path, search, cache, resolved, request, context)).response;
       if (doorkeeper.size >= 10_000) doorkeeper.clear();
       doorkeeper.add(key);
     }

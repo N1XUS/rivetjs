@@ -294,12 +294,13 @@ const RangeCalendarGridHeader = (props: RangeCalendarGridHeaderProps): JSX.Eleme
   const cls = () => composeSlotClassName(slotsOf(context)?.gridHeader, local.class);
 
   if (dayView && dayView.days >= 7 && typeof local.children === "function") {
+    const state = useCalendarOrRangeState();
     return (
       <CalendarDayViewGridHeader
         class={cls()}
         data-slot="range-calendar-grid-header"
         firstDayOfWeek={dayView.firstDayOfWeek}
-        state={useCalendarOrRangeState()}
+        state={state}
         weekdayStyle={dayView.weekdayStyle}
       >
         {local.children}
@@ -325,8 +326,9 @@ const RangeCalendarGridBody = (props: RangeCalendarGridBodyProps): JSX.Element =
   const cls = () => composeSlotClassName(slotsOf(context)?.gridBody, local.class);
 
   if (dayView && dayView.days >= 7 && typeof local.children === "function") {
+    const state = useCalendarOrRangeState();
     return (
-      <CalendarDayViewGridBody class={cls()} data-slot="range-calendar-grid-body" firstDayOfWeek={dayView.firstDayOfWeek} state={useCalendarOrRangeState()}>
+      <CalendarDayViewGridBody class={cls()} data-slot="range-calendar-grid-body" firstDayOfWeek={dayView.firstDayOfWeek} state={state}>
         {local.children}
       </CalendarDayViewGridBody>
     );

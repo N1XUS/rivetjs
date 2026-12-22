@@ -1082,15 +1082,24 @@ class Composer {
     entry.holes = null;
     entry.holesWhy = why;
   }
-  /** Never holes against a mismatched shell: drop the entry, stop filling the route, the page reloads once. */
+  /**
+   * Never holes against a mismatched shell: drop the entry, stop filling the route, the page reloads once. A client that
+   * left is no mismatch: its replay failed because of the abort, so the shell stays stored and nothing is written.
+   */
   mismatch(why: string): void {
     const run = this.run,
       store = run.host.store;
+    if (run.request.signal.aborted) return this.relay.error(run.request.signal.reason);
     if (store.get(this.entry.key) === this.entry) store.delete(this.entry.key);
     store.sticky.set(this.entry.route, STICKY);
     run.shells.log(this.entry.route, ["shell mismatch on a hit: " + why], true);
-    this.relay.text(mismatchScript(run.nonce));
-    this.relay.end();
+    try {
+      this.relay.text(mismatchScript(run.nonce));
+      this.relay.end();
+    } catch (error) {
+      // The sink closed before the abort arrived: no reader for the reload script.
+      this.relay.error(error);
+    }
   }
   fail(error: unknown): void {
     this.mismatch(error instanceof Error ? error.message : String(error));
@@ -1161,13 +1170,13 @@ const freshNonce = (): string => {
 /** The route rules' shell entry point (`withRouteRules`): undefined = render without the shell. */
 export function createShells(host: ShellHost): ShellServe {
   const shells = new Shells(host);
-  return (request, context, resolved, origin, path, search) => {
+  return (request, context, resolved, origin, pathname, path, search) => {
     const cache = resolved.shell!;
     if (request.method !== "GET" || search.includes(DATA_PARAM) || (host.fixed !== undefined && origin !== host.fixed)) return undefined;
     // Unkeyed query parameters: the page may depend on them, so it renders as usual (no shell, no fill).
     if (!keyedQuery(cache, search)) return undefined;
     const header: HeaderOf = (name) => request.headers.get(name);
-    const run = new Run(shells, request, cache, resolved, host.keyOf(cache, origin, path, search, header), path, search, context?.nonce, null);
+    const run = new Run(shells, request, cache, resolved, host.keyOf(cache, origin + pathname, search, header), path, search, context?.nonce, null);
     (request as unknown as Record<symbol, ShellRequest>)[SHELL] = run;
     return run.answer(() => (host.handler as AppHandler)(request, context));
   };

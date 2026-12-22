@@ -42,6 +42,7 @@ fn binds(callee: &Expression) -> bool {
 /// classes are not evaluated.
 fn evaluates_call(tree: &Tree, id: NodeId) -> bool {
     match tree.kind(id) {
+        AstKind::CallExpression(call) if live_props::is_prop_read(&call.callee) => false,
         AstKind::CallExpression(_) | AstKind::NewExpression(_) | AstKind::TaggedTemplateExpression(_) | AstKind::ImportExpression(_) => true,
         AstKind::ArrowFunctionExpression(_) | AstKind::Function(_) | AstKind::Class(_) => false,
         _ => tree.children(id).iter().any(|&child| evaluates_call(tree, child)),
@@ -59,7 +60,7 @@ impl<'t, 'a> Compiler<'t, 'a> {
         let Some(e) = c.expression.as_expression() else { return };
         let e = unwrap(e);
         let frozen = match e {
-            Expression::CallExpression(call) => !binds(&call.callee),
+            Expression::CallExpression(call) => !binds(&call.callee) && !live_props::is_prop_read(&call.callee),
             Expression::ChainExpression(chain) => match &chain.expression {
                 ChainElement::CallExpression(call) => !binds(&call.callee),
                 _ => false,

@@ -8,6 +8,7 @@ import type { CheckDiagnostic, CheckSite, Compiler } from "./compiler.ts";
 import { linkDiagnostics } from "./links.ts";
 import { ManifestCache, moduleId, type EditorRoute, type ProjectManifest } from "./manifest.ts";
 import { isRouteModule, untaggedServerExports } from "./server-exports.ts";
+import { listRows } from "./list-rows.ts";
 import { selfWrites } from "./self-write.ts";
 import { sourcePackagesOf } from "./sources.ts";
 
@@ -20,6 +21,7 @@ export * from "./links.ts";
 export * from "./explain.ts";
 export * from "./server-exports.ts";
 export * from "./self-write.ts";
+export * from "./list-rows.ts";
 
 export interface FileCheck {
   diagnostics: CheckDiagnostic[];
@@ -97,7 +99,7 @@ export interface AnalyzeOptions {
   linkModules?: readonly string[];
 }
 
-/** Every Rivet diagnostic of a program file (compiler + RV3010 + RV1017 + RV3101), as the editor shows them. */
+/** Every Rivet diagnostic of a program file (compiler + RV3010 + RV1017 + RV1020 + RV1021 + RV3101), as the editor shows them. */
 export function analyzeFile(
   ts: typeof TS,
   core: LanguageCore,
@@ -115,6 +117,9 @@ export function analyzeFile(
   // RV1017: signal self-writes in tracked scopes (type-aware: the program's checker decides what a signal is).
   const writes = selfWrites(ts, file, program.getTypeChecker());
   if (writes.length) diagnostics = [...diagnostics, ...writes];
+  // RV1020 / RV1021: `.map` over a signal, property reads on <For> row accessors.
+  const rows = listRows(ts, file, program.getTypeChecker());
+  if (rows.length) diagnostics = [...diagnostics, ...rows];
   if (manifest?.routes && options.typeAware !== false)
     diagnostics = [
       ...diagnostics,

@@ -110,7 +110,7 @@ function selfSet(ts: typeof TS, file: TS.SourceFile, node: TS.Node): { receiver:
 }
 
 /** The value is a `@rivetjs/reactivity` `Signal` (by type; unknown / any / union → false). */
-function isSignal(ts: typeof TS, checker: TS.TypeChecker, node: TS.Expression): boolean {
+export function isSignal(ts: typeof TS, checker: TS.TypeChecker, node: TS.Expression): boolean {
   const type = checker.getTypeAtLocation(node);
   const symbol = type.aliasSymbol ?? type.getSymbol();
   if (!symbol || symbol.getName() !== "Signal") return false;

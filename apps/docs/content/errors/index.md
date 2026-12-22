@@ -32,6 +32,10 @@ Codes are never reused. A retired code keeps its page.
 | [RV1015](RV1015.md) | error | Event handler is a literal (string / number / boolean), not a function |
 | [RV1016](RV1016.md) | error | Event handler reads state when it binds (handlers bind once; wrap it in an arrow) |
 | [RV1017](RV1017.md) | warning | Signal written from its own read in a tracked scope (effect / computed): the read subscribes the scope to its own write (language service) |
+| [RV1018](RV1018.md) | error | Destructured prop written: props are read-only |
+| [RV1019](RV1019.md) | error | Props pattern that cannot stay live (nested default, nested rest, array pattern, computed key) |
+| [RV1020](RV1020.md) | warning | Signal list rendered with .map: every change rebuilds all rows (language service) |
+| [RV1021](RV1021.md) | warning | Property read on a `<For>` row accessor instead of its value (language service) |
 | [RV1101](RV1101.md) | error | Unsafe or unsupported native attribute / URL |
 | [RV1102](RV1102.md) | error | Invalid preload directive value |
 | [RV1103](RV1103.md) | retired | Invalid clientEvent target (retired: derived resume model) |

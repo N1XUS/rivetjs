@@ -81,6 +81,14 @@
 
 ### 4.1 Destructured params — compiler rewrite (recommend: yes, Vue 3.5 style, P4)
 
+- **Landed 2026-12-22** (`rust/src/compile/live_props.rs`), on by default. As built, differences from the plan below:
+  - DOM target only: the server renders once, its markup is the same and its list twins need the pattern.
+  - Module-level components with one parameter that render JSX; `let` patterns stay copies.
+  - Creating defaults once per instance (`_propOnce`); literal and expression defaults per read (`_propOr` / `_propElse`).
+  - Codes: RV1018 (write), RV1019 (nested default, nested rest, array pattern, computed key).
+  - Resume needs no recipes (derived model): the browser runs the same DOM function.
+  - Known consequence: a call-valued prop runs on every read (§9 rule for `props.x`); router entries now create the router once.
+
 - Applies to: PascalCase component function (outermost fn containing JSX) whose first param is an ObjectPattern; plus top-level `const {…} = P` in that body where `P` = the props param or a props-derived const (init = call with a props-derived identifier as direct arg: `mergeProps(d, props)`, `splitProps(props, …)[i]`, cdk `contextProps(props, …)`).
 - Rewrite: param → `__props`; every read of `x` (semantic reference, shadowing-safe) → `__props.x` (renamed key: `{ a: b }` → `b` reads `__props.a`).
 - Defaults `{ size = "md" }`: read = `__props.size !== undefined ? __props.size : <default>`; default expr evaluated lazily at most once per instance (sentinel local) → object/array defaults keep identity.

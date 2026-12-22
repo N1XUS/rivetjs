@@ -1,8 +1,8 @@
 // `check_code`: the Rivet compiler (both targets, resume mode by default) + language-core checks on one snippet, as
 // the editor and `rivet check` report them: RV diagnostics with line / column, the explanation's fix text, the quick
-// fixes that apply (with the fixed source), RV3101 / RV1017 when a TypeScript program can be built, and TypeScript's
+// fixes that apply (with the fixed source), RV3101 / RV1017 / RV1020 / RV1021 when a TypeScript program can be built, and TypeScript's
 // own errors when the `@rivetjs/*` packages resolve from the working directory.
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import ts from "typescript";
 import {
   analyzeFile,
@@ -43,9 +43,14 @@ export interface CheckCodeResult {
 }
 
 let compiler: Compiler | null | undefined;
+let compilerRoot: string | undefined;
 
 /** The Rivet compiler of the app in `cwd`, else the one this package depends on. */
 export function rivetCompiler(cwd = process.cwd()): Compiler {
+  if (compilerRoot !== cwd) {
+    compilerRoot = cwd;
+    compiler = undefined;
+  }
   compiler ??= findCompiler([workspaceCompilerWasm(cwd), workspaceCompilerWasm(import.meta.dirname)]);
   if (!compiler) throw new Error("@rivetjs/mcp: no Rivet compiler (rivet_compiler.wasm) found");
   return compiler;
@@ -65,18 +70,47 @@ const OPTIONS: ts.CompilerOptions = {
   types: [],
 };
 
+// Retain one project, even if clients send a different filename on every request.
+let previous: ts.Program | undefined;
+const LIB_DIR = dirname(ts.getDefaultLibFilePath(OPTIONS));
+const libFiles = new Map<string, ts.SourceFile>();
+
+function snippetProgram(cwd: string, source: ts.SourceFile, options: ts.CompilerOptions, host: ts.CompilerHost): ts.Program {
+  const root = source.fileName;
+  let old = previous?.getCurrentDirectory() === cwd && previous.getRootFileNames()[0] === root ? previous : undefined;
+  const load = host.getSourceFile.bind(host);
+  const exists = host.fileExists.bind(host);
+  host.getCurrentDirectory = () => cwd;
+  host.fileExists = (file) => resolve(file) === root || exists(file);
+  // A new package export or a newly created file can change an unchanged importer's resolution.
+  host.hasInvalidatedResolutions = () => true;
+  host.getSourceFile = (file, language, onError, create) => {
+    const path = resolve(file);
+    if (path === root) return source;
+    const builtIn = dirname(path) === LIB_DIR && /^lib\..*d\.ts$/.test(basename(path));
+    if (builtIn && libFiles.has(path)) return libFiles.get(path);
+    const prior = !create && old?.getSourceFile(path);
+    const format = typeof language === "number" ? undefined : language.impliedNodeFormat;
+    if (prior && prior.impliedNodeFormat === format && prior.text === host.readFile(file)) return prior;
+    const loaded = load(file, language, onError, create);
+    if (builtIn && loaded) libFiles.set(path, loaded);
+    return loaded;
+  };
+  const program = ts.createProgram([root], options, host, old);
+  // The program retains the host. Break the closure's link to the previous generation.
+  old = undefined;
+  previous = program;
+  return program;
+}
+
 /**
  * Check `code` as the file `filename` (default `src/routes/index.tsx`) of an app rooted at `cwd`. `resume` (default
  * true): compile as a resumable module, as the starters do (handler / capture rules apply).
  */
-// TypeScript's own lib d.ts files never change under a running server: parse them once (~1 MB of lib.dom etc.).
-const LIB_DIR = dirname(ts.getDefaultLibFilePath(OPTIONS));
-const libFiles = new Map<string, ts.SourceFile | undefined>();
-
 export function checkCode(code: string, options: { filename?: string; resume?: boolean; cwd?: string; types?: boolean } = {}): CheckCodeResult {
   const filename = options.filename ?? "src/routes/index.tsx";
   const resume = options.resume ?? /\.[jt]sx$/.test(filename);
-  const cwd = options.cwd ?? process.cwd();
+  const cwd = resolve(options.cwd ?? process.cwd());
   const absolute = resolve(cwd, filename);
   const rivet = rivetCompiler(cwd);
   const checked = rivet.check(code, { filename, ...(resume ? { resume: { module: filename.replaceAll("\\", "/") } } : {}) });
@@ -111,18 +145,7 @@ export function checkCode(code: string, options: { filename?: string; resume?: b
     // JavaScript roots are analysed for Rivet's own rules; without `checkJs` they raise no type errors.
     const compilerOptions = /\.[cm]?jsx?$/.test(filename) ? { ...OPTIONS, allowJs: true } : OPTIONS;
     const host = ts.createCompilerHost(compilerOptions, true);
-    const getSourceFile = host.getSourceFile.bind(host);
-    host.getSourceFile = (file, language, onError, create) => {
-      const path = resolve(file);
-      if (path === absolute) return source;
-      if (!path.startsWith(LIB_DIR)) return getSourceFile(file, language, onError, create);
-      if (!libFiles.has(path)) libFiles.set(path, getSourceFile(file, language, onError, create));
-      return libFiles.get(path);
-    };
-    const fileExists = host.fileExists.bind(host);
-    host.fileExists = (file) => resolve(file) === absolute || fileExists(file);
-    host.getCurrentDirectory = () => cwd;
-    const program = ts.createProgram([absolute], compilerOptions, host);
+    const program = snippetProgram(cwd, source, compilerOptions, host);
     const file = program.getSourceFile(absolute);
     if (!file) throw new Error(`@rivetjs/mcp: cannot check ${filename}: use a .ts, .tsx, .js or .jsx filename`);
     const all = [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)];

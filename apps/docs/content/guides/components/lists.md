@@ -142,7 +142,7 @@ Keep saved list state as plain data. Signal records use JSON data; route loader 
 
 ## Common mistakes
 
-- **Calling `.map()` on a signal in JSX.** `{todos().map(...)}` works, but every change renders the whole list again. Use `For`.
+- **Calling `.map()` on a signal in JSX.** `{todos().map(...)}` works, but every change renders the whole list again. Use `For`. The editor and `rivet check` warn about it ([RV1020](../../errors/RV1020.md)), and about `todo.text` where `todo` is an accessor ([RV1021](../../errors/RV1021.md)).
 - **Forgetting to call `item`.** Inside `For`, `item` is a function. Write `todo().text`, not `todo.text`.
 - **Keys that are not unique.** Two items with the same key confuse the update. Use ids.
 - **Expecting row reuse in every case.** Today, a `For` placed directly as the row of another `For`, or two `For` lists in one part of the page that updates together, still work, but the browser builds those rows again on the first change instead of reusing the server's rows.

@@ -3,28 +3,28 @@
     "playground": {
       "totalJS": {
         "files": 37,
-        "min": 176415,
-        "br": 66317
+        "min": 178064,
+        "br": 66925
       },
       "serverJS": {
-        "min": 211401,
-        "br": 75809
+        "min": 199350,
+        "br": 70018
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 7015,
+          "htmlBr": 6952,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 944,
-          "inlineBytes": 3912,
+          "inlineBytes": 3828,
           "eagerRequests": 18,
           "eagerJS": {
-            "min": 129493,
-            "br": 47766
+            "min": 131038,
+            "br": 48319
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -51,8 +51,8 @@
             "br": 26534
           },
           "pageJS": {
-            "min": 129183,
-            "br": 47545
+            "min": 130728,
+            "br": 48098
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -63,18 +63,18 @@
         },
         "/items/1": {
           "status": 200,
-          "htmlBr": 6740,
+          "htmlBr": 6718,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 615,
-          "inlineBytes": 3912,
+          "inlineBytes": 3828,
           "eagerRequests": 16,
           "eagerJS": {
-            "min": 109913,
-            "br": 41518
+            "min": 111468,
+            "br": 42078
           },
           "eagerFiles": [
             "derived-runtime-flat.js",
@@ -99,24 +99,24 @@
             "br": 21304
           },
           "pageJS": {
-            "min": 103419,
-            "br": 38619
+            "min": 104650,
+            "br": 39145
           }
         },
         "/resume": {
           "status": 200,
-          "htmlBr": 7059,
+          "htmlBr": 7016,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 1016,
-          "inlineBytes": 3912,
+          "inlineBytes": 3828,
           "eagerRequests": 18,
           "eagerJS": {
-            "min": 107750,
-            "br": 40660
+            "min": 109075,
+            "br": 41248
           },
           "eagerFiles": [
             "derived-runtime-flat.js",
@@ -143,24 +143,24 @@
             "br": 21304
           },
           "pageJS": {
-            "min": 107440,
-            "br": 40439
+            "min": 108765,
+            "br": 41027
           }
         },
         "/slots": {
           "status": 200,
-          "htmlBr": 6872,
+          "htmlBr": 6842,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 787,
-          "inlineBytes": 3912,
+          "inlineBytes": 3828,
           "eagerRequests": 16,
           "eagerJS": {
-            "min": 105977,
-            "br": 39907
+            "min": 107210,
+            "br": 40427
           },
           "eagerFiles": [
             "derived-runtime-flat.js",
@@ -185,24 +185,24 @@
             "br": 21304
           },
           "pageJS": {
-            "min": 105667,
-            "br": 39686
+            "min": 106900,
+            "br": 40206
           }
         },
         "/styles": {
           "status": 200,
-          "htmlBr": 6866,
+          "htmlBr": 6820,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 594,
-          "inlineBytes": 3912,
+          "inlineBytes": 3828,
           "eagerRequests": 16,
           "eagerJS": {
-            "min": 105005,
-            "br": 39562
+            "min": 106236,
+            "br": 40088
           },
           "eagerFiles": [
             "derived-runtime-flat.js",
@@ -227,24 +227,24 @@
             "br": 21304
           },
           "pageJS": {
-            "min": 104695,
-            "br": 39341
+            "min": 105926,
+            "br": 39867
           }
         },
         "/nested/one": {
           "status": 200,
-          "htmlBr": 6825,
+          "htmlBr": 6774,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 665,
-          "inlineBytes": 3912,
+          "inlineBytes": 3828,
           "eagerRequests": 15,
           "eagerJS": {
-            "min": 103886,
-            "br": 38984
+            "min": 105117,
+            "br": 39510
           },
           "eagerFiles": [
             "derived-runtime-flat.js",
@@ -268,24 +268,24 @@
             "br": 21304
           },
           "pageJS": {
-            "min": 103419,
-            "br": 38619
+            "min": 104650,
+            "br": 39145
           }
         },
         "/csr": {
           "status": 200,
-          "htmlBr": 7015,
+          "htmlBr": 6952,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 944,
-          "inlineBytes": 3912,
+          "inlineBytes": 3828,
           "eagerRequests": 18,
           "eagerJS": {
-            "min": 129493,
-            "br": 47766
+            "min": 131038,
+            "br": 48319
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -312,8 +312,8 @@
             "br": 26534
           },
           "pageJS": {
-            "min": 129183,
-            "br": 47545
+            "min": 130728,
+            "br": 48098
           }
         }
       }
@@ -321,28 +321,28 @@
     "kit-fixture": {
       "totalJS": {
         "files": 14,
-        "min": 94649,
-        "br": 35027
+        "min": 94511,
+        "br": 35032
       },
       "serverJS": {
-        "min": 187115,
-        "br": 66464
+        "min": 181494,
+        "br": 64583
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 2528,
+          "htmlBr": 2485,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 415,
-          "inlineBytes": 3858,
+          "inlineBytes": 3774,
           "eagerRequests": 10,
           "eagerJS": {
-            "min": 91342,
-            "br": 33340
+            "min": 91206,
+            "br": 33347
           },
           "eagerFiles": [
             "late.js",
@@ -357,28 +357,28 @@
             "routes.js"
           ],
           "runtimeJS": {
-            "min": 55943,
-            "br": 19787
+            "min": 55956,
+            "br": 19778
           },
           "pageJS": {
-            "min": 90767,
-            "br": 32978
+            "min": 90631,
+            "br": 32992
           }
         },
         "/about": {
           "status": 200,
-          "htmlBr": 2383,
+          "htmlBr": 2358,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 415,
-          "inlineBytes": 3504,
+          "inlineBytes": 3420,
           "eagerRequests": 9,
           "eagerJS": {
-            "min": 91527,
-            "br": 33404
+            "min": 91391,
+            "br": 33419
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -392,12 +392,12 @@
             "about.js"
           ],
           "runtimeJS": {
-            "min": 55943,
-            "br": 19787
+            "min": 55956,
+            "br": 19778
           },
           "pageJS": {
-            "min": 90767,
-            "br": 32978
+            "min": 90631,
+            "br": 32992
           }
         }
       }
@@ -405,28 +405,28 @@
     "router:nav-api": {
       "totalJS": {
         "files": 13,
-        "min": 93344,
-        "br": 33947
+        "min": 93255,
+        "br": 33916
       },
       "serverJS": {
-        "min": 163054,
-        "br": 57607
+        "min": 155862,
+        "br": 55120
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 2306,
+          "htmlBr": 2236,
           "cssSheets": 1,
           "css": {
             "min": 62,
             "br": 53
           },
           "stateBytes": 394,
-          "inlineBytes": 3504,
+          "inlineBytes": 3420,
           "eagerRequests": 9,
           "eagerJS": {
-            "min": 90327,
-            "br": 32416
+            "min": 90235,
+            "br": 32395
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -440,12 +440,12 @@
             "routes.js"
           ],
           "runtimeJS": {
-            "min": 55125,
-            "br": 19477
+            "min": 55128,
+            "br": 19466
           },
           "pageJS": {
-            "min": 90327,
-            "br": 32416
+            "min": 90235,
+            "br": 32395
           }
         }
       }
@@ -453,24 +453,24 @@
     "router:nested": {
       "totalJS": {
         "files": 16,
-        "min": 93015,
-        "br": 33594
+        "min": 92916,
+        "br": 33414
       },
       "serverJS": {
-        "min": 168089,
-        "br": 57047
+        "min": 160228,
+        "br": 54523
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 2329,
+          "htmlBr": 2294,
           "cssSheets": 1,
           "css": {
             "min": 62,
             "br": 53
           },
           "stateBytes": 305,
-          "inlineBytes": 3997,
+          "inlineBytes": 3913,
           "eagerRequests": 0,
           "eagerJS": {
             "min": 0,
@@ -478,12 +478,12 @@
           },
           "eagerFiles": [],
           "runtimeJS": {
-            "min": 54874,
-            "br": 19129
+            "min": 54877,
+            "br": 19138
           },
           "pageJS": {
-            "min": 90012,
-            "br": 31695
+            "min": 89917,
+            "br": 31615
           }
         }
       }
@@ -495,8 +495,8 @@
         "br": 15675
       },
       "serverJS": {
-        "min": 158484,
-        "br": 54295
+        "min": 145467,
+        "br": 50067
       },
       "routes": {
         "/": {
@@ -529,24 +529,24 @@
     "starter-static": {
       "totalJS": {
         "files": 24,
-        "min": 214294,
-        "br": 76184
+        "min": 214155,
+        "br": 76189
       },
       "serverJS": {
-        "min": 174291,
-        "br": 60076
+        "min": 166996,
+        "br": 57626
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4901,
+          "htmlBr": 4850,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 650,
-          "inlineBytes": 3504,
+          "inlineBytes": 3420,
           "eagerRequests": 1,
           "eagerJS": {
             "min": 5951,
@@ -560,8 +560,8 @@
             "br": 2561
           },
           "pageJS": {
-            "min": 60408,
-            "br": 22557
+            "min": 60288,
+            "br": 22566
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -579,20 +579,20 @@
         "br": 39593
       },
       "serverJS": {
-        "min": 155369,
-        "br": 53397
+        "min": 147803,
+        "br": 50768
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 1860,
+          "htmlBr": 1816,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 106,
-          "inlineBytes": 3430,
+          "inlineBytes": 3346,
           "eagerRequests": 2,
           "eagerJS": {
             "min": 6035,
@@ -616,28 +616,28 @@
     "starter-ui": {
       "totalJS": {
         "files": 49,
-        "min": 181210,
-        "br": 65678
+        "min": 181471,
+        "br": 65742
       },
       "serverJS": {
-        "min": 258084,
-        "br": 83252
+        "min": 250851,
+        "br": 80624
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 7425,
+          "htmlBr": 7362,
           "cssSheets": 1,
           "css": {
             "min": 50901,
             "br": 6135
           },
           "stateBytes": 1409,
-          "inlineBytes": 3840,
+          "inlineBytes": 3756,
           "eagerRequests": 30,
           "eagerJS": {
-            "min": 171856,
-            "br": 61127
+            "min": 172117,
+            "br": 61194
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -676,8 +676,8 @@
             "br": 24334
           },
           "pageJS": {
-            "min": 171856,
-            "br": 61127
+            "min": 172117,
+            "br": 61194
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -695,20 +695,20 @@
         "br": 39719
       },
       "serverJS": {
-        "min": 155450,
-        "br": 53468
+        "min": 147884,
+        "br": 50873
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4336,
+          "htmlBr": 4276,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 106,
-          "inlineBytes": 3430,
+          "inlineBytes": 3346,
           "eagerRequests": 2,
           "eagerJS": {
             "min": 6068,
@@ -742,20 +742,20 @@
         "br": 57860
       },
       "serverJS": {
-        "min": 175434,
-        "br": 60296
+        "min": 168028,
+        "br": 57639
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4658,
+          "htmlBr": 4623,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 126,
-          "inlineBytes": 3430,
+          "inlineBytes": 3346,
           "eagerRequests": 2,
           "eagerJS": {
             "min": 8711,
@@ -785,28 +785,28 @@
     "example:loader-data": {
       "totalJS": {
         "files": 4,
-        "min": 54663,
-        "br": 19412
+        "min": 54676,
+        "br": 19417
       },
       "serverJS": {
-        "min": 163929,
-        "br": 56777
+        "min": 156362,
+        "br": 54152
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4504,
+          "htmlBr": 4463,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 108,
-          "inlineBytes": 3430,
+          "inlineBytes": 3346,
           "eagerRequests": 3,
           "eagerJS": {
-            "min": 53009,
-            "br": 18669
+            "min": 53022,
+            "br": 18674
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -818,8 +818,8 @@
             "br": 18122
           },
           "pageJS": {
-            "min": 53009,
-            "br": 18669
+            "min": 53022,
+            "br": 18674
           },
           "interactionError": "page.waitForFunction: Timeout 5000ms exceeded.",
           "errors": [
@@ -831,28 +831,28 @@
     "example:search-with-debounce": {
       "totalJS": {
         "files": 5,
-        "min": 80946,
-        "br": 27970
+        "min": 80944,
+        "br": 27964
       },
       "serverJS": {
-        "min": 177430,
-        "br": 60920
+        "min": 170025,
+        "br": 58341
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4811,
+          "htmlBr": 4755,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 232,
-          "inlineBytes": 3838,
+          "inlineBytes": 3754,
           "eagerRequests": 3,
           "eagerJS": {
-            "min": 76170,
-            "br": 25837
+            "min": 76168,
+            "br": 25831
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -864,8 +864,8 @@
             "br": 24821
           },
           "pageJS": {
-            "min": 76170,
-            "br": 25837
+            "min": 76168,
+            "br": 25831
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -883,20 +883,20 @@
         "br": 41586
       },
       "serverJS": {
-        "min": 156121,
-        "br": 53669
+        "min": 148555,
+        "br": 51148
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4601,
+          "htmlBr": 4560,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 215,
-          "inlineBytes": 3430,
+          "inlineBytes": 3346,
           "eagerRequests": 3,
           "eagerJS": {
             "min": 6760,
@@ -927,28 +927,28 @@
     "example:nested-layouts": {
       "totalJS": {
         "files": 18,
-        "min": 145152,
-        "br": 52661
+        "min": 145036,
+        "br": 52723
       },
       "serverJS": {
-        "min": 160085,
-        "br": 54439
+        "min": 152711,
+        "br": 52010
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4930,
+          "htmlBr": 4893,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 565,
-          "inlineBytes": 3504,
+          "inlineBytes": 3420,
           "eagerRequests": 7,
           "eagerJS": {
-            "min": 84117,
-            "br": 30019
+            "min": 84041,
+            "br": 30053
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -960,12 +960,12 @@
             "(shop).js"
           ],
           "runtimeJS": {
-            "min": 54874,
-            "br": 19129
+            "min": 54877,
+            "br": 19138
           },
           "pageJS": {
-            "min": 83879,
-            "br": 29846
+            "min": 83803,
+            "br": 29855
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -983,20 +983,20 @@
         "br": 41404
       },
       "serverJS": {
-        "min": 156694,
-        "br": 53875
+        "min": 149145,
+        "br": 51199
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4500,
+          "htmlBr": 4452,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 119,
-          "inlineBytes": 3430,
+          "inlineBytes": 3346,
           "eagerRequests": 2,
           "eagerJS": {
             "min": 6667,
@@ -1026,24 +1026,24 @@
     "example:route-transitions": {
       "totalJS": {
         "files": 10,
-        "min": 91830,
-        "br": 33800
+        "min": 91702,
+        "br": 33743
       },
       "serverJS": {
-        "min": 171947,
-        "br": 61463
+        "min": 160533,
+        "br": 55851
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 5460,
+          "htmlBr": 5424,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 374,
-          "inlineBytes": 3997,
+          "inlineBytes": 3913,
           "eagerRequests": 0,
           "eagerJS": {
             "min": 0,
@@ -1055,8 +1055,8 @@
             "br": 20155
           },
           "pageJS": {
-            "min": 86311,
-            "br": 31261
+            "min": 86175,
+            "br": 31219
           }
         }
       }
@@ -1068,8 +1068,8 @@
         "br": 15675
       },
       "serverJS": {
-        "min": 160143,
-        "br": 54810
+        "min": 147112,
+        "br": 50539
       },
       "routes": {
         "/": {
@@ -1106,8 +1106,8 @@
         "br": 59985
       },
       "serverJS": {
-        "min": 186345,
-        "br": 64403
+        "min": 179087,
+        "br": 61815
       },
       "routes": {
         "/": {
@@ -1158,20 +1158,20 @@
         "br": 60476
       },
       "serverJS": {
-        "min": 187618,
-        "br": 64766
+        "min": 180360,
+        "br": 62248
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4871,
+          "htmlBr": 4813,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 187,
-          "inlineBytes": 3766,
+          "inlineBytes": 3682,
           "eagerRequests": 7,
           "eagerJS": {
             "min": 106788,
@@ -1210,8 +1210,8 @@
         "br": 67256
       },
       "serverJS": {
-        "min": 197280,
-        "br": 67706
+        "min": 190030,
+        "br": 65134
       },
       "routes": {
         "/": {
@@ -1264,20 +1264,20 @@
         "br": 68442
       },
       "serverJS": {
-        "min": 201746,
-        "br": 69853
+        "min": 194506,
+        "br": 67312
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 5209,
+          "htmlBr": 5170,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 103,
-          "inlineBytes": 3766,
+          "inlineBytes": 3682,
           "eagerRequests": 8,
           "eagerJS": {
             "min": 132141,
@@ -1317,8 +1317,8 @@
         "br": 15675
       },
       "serverJS": {
-        "min": 157502,
-        "br": 54676
+        "min": 149936,
+        "br": 52015
       },
       "routes": {
         "/": {
@@ -1356,20 +1356,20 @@
         "br": 39873
       },
       "serverJS": {
-        "min": 155632,
-        "br": 53598
+        "min": 148066,
+        "br": 50926
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4494,
+          "htmlBr": 4453,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 140,
-          "inlineBytes": 3430,
+          "inlineBytes": 3346,
           "eagerRequests": 2,
           "eagerJS": {
             "min": 6036,
@@ -1399,17 +1399,17 @@
     "example:tutorial-03": {
       "totalJS": {
         "files": 12,
-        "min": 113852,
-        "br": 40945
+        "min": 112768,
+        "br": 40716
       },
       "serverJS": {
-        "min": 156114,
-        "br": 53729
+        "min": 148548,
+        "br": 51143
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4661,
+          "htmlBr": 4660,
           "cssSheets": 0,
           "css": {
             "min": 0,
@@ -1420,18 +1420,18 @@
           "eagerRequests": 1,
           "eagerJS": {
             "min": 5981,
-            "br": 2583
+            "br": 2585
           },
           "eagerFiles": [
             "lite.js"
           ],
           "runtimeJS": {
             "min": 5981,
-            "br": 2583
+            "br": 2585
           },
           "pageJS": {
             "min": 5981,
-            "br": 2583
+            "br": 2585
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -1445,28 +1445,28 @@
     "example:card-slots": {
       "totalJS": {
         "files": 6,
-        "min": 57016,
-        "br": 20392
+        "min": 57028,
+        "br": 20382
       },
       "serverJS": {
-        "min": 156901,
-        "br": 54001
+        "min": 149338,
+        "br": 51282
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 4729,
+          "htmlBr": 4681,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 219,
-          "inlineBytes": 3430,
+          "inlineBytes": 3346,
           "eagerRequests": 4,
           "eagerJS": {
-            "min": 55276,
-            "br": 19559
+            "min": 55288,
+            "br": 19551
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -1479,8 +1479,8 @@
             "br": 18503
           },
           "pageJS": {
-            "min": 55276,
-            "br": 19559
+            "min": 55288,
+            "br": 19551
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -1494,28 +1494,28 @@
     "cdk-example:masonry-expand": {
       "totalJS": {
         "files": 8,
-        "min": 175978,
-        "br": 58674
+        "min": 176132,
+        "br": 58767
       },
       "serverJS": {
-        "min": 239280,
-        "br": 79889
+        "min": 232022,
+        "br": 77389
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 6215,
+          "htmlBr": 6154,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 265,
-          "inlineBytes": 3766,
+          "inlineBytes": 3682,
           "eagerRequests": 6,
           "eagerJS": {
-            "min": 174224,
-            "br": 57827
+            "min": 174378,
+            "br": 57928
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -1530,8 +1530,8 @@
             "br": 25733
           },
           "pageJS": {
-            "min": 174224,
-            "br": 57827
+            "min": 174378,
+            "br": 57928
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -1545,28 +1545,28 @@
     "cdk-example:masonry-feed": {
       "totalJS": {
         "files": 8,
-        "min": 175357,
-        "br": 58437
+        "min": 175511,
+        "br": 58528
       },
       "serverJS": {
-        "min": 238768,
-        "br": 79679
+        "min": 231510,
+        "br": 77199
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 5957,
+          "htmlBr": 5940,
           "cssSheets": 0,
           "css": {
             "min": 0,
             "br": 0
           },
           "stateBytes": 1730,
-          "inlineBytes": 3838,
+          "inlineBytes": 3754,
           "eagerRequests": 6,
           "eagerJS": {
-            "min": 173603,
-            "br": 57590
+            "min": 173757,
+            "br": 57689
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -1581,8 +1581,8 @@
             "br": 25733
           },
           "pageJS": {
-            "min": 173603,
-            "br": 57590
+            "min": 173757,
+            "br": 57689
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -1596,17 +1596,17 @@
     "cdk-example:scheduler-views-binding": {
       "totalJS": {
         "files": 83,
-        "min": 453536,
-        "br": 152656
+        "min": 454387,
+        "br": 152720
       },
       "serverJS": {
-        "min": 442176,
-        "br": 134491
+        "min": 435154,
+        "br": 133194
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 5517,
+          "htmlBr": 5497,
           "cssSheets": 1,
           "css": {
             "min": 43102,
@@ -1616,8 +1616,8 @@
           "inlineBytes": 4327,
           "eagerRequests": 46,
           "eagerJS": {
-            "min": 308564,
-            "br": 106496
+            "min": 309217,
+            "br": 106575
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -1668,12 +1668,12 @@
             "transition.js"
           ],
           "runtimeJS": {
-            "min": 93453,
-            "br": 31135
+            "min": 93533,
+            "br": 31137
           },
           "pageJS": {
-            "min": 308564,
-            "br": 106496
+            "min": 309217,
+            "br": 106575
           },
           "interactionRequests": 0,
           "interactionJS": {
@@ -1719,16 +1719,16 @@
       "br": 15882
     },
     "rivet-compiled": {
-      "min": 37736,
-      "br": 12832
+      "min": 37692,
+      "br": 12831
     },
     "rivet-for": {
-      "min": 39399,
-      "br": 13382
+      "min": 39355,
+      "br": 13360
     },
     "rivet-router": {
-      "min": 33139,
-      "br": 12182
+      "min": 32561,
+      "br": 12160
     },
     "react-static": {
       "min": 243396,

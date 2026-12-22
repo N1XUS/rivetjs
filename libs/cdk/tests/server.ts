@@ -25,6 +25,7 @@ const runtime = [
   "@rivetjs/runtime/server",
   "@rivetjs/runtime/style",
   "@rivetjs/runtime/slot",
+  "@rivetjs/runtime/url",
   "@rivetjs/runtime/resume-format",
   "@rivetjs/runtime/props",
   "@rivetjs/runtime/id",

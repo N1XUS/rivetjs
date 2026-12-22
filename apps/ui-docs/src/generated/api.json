@@ -29736,8 +29736,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/calendar.tsx",
-    "line": 436,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L436"
+    "line": 438,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L438"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarCell/"
   },
@@ -29766,8 +29766,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/calendar.tsx",
-    "line": 460,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L460"
+    "line": 462,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L462"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarCellIndicator/"
   },
@@ -29810,8 +29810,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/calendar.tsx",
-    "line": 453,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L453"
+    "line": 455,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L455"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarCellIndicatorProps/"
   },
@@ -30387,8 +30387,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/calendar.tsx",
-    "line": 434,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L434"
+    "line": 436,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L436"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarCellProps/"
   },
@@ -30447,8 +30447,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/calendar.tsx",
-    "line": 393,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L393"
+    "line": 394,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L394"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarGridBody/"
   },
@@ -31017,8 +31017,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/calendar.tsx",
-    "line": 391,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L391"
+    "line": 392,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L392"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarGridBodyProps/"
   },
@@ -32262,8 +32262,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/calendar.tsx",
-    "line": 418,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L418"
+    "line": 420,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L420"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarHeaderCell/"
   },
@@ -32839,8 +32839,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/calendar.tsx",
-    "line": 416,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L416"
+    "line": 418,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/calendar.tsx#L418"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarHeaderCellProps/"
   },
@@ -321991,8 +321991,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/range-calendar.tsx",
-    "line": 365,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L365"
+    "line": 367,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L367"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarCell/"
   },
@@ -322021,8 +322021,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/range-calendar.tsx",
-    "line": 405,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L405"
+    "line": 407,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L407"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarCellIndicator/"
   },
@@ -322065,8 +322065,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/range-calendar.tsx",
-    "line": 398,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L398"
+    "line": 400,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L400"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarCellIndicatorProps/"
   },
@@ -322642,8 +322642,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/range-calendar.tsx",
-    "line": 363,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L363"
+    "line": 365,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L365"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarCellProps/"
   },
@@ -322702,8 +322702,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/range-calendar.tsx",
-    "line": 322,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L322"
+    "line": 323,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L323"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarGridBody/"
   },
@@ -323272,8 +323272,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/range-calendar.tsx",
-    "line": 320,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L320"
+    "line": 321,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L321"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarGridBodyProps/"
   },
@@ -324517,8 +324517,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/range-calendar.tsx",
-    "line": 347,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L347"
+    "line": 349,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L349"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarHeaderCell/"
   },
@@ -325094,8 +325094,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/range-calendar.tsx",
-    "line": 345,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L345"
+    "line": 347,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/range-calendar.tsx#L347"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarHeaderCellProps/"
   },
@@ -336987,8 +336987,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/scheduler/state.ts",
-    "line": 86,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/state.ts#L86"
+    "line": 87,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/state.ts#L87"
    },
    "href": "/api/rivetjs/ui/scheduler/SchedulerOptions/"
   },
@@ -338352,8 +338352,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/scheduler/state.ts",
-    "line": 202,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/state.ts#L202"
+    "line": 203,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/state.ts#L203"
    },
    "href": "/api/rivetjs/ui/scheduler/SchedulerState/"
   },
@@ -338374,8 +338374,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/scheduler/intl.ts",
-    "line": 57,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/intl.ts#L57"
+    "line": 58,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/scheduler/intl.ts#L58"
    },
    "href": "/api/rivetjs/ui/scheduler/SchedulerStrings/"
   },

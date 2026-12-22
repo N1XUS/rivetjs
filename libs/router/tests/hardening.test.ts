@@ -7,7 +7,7 @@ import { createDecoder } from "@rivetjs/runtime/resume-format";
 import { createHandler, type AppRoute, type RenderInput, type ServerModule } from "../server/handler.ts";
 import { createApp, type GeneratedEntry } from "../server/app.ts";
 import { renderDocument, renderPage } from "../server/render.ts";
-import { deny } from "../shared/errors.ts";
+import { deny, redirect } from "../shared/errors.ts";
 import { withoutRivet } from "../shared/data.ts";
 import { lazyComponent, template } from "@rivetjs/runtime/server";
 import { preloadPage } from "../client/index.ts";
@@ -267,4 +267,45 @@ test("U7: an aborted request settles a deferred render that had not answered yet
   assert.ok(pending instanceof Promise);
   controller.abort(new Error("gone"));
   await assert.rejects(pending);
+});
+
+test("a loader that throws synchronously leaves no other loader's rejection unhandled", async () => {
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown) => unhandled.push(reason);
+  process.on("unhandledRejection", onUnhandled);
+  try {
+    const later = async () => {
+      await new Promise((done) => setTimeout(done, 1));
+      throw new Error("layout failed");
+    };
+    const sync = () => {
+      throw deny();
+    };
+    const handler = handlerOf([
+      route(
+        { load: sync, actions: { save: () => ({ ok: 1 }), back: () => redirect("/x") } },
+        { layouts: [mod({ load: later }), mod({ load: later })], keys: ["/", "/x"] },
+      ),
+    ]);
+    const post = (action: string) =>
+      new Request("http://x/x?/" + action, {
+        method: "POST",
+        body: new URLSearchParams({ a: "1" }),
+        headers: { origin: "http://x", accept: "application/json", "x-rivet-revalidate": "1" },
+      });
+    const requests: [string, Request][] = [
+      ["document", new Request("http://x/x")],
+      ["data", new Request("http://x/x?_rivet=data")],
+      ["action revalidation", post("save")],
+      ["post/redirect/get revalidation", post("back")],
+    ];
+    for (const [name, request] of requests) {
+      const response = await handler(request);
+      assert.equal(response.status, 403, name);
+      await new Promise((done) => setTimeout(done, 20));
+      assert.deepEqual(unhandled.splice(0), [], name);
+    }
+  } finally {
+    process.off("unhandledRejection", onUnhandled);
+  }
 });

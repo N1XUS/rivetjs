@@ -178,7 +178,7 @@ export function tailOf(t: FlushTail, base?: string): BoundaryTail {
 // (13.8+) gives up on an object with an integer-like key (`c` / `k`: `{"2": 8}`) and restarts the WHOLE value on the
 // slow path — 1000 resumed rows: 385 → 68 µs per tail (lane NATIVE). Only that small field takes the slow path now.
 export function encodeTail(t: FlushTail, base?: string): string {
-  const pieces = tailPieces(t, base);
+  const pieces = tailPieces(tailOf(t, base));
   return pieces.length === 1 ? pieces[0]! : pieces.join("");
 }
 /** A field's JSON at least this long is its own piece in `tailPieces` (shorter ones join their neighbours). */
@@ -189,8 +189,8 @@ const PIECE = 512;
  * tail that the escape check flattens (SSR-130: 100 route rows, 7.5 KB copied and ~15 KB allocated per request). Escaping
  * piece by piece is the same: `<` / U+2028 / U+2029 are replaced one character at a time.
  */
-export function tailPieces(t: FlushTail, base?: string): string[] {
-  const tail = tailOf(t, base) as unknown as Record<string, unknown>;
+export function tailPieces(wire: BoundaryTail): string[] {
+  const tail = wire as unknown as Record<string, unknown>;
   // `server-incr` data memo (lane INCR2): records' long frozen arrays as their stored JSON, spliced into the escaped tail.
   const spliced = tailHook === null ? null : tailHook(tail.b as unknown[][]);
   if (spliced !== null) {

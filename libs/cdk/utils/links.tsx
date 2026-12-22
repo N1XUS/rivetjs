@@ -15,6 +15,7 @@ import type { Content, Slot } from "@rivetjs/runtime/jsx-runtime";
 import { createContext, provide, useContext } from "@rivetjs/reactivity";
 import { openLink, type Modifiers } from "./link-state.ts";
 import { renderSlot } from "@rivetjs/runtime/slot";
+import { safeHref } from "@rivetjs/runtime/url";
 
 export type Href = string;
 /** Options passed through to the router's `navigate` (react-aria `RouterOptions`). */
@@ -70,7 +71,7 @@ function getSyntheticLink(target: Element, open: (link: HTMLAnchorElement) => vo
   if (target instanceof target.ownerDocument.defaultView!.HTMLAnchorElement) open(target as HTMLAnchorElement);
   else if (target.hasAttribute("data-href")) {
     const link = target.ownerDocument.createElement("a");
-    link.href = target.getAttribute("data-href")!;
+    link.href = safeHref(target.getAttribute("data-href")!);
     if (target.hasAttribute("data-target")) link.target = target.getAttribute("data-target")!;
     if (target.hasAttribute("data-rel")) link.rel = target.getAttribute("data-rel")!;
     if (target.hasAttribute("data-download")) link.download = target.getAttribute("data-download")!;
@@ -137,10 +138,10 @@ export function RouterProvider(props: RouterProviderProps) {
   return provide(RouterContext, router, () => renderSlot(children));
 }
 
-/** Deprecated react-aria helper: `data-*` attributes describing a synthetic link (no `useHref` mapping). */
+/** Deprecated react-aria helper: `data-*` attributes describing a synthetic link (no `useHref` mapping; unsafe URL → `about:invalid#rivet`). */
 export function getSyntheticLinkProps(props: LinkDOMProps): Record<string, unknown> {
   return {
-    "data-href": props.href,
+    "data-href": props.href == null ? undefined : safeHref(props.href),
     "data-target": props.target,
     "data-rel": props.rel,
     "data-download": props.download,
@@ -154,10 +155,14 @@ export function useSyntheticLinkProps(props: LinkDOMProps): Record<string, unkno
   return syntheticLinkAttrs(props, useRouter());
 }
 
-/** `useSyntheticLinkProps` for a router captured earlier (handlers / behaviour code; `download: true` renders `""`). */
+/**
+ * `useSyntheticLinkProps` for a router captured earlier (handlers / behaviour code; `download: true` renders `""`). A
+ * script or `data:` URL renders as `about:invalid#rivet`, like `href` on an `<a>` (the encoder does not check `data-href`).
+ */
 export function syntheticLinkAttrs(props: LinkDOMProps, router?: Router): Record<string, string | undefined> {
+  const href = routerHref(router, props.href);
   return {
-    "data-href": routerHref(router, props.href),
+    "data-href": href == null ? undefined : safeHref(href),
     "data-target": props.target,
     "data-rel": props.rel,
     "data-download": props.download === true ? "" : props.download || undefined,

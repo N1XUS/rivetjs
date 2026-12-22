@@ -76,7 +76,7 @@ Rivet DevTools (`@rivetjs/devtools`, experimental): components, signals, DOM upd
 - `vite serve` only; development builds, resumed production pages, an Async panel, Server-Timing: later phases.
 - Tree is the owner tree: a page passed as `children` shows next to its layout, not inside it.
 - Names need the dev transform (`vite serve` client modules, `.tsx` and app `.ts` / `.js`): signals in dependencies (`node_modules`, framework packages) show `#id`. Only direct bindings are named (not `useCounter()` results).
-- Plain provided values are read-only (see Context edit). Value props destructured at setup (`({ label }) => …`) keep their real value under an override (the override reaches reads of `props.x`).
+- Plain provided values are read-only (see Context edit). Value props copied at setup (`const label = props.label`) keep their real value under an override (the override reaches reads of `props.x`, destructured props included).
 - Owner chain = owner tree: a page under a layout shows `App › Router › Page`.
 - Router pane: route pattern (`/items/:id`), not the file route id; resumed pages: after the first client load.
 - i18n locale is the page's module locale / `<html lang>`; missing keys only for dynamic (prefixed) `t()` lookups (static keys fail at compile time).

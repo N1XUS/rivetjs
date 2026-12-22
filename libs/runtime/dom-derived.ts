@@ -894,62 +894,66 @@ function bad(lazy: Lazy): void {
   lazy.bad = true;
   if (lazy.real === null && !building) lazy.tick.set(1);
 }
-// Row `k` of a list, built on demand (DERIVED-C2: the first event builds its target's row, a keyed write the rows whose
+// Row `index` of a list, built on demand (DERIVED-C2: the first event builds its target's row, a keyed write the rows whose
 // output it changes — not the whole list). A sole list's groups are counted on its element's children from the nearest
 // row built before (`start`: the group's opener when the caller counted it, `enclosing`). Null: no such server row
 // (the list renders in the browser, `bad`).
-function rowAt(lazy: Lazy, k: number, start?: Node): LRow | null {
-  if (lazy.rows) return lazy.rows[k] ?? null;
-  const part = (lazy.part ??= []),
-    known = part[k];
+function rowAt(lazy: Lazy, index: number, start?: Node): LRow | null {
+  if (lazy.rows) return lazy.rows[index] ?? null;
+  const partialRows = (lazy.part ??= []),
+    known = partialRows[index];
   if (known) return known;
   const props = lazy.props,
     by = props.by as ((item: unknown, index: number) => unknown) | undefined,
     indexed = props.children.length > 1,
     groups = lazy.hole.groups;
-  let s: Node | null = null,
-    e: Node | null = null;
-  if (k < lazy.items.length) {
-    if (groups) [s, e] = groups[k] ?? [null, null];
+  let serverStart: Node | null = null,
+    serverEnd: Node | null = null;
+  if (index < lazy.items.length) {
+    if (groups) [serverStart, serverEnd] = groups[index] ?? [null, null];
     else {
-      s = start ?? seek(lazy, part, k);
+      serverStart = start ?? seekRowStart(lazy, partialRows, index);
       // A bare row is its element; else the group's close (balanced: rows of a nested list sit at the same level).
-      if (s !== null && s.nodeType === 1) e = s;
-      else
-        for (let n = s, depth = 0; n !== null; n = n.nextSibling) {
-          const d = data(n);
-          if (d === null) continue;
-          if (R_OPEN.test(d)) depth++;
-          else if (d === "]" && --depth === 0) {
-            e = n;
+      if (serverStart !== null && serverStart.nodeType === 1) serverEnd = serverStart;
+      else {
+        for (let node = serverStart, depth = 0; node !== null; node = node.nextSibling) {
+          const marker = data(node);
+          if (marker === null) continue;
+          if (R_OPEN.test(marker)) depth++;
+          else if (marker === "]" && --depth === 0) {
+            serverEnd = node;
             break;
           }
         }
+      }
     }
   }
-  if (!s || !e) return (bad(lazy), null);
-  return (part[k] = makeRow(lazy, k, s, e, by, indexed));
+  if (!serverStart || !serverEnd) {
+    bad(lazy);
+    return null;
+  }
+  return (partialRows[index] = makeRow(lazy, index, serverStart, serverEnd, by, indexed));
 }
-// The opener of group `k` of a sole list: counted from the nearest row built before it (else the element's first child).
-function seek(lazy: Lazy, part: LRow[], k: number): Node | null {
-  let j = k - 1;
-  while (j >= 0 && !part[j]) j--;
-  let count = j + 1,
+// The opener of group `index` of a sole list: counted from the nearest row built before it (else the element's first child).
+function seekRowStart(lazy: Lazy, partialRows: LRow[], index: number): Node | null {
+  let previous = index - 1;
+  while (previous >= 0 && !partialRows[previous]) previous--;
+  let count = previous + 1,
     depth = 0;
-  for (let n = j >= 0 ? part[j]!.end!.nextSibling : lazy.hole.sole!.firstChild; n !== null; n = n.nextSibling) {
-    const d = data(n);
-    if (d === null) {
+  for (let node = previous >= 0 ? partialRows[previous]!.end!.nextSibling : lazy.hole.sole!.firstChild; node !== null; node = node.nextSibling) {
+    const marker = data(node);
+    if (marker === null) {
       // A bare row (MARKERS).
-      if (!depth && n.nodeType === 1) {
-        if (count === k) return n;
+      if (!depth && node.nodeType === 1) {
+        if (count === index) return node;
         count++;
       }
       continue;
     }
-    if (R_OPEN.test(d)) {
-      if (!depth && count === k) return n;
+    if (R_OPEN.test(marker)) {
+      if (!depth && count === index) return node;
       depth++;
-    } else if (d === "]" && --depth === 0) count++;
+    } else if (marker === "]" && --depth === 0) count++;
   }
   return null;
 }

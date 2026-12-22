@@ -17,7 +17,7 @@ pub fn strip_types(
     text: &str,
     filename: &str,
     javascript: bool,
-    map: Option<(&str, &[crate::map::Segment])>,
+    map: Option<(&str, &[crate::map::Segment], Option<&crate::map::Origin>)>,
 ) -> Result<(String, Option<String>), String> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, text, crate::source_type::of_output(filename))
@@ -38,7 +38,7 @@ pub fn strip_types(
         return Err(error.message.to_string());
     }
     KeepFunctionParens { ast: AstBuilder::new(&allocator) }.visit_program(&mut program);
-    let Some((original, segments)) = map else { return Ok((Codegen::new().build(&program).code, None)) };
+    let Some((original, segments, origin)) = map else { return Ok((Codegen::new().build(&program).code, None)) };
     let options = CodegenOptions { source_map_path: Some(filename.into()), ..CodegenOptions::default() };
     let output = Codegen::new().with_options(options).build(&program);
     let json = output.map.map(|map| {
@@ -49,7 +49,7 @@ pub fn strip_types(
             src_col: t.get_src_col(),
             name: t.get_name_id().and_then(|id| map.get_name(id)),
         });
-        crate::map::compose(tokens, text, segments, original, filename)
+        crate::map::compose(tokens, text, segments, original, origin, filename)
     });
     Ok((output.code, json))
 }

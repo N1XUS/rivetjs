@@ -106,12 +106,11 @@ export function decodeData(text: string): Promise<unknown> {
  * @internal Server render of a generated route level: the handler's loader results (`ServerData`) through the
  * route's result chain synchronously (`ok` / `fail` as the `then` steps of the browser chain, then `land`) — no
  * `Promise.all` / `then` hops per request, no page import (the lazy page view loads itself, rendering
- * synchronously once its module is in). Browser (and no `ServerData`): undefined, the generated chain runs.
+ * synchronously once its module is in). Only the SSR branch calls this helper. The entry provides ServerData.
  */
-export function _ssrLevel<R, T>(work: Work, ok: (data: RoutePayload) => R, fail: (cause: unknown) => R, land: (result: R) => T): T | undefined {
-  if (typeof document !== "undefined") return undefined;
+export function _ssrLevel<R, T>(work: Work, ok: (data: RoutePayload) => R, fail: (cause: unknown) => R, land: (result: R) => T): T {
   const server = work.get(ServerData);
-  if (!server) return undefined;
+  if (!server) throw new Error("Missing ServerData for server route");
   let result: R;
   try {
     result = server.error ? fail(new HttpError(server.error.status, server.error.message)) : ok(server);

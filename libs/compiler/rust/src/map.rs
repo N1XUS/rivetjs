@@ -30,6 +30,21 @@ pub struct Segment {
     len: u32,
 }
 
+/// The original of a rewritten source: its text and the rewrite's segments.
+#[derive(Clone)]
+pub struct Origin {
+    pub text: String,
+    pub segments: Vec<Segment>,
+}
+
+/// The source offset behind `at`. Inside a copied chunk it maps exactly; generated text after it maps to the chunk's
+/// end (or to the replaced node for an anchor). None before the first mark.
+fn locate(segments: &[Segment], at: u32) -> Option<u32> {
+    let index = segments.partition_point(|s| s.at <= at).checked_sub(1)?;
+    let segment = segments[index];
+    Some(segment.src + (at - segment.at).min(segment.len))
+}
+
 /// Remove marks; returns the clean text and its segments in order.
 pub fn extract(text: &str) -> (String, Vec<Segment>) {
     let mut clean = String::with_capacity(text.len());
@@ -107,14 +122,16 @@ pub struct Token<'n> {
     pub name: Option<&'n str>,
 }
 
-/// Source map v3 JSON for `tokens` (positions in `clean`) mapped back to `original`.
+/// Source map v3 JSON for `tokens` (positions in `clean`) mapped back to `source`, through `origin` when that is a rewrite.
 pub fn compose<'n>(
     tokens: impl Iterator<Item = Token<'n>>,
     clean: &str,
     segments: &[Segment],
-    original: &str,
+    source: &str,
+    origin: Option<&Origin>,
     filename: &str,
 ) -> String {
+    let original = origin.map_or(source, |o| o.text.as_str());
     let clean_lines = Lines::new(clean);
     let original_lines = Lines::new(original);
     let mut names: Vec<&str> = Vec::new();
@@ -124,14 +141,7 @@ pub fn compose<'n>(
     let mut last: Option<(u32, u32)> = None;
     for token in tokens {
         let Some(at) = clean_lines.offset(token.src_line, token.src_col) else { continue };
-        // The last mark at or before `at`: inside a copied chunk the offset maps exactly; generated
-        // code after it maps to the chunk's end (or to the replaced node for an anchor).
-        let index = segments.partition_point(|s| s.at <= at);
-        if index == 0 {
-            continue;
-        }
-        let segment = segments[index - 1];
-        let src = segment.src + (at - segment.at).min(segment.len);
+        let Some(src) = locate(segments, at).and_then(|src| origin.map_or(Some(src), |o| locate(&o.segments, src))) else { continue };
         let (src_line, src_col) = original_lines.position(src);
         if last == Some((token.dst_line, token.dst_col)) {
             continue;

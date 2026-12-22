@@ -287,22 +287,28 @@ test("a client gone while a streamed page waits on backpressure leaves no unhand
   const document = () => ({ start: "<!doctype html><body>", end: "</body>" });
   const input = { head: undefined, nonce: undefined, url: new URL("http://x/"), status: 200, styles: [] };
   const row = "w".repeat(1000) + "\n";
+  let peakDrainListeners = 0;
   const unhandled: unknown[] = [];
   const onUnhandled = (reason: unknown) => void unhandled.push(reason);
   process.on("unhandledRejection", onUnhandled);
   try {
     await withServer(
-      (request) =>
-        new URL(request.url).pathname === "/ok"
-          ? new Response("ok")
-          : renderDocument(
-              // Shell, then ~8 MB in async holes below the flush size: each lands in a scheduled flush (microtask), the
-              // way a page with many async boundaries streams, into a socket nobody reads.
-              (() => ["shell", Array.from({ length: 800 }, () => Promise.resolve(row.repeat(10)))]) as never,
-              input,
-              { document },
-              { status: 200, headers: new Headers() },
-            ),
+      (request, context) => {
+        if (new URL(request.url).pathname === "/ok") return new Response("ok");
+        const { res } = context.platform!.node;
+        res.on("newListener", (event) => {
+          // Node emits newListener before adding the listener.
+          if (event === "drain") peakDrainListeners = Math.max(peakDrainListeners, res.listenerCount("drain") + 1);
+        });
+        return renderDocument(
+          // Shell, then ~8 MB in async holes below the flush size: each lands in a scheduled flush (microtask), the
+          // way a page with many async boundaries streams, into a socket nobody reads.
+          (() => ["shell", Array.from({ length: 800 }, () => Promise.resolve(row.repeat(10)))]) as never,
+          input,
+          { document },
+          { status: 200, headers: new Headers() },
+        );
+      },
       async (url) => {
         for (let i = 0; i < 3; i++)
           await new Promise<void>((done) => {
@@ -323,6 +329,7 @@ test("a client gone while a streamed page waits on backpressure leaves no unhand
   } finally {
     process.off("unhandledRejection", onUnhandled);
   }
+  assert.ok(peakDrainListeners <= 1, `found ${peakDrainListeners} simultaneous waits on one socket`);
   assert.deepEqual(
     unhandled.map((e) => String((e as Error)?.message ?? e)),
     [],

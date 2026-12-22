@@ -34,6 +34,8 @@ pub fn classify(message: &str) -> &'static str {
         _ if starts("preload must be one of") => "RV1102",
         _ if starts("Event handler ") && contains(" must be a function") => "RV1015",
         _ if starts("Event handler ") && contains(" is evaluated once at render") => "RV1016",
+        _ if contains(" is a prop: props are read-only") => "RV1018",
+        _ if starts("Unsupported props pattern: ") => "RV1019",
         _ if starts("Browser global") => "RV2001",
         _ if starts("Render is not deterministic") => "RV2103",
         _ if starts("Keyed state `") => "RV2104",

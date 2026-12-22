@@ -56,6 +56,7 @@ function app(
     locale?: boolean;
     beforeRender?: () => Promise<void>;
     inOrder?: boolean;
+    guard?: () => Promise<void>;
   } = {},
 ) {
   const counts = { load: 0, render: 0 };
@@ -69,6 +70,7 @@ function app(
           guard: ({ request, locals }: { request: Request; locals: Record<string, unknown> }) => void (locals.locale = request.headers.get("x-locale") ?? "en"),
         }
       : {}),
+    ...(options.guard ? { guard: options.guard } : {}),
   } as ServerModule;
   const route: AppRoute = { id: "post", pattern: "/post", layouts: [async () => layout], server: async () => page, page: true, keys: ["/"] };
   const render = async (input: RenderInput): Promise<Response> => {
@@ -217,4 +219,35 @@ test("tracker: reflecting a keyed locale descriptor preserves public shell cachi
   assert.equal(hit.headers.get("x-rivet-cache"), "SHELL-HIT-REPLAY");
   assert.match(await hit.text(), /<h1>T en<\/h1>/);
   assert.equal(counts.load, 1);
+});
+
+test("a hit aborted during its guard errors its body (no hang) and keeps the shell", async () => {
+  let release = () => {};
+  let wait = false;
+  const abort = new AbortController();
+  const { rules } = app({
+    guard: () => (wait ? new Promise<void>((done) => (release = done)) : Promise.resolve()),
+    // The document render stops on an aborted request (`renderToWriter` `signal`).
+    beforeRender: async () => void (wait && abort.signal.throwIfAborted()),
+  });
+  const handler = rules({ "/post": { shell: true } });
+  await (await get(handler, "/post")).text();
+  wait = true;
+  const pending = handler(new Request("http://x/post", { signal: abort.signal }), { nonce: "CCCC" });
+  await new Promise((done) => setTimeout(done, 10));
+  abort.abort(new Error("client left"));
+  release();
+  const settled = pending.then((response) => response.text());
+  const outcome = await Promise.race([
+    settled.then(
+      () => "complete",
+      (error: Error) => error.message,
+    ),
+    new Promise<string>((done) => setTimeout(() => done("hangs"), 1000)),
+  ]);
+  assert.equal(outcome, "client left");
+  wait = false;
+  const next = await get(handler, "/post");
+  assert.equal(next.headers.get("x-rivet-cache"), "SHELL-HIT-REPLAY", "still stored");
+  assert.match(await next.text(), /Hello guest/);
 });

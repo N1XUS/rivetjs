@@ -44,6 +44,8 @@ mod derived_lite_static;
 mod derived_read;
 // exception: lane INCR2 — `$incr` facts of proven `<For>` rows (opt-in `incr`).
 mod incr;
+// Live destructured props (2026-12-22): DOM source pass + RV1018 / RV1019.
+pub mod live_props;
 use derived::{Derived, is_function_child};
 
 pub const TARGET_HELPERS: &[&str] = &["Provider", "For", "Async", "lazyComponent", "clientOnly"];
@@ -69,6 +71,7 @@ const IMPLIED_TBODY: &str =
 /// markers written inside are never comment nodes the resumed page can see.
 const OPAQUE_CONTENT: &[&str] = &["textarea", "title", "noscript", "template", "iframe", "noembed", "noframes", "xmp", "plaintext"];
 
+#[derive(Clone)]
 pub struct Options {
     pub target: String,
     pub filename: String,
@@ -102,6 +105,8 @@ pub struct Options {
     /// INCR2 (server target, resume on): proven `<For>` lists carry a `$incr` fact for the runtime list cache
     /// (`compile/incr.rs`, `@rivetjs/runtime/server-incr`). Default false: output unchanged.
     pub incr: bool,
+    /// `source` is a rewrite (`live_props::run`): the text it was made from, for source maps.
+    pub origin: Option<map::Origin>,
 }
 
 /// Scoped styles options: class names hash `scope` (root-relative module id) with the local name.
@@ -785,6 +790,7 @@ impl<'t, 'a> Compiler<'t, 'a> {
 
     fn run(mut self, source: &str, options: &Options, filename: &str) -> Output {
         let tree = self.tree;
+        live_props::diagnose(tree, &mut self.diags);
         let program = tree.program;
         let root = tree.root();
         tree.walk(root, &mut |id| {
@@ -1001,7 +1007,7 @@ impl<'t, 'a> Compiler<'t, 'a> {
             return Output { code: String::new(), diagnostics: self.diags.list, map: None, sites: Vec::new(), css: None, boundaries: Vec::new(), lite: None, lite_because: Vec::new() };
         }
         let (clean, segments) = if self.mapping { map::extract(&text) } else { (text, Vec::new()) };
-        let mapped = self.mapping.then_some((source, segments.as_slice()));
+        let mapped = self.mapping.then_some((source, segments.as_slice(), options.origin.as_ref()));
         let (code, source_map) = match strip_types(&clean, filename, is_js_filename(filename), mapped) {
             Ok(output) => output,
             Err(message) => {
@@ -1423,7 +1429,7 @@ impl<'t, 'a> Compiler<'t, 'a> {
         let value = slots::lowered(&reference.text, args.as_deref(), fallback.as_deref());
         // CORE-GAPS (a): on the client a `<slot>` over a props member (`props.header`: a live getter, e.g. a
         // conditional `r:slot`) is an accessor, so the insertion re-reads it when the usage's content changes
-        // (fallback back when it is absent). A destructured slot prop (`header`) is a value: read once, as before.
+        // (fallback back when it is absent). A destructured slot prop is one too (`live_props.rs` rewrote it).
         // The server reads once (resume: the `<slot>` is its own Bind site).
         if !self.server && reference.text != reference.binding.0 {
             return Expr::Raw(format!("() => {value}"));

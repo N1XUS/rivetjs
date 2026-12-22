@@ -8,7 +8,7 @@ import { afterAll, test } from "vitest";
 import { commitsSince, lastTag, parseCommit, renderChangelog } from "../release/changelog.ts";
 import { bumpManifest, bumpWorkspace, currentVersion, nextVersion, ORDER, publishableLibs, ROOT } from "../release/version.ts";
 import { assertLocalRegistry, assertNpmTargets, localNpmArgs, localNpmEnv, stripRegistryKeys } from "../release/verdaccio.ts";
-import { dryRunArgs, publishArgs, resumeIndex, assertPublishedIntegrity } from "../release/release.ts";
+import { dryRunArgs, publishArgs, resumeIndex, assertPublishedIntegrity, verifyPublished } from "../release/release.ts";
 import { PACKAGES } from "../package/smoke.ts";
 
 const scratch = mkdtempSync(join(tmpdir(), "release-"));
@@ -337,4 +337,90 @@ test("local publish: npm-redacted config paths (a UUID in the checkout path) are
   writeFileSync(npmrc, `cache=${join(dir, "cache")}\n`);
   const env = localNpmEnv(npmrc, { PATH: process.env["PATH"] ?? "", HOME: dir });
   assert.throws(() => assertNpmTargets(local, localNpmArgs(local, npmrc), env, npmrc, dir), /npm redacts the config paths/);
+});
+
+test("after a rejected atomic push, recovery checks every upload and retries just the branch and tag", () => {
+  const origin = join(scratch, "origin");
+  const checkout = join(scratch, "release");
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { cwd, encoding: "utf8", stdio: "pipe" }).trim();
+  git(scratch, "init", "-b", "main", origin);
+  git(origin, "commit", "--allow-empty", "-m", "source");
+  const source = git(origin, "rev-parse", "HEAD");
+  git(scratch, "clone", origin, checkout);
+  git(checkout, "commit", "--allow-empty", "-m", "release");
+  git(checkout, "tag", "-a", "v1.0.0", "-m", "v1.0.0");
+  // A checked-out branch rejects the update. Atomic push must leave the tag untouched too.
+  git(origin, "config", "receive.denyCurrentBranch", "refuse");
+  const push = () => git(checkout, "push", "--atomic", "origin", "HEAD:refs/heads/main", "refs/tags/v1.0.0");
+  assert.throws(push, /rejected/);
+  assert.equal(git(origin, "rev-parse", "main"), source);
+  assert.equal(git(origin, "tag"), "");
+
+  const libs = publishableLibs();
+  const packages = libs.map(({ name }, i) => ({ name, integrity: "fixture-" + i }));
+  const published = new Map(packages.map(({ name, integrity }) => [name, integrity]));
+  const index = resumeIndex(libs, "all-published");
+  assert.deepEqual(libs.slice(index), []);
+  const last = packages.at(-1)!;
+  published.delete(last.name);
+  assert.throws(() => verifyPublished(packages, index, (name) => published.get(name)), /differ/);
+  published.set(last.name, last.integrity);
+  const checked: string[] = [];
+  verifyPublished(packages, index, (name) => {
+    checked.push(name);
+    return published.get(name);
+  });
+  assert.deepEqual(
+    checked,
+    libs.map((lib) => lib.name),
+  );
+
+  git(origin, "config", "receive.denyCurrentBranch", "updateInstead");
+  push();
+  assert.equal(git(origin, "rev-parse", "main"), git(checkout, "rev-parse", "HEAD"));
+  assert.equal(git(origin, "rev-parse", "v1.0.0^{}"), git(origin, "rev-parse", "main"));
+});
+
+test("release verification accepts only completed, successful main push CI for the exact checkout", async () => {
+  const { verifyCI } = await import("../release/verify-ci.ts");
+  const sha = "a".repeat(40);
+  const source = { sha, ref: "refs/heads/main", head: sha, repository: "owner/repo" };
+  const run = {
+    id: 1,
+    head_sha: sha,
+    head_branch: "main",
+    event: "push",
+    path: ".github/workflows/ci.yml",
+    head_repository: { full_name: source.repository },
+    status: "completed",
+    conclusion: "success",
+  };
+  const request = (runs: unknown[]) => async (input: RequestInfo | URL) => {
+    const url = new URL(String(input));
+    assert.equal(url.pathname, "/repos/owner/repo/actions/workflows/ci.yml/runs");
+    assert.equal(url.searchParams.get("head_sha"), sha);
+    assert.equal(url.searchParams.has("status"), false);
+    return Response.json({ workflow_runs: runs });
+  };
+  await verifyCI(source, "token", request([run]));
+  await assert.rejects(verifyCI({ ...source, ref: "refs/tags/main" }, "token", request([run])), /requires/);
+  await assert.rejects(verifyCI({ ...source, head: "b".repeat(40) }, "token", request([run])), /Checkout/);
+  await assert.rejects(verifyCI(source, "token", request([])), /No successful/);
+  await assert.rejects(
+    verifyCI(source, "token", async () => new Response(null, { status: 403 })),
+    /403/,
+  );
+  for (const change of [
+    { head_sha: "b".repeat(40) },
+    { head_branch: "other" },
+    { event: "pull_request" },
+    { path: "other.yml" },
+    { head_repository: { full_name: "other/repo" } },
+    { status: "in_progress" },
+    { conclusion: "failure" },
+    { conclusion: "cancelled" },
+  ]) {
+    await assert.rejects(verifyCI(source, "token", request([{ ...run, ...change }, run])), /No successful/);
+  }
 });

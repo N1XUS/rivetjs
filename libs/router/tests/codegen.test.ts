@@ -104,7 +104,10 @@ test("static mode reads _data.json; CSR mode emits a client entry and resumes no
   const csr = generate(routeTable(["index.tsx", "about.tsx"]), { routesDir: "src/routes", mode: "csr" });
   assert.deepEqual(Object.keys(csr.files).sort(), ["app.tsx", "entry.client.tsx", "routes.d.ts"]);
   assert.match(csr.files["entry.client.tsx"]!, /import.meta.hot.accept\("\.\/app\.tsx"/);
-  assert.match(csr.files["entry.client.tsx"]!, /mount\(guarded\(\(\) => <App router=\{createRouter\(\)\} \/>\), container\);/);
+  assert.match(
+    csr.files["entry.client.tsx"]!,
+    /const router = createRouter\(\);\n  return <View router=\{router\} \/>;\n\};\nlet dispose = mount\(guarded\(app\(App\)\), container\);/,
+  );
   // Dev only: unhandled render errors reach Vite's overlay (`import.meta.hot` branch, dropped by builds).
   assert.match(
     csr.files["entry.client.tsx"]!,
@@ -229,19 +232,30 @@ test("routes.d.ts: RouteRegistry path union of page URL shapes (RoutePath / <Lin
 
 test("app.tsx: one commit per navigation (data + page chunk), swap/hold, prefetch opt-out", () => {
   const app = generate(table, { routesDir: "src/routes" }).files["app.tsx"]!;
-  assert.match(
-    app,
-    /load: \(work, match\) => _ssrLevel\(work, \(data\) => loaded\(data\), failed, \(result\) => _landed\(nest, NEST, 0, n, result, match\)\) \?\? revived\(work, \(data\) => loaded\(data\), failed, \(result\) => _landed\(nest, NEST, 0, n, result, match\)\) \?\? Promise\.all\(\[routeData\(work, match, router, "server", _keepIds\(nest, NEST, match\.url\)\), loadPage\(match\.url\)\]\)\.then\(\(\[data\]\) => data\)\.then\(loaded, failed\)\.then\(\(result\) => _landed\(nest, NEST, 0, n, result, match\)\)/,
+  const land = "(result) => _landed(nest, NEST, 0, n, result, match)";
+  const args = `work, (data) => loaded(data), failed, ${land}`;
+  assert.ok(
+    app.includes(
+      `load: (work, match) => import.meta.env.SSR ? _ssrLevel(${args}) : revived(${args}) ?? ` +
+        'Promise.all([routeData(work, match, router, "server", _keepIds(nest, NEST, match.url)), loadPage(match.url)])' +
+        `.then(([data]) => data).then(loaded, failed).then(${land})`,
+    ),
   );
   // Without layouts: the load chain as before (no layout state).
   const bare = generate(routeTable(["index.tsx", "about.tsx"]), { routesDir: "src/routes" }).files["app.tsx"]!;
-  assert.match(
-    bare,
-    /load: \(work, match\) => _ssrLevel\(work, \(data\) => loaded\(data\), failed, \(result\) => result\) \?\? revived\(work, \(data\) => loaded\(data\), failed, \(result\) => result\) \?\? Promise\.all\(\[routeData\(work, match, router, "server"\), loadPage\(match\.url\)\]\)\.then\(\(\[data\]\) => data\)\.then\(loaded, failed\),\n/,
+  const bareArgs = "work, (data) => loaded(data), failed, (result) => result";
+  assert.ok(
+    bare.includes(
+      `load: (work, match) => import.meta.env.SSR ? _ssrLevel(${bareArgs}) : revived(${bareArgs}) ?? ` +
+        'Promise.all([routeData(work, match, router, "server"), loadPage(match.url)]).then(([data]) => data).then(loaded, failed),\n',
+    ),
   );
   assert.doesNotMatch(bare, /_layouts|_landed|_keepIds|NEST/);
   assert.doesNotMatch(app, /settle\(/);
-  assert.match(app, /<Router router=\{\(import\.meta\.env\.SSR && _rEager\(\), router\)\} routes=\{routes\} swap=\{adoptSwap\} hold=\{heldRoutes\} notFound=/);
+  assert.match(
+    app,
+    /<Router router=\{\(import\.meta\.env\.SSR && _rEager\(\), router\)\} routes=\{routes\} swap=\{import\.meta\.env\.SSR \? undefined : adoptSwap\} hold=\{import\.meta\.env\.SSR \? undefined : heldRoutes\} notFound=/,
+  );
   // ROUTER-INTENT: no intent prefetch by default — the intent handler only boots the router (no prefetch code, no
   // anchor lookup); `intentPrefetch: "all"` prefetches every routable link but `none`, `"marked"` only `intent` marks.
   assert.doesNotMatch(app, /prefetchData|prefetchModule|routableAnchor|data-rivet-prefetch/);
@@ -265,6 +279,8 @@ test("app.tsx: one commit per navigation (data + page chunk), swap/hold, prefetc
   const deep = generate(routeTable(["_layout.tsx", "index.tsx", "shop/_layout.tsx", "shop/a.tsx", "shop/b.tsx"]), { routesDir: "src/routes" }).files[
     "app.tsx"
   ]!;
+  assert.ok(deep.includes("hold={import.meta.env.SSR ? undefined : () => heldRoutes(1)}"));
+  assert.ok(deep.includes("_take<Loaded>(1, match.url) ?? (import.meta.env.SSR ? _ssrLevel("));
   assert.match(deep, /const arm = \(\) => _arm\(router, \(\) => _sync\(router, nest, NEST\)\);/);
   assert.match(
     deep,
@@ -480,13 +496,13 @@ test("server / static modes (derived resume model): app.tsx default-exports Root
     app,
     /return src \? Promise\.all\(\[page, new Promise\(\(onload\) => globalThis\.document\.head\.append\(Object\.assign\(globalThis\.document\.createElement\("script"\), \{ type: "module", src, onload, onerror: onload \}\)\)\)\]\) : page;/,
   );
-  assert.match(app, /_ssrLevel\(work, [^\n]*\) \?\? revived\(work, [^\n]*\) \?\? /);
+  assert.match(app, /_ssrLevel\(work, [^\n]*\) : revived\(work, [^\n]*\) \?\? /);
   assert.match(app, /const server = useContext\(ServerData\) \?\? useContext\(Revived\);/);
   // The routes view is built where it renders (inside the root layout's adopt run).
   assert.match(app, /const view = \(\) => <div data-rivet-routes=""/);
   // The adopt task's route renders swap without scroll / focus / announce (the page load, not a navigation).
   assert.match(app, /const adoptSwap = \(apply: \(\) => void, next: ParentNode\): void => \(adopting \? apply\(\) : swapRoute\(apply, next\)\);/);
-  assert.match(app, /swap=\{adoptSwap\}/);
+  assert.ok(app.includes("swap={import.meta.env.SSR ? undefined : adoptSwap}"));
   // DERIVED-C4: the boundary a Router level renders in adopts with its parent (never deferred to idle).
   assert.match(app, /import \{ _rEager, _rWeak \} from "@rivetjs\/runtime\/derived-eager";/);
   assert.match(app, /<Router router=\{\(import\.meta\.env\.SSR && _rEager\(\), /);
@@ -525,7 +541,7 @@ test("csr: route loads apply the route head in the browser (`_csrHead`); server 
 
 test("layout buckets preserve complete generated output order for optional routes and failure views", () => {
   const table = routeTable(["_layout.tsx", "a/_layout.tsx", "a/_404.tsx", "a/[[id]].tsx", "b/_layout.tsx", "b/_error.tsx", "b/index.tsx", "c.tsx"]);
-  // `intentPrefetch: "all"` = the output before ROUTER-INTENT (byte-identical).
+  // Pin the full source including the SSR-only loader and browser-only navigation hooks.
   const output = generate(table, { routesDir: "src/routes", navigate: true, params: true, transitions: true, intentPrefetch: "all" });
-  assert.equal(createHash("sha256").update(JSON.stringify(output)).digest("hex"), "7540c78e3ff7588a88156b43d3ef6f6a3548f14764284ef4b543befe8f69169a");
+  assert.equal(createHash("sha256").update(JSON.stringify(output)).digest("hex"), "9c3eefa2b2dd9386c49b467bc1de567411b6fe4e3fb9c2011a1909ca1f9f02e8");
 });

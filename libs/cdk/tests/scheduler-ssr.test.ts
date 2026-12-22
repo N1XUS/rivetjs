@@ -2,7 +2,9 @@
 // visible chip with its lane / span custom properties, `+N more` counts and names, labels, weekday headers — nothing
 // boots (`data-boot` absent), the whole tree serializes (render throws on a non-resumable capture), and a 1k-event
 // month cost is logged. The full1,000-visible-event week logs against the unchanged spec budget.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { timeLabel } from "../scheduler/state.ts";
+import { DateFormatter } from "../date/DateFormatter.ts";
 import { importModule, renderHtml } from "./server.ts";
 
 const source = `
@@ -12,7 +14,8 @@ import { signal } from "@rivetjs/reactivity";
 const events = [
   { id: "span", title: "Offsite", start: "2031-03-03", end: "2031-03-06", allDay: true },
   { id: "t1", title: "A", start: "2031-03-04T09:00", end: "2031-03-04T10:00" },
-  { id: "t2", title: "B", start: "2031-03-04T11:00", end: "2031-03-04T12:00" },
+  // Off-grid minutes keep these event times distinct from slot labels.
+  { id: "t2", title: "B", start: "2031-03-04T11:13", end: "2031-03-04T12:47" },
   { id: "t3", title: "C", start: "2031-03-04T13:00", end: "2031-03-04T14:00", color: "success" },
   { id: "t4", title: "D", start: "2031-03-04T15:00", end: "2031-03-04T16:00", cssColor: "#f80" },
 ];
@@ -111,6 +114,37 @@ describe("Scheduler SSR", () => {
     // Client-only now-line; the scroll effects are the time grid's only boot work (spec §6).
     expect(html).not.toContain("rv-SchedulerTimeGrid-now");
     expect(html).toMatch(/<script[^>]*\sdata-boot/);
+  });
+
+  it("formats each clock time once for the chip and its accessible name", async () => {
+    const { Week } = await load();
+    // Start with another locale so earlier renders cannot supply the English labels.
+    timeLabel(0, "de-DE");
+    const format = vi.spyOn(DateFormatter.prototype, "format");
+    try {
+      const html = await renderHtml(() => Week());
+      expect(html).toContain('aria-label="B, 11:13 AM to 12:47 PM"');
+      expect(html).toContain("11:13 AM – 12:47 PM");
+      const times = format.mock.calls.map(([date]) => date.getUTCMinutes());
+      expect(times.filter((minute) => minute === 13)).toHaveLength(1);
+      expect(times.filter((minute) => minute === 47)).toHaveLength(1);
+    } finally {
+      format.mockRestore();
+    }
+  });
+
+  it("shares repeated event times across the week within one Scheduler", async () => {
+    const { ThousandWeek } = await load();
+    // Start with another locale so earlier renders cannot supply the English labels.
+    timeLabel(0, "de-DE");
+    const format = vi.spyOn(DateFormatter.prototype, "format");
+    try {
+      await renderHtml(() => ThousandWeek());
+      // The ten different end times are all off the half-hour grid.
+      expect(format.mock.calls.filter(([date]) => date.getUTCMinutes() === 45)).toHaveLength(10);
+    } finally {
+      format.mockRestore();
+    }
   });
 
   it("weekend + business hours before 1970 (negative day numbers)", async () => {

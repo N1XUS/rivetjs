@@ -822,6 +822,20 @@ describe("GridList", () => {
         expect(target(onClick.mock.calls[0]!).href).toBe("https://google.com/");
       });
 
+      it("opens no script URL from a link row", async () => {
+        const href = "javascript:void 0";
+        const { getAllByRole } = renderIt(() => (
+          <GridList aria-label="listview">
+            <GridListItem href={href}>One</GridListItem>
+          </GridList>
+        ));
+        const onClick = mockClickDefault();
+        if (type === "keyboard") await user.tab();
+        await trigger(getAllByRole("row")[0]!);
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(target(onClick.mock.calls[0]!).href).toBe("about:invalid#rivet");
+      });
+
       it.each(["single", "multiple"] as const)('should support links with selectionBehavior="toggle" selectionMode="%s"', async (selectionMode) => {
         const { getAllByRole } = renderIt(() => (
           <GridList aria-label="listview" selectionMode={selectionMode}>

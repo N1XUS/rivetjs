@@ -355,6 +355,17 @@ export function encodeData(value: unknown, builtins?: string, origin?: string): 
 }
 
 const isRedirect = (e: HttpError) => e.location !== undefined;
+/** A redirect to another origin without `external: true`. Unparseable (`http://`): another origin as well, never a `new URL` throw. */
+const leavesOrigin = (e: HttpError, origin: string): boolean =>
+  !(e as { external?: boolean }).external && ABSOLUTE.test(e.location!) && (!URL.canParse(e.location!) || new URL(e.location!).origin !== origin);
+/** Run a loader: a synchronous throw is its rejection, so `Promise.all` handles every loader started beside it. */
+const started = (run: () => unknown): Promise<unknown> => {
+  try {
+    return Promise.resolve(run());
+  } catch (error) {
+    return Promise.reject(error);
+  }
+};
 /** A same-origin redirect target that is the page itself without a query (`url`: the action request's URL). */
 function backHere(location: string, url: URL): boolean {
   const target = new URL(location, url);
@@ -555,14 +566,7 @@ export function createHandler(options: AppOptions): AppHandler {
     const settle = async (failure: unknown): Promise<Response> => {
       if (body.exceeded) return fail(413, "Payload too large");
       // Absolute redirect targets must stay on this origin unless `redirect(url, { external: true })`.
-      if (
-        isHttpError(failure) &&
-        isRedirect(failure) &&
-        !(failure as { external?: boolean }).external &&
-        ABSOLUTE.test(failure.location!) &&
-        // Unparseable (`redirect("http://")`): another origin as well; `new URL` here would replace the error unreported.
-        (!URL.canParse(failure.location!) || new URL(failure.location!).origin !== url.origin)
-      )
+      if (isHttpError(failure) && isRedirect(failure) && leavesOrigin(failure, url.origin))
         failure = new Error(`redirect() to another origin (${failure.location}); pass { external: true } to allow it`);
       if (isHttpError(failure)) {
         if (isRedirect(failure)) {
@@ -833,7 +837,7 @@ export function createHandler(options: AppOptions): AppHandler {
             if (!headers.has("cache-control")) headers.set("cache-control", "no-store");
             url.search = "";
             phase = "loader";
-            const fresh = await Promise.all(modules.map((module, i) => module?.load?.(loaderEvent(i, false))));
+            const fresh = await Promise.all(modules.map((module, i) => started(() => module?.load?.(loaderEvent(i, false)))));
             const head = await options.head?.(route, fresh, { params: found.params, url, locals });
             if (setsCookie) privateCache(headers);
             return reply({ redirect: failure.location, status: failure.status, data: fresh, ...(head ? { head } : {}), ...depsOf() }, 200, headers, url.origin);
@@ -853,7 +857,7 @@ export function createHandler(options: AppOptions): AppHandler {
           // autosave drafts) do not ask for it.
           if (status < 400 && request.headers.has("x-rivet-revalidate")) {
             phase = "loader";
-            const fresh = await Promise.all(modules.map((module, i) => module?.load?.(loaderEvent(i, false))));
+            const fresh = await Promise.all(modules.map((module, i) => started(() => module?.load?.(loaderEvent(i, false)))));
             const head = await options.head?.(route, fresh, { params: found.params, url, locals });
             if (setsCookie) privateCache(headers);
             return reply({ action: performed, data: fresh, ...(head ? { head } : {}), ...depsOf() }, status, headers, url.origin);
@@ -885,15 +889,10 @@ export function createHandler(options: AppOptions): AppHandler {
             // Deferred loaders are the shell's holes: live on every request, never tracked.
             const view = lazy.lateEvent(loaderEvent(i, i < route.layouts.length));
             // Error pages await it like the other loaders (`errorLayouts`): they render after the failure, not streamed.
-            const started = ((promises ??= [])[i] = loads[i] = lazy.startDeferred(() => module.load!(view)));
+            const pending = ((promises ??= [])[i] = loads[i] = lazy.startDeferred(() => module.load!(view)));
             // A redirect after the head is out: a client redirect at the document's end (other origins need `external`).
-            started.catch((failure) => {
-              if (
-                isHttpError(failure) &&
-                isRedirect(failure) &&
-                ((failure as { external?: boolean }).external || !ABSOLUTE.test(failure.location!) || new URL(failure.location!).origin === url.origin)
-              )
-                moved ??= failure.location;
+            pending.catch((failure) => {
+              if (isHttpError(failure) && isRedirect(failure) && !leavesOrigin(failure, url.origin)) moved ??= failure.location;
             });
             // The handle is a thenable: set after `Promise.all`, which would await it.
             return undefined;
@@ -901,7 +900,7 @@ export function createHandler(options: AppOptions): AppHandler {
           // Shell hit: the stored shell's data (its loaders read no request input; the composed response is out).
           if (shell?.data) return ((loads[i] = undefined), shell.data[i]);
           const view = loaderEvent(i, i < route.layouts.length);
-          const load = Promise.resolve(module.load(shell?.event ? shell.event(view, i) : view));
+          const load = started(() => module.load!(shell?.event ? shell.event(view, i) : view));
           // Dev: a layout loader used as access control is skipped for kept layouts (`_rivet_keep`).
           return (loads[i] = dev && i < route.layouts.length ? load.catch((failure) => accessHint(route, i, failure)) : load);
         }),

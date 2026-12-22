@@ -1,4 +1,5 @@
-// URL attribute rule shared by the server encoder, DOM attribute writers and the dev façade; the
+// URL attribute rule shared by the server encoder, DOM attribute writers, the dev façade and code that keeps a URL outside
+// a URL attribute (`@rivetjs/runtime/url`: cdk synthetic links, `data-href`). Dependency-free. The
 // compiler's static check (libs/compiler/rust/src/html.rs) applies the same rule to literals.
 
 /** What an unsafe dynamic URL becomes: inert, and visible in the rendered markup. */
@@ -34,3 +35,6 @@ export function unsafeUrl(lower: string, value: string, media: boolean): string 
       if (scheme) return scheme;
     }
 }
+
+/** `url` as an `<a href>` value: an unsafe one becomes `about:invalid#rivet`. For URLs set or stored outside JSX attributes. */
+export const safeHref = (url: string): string => (check(url, false) ? INVALID_URL : url);

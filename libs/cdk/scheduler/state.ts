@@ -18,6 +18,7 @@
 // init (the initial range belongs to the route loader: no client work at load) and not for writes the caller makes
 // to its own `date` / `view` signal (the caller made that change).
 import { signal, untrack, type Signal } from "@rivetjs/reactivity";
+import { clockLabels } from "#scheduler-format";
 import { DEV, devWhere } from "#dev";
 import { controllable, controlledValue, setControlledValue, type ControlledState } from "../interactions/controllable.ts";
 import { CalendarDate } from "../date/CalendarDate.ts";
@@ -797,7 +798,9 @@ export function dateLabel(day: number, locale: string): string {
 
 /** Time of day (malva `formatTime`, e.g. "9:30 AM"). */
 export function timeLabel(wall: number, locale: string): string {
-  return formatWall(wall, locale, { hour: "numeric", minute: "2-digit" });
+  const options = { hour: "numeric", minute: "2-digit" } as const;
+  if (clockLabels) return (clockLabels(locale)[minuteOf(wall)] ??= formatWall(wall, locale, options));
+  return formatWall(wall, locale, options);
 }
 
 /** Date + time (malva `formatDateTime`), used whenever a label crosses a day boundary. */

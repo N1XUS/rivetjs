@@ -66,6 +66,8 @@ export default function Page() {
 - Children inside a void element like `<input>` ([RV1008](../../errors/RV1008.md)) or a `<textarea>` with `model:value` ([RV1009](../../errors/RV1009.md)): make it self-closing.
 - A signal self-write in an effect: use `.update` to avoid subscribing to the value being written. This language-service warning still runs with `--no-types`; writes inside a computed value have no automatic fix.
 - A handler expression that reads state when it binds ([RV1016](../../errors/RV1016.md)): wrap it in an arrow.
+- A signal list rendered with `.map` ([RV1020](../../errors/RV1020.md)): rewrite it with `<For each={…} by={…}>`, when each row is one element with a `key`.
+- A property read on a `<For>` accessor ([RV1021](../../errors/RV1021.md)): `u.name` → `u().name`.
 - A namespace import of a target helper ([RV3002](../../errors/RV3002.md)): import the helper as a named binding.
 
 ### Where code runs

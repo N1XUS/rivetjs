@@ -155,6 +155,10 @@
       "types": "./escape.ts",
       "default": "./escape.ts"
     },
+    "./url": {
+      "types": "./url.ts",
+      "default": "./url.ts"
+    },
     "./slot": {
       "types": "./slot.ts",
       "default": "./slot.ts"

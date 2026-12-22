@@ -300,7 +300,7 @@ Put a `TableLoadMoreItem` after the rows inside `TableBody` (the rows in a `Coll
 
 ### Links
 
-A row with `href` is a link: the row stays a `tr[role="row"]` with `data-href` / `data-target`. With `selectionMode="none"` a press and :kbd[Enter] open it (through the `RouterProvider` when one is set). With selection, a press selects and :kbd[Enter] or a double click (`replace`) opens the link.
+A row with `href` is a link: the row stays a `tr[role="row"]` with `data-href` / `data-target`. An unsafe URL (`javascript:`, `vbscript:`, `data:`) becomes `about:invalid#rivet`, as it does in `href` on an `<a>`. With `selectionMode="none"` a press and :kbd[Enter] open it (through the `RouterProvider` when one is set). With selection, a press selects and :kbd[Enter] or a double click (`replace`) opens the link.
 
 ::example{id=table-links}
 

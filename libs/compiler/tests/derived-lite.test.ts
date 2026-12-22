@@ -73,7 +73,7 @@ export function Card(props) { const { title } = props; const read = signal(false
     /\s+/g,
     " ",
   );
-  assert.match(live, /const props = __rivetLr\.p; const \{ title \} = props; const read = __rivetL_s\(/);
+  assert.match(live, /const props = __rivetLr\.p; const read = __rivetL_s\(.*props\.title/);
 });
 
 it("C1: a never-written signal a handler reads is re-declared (the lite world's `signal`, RT-DIET)", () => {
@@ -106,8 +106,6 @@ it("C1: ineligible boundaries keep the ordinary adopt (no residual)", () => {
     // RT-DIET2: a component child with a live prop (a static one is skipped, `derived-lite-static.test.ts`).
     component: `import { signal } from "@rivetjs/reactivity";\nimport { Icon } from "./icon.tsx";\nexport function Card() { const n = signal(0); return <button onClick={() => n.set(1)}><Icon n={n()} />{n()}</button>; }`,
     spread: `import { signal } from "@rivetjs/reactivity";\nexport function Card(props) { const n = signal(0); return <button {...props} onClick={() => n.set(1)}>{n()}</button>; }`,
-    // JS-DIET-2: a handler over a destructured props parameter (no name to declare from the record).
-    propsPattern: `import { signal } from "@rivetjs/reactivity";\nexport function Card({ step }) { const n = signal(0); return <button onClick={() => n.set(step)}>{n()}</button>; }`,
     structural: `import { signal } from "@rivetjs/reactivity";\nexport function Card() { const n = signal(0); return <button onClick={() => n.set(1)}>{n() ? <b>x</b> : null}</button>; }`,
     nonDelegated: `import { signal } from "@rivetjs/reactivity";\nexport function Card() { const n = signal(0); return <div onScroll={() => n.set(1)}>{n()}</div>; }`,
     moduleSignal: `import { signal } from "@rivetjs/reactivity";\nconst shared = signal(0);\nexport function Card() { const n = signal(0); return <button onClick={() => { n.set(1); shared.set(1); }}>{n()}</button>; }`,
@@ -232,12 +230,19 @@ const rows = (page: Page) =>
     ),
   );
 
+// Single-element rows are bare. Only the list itself carries a balanced comment pair.
+const listShape = (page: Page) =>
+  page.evaluate(() =>
+    Array.from(document.querySelector("ul")!.childNodes, (node) => (node.nodeType === 8 ? (node as Comment).data : (node as Element).localName)).join(" "),
+  );
+
 for (const runtime of ["lite", "full"] as const)
   it(`RT-DIET lite v2 (${runtime} runtime): a keyed list, computed, model and form events adopt and update`, async () => {
     await withPage(await todoFiles(runtime), async (page, requests) => {
       await page.goto("http://rivet.test/");
       assert.deepEqual(await rows(page), ["true|text off|0: One", "false|text|1: Two"]);
       assert.equal(await page.textContent(".left"), "1 item left");
+      assert.equal(await listShape(page), "[ li li ]");
       const first = await page.evaluate(() => ((window as { __li?: Element }).__li = document.querySelector("li.row")!) && true);
       assert.ok(first);
       // Cold: the first click boots the lite runtime, which adopts the server rows and replays the click.
@@ -259,13 +264,7 @@ for (const runtime of ["lite", "full"] as const)
       await page.waitForFunction(() => document.querySelectorAll("li.row").length === 2);
       assert.deepEqual(await rows(page), ["false|text|0: Two", "true|text off|1: Three"]);
       assert.equal(await page.textContent(".left"), "1 item left");
-      // The list's markers stay balanced (row openers / closers inside the list's own pair).
-      const marks = await page.evaluate(() => {
-        const out: string[] = [];
-        for (const n of document.querySelector("ul")!.childNodes) out.push(n.nodeType == 8 ? (n as Comment).data : (n as Element).localName);
-        return out.join(" ");
-      });
-      assert.equal(marks, "[ r[ li ] r[ li ] ]");
+      assert.equal(await listShape(page), "[ li li ]");
       if (runtime === "lite") assert.ok(!requests.includes("/dom-derived.ts"), requests.join(" "));
       assert.ok(!requests.includes("/c-full.js"), requests.join(" "));
     });

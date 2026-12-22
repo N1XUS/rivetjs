@@ -140,3 +140,60 @@ test("inlineCriticalPages: cached = fresh byte for byte; a changed sheet or page
   assert.equal((await inlineCriticalPages(client, { cache: cache() })).reused, 1);
   assert.deepEqual(await read(client, files), fresh3);
 });
+
+test("planning reuses only a matching build, graph, environment and class-join decision", async () => {
+  const { cachedPlan } = await import("../tools/coload-cache.ts");
+  const repo = await temp();
+  const root = join(repo, "apps/docs");
+  const dist = join(root, "dist");
+  for (const dir of [".artifacts", "dist/client", "dist/server", "dist/coload"]) await mkdir(join(root, dir), { recursive: true });
+  const inputs = [
+    "../../package-lock.json",
+    "site.config.ts",
+    "vite.config.ts",
+    "source.ts",
+    "dist/server/main.js",
+    "dist/client/a.js",
+    "dist/coload/chunks.json",
+    "dist/coload/class-joins.json",
+  ];
+  for (const file of inputs) await writeFile(join(root, file), "a");
+  const graph = join(root, ".artifacts/site-graph.json");
+  await writeFile(graph, JSON.stringify(["apps/docs/source.ts"]));
+  const file = join(dist, "coload/plan.json");
+  const text = '{"v":1,"groups":[{"name":"shared","modules":["a","b"]}]}\n';
+  const plan = vi.fn(async () => {
+    await writeFile(file, text);
+    return { pages: 3, groups: 1, chunks: 2 };
+  });
+  const log = vi.fn();
+  const run = async (lean = true) => {
+    await rm(file, { force: true });
+    await cachedPlan(root, dist, lean, plan, log);
+    assert.equal(await readFile(file, "utf8"), text);
+  };
+  await run();
+  await run();
+  assert.equal(plan.mock.calls.length, 1);
+  assert.equal(log.mock.calls.length, 1);
+  for (const file of inputs) {
+    plan.mockClear();
+    await writeFile(join(root, file), "b");
+    await run();
+    assert.equal(plan.mock.calls.length, 1, file);
+  }
+  plan.mockClear();
+  await run(false);
+  await rm(join(dist, "client/a.js"));
+  await run();
+  vi.stubEnv("RIVET_TEST_SITE", "changed");
+  try {
+    await run();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+  await rm(graph);
+  await run();
+  await run();
+  assert.equal(plan.mock.calls.length, 5);
+});

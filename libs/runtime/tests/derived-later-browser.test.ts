@@ -62,11 +62,9 @@ function site(html: string): Record<string, string> {
     "/nested.js": mark("nested"),
   };
 }
-// HTMLBYTES: the server ships a loader variant with the parts the page provably never runs cut (`loaderCuts`).
-const ships = (html: string, loader: string): boolean => {
-  for (let cut = 0; cut < 64; cut++) if (html.includes("<script>" + applyCuts(loader, DERIVED_LOADER_CUTS, cut) + "</script>")) return true;
-  return false;
-};
+// Both fixtures are click-only pages. Every optional loader section can be cut.
+const allCuts = (1 << DERIVED_LOADER_CUTS.length) - 1;
+const ships = (html: string, loader: string): boolean => html.includes("<script>" + applyCuts(loader, DERIVED_LOADER_CUTS, allCuts) + "</script>");
 const attr = (html: string, name: string): string[] | undefined => new RegExp(`\\b${name}="([^"]*)"`).exec(html)?.[1]!.split(" ");
 const links = (page: Page) =>
   page.$$eval('link[rel="modulepreload"]', (list) => list.map((l) => [l.getAttribute("href"), (l as HTMLLinkElement).fetchPriority]));

@@ -4,7 +4,7 @@
 // object (`{ ...props }`, `Object.assign`) reads every getter once and freezes the copy; these helpers
 // combine and split props without reading them (Solid `mergeProps` / `splitProps` semantics). Target-free
 // (server, DOM, resume): no DOM, no recorder. Pay-per-use: its own module, imported only by code that uses it.
-import { computed } from "@rivetjs/reactivity";
+import { computed, untrack } from "@rivetjs/reactivity";
 
 /** Brand of the Proxy-backed props objects (a reactive source: function sources, proxied input). */
 const PROXY = Symbol.for("rivet.props");
@@ -400,6 +400,26 @@ export function _restProps(props: Props, used: readonly Key[]): Props {
     forward(out, props, key, Object.getOwnPropertyDescriptor(props, key)!);
   }
   return out;
+}
+
+// ---- destructured props (DOM target, compiler `live_props.rs`) ----
+/** Compiler ABI: `{ size = "md" }` read at a use: the prop, its literal default while it is `undefined`. */
+export const _propOr = <T, D>(value: T | undefined, fallback: D): T | D => (value === undefined ? fallback : value);
+
+/** Compiler ABI: like `_propOr` for a default that is an expression: evaluated only when it is used. */
+export const _propElse = <T, D>(value: T | undefined, fallback: () => D): T | D => (value === undefined ? fallback() : value);
+
+/** Compiler ABI: a default that creates something (object, array, function, call): made once per component instance. */
+export function _propOnce<T>(create: () => T): () => T {
+  let made = false,
+    value: T;
+  return () => {
+    if (!made) {
+      value = untrack(create);
+      made = true;
+    }
+    return value;
+  };
 }
 
 // ---- types ----

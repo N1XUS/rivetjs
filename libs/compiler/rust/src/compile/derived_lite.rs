@@ -271,6 +271,10 @@ impl<'t, 'a> Compiler<'t, 'a> {
         } else {
             let (last, before) = body.statements.split_last().ok_or("empty body")?;
             for statement in before {
+                // A removed `const { a } = props` leaves its `;` (`live_props.rs`).
+                if matches!(statement, Statement::EmptyStatement(_)) {
+                    continue;
+                }
                 let Statement::VariableDeclaration(v) = statement else { return Err("statement") };
                 if v.kind != VariableDeclarationKind::Const {
                     return Err("let / var");

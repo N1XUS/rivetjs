@@ -51,6 +51,7 @@ import { DATA_PARAM } from "../shared/data.ts";
 import { DIRECT_BODY, type BodySink, type DirectBody } from "../server/body.ts";
 import { closeHook, readinessOf } from "./lifecycle.ts";
 import { idleMemory, idleMemorySupported } from "./idle-memory.ts";
+import { etagMatches, KEPT_304, notModified } from "../server/validators.ts";
 import type { CachedPage, CacheLookup } from "../server/route-cache.ts";
 
 // `server/route-cache.ts` `ROUTE_CACHE` (registered symbol: that module loads only in apps with route rules).
@@ -280,14 +281,7 @@ const brotli = promisify(brotliCompress),
 // `negotiate` / `Encoding` live in `files.ts` (pure; shared with the Bun / Deno static index) and stay exported here.
 export { negotiate, type Encoding } from "./files.ts";
 
-/** `If-None-Match` (a list, `*`, weak or strong tags) matches `etag` (weak comparison, as for GET). */
-export function etagMatches(header: string | undefined, etag: string): boolean {
-  if (!header) return false;
-  if (header.trim() === "*") return true;
-  const opaque = (tag: string) => tag.trim().replace(/^W\//, "");
-  const own = opaque(etag);
-  return header.split(",").some((tag) => opaque(tag) === own);
-}
+export { etagMatches } from "../server/validators.ts";
 
 /**
  * A single `Range: bytes=…` of a `size`-byte file: `[start, end]` (inclusive), `"unsatisfiable"`
@@ -437,6 +431,7 @@ function sendDirect(
   let releases: (() => void)[] = [];
   let size = 0;
   let target: Writable | null = null;
+  let pendingDrain: Promise<void> | undefined;
   let closed = false;
   let settle!: () => void, failed!: (error: unknown) => void;
   const result = new Promise<void>((done, fail) => ((settle = done), (failed = fail)));
@@ -532,8 +527,11 @@ function sendDirect(
       const out = target!;
       if (out.destroyed || out.writableEnded) throw new Error("Response stream closed");
       if (out.write(chunk, done) || out.writableLength < MAX_BUFFERED) return;
-      return new Promise<void>((resolve, reject) => {
+      // Several async boundaries can flush before the socket drains. They all wait for the same event.
+      if (pendingDrain) return pendingDrain;
+      pendingDrain = new Promise<void>((resolve, reject) => {
         const finish = (error?: unknown) => {
+          pendingDrain = undefined;
           out.off("drain", drained);
           out.off("error", finish);
           out.off("close", gone);
@@ -545,6 +543,7 @@ function sendDirect(
         out.once("error", finish);
         out.once("close", gone);
       });
+      return pendingDrain;
     },
     end() {
       if (closed) return;
@@ -966,6 +965,31 @@ export function createListener(options: ServeOptions): {
     return !index.has(indexKey(prefix ? pathname.slice(prefix.length) : pathname));
   }
 
+  /** Coalesce the sibling lookup, read and compression. Dictionary copies live only in memory. */
+  async function encodedFile(found: StaticFile, pathname: string, encoding: Coding, use: Dictionary | undefined, key: string): Promise<Buffer> {
+    let sibling: string | undefined;
+    if (encoding !== "dcz") {
+      sibling = found.path + SIBLING[encoding];
+      // Ignore a precompressed copy older than the source (copy-over deploy).
+      const size =
+        found[encoding] ??
+        (await stat(sibling).then(
+          (s) => (s.isFile() && s.mtimeMs >= found.mtime ? s.size : -1),
+          () => -1,
+        ));
+      if (size >= 0) return readFile(sibling);
+    }
+    const raw = await readFile(found.path);
+    const bytes = await (encoding === "dcz" ? dczBest(use!, raw) : compressBest(encoding, raw));
+    remember(key, bytes);
+    if (sibling && encoding !== "dcz" && precompress && immutable(pathname)) {
+      void persist(sibling, bytes).then((written) => {
+        if (written && index) found[encoding] = bytes.length;
+      });
+    }
+    return bytes;
+  }
+
   async function serveFile(req: IncomingMessage, res: ServerResponse, pathname: string, retried = false): Promise<boolean> {
     if (prefix && !pathname.startsWith(prefix + "/")) return false;
     const found = await file(pathname.slice(prefix.length));
@@ -1006,10 +1030,7 @@ export function createListener(options: ServeOptions): {
       const link = type.startsWith("text/html") ? linked(work, undefined) : undefined;
       if (link) headers.Link = link;
     }
-    // `If-None-Match` wins over `If-Modified-Since` (RFC 9110 13.2.2); dates compare at second precision.
-    const match = req.headers["if-none-match"];
-    const since = match === undefined ? req.headers["if-modified-since"] : undefined;
-    if (match !== undefined ? etagMatches(match, etag) : since !== undefined && Math.floor(found.mtime / 1000) * 1000 <= Date.parse(since)) {
+    if (notModified(etag, Math.floor(found.mtime / 1000) * 1000, req.headers["if-none-match"], req.headers["if-modified-since"])) {
       res.writeHead(304, headers).end();
       return true;
     }
@@ -1040,61 +1061,19 @@ export function createListener(options: ServeOptions): {
       }
       return true;
     }
-    if (work?.use && found.size >= MIN_COMPRESS) {
-      // `dcz` against the browser's dictionary: zstd 19 once per (file, dictionary), kept in memory.
-      const use = work.use;
-      const key = found.path + "|" + etag + "|dcz:" + use.id;
+    const use = work?.use;
+    const encoding =
+      compress && found.size >= MIN_COMPRESS && COMPRESSIBLE.test(type) ? (use ? "dcz" : negotiate(req.headers["accept-encoding"], withZstd)) : null;
+    if (encoding) {
+      const key = found.path + "|" + etag + "|" + (use ? "dcz:" + use.id : encoding);
       let body = cache.get(key);
       if (!body) {
         let job = pending.get(key);
         if (!job) {
-          job = readFile(found.path)
-            .then((raw) => dczBest(use, raw))
-            .then((bytes) => (remember(key, bytes), bytes))
-            .finally(() => pending.delete(key));
+          job = encodedFile(found, pathname, encoding, use, key).finally(() => pending.delete(key));
           pending.set(key, job);
         }
         body = await job;
-      }
-      res.writeHead(200, { ...headers, "Content-Encoding": "dcz", "Content-Length": String(body.length) });
-      res.end(req.method === "HEAD" ? undefined : body);
-      return true;
-    }
-    const encoding = compress && COMPRESSIBLE.test(type) && found.size >= MIN_COMPRESS ? negotiate(req.headers["accept-encoding"], withZstd) : null;
-    if (encoding) {
-      const ext = SIBLING[encoding];
-      // A copy compressed in this process (bounded memory), else a precompressed sibling on disk (build-time, or
-      // written by an earlier process), else compress once at the best quality: kept in memory, and for an immutable
-      // file written next to it (hidden temp + rename) so later starts read it from disk.
-      const key = found.path + "|" + etag + "|" + encoding;
-      let body = cache.get(key);
-      if (!body) {
-        // A sibling older than its source is a stale copy (copy-over deploy): ignored and overwritten below.
-        const sibling =
-          found[encoding] ??
-          (await stat(found.path + ext).then(
-            (s) => (s.isFile() && s.mtimeMs >= found.mtime ? s.size : -1),
-            () => -1,
-          ));
-        if (sibling >= 0) body = await readFile(found.path + ext);
-        else {
-          let job = pending.get(key);
-          if (!job) {
-            job = readFile(found.path)
-              .then((raw) => compressBest(encoding, raw))
-              .then((bytes) => {
-                remember(key, bytes);
-                if (precompress && immutable(pathname))
-                  void persist(found.path + ext, bytes).then((written) => {
-                    if (written && index) found[encoding] = bytes.length;
-                  });
-                return bytes;
-              })
-              .finally(() => pending.delete(key));
-            pending.set(key, job);
-          }
-          body = await job;
-        }
       }
       res.writeHead(200, { ...headers, "Content-Encoding": encoding, "Content-Length": String(body.length) });
       res.end(req.method === "HEAD" ? undefined : body);
@@ -1143,7 +1122,7 @@ export function createListener(options: ServeOptions): {
       for (const name in base) if (!page.headers.some(([own]) => own === name.toLowerCase())) plain[name] = base[name]!;
       for (const [name, value] of page.headers) {
         plain[name] = value;
-        if (name === "cache-control" || name === "etag" || name === "last-modified" || name === "vary") unchanged[name] = value;
+        if (KEPT_304.has(name)) unchanged[name] = value;
       }
       // A br / gzip copy exists for this page: identity answers and 304s vary by Accept-Encoding too.
       if (compress && page.body.byteLength >= MIN_COMPRESS && COMPRESSIBLE.test(plain["content-type"] ?? ""))
@@ -1153,45 +1132,48 @@ export function createListener(options: ServeOptions): {
     return out;
   }
   async function serveCached(req: IncomingMessage, res: ServerResponse, page: CachedPage, pathname: string): Promise<void> {
-    let out = pageOut(page);
+    const stored = pageOut(page);
     const age = String(Math.max(0, Math.floor((Date.now() - page.created) / 1000)));
-    const type = out.plain["content-type"] ?? "";
-    const work = compress && page.body.byteLength >= MIN_COMPRESS && COMPRESSIBLE.test(type) ? dictionaryWork(req, pathname) : null;
+    const type = stored.plain["content-type"] ?? "";
+    const compressible = compress && page.body.byteLength >= MIN_COMPRESS && COMPRESSIBLE.test(type);
+    const work = compressible ? dictionaryWork(req, pathname) : null;
+    let out = stored;
     if (work) {
       // Per request: the dictionary's Vary, and the Link while the browser lacks it (a copy of the merged headers).
       const vary = varyDictionary(out.plain.vary);
       const link = type.startsWith("text/html") ? linked(work, out.plain.link) : out.plain.link;
       out = { ...out, plain: { ...out.plain, vary, ...(link ? { link } : {}) }, unchanged: { ...out.unchanged, vary } };
     }
-    const match = one(req.headers["if-none-match"]);
-    const since = match === undefined ? one(req.headers["if-modified-since"]) : undefined;
-    if (match !== undefined ? etagMatches(match, page.etag) : since !== undefined && page.modifiedAt <= Date.parse(since)) {
+    if (notModified(page.etag, page.modifiedAt, one(req.headers["if-none-match"]), one(req.headers["if-modified-since"]))) {
       res.writeHead(304, { ...out.unchanged, age, "x-rivet-cache": "HIT" }).end();
       return;
     }
-    if (work?.use && req.method !== "HEAD") {
-      const use = work.use;
-      const copies = (pageOut(page).dcz ??= new Map());
-      let job = copies.get(use.id);
-      if (!job) copies.set(use.id, (job = dczBest(use, page.body).then((packed) => (page.charge(packed.length), packed))));
-      const body = await job;
-      res.writeHead(200, { ...out.plain, age, "x-rivet-cache": "HIT", "content-encoding": "dcz", "content-length": String(body.length) });
-      res.end(body);
-      return;
+    const head = req.method === "HEAD";
+    const encoding = head || !compressible ? null : work?.use ? "dcz" : negotiate(req.headers["accept-encoding"], withZstd);
+    let body = page.body;
+    if (encoding) {
+      const charge = (packed: Buffer) => {
+        page.charge(packed.length);
+        return packed;
+      };
+      if (encoding === "dcz") {
+        const use = work!.use!;
+        const copies = (stored.dcz ??= new Map());
+        let job = copies.get(use.id);
+        if (!job) copies.set(use.id, (job = dczBest(use, body).then(charge)));
+        body = await job;
+      } else {
+        body = await (stored[encoding] ??= compressBest(encoding, body).then(charge));
+      }
     }
-    const encoding =
-      compress && req.method !== "HEAD" && page.body.byteLength >= MIN_COMPRESS && COMPRESSIBLE.test(out.plain["content-type"] ?? "")
-        ? negotiate(req.headers["accept-encoding"], withZstd)
-        : null;
-    if (!encoding) {
-      res.writeHead(200, { ...out.plain, age, "x-rivet-cache": "HIT", "content-length": String(page.body.byteLength) });
-      res.end(req.method === "HEAD" ? undefined : page.body);
-      return;
-    }
-    const stored = pageOut(page);
-    const body = await (stored[encoding] ??= compressBest(encoding, page.body).then((packed) => (page.charge(packed.length), packed)));
-    res.writeHead(200, { ...out.plain, age, "x-rivet-cache": "HIT", "content-encoding": encoding, "content-length": String(body.length) });
-    res.end(body);
+    res.writeHead(200, {
+      ...out.plain,
+      age,
+      "x-rivet-cache": "HIT",
+      ...(encoding ? { "content-encoding": encoding } : {}),
+      "content-length": String(body.byteLength),
+    });
+    res.end(head ? undefined : body);
   }
 
   async function serveResponse(req: IncomingMessage, res: ServerResponse, response: Response, request: Request, pathname: string): Promise<void> {

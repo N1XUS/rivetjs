@@ -15,6 +15,7 @@ import type { ColoadReport } from "@rivetjs/router/static";
 // the build's parent process while the Vite children run.
 import { COLOAD_ENV } from "../../router/build/coload.ts";
 import { loadApp } from "./app.ts";
+import { cachedPlan } from "./coload-cache.ts";
 import { GENERATED_ENV, viteBuild, type ViteBuildOptions } from "./vite-build.ts";
 
 /** The co-load files of a build (`chunks.json`, `plan.json`): `<dist>/coload`. */
@@ -26,6 +27,8 @@ export interface ColoadBuildOptions extends Omit<ViteBuildOptions, "dist"> {
   dist: string;
   /** Prerender like the site build (`pagePreload(site.leanPages)`); frames-only builds pass `false`. */
   lean: boolean;
+  /** Reuse planning only for full builds with a freshly recorded graph. */
+  cache?: boolean;
   /** A client dir built earlier: build with its plan in one pass (no planning). */
   reuse?: string;
   log: (message: string) => void;
@@ -33,7 +36,7 @@ export interface ColoadBuildOptions extends Omit<ViteBuildOptions, "dist"> {
 
 /** Client + server build of a docs app with co-load groups (both passes); the caller prerenders the result. */
 export async function coloadBuild(root: string, options: ColoadBuildOptions): Promise<void> {
-  const { log, lean, reuse, ...vite } = options;
+  const { log, lean, reuse, cache, ...vite } = options;
   const dir = coloadDir(options.dist);
   await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
@@ -44,7 +47,9 @@ export async function coloadBuild(root: string, options: ColoadBuildOptions): Pr
   if (reused) await copyFile(previous, resolve(dir, "plan.json"));
   await viteBuild(root, { ...vite, env });
   if (!reused && existsSync(resolve(dir, "chunks.json"))) {
-    const report = await planChild(root, options.dist, lean);
+    const run = () => planChild(root, options.dist, lean);
+    const memoize = cache && vite.graph && !reuse && !vite.clientOnly && !vite.env;
+    const report = memoize ? await cachedPlan(root, options.dist, lean, run, log) : await run();
     log(`coload: ${report.chunks} chunks always loaded together → ${report.groups} groups (${report.pages} pages)`);
     // The compiler's prop-join facts (`@rivetjs/compiler` `vite.ts`, BIG-UI-3): a component no caller passes two joined
     // class props to drops its tailwind-merge import in pass 2.
@@ -70,11 +75,17 @@ function planChild(root: string, dist: string, lean: boolean): Promise<ColoadRep
     let out = "";
     child.stdout!.on("data", (chunk: Buffer) => (out += chunk.toString()));
     child.once("error", fail);
-    child.once("exit", (code) => {
+    child.once("close", (code) => {
       process.off("exit", stop);
       const last = out.trim().split("\n").pop() ?? "";
-      if (code === 0 && last.startsWith("{")) done(JSON.parse(last) as ColoadReport);
-      else fail(new Error(`docs-kit: co-load planning of ${root} failed (exit code ${code})\n${out.slice(-2000)}`));
+      if (code === 0 && last.startsWith("{")) {
+        try {
+          return done(JSON.parse(last) as ColoadReport);
+        } catch {
+          // Include the child output in the ordinary planning error.
+        }
+      }
+      fail(new Error(`docs-kit: co-load planning of ${root} failed (exit code ${code})\n${out.slice(-2000)}`));
     });
   });
 }

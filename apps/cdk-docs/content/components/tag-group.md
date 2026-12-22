@@ -167,7 +167,7 @@ import { Button } from "@rivetjs/cdk/button";
 
 ## Links
 
-A `Tag` with `href` is a link: the row stays a `div[role="row"]` (a grid row cannot be an `<a>`) with `data-href` / `data-target`, and a press or :kbd[Enter] opens it through the `RouterProvider` when one is set, else with a native navigation. With a client-side router, prefer `onAction` and navigate yourself.
+A `Tag` with `href` is a link: the row stays a `div[role="row"]` (a grid row cannot be an `<a>`) with `data-href` / `data-target`, and a press or :kbd[Enter] opens it through the `RouterProvider` when one is set, else with a native navigation. An unsafe URL (`javascript:`, `vbscript:`, `data:`) becomes `about:invalid#rivet`, as it does in `href` on an `<a>`. With a client-side router, prefer `onAction` and navigate yourself.
 
 ::example{id=tag-group-links}
 

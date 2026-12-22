@@ -5,6 +5,8 @@ Responsive example checks (CX-CHATSIDE): `{ viewport: [width, height] }` changes
 
 Private docs-site engine: Markdown content → Rivet routes, examples as pages of the docs app itself (frame routes, Chromium checks), API reference (TypeDoc), Pagefind search, prerender, link check. Sites: `apps/docs`, `apps/cdk-docs`, `apps/ui-docs`.
 
+Full builds can reuse the co-load planning prerender when all inputs match. `--no-cache` disables this alongside the page caches. See `tools/CLAUDE.md`.
+
 ## Entry points
 - `package.json` `exports: { "./*": "./*" }` → every file is importable by its path (`@rivetjs/docs-kit/tools/content/generate.ts`). Source package (`rivet.source: true`), no build step.
 - **Every file path is public API**: apps, their tests, generated routes and `scripts/size-report.mjs` import files directly. Never move/rename a file without grepping the repo (`grep -rn "docs-kit/<path>"`).

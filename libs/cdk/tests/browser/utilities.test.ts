@@ -728,4 +728,36 @@ describe("links", () => {
     assert.equal(r.props["data-href"], "/a");
     assert.equal(r.props["data-target"], "_blank");
   });
+
+  it("a script URL on a synthetic link or link item never runs", async () => {
+    await reset();
+    const r = await page.evaluate(async () => {
+      const l = await import("/utils/links.tsx");
+      const { openLink } = await import("/selection/dom-utils.ts");
+      const w = window as unknown as { ran: number };
+      w.ran = 0;
+      const opened: (string | null)[] = [];
+      // Only the inert replacement is cancelled (it would navigate the page away): a script URL keeps its default action.
+      document.addEventListener("click", (e) => {
+        const href = (e.target as Element).getAttribute("href");
+        opened.push(href);
+        if (href?.startsWith("about:")) e.preventDefault();
+      });
+      const item = document.createElement("div");
+      document.body.append(item);
+      const settled = () => new Promise((done) => setTimeout(done, 50));
+      for (const href of ["javascript:void(window.ran++)", " java\tscript:void(window.ran++)"]) {
+        item.setAttribute("data-href", href);
+        l.openSyntheticLink(item, {});
+        await settled();
+        openLink(item, {}, href);
+        await settled();
+      }
+      const props = l.getSyntheticLinkProps({ href: "javascript:alert(1)" })["data-href"];
+      return { ran: w.ran, opened, props };
+    });
+    assert.equal(r.ran, 0);
+    assert.deepEqual(r.opened, Array(4).fill("about:invalid#rivet"));
+    assert.equal(r.props, "about:invalid#rivet");
+  });
 });

@@ -338,7 +338,14 @@ function LightboxSlideBox(props: {
   padding: string;
   render: ((slide: LightboxSlide, info: LightboxRenderSlideInfo) => Content) | undefined;
 }) {
-  const { state, slide, index, position, spacing, padding, render } = props;
+  // Read once: a slide keeps the index and position it was created with (the caller computes them untracked).
+  const state = props.state,
+    slide = props.slide,
+    index = props.index,
+    position = props.position,
+    spacing = props.spacing,
+    padding = props.padding,
+    render = props.render;
   const cls = props.class,
     style = props.style;
   const labels = state.labels;

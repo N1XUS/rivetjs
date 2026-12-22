@@ -103,7 +103,7 @@ test("DOM target lowers slots to props reads and thunks", () => {
   assert.doesNotMatch(r.code, /r:slot|r:name|<slot/);
 });
 
-test("DOM target: a <slot> over a props member is an accessor (conditional r:slot content updates); destructured stays a value", () => {
+test("DOM target: a <slot> over a props member is an accessor (conditional r:slot content updates), destructured or not", () => {
   const r = compile(card + `export const view = (p: any) => <Card>{p.on() && <h2 r:slot="header">T</h2>}Body</Card>;`, {
     target: "dom",
     filename: "fixture.tsx",
@@ -114,7 +114,7 @@ test("DOM target: a <slot> over a props member is an accessor (conditional r:slo
   assert.match(r.code, /__rivet_textValue\(_el\$\d+, \(\) => props\.footer\);/);
   const destructured = compile(`function C({ header }: any) { return <div><slot r:name="header" /></div>; }`, { target: "dom", filename: "fixture.tsx" });
   assert.deepEqual(destructured.diagnostics, []);
-  assert.match(destructured.code, /__rivet_textValue\(_el\$\d+, header\);/);
+  assert.match(destructured.code, /__rivet_textValue\(_el\$\d+, \(\) => __props\.header\);/);
 });
 
 test("slot diagnostics", () => {

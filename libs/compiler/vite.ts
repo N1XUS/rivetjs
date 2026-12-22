@@ -40,7 +40,9 @@ import { matchesServerOnly, type ServerOnlyPattern } from "./server-only.ts";
 import { nameRegistry, scopedName, type ClassNames } from "./styles.ts";
 import type { ImagesConfig } from "./images/options.ts";
 import { comptimeCandidate, createComptime, MERGE_PREFIX, type Comptime, type ComptimeOptions } from "./comptime.ts";
-import { classJoinDeclarations, classModuleInfo, classOverrideCandidate, classPropUse, type ClassModuleInfo, type ClassPropTarget } from "./class-merge.ts";
+import { classOverrideCandidate } from "./class-merge.ts";
+import { classJoinAnalysis } from "./vite-class-joins.ts";
+import { packageLookup } from "./vite-packages.ts";
 import { entriesText, keptEntries, languagesOf, localeTables, LOCALE_TABLE_MARK, type LocaleTable } from "./locale-tables.ts";
 
 /** Browser-side `@rivetjs/*` packages (`optimizeDeps.exclude` takes names, not patterns). */
@@ -738,13 +740,6 @@ export const _UI_TV_MERGE = "@rivetjs/ui/tv-merge";
 /** A module with an import (it may render a prop-join component, `class-merge.ts` `classPropUse`). */
 const IMPORTS = /\bimport\s*[\w{*(`"']|\bimport\.meta\.glob\b/;
 /**
- * Dynamic imports the bundler resolves: a literal specifier (group 1 / 2), an `import(\`…\`)` template (group 3: with
- * `${…}` the dynamic-import-vars expansion, not provable here) or `import.meta.glob` (no group). `import(expr)` of an
- * expression loads a URL outside the bundle (no group either: skipped by the caller).
- */
-const DYNAMIC = /\bimport\.meta\.glob\b|\bimport\s*\(\s*(?:(["'])([^"'\n]+)\1|`([^`]*)`|(?=[^\s"'`]))/g;
-
-/**
  * @internal ZERO B3: a project module importing only `cn` / `cx` from `tailwind-variants` takes them from the merge-only
  * copy too (`_MERGE_ONLY`), so a page using `cn` next to `@rivetjs/ui` loads one tailwind-merge, not two. Builds only; the
  * import line keeps its length class (no newline change). Type-only / default / namespace imports and other names: as is.
@@ -1027,7 +1022,7 @@ function rivetPlugin(
       !built ||
       serve ||
       (options?.ssr ?? (consumer ? consumer === "server" : ssrBuild)) ||
-      !(classOverrideCandidate(original) || (joinsRecord && IMPORTS.test(original))) ||
+      !(classOverrideCandidate(original) || (classJoins.recording && IMPORTS.test(original))) ||
       !classMergeScope(filename)
     )
       return out;
@@ -1294,224 +1289,12 @@ function rivetPlugin(
         : {}),
     }),
   };
-  // Framework packages keep the plain `signal` (their state is not component state); their tests
-  // directories hold apps like any other.
-  const FRAMEWORK = new Set(["@rivetjs/runtime", "@rivetjs/reactivity", "@rivetjs/router", "@rivetjs/compiler", "@rivetjs/devtools", "@rivetjs/forms"]);
-  const packages = new Map<string, string | null>(); // directory → package dir of its nearest package.json
-  const packageOf = (dir: string): string | null => {
-    let found = packages.get(dir);
-    if (found === undefined) {
-      found = existsSync(join(dir, "package.json")) ? dir : dirname(dir) === dir ? null : packageOf(dirname(dir));
-      packages.set(dir, found);
-    }
-    return found;
-  };
-  // Package dir → a framework package (its package.json read once; rc2#13: `appModule` runs per module / resolve).
-  const frameworkNames = new Map<string, boolean>();
-  const frameworkPackage = (dir: string): boolean => {
-    let hit = frameworkNames.get(dir);
-    if (hit === undefined) {
-      const { name } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { name?: string };
-      frameworkNames.set(dir, (hit = !!name && FRAMEWORK.has(name)));
-    }
-    return hit;
-  };
-  const appModule = (file: string): boolean => {
-    if (file.startsWith("\0")) return virtual(file);
-    if (/[/\\]node_modules[/\\]/.test(file)) return false;
-    const dir = packageOf(dirname(file));
-    if (!dir) return true;
-    return !frameworkPackage(dir) || /^tests[/\\]/.test(relative(dir, file));
-  };
-  // Installed framework packages ship their components as preserved-JSX `.jsx` (`router/client/link.jsx`,
-  // `forms/components.jsx`): compiled like their workspace sources, which are not under node_modules.
-  const frameworkJsx = (file: string): boolean => {
-    if (!/\.[jt]sx$/.test(file)) return false;
-    const dir = packageOf(dirname(file));
-    return !!dir && frameworkPackage(dir);
-  };
-  // tailwind-merge on demand (ZERO UI-JS2, `class-merge.ts`): a production client module that can hand `@rivetjs/ui`'s
-  // resolver an override tailwind-merge would change imports `@rivetjs/ui/tv-merge` (registers the merge before its code
-  // runs). Scope: app modules and packages that may render ui components (`@rivetjs/*` packages other than ui that do not
-  // depend on it render classes, never resolve them); third-party code under node_modules is never scanned.
-  const mergeScopes = new Map<string, boolean>(); // package dir → in scope
-  const classMergeScope = (file: string): boolean => {
-    if (file.startsWith("\0") || !/\.[cm]?[jt]sx?$/.test(file) || file.endsWith(".d.ts")) return false;
-    if (/[/\\]node_modules[/\\]/.test(file) && !sourcePackage(file)) return false;
-    const dir = packageOf(dirname(file));
-    if (!dir) return true;
-    let hit = mergeScopes.get(dir);
-    if (hit === undefined) {
-      const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { name?: string } & Record<string, Record<string, string> | undefined>;
-      const deps = { ...pkg.dependencies, ...pkg.peerDependencies, ...pkg.devDependencies };
-      hit = !pkg.name?.startsWith("@rivetjs/") || pkg.name === "@rivetjs/ui" || "@rivetjs/ui" in deps;
-      mergeScopes.set(dir, hit);
-    }
-    return hit;
-  };
-  const joinFiles = new Map<string, Map<string, number[]>>();
-  // `@rivet-class-join` helpers of the module's relative imports (ui's `utils/compose.tsx`, `utils/live.tsx`).
-  const importedJoins = (file: string, code: string): Map<string, number[]> => {
-    const out = new Map<string, number[]>();
-    for (const [, spec = ""] of code.matchAll(/\bfrom\s*["'](\.{1,2}\/[^"']+)["']/g)) {
-      const target = resolve(dirname(file), spec);
-      let joins = joinFiles.get(target);
-      if (!joins) joinFiles.set(target, (joins = existsSync(target) ? classJoinDeclarations(readFileSync(target, "utf8")) : new Map()));
-      for (const [name, args] of joins) out.set(name, args);
-    }
-    return out;
-  };
+  const packages = packageLookup(() => root, virtual);
+  const { appModule, frameworkJsx, classMergeScope, packageOf, sourcePackage, sourcePackagesOf, contextExternal } = packages;
+  const joinsDir = process.env.RIVET_COLOAD || null;
+  const classJoins = classJoinAnalysis(() => root, classMergeScope, joinsDir);
   const mergeProviders = new Map<string, Promise<string | null>>(); // package dir → resolved provider id
   let twMergeFn: ((value: string) => string) | null | undefined;
-  // Prop joins (BIG-UI-3, `class-merge.ts` `conditional`): a component whose only override sources join two forwarded
-  // class props (ui Scheduler: `classNames.base` + `class`) needs the merge only when some caller passes two of them.
-  // Who calls it is a whole-build fact, so it is decided across the two passes of a co-load build (env `RIVET_COLOAD`,
-  // `@rivetjs/router` `build/coload.ts`): pass 1 imports the merge as for any source and records every client module's
-  // uses (`class-joins.json` in that dir); pass 2 (same sources) imports it into a prop-join module only when pass 1
-  // found a caller that may pass two (or a use it cannot follow). One-pass builds treat prop joins as sources.
-  // Module facts are read from disk (a caller may be transformed before the component), cached per build.
-  const joinsDir = process.env.RIVET_COLOAD || null;
-  const JOINS_FILE = "class-joins.json";
-  type JoinsFile = { v: 1; joins: string[]; needed: string[]; all: boolean };
-  const joinsPlan: { needed: Set<string>; all: boolean } | null = (() => {
-    const file = joinsDir && join(joinsDir, JOINS_FILE);
-    if (!file || !existsSync(file)) return null;
-    const data = JSON.parse(readFileSync(file, "utf8")) as JoinsFile;
-    return { needed: new Set(data.needed), all: data.all };
-  })();
-  const joinsRecord = joinsDir && !joinsPlan ? { joins: new Set<string>(), needed: new Set<string>(), all: false } : null;
-  const joinKey = (file: string) => relative(root, file).split(sep).join("/");
-  const classInfos = new Map<string, ClassModuleInfo | null>();
-  const classInfoOf = (file: string, merge: (value: string) => string): ClassModuleInfo | null => {
-    let info = classInfos.get(file);
-    if (info === undefined) {
-      const path = file.split("?", 1)[0]!;
-      const readable = classMergeScope(path) && existsSync(path);
-      const code = readable ? readFileSync(path, "utf8") : null;
-      info = code === null ? null : classModuleInfo(code, path, { merge, joins: importedJoins(path, code) });
-      classInfos.set(file, info);
-    }
-    return info;
-  };
-  const classResolved = new Map<string, Promise<string | null>>();
-  const classResolve = (ctx: Rollup.TransformPluginContext, spec: string, importer: string): Promise<string | null> => {
-    const key = (spec.startsWith(".") ? importer : dirname(importer)) + "\0" + spec;
-    let hit = classResolved.get(key);
-    if (!hit)
-      classResolved.set(
-        key,
-        (hit = ctx.resolve(spec, importer, { skipSelf: true }).then(
-          (r) => (r && !r.external && !r.id.startsWith("\0") ? r.id.split("?", 1)[0]! : null),
-          () => null,
-        )),
-      );
-    return hit;
-  };
-  type Join = { file: string; sets: string[][][] };
-  // The prop join behind export `name` of `file`, through re-exports and `export *` (null: none). Modules outside the
-  // merge scope (virtual, plain packages) hold no override sources and re-export none.
-  const classJoinOf = async (
-    ctx: Rollup.TransformPluginContext,
-    file: string,
-    name: string,
-    merge: (value: string) => string,
-    depth = 0,
-  ): Promise<Join | null> => {
-    const info = depth > 16 ? null : classInfoOf(file, merge);
-    if (!info) return null;
-    const own = info.conditional.get(name);
-    if (own) return { file, sets: own };
-    if (info.locals.has(name)) return null;
-    for (const re of info.reexports)
-      if (re.exported === name && re.imported !== "*") {
-        const to = await classResolve(ctx, re.from, file);
-        return to ? classJoinOf(ctx, to, re.imported, merge, depth + 1) : null;
-      }
-    if (name === "default") return null;
-    for (const star of info.stars) {
-      const to = await classResolve(ctx, star, file);
-      const hit = to ? await classJoinOf(ctx, to, name, merge, depth + 1) : null;
-      if (hit) return hit;
-    }
-    return null;
-  };
-  // Every prop-join module a module's namespace reaches (re-exports, `export *`, `export * as`).
-  const classJoinFiles = async (
-    ctx: Rollup.TransformPluginContext,
-    file: string,
-    merge: (value: string) => string,
-    out = new Set<string>(),
-    seen = new Set<string>(),
-  ) => {
-    if (seen.has(file) || seen.size > 4096) return out;
-    seen.add(file);
-    const info = classInfoOf(file, merge);
-    if (!info) return out;
-    if (info.conditional.size) out.add(file);
-    for (const from of [...info.reexports.map((re) => re.from), ...info.stars]) {
-      const to = await classResolve(ctx, from, file);
-      if (to) await classJoinFiles(ctx, to, merge, out, seen);
-    }
-    return out;
-  };
-  // One namespace walk per target per build (rc2#8: a ui barrel imported as `* as UI` by thousands of modules).
-  const classJoinMemo = new Map<string, Promise<Set<string>>>();
-  const classJoinFilesOf = (ctx: Rollup.TransformPluginContext, file: string, merge: (value: string) => string): Promise<Set<string>> => {
-    let hit = classJoinMemo.get(file);
-    if (!hit) classJoinMemo.set(file, (hit = classJoinFiles(ctx, file, merge)));
-    return hit;
-  };
-  // Pass 1: the prop-join modules a module's uses may pass two joined props to (static imports via `classPropUse`;
-  // dynamic imports: a literal specifier = its whole namespace, `import.meta.glob` / `import(\`…${…}\`)` = unknown).
-  const classRecordUses = async (
-    ctx: Rollup.TransformPluginContext,
-    filename: string,
-    original: string,
-    info: ClassModuleInfo,
-    merge: (value: string) => string,
-  ) => {
-    const record = joinsRecord!;
-    if (info.conditional.size) record.joins.add(joinKey(filename));
-    for (const m of original.matchAll(DYNAMIC)) {
-      const spec = m[2] ?? (m[3] !== undefined && !m[3].includes("${") ? m[3] : undefined);
-      if (spec === undefined) {
-        if (m[0].startsWith("import.meta") || m[3] !== undefined) record.all = true;
-        continue;
-      }
-      const to = await classResolve(ctx, spec, filename);
-      if (to) for (const file of await classJoinFilesOf(ctx, to, merge)) record.needed.add(joinKey(file));
-    }
-    if (!info.imports.size) return;
-    const targets = new Map<string, ClassPropTarget>();
-    const files = new Map<string, string[]>(); // hit key → prop-join modules
-    for (const [local, { from, imported }] of info.imports) {
-      const to = await classResolve(ctx, from, filename);
-      if (!to) continue;
-      if (imported === "*") {
-        const all = await classJoinFilesOf(ctx, to, merge);
-        if (!all.size) continue;
-        files.set(local + ".*", [...all]);
-        const members = new Map<string, Join | null>();
-        // Member lookups happen during the synchronous scan: resolve every member the module names first.
-        // `(?<![\w$])`, not `\b`: `$` is an identifier character (`import * as $ui`); the name is escaped for it too.
-        const access = new RegExp(`(?<![\\w$])${local.replace(/\$/g, "\\$&")}\\s*\\.\\s*([A-Za-z_$][\\w$]*)`, "g");
-        for (const [, name] of original.matchAll(access)) {
-          if (members.has(name!)) continue;
-          const join = await classJoinOf(ctx, to, name!, merge);
-          members.set(name!, join);
-          if (join) files.set(`${local}.${name}`, [join.file]);
-        }
-        targets.set(local, { members: (name) => members.get(name)?.sets ?? null });
-        continue;
-      }
-      const join = await classJoinOf(ctx, to, imported, merge);
-      if (!join) continue;
-      targets.set(local, { sets: join.sets });
-      files.set(local, [join.file]);
-    }
-    if (!targets.size) return;
-    for (const key of classPropUse(original, filename, targets, { merge })) for (const file of files.get(key) ?? []) record.needed.add(joinKey(file));
-  };
   const classMergeImport = async (ctx: Rollup.TransformPluginContext, filename: string, original: string, out: Out): Promise<Out> => {
     const code = out ? out.code : original;
     const dir = packageOf(dirname(filename)) ?? dirname(filename);
@@ -1533,98 +1316,9 @@ function rivetPlugin(
     }
     // Without tailwind-merge at build time every override counts as one that may change.
     const merge = twMergeFn ?? (() => "\0");
-    if (joinsRecord) {
-      const info = classInfoOf(filename, merge) ?? classModuleInfo(original, filename, { merge, joins: importedJoins(filename, original) });
-      await classRecordUses(ctx, filename, original, info, merge);
-      if (!info.hard && !info.conditional.size) return out;
-    } else if (!classOverrideCandidate(original)) return out;
-    else {
-      const info = classInfoOf(filename, merge) ?? classModuleInfo(original, filename, { merge, joins: importedJoins(filename, original) });
-      if (!info.hard && !info.conditional.size) return out;
-      // Pass 2: a module whose only sources are prop joins no caller may pass two of.
-      if (!info.hard && joinsPlan && !joinsPlan.all && !joinsPlan.needed.has(joinKey(filename))) return out;
-    }
+    if (!(await classJoins.needsMerge(ctx, filename, original, merge))) return out;
     // Same line (maps and line numbers stay): ES imports are hoisted.
     return { code: `import ${JSON.stringify(id)};` + code, map: out ? out.map : null };
-  };
-  // Source packages (`"rivet": { "source": true }` in package.json, e.g. @rivetjs/cdk): their .tsx
-  // compile like app code even under node_modules and, in resume apps, in resume mode, with module ids
-  // `<package name>/<path>` (stable across apps).
-  const sources = new Map<string, { name: string; dir: string } | null>(); // package dir → source package
-  const sourcePackage = (file: string): { name: string; dir: string } | null => {
-    if (file.startsWith("\0")) return null;
-    // Files of the app itself (inside the Vite root, outside node_modules) are app modules.
-    if (!/[/\\]node_modules[/\\]/.test(file) && !relative(root, file).startsWith("..")) return null;
-    const dir = packageOf(dirname(file));
-    if (!dir) return null;
-    let found = sources.get(dir);
-    if (found === undefined) {
-      const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { name?: string; rivet?: { source?: boolean } };
-      sources.set(dir, (found = pkg.name && pkg.rivet?.source === true ? { name: pkg.name, dir } : null));
-    }
-    return found;
-  };
-  // Source packages a module imports (bare specifiers resolved through node_modules from its directory):
-  // the compiler treats their components as user components (`sourcePackages`, resume mode).
-  const importedSources = new Map<string, string | null>(); // "<dir>\0<package name>" → source package name
-  const sourcePackagesOf = (filename: string, source: string): string[] => {
-    const found = new Set<string>();
-    for (const [, specifier = ""] of source.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"'.\/][^"']*)["']/g)) {
-      const name = specifier
-        .split("/")
-        .slice(0, specifier.startsWith("@") ? 2 : 1)
-        .join("/");
-      const key = dirname(filename) + "\0" + name;
-      let hit = importedSources.get(key);
-      if (hit === undefined) {
-        hit = null;
-        for (let dir = dirname(filename); ; dir = dirname(dir)) {
-          const pkg = join(dir, "node_modules", name);
-          if (existsSync(join(pkg, "package.json"))) {
-            hit = sourcePackage(join(pkg, "package.json"))?.name ?? null;
-            break;
-          }
-          if (dirname(dir) === dir) break;
-        }
-        importedSources.set(key, hit);
-      }
-      if (hit) found.add(hit);
-    }
-    return [...found].sort();
-  };
-  // ZERO CALLSITE (`facts-callsite.ts` `ContextOptions.external`): a module outside the walk an app module imports —
-  // null when it holds no context app code could provide or read: the reactivity / runtime packages (their own tokens
-  // are internal; `Suspense` / `Async` / `resource` / `lazy` and the runtime router are pseudo-tokens of their own),
-  // assets, npm packages without an `@rivetjs/*` dependency; else its pseudo-token.
-  const rivetDeps = new Map<string, boolean>(); // "<dir>\0<package>" → its package.json names an `@rivetjs/*` dependency
-  const contextExternal = (file: string, spec: string): string | null => {
-    if (spec.startsWith("\0") || spec.startsWith("virtual:")) return "mod:" + spec;
-    if (spec.includes("?") || /\.(css|scss|json|svg|png|jpe?g|gif|webp|avif|ico|woff2?|md|txt|mp[34]|webm)$/.test(spec)) return null;
-    if (/^@rivetjs\/runtime\/(async|lazy)$/.test(spec)) return "!suspense";
-    if (/^@rivetjs\/runtime\/router/.test(spec)) return "pkg:@rivetjs/router";
-    if (/^@rivetjs\/(reactivity|runtime)(\/|$)/.test(spec)) return null;
-    if (spec.startsWith(".") || spec.startsWith("/")) return "mod:" + resolve(dirname(file), spec);
-    const name = spec
-      .split("/")
-      .slice(0, spec.startsWith("@") ? 2 : 1)
-      .join("/");
-    if (name.startsWith("@rivetjs/")) return "pkg:" + name;
-    const key = dirname(file) + "\0" + name;
-    let deps = rivetDeps.get(key);
-    if (deps === undefined) {
-      deps = true;
-      for (let dir = dirname(file); ; dir = dirname(dir)) {
-        const pkg = join(dir, "node_modules", name, "package.json");
-        if (existsSync(pkg)) {
-          const json = JSON.parse(readFileSync(pkg, "utf8")) as Record<string, Record<string, string> | undefined>;
-          deps = [json.dependencies, json.peerDependencies, json.optionalDependencies].some((d) => d && Object.keys(d).some((k) => k.startsWith("@rivetjs/")));
-          break;
-        }
-        if (dirname(dir) === dir) break;
-      }
-      rivetDeps.set(key, deps);
-    }
-    return deps ? "pkg:" + name : null;
   };
   /** PLACE: run the placement pass over the walk (null: `placement: "off"`). Pages: route / derived roots + shell pages. */
   const placementOf = (
@@ -2784,6 +2478,12 @@ function rivetPlugin(
     },
     async buildStart() {
       routeSet = null;
+      packages.reset();
+      if (!ssrBuild && this.environment?.config?.consumer !== "server") {
+        classJoins.reset(this.meta?.watchMode === true);
+        mergeProviders.clear();
+        twMergeFn = undefined;
+      }
       if (!serve) {
         warned.clear();
         diagnosticErrors = diagnosticWarnings = 0;
@@ -3050,10 +2750,7 @@ function rivetPlugin(
       order: "post",
       async handler(_options, bundle) {
         if (ssrBuild || this.environment?.config?.consumer === "server") return;
-        if (joinsRecord && joinsDir) {
-          const data: JoinsFile = { v: 1, joins: [...joinsRecord.joins].sort(), needed: [...joinsRecord.needed].sort(), all: joinsRecord.all };
-          writeFileSync(join(joinsDir, JOINS_FILE), JSON.stringify(data) + "\n");
-        }
+        classJoins.write();
         _hintEagerCompile(bundle, (output) => output.isEntry);
         if (!resume) return;
         await Promise.all(lazyPending.splice(0));

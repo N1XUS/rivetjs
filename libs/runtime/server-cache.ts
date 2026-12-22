@@ -242,6 +242,7 @@ function encode(value: unknown, depth: number, max: number): string | false {
   if (Array.isArray(value)) {
     let out = "[";
     for (let i = 0; i < value.length; i++) {
+      if (!(i in value)) return false;
       const item = encode(value[i], depth + 1, max - out.length - 1);
       if (item === false) return false;
       out += item;

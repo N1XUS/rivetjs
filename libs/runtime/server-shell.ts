@@ -18,8 +18,7 @@ import { createRoot, getOwner, provide, runWithOwner, _detach, _inspect, _rootIn
 import { Async, type AsyncProps } from "./server-async.ts";
 import { _idScope, _inIdScope, type IdScope } from "./id.ts";
 import { renderToString, type ServerValue } from "./server.ts";
-import { _shellRecorder, type ShellHook } from "./server-derived.ts";
-import type { DerivedSeal } from "./server-derived.ts";
+import { _shellRecorder, withDerived, type DerivedRender, type DerivedSeal, type Recorder, type ShellHook } from "./server-derived.ts";
 
 /** A fill's seal (the derived tail is values only: nothing to number); a replay hands it back. */
 export interface ShellSeal {
@@ -89,7 +88,6 @@ const DEPTH = 4,
  * The signals the retained frames reach through provided context values (stores included: a store's root is a signal),
  * with their values now. Data properties only (no getter runs); computeds are skipped (derived: their sources count).
  */
-export type _FrameSignals = typeof frameSignals;
 function frameSignals(holes: readonly ShellHole[], source?: (fn: object) => (() => unknown) | undefined): [() => unknown, unknown][] {
   const out: [() => unknown, unknown][] = [];
   const frames = new Set<Frame>(),
@@ -133,6 +131,82 @@ export function shellWritten(retained: ShellHoles): string | null {
       return "a hole wrote a signal an enclosing component provides through context (shared by every hit's holes)";
   return null;
 }
+const DERIVED_SEAL: ShellSeal = Object.freeze({ d: 1 });
+
+function retainHoles(recorder: Recorder, holes: ShellHole[] | null, refused: string | null): ShellHoles | string {
+  const ctx = recorder.derived;
+  if (!ctx.stream) return "no streamed resumable state of the derived model";
+  if (ctx.asyncs.some((a) => a.state !== 0 || a.parent !== null)) return "a hole's content rendered before the shell ended";
+  if (refused !== null) return refused;
+  if (!holes?.length) return "no streamed boundary";
+  if (holes.length !== ctx.asyncs.length) return "a streamed boundary is not a top-level `Async` the compiler marked `$hole`";
+  const scope = runWithOwner(holes[0]!.pin, _idScope);
+  if (!scope) return "no id scope";
+
+  const seal: DerivedSeal = { next: ctx.next, holes: ctx.asyncs.map((a) => [a.b, a.k] as const) };
+  return {
+    holes,
+    n: recorder.next,
+    ids: scope.n,
+    prefix: scope.prefix,
+    watch: frameSignals(holes, (fn) => ctx.sources?.get(fn)),
+    derived: seal,
+    check: () => crossedShell(ctx, seal),
+  };
+}
+
+function crossedShell(ctx: DerivedRender, seal: DerivedSeal): string | null {
+  for (const [id, readers] of ctx.wake)
+    if (+id.slice(0, id.indexOf(".")) < seal.next)
+      for (const reader of readers) if (reader >= seal.next) return "a hole's content reads keyed state of a shell boundary (wake list)";
+  return null;
+}
+
+function runHole<T>(ctx: DerivedRender, seal: DerivedSeal, i: number, fn: () => T): T {
+  ctx.forced = seal.holes[i] ?? null;
+  try {
+    return withDerived(ctx, fn);
+  } finally {
+    ctx.forced = null;
+  }
+}
+
+/** Retain eligible holes on fill. Replay checks their numbering and suppresses the stored tail. */
+function shellTail(
+  recorder: Recorder,
+  options: ShellHookOptions,
+  kept: ShellHole[] | null,
+  refused: string | null,
+  flush: (ctx: DerivedRender) => void,
+): boolean {
+  const derived = recorder.derived;
+  if (!options.replay) {
+    if (options.holes) {
+      const retained = retainHoles(recorder, kept, refused);
+      if (typeof retained === "string") options.holes(null, retained);
+      else options.holes(retained, null);
+    }
+    if (derived.stream) options.seal?.(DERIVED_SEAL);
+    options.cut?.();
+    return false;
+  }
+  if (!derived.stream) {
+    options.mismatch?.("the replay's page has no streamed resumable state of the derived model");
+    options.cut?.();
+    return false;
+  }
+  const retained = options.retained;
+  if (retained) {
+    const holes = retained.derived?.holes ?? [];
+    if (derived.asyncs.length !== holes.length) options.mismatch?.("the hit opened " + derived.asyncs.length + " boundaries, the stored shell " + holes.length);
+    else if (derived.asyncs.some((a, i) => a.id !== i + 1 || a.b !== holes[i]![0] || a.k !== holes[i]![1]))
+      options.mismatch?.("the hit's boundaries number differently from the stored shell's");
+  }
+  flush(derived);
+  options.cut?.();
+  return true;
+}
+
 /** The fill's holes must end before hits may serve them alone (a frame watch or a derived check). */
 export const shellWatching = (_retained: ShellHoles): boolean => true;
 /** The `shell` option of `renderResumable` for a fill (`seal`) or a replay (`replay` + `cut`). */
@@ -154,9 +228,11 @@ export function shellHook(options: ShellHookOptions): ShellHook {
           },
         }
       : {}),
-    tail(recorder) {
-      const derived = recorder.derived;
-      return derived.shell.tail(derived, options, recorder, kept, refused, () => ((kept = null), (refused = null)), frameSignals);
+    tail(recorder, flush) {
+      const holes = kept;
+      const reason = refused;
+      kept = refused = null;
+      return shellTail(recorder, options, holes, reason, flush);
     },
   };
 }
@@ -190,7 +266,7 @@ export function shellHoles(retained: ShellHoles, swaps?: () => readonly ShellSwa
     const derived = recorder.derived,
       seal = retained.derived;
     // The content's boundaries number on from the fill's shell, its row / branch markers from the fill's count.
-    derived.shell.begin(derived, seal);
+    derived.next = derived.base = seal.next;
     recorder.next = retained.n;
     const ids: IdScope = _idScope() ?? { prefix: retained.prefix, n: 0 };
     ids.n = retained.ids;
@@ -201,7 +277,7 @@ export function shellHoles(retained: ShellHoles, swaps?: () => readonly ShellSwa
       const hole = retained.holes[i]!;
       const props = { ...hole.props, fallback: NO_FALLBACK };
       // The hole runs under this render's derived recorder with the fill's key and place.
-      let run = (): ServerValue => derived.shell.hole(derived, seal, i, () => _inIdScope(ids, () => Async(props)));
+      let run = (): ServerValue => runHole(derived, seal, i, () => _inIdScope(ids, () => Async(props)));
       if (swapped)
         for (const [token, swap] of swapped) {
           const fill = providedIn(hole.pin, token);
@@ -219,7 +295,10 @@ export function shellHoles(retained: ShellHoles, swaps?: () => readonly ShellSwa
         },
         holder,
       );
-      void renderToString(value, { ...(signal ? { signal } : {}), ...(variant ? { variant } : {}) });
+      // A hole that fails to open (a client gone before the render starts) is no unhandled rejection: `shellTail` finds the
+      // boundary missing and gives the hit's verdict.
+      const opening = renderToString(value, { ...(signal ? { signal } : {}), ...(variant ? { variant } : {}) });
+      if (typeof opening !== "string") opening.catch(() => {});
     }
     return null;
   };

@@ -33,7 +33,7 @@ This app uses **Rivet**, a compiled, resumable JSX framework. It looks like Reac
 | `useRef`                                        | `ref<HTMLInputElement>()` (`@rivetjs/runtime/dom`)                   |
 | `useContext` / `<Ctx.Provider>`                 | `useContext(Ctx)` / `<Provider token={Ctx} value={…}>`               |
 | `items.map((i) => <li key={i.id}>…)` (changing) | `<For each={items} by={(i) => i.id}>{(item) => …item().name…}</For>` |
-| `function C({ value })` (destructured props)    | `function C(props: { value: number })`, read `props.value` (live)    |
+| `function C({ value })` (destructured props)    | same, and `value` is live; or `props.value`. Never assign to it      |
 | `<input value={v} onChange={…}>`                | `<input model:value={v} />` or `onInput` (`onChange` fires on blur)  |
 | `className`, `style="…"`, `onclick`             | `class`, `style={{ … }}`, `onClick` (PascalCase events)              |
 | UI library `<Button onClick>`                   | `@rivetjs/ui` `<Button onPress={…}>` (React Aria events)             |
@@ -98,10 +98,10 @@ clientEffect(() => {
 
 ### Props are live (Solid-style)
 
-- `<Badge count={count()} />` passes a getter: the child sees updates when it reads `props.count` where it is shown. Destructuring reads once (a destructuring child never updates). Object spread `{ ...props }` reads every getter once; JSX spread `<button {...props} />` stays live.
+- `<Badge count={count()} />` passes a getter: the child sees updates when it reads `props.count` where it is shown. Destructured props are live too (`{ count = 0, ...rest }`, top-level `.tsx` components): read them in JSX, handlers or functions; `const double = count * 2` runs once. Read-only, `rest` included (RV1018). Object spread `{ ...props }` reads every getter once; JSX spread `<button {...props} />` stays live.
 - `count={count}` passes the signal itself (the child calls `props.count()` / writes it): two-way props.
 - `mergeProps`, `splitProps` from `@rivetjs/runtime/props`. Type JSX props as `Content` (`import type { Content } from "@rivetjs/runtime/jsx-runtime"`).
-- A prop holding JSX (`icon={<Star />}`) creates new nodes on every read: read once or pass a render function.
+- A prop value runs again on every read: `icon={<Star />}` creates new nodes, `store={createStore({})}` a new store. Create it in a `const` first or pass a function.
 
 ### Control flow, lists (`@rivetjs/runtime/dom`, named imports only)
 
@@ -113,7 +113,7 @@ import { For, Show, Switch, Match } from "@rivetjs/runtime/dom";
 <Switch fallback={<p>None</p>}><Match when={a()}>A</Match><Match when={b()}>B</Match></Switch>
 ```
 
-- `For`: `by` is required; `item` / `index` are **accessors**: `todo().text`. `todo.name` / `todo.length` compile (functions have them) but are wrong. `.map()` is fine for fixed data (loader data, constants).
+- `For`: `by` is required; `item` / `index` are **accessors**: `todo().text`. `todo.name` / `todo.length` compile (functions have them) but are wrong (RV1021). `.map()` is fine for fixed data (loader data, constants); over a signal it rebuilds every row (RV1020).
 - Conditionals: `cond() && <p />`, ternary or `Show`; always call the signal (`cond()`).
 - Also: `Async`, `resource` (async data as a signal; read inside `Suspense`), `Suspense`, `ErrorBoundary`, `Dynamic`, `Portal`, `Provider`, `lazyComponent`, `clientOnly`. A function child `{() => …}` re-runs when what it reads changes.
 
@@ -363,7 +363,7 @@ const rows = signal([{ id: 1, name: "Ada" }]);
 
 - `npm run check` exits 0; `npm run build` passes.
 - No React imports or hooks; `class`, `onClick` / `onInput`, ui `onPress`; two-way ui props get the signal (`isOpen={open}`).
-- Changing lists use `For` with `by` and call the item accessor (`item().x`); no destructured props that change.
+- Changing lists use `For` with `by` and call the item accessor (`item().x`); derive from props in functions or `computed`.
 - No browser globals outside handlers / `clientEffect` / `clientEvent` / `clientOnly`.
 - Icons only via `<Icon icon={…} />` + lucide; in a ui app, components from `@rivetjs/ui`.
 - Never edit `.rivet/`, `src/rivet-i18n.d.ts` or other `Generated … Do not edit` files.

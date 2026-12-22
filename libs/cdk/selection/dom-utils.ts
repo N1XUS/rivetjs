@@ -8,6 +8,7 @@
 // `pointerTypeOf(event)` (Rivet: the press pointer type of any DOM event) lives here.
 import { isVirtualPointerEvent } from "../platform/index.ts";
 import { openLink as openAnchor } from "../utils/links.tsx";
+import { safeHref } from "@rivetjs/runtime/url";
 import type { PointerType } from "./manager.ts";
 
 export type { Modality } from "../interactions/focus-visible.tsx";
@@ -59,13 +60,14 @@ export function moveVirtualFocus(to: Element | null): void {
 
 /**
  * Open a link item like a click on it: an anchor opens itself (react-aria `openLink`, modifiers
- * honoured, `linkState.isOpening` set); any other element with `href` gets a temporary anchor.
+ * honoured, `linkState.isOpening` set); any other element with `href` gets a temporary anchor
+ * (a script or `data:` URL opens `about:invalid#rivet`, as a rendered `<a href>` would).
  */
 export function openLink(target: HTMLElement, modifiers: { metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; shiftKey?: boolean }, href?: string): void {
   if (target instanceof HTMLAnchorElement && (!href || target.getAttribute("href") === href)) return openAnchor(target, modifiers);
   if (!href) return;
   const anchor = target.ownerDocument.createElement("a");
-  anchor.href = href;
+  anchor.href = safeHref(href);
   const t = target.getAttribute("target");
   if (t) anchor.target = t;
   target.appendChild(anchor);

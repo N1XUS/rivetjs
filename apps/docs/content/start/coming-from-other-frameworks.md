@@ -16,7 +16,7 @@ Three rules follow from it, whatever framework you come from:
 
 - **The component body must render the same thing on both sides.** `window`, `document` and `localStorage` are unavailable on the server. Put browser code in a handler or a `clientEffect`. See [browser-only code](../guides/components/browser-only.md).
 - **Route data must be data.** Loader results travel in the page: plain objects, arrays, `Date`, `Map`, `Set`. Handlers can use any value of their component, because the browser runs the component again when it wakes up. See [what reaches the browser](../learn/resuming.md#what-reaches-the-browser).
-- **Props are live, as in Solid.** `<Badge count={count()} />` updates the child when `count` changes, because the compiler passes a getter. Read `props.count` where it is shown; destructuring props reads once. See [components](../guides/components/components.md#props-are-live).
+- **Props are live.** `<Badge count={count()} />` updates the child when `count` changes, because the compiler passes a getter. Read `props.count`, or a destructured `count`, where it is shown; `const double = count * 2` in the body runs once. See [components](../guides/components/components.md#props-are-live).
 
 ## From React (and Next.js, Remix)
 
@@ -60,7 +60,7 @@ Solid's model is the closest: signals, components that run once, fine-grained up
 | `createResource` | `resource` from `@rivetjs/runtime/dom` (one handle: `user()`, `user.loading()`, `user.refetch()`, `user.mutate()`); `load(…)` for page data. See [resource](../guides/components/async.md#data-as-a-signal-resource) |
 | SolidStart `"use server"` | `load(…)` / `actions(…)` / `onGet(…)` exports next to the page, or `*.server.ts` files |
 
-What differs: Solid hydrates, so in the browser every component runs once more on load. In Rivet a component runs in the browser only when it is used, which is why browser code must be in handlers and `clientEffect`. As in Solid, destructuring props reads them once: use `props.x`, `mergeProps` and `splitProps` from `@rivetjs/runtime/props`.
+What differs: Solid hydrates, so in the browser every component runs once more on load. In Rivet a component runs in the browser only when it is used, which is why browser code must be in handlers and `clientEffect`. Unlike Solid, destructured props stay live: the compiler turns each read into a read of the prop, defaults and `...rest` included. `mergeProps` and `splitProps` from `@rivetjs/runtime/props` work as in Solid.
 
 ## From Svelte (and SvelteKit)
 

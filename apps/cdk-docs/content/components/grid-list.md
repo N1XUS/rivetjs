@@ -176,7 +176,7 @@ Put a `GridListLoadMoreItem` after the rows (the rows in a `Collection items={â€
 
 ### Links
 
-A row with `href` is a link: the row stays a `div[role="row"]` (a grid row cannot be an `<a>`) with `data-href` / `data-target`. With `selectionMode="none"` a press and :kbd[Enter] open it (through the `RouterProvider` when one is set). With selection, the link behaviour is `action`: a press selects, :kbd[Enter] or a double click (`replace`) opens the link.
+A row with `href` is a link: the row stays a `div[role="row"]` (a grid row cannot be an `<a>`) with `data-href` / `data-target`. An unsafe URL (`javascript:`, `vbscript:`, `data:`) becomes `about:invalid#rivet`, as it does in `href` on an `<a>`. With `selectionMode="none"` a press and :kbd[Enter] open it (through the `RouterProvider` when one is set). With selection, the link behaviour is `action`: a press selects, :kbd[Enter] or a double click (`replace`) opens the link.
 
 ::example{id=grid-list-links}
 

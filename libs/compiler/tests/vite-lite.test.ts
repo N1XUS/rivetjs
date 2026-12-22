@@ -16,31 +16,31 @@ import { hasDerivedModel } from "../index.ts";
 import { rivet } from "../vite.ts";
 import { expandTail } from "@rivetjs/runtime/resume-format";
 
-// `Card`: a residual (keyed state, handler, live text; props static). `Stepper`: none (a handler reads a destructured props
-// parameter: no name to declare from the record, JS-DIET-2).
+// `Card`: a residual (keyed state, handler, live text; props static, the handler reads a destructured one from the record).
+// `Stepper`: none (a spread).
 const CARDS = `import { signal } from "@rivetjs/reactivity";
-export function Card(props: { title: string }) {
+export function Card({ title, step }: { title: string; step: number }) {
   const n = signal(0);
   return (
     <div class="card">
-      <h3>{props.title}</h3>
-      <button type="button" class="inc" onClick={() => n.set(n() + 1)}>{n()}</button>
+      <h3>{title}</h3>
+      <button type="button" class="inc" onClick={() => n.set(n() + step)}>{n()}</button>
     </div>
   );
 }
-export function Stepper({ step }: { step: number }) {
+export function Stepper({ step, ...rest }: { step: number; title?: string }) {
   const n = signal(0);
-  return <button type="button" id="step" onClick={() => n.set(n() + step)}>{n()}</button>;
+  return <button type="button" id="step" {...rest} onClick={() => n.set(n() + step)}>{n()}</button>;
 }
 `;
 const LITE_PAGE = `import { Card } from "./cards.tsx";
 export default function Lite() {
-  return <main><Card title="a" /><Card title="b" /><Card title="c" /></main>;
+  return <main><Card title="a" step={1} /><Card title="b" step={1} /><Card title="c" step={1} /></main>;
 }
 `;
 const FULL_PAGE = `import { Card, Stepper } from "./cards.tsx";
 export default function Full() {
-  return <main><Card title="a" /><Stepper step={2} /></main>;
+  return <main><Card title="a" step={1} /><Stepper step={2} /></main>;
 }
 `;
 const SERVER = `import { createApp } from "@rivetjs/router/server";

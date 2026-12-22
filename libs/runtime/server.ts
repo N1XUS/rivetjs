@@ -1548,33 +1548,23 @@ function renderCore(value: unknown, writer: Sink, signal: AbortSignal | undefine
       items: (string | Uint8Array | number)[] = [],
       last = markLast,
       step = markStep;
-    writer = {
-      write: (chunk: string) => void items.push(chunk),
-      writeBytes: (chunk: Uint8Array) => void items.push(chunk),
-      writeInteger: (n: number) => void items.push(n),
-      writeText: (chunk: string) => void items.push(escapeText(chunk)),
+    const collect = (item: string | Uint8Array | number) => void items.push(item);
+    writer = { write: collect, writeBytes: collect, writeInteger: collect, writeText: (chunk: string) => collect(escapeText(chunk)) };
+    const success = () => {
+      writer = target;
+      return replay(items, 0);
+    };
+    const failure = (error: unknown) => {
+      writer = target;
+      return caughtFailure(record, owner, error, last, step);
     };
     let result: unknown;
     try {
       result = visit(record.value, owner);
     } catch (error) {
-      writer = target;
-      return caughtFailure(record, owner, error, last, step);
+      return failure(error);
     }
-    if (!pending(result)) {
-      writer = target;
-      return replay(items, 0);
-    }
-    return result.then(
-      () => {
-        writer = target;
-        return replay(items, 0);
-      },
-      (error: unknown) => {
-        writer = target;
-        return caughtFailure(record, owner, error, last, step);
-      },
-    );
+    return pending(result) ? result.then(success, failure) : success();
   };
   const caughtFailure = (record: CaughtRecord, owner: Owner | null, error: unknown, last: number, step: number): unknown => {
     if (signal?.aborted) throw error;
@@ -1627,17 +1617,17 @@ function renderCore(value: unknown, writer: Sink, signal: AbortSignal | undefine
 /** Render escaped HTML; function factories own request setup, preformed values retain their existing ownership. */
 // Render escaped HTML synchronously, returning a Promise only for async children or failure.
 export function renderToString(value: ServerValue, options?: RenderOptions): string | Promise<string> {
-  const chunks: string[] = [];
+  let html = "";
   const result = renderToWriter(
     value,
     {
       write(chunk: string) {
-        chunks.push(chunk);
+        html += chunk;
       },
     },
     options,
   );
-  return pending(result) ? (result as Promise<void>).then(() => chunks.join("")) : chunks.join("");
+  return pending(result) ? (result as Promise<void>).then(() => html) : html;
 }
 
 export { Router, defineRoute } from "./server-router.ts";

@@ -10,7 +10,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { rivetCacheDir } from "@rivetjs/compiler";
+// The client and server builds run in children. Keep the compiler out of the parent.
+import { rivetCacheDir } from "../../compiler/cache-dir.ts";
 
 /** Bump when an entry's layout changes. */
 const FORMAT = 1;

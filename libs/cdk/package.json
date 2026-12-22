@@ -17,6 +17,11 @@
       "development": "./utils/dev-on.ts",
       "default": "./utils/dev-off.ts"
     },
+    "#scheduler-format": {
+      "types": "./scheduler/format.ts",
+      "browser": "./scheduler/format.ts",
+      "default": "./scheduler/format-server.ts"
+    },
     "#server": {
       "types": "./collections/server-on.tsx",
       "browser": {

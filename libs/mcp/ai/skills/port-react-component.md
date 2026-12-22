@@ -19,7 +19,7 @@ Map each construct (full table: `get_doc("docs:/start/coming-from-other-framewor
 | `cond && <p />`                                         | `cond() && <p />` or `<Show when={cond()}>`                                                                                         |
 | `className`, `htmlFor`, `onChange` on text inputs       | `class`, `for`, `onInput` or `model:value={signal}`                                                                                 |
 | `style="…"` strings                                     | `style={{ color: c() }}` or `style:color={c()}`                                                                                     |
-| `function Badge({ count })`                             | `function Badge(props: { count: number })` + `props.count` (props are live; destructuring reads once)                               |
+| `function Badge({ count })`                             | the same (destructured props are live), or `props.count`; values computed from props become `() => count * 2`                        |
 | `React.lazy`, `<Suspense>`                              | `lazyComponent`, `Async`, `Suspense` (`@rivetjs/runtime/dom`)                                                                       |
 | Next.js `getServerSideProps`, Remix `loader` / `action` | `export const loader = load(…)` / `actions(…)` in the route file                                                                    |
 | `useRouter().push`, `useSearchParams`                   | `navigate()`, `useSearchParams()` from `@rivetjs/router/client`                                                                     |

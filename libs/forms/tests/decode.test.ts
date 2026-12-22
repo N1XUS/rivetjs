@@ -15,7 +15,22 @@ test("paths: dotted and bracket names, append marker, forbidden segments", () =>
   assert.deepEqual(parsePath("items[0][qty]"), ["items", "0", "qty"]);
   assert.deepEqual(parsePath("items[0].qty"), ["items", "0", "qty"]);
   assert.deepEqual(parsePath("tags[]"), ["tags", ""]);
-  for (const bad of ["", "a..b", "a.", ".a", "a[0", "__proto__.x", "a.constructor", "a[prototype]", "a[].b"]) assert.equal(parsePath(bad), null, bad);
+  for (const bad of [
+    "",
+    "a..b",
+    "a.",
+    ".a",
+    "a[0",
+    "__proto__.x",
+    "a.constructor",
+    "a[prototype]",
+    "a[].b",
+    "[items.5.sku]",
+    "items[0.sku]",
+    "a[b[c]",
+    "[a.__proto__]",
+  ])
+    assert.equal(parsePath(bad), null, bad);
   assert.equal(canonicalName("items[2][sku]"), "items.2.sku");
   assert.equal(canonicalName("tags[]"), null);
   assert.equal(matchesPattern("items.$.qty", "items.12.qty"), true);
@@ -54,7 +69,20 @@ test("decode: nesting, arrays, coercion table, empty strings", () => {
       ["_intent", "insert:items"],
       ["_csrf", "t"],
     ]),
-    { coerce: { age: "number", height: "number", blank: "number", agree: "boolean", tags: "array", "items.$.qty": "number", born: "date", meta: "json", off: "boolean", none: "array" } },
+    {
+      coerce: {
+        age: "number",
+        height: "number",
+        blank: "number",
+        agree: "boolean",
+        tags: "array",
+        "items.$.qty": "number",
+        born: "date",
+        meta: "json",
+        off: "boolean",
+        none: "array",
+      },
+    },
   );
   assert.deepEqual(out, {
     email: "a@b.c",
@@ -77,9 +105,27 @@ test("decode: nesting, arrays, coercion table, empty strings", () => {
   assert.equal("nick" in out, false);
   assert.deepEqual(decodeFormData(fd([["nick", ""]]), { emptyAs: "string" }), { nick: "" });
   // Single repeated-key field still an array; last scalar wins.
-  assert.deepEqual(decodeFormData(fd([["tags", "only"], ["name", "a"], ["name", "b"]]), { coerce: { tags: "array" } }), { tags: ["only"], name: "b" });
+  assert.deepEqual(
+    decodeFormData(
+      fd([
+        ["tags", "only"],
+        ["name", "a"],
+        ["name", "b"],
+      ]),
+      { coerce: { tags: "array" } },
+    ),
+    { tags: ["only"], name: "b" },
+  );
   // Sparse indices compact in order.
-  assert.deepEqual(decodeFormData(fd([["rows.900.v", "z"], ["rows.3.v", "a"]])), { rows: [{ v: "a" }, { v: "z" }] });
+  assert.deepEqual(
+    decodeFormData(
+      fd([
+        ["rows.900.v", "z"],
+        ["rows.3.v", "a"],
+      ]),
+    ),
+    { rows: [{ v: "a" }, { v: "z" }] },
+  );
   // Wildcard booleans default inside existing rows only.
   assert.deepEqual(decodeFormData(fd([["items.0.sku", "A"]]), { coerce: { "items.$.done": "boolean" } }), { items: [{ sku: "A", done: false }] });
 });
@@ -87,25 +133,64 @@ test("decode: nesting, arrays, coercion table, empty strings", () => {
 test("decode: files (empty file = absent) and raw values for echo", () => {
   const avatar = new File(["png"], "a.png", { type: "image/png" });
   const empty = new File([], "", { type: "application/octet-stream" });
-  const out = decodeFormData(fd([["avatar", avatar], ["cover", empty], ["note", "x"]]), { coerce: { avatar: "file", cover: "file" } });
+  const out = decodeFormData(
+    fd([
+      ["avatar", avatar],
+      ["cover", empty],
+      ["note", "x"],
+    ]),
+    { coerce: { avatar: "file", cover: "file" } },
+  );
   assert.equal(out.avatar, avatar);
   assert.equal("cover" in out, false);
-  const raw = rawValues(fd([["email", "a"], ["password", "p"], ["tags", "x"], ["tags", "y"], ["avatar", avatar], ["items[0][sku]", "A"], ["_form", "f"]]), (name) => name !== "password");
+  const raw = rawValues(
+    fd([
+      ["email", "a"],
+      ["password", "p"],
+      ["tags", "x"],
+      ["tags", "y"],
+      ["avatar", avatar],
+      ["items[0][sku]", "A"],
+      ["_form", "f"],
+    ]),
+    (name) => name !== "password",
+  );
   assert.deepEqual(raw, { email: "a", tags: ["x", "y"], "items.0.sku": "A" });
 });
 
 test("decode hardening: prototype keys, depth, index, field count and key length", () => {
-  const rejects = (pairs: [string, string][], pattern: RegExp, limits = {}) => assert.throws(() => decodeFormData(fd(pairs), { limits }), (error: unknown) => error instanceof FormDecodeError && pattern.test(error.message));
+  const rejects = (pairs: [string, string][], pattern: RegExp, limits = {}) =>
+    assert.throws(
+      () => decodeFormData(fd(pairs), { limits }),
+      (error: unknown) => error instanceof FormDecodeError && pattern.test(error.message),
+    );
   rejects([["__proto__.polluted", "1"]], /Invalid form field name/);
   rejects([["a.constructor.prototype.x", "1"]], /Invalid form field name/);
   rejects([["a.b.c.d.e.f.g.h.i", "1"]], /nested too deep/);
   rejects([["rows.1001", "1"]], /index too large/);
   rejects([["rows.5", "1"]], /index too large/, { index: 4 });
-  rejects([["a", "1"], ["b", "2"], ["c", "3"]], /Too many form fields/, { fields: 2 });
+  rejects(
+    [
+      ["a", "1"],
+      ["b", "2"],
+      ["c", "3"],
+    ],
+    /Too many form fields/,
+    { fields: 2 },
+  );
   rejects([["x".repeat(300), "1"]], /name too long/);
   assert.equal(({} as Record<string, unknown>).polluted, undefined);
   // Meta fields do not count and never decode.
-  assert.deepEqual(decodeFormData(fd([["_form", "f"], ["a", "1"]]), { limits: { fields: 1 } }), { a: "1" });
+  assert.deepEqual(
+    decodeFormData(
+      fd([
+        ["_form", "f"],
+        ["a", "1"],
+      ]),
+      { limits: { fields: 1 } },
+    ),
+    { a: "1" },
+  );
 });
 
 // FIX-CORE (2026-11-01): `matchesPattern` walks segments in place (no split); same answers as the split form.
@@ -138,7 +223,17 @@ test("matchesPattern agrees with the segment-split reference on generated patter
 test("number coercion: decimal notation only; hex / binary / octal / infinite stay strings for the schema", () => {
   const coerce = { n: "number" } as const;
   const one = (value: string) => decodeFormData(fd([["n", value]]), { coerce }).n;
-  for (const [text, number] of [["42", 42], ["-1.5", -1.5], ["+3", 3], [".5", 0.5], ["5.", 5], ["1e3", 1000], ["2E-2", 0.02], ["0", 0], [" 12 ", 12]] as const)
+  for (const [text, number] of [
+    ["42", 42],
+    ["-1.5", -1.5],
+    ["+3", 3],
+    [".5", 0.5],
+    ["5.", 5],
+    ["1e3", 1000],
+    ["2E-2", 0.02],
+    ["0", 0],
+    [" 12 ", 12],
+  ] as const)
     assert.equal(one(text), number, text);
   for (const text of ["0x1F", "0b11", "0o7", "Infinity", "-Infinity", "1e999", "1_000", "12px"]) assert.equal(one(text), text, text);
   assert.equal(one(""), undefined);

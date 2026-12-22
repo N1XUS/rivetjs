@@ -1,4 +1,4 @@
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 import * as compiler from "@rivetjs/compiler";
 import { renderToString } from "@rivetjs/runtime/server";
@@ -199,11 +199,18 @@ test("ttl: an expired entry renders again", async () => {
   const m = await serverModule(source);
   const Header = cached(m.Header, { ttl: 1 });
   const scope = scopeOf();
-  withRenderCache(scope, () => Header({ title: "t", items: [] }));
-  const until = Date.now() + 3;
-  while (Date.now() < until);
-  withRenderCache(scope, () => Header({ title: "t", items: [] }));
-  assert.equal(scope.cache.stats.misses, 2);
+  const render = () => withRenderCache(scope, () => Header({ title: "t", items: [] }));
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    render();
+    render();
+    assert.equal(scope.cache.stats.hits, 1);
+    vi.advanceTimersByTime(1);
+    render();
+    assert.equal(scope.cache.stats.misses, 2);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("the CSP nonce is never stored; signals and async renders are never stored", async () => {
@@ -444,3 +451,20 @@ test("ids: dev verification caches id users (deterministic per entry) and shells
     console.warn = warn;
   }
 });
+
+for (const wrap of [cached, shell]) {
+  test.each([false, true])(`${wrap.name} distinguishes nested holes from explicit undefined (custom key=%s)`, (custom) => {
+    type Props = { items: unknown[][] };
+    const component = ({ items }: Props) => (0 in items[0] ? "present" : "missing");
+    const view = wrap(component, custom ? { key: ({ items }: Props) => items } : {});
+    for (const first of [true, false]) {
+      const scope = { cache: createRenderCache({ verify: false }) };
+      // Exercise the default second-miss admission in both orders.
+      for (const sparse of [first, first, !first, !first, first]) {
+        const items = [sparse ? Array(1) : [undefined]];
+        const output = withRenderCache(scope, () => html(view({ items })));
+        assert.equal(output, sparse ? "missing" : "present");
+      }
+    }
+  });
+}

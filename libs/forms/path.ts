@@ -7,7 +7,8 @@ export const isIndex = (segment: string): boolean => /^(0|[1-9]\d*)$/.test(segme
 
 /**
  * Split a field name into segments; `""` marks an append (`tags[]`). Returns null for malformed or
- * forbidden names (empty segments, `__proto__`/`constructor`/`prototype`, unbalanced brackets).
+ * forbidden names (empty segments, `__proto__`/`constructor`/`prototype`, unbalanced brackets, a `.` or `[` inside
+ * brackets: the canonical dotted name must split into the same segments, or a check of the segments misses an index).
  */
 export function parsePath(name: string): string[] | null {
   const out: string[] = [];
@@ -19,7 +20,9 @@ export function parsePath(name: string): string[] | null {
     if (ch === "[") {
       const end = name.indexOf("]", i);
       if (end < 0) return null;
-      out.push(name.slice(i + 1, end));
+      const part = name.slice(i + 1, end);
+      if (part.includes(".") || part.includes("[")) return null;
+      out.push(part);
       i = end + 1;
       if (i < n && name[i] === ".") {
         i++;

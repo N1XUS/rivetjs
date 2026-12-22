@@ -18,6 +18,7 @@ import { test } from "vitest";
 import { steps } from "@rivetjs/testing/steps";
 import assert from "node:assert/strict";
 import { rm } from "node:fs/promises";
+import { connect } from "node:net";
 import { build, createServer } from "vite";
 import { chromium } from "playwright";
 import { loadBuild } from "../adapters/build.ts";
@@ -283,6 +284,57 @@ test(
         delete process.env.GATE_AUTO;
       }
     });
+
+    for (const [name, mode, state] of [
+      ["H-holes", undefined, "SHELL-HIT"],
+      ["muted replay", { replay: true }, "SHELL-HIT-REPLAY"],
+      ["full replay", { full: true }, "SHELL-HIT-REPLAY"],
+    ] as const)
+      await t.test(`a client that leaves during the guard of a hit (${name}): no crash, the shell stays stored`, async () => {
+        const failures: unknown[] = [];
+        const onFailure = (error: unknown) => failures.push(error);
+        process.on("unhandledRejection", onFailure);
+        process.on("uncaughtException", onFailure);
+        const app = await start({ dist, port: 0, onError: onFailure, routeCache: { origin: ORIGIN }, origin: ORIGIN });
+        const gates = async (): Promise<Record<string, number>> => (await fetch(app.url + "/gate")).json();
+        const until = async (what: string, ok: (runs: Record<string, number>) => boolean) => {
+          for (let i = 0; i < 200; i++) {
+            if (ok(await gates())) return;
+            await new Promise((done) => setTimeout(done, 10));
+          }
+          assert.fail("timed out: " + what);
+        };
+        const visit = async () => {
+          const response = await fetch(app.url + "/article", { headers: { cookie: "user=ann" } });
+          await fetch(app.url + "/gate?open=user");
+          return { cache: response.headers.get("x-rivet-cache"), html: await response.text() };
+        };
+        try {
+          assert.equal((await visit()).cache, "SHELL-MISS");
+          (globalThis as unknown as Record<symbol, unknown>)[TEST] = mode;
+          assert.equal((await visit()).cache, state);
+          const before = await gates();
+          const socket = connect(Number(new URL(app.url).port), new URL(app.url).hostname);
+          socket.on("error", () => {});
+          socket.write("GET /article HTTP/1.1\r\nHost: x\r\nCookie: hold=1\r\n\r\n");
+          await until("the guard runs", (runs) => (runs.guard ?? 0) > (before.guard ?? 0));
+          socket.destroy();
+          await until("the server sees the client leave", (runs) => (runs.gone ?? 0) > (before.gone ?? 0));
+          await fetch(app.url + "/gate?open=guard");
+          await new Promise((done) => setTimeout(done, 50));
+          await fetch(app.url + "/gate?open=user");
+          await new Promise((done) => setTimeout(done, 50));
+          assert.deepEqual(failures, []);
+          const next = await visit();
+          assert.equal(next.cache, state, "an aborted hit does not evict the shell");
+          match(next.html, /Hello ann/);
+        } finally {
+          delete (globalThis as unknown as Record<symbol, unknown>)[TEST];
+          process.off("unhandledRejection", onFailure);
+          process.off("uncaughtException", onFailure);
+          await app.close();
+        }
+      });
 
     process.env.GATE_AUTO = "1";
     // No fixed origin here: the doorkeeper stores a key on its second miss.

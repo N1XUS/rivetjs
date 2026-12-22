@@ -185,6 +185,8 @@ test("intents: validate:<path> answers one field without the handler; array inte
   assert.deepEqual(moved.action.result.values, { "items.0.sku": "b", "items.1.sku": "c", "items.2.sku": "a" });
   // An array index past the decode limit is a 400 before any row is allocated (was: Array.from({ length: 1e9 })).
   assert.equal((await post(handler, "items", { "items.999999999.sku": "a", _intent: "insert:items" })).status, 400);
+  // One bracket segment is one name: a dot inside it would hide an index from the decode limits.
+  assert.equal((await post(handler, "items", { "[items.5000.sku]": "a", _intent: "insert:items" })).status, 400);
 });
 
 test("parse() and safeRedirect()", async () => {

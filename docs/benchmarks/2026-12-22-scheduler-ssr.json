@@ -1,0 +1,663 @@
+{
+  "date": "2026-12-22",
+  "base": "20ea259e3 with the preceding Scheduler minute-label cache",
+  "platform": "macOS",
+  "fixture": "libs/cdk/tests/scheduler-ssr.test.ts",
+  "warmups": 50,
+  "samples": 50,
+  "budgetMedianMs": 6,
+  "isolated": {
+    "24.18.1": [
+      {
+        "medianMs": 4.918,
+        "minMs": 4.302,
+        "maxMs": 8.782,
+        "bytes": 943573
+      },
+      {
+        "medianMs": 4.628,
+        "minMs": 4.319,
+        "maxMs": 6.877,
+        "bytes": 943573
+      },
+      {
+        "medianMs": 4.637,
+        "minMs": 4.307,
+        "maxMs": 7.126,
+        "bytes": 943573
+      }
+    ],
+    "26.5.1": [
+      {
+        "medianMs": 4.98,
+        "minMs": 4.237,
+        "maxMs": 8.242,
+        "bytes": 943573
+      },
+      {
+        "medianMs": 4.92,
+        "minMs": 4.278,
+        "maxMs": 7.957,
+        "bytes": 943573
+      },
+      {
+        "medianMs": 4.977,
+        "minMs": 4.39,
+        "maxMs": 8.558,
+        "bytes": 943573
+      }
+    ]
+  },
+  "paired": {
+    "node": "24.18.1",
+    "order": "Alternating old/new then new/old, reversed at each round start",
+    "rangeMs": [
+      "min",
+      "median",
+      "max"
+    ],
+    "fixtures": {
+      "Month": {
+        "idNormalizedBytes": 24093,
+        "equalAfterIdNormalization": true,
+        "rounds": [
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                0.328,
+                0.396,
+                0.706
+              ],
+              "after": [
+                0.31,
+                0.383,
+                0.749
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                0.341,
+                0.411,
+                0.724
+              ],
+              "after": [
+                0.33,
+                0.404,
+                1.487
+              ]
+            }
+          },
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                0.282,
+                0.351,
+                0.691
+              ],
+              "after": [
+                0.262,
+                0.329,
+                0.771
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                0.296,
+                0.364,
+                0.704
+              ],
+              "after": [
+                0.281,
+                0.349,
+                2.808
+              ]
+            }
+          },
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                0.271,
+                0.312,
+                0.63
+              ],
+              "after": [
+                0.253,
+                0.302,
+                1.771
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                0.284,
+                0.325,
+                0.645
+              ],
+              "after": [
+                0.271,
+                0.322,
+                1.797
+              ]
+            }
+          }
+        ]
+      },
+      "Week": {
+        "idNormalizedBytes": 85839,
+        "equalAfterIdNormalization": true,
+        "rounds": [
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                0.543,
+                0.609,
+                1.312
+              ],
+              "after": [
+                0.365,
+                0.432,
+                3.184
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                0.646,
+                0.72,
+                1.427
+              ],
+              "after": [
+                0.636,
+                0.729,
+                3.479
+              ]
+            }
+          },
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                0.529,
+                0.604,
+                2.298
+              ],
+              "after": [
+                0.356,
+                0.409,
+                1.446
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                0.635,
+                0.712,
+                2.406
+              ],
+              "after": [
+                0.632,
+                0.697,
+                1.808
+              ]
+            }
+          },
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                0.534,
+                0.618,
+                2.384
+              ],
+              "after": [
+                0.364,
+                0.421,
+                1.097
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                0.638,
+                0.725,
+                2.492
+              ],
+              "after": [
+                0.64,
+                0.706,
+                1.387
+              ]
+            }
+          }
+        ]
+      },
+      "ThousandWeek": {
+        "idNormalizedBytes": 941565,
+        "equalAfterIdNormalization": true,
+        "rounds": [
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                7.518,
+                9.074,
+                13.309
+              ],
+              "after": [
+                4.462,
+                5.323,
+                8.532
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                8.636,
+                10.318,
+                14.82
+              ],
+              "after": [
+                7.068,
+                8.144,
+                11.454
+              ]
+            }
+          },
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                7.095,
+                8.39,
+                13.393
+              ],
+              "after": [
+                4.262,
+                4.842,
+                17.079
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                8.277,
+                9.606,
+                14.543
+              ],
+              "after": [
+                6.879,
+                7.568,
+                19.88
+              ]
+            }
+          },
+          {
+            "load1m": 23.53,
+            "renderMs": {
+              "before": [
+                6.904,
+                8.237,
+                9.942
+              ],
+              "after": [
+                4.36,
+                4.693,
+                6.407
+              ]
+            },
+            "renderWithUtf8Ms": {
+              "before": [
+                8.013,
+                9.417,
+                11.108
+              ],
+              "after": [
+                6.823,
+                7.373,
+                8.852
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "serverJSBytes": {
+    "playground": {
+      "baseline": {
+        "min": 211401,
+        "br": 75809
+      },
+      "measured": {
+        "min": 199308,
+        "br": 69944
+      }
+    },
+    "kit-fixture": {
+      "baseline": {
+        "min": 187115,
+        "br": 66464
+      },
+      "measured": {
+        "min": 181303,
+        "br": 64513
+      }
+    },
+    "router:nav-api": {
+      "baseline": {
+        "min": 163054,
+        "br": 57607
+      },
+      "measured": {
+        "min": 155820,
+        "br": 55136
+      }
+    },
+    "router:nested": {
+      "baseline": {
+        "min": 168089,
+        "br": 57047
+      },
+      "measured": {
+        "min": 160187,
+        "br": 54507
+      }
+    },
+    "starter-server": {
+      "baseline": {
+        "min": 158484,
+        "br": 54295
+      },
+      "measured": {
+        "min": 145425,
+        "br": 49956
+      }
+    },
+    "starter-static": {
+      "baseline": {
+        "min": 174291,
+        "br": 60076
+      },
+      "measured": {
+        "min": 166954,
+        "br": 57631
+      }
+    },
+    "starter-minimal": {
+      "baseline": {
+        "min": 155369,
+        "br": 53397
+      },
+      "measured": {
+        "min": 147765,
+        "br": 50761
+      }
+    },
+    "starter-ui": {
+      "baseline": {
+        "min": 258084,
+        "br": 83252
+      },
+      "measured": {
+        "min": 250809,
+        "br": 80630
+      }
+    },
+    "example:counter": {
+      "baseline": {
+        "min": 155450,
+        "br": 53468
+      },
+      "measured": {
+        "min": 147846,
+        "br": 50820
+      }
+    },
+    "example:todo-list": {
+      "baseline": {
+        "min": 175434,
+        "br": 60296
+      },
+      "measured": {
+        "min": 167986,
+        "br": 57622
+      }
+    },
+    "example:loader-data": {
+      "baseline": {
+        "min": 163929,
+        "br": 56777
+      },
+      "measured": {
+        "min": 156320,
+        "br": 54136
+      }
+    },
+    "example:search-with-debounce": {
+      "baseline": {
+        "min": 177430,
+        "br": 60920
+      },
+      "measured": {
+        "min": 169983,
+        "br": 58388
+      }
+    },
+    "example:lazy-chunk-demo": {
+      "baseline": {
+        "min": 156121,
+        "br": 53669
+      },
+      "measured": {
+        "min": 148517,
+        "br": 51074
+      }
+    },
+    "example:nested-layouts": {
+      "baseline": {
+        "min": 160085,
+        "br": 54439
+      },
+      "measured": {
+        "min": 152669,
+        "br": 52057
+      }
+    },
+    "example:two-way-input": {
+      "baseline": {
+        "min": 156694,
+        "br": 53875
+      },
+      "measured": {
+        "min": 149104,
+        "br": 51218
+      }
+    },
+    "example:route-transitions": {
+      "baseline": {
+        "min": 171947,
+        "br": 61463
+      },
+      "measured": {
+        "min": 160491,
+        "br": 55779
+      }
+    },
+    "example:action-form": {
+      "baseline": {
+        "min": 160143,
+        "br": 54810
+      },
+      "measured": {
+        "min": 147072,
+        "br": 50539
+      }
+    },
+    "example:motion-basics": {
+      "baseline": {
+        "min": 186345,
+        "br": 64403
+      },
+      "measured": {
+        "min": 179045,
+        "br": 61871
+      }
+    },
+    "example:motion-gestures": {
+      "baseline": {
+        "min": 187618,
+        "br": 64766
+      },
+      "measured": {
+        "min": 180318,
+        "br": 62201
+      }
+    },
+    "example:motion-presence": {
+      "baseline": {
+        "min": 197280,
+        "br": 67706
+      },
+      "measured": {
+        "min": 189988,
+        "br": 65167
+      }
+    },
+    "example:motion-layout": {
+      "baseline": {
+        "min": 201746,
+        "br": 69853
+      },
+      "measured": {
+        "min": 194464,
+        "br": 67324
+      }
+    },
+    "example:motion-scroll": {
+      "baseline": {
+        "min": 157502,
+        "br": 54676
+      },
+      "measured": {
+        "min": 149894,
+        "br": 52011
+      }
+    },
+    "example:resume-demo": {
+      "baseline": {
+        "min": 155632,
+        "br": 53598
+      },
+      "measured": {
+        "min": 148028,
+        "br": 50933
+      }
+    },
+    "example:tutorial-03": {
+      "baseline": {
+        "min": 156114,
+        "br": 53729
+      },
+      "measured": {
+        "min": 148510,
+        "br": 51137
+      }
+    },
+    "example:card-slots": {
+      "baseline": {
+        "min": 156901,
+        "br": 54001
+      },
+      "measured": {
+        "min": 149296,
+        "br": 51298
+      }
+    },
+    "cdk-example:masonry-expand": {
+      "baseline": {
+        "min": 239280,
+        "br": 79889
+      },
+      "measured": {
+        "min": 231980,
+        "br": 77400
+      }
+    },
+    "cdk-example:masonry-feed": {
+      "baseline": {
+        "min": 238768,
+        "br": 79679
+      },
+      "measured": {
+        "min": 231468,
+        "br": 77205
+      }
+    },
+    "cdk-example:scheduler-views-binding": {
+      "baseline": {
+        "min": 442176,
+        "br": 134491
+      },
+      "measured": {
+        "min": 435065,
+        "br": 133195
+      }
+    }
+  },
+  "ssrLaneBytes": {
+    "rivet-router": {
+      "baseline": {
+        "min": 33139,
+        "br": 12182
+      },
+      "measured": {
+        "min": 32561,
+        "br": 12160
+      }
+    },
+    "rivet-compiled": {
+      "baseline": {
+        "min": 37736,
+        "br": 12832
+      },
+      "measured": {
+        "min": 37692,
+        "br": 12831
+      }
+    },
+    "rivet-for": {
+      "baseline": {
+        "min": 39399,
+        "br": 13382
+      },
+      "measured": {
+        "min": 39355,
+        "br": 13360
+      }
+    }
+  },
+  "schedulerFrameJSBytes": {
+    "baseline": {
+      "raw": 321042,
+      "gzip": 114744,
+      "br": 103240
+    },
+    "measured": {
+      "raw": 320696,
+      "gzip": 114689,
+      "br": 103177
+    }
+  },
+  "standaloneEntryBytes": {
+    "runtime/server-derived": [
+      90377,
+      88795
+    ],
+    "runtime/server-shell": [
+      38563,
+      40008
+    ],
+    "router/route-cache": [
+      19228,
+      21995
+    ]
+  }
+}

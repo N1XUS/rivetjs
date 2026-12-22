@@ -466,7 +466,7 @@ fn pascal(name: &str) -> bool {
 
 /// Module-level components: PascalCase function declarations / `const X = () => …` (exported or not), an anonymous
 /// default-exported function or arrow ("default").
-fn module_components(tree: &Tree<'_>) -> Vec<(String, NodeId)> {
+pub(crate) fn module_components(tree: &Tree<'_>) -> Vec<(String, NodeId)> {
     let mut out = Vec::new();
     let function = |out: &mut Vec<(String, NodeId)>, f: &Function<'_>, fallback: Option<&str>| {
         let name = match (&f.id, fallback) {

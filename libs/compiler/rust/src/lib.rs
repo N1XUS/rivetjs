@@ -158,9 +158,8 @@ fn compile_json(source: &str, raw: Option<Value>) -> Value {
     let server = options.server_exports.unwrap_or(false).then(|| server_split::run(source, &filename, resume.is_some()));
     let dom = options.target.as_deref() == Some("dom");
     let browser = server.as_ref().and_then(|s| if dom { s.browser.as_deref() } else { None });
-    let mut output = compile(
-        browser.unwrap_or(source),
-        Options {
+    let text = browser.unwrap_or(source);
+    let mut compile_options = Options {
             target: options.target.unwrap_or_else(|| "server".into()),
             filename,
             server_list_mounts: options.server_list_mounts.unwrap_or(true),
@@ -176,8 +175,25 @@ fn compile_json(source: &str, raw: Option<Value>) -> Value {
             source_packages: options.source_packages.unwrap_or_default(),
             verdicts,
             incr: options.incr.unwrap_or(false),
-        },
-    );
+            origin: None,
+        };
+    let live = if dom { compile::live_props::run(text, &compile_options.filename, compile_options.source_map) } else { None };
+    let mut output = match live {
+        None => compile(text, compile_options),
+        Some(live) => {
+            let plain = compile_options.clone();
+            compile_options.origin = compile_options.source_map.then(|| map::Origin { text: text.to_string(), segments: live.segments });
+            let mut output = compile(&live.text, compile_options);
+            // Positions in the rewritten text mean nothing to the author: report the original's diagnostics.
+            if !output.diagnostics.is_empty() {
+                let original = compile(text, plain);
+                if !original.diagnostics.is_empty() {
+                    output.diagnostics = original.diagnostics;
+                }
+            }
+            output
+        }
+    };
     if let Some(server) = &server {
         if server.diagnostics.iter().any(|d| !d.warning) {
             output.code = String::new();
@@ -367,6 +383,7 @@ fn check_json(source: &str, raw: Option<Value>) -> Value {
                 source_packages: options.source_packages.clone().unwrap_or_default(),
                 verdicts: verdicts.clone(),
                 incr: false,
+                origin: None,
             },
         );
         if sites.is_empty() || target == "dom" {

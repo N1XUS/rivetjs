@@ -3,6 +3,7 @@
 // because cdk `formatString` interpolates `{name}` only (`#` → `{count}`); `schedulerString` picks the plural
 // variant with `Intl.PluralRules` (fallback `.other`). Locale tags = cdk tags of the packs (`en` → `en-US`, `de` → `de-DE`, …; `pt-PT`, `zh-Hans` as is). Rivet key: `weekNumber`.
 // Converted once from the packs (no generator in the repo); edit by hand.
+import { formatLabel } from "#scheduler-format";
 import { formatString, getStringsForLocale } from "../i18n/index.ts";
 import { cachedIntl } from "../i18n/intl-cache.ts";
 
@@ -584,5 +585,6 @@ export function schedulerString(
     const table = strings as Record<string, string | undefined>;
     template = table[key + "." + category] ?? table[key + ".other"] ?? key;
   }
+  if (formatLabel && vars) return formatLabel(strings, template, vars);
   return formatString(template, vars);
 }

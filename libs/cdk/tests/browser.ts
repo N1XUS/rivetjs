@@ -51,6 +51,7 @@ const importMap = {
     "@rivetjs/reactivity": "/libs/reactivity/index.ts",
     "@rivetjs/runtime/dom": "/libs/runtime/dom.ts",
     "@rivetjs/runtime/slot": "/libs/runtime/slot.ts",
+    "@rivetjs/runtime/url": "/libs/runtime/url.ts",
     "@rivetjs/cdk/": "/libs/cdk/",
   },
   scopes: packageImportScopes(),

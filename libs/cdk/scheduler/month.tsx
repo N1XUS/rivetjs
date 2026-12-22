@@ -284,7 +284,7 @@ export function SchedulerMonth<T>(): DOMValue {
                             <For each={segments} by={(segment) => segment.key}>
                               {(segment) => (
                                 <SchedulerEventChip
-                                  segment={() => segment()}
+                                  segment={segment}
                                   lane={true}
                                   spanning={() => segment().endIndex > segment().startIndex}
                                   geometry={() => ({
@@ -362,7 +362,7 @@ export function SchedulerMonth<T>(): DOMValue {
                 const key = keyOf();
                 // Keeps the last segment while the list drops this key (the row is removed in the same flush).
                 const segment = computed(() => (panel()?.all.find((candidate) => candidate.key === key) ?? null) as SchedulerRowSegment<T>, { equals: keep });
-                return <SchedulerEventChip segment={() => segment()} lane={true} tabIndex={0} handles={false} />;
+                return <SchedulerEventChip segment={segment} lane={true} tabIndex={0} handles={false} />;
               }}
             </For>
           </div>

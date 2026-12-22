@@ -7,7 +7,7 @@
 import { afterEach, test, vi } from "vitest";
 import assert from "node:assert/strict";
 import { brotliDecompressSync, zstdDecompressSync } from "node:zlib";
-import { createHash } from "node:crypto";
+import { Hash, createHash } from "node:crypto";
 import {
   compileRules,
   normalPath,
@@ -376,7 +376,11 @@ test("rivetRouter routeRules: checked at config time, exported by the server ent
 
 test("node adapter: stored pages are served before a Request is built (304, br / zstd once per page, HEAD)", async () => {
   const renders = { n: 0 };
-  const app = createApp({ entry: { ...entry(renders), page: () => () => "x".repeat(4000) + ++renders.n } as never, routeRules: { "/a": { swr: 60 } } });
+  const metadata = { expires: "Wed, 01 Jan 2031 00:00:00 GMT", "content-location": "/a" };
+  const app = createApp({
+    entry: { ...entry(renders), page: () => () => "x".repeat(4000) + ++renders.n } as never,
+    routeRules: { "/a": { swr: 60, headers: metadata } },
+  });
   const serving = await serve({ handler: app, port: 0 });
   try {
     // No fixed origin: any Host is client-chosen, so a key is stored on its second miss.
@@ -416,6 +420,12 @@ test("node adapter: stored pages are served before a Request is built (304, br /
     assert.equal(cond.status, 304);
     assert.equal(cond.headers.vary, "Accept-Encoding");
     assert.equal(cond.body.length, 0);
+    const web = await app(new Request(serving.url + "/a", { headers: { "if-none-match": etag } }));
+    assert.equal(web.status, 304);
+    for (const [name, value] of Object.entries(metadata)) {
+      assert.equal(web.headers.get(name), value);
+      assert.equal(cond.headers[name], value);
+    }
     const head = await raw({}, "HEAD");
     assert.equal(head.status, 200);
     assert.equal(head.headers["x-rivet-cache"], "HIT");
@@ -458,7 +468,7 @@ test("keys: the request origin is part of the key; a fixed origin stores only it
   assert.throws(() => withRouteRules(handler, { "/a": { isr: true } }, NONE), /isr needs a fixed origin/);
 });
 
-test("paths: rules match and keys use the decoded path; non-canonical encodings are served but never stored", async () => {
+test("paths: rules match the decoded path; non-canonical encodings are served but never stored", async () => {
   assert.deepEqual(normalPath("/a/b"), { match: "/a/b", canonical: true });
   assert.deepEqual(normalPath("/%61dmin"), { match: "/admin", canonical: false });
   assert.deepEqual(normalPath("/caf%C3%A9"), { match: "/café", canonical: true });
@@ -488,7 +498,7 @@ test("paths: rules match and keys use the decoded path; non-canonical encodings 
   assert.deepEqual(await at("/blog/%61"), [null, null]);
   assert.deepEqual(await at("/blog/a"), ["MISS", null]);
   assert.deepEqual(await at("/blog/%61"), [null, null]);
-  // The canonical encoding of a non-ASCII path is stored under its decoded path.
+  // A decoded path can invalidate its canonical URL.
   assert.deepEqual(await at("/blog/caf%C3%A9"), ["MISS", null]);
   assert.deepEqual(await at("/blog/caf%C3%A9"), ["HIT", null]);
   assert.equal(revalidate({ path: "/blog/café" }), 1);
@@ -828,4 +838,102 @@ test("bounds: compressed copies charged by an adapter count against maxBytes", a
     undefined,
   );
   assert.ok(lookup("GET", "http://x", "/a", "", () => null));
+});
+
+test.each(["path", "tag"])(
+  "revalidate by %s while the ETag is being calculated",
+  async (by) => {
+    let version = "old";
+    const app = rules(
+      async () => new Response(version, { headers: HTML }),
+      { "/publication": { cache: { maxAge: 60, tags: ["publication"] } }, "/other": { isr: true } },
+      NONE,
+    );
+    await get(app, "/other");
+
+    // Invalidate after Node hashes the bytes, before the async digest helper resumes its caller.
+    let hashed!: () => void;
+    const hashing = new Promise<void>((resolve) => {
+      hashed = resolve;
+    });
+    const digest = Hash.prototype.digest;
+    const spy = vi.spyOn(Hash.prototype, "digest").mockImplementationOnce(function (this: Hash, encoding) {
+      hashed();
+      return digest.call(this, encoding);
+    });
+    try {
+      const first = get(app, "/publication");
+      const waiter = get(app, "/publication");
+      await hashing;
+      version = "new";
+      revalidate(by === "path" ? { path: "/publication" } : { tag: "publication" });
+
+      const original = await first;
+      assert.equal(await original.text(), "old");
+      assert.equal(original.headers.has("etag"), false);
+      assert.equal(await (await waiter).text(), "new");
+      assert.equal(await (await get(app, "/publication")).text(), "new");
+      assert.equal((await get(app, "/other")).headers.get("x-rivet-cache"), "HIT");
+    } finally {
+      spy.mockRestore();
+    }
+  },
+  5000,
+);
+
+function withdrawnPage(name: string, value: string, late: boolean): Response {
+  if (!late) return new Response("private", { headers: { ...HTML, [name]: value } });
+  const body = new ReadableStream(
+    {
+      pull(controller) {
+        response.headers.set(name, value);
+        controller.enqueue(new TextEncoder().encode("private"));
+        controller.close();
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  const response = new Response(body, { headers: HTML });
+  return response;
+}
+
+for (const swr of [60, true] as const) {
+  for (const late of [false, true]) {
+    test.each([
+      ["cache-control", "private"],
+      ["cache-control", "no-store"],
+      ["vary", "*"],
+    ])(`refresh withdraws a page on %s: %s (swr=${swr}, late=${late})`, async (name, value) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const { handler } = counting((_, n) => (n === 2 ? withdrawnPage(name, value, late) : new Response(String(n), { headers: HTML })));
+      const app = rules(handler, { "/withdraw": { cache: { maxAge: 1, swr } } }, NONE);
+      await get(app, "/withdraw");
+      vi.advanceTimersByTime(2000);
+      assert.equal(await (await get(app, "/withdraw")).text(), "1");
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(await (await get(app, "/withdraw")).text(), "3");
+      assert.equal((await get(app, "/withdraw")).headers.get("x-rivet-cache"), "HIT");
+    });
+  }
+}
+
+test("cache keys distinguish encoded slashes from literal percent escapes", async () => {
+  const { handler } = counting((request) => new Response(new URL(request.url).pathname, { headers: HTML }));
+  const app = rules(handler, { "/files/*": { swr: 60 } }, NONE);
+  for (const path of ["/files/a%2Fb", "/files/a%252Fb", "/files/a%2Fb"]) {
+    assert.equal(await (await get(app, path)).text(), path);
+  }
+});
+
+test.each([true, false])("cache keys distinguish empty and absent Vary headers (declared=%s)", async (declared) => {
+  const { handler } = counting(
+    (request) =>
+      new Response(request.headers.has("x-view") ? "present" : "absent", {
+        headers: { ...HTML, vary: "x-view" },
+      }),
+  );
+  const app = rules(handler, { "/views": { cache: { maxAge: 60, varies: declared ? ["x-view"] : [] } } }, NONE);
+  assert.equal(await (await get(app, "/views")).text(), "absent");
+  assert.equal(await (await get(app, "/views", { "x-view": "" })).text(), "present");
+  assert.equal(await (await get(app, "/views")).text(), "absent");
 });

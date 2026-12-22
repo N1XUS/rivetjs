@@ -1,5 +1,5 @@
 // Vitest projects: one per library / app test suite (`vitest run --project <name>`; nx `test` targets
-// select theirs). Suites run in forked processes like `node --test` did, without a per-test timeout.
+// select theirs). Suites run in forked processes with finite test and hook deadlines.
 import { defineConfig, defineProject, type TestProjectConfiguration } from "vitest/config";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -82,8 +82,8 @@ const browser = (name: string, include: string[], test: Record<string, unknown> 
     test: {
       name,
       include,
-      testTimeout: 0,
-      hookTimeout: 0,
+      testTimeout: 60_000,
+      hookTimeout: 120_000,
       // Headless cursor guard (CI's virtual cursor at (0, 0) dispatches no unscripted hover): libs/testing/headless-cursor.ts.
       setupFiles: ["libs/testing/browser-env.ts"],
       provide: { rivetPerfBudgets: PERF_BUDGETS },
@@ -99,8 +99,8 @@ export default defineConfig({
     // they did under `node --test`; `.tsx` goes through the Rivet loader hook.
     experimental: { viteModuleRunner: false },
     execArgv: ["--import", "@rivetjs/runtime/testing/register"],
-    testTimeout: 0,
-    hookTimeout: 0,
+    testTimeout: 60_000,
+    hookTimeout: 120_000,
     projects: [
       node("reactivity", ["libs/reactivity/tests/*.test.ts"]),
       dev("reactivity-dev", ["libs/reactivity/tests/*.test.ts"]),
@@ -141,18 +141,22 @@ export default defineConfig({
       browser("cdk-browser", ["libs/cdk/tests/*.browser.test.tsx", "libs/cdk/tests/resizable/**/*.test.ts"]),
       // Story-app suites share one production build (built once per run by `global-setup.ts`) and Chromium: one file at a time.
       node("cdk-components", ["libs/cdk/tests-components/*.test.ts"], {
+        testTimeout: 600_000,
+        hookTimeout: 300_000,
         fileParallelism: false,
         globalSetup: ["libs/cdk/tests-components/global-setup.ts"],
       }),
       node("ui", ["libs/ui/tests/*.test.{ts,tsx}"]),
       node("ui-components", ["libs/ui/tests-components/*.test.ts"], {
+        testTimeout: 600_000,
+        hookTimeout: 300_000,
         fileParallelism: false,
         globalSetup: ["libs/ui/tests-components/global-setup.ts"],
       }),
       // Resume fuzz (`@rivetjs/testing/fuzz`): every story route resumed vs CSR. Chromium, one app at a time (never both
       // at once), `--maxWorkers=1`; `RIVET_FUZZ_SHARD=i/n` / `RIVET_FUZZ_ROUTES=` / `RIVET_FUZZ_STEPS=` select.
-      node("cdk-resume-fuzz", ["libs/cdk/tests-fuzz/*.test.ts"], { fileParallelism: false }),
-      node("ui-resume-fuzz", ["libs/ui/tests-fuzz/*.test.ts"], { fileParallelism: false }),
+      node("cdk-resume-fuzz", ["libs/cdk/tests-fuzz/*.test.ts"], { fileParallelism: false, testTimeout: 600_000, hookTimeout: 300_000 }),
+      node("ui-resume-fuzz", ["libs/ui/tests-fuzz/*.test.ts"], { fileParallelism: false, testTimeout: 600_000, hookTimeout: 300_000 }),
       node("docs-kit", ["libs/docs-kit/tests/*.test.ts"]),
       node("create-rivet", ["libs/create-rivet/tests/*.test.ts"]),
       node("mcp", ["libs/mcp/tests/*.test.ts"]),
@@ -161,7 +165,7 @@ export default defineConfig({
       node("scripts", ["scripts/tests/*.test.ts"]),
       // Backend examples (examples/CLAUDE.md): build + boot each example on in-process fakes / node:sqlite; no Docker, no network.
       node("examples", ["examples/*/tests/*.test.ts"], { testTimeout: 180_000, hookTimeout: 180_000 }),
-      node("docs", ["apps/docs/tests/*.test.ts"]),
+      node("docs", ["apps/docs/tests/*.test.ts"], { testTimeout: 300_000, hookTimeout: 300_000 }),
       node("ui-docs", ["apps/ui-docs/tests/*.test.ts"]),
       node("dom-bench", ["apps/dom-bench/tests/*.test.ts"]),
       node("playground", ["apps/playground/tests/*.test.ts"]),

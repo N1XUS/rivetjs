@@ -1,12 +1,14 @@
 import { guard, load, type LayoutProps, type RequestEvent } from "@rivetjs/router";
 import { Async } from "@rivetjs/runtime/dom";
 import { signal } from "@rivetjs/reactivity";
-import { gate, runs } from "../gate.server.ts";
+import { gate, held, runs } from "../gate.server.ts";
 
 // Signed-in visitors: the guard puts the session on `locals` (guards run on every request, shell hits included).
-export const access = guard(({ cookies, locals }: RequestEvent) => {
+// `hold=1`: the guard waits like a session lookup (`gate("guard")`), and the test sees when the client is gone.
+export const access = guard(({ cookies, locals, signal }: RequestEvent) => {
   const user = cookies.get("user");
   if (user) locals.user = user;
+  if (cookies.get("hold")) return held(signal);
 });
 
 // The hole: a deferred loader reading the visitor's cookie, streamed into the header after the shell.

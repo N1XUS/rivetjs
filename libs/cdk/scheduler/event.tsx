@@ -12,19 +12,17 @@
 //   on a handle never starts a pan). A ghost is not hit-testable (inline `pointer-events: none`, behaviour style).
 // - Pointer / keyboard behaviour (drag, resize, click → action, focus hand-off) is delegated on the views
 //   (`behaviour.ts` `schedulerPress`, `keys*.ts`); this file is markup only.
-import { schedulerPart } from "./context.tsx";
-import { computed, useContext } from "@rivetjs/reactivity";
-import { For, type DOMValue } from "@rivetjs/runtime/dom";
-import { SchedulerContext } from "./context.tsx";
+import { useContext } from "@rivetjs/reactivity";
+import type { DOMValue } from "@rivetjs/runtime/dom";
+import { SchedulerContext, schedulerPart } from "./context.tsx";
 import { dayOf } from "./dates.ts";
 import { lastDayOf, spansMultipleDays, type SchedulerNormalizedEvent } from "./layout.ts";
 import { dateLabel, dateTimeLabel, timeLabel } from "./state.ts";
 
-const NO_EDGES: readonly ("start" | "end")[] = Object.freeze([]);
-const START: readonly ("start" | "end")[] = Object.freeze(["start"]);
-const END: readonly ("start" | "end")[] = Object.freeze(["end"]);
-const BOTH: readonly ("start" | "end")[] = Object.freeze(["start", "end"]);
-const HANDLE_STYLE = Object.freeze({ "touch-action": "none" });
+const NO_EDGES = [] as const;
+const START = ["start"] as const;
+const END = ["end"] as const;
+const BOTH = ["start", "end"] as const;
 
 /** One segment as a chip renders it. */
 export interface SchedulerChipSegment<T = unknown> {
@@ -61,17 +59,17 @@ export function SchedulerEventChip<T>(props: SchedulerEventChipProps<T>): DOMVal
   const handles = props.handles !== false;
   const slot = props.slot;
   const renderEvent = ctx.renderEvent;
-  const n = computed(() => segment().normalized);
+  const n = () => segment().normalized;
   const ghost = () => n().ghost === true;
   const draggable = () => ctx.editable() && n().event.isDraggable !== false;
   const resizable = () => ctx.editable() && n().event.isResizable !== false;
-  const time = computed(() => {
+  const time = () => {
     const normalized = n();
     if (normalized.allDay) return "";
     const from = timeLabel(normalized.start, ctx.locale());
     return lane ? from : from + " – " + timeLabel(normalized.end, ctx.locale());
-  });
-  const label = computed(() => {
+  };
+  const label = () => {
     const normalized = n();
     const locale = ctx.locale();
     if (normalized.allDay)
@@ -83,18 +81,18 @@ export function SchedulerEventChip<T>(props: SchedulerEventChipProps<T>): DOMVal
     const multi = spansMultipleDays(normalized);
     const format = multi ? dateTimeLabel : timeLabel;
     return ctx.t("eventLabel", { title: normalized.event.title, start: format(normalized.start, locale), end: format(normalized.end, locale) });
-  });
+  };
   const style = () => {
     const color = n().event.cssColor;
     const base = geometry?.();
     const out = color ? { ...base, "--rv-scheduler-event-color": color } : base;
     return ghost() ? { ...out, "pointer-events": "none" } : out;
   };
-  const edges = computed((): readonly ("start" | "end")[] => {
+  const edges = (): readonly ("start" | "end")[] => {
     if (!handles || ghost() || !resizable()) return NO_EDGES;
     const s = segment();
     return s.continuesBefore ? (s.continuesAfter ? NO_EDGES : END) : s.continuesAfter ? START : BOTH;
-  });
+  };
   return (
     <div
       class={schedulerPart("rv-SchedulerEvent", ctx.classNames?.(), "event")}
@@ -129,7 +127,7 @@ export function SchedulerEventChip<T>(props: SchedulerEventChipProps<T>): DOMVal
           })
       ) : (
         <>
-          {time() ? (
+          {!n().allDay ? (
             <span class={schedulerPart("rv-SchedulerEvent-time", ctx.classNames?.(), "eventTime")}>
               <bdi>{time()}</bdi>
             </span>
@@ -137,18 +135,16 @@ export function SchedulerEventChip<T>(props: SchedulerEventChipProps<T>): DOMVal
           <span class={schedulerPart("rv-SchedulerEvent-title", ctx.classNames?.(), "eventTitle")}>{n().event.title}</span>
         </>
       )}
-      <For each={edges} by={(edge) => edge}>
-        {(edge) => (
-          <span
-            class={schedulerPart("rv-SchedulerEvent-resize-handle", ctx.classNames?.(), "handle")}
-            data-edge={edge()}
-            aria-hidden="true"
-            style={HANDLE_STYLE}
-          >
-            <span class="rv-SchedulerEvent-grip" />
-          </span>
-        )}
-      </For>
+      {edges().map((edge) => (
+        <span
+          class={schedulerPart("rv-SchedulerEvent-resize-handle", ctx.classNames?.(), "handle")}
+          data-edge={edge}
+          aria-hidden="true"
+          style={{ "touch-action": "none" }}
+        >
+          <span class="rv-SchedulerEvent-grip" />
+        </span>
+      ))}
     </div>
   );
 }

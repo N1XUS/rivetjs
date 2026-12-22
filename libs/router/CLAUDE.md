@@ -28,6 +28,8 @@ File-based routing for Rivet apps: route scan + codegen (`.rivet/`), Vite plugin
 
 ## Layout
 
+- Generated route levels choose synchronous server data or browser navigation at build time. The server entry provides `ServerData` even for errors. Only the browser needs the route swap and held DOM callbacks.
+
 Convention (decided): folder per subsystem, flat files inside; subpaths point at files (not `<name>/index.ts`). Keep it — many paths are referenced from outside (see Gotchas).
 
 - `build/` — build-time Node code: route scan, codegen, Vite plugin, dev errors, route CSS, migrate codemod → [build/CLAUDE.md](build/CLAUDE.md)

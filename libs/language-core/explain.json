@@ -147,6 +147,50 @@
       "note": "Language service only (editor, rivet check); warning; TS-side, type-aware (the receiver's type is the @rivetjs/reactivity Signal; stores have another API). Fires only where the scope is provably tracked: the inline, non-async function of effect / computed (@rivetjs/reactivity) or clientEffect (@rivetjs/runtime/dom), including batch(() => …) bodies inside it. Silent in event handlers, on* props, callbacks, untrack bodies, JSX and component bodies (components run untracked): there x.set(x() + 1) is the faster form (update allocates a closure and swaps the observer; an untracked read returns early)."
     },
     {
+      "code": "RV1018",
+      "messages": [
+        "`{name}` is a prop: props are read-only; keep a changing copy in a signal, `const local = signal({name})`",
+        "`{name}` is a prop: props are read-only; build the changed object with `mergeProps` or `splitProps`"
+      ],
+      "fix": "Destructured props are live reads of the caller's values, so they cannot be assigned. Keep a value that changes in the component in a signal: const local = signal(size), then local.set(…). The rest object is a live view too: instead of rest.x = … or delete rest.x, use mergeProps({ x: 1 }, rest) for a default or splitProps(rest, [\"x\"]) to leave a key out. To change the caller's value, call a callback prop.",
+      "avoid": "export function Size({ size }: { size: number }) {\n  return <button onClick={() => { size++; }}>{size}</button>;\n}",
+      "prefer": "import { signal } from \"@rivetjs/reactivity\";\nexport function Size({ size }: { size: number }) {\n  const local = signal(size);\n  return <button onClick={() => local.update((n) => n + 1)}>{local()}</button>;\n}",
+      "note": "A let copy in the body (let { size } = props) is an ordinary local: it can be assigned and does not follow the prop."
+    },
+    {
+      "code": "RV1019",
+      "messages": [
+        "Unsupported props pattern: a default inside a nested pattern cannot stay live; use `mergeProps`, or `??` where the value is read",
+        "Unsupported props pattern: a nested rest cannot stay live; read the object's members instead",
+        "Unsupported props pattern: an array pattern cannot stay live; read its items instead (`pair[0]`)",
+        "Unsupported props pattern: a computed key cannot stay live; read it with `props[key]`"
+      ],
+      "fix": "Destructure the outer prop and read the inner value where it is used: ({ user }) and user.name ?? \"Guest\" instead of ({ user: { name = \"Guest\" } }).",
+      "avoid": "export function Hello({ user: { name = \"Guest\" } }: { user: { name?: string } }) {\n  return <p>{name}</p>;\n}",
+      "prefer": "export function Hello({ user }: { user: { name?: string } }) {\n  return <p>{user.name ?? \"Guest\"}</p>;\n}",
+      "note": "Plain names, renamed and quoted keys, defaults, a rest object and nested objects without defaults are all live."
+    },
+    {
+      "code": "RV1020",
+      "messages": [
+        "`{list}.map(…)` rebuilds every row whenever the list changes, and `key` is not a list key here. Render it with `<For each={{list}} by={(item) => item.id}>`: rows move and update in place"
+      ],
+      "fix": "Render a list that changes with For: by names each row, and the row function gets an accessor, so read u().name.",
+      "avoid": "import { signal } from \"@rivetjs/reactivity\";\nconst users = signal([{ id: 1, name: \"Ada\" }]);\nexport const List = () => <ul>{users().map((u) => <li>{u.name}</li>)}</ul>;",
+      "prefer": "import { signal } from \"@rivetjs/reactivity\";\nimport { For } from \"@rivetjs/runtime/dom\";\nconst users = signal([{ id: 1, name: \"Ada\" }]);\nexport const List = () => <ul><For each={users()} by={(u) => u.id}>{(u) => <li>{u().name}</li>}</For></ul>;",
+      "quickFix": "rivetFor: \"Render the list with <For each={…} by={…}>\" → offered when the row is one element with a key",
+      "note": "Language service only (editor, rivet check); warning; type-aware (the receiver is a @rivetjs/reactivity Signal). Lists that never change, props and plain functions are not reported: .map is fine there."
+    },
+    {
+      "code": "RV1021",
+      "messages": ["`{row}` is a row accessor, a function: `{row}.{property}` reads the function's own `{property}`. Call it first: `{row}().{property}`"],
+      "fix": "Call the accessor before reading from it: u().name instead of u.name. The index parameter is an accessor too: i().",
+      "avoid": "import { For } from \"@rivetjs/runtime/dom\";\nconst users = [{ id: 1, name: \"Ada\" }];\nexport const List = () => <For each={users} by={(u) => u.id}>{(u) => <li>{u.name}</li>}</For>;",
+      "prefer": "import { For } from \"@rivetjs/runtime/dom\";\nconst users = [{ id: 1, name: \"Ada\" }];\nexport const List = () => <For each={users} by={(u) => u.id}>{(u) => <li>{u().name}</li>}</For>;",
+      "quickFix": "rivetCallAccessor: \"Read the row: u().name\"",
+      "note": "Language service only (editor, rivet check); warning. TypeScript accepts name and length because every function has them; other properties are type errors as well. The by function gets the plain item, not an accessor."
+    },
+    {
       "code": "RV1101",
       "messages": ["Unsafe or unsupported native attribute: {name}", "Unsafe URL attribute"],
       "fix": "Remove the attribute (e.g. innerHTML is rejected); for URL attributes use a safe http(s) or relative value instead of a javascript: URL.",

@@ -1,4 +1,5 @@
 import { signal } from "@rivetjs/reactivity";
+import { For } from "@rivetjs/runtime/dom";
 
 export const head = { title: "JSON endpoint" };
 
@@ -23,9 +24,9 @@ export default function Notes() {
         Load notes
       </button>
       <ul id="notes" class="list-disc pl-5">
-        {notes().map((note) => (
-          <li>{note.text}</li>
-        ))}
+        <For each={notes()} by={(note) => note.id}>
+          {(note) => <li>{note().text}</li>}
+        </For>
       </ul>
       <form class="flex gap-2" onSubmit={add}>
         <input id="text" class="rounded border border-slate-300 px-2 py-1" model:value={text} aria-label="New note" />

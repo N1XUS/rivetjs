@@ -1,10 +1,10 @@
 @rivetjs/router 323f21943610 3365
-@rivetjs/router/server d4f3a6c9b968 32428
-@rivetjs/router/route-cache f49c03f3006f 19228
+@rivetjs/router/server e712000db9f6 32468
+@rivetjs/router/route-cache 245bf73ca325 21995
 @rivetjs/router/server-only 56e1b0c10087 9
 @rivetjs/router/env 13d077a34a5e 1062
-@rivetjs/router/client [dom] 195ecd7c34f8 25060
-@rivetjs/router/client [server] 5c5996b07e57 24682
+@rivetjs/router/client [dom] 6e51dacb98ce 25392
+@rivetjs/router/client [server] 5b622e46e801 24696
 @rivetjs/router/route-context 30695a1b651a 400
 @rivetjs/router/leave 4205ff8d3072 837
 @rivetjs/router/live-source 0f4f4fe21076 649
@@ -14,13 +14,13 @@
 @rivetjs/router/transitions [dom] f99c5f1a677e 2033
 @rivetjs/router/transitions [server] f99c5f1a677e 2033
 @rivetjs/router/prefetch 2dd2266b0574 3033
-@rivetjs/router/link [dom] 1cc41172ae12 2292
+@rivetjs/router/link [dom] a3ac6d8a9119 2612
 @rivetjs/router/link [server] d4342bebcbab 1945
-@rivetjs/router/node 5288d71714cd 30078
+@rivetjs/router/node 1299ed4831a1 29539
 @rivetjs/router/fetch 91499616f785 2924
 @rivetjs/router/static f04dea790443 15450
 @rivetjs/router/csr bc5dafbcc9ff 407
-@rivetjs/router/vercel fbd47be44b25 25599
+@rivetjs/router/vercel a4340df78d8d 25057
 @rivetjs/router/vercel-edge 04626adac103 3028
 @rivetjs/router/netlify 059407deedb1 3140
 @rivetjs/router/cloudflare 262e236b8ced 3003
@@ -28,15 +28,15 @@
 @rivetjs/router/deno e50d1b100cdd 6784
 @rivetjs/router/electron 5b2df4379ada 7730
 @rivetjs/router/head 97869798e784 7892
-@rivetjs/forms 789ec6351df3 4747
+@rivetjs/forms 66b9dcb8c3a1 4747
 @rivetjs/forms/array e7d1e96d5f86 4001
-@rivetjs/forms/components [dom] da5994b8781f 2239
+@rivetjs/forms/components [dom] 746cae1b226c 2246
 @rivetjs/forms/components [server] 6026b96e4c7a 1797
 @rivetjs/forms/scope 4ccc7479e694 179
 @rivetjs/forms/wizard 6778111f688a 1667
-@rivetjs/forms/autosave bb278e440676 4859
-@rivetjs/forms/errors 3595b2939e6a 1943
-@rivetjs/forms/server cc2d3fc2ffc4 13644
+@rivetjs/forms/autosave c6eee229cb4f 4915
+@rivetjs/forms/errors cef1dda2e79a 1999
+@rivetjs/forms/server ade9606872d8 13700
 @rivetjs/forms/server [browser] d2c003c85936 117
 @rivetjs/forms/csrf ebf39807110c 798
 @rivetjs/forms/csrf [browser] d2c003c85936 117
@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 86b61a61fb92 567778 css f0ac60d2c300 1220808
-@rivetjs/ui [server] 42bf3ef302a7 505971 css f0ac60d2c300 1220808
+@rivetjs/ui [dom] a49b28ded5cd 571684 css f0ac60d2c300 1220808
+@rivetjs/ui [server] 8b8c4684c36a 506047 css f0ac60d2c300 1220808
 @rivetjs/ui/tv-merge 4bdebdc0d9a2 143
 @rivetjs/ui/surface [dom] 39a9dfe5b40f 4344 css 319605878d70 769
 @rivetjs/ui/surface [server] e67984866617 4226 css 319605878d70 769
@@ -115,7 +115,7 @@
 @rivetjs/ui/progress-circle [server] b3aba261116d 6379 css 3ec0cca4cecc 1210506
 @rivetjs/ui/meter [dom] ecdc1cffe87b 6073 css 3ec0cca4cecc 1210506
 @rivetjs/ui/meter [server] 4229e1be6f89 5817 css 3ec0cca4cecc 1210506
-@rivetjs/ui/resizable [dom] 1377f7cbe39e 5444 css 2800168c15d0 9073
+@rivetjs/ui/resizable [dom] 9feb93165911 5460 css 2800168c15d0 9073
 @rivetjs/ui/resizable [server] 77f6b6682c1b 5413 css 2800168c15d0 9073
 @rivetjs/ui/scroll-area [dom] ab1ca93897a0 5923 css 18a438191ab8 16744
 @rivetjs/ui/scroll-area [server] 5c34d15a4786 5728 css 18a438191ab8 16744
@@ -165,8 +165,8 @@
 @rivetjs/ui/tag-group [server] 07c5d84e8f65 6225 css 3ec0cca4cecc 1210506
 @rivetjs/ui/alert-dialog [dom] b13ec2abd60c 12128 css 3ec0cca4cecc 1210506
 @rivetjs/ui/alert-dialog [server] f434be4fa31a 11368 css 3ec0cca4cecc 1210506
-@rivetjs/ui/calendar [dom] 7bc04014a41d 20257 css 3ec0cca4cecc 1210506
-@rivetjs/ui/calendar [server] ee36440dc5ce 18704 css 3ec0cca4cecc 1210506
+@rivetjs/ui/calendar [dom] 5ab0799fc229 20277 css 3ec0cca4cecc 1210506
+@rivetjs/ui/calendar [server] a69ecfd9392d 18742 css 3ec0cca4cecc 1210506
 @rivetjs/ui/calendar-year-picker [dom] 9281f06cc553 12071 css 3ec0cca4cecc 1210506
 @rivetjs/ui/calendar-year-picker [server] a2a005c938d3 11508 css 3ec0cca4cecc 1210506
 @rivetjs/ui/drawer [dom] 8c17030614d0 14180 css 3ec0cca4cecc 1210506
@@ -175,7 +175,7 @@
 @rivetjs/ui/navbar [server] 66b9ed415848 11403 css 3ec0cca4cecc 1210506
 @rivetjs/ui/action-bar [dom] 0cef626a9194 7547 css 3ec0cca4cecc 1210506
 @rivetjs/ui/action-bar [server] 23fa8238a3a4 7125 css 3ec0cca4cecc 1210506
-@rivetjs/ui/sheet [dom] 694a3c328fb5 18077 css 3ec0cca4cecc 1210506
+@rivetjs/ui/sheet [dom] df4c8bd4cea5 18293 css 3ec0cca4cecc 1210506
 @rivetjs/ui/sheet [server] 79d89ff6632f 17072 css 3ec0cca4cecc 1210506
 @rivetjs/ui/menu [dom] 76eff8709687 6707 css 3ec0cca4cecc 1210506
 @rivetjs/ui/menu [server] 65b51a144f92 6410 css 3ec0cca4cecc 1210506
@@ -185,8 +185,8 @@
 @rivetjs/ui/menu-section [server] 6fcd1aa70a79 3470 css dc49d036cc17 1023
 @rivetjs/ui/dropdown [dom] f98b5ca97488 12853 css 3ec0cca4cecc 1210506
 @rivetjs/ui/dropdown [server] 390f84959ae2 11580 css 3ec0cca4cecc 1210506
-@rivetjs/ui/range-calendar [dom] 27e8d4535997 21033 css 3ec0cca4cecc 1210506
-@rivetjs/ui/range-calendar [server] 21c75e042240 19411 css 3ec0cca4cecc 1210506
+@rivetjs/ui/range-calendar [dom] 74f07fecb5dd 21053 css 3ec0cca4cecc 1210506
+@rivetjs/ui/range-calendar [server] add4b1f5ba3d 19449 css 3ec0cca4cecc 1210506
 @rivetjs/ui/input-otp [dom] d65d437dcea0 15435 css 3ec0cca4cecc 1210506
 @rivetjs/ui/input-otp [server] f0feb564302e 13680 css 3ec0cca4cecc 1210506
 @rivetjs/ui/date-input-group [dom] 4579aeeca79f 6601 css 3ec0cca4cecc 1210506
@@ -195,7 +195,7 @@
 @rivetjs/ui/date-field [server] f530461c7421 7023 css 3ec0cca4cecc 1210506
 @rivetjs/ui/time-field [dom] ddff417897a3 7354 css 3ec0cca4cecc 1210506
 @rivetjs/ui/time-field [server] f981be196ccd 7023 css 3ec0cca4cecc 1210506
-@rivetjs/ui/toast [dom] 3ebbc1904e3f 28064 css 3ec0cca4cecc 1210506
+@rivetjs/ui/toast [dom] 806c2d96dc8b 28191 css 3ec0cca4cecc 1210506
 @rivetjs/ui/toast [server] 39cacb269843 26686 css 3ec0cca4cecc 1210506
 @rivetjs/ui/checkbox [dom] ea141351af9c 9735 css 3ec0cca4cecc 1210506
 @rivetjs/ui/checkbox [server] f6073334a1f0 9081 css 3ec0cca4cecc 1210506
@@ -243,7 +243,7 @@
 @rivetjs/ui/accordion [server] 61fa39786f5f 10263 css 3ec0cca4cecc 1210506
 @rivetjs/ui/segment [dom] 206c27992f5b 6907 css 3ec0cca4cecc 1210506
 @rivetjs/ui/segment [server] 6020754eb8e2 6583 css 3ec0cca4cecc 1210506
-@rivetjs/ui/native-select [dom] 46a2a1c7d5f7 9374 css 3ec0cca4cecc 1210506
+@rivetjs/ui/native-select [dom] 8abc5f233506 9404 css 3ec0cca4cecc 1210506
 @rivetjs/ui/native-select [server] 435212bbded8 8488 css 3ec0cca4cecc 1210506
 @rivetjs/ui/checkbox-button-group [dom] 737c9cca8dd0 9416 css 3ec0cca4cecc 1210506
 @rivetjs/ui/checkbox-button-group [server] f1b09f0d6ee8 8505 css 3ec0cca4cecc 1210506
@@ -273,7 +273,7 @@
 @rivetjs/ui/masonry [server] 9400458e19ce 4264 css 3ec0cca4cecc 1210506
 @rivetjs/ui/item-morph [dom] 85ad8906f5d2 8469 css 3ec0cca4cecc 1210506
 @rivetjs/ui/item-morph [server] ce6286f5ff5e 7986 css 3ec0cca4cecc 1210506
-@rivetjs/ui/time-picker [dom] f39e4f8e6ace 8158 css 3ec0cca4cecc 1210506
+@rivetjs/ui/time-picker [dom] 4208cda40a20 8220 css 3ec0cca4cecc 1210506
 @rivetjs/ui/time-picker [server] 283dc9d95a9d 7618 css 3ec0cca4cecc 1210506
 @rivetjs/ui/rating [dom] 4d0a110fb7f1 6543 css 8bed477dfc53 5510
 @rivetjs/ui/rating [server] 8f23dbfb8ffe 6558 css 8bed477dfc53 5510
@@ -281,7 +281,7 @@
 @rivetjs/ui/trend-chip [server] e20aa20d7dca 5223 css 3ec0cca4cecc 1210506
 @rivetjs/ui/kpi [dom] 5a1cb46a898a 7925 css 3ec0cca4cecc 1210506
 @rivetjs/ui/kpi [server] b2844890eb3d 7615 css 3ec0cca4cecc 1210506
-@rivetjs/ui/chart [dom] 6f3f0fef9386 23637 css cb382e635ad4 17692
+@rivetjs/ui/chart [dom] a7f143ed2267 23871 css cb382e635ad4 17692
 @rivetjs/ui/chart [server] cf32ac5659ce 26469 css cb382e635ad4 17692
 @rivetjs/ui/kpi-group [dom] 996ac20c6e57 4225 css 3ec0cca4cecc 1210506
 @rivetjs/ui/kpi-group [server] a2694c478b6e 4232 css 3ec0cca4cecc 1210506
@@ -329,17 +329,17 @@
 @rivetjs/ui/floating-toc [server] b82f541c7165 6142 css 3ec0cca4cecc 1210506
 @rivetjs/ui/cell-color-picker [dom] 3f293394ab88 8945 css 3ec0cca4cecc 1210506
 @rivetjs/ui/cell-color-picker [server] cd2de558c820 8293 css 3ec0cca4cecc 1210506
-@rivetjs/ui/chart-tooltip [dom] 2d99df5a6896 5668 css 3ec0cca4cecc 1210506
+@rivetjs/ui/chart-tooltip [dom] 966531bb429d 6297 css 3ec0cca4cecc 1210506
 @rivetjs/ui/chart-tooltip [server] e77fb9dccfdc 5569 css 3ec0cca4cecc 1210506
-@rivetjs/ui/pie-chart [dom] e08acfa14f86 11179 css 44c54c1755b7 18524
+@rivetjs/ui/pie-chart [dom] f6a31c2642cb 11606 css 44c54c1755b7 18524
 @rivetjs/ui/pie-chart [server] b8a46f72139f 14335 css 44c54c1755b7 18524
-@rivetjs/ui/radar-chart [dom] f7e4865f92c6 12251 css 2f0dafd1ef45 19329
+@rivetjs/ui/radar-chart [dom] c4e3eab81c62 12539 css 2f0dafd1ef45 19329
 @rivetjs/ui/radar-chart [server] e9e8b4cec65e 15605 css 2f0dafd1ef45 19329
-@rivetjs/ui/radial-chart [dom] 59c38c14397e 9898 css d5b8ed5ebb8e 18464
+@rivetjs/ui/radial-chart [dom] dcbb4e6c343d 10370 css d5b8ed5ebb8e 18464
 @rivetjs/ui/radial-chart [server] 7a197ff47568 13263 css d5b8ed5ebb8e 18464
-@rivetjs/ui/composed-chart [dom] 8683d7d0454d 14376 css 8b779158df7b 18342
+@rivetjs/ui/composed-chart [dom] 201190388673 14424 css 8b779158df7b 18342
 @rivetjs/ui/composed-chart [server] 6dfd410b1c58 18204 css 8b779158df7b 18342
-@rivetjs/ui/kanban [dom] d1f6083c2f41 26140 css 3ec0cca4cecc 1210506
+@rivetjs/ui/kanban [dom] 814a708d5678 27719 css 3ec0cca4cecc 1210506
 @rivetjs/ui/kanban [server] 0aaaa2a7a30b 23977 css 3ec0cca4cecc 1210506
 @rivetjs/ui/text-shimmer [dom] d93e9446d0b1 3789 css 91b77d4ecd3a 1993
 @rivetjs/ui/text-shimmer [server] 22ba6e5dd0c2 3757 css 91b77d4ecd3a 1993
@@ -420,10 +420,10 @@
 @rivetjs/bridge-svelte/server 0632e158c63f 1059
 @rivetjs/bridge-svelte/client 4dc4c806fad5 1377
 @rivetjs/bridge-svelte/types 56e1b0c10087 9
-@rivetjs/cdk/masonry [dom] c1b170dc78e4 90054
+@rivetjs/cdk/masonry [dom] 2de9908f6a54 90213
 @rivetjs/cdk/masonry [server] 5dee8f78dc6b 81233
 @rivetjs/cdk/masonry/behaviour 535dc96a527b 16138
 @rivetjs/cdk/flip 94e1c39bc99c 3782
-@rivetjs/cdk/scheduler [dom] 9e89fff96144 107557
-@rivetjs/cdk/scheduler [server] 0f0d64b881f4 91628
+@rivetjs/cdk/scheduler [dom] 92dde74efc79 107905
+@rivetjs/cdk/scheduler [server] c6131d177d8c 91256
 @rivetjs/cdk/scheduler/layout f4c2c747b346 23962

@@ -179,7 +179,7 @@ Put a `TreeLoadMoreItem` after the children of a row (or at the end of the tree)
 
 ### Links
 
-A `TreeItem` with `href` stays a `role="row"` (HTML does not allow a link row); it gets `data-href`, and a press or :kbd[Enter] opens the link from JavaScript. Inside a `RouterProvider` same-tab links go through its `navigate`. With selection on, `linkBehavior` decides: `action` (default) makes the link the row's action, `selection` makes a press select instead, `override` keeps the link and drops selection for that row. For a sidebar of links with a current route, use the [NavigationTree](navigation-tree.md).
+A `TreeItem` with `href` stays a `role="row"` (HTML does not allow a link row); it gets `data-href`, and a press or :kbd[Enter] opens the link from JavaScript. An unsafe URL (`javascript:`, `vbscript:`, `data:`) becomes `about:invalid#rivet`, as it does in `href` on an `<a>`. Inside a `RouterProvider` same-tab links go through its `navigate`. With selection on, `linkBehavior` decides: `action` (default) makes the link the row's action, `selection` makes a press select instead, `override` keeps the link and drops selection for that row. For a sidebar of links with a current route, use the [NavigationTree](navigation-tree.md).
 
 ::example{id=tree-links}
 

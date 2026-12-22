@@ -8,7 +8,7 @@ This project uses Rivet, a compiled, resumable JSX framework. It is NOT React an
 - Component bodies render on the server and run again on resume: no `window` / `document` / `localStorage` there (RV2001). Browser code goes in handlers, `clientEffect` / `clientEvent` / `clientOnly` from `@rivetjs/runtime/dom`.
 - Signals (`@rivetjs/reactivity`): `const n = signal(0)`; read `n()`; write `n.set(1)` / `n.update((v) => v + 1)`; `computed(() => n() * 2)`; `untrack(n)` (no `.peek`).
 - JSX: `class` (not `className`), `for`, events `onClick` / `onInput` (PascalCase; not `onclick`, not React's `onChange` for text), `model:value={signal}` for two-way inputs, style objects (no style strings).
-- Props are live: read `props.x` where it is shown; destructuring reads once. `mergeProps` / `splitProps` from `@rivetjs/runtime/props`.
+- Props are live, destructured or not: read `props.x` / `x` where it is shown; `const y = x * 2` in the body runs once. `mergeProps` / `splitProps` from `@rivetjs/runtime/props`.
 - Lists: `<For each={items} by={(i) => i.id}>{(item, index) => … item().name … index()}</For>` (item is an accessor); `Show`, `Switch` / `Match`, `ref()` from `@rivetjs/runtime/dom` (named imports).
 - Resume: render the same thing on both sides (no `Date.now()` / `Math.random()` in a render, RV2103: keep it in a signal); no `signal()` in a loop (RV2104); keep signal/store values as plain JSON data; route loader/action data must be resume-format encodable (RV2107 runtime warning; classes via `registerClass`). No capture rules: a component given functions / services / JSX props adopts with its parent.
 - Render props and item renderers are functions (`{(item) => …}`, `({ close }) => …`).

@@ -302,7 +302,13 @@ export function generate(table: RouteTable, options: CodegenOptions): Generated 
   // Server / static modes: the derived resume model (the only one).
   const derived = mode !== "csr";
   // Derived model: the Routers swap through `adoptSwap` (the adopt task's route renders are the page load, not a navigation).
-  const swapProp = derived ? "adoptSwap" : swap;
+  // Server Router ignores both hooks. Drop their references at build time so SSR does not bundle
+  // navigation, scroll restoration, focus management and announcements for each application.
+  const navigationProps = (level?: number) => {
+    const hold = level === undefined ? "heldRoutes" : `() => heldRoutes(${level})`;
+    const browser = derived ? "import.meta.env.SSR ? undefined : " : "";
+    return `swap={${browser}${derived ? "adoptSwap" : swap}} hold={${browser}${hold}}`;
+  };
   // Derived model: the boundary a Router level renders in (and its ancestors) adopts with its parent, never deferred to
   // idle (DERIVED-C4 dependency facts): its swap and revived loads belong to the page load's adopt task.
   const eager = derived ? "(import.meta.env.SSR && _rEager(), " : "";
@@ -407,7 +413,7 @@ export function generate(table: RouteTable, options: CodegenOptions): Generated 
   const enterView = (key: string): string => {
     const [k, i, at] = key.split(":").map(Number) as [number, number, number];
     const name = layouts.get(layoutModulesList[i]!.page!)!;
-    const inner = `<div data-rivet-outlet="${k + 1}"${fillAttr}><Router router={${eager}_level(router, nest, ${k + 1}, t)${eagerEnd}} routes={routes${i}} swap={${swapProp}} hold={() => heldRoutes(${k + 1})} notFound={() => null} /></div>`;
+    const inner = `<div data-rivet-outlet="${k + 1}"${fillAttr}><Router router={${eager}_level(router, nest, ${k + 1}, t)${eagerEnd}} routes={routes${i}} ${navigationProps(k + 1)} notFound={() => null} /></div>`;
     const view = level(at, `<${name} data={${slot(i)}.d} params={${slot(i)}.p} url={${slot(i)}.u}>${inner}</${name}>`);
     return `_enter(${k}, result, url, (t) => ${params ? `<Provider token={RouteParamsContext} value={${slot(i)}.p}>${view}</Provider>` : view})`;
   };
@@ -500,22 +506,25 @@ export function generate(table: RouteTable, options: CodegenOptions): Generated 
       `          return ${pageView()};`,
     ];
     const view = !enters.length ? page : pageRows ? [`          if (${col[3]} >= 0) return ${enter};`, ...page] : [`          return ${enter};`];
-    // Server: the same chain on the handler's data, synchronously (`_ssrLevel`; undefined in the browser).
+    // The generated server entry always provides ServerData. Only browser navigations need to fetch it.
     const land = useNest ? `(result) => _landed(nest, NEST, ${k}, ${col[0]}, result, match)` : "(result) => result";
     const ok = `(data) => loaded(${kit ? `applyRouteHead(data, ${col[1]})` : "data"})`;
     // Derived model: the browser's adopt run answers each level's first load from the revived payload (`Root`).
-    const served = mode === "csr" ? "" : `_ssrLevel(work, ${ok}, failed, ${land}) ?? ${derived ? `revived(work, ${ok}, failed, ${land}) ?? ` : ""}`;
+    const served = derived ? `import.meta.env.SSR ? _ssrLevel(work, ${ok}, failed, ${land}) : revived(work, ${ok}, failed, ${land}) ?? ` : "";
+    const fetch =
+      `Promise.all([routeData(work, match, router, ${source}${keeps ? ", _keepIds(nest, NEST, match.url)" : ""}), loadPage(match.url)${transitions ? ", transitions()" : ""}])` +
+      (mode === "csr"
+        ? // CSR: no server writes the head; the route's modules give it (`_csrHead`: title, the merged head for the kit).
+          `.then(([data, page]) => ${transitions ? "(_routeModule(page), " : ""}_csrHead(data, HEADS[${col[0]}]!, page, match${kit ? ", rankMerge" : ""})${transitions ? ")" : ""})`
+        : `.then(([data${transitions ? ", page" : ""}]) => ${transitions ? "(_routeModule(page), data)" : "data"})`) +
+      `${kit ? `.then((result) => applyRouteHead(result, ${col[1]}))` : ""}.then(loaded, failed)${useNest ? `.then((result) => _landed(nest, NEST, ${k}, ${col[0]}, result, match))` : ""}`;
+    const load = served + fetch;
     return [
       `  const routes${name} = {`,
       `    paths: PATHS${name},`,
       `    route: (n: number) =>`,
       `      defineRoute(PATHS${name}[n]!, {`,
-      `        load: (work, match) => ${nested ? `_take<Loaded>(${k}, match.url) ?? ` : ""}${served}Promise.all([routeData(work, match, router, ${source}${keeps ? ", _keepIds(nest, NEST, match.url)" : ""}), loadPage(match.url)${transitions ? ", transitions()" : ""}])` +
-        (mode === "csr"
-          ? // CSR: no server writes the head; the route's modules give it (`_csrHead`: title, the merged head for the kit).
-            `.then(([data, page]) => ${transitions ? "(_routeModule(page), " : ""}_csrHead(data, HEADS[${col[0]}]!, page, match${kit ? ", rankMerge" : ""})${transitions ? ")" : ""})`
-          : `.then(([data${transitions ? ", page" : ""}]) => ${transitions ? "(_routeModule(page), data)" : "data"})`) +
-        `${kit ? `.then((result) => applyRouteHead(result, ${col[1]}))` : ""}.then(loaded, failed)${useNest ? `.then((result) => _landed(nest, NEST, ${k}, ${col[0]}, result, match))` : ""},`,
+      `        load: (work, match) => ${nested ? `_take<Loaded>(${k}, match.url) ?? (${load})` : load},`,
       `        render: (result, match) => {`,
       `          if (result.failure !== undefined) return ${pick(fails, (j) => `fail${j}(result.failure, match.url)`, col[4]!)};`,
       ...view,
@@ -805,7 +814,7 @@ export function generate(table: RouteTable, options: CodegenOptions): Generated 
     // The Router sits directly inside an element so the compiler makes it (and `routes`) a resumable
     // region; the root layout wraps it outside that region and stays mounted.
     ...(derived ? ["  // Derived model: built where it renders (inside the root layout's adopt run), not passed in ready-made."] : []),
-    `  const view = ${derived ? "() => " : ""}<div data-rivet-routes=""${go ? ' data-rivet-go=""' : ""}${fillAttr}><Router router={${eager}${nested ? "_level(router, nest, 0, 0)" : liveTop ? "_liveRouter(router, live)" : "router"}${eagerEnd}} routes={routes} swap={${swapProp}} hold={heldRoutes} notFound={(url) => (${unmatched})} /></div>;`,
+    `  const view = ${derived ? "() => " : ""}<div data-rivet-routes=""${go ? ' data-rivet-go=""' : ""}${fillAttr}><Router router={${eager}${nested ? "_level(router, nest, 0, 0)" : liveTop ? "_liveRouter(router, live)" : "router"}${eagerEnd}} routes={routes} ${navigationProps()} notFound={(url) => (${unmatched})} /></div>;`,
     !rootLayout
       ? `  return view${derived ? "()" : ""};`
       : rootLayoutServer
@@ -1019,14 +1028,19 @@ export function generate(table: RouteTable, options: CodegenOptions): Generated 
     "          throw error;",
     "        })!",
     "    : view;",
-    "let dispose = mount(guarded(() => <App router={createRouter()} />), container);",
+    "// One router per mount: a prop value that is a call runs again on every read of the prop.",
+    "const app = (View: typeof App) => () => {",
+    "  const router = createRouter();",
+    "  return <View router={router} />;",
+    "};",
+    "let dispose = mount(guarded(app(App)), container);",
     "// Dev: components hot-replace in place (state kept); other app.tsx updates re-mount the app.",
     "if (import.meta.hot)",
     `  import.meta.hot.accept("./app.tsx", (next) => {`,
     "    if (!next) return;",
     "    dispose();",
     '    const Next = (next as unknown as typeof import("./app.tsx")).App;',
-    "    dispose = mount(guarded(() => <Next router={createRouter()} />), container);",
+    "    dispose = mount(guarded(app(Next)), container);",
     "  });",
     "",
   ].join("\n");
@@ -1067,7 +1081,11 @@ export function generate(table: RouteTable, options: CodegenOptions): Generated 
     "  dispose();",
     `  into.textContent = "";`,
     "  // Render errors no ErrorBoundary handles reach Vite's error overlay (then propagate as before).",
-    "  const view = () => <Provider token={ServerData} value={server}><module.App router={createRouter()} /></Provider>;",
+    "  // One router per mount: a prop value that is a call runs again on every read of the prop.",
+    "  const view = () => {",
+    "    const router = createRouter();",
+    "    return <Provider token={ServerData} value={server}><module.App router={router} /></Provider>;",
+    "  };",
     "  dispose = mount(() => catchError(view, (error) => {",
     "    module._devError(error);",
     "    throw error;",

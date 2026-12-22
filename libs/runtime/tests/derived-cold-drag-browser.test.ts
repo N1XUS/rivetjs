@@ -87,11 +87,10 @@ async function board(): Promise<{ html: string; chunk: string }> {
   const html = (await derivedToString(() => Board(), { manifest: { hash: "t", runtime: "/rt.js", symbols }, preload: { lean: true } } as never)) as string;
   return { html, chunk: rewrite(dom.code) };
 }
-// HTMLBYTES: the server ships a loader variant with the parts the page provably never runs cut (`loaderCuts`).
-const ships = (html: string, loader: string): boolean => {
-  for (let cut = 0; cut < 64; cut++) if (html.includes("<script>" + applyCuts(loader, DERIVED_LOADER_CUTS, cut) + "</script>")) return true;
-  return false;
-};
+// Both fixtures use intent preloading. Keep the hover hold and cut every other optional section.
+const intent = 1 << 4;
+const intentCuts = ((1 << DERIVED_LOADER_CUTS.length) - 1) & ~intent;
+const ships = (html: string, loader: string): boolean => html.includes("<script>" + applyCuts(loader, DERIVED_LOADER_CUTS, intentCuts) + "</script>");
 const text = (page: Page, id: string) => page.evaluate((id) => document.getElementById(id)!.textContent, id);
 
 compiled("cold drag: the page lists the drag types and ships the drag loader; a page without drag listeners keeps the plain one", async () => {

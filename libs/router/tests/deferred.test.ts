@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { createDecoder, createEncoder } from "@rivetjs/runtime/resume-format";
 import { createHandler, type AppRoute, type RenderInput, type ServerModule } from "../server/handler.ts";
 import { load } from "../shared/server-exports.ts";
-import { notFound } from "../shared/errors.ts";
+import { notFound, redirect } from "../shared/errors.ts";
 
 const mod = (module: ServerModule) => () => Promise.resolve(module);
 const decode = async (response: Response): Promise<unknown> => {
@@ -175,4 +175,46 @@ test("no deferred loader: the render input has no `deferred` and the data is the
   await handler(new Request("http://x/"));
   assert.equal("deferred" in rendered!, false);
   assert.deepEqual(rendered!.data, [1]);
+});
+
+test("a deferred loader's redirect to an unparseable or foreign absolute target is ignored, not an unhandled rejection", async () => {
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown) => unhandled.push(reason);
+  process.on("unhandledRejection", onUnhandled);
+  try {
+    for (const [location, expected] of [
+      ["http://", undefined],
+      ["//", undefined],
+      ["http://evil.test/", undefined],
+      ["http://x/next", "http://x/next"],
+      ["/next", "/next"],
+    ] as const) {
+      let moved: (() => string | undefined) | undefined;
+      const handler = createHandler({
+        routes: [
+          {
+            id: "index",
+            pattern: "/",
+            page: true,
+            layouts: [],
+            server: mod({
+              load: load(
+                async () => {
+                  throw redirect(location);
+                },
+                { defer: true },
+              ),
+            }),
+          },
+        ],
+        render: (input) => ((moved = input.moved), new Response("html", { headers: input.headers })),
+      });
+      assert.equal((await handler(new Request("http://x/"))).status, 200, location);
+      await new Promise((done) => setTimeout(done, 10));
+      assert.deepEqual(unhandled.splice(0), [], location);
+      assert.equal(moved?.(), expected, location);
+    }
+  } finally {
+    process.off("unhandledRejection", onUnhandled);
+  }
 });
