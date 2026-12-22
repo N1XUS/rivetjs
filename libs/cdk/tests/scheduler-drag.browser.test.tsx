@@ -152,10 +152,16 @@ function touch(node: Node, type: string, x: number, y: number) {
   node.dispatchEvent(event);
 }
 
+/** The press imports the drag chunk on demand: wait for that import itself, the first one can outlast any fixed delay. */
+const dragChunk = async () => {
+  await import("../scheduler/drag.ts");
+  await settle();
+};
+
 /** Presses `el` at (x, y), waits for the drag chunk, then moves the mouse to (tx, ty) in steps. */
 async function mouseDrag(el: Element, x: number, y: number, tx: number, ty: number, release = true) {
   dispatchMouseEvent(el, "mousedown", x, y);
-  await settle();
+  await dragChunk();
   const steps = 8;
   for (let i = 1; i <= steps; i++) dispatchMouseEvent(document, "mousemove", x + ((tx - x) * i) / steps, y + ((ty - y) * i) / steps);
   await settle();
@@ -172,7 +178,7 @@ async function pointerDrag(handle: Element, tx: number, ty: number, release = tr
   const y = r.top + r.height / 2;
   dispatchPointerEvent(handle, "pointerdown", x, y, undefined, undefined, { isPrimary: true, pointerType: "mouse", button: 0 });
   dispatchMouseEvent(handle, "mousedown", x, y);
-  await settle();
+  await dragChunk();
   const steps = 6;
   for (let i = 1; i <= steps; i++) dispatchPointerEvent(document, "pointermove", x + ((tx - x) * i) / steps, y + ((ty - y) * i) / steps);
   await flush();

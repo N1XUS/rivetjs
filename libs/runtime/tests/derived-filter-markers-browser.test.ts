@@ -87,8 +87,19 @@ for (const sep of [false, true])
         assert.ok(removed);
         assert.equal((await state()).ids.length, 30);
         await page.click("#q");
-        await page.waitForTimeout(50);
         const eachRuns = () => page.evaluate(() => (globalThis as { eachRuns?: number }).eachRuns ?? 0);
+        // The unit adopts once its module has loaded, then primes its rows at idle: count from a settled page (no `each` run
+        // for 250 ms after the first), not from a fixed delay a slow module load can outlast.
+        await page.waitForFunction(
+          () => {
+            const w = globalThis as { eachRuns?: number; settled?: { runs: number; at: number } };
+            const runs = w.eachRuns ?? 0;
+            if (w.settled?.runs !== runs) w.settled = { runs, at: performance.now() };
+            return runs > 0 && performance.now() - w.settled.at >= 250;
+          },
+          undefined,
+          { polling: 25 },
+        );
         const first = await eachRuns();
         await page.keyboard.type("g");
         await page.waitForFunction(() => document.querySelectorAll("#rows li").length === 10);

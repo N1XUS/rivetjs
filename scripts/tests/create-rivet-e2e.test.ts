@@ -27,6 +27,7 @@ test("aiFileProblems: only the starter's generated files, missing and differing 
   }
 });
 
+// Packs every library, then installs, builds and serves each starter: minutes on a CI runner, over the default deadline.
 test("npm create rivet: every template installs from the tarballs, builds, serves its page (resumable, or zero JS + form action)", async () => {
   const { bundled, results } = await createE2E();
   assert.deepEqual(bundled, ["starter-minimal", "starter-server", "starter-static", "starter-ui"]);
@@ -47,6 +48,10 @@ test("npm create rivet: every template installs from the tarballs, builds, serve
     else if (PAGE_CHECK[result.template] === "zero-js") assert.match(result.steps.at(-1)!, /^GET \/ 200 .*no script\), POST \?\/add 303 → \/ lists the note$/);
     // The page's runtime: `dom-lite` when every boundary has a lite residual (RT-DIET: minimal starter), else the derived
     // runtime's own chunk (`derived-runtime-*`, ZERO ABI-SPLIT; before, the shared `dom-derived-*`).
-    else assert.match(result.steps.at(-1)!, /^GET \/ 200 .*resume boundaries \+ bootstrap.*, GET \/assets\/(?:lite|lite-runtime|dom-lite|derived-runtime)-[\w-]+\.js 200$/);
+    else
+      assert.match(
+        result.steps.at(-1)!,
+        /^GET \/ 200 .*resume boundaries \+ bootstrap.*, GET \/assets\/(?:lite|lite-runtime|dom-lite|derived-runtime)-[\w-]+\.js 200$/,
+      );
   }
-});
+}, 600_000);
