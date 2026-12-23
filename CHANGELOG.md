@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.1.0-alpha.7 (2026-12-23)
+
+### Breaking changes
+
+- **compiler:** live destructured props, list warnings; router cache, scheduler SSR and release hardening (b199da28)
+
+### Features
+
+- **compiler:** live destructured props, list warnings; router cache, scheduler SSR and release hardening (b199da28)
+
+### Fixes
+
+- **dom-bench:** wrapper-free page checks, protocol nowrap-2026-11-06 (6981708c)
+- **resume-bench:** await the real-page paint without waitForFunction (6bf017bb)
+- **runtime:** start idle effects on pages that never idle (f5e2972e)
+
+### Performance
+
+- **compiler,runtime:** per-page flat runtime without lazy rows for list-free pages (f549863c)
+- **runtime:** filter keys stop re-running each and re-reconciling unchanged rows (c645ddc7)
+- **compiler,runtime:** list-free flat runtime in co-load builds (6825d57d)
+- **router,runtime:** early hints preload the runtime each route boots (f99aaf6d)
+- **runtime:** one each run and no old-key map on a resumed list's first filter (0bc4932e)
+- **runtime:** per-event walks stop at a sole list's built row (297388c5)
+- **runtime:** class-bound lazy rows keep the For's row plan (1b308c9f)
+- **compiler,runtime,reactivity:** _te text binding without a mount-time Text wrapper (7d754800)
+- **runtime:** DOM data skips its per-string kept regex for rows the row emitter proved (79c4d03d)
+- **runtime:** resumed list rows of a one-root plan ship without row markers (ea7a74bb)
+- **runtime:** one hover-rule read per drop pass, plain removeChild per dropped node (7a79bffd)
+- **runtime:** ship the inline loader without the parts a page never runs (c4b75874)
+- **runtime:** adopt-only DOM helpers out of client-rendered esbuild bundles (e8d9465c)
+- **runtime:** one loader listener per type and one walk per event after boot (7e17ee36)
+- **reactivity:** dispose visits each owner once, oldest child via first.prev (c13c0970)
+- **cdk:** load the scheduler's context-menu Menu on demand (6d7f077d)
+- **cdk:** keep drag and drop out of Trees without dragAndDropHooks (8635e2fb)
+- **runtime:** bare row-hook rows when every row writes one element (01034e34)
+- **router:** rejoin co-load parts the cycle check split by visit order (3a929fd8)
+- **runtime:** one data-b list instead of a comment pair per same-root boundary (76a8126c)
+
+Not listed: 1 bench, 2 docs, 5 test, 1 chore, 1 non-conventional.
+
 ## 0.1.0-alpha.6 (2026-11-06)
 
 ### Features
