@@ -45,7 +45,7 @@ export PATH=/Users/denisseverin/.nvm/versions/node/v26.5.1/bin:$PATH
 NX_DAEMON=false npx nx run testing:typecheck --output-style=static --skip-nx-cache   # node scripts/tsc.ts -p libs/testing (tsgo)
 npx vitest run --project testing --project testing-browser                         # = nx run testing:test
 ```
-- Publishable package: `NX_DAEMON=false npx nx run testing:package` → `dist/libs/testing` (`.ts` → `.js`, `.tsx` → `.jsx`, `.d.ts`, LICENSE, generated package.json); publish from there — this package.json stays the private workspace manifest (`publishConfig.directory`). Builder + tarball smoke: `scripts/package/` (scripts/CLAUDE.md). Peers pinned to the tested majors (`vite` ^8.3.2, `vitest` ^5.0.3, `happy-dom` ^20.14.5, `playwright` ^1.63.0). Module paths handed to Vitest must be inline `new URL("./x.ts", import.meta.url)` (rewritten to `.js`), not built through a helper.
+- Publishable package: `NX_DAEMON=false npx nx run testing:package` → `dist/libs/testing` (`.ts` → `.js`, `.tsx` → `.jsx`, `.d.ts`, LICENSE, generated package.json); publish from there — this package.json stays the private workspace manifest (`publishConfig.directory`). Builder + tarball smoke: `scripts/package/` (scripts/CLAUDE.md). Peers pinned to the tested majors (`vite` ^8.3.7, `vitest` ^5.0.5, `happy-dom` ^20.14.6, `playwright` ^1.63.0). Module paths handed to Vitest must be inline `new URL("./x.ts", import.meta.url)` (rewritten to `.js`), not built through a helper.
 
 ## Gotchas
 

@@ -4,7 +4,7 @@ USER root
 ENV NODE_OPTIONS=--max-old-space-size=2048 PLAYWRIGHT_BROWSERS_PATH=/opt/playwright NPM_CONFIG_FETCH_RETRIES=1 NPM_CONFIG_FETCH_TIMEOUT=30000
 WORKDIR /consumer
 RUN printf '{"name":"rivet-package-security-consumer","private":true,"type":"module"}\n' > package.json \
- && npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund vite@8.3.2 playwright@1.63.0 --loglevel=info
+ && npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund vite@8.3.8 playwright@1.63.0 --loglevel=info
 RUN npx playwright install --with-deps chromium
 COPY tarballs /tarballs
 RUN npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund /tarballs/*.tgz

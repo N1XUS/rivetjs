@@ -17,13 +17,13 @@
     "@rivetjs/runtime": "experimental",
     "@rivetjs/ui": "experimental",
     "lucide": "^1.52.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@rivetjs/compiler": "experimental",
     "@tailwindcss/vite": "^4.3.3",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "vite": "^8.3.2"
+    "vite": "^8.3.7"
   }
 }

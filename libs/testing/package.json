@@ -72,11 +72,11 @@
     "@testing-library/user-event": "^14.6.1"
   },
   "peerDependencies": {
-    "happy-dom": "^20.14.5",
+    "happy-dom": "^20.14.6",
     "playwright": "^1.63.0",
     "@rivetjs/compiler": "0.1.0-alpha.7",
-    "vite": "^8.3.2",
-    "vitest": "^5.0.3"
+    "vite": "^8.3.7",
+    "vitest": "^5.0.5"
   },
   "peerDependenciesMeta": {
     "happy-dom": {

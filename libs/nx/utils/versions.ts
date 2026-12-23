@@ -23,8 +23,8 @@ export function rivetRange(override?: string): string {
 }
 
 /** Test tooling ranges = `@rivetjs/testing` peer ranges (`tests/versions.test.ts` keeps them in sync). */
-export const VITEST_VERSION = "^5.0.3";
-export const HAPPY_DOM_VERSION = "^20.14.5";
+export const VITEST_VERSION = "^5.0.5";
+export const HAPPY_DOM_VERSION = "^20.14.6";
 
 /** Dependency ranges of a starter template's package.json (`starter-static`, …): the single source for tool versions. */
 export function starterVersions(dir = "starter-static"): Record<string, string> {

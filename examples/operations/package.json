@@ -17,7 +17,7 @@
     "@rivetjs/reactivity": "0.1.0-alpha.2",
     "@rivetjs/router": "0.1.0-alpha.2",
     "@rivetjs/runtime": "0.1.0-alpha.2",
-    "ws": "7.5.13"
+    "ws": "7.5.16"
   },
   "devDependencies": {
     "@types/node": "26.6.4",
@@ -29,7 +29,7 @@
     "tailwindcss": "4.3.3",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "typescript": "5.9.3",
-    "vite": "8.3.2",
+    "vite": "8.3.8",
     "playwright": "1.63.0",
     "@types/ws": "8.18.2"
   },

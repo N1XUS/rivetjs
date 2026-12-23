@@ -10,7 +10,8 @@ export const orderSchema = z.object({
     .string()
     .trim()
     .min(1, "Enter an amount")
-    .pipe(z.coerce.number({ message: "Enter an amount" }).positive("The total must be above 0").max(100000, "At most 100,000")),
+    .transform(Number)
+    .pipe(z.number({ message: "Enter an amount" }).positive("The total must be above 0").max(100000, "At most 100,000")),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date"),
   gift: z.boolean(),
   notes: z.string().max(280, "At most 280 characters"),

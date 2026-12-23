@@ -1,7 +1,7 @@
 # @rivetjs/mcp
 > **Keep this file current:** ALWAYS update this CLAUDE.md in the same change whenever code in this directory changes (APIs, layout, commands, invariants, gotchas).
 
-Rivet MCP server (Model Context Protocol, stdio) for AI assistants: offline docs search, docs pages, component reference, compiler + language-service checks of a snippet, diagnostic explanations. Dev tooling: no runtime package imports it (not in `scripts/zero-cost`). Official SDK `@modelcontextprotocol/sdk` 1.32.1 + `zod` 3.25.76 (exact pins).
+Rivet MCP server (Model Context Protocol, stdio) for AI assistants: offline docs search, docs pages, component reference, compiler + language-service checks of a snippet, diagnostic explanations. Dev tooling: no runtime package imports it (not in `scripts/zero-cost`). Official SDK `@modelcontextprotocol/sdk` 1.32.2 + `zod` 4.6.7 (exact pins; the SDK must resolve the same zod copy or `server.ts` stops typechecking).
 
 ## Entry points
 - `.` → `index.ts`: `createRivetServer`, `findDoc`, `findComponents`, `componentMarkdown`, data (`buildData`, `loadData`, `writeData`, `dataFile`, `dataProblems`, `SITES`), search (`createSearchIndex`, `tokens`), checks (`checkCode`, `formatCheck`, `rivetCompiler`).

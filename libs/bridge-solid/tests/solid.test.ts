@@ -4,7 +4,7 @@ import { solid } from "../vite.ts";
 import { slotProp } from "../slot.ts";
 
 test("this adapter resolves Solid 1.9 rather than the repository's Solid 2 benchmark toolchain", () => {
-  expect(createRequire(import.meta.url)("solid-js/package.json").version).toBe("1.9.15");
+  expect(createRequire(import.meta.url)("solid-js/package.json").version).toBe("1.9.21");
 });
 test("ownership accepts suffixes, pragma and include, with exclusions taking precedence", () => {
   const bridge = solid({ include: ["src/foreign/**"], exclude: ["**/skip.solid.tsx"] });

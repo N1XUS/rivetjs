@@ -39,12 +39,12 @@
     "@sparticuz/chromium": "153.0.0",
     "@types/node": "26.6.4",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
-    "@vitest/browser-playwright": "5.0.3",
+    "@vitest/browser-playwright": "5.0.5",
     "axe-core": "4.13.0",
     "color-space": "^1.16.0",
     "delta-e": "^0.0.8",
     "fast-check": "^4.10.2",
-    "happy-dom": "20.14.5",
+    "happy-dom": "20.14.6",
     "motion": "14.1.0",
     "nx": "23.2.1",
     "playwright": "1.63.0",
@@ -52,15 +52,20 @@
     "sass": "1.105.1",
     "sharp": "0.35.5",
     "typescript": "5.9.3",
-    "verdaccio": "6.10.4",
-    "vitest": "5.0.3",
+    "verdaccio": "6.11.5",
+    "vitest": "5.0.5",
     "wrangler": "4.151.0"
   },
   "overrides": {
     "nx": {
-      "axios": "1.20.0",
+      "axios": "1.22.0",
       "brace-expansion": "5.0.12",
+      "follow-redirects": "1.16.3",
+      "semver": "7.8.6",
       "smol-toml": "1.9.0"
+    },
+    "miniflare": {
+      "undici": "7.30.5"
     }
   },
   "engines": {

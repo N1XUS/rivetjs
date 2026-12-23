@@ -19,7 +19,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "vite": "^8.3.2",
+    "vite": "^8.3.7",
     "@types/mdast": "^4.0.4"
   }
 }

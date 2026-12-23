@@ -83,12 +83,12 @@ it must reach the browser through each framework's own state mechanism (serializ
 ## Versioned comparison lanes
 
 - `solid`: Solid 2 preview with `@solidjs/compiler` / `@solidjs/vite-plugin`.
-- `solid-stable`: Solid 1.9.15 with babel-preset-solid 1.9.15, vite-plugin-solid 2.11.14 and Vite 7.3.6.
+- `solid-stable`: Solid 1.9.15 with babel-preset-solid 1.9.15, vite-plugin-solid 2.11.14 and Vite 7.3.8.
   Uses Solid 1's `createResource`, `Suspense`, `onMount`/`onCleanup`, and `renderToStringAsync` for
   the same serialized data and hydration workload. Explicit aliases resolve all `solid-js`,
   `solid-js/web`, and `solid-js/store` imports, including runtime-internal imports, to Solid 1.
 - `qwik`: Qwik 2 preview (`@qwik.dev/core`).
-- `qwik-stable`: Qwik 1.20.1 (`@builder.io/qwik`) and its own optimizer with Vite 7.3.6.
+- `qwik-stable`: Qwik 1.20.1 (`@builder.io/qwik`) and its own optimizer with Vite 7.3.8.
   Uses the supported two-argument `useOnWindow` hook; Qwik 1 has no per-hook passive option.
   Scroll events are non-cancelable, and the handler and measured DOM behavior are identical.
 - Stable versions were checked against the npm registry on 2026-10-04. Their toolchain is isolated

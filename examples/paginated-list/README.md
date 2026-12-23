@@ -29,4 +29,4 @@ Dev: `npm run dev`. Check types and Rivet diagnostics: `npm run check`. Set `POR
 
 From the repo root: `npx playwright install chromium`, then `npx vitest run --project examples --maxWorkers=1`. The suite builds and boots the production app on port 4471; checks canonical redirects, filtered / sorted / paged HTML, the data endpoint and bootstrap script assets (40 KB budget); and uses Chromium to check cold pagination, browser back/forward, page size and search without replacing the page. CI installs Chromium with its system dependencies.
 
-Versions verified 2026-10-29: Node 26.5 (Node >= 24 required), Vite 8.3.2, Tailwind CSS 4.3.3.
+Versions verified 2026-12-23: Node 24.18 (Node >= 24 required), Vite 8.3.8, Tailwind CSS 4.3.3.

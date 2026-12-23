@@ -52,7 +52,7 @@ test("bumpManifest: version + internal specs in every dependency field; third-pa
         name: "@rivetjs/x",
         version: "0.0.0-experimental",
         dependencies: { "@rivetjs/runtime": "0.0.0-experimental", svgo: "4.1.0" },
-        peerDependencies: { "@rivetjs/reactivity": "0.0.0-experimental", vite: "^8.3.2" },
+        peerDependencies: { "@rivetjs/reactivity": "0.0.0-experimental", vite: "^8.3.7" },
         devDependencies: { "create-rivet": "0.0.0-experimental" },
       },
       "0.2.0",
@@ -62,7 +62,7 @@ test("bumpManifest: version + internal specs in every dependency field; third-pa
       name: "@rivetjs/x",
       version: "0.2.0",
       dependencies: { "@rivetjs/runtime": "0.2.0", svgo: "4.1.0" },
-      peerDependencies: { "@rivetjs/reactivity": "0.2.0", vite: "^8.3.2" },
+      peerDependencies: { "@rivetjs/reactivity": "0.2.0", vite: "^8.3.7" },
       devDependencies: { "create-rivet": "0.2.0" },
     },
   );
@@ -105,7 +105,7 @@ test("release bump keeps private workspace dependencies and lock entries aligned
       name: "docs",
       version: "0.0.0-experimental",
       private: true,
-      dependencies: { "@rivetjs/core": "0.0.0-experimental", vite: "^8.3.2" },
+      dependencies: { "@rivetjs/core": "0.0.0-experimental", vite: "^8.3.7" },
     },
   };
   for (const [name, value] of Object.entries(files)) {
@@ -122,7 +122,7 @@ test("release bump keeps private workspace dependencies and lock entries aligned
   assert.equal(read("apps/docs/package.json").version, "0.0.0-experimental", "private app versions do not change");
   assert.equal(read("apps/docs/package.json").dependencies["@rivetjs/core"], "0.1.0-alpha.0");
   assert.equal(read("libs/docs-kit/package.json").peerDependencies["@rivetjs/core"], "0.1.0-alpha.0");
-  assert.equal(read("apps/docs/package.json").dependencies.vite, "^8.3.2");
+  assert.equal(read("apps/docs/package.json").dependencies.vite, "^8.3.7");
   const lock = read("package-lock.json");
   assert.equal(lock.packages["libs/core"].version, "0.1.0-alpha.0");
   assert.deepEqual(lock.packages["apps/docs"].dependencies, read("apps/docs/package.json").dependencies);

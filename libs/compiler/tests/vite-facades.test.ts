@@ -177,3 +177,12 @@ test("boundary facades: type-only exports do not count as extra module exports",
   ].join("\n");
   assert.deepEqual([..._typeExports(source)].sort(), ["Local", "Options", "P2", "Props", "Raw", "Renamed"]);
 });
+
+test("_foldFacade: the re-export form (`export{…}from`, Rolldown 1.2.19) folds like the import + export one", () => {
+  const target = chunk("assets/shared-1.js", "const a=1,b=2;export{a as t,b as n};");
+  const facade = chunk("assets/card-2.js", '//# allFunctionsCalledOnLoad\nexport{t as Card,n as default}from"./shared-1.js";\n');
+  assert.equal(_foldFacade(bundleOf(target, facade), facade, ["Card", "default"]), target);
+  assert.match(target.code, /export\{a as t,b as n,a as Card,b as default\};$/);
+  const missing = chunk("assets/card-3.js", 'export{q as Q}from"./shared-1.js";');
+  assert.equal(_foldFacade(bundleOf(target, missing), missing, ["Q"]), missing, "the target does not export the name");
+});

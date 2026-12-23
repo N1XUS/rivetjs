@@ -85,4 +85,4 @@ npx vitest run --project examples --maxWorkers=1 examples/auth-sessions
 
 In Chromium, it runs sign-up and sign-in with JavaScript on (client validation, enhanced errors, two browser contexts as two devices, "sign out other sessions") and the whole JS-off flow including a reset. The sign-in page loads no script file before input. All JS for its first interaction (the loader's preload list) must stay under 100 KB brotli (measured 2026-11-01: 89.5 KB: runtime 28 KB, router app 10 KB, forms + Zod 12.5 KB, ui form parts).
 
-Versions verified 2026-11-01: Node 26.5 and 24.18 (`node:sqlite`; Node >= 24 required), Vite 8.3.2, Tailwind CSS 4.3.3, Zod 3.25.76.
+Versions verified 2026-12-23: Node 24.18 (`node:sqlite`; Node >= 24 required), Vite 8.3.8, Tailwind CSS 4.3.3, Zod 4.6.7.

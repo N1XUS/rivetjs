@@ -655,9 +655,10 @@ export function _hintEagerCompile(bundle: Rollup.OutputBundle, root: (output: Ro
   }
 }
 
-/** A re-export facade chunk: one `import{…}from"./x.js";export{…};` and nothing else (Rolldown's output for a strict entry
- * whose module landed in a shared chunk). */
+/** A re-export facade chunk: one `import{…}from"./x.js";export{…};` or (Rolldown 1.2.19, Vite 8.3.8) `export{…}from"./x.js";`
+ * and nothing else (Rolldown's output for a strict entry whose module landed in a shared chunk). */
 const FACADE = /^(?:\/\/# allFunctionsCalledOnLoad\n)?import\{([^}]*)\}from"(\.\/[^"]+\.js)";export\{([^}]*)\};?\s*(?:\/\/# sourceMappingURL=\S+\s*)?$/;
+const FACADE_FROM = /^(?:\/\/# allFunctionsCalledOnLoad\n)?export\{([^}]*)\}from"(\.\/[^"]+\.js)";?\s*(?:\/\/# sourceMappingURL=\S+\s*)?$/;
 /** The chunk's final `export{…}` clause (Rolldown prints exactly one, last), with what may follow it. */
 const EXPORTS_TAIL = /export\{([^}]*)\};?(\s*(?:\/\/# sourceMappingURL=\S+\s*)?)$/;
 const IDENT = /^[A-Za-z_$][\w$]*$/;
@@ -681,11 +682,13 @@ function specifiers(list: string): [string, string][] | null {
  * manifest lists it) and is no longer fetched.
  */
 export function _foldFacade(bundle: Rollup.OutputBundle, facade: Rollup.OutputChunk, wanted: readonly string[]): Rollup.OutputChunk {
-  const hit = FACADE.exec(facade.code);
+  const from = FACADE_FROM.exec(facade.code);
+  const hit = from ?? FACADE.exec(facade.code);
   if (!hit) return facade;
   const target = bundle[posix.join(posix.dirname(facade.fileName), hit[2]!)];
-  const imported = specifiers(hit[1]!),
-    all = specifiers(hit[3]!);
+  const all = specifiers(hit[from ? 1 : 3]!);
+  // `export{a as b}from`: the left name is the target's export already, there is no local binding between.
+  const imported = from ? all?.map(([, name]): [string, string] => [name, name]) : specifiers(hit[1]!);
   if (target?.type !== "chunk" || !imported || !all) return facade;
   // Only the names the manifest's readers use (boundary exports, the runtime's `default`): a strict facade re-exports the
   // module's whole signature, and every extra name would grow a chunk other pages fetch too.
@@ -698,8 +701,8 @@ export function _foldFacade(bundle: Rollup.OutputBundle, facade: Rollup.OutputCh
   const viaImport = new Map(imported); // facade local → target export name
   const added: string[] = [];
   for (const [name, local] of exported) {
-    const from = viaImport.get(local);
-    const binding = from === undefined ? undefined : bindingOf.get(from);
+    const source = viaImport.get(local);
+    const binding = source === undefined ? undefined : bindingOf.get(source);
     if (binding === undefined) return facade;
     const existing = bindingOf.get(name);
     if (existing !== undefined) {

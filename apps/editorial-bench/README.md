@@ -12,7 +12,7 @@ Pages (every lane, same URLs, directory form): `/`, `/page/N/` (20 teasers + pag
 
 | Lane | Version | Build | Markdown |
 | --- | --- | --- | --- |
-| rivet | workspace `@rivetjs/*`, Vite 8.3.2 | `rivetRouter({ mode: "static" })` + `prerenderBuild` | marked 18.1.0 lexer → JSX components |
+| rivet | workspace `@rivetjs/*`, Vite 8.3.8 | `rivetRouter({ mode: "static" })` + `prerenderBuild` | marked 18.1.0 lexer → JSX components |
 | astro | 7.3.8 | static output, content collection (inline loader) | marked 18.1.0 `parse` + `set:html` |
 | eleventy | 3.1.6 | Nunjucks, pagination | marked 18.1.0 (`setLibrary`) |
 | hugo | 0.167.0 extended | taxonomies, paginator | Goldmark (Hugo's own) |

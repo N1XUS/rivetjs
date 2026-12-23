@@ -40,4 +40,4 @@ npx vitest run --project examples --maxWorkers=1
 
 The suite builds and boots the production app on port 4474. It checks native POSTs, validation and echoed values, JavaScript-disabled CRUD and cancellation, cold drawer submission, repeated edits with the correct hidden id, request-failure feedback and retry, and updates without a document reload. Bootstrap script assets have a 40 KB budget. CI installs Chromium with its system dependencies.
 
-Versions verified 2026-10-29: Node 26.5 (Node >= 24 required), Vite 8.3.2, Tailwind CSS 4.3.3, Zod 3.25.76.
+Versions verified 2026-12-23: Node 24.18 (Node >= 24 required), Vite 8.3.8, Tailwind CSS 4.3.3, Zod 4.6.7.

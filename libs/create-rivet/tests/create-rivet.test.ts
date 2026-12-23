@@ -95,7 +95,7 @@ test("manifest rewrite: name, version, every @rivetjs/* spec (dist-tag, workspac
       version: "0.0.0",
       private: true,
       dependencies: { "@rivetjs/router": "experimental", "@rivetjs/runtime": "workspace:*", lucide: "^1.52.0" },
-      devDependencies: { "@rivetjs/compiler": "file:../../libs/compiler", "@rivetjs/devtools": "link:../x", vite: "^8.3.2" },
+      devDependencies: { "@rivetjs/compiler": "file:../../libs/compiler", "@rivetjs/devtools": "link:../x", vite: "^8.3.7" },
     },
     "my-app",
     "^0.2.0",
@@ -105,7 +105,7 @@ test("manifest rewrite: name, version, every @rivetjs/* spec (dist-tag, workspac
     version: "0.1.0",
     private: true,
     dependencies: { "@rivetjs/router": "^0.2.0", "@rivetjs/runtime": "^0.2.0", lucide: "^1.52.0" },
-    devDependencies: { "@rivetjs/compiler": "^0.2.0", "@rivetjs/devtools": "^0.2.0", vite: "^8.3.2" },
+    devDependencies: { "@rivetjs/compiler": "^0.2.0", "@rivetjs/devtools": "^0.2.0", vite: "^8.3.7" },
   });
 });
 
