@@ -166,6 +166,8 @@ compiled("browser: the idle read takes the rows in one time-budgeted slice", asy
       };
     });
     await page.goto("http://rivet.test/");
+    // The reader chunk can land late on a loaded machine: wait for the first slice, then leave time for a second one.
+    await page.waitForFunction(() => (window as unknown as Record<string, number>).sweeps! > 0);
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => (window as unknown as Record<string, number>).sweeps), 1);
   });

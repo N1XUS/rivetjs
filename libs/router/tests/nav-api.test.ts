@@ -147,7 +147,8 @@ test(
 
       await t.test("type-only imports from a .server.ts module build; nothing of it reaches the client", async () => {
         // routes/about.tsx: `import type { Secret }` and `import { type Other }` from ../shared.server.ts.
-        for (const file of await readdir(root + "dist/client/assets"))
+        // Dot files are the running server's temp names for compressed copies: renamed at any moment, not build output.
+        for (const file of (await readdir(root + "dist/client/assets")).filter((name) => !name.startsWith(".")))
           assert.ok(!(await readFile(root + "dist/client/assets/" + file, "utf8")).includes("nav-api-server-secret"), file);
       });
 

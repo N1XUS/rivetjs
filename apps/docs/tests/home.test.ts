@@ -246,7 +246,8 @@ test("home: no JS before input (desktop + phone, both themes), CLS 0, no horizon
         await page.waitForTimeout(100);
         // Lighthouse shows CLS 0 (0.00014 measured): what is left is the docs-wide Manrope swap over its metric-matched
         // fallback (docs-kit fonts.ts); the hero is left-aligned with fixed headline lines so nothing re-centres or re-wraps.
-        assert.ok((await page.evaluate(() => (window as unknown as { __cls: number }).__cls)) < 0.001, "CLS below 0.001");
+        const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+        assert.ok(cls < 0.001, `${width}/${colorScheme}: CLS below 0.001 (${cls})`);
         // Only the bars' scroll-driven animation exists; nothing runs on the document (time) timeline.
         assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.timeline === document.timeline).length), 0, "nothing animates on a clock");
         await page.locator(".rh-bars").evaluate((el) => el.scrollIntoView({ block: "center" }));
