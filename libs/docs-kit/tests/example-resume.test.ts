@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser } from "playwright";
+import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, test } from "vitest";
 import { start } from "../../router/adapters/node.ts";
@@ -117,6 +117,40 @@ afterAll(async () => {
   if (temp) await rm(temp, { recursive: true, force: true });
 });
 
+// CI saw a page here that never adopted, with nothing in the log to say why: a timeout reports how far the page got.
+const trouble = new WeakMap<Page, string[]>();
+async function watched(): Promise<Page> {
+  const page = await browser.newPage();
+  const seen: string[] = [];
+  trouble.set(page, seen);
+  page.on("console", (message) => message.type() === "error" && seen.push("console: " + message.text()));
+  page.on("pageerror", (error) => seen.push("page error: " + error.message));
+  page.on("requestfailed", (request) => seen.push(`request failed: ${request.url()} ${request.failure()?.errorText}`));
+  page.on("response", (response) => response.status() >= 400 && seen.push(`${response.status()} ${response.url()}`));
+  await page.addInitScript(() => {
+    const idle = { asked: 0, ran: 0 };
+    (window as unknown as { idle: typeof idle }).idle = idle;
+    const request = window.requestIdleCallback.bind(window);
+    window.requestIdleCallback = (callback, options) => (idle.asked++, request((deadline) => (idle.ran++, callback(deadline)), options));
+    document.addEventListener("rivet:resume-error", (event) => console.error("resume error: " + String((event as CustomEvent).detail)));
+  });
+  return page;
+}
+async function adopted(page: Page): Promise<void> {
+  try {
+    await page.waitForSelector("html[data-adopted=yes]", { timeout: 10_000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      url: location.href,
+      ready: document.readyState,
+      visibility: document.visibilityState,
+      idle: (window as unknown as { idle: unknown }).idle,
+      scripts: performance.getEntriesByType("resource").flatMap((entry) => (/\.js/.test(entry.name) ? [entry.name.split("/").pop()] : [])),
+    }));
+    throw new Error("The page never adopted: " + JSON.stringify({ ...state, trouble: trouble.get(page) }), { cause: error });
+  }
+}
+
 test("a loaded iframe and its source survive idle adoption", async () => {
   const html = await (await fetch(app.url + "/start/live/")).text();
   assert.match(html, /<iframe/);
@@ -131,10 +165,10 @@ test("a loaded iframe and its source survive idle adoption", async () => {
     "the page chunk carries its example",
   );
   assert.ok(!chunks.some((code) => code.includes("unrelated-example-source-sentinel")), "no other example reaches the client");
-  const page = await browser.newPage();
+  const page = await watched();
   try {
     await page.goto(app.url + "/start/live/");
-    await page.waitForSelector("html[data-adopted=yes]", { timeout: 10_000 });
+    await adopted(page);
     assert.equal(await page.locator('[aria-label="Example missing"]').count(), 0);
     assert.equal(await page.locator("figure.example iframe").count(), 1);
     assert.match((await page.locator(".code-panel").first().textContent()) ?? "", /const answer = 42/);
@@ -148,12 +182,12 @@ test("a loaded iframe and its source survive idle adoption", async () => {
 });
 
 test("client navigation renders live and code-only examples using the destination's data", async () => {
-  const page = await browser.newPage();
+  const page = await watched();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   try {
     await page.goto(app.url + "/start/live/");
-    await page.waitForSelector("html[data-adopted=yes]", { timeout: 10_000 });
+    await adopted(page);
     await page.evaluate(() => {
       (window as unknown as { kept: boolean }).kept = true;
     });
@@ -175,19 +209,19 @@ test("client navigation renders live and code-only examples using the destinatio
 });
 
 test("the standalone example and gallery survive idle adoption; the gallery carries no source files", async () => {
-  const page = await browser.newPage();
+  const page = await watched();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   try {
     await page.goto(app.url + "/examples/live/");
-    await page.waitForSelector("html[data-adopted=yes]", { timeout: 10_000 });
+    await adopted(page);
     assert.equal(await page.locator("h1").textContent(), "Live preview");
     assert.equal(await page.locator("figure.example iframe").count(), 1);
     assert.equal(await page.locator('[aria-label="Example missing"]').count(), 0);
     const gallery = await (await fetch(app.url + "/examples/")).text();
     assert.ok(!gallery.includes("unrelated-example-source-sentinel"), "gallery payload excludes source files");
     await page.goto(app.url + "/examples/");
-    await page.waitForSelector("html[data-adopted=yes]", { timeout: 10_000 });
+    await adopted(page);
     assert.equal(await page.locator(".example-gallery > li").count(), 3);
     assert.deepEqual(errors, []);
   } finally {

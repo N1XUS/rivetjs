@@ -26,7 +26,8 @@ test("streaming text: cold burst reveals partial words, drains and can replay wi
   await page.click("#burst");
   await page.waitForSelector("#plain[data-revealing]", { state: "attached" });
   // One more frame: the reveal has taken its start time from the held clock.
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+  await page.evaluate(() => void requestAnimationFrame(() => (document.documentElement.dataset.framed = "")));
+  await page.waitForSelector("html[data-framed]");
   assert.equal(await page.locator("#plain").textContent(), "", "nothing is revealed while no time passes");
   await page.evaluate(() => void ((window as unknown as { frameTime: number }).frameTime += 60));
   await page.waitForFunction(() => document.getElementById("plain")!.textContent !== "");

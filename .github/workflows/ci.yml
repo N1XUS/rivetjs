@@ -59,7 +59,7 @@ jobs:
           python-version: "3.12"
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx nx run-many -t test --projects="$PROJECTS" --output-style=static --skip-nx-cache $ARGS
+      - run: npx nx run-many -t test --projects="$PROJECTS" --output-style=stream --skip-nx-cache $ARGS
         env:
           PROJECTS: ${{ join(matrix.shard.projects, ',') }}
           ARGS: ${{ matrix.shard.args }}
