@@ -10,28 +10,33 @@ afterAll(async () => s?.close());
 test("streaming text: cold burst reveals partial words, drains and can replay without idle boot", async () => {
   const page = await s.browser.newPage();
   const seen = watch(page);
+  // The burst drains in 240 ms: one stalled frame on a loaded machine reveals it whole. Frames report `frameTime` while it
+  // is set, so the reveal advances only when the test says so (null = real time).
+  await page.addInitScript(() => {
+    const w = window as unknown as { frameTime: number | null };
+    const raf = window.requestAnimationFrame.bind(window);
+    w.frameTime = 0;
+    window.requestAnimationFrame = (callback) => raf((now) => callback(w.frameTime ?? now));
+  });
   await page.goto(s.origin + "/streaming-text");
   await page.waitForLoadState("networkidle");
   assert.equal(await page.locator("[data-boot]").count(), 0);
   assert.equal(await page.locator("#initial").textContent(), "Existing 👩🏽‍💻 text");
   assert.equal(await page.locator("#initial [data-new]").count(), 0);
-  // Observe before the first trusted click: the cold loader defers that click's DOM write.
-  await page.evaluate(() => {
-    const samples: string[] = [];
-    (window as unknown as { revealSamples: string[] }).revealSamples = samples;
-    const root = document.getElementById("plain")!;
-    new MutationObserver(() => samples.push(root.textContent ?? "")).observe(root, { childList: true, subtree: true, characterData: true });
-  });
   await page.click("#burst");
-  await page.waitForSelector("#plain[data-revealing]");
+  await page.waitForSelector("#plain[data-revealing]", { state: "attached" });
+  // One more frame: the reveal has taken its start time from the held clock.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+  assert.equal(await page.locator("#plain").textContent(), "", "nothing is revealed while no time passes");
+  await page.evaluate(() => void ((window as unknown as { frameTime: number }).frameTime += 60));
+  await page.waitForFunction(() => document.getElementById("plain")!.textContent !== "");
+  const partial = (await page.locator("#plain").textContent())!;
+  assert.ok(partial.length < 5 && "Hello world".startsWith(partial), `60 ms reveal part of the first word: ${JSON.stringify(partial)}`);
+  // The input ends mid-reveal: the pending letters still arrive.
   await page.click("#finish");
+  assert.equal(await page.locator("#plain[data-revealing]").count(), 1);
+  await page.evaluate(() => void ((window as unknown as { frameTime: number | null }).frameTime = null));
   await page.waitForFunction(() => document.getElementById("plain")!.textContent === "Hello world" && !document.querySelector("#formatted .markdown__caret"));
-  const samples = await page.evaluate(() => (window as unknown as { revealSamples: string[] }).revealSamples);
-  assert.equal(
-    samples.some((text) => text.length > 0 && text.length < 5),
-    true,
-    JSON.stringify(samples),
-  );
   assert.equal(await page.locator("#formatted p").textContent(), "Hello world");
   assert.equal(await page.locator("#scalar p").textContent(), "Hello world");
   assert.equal(await page.locator("#plain[data-revealing]").count(), 0);
