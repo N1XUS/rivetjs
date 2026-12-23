@@ -65,7 +65,7 @@ On a server-rendered page, the `when` option says when the browser starts the ef
 
 | `when` | Starts |
 | --- | --- |
-| `"idle"` | When the browser has free time after the page loads. |
+| `"idle"` | When the browser has free time after the page loads. On a page that is always busy, for example with a heavy animation, about 2 seconds after Rivet starts. |
 | `"load"` | Same as `"idle"` for effects. |
 | `"visible"` | When the component's first element comes near the screen. |
 | `"interaction"`, `"media:(query)"` | When the component is first used (an event inside it, or a change of a signal it read). Not yet a page-wide trigger on resumed pages ([what resuming does not do yet](../../learn/resuming.md#what-it-does-not-do-yet)). |

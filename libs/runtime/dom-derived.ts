@@ -1546,6 +1546,13 @@ function dead(n: Node): void {
   for (let c = n.firstChild; c !== null; c = c.nextSibling) dead(c);
 }
 
+// At idle, 2 s from now at the latest: Chrome never runs a plain idle callback while every frame's work fills the frame (a
+// heavy animation), and the page's effects never started. Work a first use does anyway (list rows, reads ahead) has no limit.
+function atIdle(fn: () => void): void {
+  const idle = window.requestIdleCallback as typeof window.requestIdleCallback | undefined;
+  idle ? idle(fn, { timeout: 2e3 }) : setTimeout(fn);
+}
+
 function child(r: Rec, hole: BHole): void {
   r.hole = hole;
   if (r.flags & INDEPENDENT) return trigger(r);
@@ -1557,7 +1564,7 @@ function child(r: Rec, hole: BHole): void {
     const d = deferred.get(r.parent);
     d ? d.add(r) : deferred.set(r.parent, new Set([r]));
   }
-  ((window.requestIdleCallback as ((fn: () => void) => number) | undefined) || setTimeout)(() => {
+  atIdle(() => {
     if (!r.done) {
       const p = need(r);
       if (p !== true) p.catch(report);
@@ -2233,7 +2240,7 @@ function trigger(r: Rec): void {
     if (p !== true) p.catch(report);
   };
   if (r.flags & LOAD) go();
-  else if (r.flags & IDLE) ((window.requestIdleCallback as ((fn: () => void) => number) | undefined) || setTimeout)(go);
+  else if (r.flags & IDLE) atIdle(go);
   else if (r.flags & VISIBLE) {
     const range = r.hole ? r.hole.range : rangeOf(r);
     const el = range?.find((n) => n.nodeType === 1) as Element | undefined;

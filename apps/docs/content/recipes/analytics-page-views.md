@@ -49,7 +49,7 @@ clientEffect(
 );
 ```
 
-- `clientEffect` never runs on the server. In the browser it starts at the moment you choose; `when: "idle"` waits until the browser is idle.
+- `clientEffect` never runs on the server. In the browser it starts at the moment you choose; `when: "idle"` waits until the browser is idle, for about 2 seconds at most.
 - The effect reads `url()`, so it runs again after each navigation, and sends the new path.
 - Read `url()` **before** the first `await`. Rivet tracks the values an effect reads while it runs synchronously. Reads after an `await` are not tracked, so the effect would not run again on navigation.
 

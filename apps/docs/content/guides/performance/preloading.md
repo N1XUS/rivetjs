@@ -57,7 +57,7 @@ Per-element `preload="…"` and component `export const preload` settings do not
 
 Lazy components (`lazyComponent(() => import("./Chart.tsx"))`, the importer written inline) in the page's code are fetched after the rest of the page's code, at idle (see above), and run when they first render. Other code loaded with `import()`, such as other routes, a `clientOnly` component or an importer passed in from elsewhere, is fetched when it is needed.
 
-To defer analytics until the browser is idle after load, import it inside a `clientEffect` with `when: "idle"`. Idle can occur soon after load; it is not a fixed delay:
+To defer analytics until the browser is idle after load, import it inside a `clientEffect` with `when: "idle"`. Idle can occur soon after load; it is not a fixed delay. On a page that is never idle, the effect still starts, about 2 seconds after Rivet does:
 
 ```tsx
 import { clientEffect } from "@rivetjs/runtime/dom";

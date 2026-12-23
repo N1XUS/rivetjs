@@ -61,3 +61,18 @@ for (const engine of ["chromium", "webkit"] as const) {
     });
   }
 }
+
+// Chrome never runs a plain `requestIdleCallback` while every frame's work fills the frame (a heavy animation): the page's
+// effects (the default, `idle` and `load` all wait for idle) never ran there.
+test("an idle trigger fires on a page that never idles", async () => {
+  await withPage(await files("idle"), async (page) => {
+    // Never idle: only a callback with a timeout ever runs.
+    await page.addInitScript(() => {
+      window.requestIdleCallback = ((callback: () => void, options?: IdleRequestOptions) =>
+        options?.timeout ? setTimeout(callback, options.timeout) : 0) as typeof requestIdleCallback;
+    });
+    await page.goto("http://rivet.test/");
+    await page.waitForFunction(() => document.querySelector("#sentinel")!.getAttribute("data-installed") === "yes");
+    assert.equal(await page.textContent("#count"), "1", "effect installed once");
+  });
+});

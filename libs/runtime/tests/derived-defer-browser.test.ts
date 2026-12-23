@@ -190,6 +190,19 @@ compiled("browser: deferred children adopt at idle; a count that differs from th
   });
 });
 
+compiled("browser: deferred children adopt on a page that never idles", async () => {
+  await withPage(await files(), async (page) => {
+    // Never idle: only a callback with a timeout ever runs.
+    await page.addInitScript(() => {
+      window.requestIdleCallback = ((callback: () => void, options?: IdleRequestOptions) =>
+        options?.timeout ? setTimeout(callback, options.timeout) : 0) as typeof requestIdleCallback;
+    });
+    await page.goto("http://rivet.test/");
+    await page.click("#share");
+    await page.waitForFunction(() => (document.querySelector("#list-own") as unknown as Record<string, unknown>).$rclick !== undefined);
+  });
+});
+
 compiled("browser: cyclic wake lists (App reads Leaky's keyed signal, List reads App's) adopt without recursing", async () => {
   // DERIVED-C5: `need` walked App → its source Leaky → Leaky's parent App … (stack overflow, the page reloaded).
   const { tail } = await render(true, KEYED);

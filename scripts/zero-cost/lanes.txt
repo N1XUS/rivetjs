@@ -28,12 +28,12 @@ rivet-for.mjs 9d9af7ba7b25
 rivet-router-bunserve.mjs 3326bc609d97
 rivet-router-uws.mjs 85866ff9ea79
 rivet-router.mjs 9090998f47cf
-rivet-router/client/.vite/rivet-resume.json 011476115a14
+rivet-router/client/.vite/rivet-resume.json e8f77e520810
 rivet-router/client/assets/_layout-bGzb-ufy.js e9bf922381a4
 rivet-router/client/assets/_layout-f3za_GtO.js 45feeea4861f
 rivet-router/client/assets/app-DV8ME6m7.js efcf1a4fd4a0
-rivet-router/client/assets/derived-runtime-BU7uVQsM.js fbee8d67a2ad
-rivet-router/client/assets/derived-runtime-flat-SqKuyDAa.js 665286d5465d
+rivet-router/client/assets/derived-runtime-BfuofqnW.js b338d7837da9
+rivet-router/client/assets/derived-runtime-flat-BcTS3MIy.js e1b9e083ac6a
 rivet-router/client/assets/dom-data-reader-B7ZyNpGh.js f0b84c90269d
 rivet-router/client/assets/dom-derived-abi-l4C-zILY.js 9a9ec24f181c
 rivet-router/client/assets/index-DcKx4UqB.js 8a72243d76ec
