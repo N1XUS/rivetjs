@@ -248,6 +248,7 @@ export function copyIn(a: Align, node: Node): Node {
   pair(node, twin);
   return twin;
 }
+const isComment = (node: Node): boolean => node.nodeType === 8;
 // Align the probe's children `fl` with the server's `ll` (children of `at`, before `ref`): same elements pair up level by
 // level; a level whose elements differ, or a text run between elements that differs, is replaced by copies of the probe's.
 function align(a: Align, fl: Node[], ll: Node[], at: Node, ref: Node | null): void {
@@ -279,6 +280,9 @@ function align(a: Align, fl: Node[], ll: Node[], at: Node, ref: Node | null): vo
     while (li < ll.length && ll[li]!.nodeType !== 1) lr.push(ll[li++]!);
     let equal = fr.length === lr.length;
     for (let i = 0; equal && i < fr.length; i++) equal = fr[i]!.nodeType === lr[i]!.nodeType && (fr[i] as CharacterData).data === (lr[i] as CharacterData).data;
+    // Comments only (a false `Show`'s empty region against the probe's one comment): they pair in order, and what the server
+    // has more of stays, inert, as in a unit (`runs`). A copy would cost the list its plan: every row would run twice.
+    equal ||= fr.length > 0 && fr.length < lr.length && fr.every(isComment) && lr.every(isComment);
     if (equal) for (let i = 0; i < fr.length; i++) a.map.set(fr[i]!, lr[i]!);
     else {
       if (DEV && a.verify && textOf(fr) !== textOf(lr))

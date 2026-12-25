@@ -37,3 +37,37 @@ test.skipIf(!hasDerivedModel())("dev serve: module-local boundaries + conditiona
   assert.equal(flags("Field")! & 1024, 0, "Field (own handler) is not conditional");
   assert.equal(flags("Plain"), null, "Plain renders nothing interactive: no boundary");
 });
+
+// A page that only composes imported components (`<Card><Beam /></Card>`): the module alone cannot tell that something below
+// is interactive. Unmarked, the imported parts became parentless records, adopted with `{}` props: a hovered Button lost its
+// text and variant, a Card holding an effect its whole content.
+test.skipIf(!hasDerivedModel())("dev serve: a component rendering another module's components is a conditional boundary", () => {
+  const root = resolve("libs/compiler/tests");
+  const source = [
+    'import { Card } from "./card.tsx";',
+    'import * as Parts from "./parts.tsx";',
+    'function Demo() { return <Card title="a"><b>text</b></Card>; }',
+    "export default function Page() { return <main><Demo /></main>; }",
+    "export function Named() { return <Parts.Item />; }",
+    "export function Plain() { return <p>plain</p>; }",
+    "export function Local() { return <Plain />; }",
+    "export function Dynamic(props: { page: () => unknown }) { const View = props.page; return <View />; }",
+  ].join("\n");
+  const flagsIn = (ssr: boolean) => {
+    const plugin = rivet({ resume: { modules: [], dev: true, appModules: true } });
+    (plugin.configResolved as (this: unknown, config: unknown) => void).call(plugin, { command: "serve", root, build: {} });
+    const ctx = {
+      error: (value: { message: string }) => {
+        throw Error(value.message);
+      },
+    };
+    return (plugin.transform as Transform).call(ctx, source, resolve(root, "dev-verdicts-shell.tsx"), { ssr })!.code;
+  };
+  const server = flagsIn(true);
+  const flags = (name: string) => {
+    const m = new RegExp(`_b\\("[^"]*#${name}", (\\d+)`).exec(server);
+    return m ? Number(m[1]) : null;
+  };
+  for (const name of ["Demo", "default", "Named"]) assert.equal(flags(name)! & 1024, 1024, `${name} is a conditional boundary`);
+  for (const name of ["Plain", "Local", "Dynamic"]) assert.equal(flags(name), null, `${name} renders no imported component: no boundary`);
+});

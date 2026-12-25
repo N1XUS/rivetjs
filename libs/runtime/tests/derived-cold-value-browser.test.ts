@@ -76,3 +76,53 @@ compiled(
     );
   },
 );
+
+// A handler that writes its own version of the typed text (a code in capitals without spaces) is the last word: the replay
+// put the text as typed back over it, and a form then sent " team 5 ".
+const CODE = `import { signal } from "@rivetjs/reactivity";
+export function Code() {
+  const seen = signal<string[]>([]);
+  const clean = (input: HTMLInputElement) => (input.value = input.value.replace(/\\s+/g, "").toUpperCase());
+  return (
+    <div>
+      <input
+        id="code"
+        onInput={(e) => (clean(e.currentTarget as HTMLInputElement), seen.set([...seen(), "input"]))}
+        onKeyDown={(e) => (e.key === "Enter" && clean(e.currentTarget as HTMLInputElement), seen.set([...seen(), e.key]))}
+      />
+      <output id="seen">{seen().join(" ")}</output>
+    </div>
+  );
+}
+`;
+for (const keys of [["Enter"], ["Enter", "Shift"], []])
+  compiled(`cold typing: what the handlers made of the text stays${keys.length ? `, also after ${keys.join(" and ")}` : ""}`, async () => {
+    const options = { filename: "code.tsx", resume: { module: "src/code.tsx", boundaries: ["Code"], independent: ["Code"] } };
+    const server = compile(CODE, { ...options, target: "server" } as never);
+    const dom = compile(CODE, { ...options, target: "dom" } as never);
+    assert.deepEqual([server.diagnostics, dom.diagnostics], [[], []]);
+    const { Code } = await importServer<{ Code: () => ServerValue }>(server.code);
+    const symbols = { "src/code.tsx#Code": "/code.js" };
+    const html = (await derivedToString(() => Code(), { manifest: { hash: "t", runtime: "/rt.js", symbols }, preload: { lean: true } } as never)) as string;
+    let release!: () => void;
+    const cold = new Promise<void>((resolve) => (release = resolve));
+    const served = {
+      ...DERIVED_BUILD,
+      "/": "<!doctype html><html><body>" + html + "</body></html>",
+      "/rt.js": 'export { default } from "/dom-derived.ts";',
+      "/code.js": rewrite(dom.code),
+    };
+    await withPage(
+      served,
+      async (page) => {
+        await page.goto("http://rivet.test/");
+        await page.fill("#code", " team 5 ");
+        for (const key of keys) await page.press("#code", key);
+        release();
+        await page.waitForFunction((all) => document.querySelector("#seen")!.textContent === all, ["input", ...keys].join(" "));
+        await page.waitForTimeout(50);
+        assert.equal(await page.inputValue("#code"), "TEAM5");
+      },
+      { delays: { "/code.js": cold } },
+    );
+  });

@@ -586,7 +586,7 @@ function forHook(props: { each: unknown; by: unknown; children: (item: () => nev
     bad: false,
     tick: signal(0),
     // Live: a slot that flattened the token reconciles against these nodes as they are (rows re-rendered since, NULL-SLOT).
-    token: { n: () => (hole.sole ? kids(hole.sole) : rowsSpan(hole.span!)) },
+    token: { n: () => (hole.sole ? listed(hole.sole) : rowsSpan(hole.span!)) },
     children: props.children as Lazy["children"],
     read: itemRead,
     owner: getOwner(),
@@ -1030,6 +1030,9 @@ const soleOf = (a: UnitAlign, n: Node): boolean => {
   const hole = a.holes.get(n);
   return hole !== undefined && ((LISTS && hole.kind === 1 && hole.sole !== null) || hole.kind === 2);
 };
+// A sole list's nodes, read while its unit may still adopt: `firstChild` / `nextSibling` of a claimed element then answer
+// the template's shape (`adopt`'s own properties), so `kids` found an empty list and its rows were never removed (SHOW-SLOT).
+const listed = (el: Node): Node[] => Array.from(el.childNodes);
 // A slot's current, captured on first use: row adoption may insert anchors and an Async
 // segment may replace its fallback before reconciliation. Freeze then, so DOM mutations cannot shift it.
 const snapshots = new WeakMap<Node[], () => Node[]>();
@@ -1281,7 +1284,7 @@ function alignUnit(a: UnitAlign, fl: Node[], ll: Node[], at: Node, ref: Node | n
       only.sole = l;
       a.span.set(
         only.nodes[0]!,
-        lazyNodes(() => kids(l)),
+        lazyNodes(() => listed(l)),
       );
       a.span.set(only.nodes[1]!, []);
     } else alignUnit(a, fk, kids(l), l, null, marked);
@@ -2734,6 +2737,8 @@ function replay([event, path, again, state]: HeldEvent): Promise<void> | void {
   Object.defineProperty(event, "defaultPrevented", { configurable: true, get: () => canceled });
   Object.defineProperty(event, "preventDefault", { configurable: true, value: () => void (canceled = true) });
   if (wrote) ((target.value = state[0] as string), (target.checked = state[1] as boolean));
+  // As the control took it (a number field drops letters).
+  const put = control && [target.value, target.checked];
   replaying = true;
   replayed = event;
   const ran: Added[] = [];
@@ -2754,7 +2759,10 @@ function replay([event, path, again, state]: HeldEvent): Promise<void> | void {
     // Only a move this replay made (the live focus may sit where the user moved it after typing).
     const moved = doc!.activeElement;
     if (key && moved !== before) keyed = moved && moved !== doc!.body && moved !== sent ? [sent, moved] : undefined;
-    if (wrote && (target.value !== now![0] || target.checked !== now![1])) ((target.value = now![0] as string), (target.checked = now![1] as boolean));
+    // What the handlers made of the typed text stays (a code in capitals), and is what the next replays put back; later
+    // typing brings its own events.
+    if (put && (target.value !== put[0] || target.checked !== put[1])) typed.set(target, [target.value, target.checked]);
+    else if (wrote && (target.value !== now![0] || target.checked !== now![1])) ((target.value = now![0] as string), (target.checked = now![1] as boolean));
   }
   const kept = canceled;
   if (pair && type === "pointerdown") pairCanceled = kept;

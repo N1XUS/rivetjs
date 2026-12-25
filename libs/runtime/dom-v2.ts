@@ -441,7 +441,9 @@ function cells(value: readonly unknown[], at: () => Parent): unknown[] {
         throw error;
       }
     });
-    return (out = signal<unknown>(first));
+    out = signal<unknown>(first);
+    if (DERIVED && branchFns.has(item)) branchFns.add(out);
+    return out;
   });
 }
 function hasAccessor(value: readonly unknown[]): boolean {
@@ -538,6 +540,14 @@ function place(parent: Parent, value: unknown, nodes: Node[] | null, lists: unkn
 function flatten(value: readonly unknown[], nodes: Node[], lists: unknown[] | null): unknown[] | null {
   for (let i = 0; i < value.length; i++) {
     let item = value[i];
+    // A probe run (`live` false) marks a `Show` / `Switch` that shows nothing with a comment: the server wrote its empty
+    // region there, which a `<For>` beside it must not take for a row (SHOW-SLOT). The adopt run's insertion drops it.
+    if (DERIVED && _adoption.live === false && branchFns.has(item as object)) {
+      const at = nodes.length;
+      lists = flatten([(item as () => unknown)()], nodes, lists);
+      if (nodes.length === at) nodes.push(host.doc().createComment(""));
+      continue;
+    }
     while (typeof item === "function") item = (item as () => unknown)();
     if (item == null || item === true || item === false) continue;
     // Derived builds: a lazily adopted list inside an array (or a cell) stands for its server rows.
@@ -900,6 +910,8 @@ const NO_NODES: Node[] = [],
 let forNodes: Node[] | null = null;
 // `_for` accessors (and a derived lazy list's): read by the insertion that shows them, never through a cell (`cells`).
 const forFns = new WeakSet<object>();
+// Derived builds: `Show` / `Switch` accessors made by a probe run, and the cells they are read through (`flatten`).
+const branchFns = new WeakSet<object>();
 // Reconcile pass counter shared by every `_for` (row stamps compare against their list's current pass only).
 let forPass = 0;
 /** Push the rows' nodes (a ranged row: its live nodes between its anchors); true when a row is ranged. */
@@ -1231,7 +1243,9 @@ function branches(select: () => Pick, keyed: (i: number) => boolean, content: (i
     current = next;
     return next.value;
   };
-  return () => _untrack1(update, pick());
+  const read = (): unknown => _untrack1(update, pick());
+  if (DERIVED && _adoption.live === false) branchFns.add(read);
+  return read;
 }
 /**
  * Compiler ABI (`<Show>`, also the public `Show`): `children` while `when()` is truthy, else `fallback`; `Show`

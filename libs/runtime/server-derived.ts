@@ -597,13 +597,19 @@ _setUnrecorded((fn) => {
 
 // For rows and Show / Switch branches keep `<!--rN[-->…<!--]-->` markers (the adopt run's anchors); a marker id that
 // continues the stride of the two before it is left out (`MARK_CHAIN`).
+const EMPTY = /* @__PURE__ */ compiledTemplate(["<!---->"], []);
 const REGION = /* @__PURE__ */ _markFragments(["<!--r", "[-->", "<!--]-->"], MARK_CHAIN);
 _onBranch((pick, _keyed, render) => {
   const [key, value] = pick();
   const get: ConstantGetter<unknown> = () => value;
   get[CONSTANT] = value;
   const recorder = store.getStore();
-  return recorder && !recorder.held ? compiledTemplate(REGION, [recorder.next++, render(key, get)]) : render(key, get);
+  if (!recorder) return render(key, get);
+  if (!recorder.held) return compiledTemplate(REGION, [recorder.next++, render(key, get)]);
+  const content = render(key, get);
+  // Held content has no regions, but a branch that shows nothing still leaves a mark: without it the browser takes the first
+  // row of a `<For>` beside it for the empty region, and renders the whole boundary again.
+  return content == null || content === false || content === "" ? (EMPTY as ServerValue) : content;
 });
 _onForRow((list, item, _key, index, render) => {
   const get: ConstantGetter<unknown> = () => item;

@@ -19,6 +19,7 @@ import { appFrames, codeFrame, displayPath, formatDiagnostic, remedyLines, group
 import { runtimeAbiProblem, runtimePackage } from "./abi.ts";
 import { hotModule, sourceStamps } from "./hot.ts";
 import { updateEditorManifest } from "./editor.ts";
+import { parsePeaksId, peaksModule } from "./audio/peaks.ts";
 import { imagesPlugin } from "./images/plugin.ts";
 import { staticIcons } from "./static-icons.ts";
 import { applyMotion, motionContextToken, motionSites, type MotionElementSite, type MotionLowering } from "./static-motion.ts";
@@ -856,7 +857,8 @@ export function _pureAnnotate(id: string, code: string, query = ""): string | nu
  * `api.rivetCompileOptions(server, id)` (e.g. `@rivetjs/i18n/vite`) contribute compile options.
  * With `@rivetjs/devtools` installed, the dev server also serves the DevTools panel under
  * `<base>__rivet/devtools/` and pages load its agent first (`devtools: false` opts out); builds never
- * include it. `images` adds the image plugin (`?image` / `?jsx` imports) and returns both plugins. */
+ * include it. `import peaks, { duration } from "./note.mp3?peaks"` gives the bars of a recording (`mpg123-decoder` for MP3).
+ * `images` adds the image plugin (`?image` / `?jsx` imports) and returns both plugins. */
 export function rivet(options: RivetOptions & ({ images: ImagesConfig | true } | { bridges: BridgeEntry[] })): Plugin[];
 export function rivet(options?: RivetOptions): Plugin;
 export function rivet({
@@ -1079,14 +1081,23 @@ function rivetPlugin(
   // `resume.roots`: modules whose default export is an independent root (the router's generated `Root`).
   const isDerivedRoot = (filename: string): boolean => !!resume?.roots?.some((path) => resolve(root, path) === resolve(filename));
   // Dev: module-local verdicts (`facts-fixpoint.ts`, without the program): boundaries = components with a change source,
-  // own read sites or listeners, closed over the module's own tags; conditional = those without a change source.
+  // own read sites or listeners, or an imported tag, closed over the module's own tags; conditional = those without a
+  // change source.
   const devVerdicts = new Map<string, { source: string; boundaries: string[]; conditional: string[] }>();
   const devVerdict = (filename: string, source: string): { boundaries: string[]; conditional: string[] } => {
     const hit = devVerdicts.get(filename);
     if (hit?.source === source) return hit;
-    const facts = moduleFacts(source, filename, { boundaries: true }).boundaries ?? new Map();
+    const module = moduleFacts(source, filename, { boundaries: true, refs: true });
+    const facts = module.boundaries ?? new Map();
     const marked = new Set<string>();
-    for (const [name, c] of facts) if (c.source || c.interactive || c.listens) marked.add(name);
+    const imported = (tag: string): boolean => {
+      const local = tag.split(".", 1)[0]!;
+      return module.imports.has(local) || !!module.refs?.namespaces.has(local);
+    };
+    // A tag of another module may hold a boundary this module cannot see (`<Card><Beam /></Card>`): its renderer counts as one.
+    // Conditional, so the server drops the record again when nothing below was kept. A tag held in a variable (`<Page />`)
+    // does not count, as in the build: its renderer is no boundary.
+    for (const [name, c] of facts) if (c.source || c.interactive || c.listens || [...c.renders].some(imported)) marked.add(name);
     // Reverse edges (compiler#30): a marked component marks the module's components rendering it, once.
     const renderedBy = new Map<string, string[]>();
     for (const [name, c] of facts)
@@ -2643,6 +2654,18 @@ function rivetPlugin(
       return null;
     },
     async load(id) {
+      // `./note.mp3?peaks`: the bars of a recording, read by the build.
+      if (id.includes("peaks") && id.includes("?") && id[0] !== "\0") {
+        try {
+          const request = parsePeaksId(id);
+          if (request) {
+            this.addWatchFile(request.file);
+            return { code: await peaksModule(request), map: null, moduleSideEffects: false };
+          }
+        } catch (error) {
+          this.error({ message: (error as Error).message, id });
+        }
+      }
       if (id === "\0" + CLASS_REGISTRY || id.startsWith("\0" + CLASS_REGISTRY + ":")) return { code: REGISTRY_SOURCE, moduleSideEffects: false };
       if (id.startsWith("\0" + CLASS_REG) || id.startsWith("\0" + CLASS_FX)) {
         const reg = id.startsWith("\0" + CLASS_REG);
