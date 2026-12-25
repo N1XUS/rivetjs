@@ -18,7 +18,15 @@ describe("ai sync", () => {
       expect(head, text).toContain(text);
     const subpaths = uiSubpaths();
     expect(subpaths).toEqual(expect.arrayContaining(["button", "drawer", "modal", "select", "table", "textfield"]));
-    for (const name of subpaths) expect(agents).toContain(`\`${name}\``);
+    // One code span with every name; names with the same first word share a group.
+    const listed = /^- Subpaths: `([^`]+)`/m
+      .exec(agents)?.[1]!
+      .split(" ")
+      .flatMap((item) => {
+        const group = /^(.+-)\{(.+)\}$/.exec(item);
+        return group ? group[2]!.split(",").map((rest) => group[1] + rest) : [item];
+      });
+    expect(listed!.sort()).toEqual(subpaths);
   });
   it("generated files are checked in and current (node libs/mcp/ai/sync.ts)", async () => {
     expect(await aiProblems()).toEqual([]);

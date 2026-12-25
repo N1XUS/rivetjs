@@ -1,10 +1,10 @@
 # Rivet app: instructions for AI assistants
 
-This app uses **Rivet**, a compiled, resumable JSX framework. It looks like React / Solid but is neither: React habits are compile errors or silent bugs. Read the first section before you edit anything.
+This app uses **Rivet**, a compiled, resumable JSX framework. It looks like React / Solid but is neither: React habits are compile errors or silent bugs.
 
 ## 0. Start here
 
-1. **Look APIs up, never guess.** Do not read `node_modules` sources to learn an API. From the app directory (offline, all three docs sites bundled):
+1. **Look APIs up, never guess.** Do not read `node_modules` sources to learn an API. From the app directory (offline):
 
    ```sh
    npx -y @rivetjs/mcp component Drawer        # import path, parts, props, example source (ui / cdk / kit)
@@ -280,9 +280,9 @@ Props: `icon` (lucide data), `size` (24), `color`, `strokeWidth`, `absoluteStrok
 
 ## 8. UI components (`@rivetjs/ui`)
 
-- One subpath per component: `import { Select } from "@rivetjs/ui/select"`. Styles: `@import "@rivetjs/ui/styles";` after Tailwind; each component brings its own CSS. Before using one, run `npx -y @rivetjs/mcp component <Name>` (or `get_component`): its docs examples are the shape to copy.
-- Subpaths: {{ui-components}}.
-- Names that differ from other libraries: dialog = `modal` / `alert-dialog`, side panel = `drawer` / `sheet`, text input = `textfield` + `input` (also `textarea`, `search-field`, `number-field`), dropdown menu = `dropdown` / `menu`, toggle = `switch`, notifications = `toast`, data table = `table` (`data-grid` for editing).
+- One subpath per component: `import { Select } from "@rivetjs/ui/select"`. Styles: `@import "@rivetjs/ui/styles";` after Tailwind; each component brings its own CSS. Before using one, run `npx -y @rivetjs/mcp component <Name>`: its docs examples are the shape to copy.
+- Subpaths: {{ui-components}} (`tag-{a,b}` = `tag-a`, `tag-b`).
+- Names that differ from other libraries: dialog = `modal` / `alert-dialog`, side panel = `drawer` / `sheet`, text input = `textfield` + `input`, dropdown menu = `dropdown` / `menu`, toggle = `switch`, data table = `table` (`data-grid` for editing).
 - Compound parts: `Card.Header`, `Select.Trigger`, `Modal.Content` …; wrapper parts fold (`Modal.Content` = backdrop + container + dialog + close button; `<Table aria-label="…">` wraps `Table.Header` / `Table.Body` in its scroll container and content).
 - Events follow React Aria: `onPress` (not `onClick`), `onSelectionChange`, `onOpenChange`, `onChange(value)` (a value, not an event). Boolean state: `isDisabled`, `isInvalid`, `isRequired`, `isSelected`.
 - **Two-way props take the signal itself**: `isOpen={open}`, `value={selected}`, `selectedKeys={keys}`, `isSelected={on}`. Live state props: `isDisabled={busy()}`. Read once: handlers, `id`, `name`, `default*`, `selectionMode` (re-create with `<Show keyed>` to change them).
@@ -335,7 +335,7 @@ const rows = signal([{ id: 1, name: "Ada" }]);
 
 - `Drawer.Content isOpen={open} placement="right"` (parts `Drawer.Header` / `Heading` / `Body` / `Footer`); `AlertDialog.Backdrop isOpen={open}` > `AlertDialog.Container` > `AlertDialog.Dialog`. `Button slot="close"` closes its overlay.
 - `@rivetjs/cdk/<module>`: headless 1:1 ports of React Aria / React Stately / RAC / Angular CDK (`rv-*` classes + `data-*` state, div overlay layer, no native `<dialog>` / `popover`). Use it for custom-styled widgets.
-- Animation: `@rivetjs/motion` (`<Motion.div initial animate exit>`, `whilePress`, `Presence`; not framer-motion). Look it up first.
+- Animation: `@rivetjs/motion` (`<Motion.div initial animate exit>`, `whilePress`, `Presence`; not framer-motion).
 
 ## 9. Commands
 
@@ -354,7 +354,7 @@ const rows = signal([{ id: 1, name: "Ada" }]);
 
 - `RVnnnn`: 1xxx JSX / attributes, 2xxx resume, 3xxx imports / route modules, 4xxx i18n, 5xxx styles, 6xxx slots, 7xxx config, 9xxx internal. Compiler errors fail the build; warnings (RV2104, RV3101) do not. Vite prints `[RV1016] src/x.tsx:12:8: …`, `rivet-check` `file:line:col - error RV1016: …`. Every code: `npx -y @rivetjs/mcp explain RVnnnn` (meaning, fix, Avoid / Prefer) and `https://rivetjs.severyn.pro/errors/RVnnnn/`.
 - Common: RV1012 lowercase event · RV1016 handler reads state when bound (wrap in an arrow) · RV1101 unsafe attribute · RV2001 browser global in render · RV2103 `Date.now()` / `Math.random()` in render · RV2104 signal in a loop · RV2107 route data not encodable · RV3003 / RV3004 `For` namespace import / alias · RV3008 / RV3011 server-only code reached from browser code · RV5003 style string · RV7102 stale `.rivet/` (`rivet sync`).
-- MCP server (stdio, offline): `claude mcp add rivet -- npx -y @rivetjs/mcp`; Cursor / VS Code: `{ "mcpServers": { "rivet": { "command": "npx", "args": ["-y", "@rivetjs/mcp"] } } }` in `.cursor/mcp.json` (guide `docs:/guides/tooling/ai/`). Loop: look up → write → `check_code` → fix → `npm run check`.
+- MCP server (stdio, offline): `claude mcp add rivet -- npx -y @rivetjs/mcp`; Cursor / VS Code: `{ "mcpServers": { "rivet": { "command": "npx", "args": ["-y", "@rivetjs/mcp"] } } }` in `.cursor/mcp.json`. Loop: look up → write → `check_code` → fix → `npm run check`.
 - Editor: `@rivetjs/typescript-plugin` in `tsconfig.json` shows the same diagnostics + quick fixes. Portable skill bundles: the Rivet repository's `skills/` directory.
 
 ## Checklist before reporting done

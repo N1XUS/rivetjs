@@ -2,7 +2,7 @@
 
 Design preferences, look, composition rules for `@rivetjs/ui`, `@rivetjs/cdk` styling, docs sites (`apps/docs`, `apps/cdk-docs`, `apps/ui-docs`), showcases, examples, templates. Binding for agents doing visual work in this repo.
 
-- Detailed sources: UI identity spec `docs/design/specs/2026-10-11-ui-identity-design.md` (rulings R1–R6, tweak tables), tweak log `libs/ui/styles/TWEAKS.md`, consumer design skill `skills/rivet-ui-design/` (source `libs/mcp/ai/skills/design-ui*`), motion spec `docs/design/specs/2026-10-11-motion-design.md`.
+- Detailed sources: UI identity spec `docs/design/specs/2026-10-11-ui-identity-design.md` (rulings R1–R6, tweak tables), tweak log `libs/ui/styles/TWEAKS.md`, consumer design skill `skills/rivet-ui-design/` (source `libs/mcp/ai/skills/design-ui*`), motion spec `docs/design/specs/2026-10-11-motion-design.md`; states, transitions, gestures, numbers of one component + how to mock / film / review it: skill `.claude/skills/rivet-component-design/`.
 - Precedence: user ruling > this file > spec details > component defaults. A conflict between this file and code = stale doc; fix both in the same change.
 
 ## Principles
@@ -76,7 +76,8 @@ Design preferences, look, composition rules for `@rivetjs/ui`, `@rivetjs/cdk` st
 - JS that follows CSS motion reads the computed timing (cdk `cssTiming`, `getAnimations()`), never a copied number.
 - Press feedback `scale(0.97)` on pill controls only.
 - Animate opacity / transform; never delay navigation or input for an animation; honour `prefers-reduced-motion`.
-- Custom element animation → `@rivetjs/motion` (`<Motion.*>`, `Presence`, layout); CSS-only entrances ship 0 JS. Drag / flick physics → cdk Embla-based motion (carousel, slider, drawer, sidebar).
+- Custom element animation → `@rivetjs/motion` (`<Motion.*>`, `Presence`, layout); CSS-only entrances ship 0 JS. Drag / flick / hold on new components → `@rivetjs/cdk/gestures` (`springValue`: browser animation from a sampled spring); carousel, slider, drawer, sidebar keep the Embla-based cdk motion.
+- Every change has an origin, an order and a way back: parts grow out of what caused them, cause before consequence, reversible halfway, 0 frames at rest. Fill in the change table of `rivet-component-design` before code.
 - Stepped sliders drag freely, animated snap on release (default).
 
 ## Composition (UI + showcases + examples)
