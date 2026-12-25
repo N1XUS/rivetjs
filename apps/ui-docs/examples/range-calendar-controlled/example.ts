@@ -9,8 +9,8 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     { click: "text=Set Holidays" },
-    { expect: ["[data-slot=description]", "Selected range: 2025-12-20 -> 2025-12-31"] },
+    { expect: ["[data-slot=description]", "Selected range: 2025-12-20 to 2025-12-31"] },
     { click: "text=Clear" },
-    { expect: ["[data-slot=description]", "(none)"] },
+    { expect: ["[data-slot=description]", "none"] },
   ],
 });

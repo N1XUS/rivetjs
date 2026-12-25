@@ -84,6 +84,10 @@ For custom layout options, a ListBox inside the [cdk Virtualizer](site:cdk/found
 
 ::example{id=list-box-virtualization}
 
+### Motion
+
+Options from `items` move to their new places when the data changes: one that goes closes its place, one that comes opens it. Only options in view move. Options written by hand move with `isAnimated`; grids and horizontal lists change at once. Under a mouse one mark glides from option to option. `isAnimated={false}` turns off both. With reduced motion nothing travels.
+
 ### Scrollbar Modes
 
 The `scrollbar` utility follows the nearest `data-scrollbar`: `thin`, `default` (the browser's own) or `none`.
@@ -168,6 +172,11 @@ To customize the ListBox component classes, you can use the `@layer components` 
 
 Rivet UI follows the [BEM](https://getbem.com/) methodology to ensure component variants and states are reusable and easy to customize.
 
+### CSS Variables
+
+- `--list-box-radius` - Corner of the box the list fills. Rows get it minus the padding. Default: 24 px, like a `Surface` with `rounded-3xl`. Set it when your box is rounder or squarer.
+- `--list-box-padding` - Space around the rows (4 px).
+
 ### CSS Classes
 
 The ListBox component uses these CSS classes ([View source styles](https://github.com/N1XUS/rivetjs/blob/main/libs/ui/styles/components/list-box.css)):
@@ -208,23 +217,24 @@ See the [full module API](/api/rivetjs/ui/list-box/) for every named export and 
 
 ### ListBox
 
-| Prop                  | Type                                                                 | Default     | Description                                                      |
-| --------------------- | -------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------- |
-| `virtualized` | `boolean` | `false` | Render a window of the collection. Requires a fixed height. |
-| `rowHeight` | `number` | `36` | Fixed virtual row height in pixels. |
-| `initialSize` | `{ width: number; height: number }` | `{ width: 800, height: 600 }` | Server window viewport in pixels. |
-| `aria-label`          | `string`                                                             | -           | Accessibility label for the listbox                              |
-| `aria-labelledby`     | `string`                                                             | -           | ID of element that labels the listbox                            |
-| `selectionMode`       | `"none" \| "single" \| "multiple"`                                   | `"single"`  | Selection behavior                                               |
-| `selectedKeys`        | `Selection`                                                          | -           | Controlled selected keys                                         |
-| `defaultSelectedKeys` | `Selection`                                                          | -           | Initial selected keys                                            |
-| `onSelectionChange`   | `(keys: Selection) => void`                                          | -           | Handler called when selection changes                            |
-| `disabledKeys`        | `Iterable<Key>`                                                      | -           | Keys of disabled items                                           |
-| `onAction`            | `(key: Key) => void`                                                 | -           | Handler called when an item is activated                         |
-| `variant`             | `"default" \| "danger"`                                              | `"default"` | Visual variant                                                   |
-| `class`               | `string`                                                             | -           | Additional CSS classes                                           |
-| `children`            | `Content`                                                            | -           | ListBox items and sections                                       |
-| `render`              | `DOMRenderFunction<keyof JSX.IntrinsicElements, ListBoxRenderProps>` | -           | Overrides the default DOM element with a custom render function. |
+| Prop                  | Type                                                                 | Default                          | Description                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `isAnimated`          | `boolean`                                                            | `true` for `items`, else `false` | Options move to their new places when some come, go or change order. `false` also turns off the mark that glides under the pointer. |
+| `virtualized`         | `boolean`                                                            | `false`                          | Render a window of the collection. Requires a fixed height.                                                                         |
+| `rowHeight`           | `number`                                                             | `36`                             | Fixed virtual row height in pixels.                                                                                                 |
+| `initialSize`         | `{ width: number; height: number }`                                  | `{ width: 800, height: 600 }`    | Server window viewport in pixels.                                                                                                   |
+| `aria-label`          | `string`                                                             | -                                | Accessibility label for the listbox                                                                                                 |
+| `aria-labelledby`     | `string`                                                             | -                                | ID of element that labels the listbox                                                                                               |
+| `selectionMode`       | `"none" \| "single" \| "multiple"`                                   | `"single"`                       | Selection behavior                                                                                                                  |
+| `selectedKeys`        | `Selection`                                                          | -                                | Controlled selected keys                                                                                                            |
+| `defaultSelectedKeys` | `Selection`                                                          | -                                | Initial selected keys                                                                                                               |
+| `onSelectionChange`   | `(keys: Selection) => void`                                          | -                                | Handler called when selection changes                                                                                               |
+| `disabledKeys`        | `Iterable<Key>`                                                      | -                                | Keys of disabled items                                                                                                              |
+| `onAction`            | `(key: Key) => void`                                                 | -                                | Handler called when an item is activated                                                                                            |
+| `variant`             | `"default" \| "danger"`                                              | `"default"`                      | Visual variant                                                                                                                      |
+| `class`               | `string`                                                             | -                                | Additional CSS classes                                                                                                              |
+| `children`            | `Content`                                                            | -                                | ListBox items and sections                                                                                                          |
+| `render`              | `DOMRenderFunction<keyof JSX.IntrinsicElements, ListBoxRenderProps>` | -                                | Overrides the default DOM element with a custom render function.                                                                    |
 
 ### ListBox.Item
 

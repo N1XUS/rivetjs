@@ -1,0 +1,60 @@
+/* Plain CSS: sliderMotion moves the parts, the looks are yours. */
+body {
+  margin: 0;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+.demo {
+  display: grid;
+  gap: 24px;
+  margin: 48px 16px 16px;
+  max-width: 280px;
+}
+.rv-Slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.rv-SliderOutput {
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+.rv-SliderTrack {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: #e2e8f0;
+}
+.rv-SliderFill {
+  border-radius: 3px;
+  background: #2563eb;
+}
+.rv-SliderThumb {
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #2563eb;
+}
+.rv-SliderThumb[data-dragging] {
+  background: #2563eb;
+}
+/* The value beside the finger. */
+.bubble {
+  padding: 0 8px;
+  border-radius: 12px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 13px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+button {
+  justify-self: start;
+}
+.rv-SliderThumb[data-focus-visible] {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}

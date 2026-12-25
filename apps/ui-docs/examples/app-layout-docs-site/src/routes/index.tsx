@@ -68,7 +68,7 @@ export function AppLayoutDocsSite() {
         <>
           <AppLayout.MenuToggle />
           <Sidebar.Trigger id="ads-trigger" />
-          <SearchField name="q" aria-label="Search docs" class="max-w-xs flex-1">
+          <SearchField name="q" aria-label="Search docs" class="max-w-xs min-w-0 flex-1">
             <SearchField.Group>
               <SearchField.SearchIcon />
               <SearchField.Input id="ads-search" placeholder="Search docs..." />

@@ -65,7 +65,25 @@ The month and year text comes from `Calendar.Heading` (with the year picker, fro
 
 `Calendar.YearPickerTrigger`, `Calendar.YearPickerGrid`, and their body/cell subcomponents provide an integrated year navigation pattern.
 
+The days shrink into the tile of their year, and come out of the one that is pressed. Pressed again on the way, everything turns round.
+
 ::example{id=calendar-year-picker}
+
+A button of your own opens the list with `isYearPickerOpen` (a two-way signal); `onYearPickerOpenChange` tells when it opens or closes.
+
+::example{id=calendar-open-years}
+
+### Months and Years
+
+`Calendar.ViewTrigger` turns the title into the way out: from the days to the months of the year, from there to the years. A pressed month or year leads back in. Leave out `Calendar.YearGrid` and the way ends at the months.
+
+::example{id=calendar-months-and-years}
+
+### Week That Opens
+
+`defaultExpanded={false}` shows the week of the focused day. `Calendar.ExpandTrigger` under the grid opens the month: press it, or pull it down.
+
+::example{id=calendar-week-with-events}
 
 ### Controlled
 
@@ -131,6 +149,10 @@ Render multiple grids with `visibleDuration` and `offset` for booking and planni
 
 ::example{id=calendar-multiple-months}
 
+With `pageBehavior="single"` the arrows move by one month instead of two. `selectionAlignment="start"` puts the chosen month first.
+
+::example{id=calendar-page-by-month}
+
 ### Real-World Example
 
 ::example{id=calendar-booking-calendar}
@@ -145,7 +167,36 @@ The example below shows the Indian calendar system:
 
 **Note:** The `onChange` event always returns a date in the same calendar system as the `value` or `defaultValue` (Gregorian if no value is provided), regardless of the displayed locale. This ensures your application logic works consistently with a single calendar system while still displaying dates in the user's preferred format.
 
+## Motion
+
+- Months lie side by side. An arrow, a key past the edge or a new `focusedValue` slides the next one in, and a quick series of presses is one long slide. A month far away takes the same single step.
+- On touch screens the month follows the finger. Let go past the middle, or with a flick, and it goes on. A swipe never selects a day, and the page changes once, when the finger leaves.
+- Weekdays and arrows stay. In the title only the month's word and the changed digits of the year move. A sixth week is uncovered while what follows below moves down.
+- The mark of the chosen day glides to the next day. Each number turns light exactly where the mark covers it. With `selectionMode="multiple"` marks grow and shrink in place.
+- Everything turns round halfway. With reduced motion set in the system, months only fade.
+- Months and years are the same space from further away: the days shrink into the tile of their month or year, the others come around it.
+- `isAnimated={false}` switches all of it off, `isSwipeable={false}` only the finger.
+- Inside something that scrolls sideways, such as a horizontal carousel, the finger belongs to that and the arrows remain.
+
+::example{id=calendar-motion}
+
+## The Title
+
+- A month: "October 2026". Beside another one: the month at its `offset`.
+- Several weeks or days: the months they are in, in few words: "Sep – Oct 2026", "Dec 2026 – Jan 2027", "December 2026" inside one month. It stays on one line beside the arrows.
+- One day: the whole date.
+- Screen readers hear the full first and last date with the name of the calendar.
+- `format` on `Calendar.Heading` writes it your way: `format={{ month: "long", day: "numeric" }}`.
+
 ## Customization
+
+### Tiles of Your Own
+
+Every month and year is a part. Its function child gets the tile and `defaultChildren()`, our drawing of it.
+
+::example{id=calendar-month-tiles}
+
+`useCalendarView()` gives a component inside the calendar the same state: `view()`, `setView(view)` and `title()`.
 
 ### Tailwind CSS
 
@@ -183,7 +234,7 @@ Calendar uses these classes in `packages/styles/components/calendar.css` and `pa
 - `.calendar__header` - Header row containing nav buttons and heading.
 - `.calendar__heading` - Current month label.
 - `.calendar__nav-button` - Previous/next navigation controls.
-- `.calendar__grid` - Main day grid.
+- `.calendar__grid` - Weekdays above the days, two boxes in a column.
 - `.calendar__grid-header` - Weekday header row wrapper.
 - `.calendar__grid-body` - Date rows wrapper.
 - `.calendar__header-cell` - Weekday header cell.
@@ -194,6 +245,11 @@ Calendar uses these classes in `packages/styles/components/calendar.css` and `pa
 - `.calendar-year-picker__trigger-indicator` - Indicator icon inside year picker trigger.
 - `.calendar-year-picker__year-grid` - Overlay grid of selectable years.
 - `.calendar-year-picker__year-cell` - Individual year option.
+- `.calendar-view__trigger`, `.calendar-view__title`, `.calendar-view__indicator` - Title that leads to months and years.
+- `.calendar-view__grid` - Layer of months or years over the days.
+- `.calendar-view__tiles` - The tiles in it.
+- `.calendar-view__tile` - A month or a year.
+- `.calendar-view__expand-trigger`, `.calendar-view__handle` - The strip under a week that opens, and the grip on it.
 
 ### Interactive States
 
@@ -201,12 +257,15 @@ Calendar supports both pseudo-classes and React Aria data attributes:
 
 - **Selected**: `[data-selected="true"]`
 - **Today**: `[data-today="true"]`
-- **Unavailable**: `[data-unavailable="true"]`
+- **Unavailable**: `[data-unavailable="true"]`, pale and struck through
 - **Outside month**: `[data-outside-month="true"]`
 - **Hovered**: `:hover` or `[data-hovered="true"]`
 - **Pressed**: `:active` or `[data-pressed="true"]`
 - **Focus visible**: `:focus-visible` or `[data-focus-visible="true"]`
-- **Disabled**: `:disabled` or `[data-disabled="true"]`
+- **Disabled**: `:disabled` or `[data-disabled="true"]`, only pale
+- **Mark on its way**: `[data-mark-away]` instead of `[data-selected="true"]` on the day it goes to (about 200 ms). `aria-selected` on the cell around it changes at once
+- **Months or years are shown**: `[data-view="months"]`, `[data-view="years"]` on the root
+- **Tile of the shown month or year**: `[data-selected]`; of today: `[data-current]`
 
 ## API Reference
 
@@ -235,9 +294,17 @@ Calendar inherits all props from the [cdk Calendar](site:cdk/components/calendar
 | `isReadOnly`             | `boolean`                                                              | `false`                     | Keeps content readable but prevents selection changes.                                                                     |
 | `isInvalid`              | `boolean`                                                              | `false`                     | Marks the calendar as invalid for validation UI.                                                                           |
 | `visibleDuration`        | `{months?: number; weeks?: number; days?: number}`                     | `{months: 1}`               | Visible time range. Use `{ months: n }` for month view, `{ weeks: n }` for week view, or `{ days: n }` for day view.       |
+| `isAnimated`             | `boolean`                                                              | `true`                      | Rivet: months slide, the title turns, the day mark glides. `false`: everything changes at once.                            |
+| `isSwipeable`            | `boolean`                                                              | `true`                      | Rivet: months follow a finger that moves sideways. Needs `isAnimated`.                                                     |
 | `defaultYearPickerOpen`  | `boolean`                                                              | `false`                     | Initial open state of internal year picker.                                                                                |
 | `isYearPickerOpen`       | `boolean \| Signal<boolean>`                                           | -                           | Controlled year picker open state (a signal is two-way).                                                                   |
 | `onYearPickerOpenChange` | `(isOpen: boolean) => void`                                            | -                           | Called when year picker open state changes.                                                                                |
+| `view`                   | `'days' \| 'months' \| 'years'` or a `Signal` of it                    | -                           | What is shown (a signal is two-way). Needs `Calendar.MonthGrid` / `Calendar.YearGrid`.                                     |
+| `defaultView`            | `'days' \| 'months' \| 'years'`                                        | `'days'`                    | What is shown first.                                                                                                       |
+| `onViewChange`           | `(view: CalendarView) => void`                                         | -                           | Called when days, months or years are shown.                                                                               |
+| `isExpanded`             | `boolean \| Signal<boolean>`                                           | -                           | The whole month, or the week of the focused day (a signal is two-way).                                                     |
+| `defaultExpanded`        | `boolean`                                                              | -                           | Gives the calendar a week that opens to its month.                                                                         |
+| `onExpandedChange`       | `(isExpanded: boolean) => void`                                        | -                           | Called when the week opens or closes.                                                                                      |
 
 ### Composition Parts
 
@@ -258,6 +325,12 @@ Calendar inherits all props from the [cdk Calendar](site:cdk/components/calendar
 | `Calendar.YearPickerGrid`             | Overlay year selection grid container.                                                                                      |
 | `Calendar.YearPickerGridBody`         | Body renderer for year grid cells.                                                                                          |
 | `Calendar.YearPickerCell`             | Individual year option cell.                                                                                                |
+| `Calendar.ViewTrigger`                | Title as a button: days, months of the year, years. Function child: `view`, `setView`, `title`, `defaultChildren`.          |
+| `Calendar.MonthGrid`                  | Months of the year over the days. `format` (`"short"`, `"long"`, …); function child per month.                              |
+| `Calendar.MonthCell`                  | One month. Function child: `date`, `formatted`, `isSelected`, `isCurrent`, `isDisabled`, `select`, `defaultChildren`.       |
+| `Calendar.YearGrid`                   | Twenty years over the days. Function child per year.                                                                        |
+| `Calendar.YearCell`                   | One year, like `Calendar.MonthCell`.                                                                                        |
+| `Calendar.ExpandTrigger`              | Handle under the grid: press it or pull it. Needs `isExpanded`, `defaultExpanded` or `onExpandedChange` on the root.        |
 
 ### Year Picker Parts
 

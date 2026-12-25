@@ -50,16 +50,18 @@ The default role is the neutral fill for everything that should not draw attenti
 
 ## Success
 
-Status colors carry meaning, so use each one only for its state. Success marks a positive outcome: a saved form, a passed check, a completed step.
+Status colors carry meaning, so use each one only for its state. Success marks a positive outcome: a saved form, a passed check, a completed step. A solid green with a white tick or white words on it is `success-strong`: the plain `success` is too light to carry white.
 
-| Token                             | Value                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| `--success`                       | `oklch(0.7329 0.1935 150.81)`                                            |
-| `--color-success-hover`           | `color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%)` |
-| `--success-foreground`            | `var(--eclipse)`                                                         |
-| `--color-success-soft`            | `color-mix(in oklab, var(--success) 15%, transparent)`                   |
-| `--color-success-soft-hover`      | `color-mix(in oklab, var(--success) 20%, transparent)`                   |
-| `--color-success-soft-foreground` | `color-mix(in oklab, var(--success) 80%, var(--foreground) 60%)`         |
+| Token                               | Value                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| `--success`                         | `oklch(0.7329 0.1935 150.81)`                                            |
+| `--color-success-hover`             | `color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%)` |
+| `--success-foreground`              | `var(--eclipse)`                                                         |
+| `--color-success-strong`            | `oklch(from var(--success) min(l, 0.54) min(c, 0.145) h)`                |
+| `--color-success-strong-foreground` | `white`                                                                  |
+| `--color-success-soft`              | `color-mix(in oklab, var(--success) 15%, transparent)`                   |
+| `--color-success-soft-hover`        | `color-mix(in oklab, var(--success) 20%, transparent)`                   |
+| `--color-success-soft-foreground`   | `color-mix(in oklab, var(--success) 80%, var(--foreground) 60%)`         |
 
 ## Warning
 

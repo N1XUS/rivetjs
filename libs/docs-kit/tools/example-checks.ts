@@ -18,7 +18,7 @@ import { buildCacheRoot } from "./build-cache.ts";
 /** Chromium launch flags (no keychain prompts on macOS). */
 export const CHROMIUM_ARGS = ["--use-mock-keychain", "--password-store=basic"];
 /** Steps that act on the page (the first one starts the "after the first interaction" window); the rest only wait. */
-const INPUT_STEPS = ["click", "fill", "press", "key", "dblclick", "rightclick", "contextmenu", "longpress", "hover", "wheel", "drag", "tap"] as const;
+const INPUT_STEPS = ["click", "fill", "press", "key", "dblclick", "rightclick", "contextmenu", "longpress", "hover", "wheel", "drag", "swipe", "tap"] as const;
 /**
  * Strict mode (env `DOCS_KIT_CHECK_STRICT=1`, for measure audits): the pre-2026-10-09 waits (Playwright `networkidle`
  * = 500 ms without any request + a 300 ms settle, before and after the steps) and one page at a time.
@@ -167,6 +167,7 @@ async function check(
   id: string,
   steps: readonly Step[],
   sizes: (path: string) => number,
+  path = framePath(id),
 ): Promise<{ measure: ExampleMeasure; requested: string[] }> {
   const page = await browser.newPage();
   // The quiet detector reads resource timing entries: never let the buffer (250 by default) fill up.
@@ -191,10 +192,10 @@ async function check(
   };
   page.on("requestfinished", settled);
   page.on("requestfailed", settled);
-  const url = origin + framePath(id);
+  const url = origin + path;
   try {
     const response = await page.goto(url, { waitUntil: "load" });
-    if (response?.status() !== 200) throw new Error(`example ${id}: ${framePath(id)} returned ${response?.status()}`);
+    if (response?.status() !== 200) throw new Error(`example ${id}: ${path} returned ${response?.status()}`);
     // Let idle-time prefetches happen: they count as "before the first interaction".
     if (CHECK_STRICT) {
       await page.waitForLoadState("networkidle");
@@ -251,6 +252,33 @@ async function tap(page: import("playwright").Page, selector: string): Promise<v
   try {
     await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } finally {
+    await cdp.detach();
+  }
+}
+
+/**
+ * One finger from the centre of `selector` by (dx, dy), in 16 ms steps, then lifted (CDP touch events, like `tap`). `hold`: rest
+ * that many ms before moving.
+ */
+async function swipe(page: import("playwright").Page, [selector, dx, dy, options]: [string, number, number, { hold?: number }?]): Promise<void> {
+  const target = page.locator(selector).first();
+  await target.scrollIntoViewIfNeeded({ timeout: 5000 });
+  const box = await target.boundingBox({ timeout: 5000 });
+  if (!box) throw new Error(`${selector} is not visible`);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    if (options?.hold) await page.waitForTimeout(options.hold);
+    const count = Math.max(8, Math.ceil(Math.hypot(dx, dy) / 12));
+    for (let i = 1; i <= count; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (dx * i) / count, y: y + (dy * i) / count }] });
+      await page.waitForTimeout(16);
+    }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } finally {
     await cdp.detach();
@@ -340,6 +368,7 @@ export async function run(page: import("playwright").Page, step: Step, id: strin
       await page.hover(step.wheel[0], { timeout: 5000 });
       await page.mouse.wheel(0, step.wheel[1]);
     } else if ("drag" in step) await page.dragAndDrop(step.drag[0], step.drag[1], { timeout: 5000 });
+    else if ("swipe" in step) await swipe(page, step.swipe);
     else if ("tap" in step) await tap(page, step.tap);
     else if ("fill" in step) await page.fill(step.fill[0], step.fill[1], { timeout: 5000 });
     else if ("press" in step) await page.press(step.press[0], step.press[1], { timeout: 5000 });
@@ -445,8 +474,8 @@ export async function checkExamples(
   const persist = options.persist !== false;
   for (const example of Object.values(examples)) {
     if (example.codeOnly || (only && !only.has(example.id))) continue;
-    const html = await readFile(resolve(client, "." + framePath(example.id), "index.html"), "utf8").catch(() => null);
-    if (html === null) throw new Error(`example ${example.id}: no frame page in the build (${framePath(example.id)})`);
+    const html = await readFile(resolve(client, "." + (example.page ?? framePath(example.id)), "index.html"), "utf8").catch(() => null);
+    if (html === null) throw new Error(`example ${example.id}: no frame page in the build (${example.page ?? framePath(example.id)})`);
     const entry = previous[example.id];
     if (
       entry &&
@@ -485,8 +514,8 @@ export async function checkExamples(
       // One example: record its measure, or report it (quarantined / failed) when `final`; false = failed, retry.
       const one = async (example: ExampleData, final: boolean): Promise<boolean> => {
         try {
-          const { measure, requested } = await check(browser, server.url, example.id, example.test ?? [], sizes);
-          const html = await readFile(resolve(client, "." + framePath(example.id), "index.html"), "utf8");
+          const { measure, requested } = await check(browser, server.url, example.id, example.test ?? [], sizes, example.page);
+          const html = await readFile(resolve(client, "." + (example.page ?? framePath(example.id)), "index.html"), "utf8");
           next[example.id] = { key: checkKey(html, new Set(requested), example.test), requested, measure };
           measures[example.id] = measure;
           if (quarantine[example.id]) log(`checks: quarantined example ${example.id} passed: remove it from ${QUARANTINE}`);

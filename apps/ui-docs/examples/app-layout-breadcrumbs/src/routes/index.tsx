@@ -50,8 +50,12 @@ export function AppLayoutBreadcrumbs() {
           <AppLayout.MenuToggle />
           <Sidebar.Trigger id="alb-trigger" />
           <Breadcrumbs id="alb-crumbs" class="min-w-0 flex-1">
-            <Breadcrumbs.Item href="#">Projects</Breadcrumbs.Item>
-            <Breadcrumbs.Item href="#">Website relaunch</Breadcrumbs.Item>
+            <Breadcrumbs.Item href="#" class="max-sm:hidden">
+              Projects
+            </Breadcrumbs.Item>
+            <Breadcrumbs.Item href="#" class="max-sm:hidden">
+              Website relaunch
+            </Breadcrumbs.Item>
             <Breadcrumbs.Item href="#">Sprint 14</Breadcrumbs.Item>
             <Breadcrumbs.Item>Landing page copy</Breadcrumbs.Item>
           </Breadcrumbs>

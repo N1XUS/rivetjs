@@ -138,20 +138,21 @@ See the [full module API](/api/rivetjs/ui/cell-select/) for every named export a
 
 ### CellSelect
 
-| Prop            | Type                                       | Default     | Description                                                                   |
-| --------------- | ------------------------------------------ | ----------- | ----------------------------------------------------------------------------- |
-| `variant`       | `"default"` \| `"secondary"`               | `"default"` | Cell color                                                                    |
-| `value`         | `Key` \| `Signal<Key \| null>` (or arrays) | -           | Selection (controlled; Signal two-way)                                        |
-| `defaultValue`  | `Key` \| `Key[]`                           | -           | Initial selection                                                             |
-| `onChange`      | `(value) => void`                          | -           | Called when the selection changes                                             |
-| `selectionMode` | `"single"` \| `"multiple"`                 | `"single"`  | Selection mode                                                                |
-| `placeholder`   | `string`                                   | -           | Text while nothing is selected                                                |
-| `disabledKeys`  | `Iterable<Key>`                            | -           | Options that cannot be picked                                                 |
-| `isDisabled`    | `boolean`                                  | `false`     | Disables the cell                                                             |
-| `name`          | `string`                                   | -           | Form field name (hidden select)                                               |
-| `label`         | `Content`                                  | -           | Shorthand: the row label (with `label` or `items` the root renders the parts) |
-| `items`         | `Iterable<T>`                              | -           | Shorthand: the list items; `children` is then a render function of one item   |
-| `class`         | `string` \| render-prop function           | -           | Additional CSS classes                                                        |
+| Prop            | Type                                       | Default                          | Description                                                                                               |
+| --------------- | ------------------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `variant`       | `"default"` \| `"secondary"`               | `"default"`                      | Cell color                                                                                                |
+| `value`         | `Key` \| `Signal<Key \| null>` (or arrays) | -                                | Selection (controlled; Signal two-way)                                                                    |
+| `defaultValue`  | `Key` \| `Key[]`                           | -                                | Initial selection                                                                                         |
+| `onChange`      | `(value) => void`                          | -                                | Called when the selection changes                                                                         |
+| `selectionMode` | `"single"` \| `"multiple"`                 | `"single"`                       | Selection mode                                                                                            |
+| `placeholder`   | `string`                                   | -                                | Text while nothing is selected                                                                            |
+| `disabledKeys`  | `Iterable<Key>`                            | -                                | Options that cannot be picked                                                                             |
+| `isDisabled`    | `boolean`                                  | `false`                          | Disables the cell                                                                                         |
+| `name`          | `string`                                   | -                                | Form field name (hidden select)                                                                           |
+| `label`         | `Content`                                  | -                                | Shorthand: the row label (with `label` or `items` the root renders the parts)                             |
+| `items`         | `Iterable<T>`                              | -                                | Shorthand: the list items; `children` is then a render function of one item                               |
+| `isAnimated`    | `boolean`                                  | `true`, options only for `items` | `false` turns the motion off: panel, value, mark under the pointer, options. Panel and value read it once |
+| `class`         | `string` \| render-prop function           | -                                | Additional CSS classes                                                                                    |
 
 ### CellSelect.Item
 
@@ -159,9 +160,10 @@ See the [full module API](/api/rivetjs/ui/cell-select/) for every named export a
 
 ### CellSelect.Popover
 
-| Prop        | Type        | Default        | Description               |
-| ----------- | ----------- | -------------- | ------------------------- |
-| `placement` | `Placement` | `"bottom end"` | Position against the cell |
+| Prop         | Type        | Default                        | Description                                                       |
+| ------------ | ----------- | ------------------------------ | ----------------------------------------------------------------- |
+| `isAnimated` | `boolean`   | `isAnimated` of the CellSelect | The panel comes out of the cell. `false`: a short fade. Read once |
+| `placement`  | `Placement` | `"bottom end"`                 | Position against the cell                                         |
 
 Takes the cdk `Popover` props.
 

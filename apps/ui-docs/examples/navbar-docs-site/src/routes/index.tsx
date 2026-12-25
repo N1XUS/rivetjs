@@ -21,7 +21,7 @@ export function DocsSite() {
           </Chip>
         </Navbar.Brand>
         <Navbar.Separator />
-        <Navbar.Content>
+        <Navbar.Content class="max-lg:hidden">
           <Navbar.Item href="#guides" isCurrent>
             Guides
           </Navbar.Item>

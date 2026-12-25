@@ -132,7 +132,7 @@ export function Shadows() {
               <p class="m-0 text-sm font-medium">Card</p>
               <div class="h-9 rounded-field bg-field shadow-field" />
             </div>
-            <div class="absolute top-28 right-10 grid w-44 gap-1 rounded-2xl bg-overlay p-2 text-sm shadow-overlay">
+            <div class="absolute top-28 right-10 grid w-44 gap-1 rounded-[20px] bg-overlay p-2 text-sm shadow-overlay">
               <span class="rounded-xl bg-default px-3 py-1.5">Popover</span>
               <span class="px-3 py-1.5 text-muted">over the Card</span>
             </div>

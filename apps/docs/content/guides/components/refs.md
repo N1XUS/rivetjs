@@ -167,6 +167,7 @@ Refs are rebuilt when a component runs in the browser:
 
 ## Common mistakes
 
+- **Reading the ref in `onCleanup` when the element sits inside another component.** Components inside yours (`<Show>`, `<Provider>`, your own wrappers) are removed first, so the `ref()` is already empty. Keep the element in a variable with a callback ref: `ref={(el) => (box = el)}`. An element directly in your own markup is still there.
 - **Using the ref at the top of the component.** The element does not exist on the server. Move the code into a handler or `clientEffect`.
 - **Expecting a ref callback to schedule startup.** A callback runs when its element is attached. Use `clientEffect` with an explicit `when` when work must start before an interaction.
 - **Reaching for a ref to read an input's text.** For text fields and checkboxes, [model:value](./forms-and-input.md) is shorter.

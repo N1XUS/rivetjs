@@ -125,6 +125,13 @@ For a complete list of supported calendar systems and their identifiers, see:
 - [React Aria Calendar Implementations](https://react-aria.adobe.com/internationalized/date/Calendar#implementations)
 - [React Aria International Calendars](https://react-aria.adobe.com/Calendar#international-calendars)
 
+### Motion
+
+- The calendar comes out of the field and goes back into it. The field itself stays as it is.
+- Picked in the calendar: only the parts of the field that changed move. Typed into the field: changed at once.
+- An open panel keeps its side when a month has more weeks. In a low window it moves over the field and shows the whole month; `shouldPush={false}` on the popover lets it scroll inside instead.
+- `isAnimated={false}` on `DatePicker.Popover` turns this off. The months have their own `isAnimated` on the calendar. Reduced motion is respected.
+
 ## Customization
 
 ### Tailwind CSS
@@ -211,6 +218,15 @@ DatePicker inherits all props from the [cdk DatePicker](site:cdk/components/date
 | `DatePicker.Trigger`          | Trigger button, usually rendered inside `DateField.Suffix`. |
 | `DatePicker.TriggerIndicator` | Indicator slot with default calendar icon.                  |
 | `DatePicker.Popover`          | Popover wrapper for `Calendar` content.                     |
+
+### DatePicker.Popover
+
+Takes the props of the [cdk Popover](site:cdk/components/popover/), and:
+
+| Prop         | Type      | Default | Description                                                                                                |
+| ------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------- |
+| `isAnimated` | `boolean` | `true`  | The panel comes out of the field and the picked date changes with motion. `false`: a short fade. Read once |
+| `shouldPush` | `boolean` | `true`  | With no room on either side, the panel moves over the field instead of scrolling inside |
 
 ### Related packages
 

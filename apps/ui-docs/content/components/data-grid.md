@@ -174,7 +174,16 @@ A column's `align` (`start`, `center`, `end`) aligns its header and cells. `vert
 
 ### Motion
 
-CSS transitions only: the sort indicator fades in and turns for descending, the expand chevron turns, the checkbox draws its check. All of them are off with `prefers-reduced-motion: reduce`.
+Rows move to their new places after a sort, an unfold, a delete and an undo. Press again half way: they turn around from where they are. Only rows in view move, so a grid with 10,000 rows costs the same as one with 20.
+
+::example{id=data-grid-motion}
+
+- `isAnimated={false}`: rows jump.
+- Another page, new data and a dropped row are at their places at once.
+- A row that comes by itself is tinted for a moment. Live data moves at most once in 1.5 s.
+- The code (about 7 KB) loads with the grid's own, when the page is idle or at the first input. `isAnimated={false}` leaves it out.
+
+The sort indicator fades in and turns for descending, the expand chevron turns, the checkbox draws its check. With `prefers-reduced-motion: reduce` nothing travels.
 
 ### Notes
 

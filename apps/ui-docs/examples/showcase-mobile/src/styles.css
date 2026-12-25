@@ -1,0 +1,51 @@
+/* Tailwind v4 + the Rivet UI styles, as in an app. */
+@import "tailwindcss";
+@import "@rivetjs/ui/styles";
+@source "./**/*.{ts,tsx}";
+
+@layer base {
+  body {
+    @apply m-0 bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* The three views lie on each other: one that is away keeps its place in the scroll. */
+.view {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 180ms ease-out,
+    visibility 180ms;
+}
+.view[inert] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* The pill lies over the views. Next to it they can be touched. */
+.app-status {
+  pointer-events: none;
+}
+.app-status .live-pill__part {
+  pointer-events: auto;
+}
+
+/* The photo comes closer while the plan goes over it, the words go ahead of it. */
+.trip-photo {
+  transform: scale(calc(1 + var(--layered-card-progress) * 0.12 + var(--layered-card-pull) * 0.06));
+}
+.trip-words {
+  transform: translateY(calc(var(--layered-card-progress) * -48px));
+  opacity: calc(1 - var(--layered-card-progress) * 1.5);
+}
+
+/* The actions for chosen photos stand above the bar with the views. */
+.photos .action-bar {
+  --action-bar-offset: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    transition: none;
+  }
+}

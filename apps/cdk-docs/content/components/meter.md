@@ -45,6 +45,7 @@ import { Label } from "@rivetjs/cdk/label";
 | `id`, `slot` | `string` | generated id | |
 | `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details` | `string` | none | Needed when there is no `<Label>`. |
 | `class` | `string \| (rp) => string` | `rv-Meter` | |
+| `motion` | `ProgressMotion` | none | `progressMotion(…)`: the value moves; see [Motion](#motion). Read once. |
 | `render` | `(props, renderProps) => element` | none | Replaces the default `<div>` of `Meter`; see [Render](#render). |
 | `style` | `object \| (rp) => object` | none | |
 | `ref` | `ref()` / callback | none | |
@@ -62,6 +63,32 @@ import { Label } from "@rivetjs/cdk/label";
 `minValue` / `maxValue` set the range; `formatOptions` takes any `Intl.NumberFormat` option (units, currency, decimals) and is formatted in the current locale ([I18nProvider](../foundations/i18n.md)). `valueLabel` sets your own text. Pass `value` as an accessor to update it from a signal.
 
 ::example{id=meter-format}
+
+## Motion
+
+`motion={progressMotion({ fill, output })}` moves the fill and counts the number on one clock. Without the prop nothing of it is loaded, and the value changes at once.
+
+```tsx
+import { Meter, progressMotion } from "@rivetjs/cdk/meter";
+
+const MOTION = progressMotion({ fill: ".fill", output: ".number" });
+
+<Meter motion={MOTION} value={value()} aria-label="Storage">
+  {({ percentage, valueText }) => (
+    <>
+      <span class="number">{valueText()}</span>
+      <div class="track">
+        <div class="fill" style={{ translate: `${percentage()! - 100}%` }} />
+      </div>
+    </>
+  )}
+</Meter>;
+```
+
+- `fill` is as wide as the track and is moved by `translate`.
+- `output` counts along when it shows the formatted value. Your own words (`valueLabel`) change at once.
+- A new value takes over from where the fill is, so many a second never queue. Nothing moves outside the screen or with reduced motion.
+- `[data-moving]` stands on the root while it is on its way.
 
 ## DOM events and attributes
 

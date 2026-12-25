@@ -1,0 +1,32 @@
+import { defineExample } from "@rivetjs/docs-kit/define.ts";
+
+export default defineExample({
+  title: "SwipeReply: Usage",
+  summary: "Two messages. Pull one to the right to answer it, hold it for reactions.",
+  tags: ["swipe-reply", "chat-message"],
+  status: "experimental",
+  frame: { height: 300 },
+  show: ["src/routes/index.tsx"],
+  test: [
+    { swipe: ["#from-ola .chat-message__bubble", 90, 0] },
+    { attr: ["#answer .swipe-reply__quote", "data-open", ""] },
+    { expect: ["#answer .swipe-reply__quote", "The train is at 8:20"] },
+    { click: "[aria-label='Cancel reply']" },
+    { attr: ["#answer .swipe-reply__quote", "data-open", null] },
+    { focused: "#answer input" },
+    { swipe: ["#from-ola .chat-message__bubble", -80, -40, { hold: 600 }] },
+    { matches: "#from-ola [data-reaction-badge='heart']" },
+    { press: ["#from-me [aria-label='React']", "Enter"] },
+    { focused: "[data-reaction='heart']" },
+    { key: "ArrowRight" },
+    { key: "Enter" },
+    { matches: "#from-me [data-reaction-badge='thumbs-up']" },
+    { focused: "#from-me [data-slot='swipe-reply-react-button']" },
+    { key: "Enter" },
+    { focused: "[data-reaction='thumbs-up']" },
+    { key: "Enter" },
+    { absent: "#from-me [data-reaction-badge]" },
+    { press: ["#from-me [aria-label='Reply']", "Enter"] },
+    { expect: ["#answer .swipe-reply__quote", "Coffee first?"] },
+  ],
+});

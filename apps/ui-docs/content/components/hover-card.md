@@ -55,6 +55,16 @@ Additional exported parts: `HoverCard.Root`.
 
 ::example{id=hover-card-with-arrow}
 
+### Shared Picture
+
+The same `data-shared` name on a part of the trigger and a part of the card: the big one grows out of the small one and goes back into it. Works in every panel that opens from a trigger. The two have to be within 60 px of each other sideways, with nothing between part and card that cuts its overflow; otherwise the picture simply comes with the card.
+
+::example{id=hover-card-shared-picture}
+
+### Without Motion
+
+`isAnimated={false}` on `HoverCard.Content` keeps the short CSS fade. With reduced motion set in the system there is only a 100 ms fade either way.
+
 ### With Image
 
 When the trigger wraps a link, give the trigger `tabIndex={-1}` so the link stays the only tab stop. The link's focus does not open the card; hover does.
@@ -72,7 +82,7 @@ When the trigger wraps a link, give the trigger `tabIndex={-1}` so the link stay
 ### Data Attributes
 
 - `[data-slot]`: `hover-card-trigger`, `hover-card-content`, `hover-card-arrow`, `hover-card-arrow-tip`.
-- `[data-entering]` / `[data-exiting]` on the content: fade, zoom and slide. Skipped when one card replaces another during the shared warm-up.
+- `[data-motion]` on the content unless `isAnimated={false}`: the card comes out of its trigger. Without it `[data-entering]` / `[data-exiting]` fade, zoom and slide. Skipped when one card replaces another during the shared warm-up.
 - `[data-placement="top | bottom | left | right"]` on the content and the arrow.
 
 ## API Reference
@@ -97,10 +107,11 @@ An inline `span` (`role="button"`, `tabIndex` 0) that receives hover, focus and 
 
 ### HoverCard.Content
 
-| Prop        | Type        | Default | Description               |
-| ----------- | ----------- | ------- | ------------------------- |
-| `placement` | `Placement` | `"top"` | Side of the trigger       |
-| `offset`    | `number`    | `8`     | Distance from the trigger |
+| Prop         | Type        | Default | Description                                              |
+| ------------ | ----------- | ------- | -------------------------------------------------------- |
+| `placement`  | `Placement` | `"top"` | Side of the trigger                                      |
+| `offset`     | `number`    | `8`     | Distance from the trigger                                |
+| `isAnimated` | `boolean`   | `true`  | Comes out of its trigger. `false`: a CSS fade. Read once |
 
 Also takes the cdk Popover props, except the open state ones and `triggerRef`, which the root owns.
 

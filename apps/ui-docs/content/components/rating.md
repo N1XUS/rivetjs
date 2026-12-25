@@ -36,6 +36,12 @@ Use the composition in the live example above; the API reference below describes
 
 ::example{id=rating-read-only-fractional}
 
+### Your Vote And The Average
+
+::example{id=rating-average}
+
+Chosen stars fill one after the other and hop. Slide a finger over the row to change your mind; `onChange` is called once, when the finger lifts. An average fills to its new value by CSS alone.
+
 ### Controlled
 
 ::example{id=rating-controlled}
@@ -84,27 +90,28 @@ Name the group with `aria-labelledby` pointing at a visible label, or with `aria
 
 ### CSS Classes
 
-Rivet-authored, in the vendored format (`@rivetjs/ui/styles` includes them):
-
 - `.rating` - The row of stars. Modifiers `.rating--sm` / `.rating--lg`, `.rating--readonly`.
 - `.rating__item` - One star (a `label` around the radio, or a `span` when read-only).
-- `.rating__star` - The empty star outline.
-- `.rating__fill` - The filled star, clipped to `--rating-fill`.
+- `.rating__star` - The empty star.
+- `.rating__window` - What is seen of the filled star: as wide as `--rating-fill`.
+- `.rating__fill` - The filled star in it.
 - `.rating__value` - The printed value (`showValue`).
 
 ### CSS Variables
 
-| Variable         | Default                        | Description               |
-| ---------------- | ------------------------------ | ------------------------- |
-| `--rating-color` | `var(--warning)`               | Filled star colour        |
-| `--rating-empty` | muted at 45%                   | Empty star colour         |
-| `--rating-size`  | `1.25rem` (`1rem` / `1.75rem`) | Star size                 |
-| `--rating-fill`  | `0%`                           | Per star fill (read-only) |
+| Variable              | Default                                                                                        | Description                                        |
+| --------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `--rating-color`      | `var(--warning)`                                                                               | Filled star colour                                 |
+| `--rating-empty`      | 45% muted on the surface                                                                       | Empty star colour; paler `--rating-color` on hover |
+| `--rating-size`       | `1.5rem` (`1.25rem` / `1.75rem`), 4 px more on touch; read-only `1.25rem` (`1rem` / `1.75rem`) | Star size                                          |
+| `--rating-box-width`  | star + 4 px, 44 px on touch                                                                    | Width a star answers to                            |
+| `--rating-box-height` | star, 44 px on touch                                                                           | Height a star answers to                           |
+| `--rating-fill`       | `0%`                                                                                           | Fill of one star                                   |
 
 ### Data Attributes
 
-- `[data-slot]`: `rating`, `rating-item`, `rating-value`.
-- Root: `[data-disabled]`. Interactive stars: the native `:checked` / `:hover` / `:focus-visible` states.
+- `[data-slot]`: `rating`, `rating-item`, `rating-window`, `rating-value`.
+- Root: `[data-disabled]`, `[data-animated="false"]`, `[data-dragging]` while a finger slides. Interactive stars: the native `:checked` / `:hover` / `:focus-visible` states.
 
 ## API Reference
 
@@ -120,6 +127,7 @@ See the [full module API](/api/rivetjs/ui/rating/) for every named export and pa
 | `maxValue`     | `number`                                       | `5`     | Number of stars                             |
 | `isReadOnly`   | `boolean`                                      | `false` | Display only (fractional values, no input)  |
 | `isDisabled`   | `boolean`                                      | `false` | Disables the radios                         |
+| `isAnimated`   | `boolean`                                      | `true`  | Stars fill one by one and hop               |
 | `name`         | `string`                                       | -       | Form field name                             |
 | `showValue`    | `boolean`                                      | `false` | Print the value after the stars             |
 | `size`         | `"sm"` \| `"md"` \| `"lg"`                     | `"md"`  | Star size                                   |

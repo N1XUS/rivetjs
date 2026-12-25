@@ -14,6 +14,7 @@ Notes:
 - `value` takes a two-way signal (`value={volume}`) or a value.
 - Render props carry the cdk `SliderState`: read it with `sliderValues(state)` / `getThumbValueLabel(state, i)` from `@rivetjs/cdk/slider`; `state.defaultValues` gives the thumb count (upstream `state.values`).
 - With a `step`, the thumb follows the pointer during a drag and animates to the closest step on release (cdk `snap="release"`, `data-snapping`); `snap="drag"` keeps React Aria's step-by-step drag.
+- Rivet: the thumb travels to where you press and to values set from outside, and the value stands beside the finger. `isAnimated={false}` leaves all of it out, `showBubble={false}` the value.
 - `Slider.Fill` is the cdk `SliderFill`: right-to-left layouts work.
 - Shorthand (Rivet addition): `label` without children renders Label / Output / Track / Fill / Thumb(s).
 
@@ -83,7 +84,7 @@ Combine dots and labels independently. Fractional steps are supported; this exam
 
 ### Range with Steps and Marks
 
-For a single thumb, dots and marks from the minimum through the selected value receive `data-filled="true"`. For a range, only those between the first and last thumbs receive it, including the endpoints. In Rivet the filled state follows the thumbs while they move freely during a drag, the way the fill does.
+For a single thumb, dots and marks from the minimum through the selected value receive `data-filled="true"`. For a range, only those between the first and last thumbs receive it, including the endpoints. While a thumb is pulled between two steps, a dot counts as filled when the colour has reached it, and a mark when the value has.
 
 ::example{id=slider-range-with-steps-and-marks}
 
@@ -134,6 +135,16 @@ export default () => (
 Control the value with `value` and `onChange`. In Rivet, pass a signal to `value`: the slider writes it back.
 
 ::example{id=slider-controlled}
+
+### Set from Outside
+
+The value is there at once. Thumb and colour travel to it in about a quarter of a second, and the digits of the output roll. Another value on the way turns them round.
+
+::example{id=slider-presets}
+
+### The Value beside the Finger
+
+The output stands in the corner of the slider, away from the finger, so a pulled thumb also shows its value above it (at the left of a vertical slider). It stays inside the screen, and the values of two thumbs do not cover each other. A thumb with content of its own never has it. `showBubble={false}` turns it off.
 
 ### Custom Value Formatting
 
@@ -207,18 +218,24 @@ The Slider component uses these CSS classes ([View source styles](https://github
 - `.slider__step` - Individual step dot
 - `.slider__marks` - Mark label container after the track
 - `.slider__mark` - Individual value-positioned label
+- `.value-bubble` - Rivet: the value beside the finger
 
 #### State Classes
 
 - `.slider[data-disabled="true"]` - Disabled slider state
 - `.slider[data-orientation="vertical"]` - Vertical orientation
 - `.slider__thumb[data-dragging="true"]` - Thumb being dragged
+- `.slider__thumb[data-touched="true"]` - Rivet: a finger is on the thumb and has not moved far enough yet to pull it or to scroll
 - `.slider__thumb[data-focus-visible="true"]` - Thumb keyboard focused
 - `.slider__thumb[data-disabled="true"]` - Disabled thumb state
 - `.slider__track[data-fill-start="true"]` - Fill starts at beginning
 - `.slider__track[data-fill-end="true"]` - Fill ends at end
 - `.slider__step[data-filled="true"]` - Step dot within the selected interval
 - `.slider__mark[data-filled="true"]` - Mark label within the selected interval
+
+### CSS Variables
+
+- `--slider-thumb-length` (Rivet) - Length of the thumb along the track, `1.5rem` by default. The ends of the track and the marks follow it
 
 ### Indicator Data Attributes
 
@@ -260,6 +277,8 @@ See the [full module API](/api/rivetjs/ui/slider/) for every named export and pa
 | `orientation`     | `"horizontal" \| "vertical"`                                        | `"horizontal"` | The orientation of the slider                                                                                                                                   |
 | `isDisabled`      | `boolean`                                                           | -              | Whether the slider is disabled                                                                                                                                  |
 | `snap`            | `"release" \| "drag"`                                               | `"release"`    | Rivet: with a `step`, `"release"` lets the thumb follow the pointer and animates it to the closest step on release; `"drag"` steps during the drag (React Aria) |
+| `isAnimated`      | `boolean`                                                           | `true`         | Rivet: thumbs travel to a new place, digits roll, the track gives at its end. `false`: everything changes at once. Read once                                    |
+| `showBubble`      | `boolean`                                                           | `true`         | Rivet: the value beside the finger while a thumb is pulled. Needs `isAnimated`. Read once                                                                       |
 | `aria-label`      | `string`                                                            | -              | Accessibility label for the slider                                                                                                                              |
 | `aria-labelledby` | `string`                                                            | -              | ID of element that labels the slider                                                                                                                            |
 | `class`           | `string`                                                            | -              | Additional CSS classes                                                                                                                                          |
@@ -357,6 +376,7 @@ The Slider component implements the ARIA slider pattern and provides:
 - HTML form integration via hidden input elements
 - Internationalization support with locale-aware value formatting
 - Right-to-left (RTL) language support
+- A scroll that starts on the slider scrolls the page and changes nothing; a tap counts when the finger lifts
 - Step dots are decorative, hidden from assistive technology, and add no tab stops
 - Mark labels remain readable text and do not replace the slider's accessible label or value announcements
 

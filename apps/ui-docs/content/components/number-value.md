@@ -60,7 +60,9 @@ Additional exported parts: `NumberValue.Root`.
 
 ::example{id=number-value-sign-display}
 
-### Tabular Nums
+### Digit Width
+
+Every digit is equally wide, so columns line up and a number that changes does not push its neighbours. In running text, `isTabular={false}` gives the digits their natural width.
 
 ::example{id=number-value-tabular-nums}
 
@@ -72,7 +74,7 @@ Additional exported parts: `NumberValue.Root`.
 
 ### CSS Classes
 
-- `.number-value` - Inline wrapper; inherits size, weight and colour. Modifier `.number-value--tabular` (tabular numerals).
+- `.number-value` - Inline wrapper; inherits size, weight and colour. Modifier `.number-value--tabular` (digits of equal width, default).
 - `.number-value__prefix`, `.number-value__suffix` - Muted text at 0.75em around the number.
 - `.number-value__value` - The formatted number.
 
@@ -98,7 +100,7 @@ See the [full module API](/api/rivetjs/ui/number-value/) for every named export 
 | `maximumFractionDigits` | `number`                                                      | -            | Maximum fraction digits                                        |
 | `locale`                | `string`                                                      | -            | Overrides the `I18nProvider` locale                            |
 | `formatOptions`         | `Intl.NumberFormatOptions`                                    | -            | Merged over the convenience props                              |
-| `isTabular`             | `boolean`                                                     | `false`      | Tabular numerals                                               |
+| `isTabular`             | `boolean`                                                     | `true`       | Digits of equal width                                          |
 | `prefix` / `suffix`     | `Content`                                                     | -            | Text before / after the number                                 |
 | `children`              | `Content \| (formatted: string) => Content`                   | -            | Compound parts, or a render function                           |
 | `class`                 | `string`                                                      | -            | Additional CSS classes                                         |

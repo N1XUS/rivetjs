@@ -96,13 +96,18 @@ import { Heading } from "@rivetjs/cdk/heading";
 | `role` | `"dialog" \| "alertdialog"` | `"dialog"` | |
 | `aria-label`, `aria-labelledby` | `string` | title slot / trigger | Name without a title. A title `Heading` with its own `id` keeps it and the dialog's `aria-labelledby` follows it (React Aria `mergeIds`), in the server HTML too. |
 | `id`, `class`, `style` | | generated, `rv-Dialog` | `class` / `style` may be functions of the render props. |
-| `children` | content or `({ close }) => content` | none | `close` closes the enclosing overlay. Plain text children stay reactive. |
+| `children` | content or `({ close }) => content` | none | `close(options?: { into, isRemoved })` closes the enclosing overlay. Plain text children stay reactive. |
 
 ## Content and the close render prop
 
 A render function child receives `{ close }`: use it for content with handlers, as in the form above (submit, update a signal, `close()`), or put a `Button slot="close"` in the dialog.
 
 ::example{id=dialog-alert}
+
+In a modal with a [`motion`](modal.md#motion), `close` takes what the dialog has changed:
+
+- `close({ into: () => newRow })`: the dialog closes onto the new row, which fades in where it stands. A function is asked after the page has changed.
+- `close({ into: row, isRemoved: true })`: the dialog closes into the line where the deleted row was. Call it while the row is still in the page.
 
 ## Alert dialogs
 

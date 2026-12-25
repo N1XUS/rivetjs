@@ -1,10 +1,12 @@
 // Rivet-authored showcase (own content: an invented shop assistant with canned answers; no model is called).
 import { simulateStream, streamText } from "@rivetjs/cdk/chat";
+import { getAudioPeaks } from "@rivetjs/cdk/voice";
 import { Icon } from "@rivetjs/kit/icon";
 import { signal } from "@rivetjs/reactivity";
 import { For, Show } from "@rivetjs/runtime/dom";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 import { AppLayout } from "@rivetjs/ui/app-layout";
+import { AudioPlayer } from "@rivetjs/ui/audio-player";
 import { Card } from "@rivetjs/ui/card";
 import { Disclosure } from "@rivetjs/ui/disclosure";
 import { Meter } from "@rivetjs/ui/meter";
@@ -20,10 +22,12 @@ import { ChatTool } from "@rivetjs/ui/chat-tool";
 import type { ChatToolState } from "@rivetjs/ui/chat-tool";
 import { Chip } from "@rivetjs/ui/chip";
 import { Markdown } from "@rivetjs/ui/markdown";
+import { flyMessage } from "@rivetjs/ui/message-flight";
 import { PromptInput } from "@rivetjs/ui/prompt-input";
 import type { PromptInputStatus } from "@rivetjs/ui/prompt-input";
 import { PromptSuggestion } from "@rivetjs/ui/prompt-suggestion";
 import { Sidebar } from "@rivetjs/ui/sidebar";
+import { SpeechInput } from "@rivetjs/ui/speech-input";
 import { Status } from "@rivetjs/ui/status";
 import { TextShimmer } from "@rivetjs/ui/text-shimmer";
 import {
@@ -45,6 +49,8 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from "lucide";
+import { ARRIVAL, REMINDER, TRAIN } from "../voices.ts";
+import type { Voice } from "../voices.ts";
 
 export const head = { title: "Showcase: AI chat" };
 
@@ -55,8 +61,9 @@ type Source = { title: string; description: string };
 type Turn = {
   id: number;
   role: "user" | "assistant";
-  /** Markdown for answers, plain text for questions. */
+  /** Markdown for answers, plain text for questions, the spoken words of a voice message. */
   text: string;
+  voice?: Voice;
   files?: Attached[];
   tool?: Tool;
   sources?: Source[];
@@ -125,7 +132,29 @@ A 15% bundle with the tote would clear stock without discounting the runner, whi
   },
 ];
 const FALLBACK = "I can only answer from the shop's own numbers here. Try asking about *sales*, *restocking* or *discounts*.";
+const VOICE_NOTE = "Got your voice message. This demo has no model to listen to it, so press play to hear it yourself. The recording never left this page.";
 const FILES_NOTE = "This demo cannot open files, so I left the attachments unread. ";
+
+/** The recording, and under it what was said: not everybody can listen. */
+function VoiceMessage(props: { id: number; label: string; voice: Voice; text: string; class?: string; color?: "accent" | "current" }) {
+  return (
+    <ChatMessage.Bubble class={`w-80 gap-0 p-0 ${props.class ?? ""}`}>
+      <AudioPlayer
+        id={`voice-${props.id}`}
+        aria-label={props.label}
+        variant="compact"
+        waveformSpacing="tight"
+        color={props.color ?? "accent"}
+        class="bg-transparent shadow-none"
+        src={props.voice.src}
+        preload="none"
+        duration={props.voice.duration}
+        peaks={props.voice.peaks}
+      />
+      {props.text ? <p class="px-4 pb-3">{props.text}</p> : null}
+    </ChatMessage.Bubble>
+  );
+}
 
 function DetailCard(props: { title: string; section: string; children?: Content }) {
   return (
@@ -310,9 +339,18 @@ export default function ChatShowcase() {
     {
       id: 2,
       role: "assistant",
-      text: "**12 halo lamps** are in stock. At the current pace that lasts about 9 days; the 40 units from Harbourlight arrive on Monday.",
+      text: "**12 halo lamps** are in stock. At the current pace that lasts about 9 days; the 40 units from Harbourlight arrive on Monday. They are packed in Porto on Friday, if you want to see them first.",
       tool: { name: "inventory", input: { sku: "halo-lamp" }, output: { inStock: 12, perDay: 1.3, incoming: { units: 40, from: "Harbourlight", eta: "Mon" } } },
       sources: [{ title: "Inventory", description: "Stock levels, updated 9:40" }],
+    },
+    { id: 3, role: "user", text: "Which train gets me to Porto before noon?", voice: TRAIN },
+    { id: 4, role: "assistant", text: "The 08:02 arrives at 11:14. Shall I keep a window seat?", voice: ARRIVAL },
+    { id: 5, role: "user", text: "Yes, and remind me an hour before.", voice: REMINDER },
+    {
+      id: 6,
+      role: "assistant",
+      text: "Done: a window seat on the **08:02** on Friday, and a reminder at **7:02**.",
+      tool: { name: "trainSeat", input: { train: "08:02", seat: "window" }, output: { held: true, coach: 4, seat: "21A" } },
     },
   ]);
   const live = signal("");
@@ -322,15 +360,19 @@ export default function ChatShowcase() {
   const liked = signal<Record<number, "up" | "down">>({});
   const active = signal("c3");
 
-  const send = async (question: string) => {
+  let recorded: Voice | undefined;
+  /** Settles when the answer that is under way is complete. */
+  let answering: Promise<void> = Promise.resolve();
+
+  const send = (question: string, voice?: Voice) => {
     const text = question.trim();
-    if (!text || status() !== "ready") return;
+    if ((!text && !voice) || status() !== "ready") return;
     const attached = files();
     const id = turns().length ? turns()[turns().length - 1].id + 1 : 1;
-    const hit = ANSWERS.find((a) => a.match.test(text));
+    const hit = voice ? undefined : ANSWERS.find((a) => a.match.test(text));
     turns.set([
       ...turns(),
-      { id, role: "user", text, files: attached.length ? attached : undefined },
+      { id, role: "user", text, voice, files: attached.length ? attached : undefined },
       { id: id + 1, role: "assistant", text: "", tool: hit?.tool, sources: hit?.sources, live: true },
     ]);
     files.set([]);
@@ -338,13 +380,16 @@ export default function ChatShowcase() {
     status.set("submitted");
     const abort = new AbortController();
     controller.set(abort);
-    const answer = (attached.length ? FILES_NOTE : "") + (hit?.text ?? FALLBACK);
+    const answer = (attached.length ? FILES_NOTE : "") + (voice ? VOICE_NOTE : (hit?.text ?? FALLBACK));
+    answering = reply(id + 1, answer, abort.signal);
+  };
+  const reply = async (id: number, answer: string, signal: AbortSignal) => {
     await new Promise((resolve) => setTimeout(resolve, 700));
-    if (!abort.signal.aborted) {
+    if (!signal.aborted) {
       status.set("streaming");
-      await streamText(live, simulateStream(answer, { interval: 180, wordsPerChunk: 4, jitter: 0.6, signal: abort.signal }), { signal: abort.signal });
+      await streamText(live, simulateStream(answer, { interval: 180, wordsPerChunk: 4, jitter: 0.6, signal }), { signal });
     }
-    turns.set(turns().map((turn) => (turn.id === id + 1 ? { ...turn, text: live() || "Stopped.", live: false } : turn)));
+    turns.set(turns().map((turn) => (turn.id === id ? { ...turn, text: live() || "Stopped.", live: false } : turn)));
     status.set("ready");
   };
 
@@ -368,7 +413,10 @@ export default function ChatShowcase() {
               class="self-start"
               onPress={() => {
                 controller()?.abort();
-                for (const turn of turns()) for (const file of turn.files ?? []) if (file.src) URL.revokeObjectURL(file.src);
+                for (const turn of turns()) {
+                  if (turn.voice?.src.startsWith("blob:")) URL.revokeObjectURL(turn.voice.src);
+                  for (const file of turn.files ?? []) if (file.src) URL.revokeObjectURL(file.src);
+                }
                 turns.set([]);
                 active.set("");
               }}
@@ -437,7 +485,18 @@ export default function ChatShowcase() {
                         ))}
                       </ChatAttachmentGroup>
                     ) : null}
-                    <ChatMessage.Bubble class="bg-accent text-accent-foreground">{turn().text}</ChatMessage.Bubble>
+                    {turn().voice ? (
+                      <VoiceMessage
+                        id={turn().id}
+                        label="Your voice message"
+                        voice={turn().voice!}
+                        text={turn().text}
+                        color="current"
+                        class="bg-accent text-accent-foreground"
+                      />
+                    ) : (
+                      <ChatMessage.Bubble class="bg-accent text-accent-foreground">{turn().text}</ChatMessage.Bubble>
+                    )}
                   </ChatMessage.User>
                 ) : (
                   <ChatMessage.Assistant isStreaming={() => turn().live === true}>
@@ -461,7 +520,11 @@ export default function ChatShowcase() {
                       <Show when={() => turn().live === true && status() === "submitted"}>
                         <TextShimmer class="text-muted">Looking at your shop data…</TextShimmer>
                       </Show>
-                      <Markdown content={() => (turn().live ? live() : turn().text)} isStreaming={() => turn().live === true} />
+                      {turn().voice ? (
+                        <VoiceMessage id={turn().id} label="Voice answer" voice={turn().voice!} text={turn().text} />
+                      ) : (
+                        <Markdown content={() => (turn().live ? live() : turn().text)} isStreaming={() => turn().live === true} />
+                      )}
                       <ChatMessage.Actions>
                         <ChatMessageActions aria-label="Answer actions">
                           <ChatMessageActions.Copy aria-label="Copy answer" text={() => turn().text} />
@@ -502,13 +565,20 @@ export default function ChatShowcase() {
             {/* One scrolling row; padding cancelled by negative margin so the pills' focus ring is not clipped by the scroller. */}
             <PromptSuggestion.Items class="-m-1 flex-nowrap scroll-px-1 overflow-x-auto p-1">
               {SUGGESTIONS.map((s, i) => (
-                <PromptSuggestion.Item id={`suggest-${i}`} class="shrink-0" onPress={() => void send(s)}>
+                <PromptSuggestion.Item
+                  id={`suggest-${i}`}
+                  class="shrink-0"
+                  onPress={(event) => {
+                    flyMessage(event.target);
+                    void send(s);
+                  }}
+                >
                   {s}
                 </PromptSuggestion.Item>
               ))}
             </PromptSuggestion.Items>
           </PromptSuggestion>
-          <PromptInput status={() => status()} onSubmit={(value) => void send(value)} onStop={() => controller()?.abort()}>
+          <PromptInput status={() => status()} flight={flyMessage} onSubmit={(value) => void send(value)} onStop={() => controller()?.abort()}>
             <ChatAttachmentInput
               onFilesSelected={(picked) =>
                 files.set([
@@ -551,6 +621,29 @@ export default function ChatShowcase() {
                         <ChatAttachmentInput.Trigger />
                       </PromptInput.ToolbarStart>
                       <PromptInput.ToolbarEnd>
+                        {/* The real microphone. Done sends the recording as a message; nothing leaves the page. */}
+                        <SpeechInput
+                          id="chat-voice"
+                          variant="composer"
+                          waveformSpacing="tight"
+                          maxDuration={60_000}
+                          isDisabled={status() !== "ready"}
+                          labels={{
+                            dictate: "Record a voice message",
+                            cancel: "Discard the recording",
+                            transcribing: "Sending…",
+                            failed: "Could not send the message",
+                          }}
+                          onTranscribe={async ({ audio, duration, signal }) => {
+                            const peaks = await getAudioPeaks(audio, 96, signal);
+                            // A suggestion pressed while you spoke is answered first.
+                            while (status() !== "ready") await answering;
+                            signal.throwIfAborted();
+                            recorded = { src: URL.createObjectURL(audio), duration, peaks };
+                            return "Voice message sent";
+                          }}
+                          onText={() => send("", recorded)}
+                        />
                         <PromptInput.Send id="chat-send" />
                       </PromptInput.ToolbarEnd>
                     </PromptInput.Toolbar>

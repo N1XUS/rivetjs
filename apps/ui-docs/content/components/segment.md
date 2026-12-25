@@ -32,7 +32,7 @@ export default function Range() {
 }
 ```
 
-Each `Segment.Item` needs an `id`: it is the item's key in the selection. The indicator renders inside the selected item and moves with CSS transitions (`translate`, `width`, `height`); with `prefers-reduced-motion` it jumps.
+Each `Segment.Item` needs an `id`: it is the item's key in the selection. The indicator renders inside the selected item and glides to the next one; a word is dark exactly where it covers it. It can also be pulled along the items. When items change their width with the selection, items, mark and track move together. `isAnimated={false}` or `prefers-reduced-motion`: it jumps.
 
 Additional exported parts: `Segment.Root`.
 
@@ -53,6 +53,12 @@ Additional exported parts: `Segment.Root`.
 Pass a two-way `Signal<Key | null>` as `selectedKey`: the Segment writes the new key on selection, and writing the signal moves the selection. A plain key is controlled (only `onSelectionChange` reports the press).
 
 ::example{id=segment-controlled}
+
+### Pull
+
+The mark can be pulled from item to item, with a finger or a mouse. The choice is made on release.
+
+::example{id=segment-pull}
 
 ### Disabled
 
@@ -125,6 +131,7 @@ See the [full module API](/api/rivetjs/ui/segment/) for every named export and p
 | `defaultSelectedKey`   | `Key`                                    | -           | Initially selected key (uncontrolled)                 |
 | `onSelectionChange`    | `(key: Key) => void`                     | -           | Called with the newly selected key                    |
 | `allowsEmptySelection` | `boolean`                                | `false`     | Pressing the selected item again clears the selection |
+| `isAnimated`           | `boolean`                                | `true`      | The mark glides and can be pulled. `false`: it jumps  |
 | `isDisabled`           | `boolean`                                | `false`     | Disables every item                                   |
 | `class`                | `string` \| render-prop function         | -           | Additional CSS classes                                |
 

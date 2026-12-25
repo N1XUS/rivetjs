@@ -1,6 +1,6 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/range-calendar/invalid.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
-import { Description } from "@rivetjs/ui/description";
 import { RangeCalendar } from "@rivetjs/ui/range-calendar";
+import { TextSwap } from "@rivetjs/ui/text-swap";
 
 export const head = { title: "RangeCalendar: Invalid" };
 
@@ -17,6 +17,7 @@ export function Invalid() {
   const isInvalid = () => {
     const range = value();
 
+    // The nights between the two days.
     return range != null && parseDate(range.end).compare(parseDate(range.start)) > 7;
   };
 
@@ -33,11 +34,9 @@ export function Invalid() {
           <RangeCalendar.GridBody>{(date) => <RangeCalendar.Cell date={date} />}</RangeCalendar.GridBody>
         </RangeCalendar.Grid>
       </RangeCalendar>
-      {isInvalid() ? (
-        <p class="text-sm text-danger">Maximum stay duration is 1 week</p>
-      ) : (
-        <Description class="text-center">Select a stay of up to 7 days</Description>
-      )}
+      <p class={`text-center text-sm transition-colors motion-reduce:transition-none ${isInvalid() ? "text-danger" : "text-muted"}`} role="status">
+        <TextSwap animation="status">{isInvalid() ? "Maximum stay is 7 nights" : "Select a stay of up to 7 nights"}</TextSwap>
+      </p>
     </div>
   );
 }

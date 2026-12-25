@@ -1,7 +1,8 @@
 // Rivet-authored showcase (own content: a fictional shop, invented products, prices and reviews).
 // Product photos: AI-generated sample images (examples/_assets/README.md).
+import { attachListMotion, type ListMotionController } from "@rivetjs/cdk/list-motion";
 import { Icon } from "@rivetjs/kit/icon";
-import { signal } from "@rivetjs/reactivity";
+import { onCleanup, signal } from "@rivetjs/reactivity";
 import { For } from "@rivetjs/runtime/dom";
 import { Picture } from "@rivetjs/runtime/image";
 import { Avatar } from "@rivetjs/ui/avatar";
@@ -82,8 +83,14 @@ export function Storefront() {
   const shipping = () => (subtotal() >= 100 || subtotal() === 0 ? 0 : 8) + (delivery() === "express" ? 12 : 0);
   const add = (id: string) =>
     bag.update((lines) => (lines.some((l) => l.id === id) ? lines.map((l) => (l.id === id ? { ...l, qty: l.qty + 1 } : l)) : [...lines, { id, qty: 1 }]));
-  const setQty = (id: string, qty: number) =>
+  let motion: ListMotionController | undefined;
+  onCleanup(() => motion?.destroy());
+  const setQty = (id: string, qty: number) => {
+    // A line that goes closes where it was, the ones below follow it up.
+    const rows = document.getElementById("cart-lines");
+    if (qty <= 0 && rows) (motion ??= attachListMotion()).before({ rows });
     bag.update((lines) => (qty <= 0 ? lines.filter((l) => l.id !== id) : lines.map((l) => (l.id === id ? { ...l, qty } : l))));
+  };
   const openAt = (at: "cart" | "checkout") => {
     bagOpen.set(false);
     if (at === "checkout") placed.set(false);
@@ -290,7 +297,7 @@ export function Storefront() {
                   <ItemCardGroup id="cart-lines" variant="transparent" aria-label="Cart lines">
                     <For each={bag()} by={(line) => line.id}>
                       {(line) => (
-                        <ItemCard data-line={line().id} class="px-0">
+                        <ItemCard data-line={line().id} data-key={line().id} class="px-0">
                           <ItemCard.Icon class="size-14 overflow-hidden bg-surface-secondary">
                             <Picture image={productOf(line().id).image} alt="" sizes="3.5rem" class="size-full object-cover" />
                           </ItemCard.Icon>

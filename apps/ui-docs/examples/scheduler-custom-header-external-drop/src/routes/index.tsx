@@ -18,7 +18,7 @@ export function PlannerDemo() {
   const dropped = signal("Drop a backlog task onto a day.");
   const view = signal<SchedulerView>("month");
   return (
-    <section class="grid min-w-0 gap-3">
+    <section class="grid min-w-0 grid-cols-1 gap-3">
       <DropListGroup>
         <DropList
           id="backlog"

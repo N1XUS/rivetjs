@@ -6,6 +6,7 @@ import { ChatConversation } from "@rivetjs/ui/chat-conversation";
 import { ChatMessage } from "@rivetjs/ui/chat-message";
 import { ChatMessageActions } from "@rivetjs/ui/chat-message-actions";
 import { Markdown } from "@rivetjs/ui/markdown";
+import { flyMessage } from "@rivetjs/ui/message-flight";
 import { PromptInput } from "@rivetjs/ui/prompt-input";
 import type { PromptInputStatus } from "@rivetjs/ui/prompt-input";
 import { PromptSuggestion } from "@rivetjs/ui/prompt-suggestion";
@@ -63,7 +64,7 @@ export function AiChat() {
     status.set("ready");
   };
   return (
-    <div class="flex h-[34rem] w-full max-w-2xl flex-col gap-3">
+    <div class="flex h-[calc(100dvh-3rem)] w-full max-w-2xl flex-col gap-3 sm:max-h-[34rem]">
       <ChatConversation id="ai-thread" class="min-h-0 flex-1" scrollButton isStreaming={() => status() !== "ready"}>
         <ChatConversation.Content>
           <For each={turns} by={(turn: Turn) => turn.id}>
@@ -95,13 +96,20 @@ export function AiChat() {
       </ChatConversation>
       <PromptSuggestion>
         <PromptSuggestion.Items>
-          <PromptSuggestion.Item id="ask-resume" onPress={() => void ask("How does a page resume?")}>
-            How does a page resume?
-          </PromptSuggestion.Item>
-          <PromptSuggestion.Item onPress={() => void ask("What are signals?")}>What are signals?</PromptSuggestion.Item>
+          {["How does a page resume?", "What are signals?"].map((question, i) => (
+            <PromptSuggestion.Item
+              id={i ? "ask-signals" : "ask-resume"}
+              onPress={(event) => {
+                flyMessage(event.target);
+                void ask(question);
+              }}
+            >
+              {question}
+            </PromptSuggestion.Item>
+          ))}
         </PromptSuggestion.Items>
       </PromptSuggestion>
-      <PromptInput status={() => status()} onSubmit={(value) => void ask(value)} onStop={() => controller()?.abort()}>
+      <PromptInput status={() => status()} flight={flyMessage} onSubmit={(value) => void ask(value)} onStop={() => controller()?.abort()}>
         <PromptInput.Shell>
           <PromptInput.Content>
             <PromptInput.TextArea id="ai-prompt" placeholder="Ask about Rivet" />

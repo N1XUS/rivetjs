@@ -85,13 +85,14 @@ For hundreds of sections, render a fixed window of bars around the active one an
 
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `floating-toc-trigger`, `floating-toc-content`.
+The component’s parts emit these additional `data-slot` values: `floating-toc-trigger`, `floating-toc-content`, `floating-toc-list`.
 
 ### CSS Classes
 
 - `.floating-toc__trigger` - The bar stack; hover / press target.
 - `.floating-toc__bar` - One section bar (the line is `::after`).
-- `.floating-toc__content` - The floating list.
+- `.floating-toc__content` - The floating box: corner, shadow and width of a [Dropdown](/components/dropdown/).
+- `.floating-toc__list` - The rows inside it; scrolls.
 - `.floating-toc__item` - One section entry.
 
 ### Data Attributes
@@ -105,6 +106,7 @@ The component’s parts emit these additional `data-slot` values: `floating-toc-
 
 - `--floating-toc-bar-width` (16px), `--floating-toc-bar-active-width` (24px), `--floating-toc-bar-height` (2px), `--floating-toc-bar-level-step` (3px), `--floating-toc-bar-gap` (12px) on the trigger.
 - `--floating-toc-item-indent` (0.75rem) on the content; `--floating-toc-level` on each bar and item (set from `level`).
+- `--floating-toc-inner` on the content - Corner of the rows: the corner of the box minus its padding.
 
 ## API Reference
 
@@ -138,6 +140,10 @@ A cdk `Button` (`aria-label` defaults to "Table of contents"). `data-placement` 
 ### FloatingToc.Content
 
 The cdk `Popover` (`offset` 8, placement from the root: `"left top"` for a right TOC, `"right top"` for a left one; flips when there is no room). Hover mode: a non-modal popover (no dialog role, so `id` is not rendered); press mode: a dialog.
+
+| Prop         | Type      | Default | Description                                                                                                             |
+| ------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `isAnimated` | `boolean` | `true`  | The panel comes out of the bars and goes back into them, one mark follows the pointer. `false`: a short fade. Read once |
 
 ### FloatingToc.Item
 

@@ -25,6 +25,7 @@ related: [components/color-slider, components/color-wheel, components/color-pick
 | --- | --- |
 | `ColorArea` | the gradient container (`role="group"`); press anywhere to move the thumb there |
 | `ColorThumb` (`@rivetjs/cdk/color-thumb`) | the draggable thumb; holds the two visually hidden range inputs |
+| `ColorAreaLine` | optional, with `values`: the line through the thumbs |
 
 ## Import
 
@@ -32,6 +33,42 @@ related: [components/color-slider, components/color-wheel, components/color-pick
 import { ColorArea } from "@rivetjs/cdk/color-area";
 import { ColorThumb } from "@rivetjs/cdk/color-thumb";
 ```
+
+## Touch
+
+- A swipe up or down that starts on the area scrolls the page and changes nothing (`touch-action: pan-y`).
+- A tap moves the thumb when the finger lifts; a sideways pull brings it to the finger, and it follows in every direction from there.
+- On the thumb the finger moves it at once, both ways.
+- A mouse press acts at once, as upstream.
+
+## Several colors
+
+`values` puts a list of colors on one area: one `ColorThumb` with an `index` for each, and `ColorAreaLine` if a line should connect them. Every thumb has its own inputs and drag, so two fingers can hold two of them; a press takes the closest.
+
+```tsx
+import { signal } from "@rivetjs/reactivity";
+import { ColorArea, ColorAreaLine } from "@rivetjs/cdk/color-area";
+import { ColorThumb } from "@rivetjs/cdk/color-thumb";
+
+const colors = signal<string[]>(["hsb(12, 82%, 100%)", "hsb(268, 62%, 88%)"]);
+
+export default () => (
+  <ColorArea aria-label="Stop" values={colors} colorSpace="hsb" xChannel="hue" yChannel="saturation">
+    <ColorAreaLine />
+    <ColorThumb index={0} />
+    <ColorThumb index={1} />
+  </ColorArea>
+);
+```
+
+With `soloIndex` one color stays in play: the other thumbs lie on it with `data-merged` and disabled inputs, and keep their colors.
+
+## Edges and glide
+
+| Custom property | Default | |
+| --- | --- | --- |
+| `--rv-color-area-inset` | `0px` | How far the middle of the thumb stays from the edges. Half the thumb keeps it inside. Gradient, thumb and pointer all end there, so the color under the thumb is always the one it stands for. Pixels, or any length once registered with `@property`. |
+| `--rv-color-area-glide` | `0s` | How long the thumb takes to a press far away. The color changes at once, and the thumb follows the pointer meanwhile. Off with reduced motion. |
 
 ## Props
 
@@ -41,6 +78,11 @@ import { ColorThumb } from "@rivetjs/cdk/color-thumb";
 | `defaultValue` | `string \| Color` | `"#ffffff"` (upstream default) | Uncontrolled. |
 | `colorSpace` | `"rgb" \| "hsl" \| "hsb"` | the value's space | |
 | `xChannel`, `yChannel` | `ColorChannel` | the space's 2nd / 3rd channel | e.g. `"saturation"`, `"brightness"`, `"red"`. |
+| `values` | `string[] \| Signal<string[]> \| () => string[]` | none | Several colors instead of `value`; a Signal is written back. Whether there is a list is read once. |
+| `defaultValues` | `(string \| Color)[]` | none | Uncontrolled list. |
+| `soloIndex` | `number` | none | Only this color of the list is in play. |
+| `axis` | `"x"` | none | The area is a scale from left to right: the thumb stays at half height and the y channel is never written. |
+| `valueText` | `(color: Color, axis: "x" \| "y") => string` | channel and value | What a screen reader says for the color. |
 | `isDisabled` | `boolean` | `false` | |
 | `xName`, `yName`, `form` | `string` | none | Names of the hidden inputs for form submission. |
 | `id`, `slot` | `string` | | |
@@ -58,6 +100,8 @@ import { ColorThumb } from "@rivetjs/cdk/color-thumb";
 | --- | --- | --- |
 | `onChange` | `(color: Color) => void` | on every change (drag, key) |
 | `onChangeEnd` | `(color: Color) => void` | when a drag or key press ends |
+| `onValuesChange` | `(colors: Color[], index: number) => void` | a color of the list changes |
+| `onValuesChangeEnd` | `(colors: Color[], index: number) => void` | the user lets go of a color of the list |
 
 ### Render props
 
@@ -66,7 +110,7 @@ import { ColorThumb } from "@rivetjs/cdk/color-thumb";
 | `isDisabled` | `() => boolean` | `[data-disabled]` |
 | `state` | `ColorAreaState` (`@rivetjs/cdk/color`) | |
 
-`ColorThumb` render props: `color()`, `isDragging()` `[data-dragging]`, `isHovered()` `[data-hovered]`, `isFocused()` `[data-focused]`, `isFocusVisible()` `[data-focus-visible]`, `isDisabled()` `[data-disabled]`.
+`ColorThumb` render props: `color()`, `isDragging()` `[data-dragging]`, `isHovered()` `[data-hovered]`, `isFocused()` `[data-focused]`, `isFocusVisible()` `[data-focus-visible]`, `isMerged()` `[data-merged]`, `isDisabled()` `[data-disabled]`.
 
 ## Channels, events and disabled
 
@@ -127,5 +171,5 @@ The gradient, thumb position and the hidden inputs' visually-hidden styles are i
 | `colorAreaProps` + `colorArea*` handlers (`@rivetjs/cdk/color-area/behaviour`) | react-aria `useColorArea`, `useColorAreaGradient` |
 | `createColorAreaState` (`@rivetjs/cdk/color`) | react-stately `useColorAreaState` |
 
-Deviations: `className` → `class`; render props are accessors; hook results are attribute bags + free handler functions.
+Deviations: `className` → `class`; render props are accessors; hook results are attribute bags + free handler functions; on touch the area lets the page scroll and acts on lift (upstream: `touch-action: none`, acts on press); `values`, `soloIndex`, `axis`, `valueText`, `ColorAreaLine`, `--rv-color-area-inset` and `--rv-color-area-glide` are additions.
 

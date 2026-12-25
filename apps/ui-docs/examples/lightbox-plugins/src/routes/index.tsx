@@ -1,4 +1,3 @@
-// Rivet-authored demo (Lightbox is a Rivet addition: yet-another-react-lightbox behaviour from @rivetjs/cdk/lightbox, HeroUI look).
 import { signal } from "@rivetjs/reactivity";
 import {
   Lightbox,

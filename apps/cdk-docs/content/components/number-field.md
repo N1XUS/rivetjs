@@ -57,6 +57,8 @@ import { Button } from "@rivetjs/cdk/button";
 | `commitBehavior` | `"snap" \| "validate"` | `"snap"` | `"validate"` keeps out-of-range or off-step text and reports it as invalid instead of snapping it. |
 | `isDisabled` / `isReadOnly` | `boolean \| () => boolean` | `false` | |
 | `isRequired`, `isInvalid`, `validate`, `validationBehavior` | | `validationBehavior: "native"` | See [Form](form.md); errors come from `minValue` / `maxValue` / `step`, `isRequired` and `validate`. |
+| `valueLabel` | `(value: number) => string \| undefined` | none | Rivet: words for a value that means something of its own (`"Off"` for 0). See [Words for values](#words-for-values). |
+| `motion` | `NumberFieldMotion` | none | Rivet: how steps look and how a held button counts. See [Motion](#motion). Read once at mount. |
 | `isWheelDisabled` | `boolean` | `false` | Turns off wheel stepping. |
 | `incrementAriaLabel` / `decrementAriaLabel` | `string` | `"Increase"` / `"Decrease"` (localized) | |
 | `name`, `form` | `string` | none | Submits the raw number with a hidden input. |
@@ -84,6 +86,49 @@ import { Button } from "@rivetjs/cdk/button";
 `formatOptions` decides what the user sees and what the parser accepts. Typing characters that are not part of a valid partial number is blocked. On commit the text is parsed, clamped and snapped, then formatted again (`13.26` becomes `13.5 cm` with `step={0.5}`). With `name`, a hidden input submits the plain number.
 
 ::example{id=number-field-format}
+
+## Words for values
+
+`valueLabel` returns the words for a value, or `undefined` for a plain number. A step announces them. The input keeps the number, because it can be typed; `<Text slot="valueLabel">` in the field shows the words and describes the input while there are any:
+
+```tsx
+<NumberField defaultValue={0} minValue={0} valueLabel={(value) => (value === 0 ? "Off" : undefined)}>
+  <Label>Fan</Label>
+  <Group>
+    <Button slot="decrement">Less</Button>
+    <Input />
+    <Button slot="increment">More</Button>
+  </Group>
+  <Text slot="valueLabel">{fan() === 0 ? "Off" : ""}</Text>
+</NumberField>
+```
+
+## Motion
+
+Without `motion` the field steps as React Aria does, and none of the code below is loaded. Every part can be left out:
+
+| Part | From `@rivetjs/cdk/number-field` | What it does |
+| --- | --- | --- |
+| `hold` | `holdNumber(press, button, options)` | A held button counts after 350 ms, faster and faster, with the number above a finger or a pen. |
+| `roll`, `settle` | `rollInput`, `settleInput` | Digits roll on a step and for a number from outside. Typing is never animated. Give both or none. |
+| `refuse` | `nudgeInput` | The number nudges when a step has no room. |
+| `pull` | `pullNumber` | The label is pulled sideways, one step for three pixels. Give the label `touch-action: pan-y`. |
+
+::example{id=number-field-motion}
+
+`holdNumber` takes the field's own number (`{ ...number }`) and:
+
+| Option | Default | |
+| --- | --- | --- |
+| `turn(n)` | required | Does step number `n`. Returns whether there is room for more. `number.step(heldStep(n))` takes one, then five, then ten steps at once. |
+| `delay` | `350` | How long the button is held until it counts, in ms. |
+| `rest(n)` | from 110 down to 45 | The pause after step number `n`, in ms. |
+| `class` | `rv-NumberLift` | Class of the number above the finger. |
+| `onCount(isCounting)` | none | It counts now, or has stopped. |
+
+- Counting ends when the finger lifts, when the page scrolls, when the window loses the focus, and when the field is disabled or removed.
+- The input keeps its text, caret and focus. A picture of the text rolls above it, so give the element around the input `position: relative` when it scrolls, and the input `font-kerning: none` (the digits stand one by one while they roll). Font, size, spacing, padding and zoom are read from the input.
+- With `prefers-reduced-motion: reduce` nothing rolls or nudges; a held button counts and the number above the finger fades.
 
 ## DOM events and attributes
 
@@ -140,4 +185,4 @@ Deviations: `className` is `class`; render props are accessors; `value` takes a 
 
 ## Not yet supported
 
-- A stepper button that becomes disabled while it is held keeps spinning until release (Button does not yet cancel a press on disable).
+- A stepper button that becomes disabled while it is held keeps spinning until release (Button does not yet cancel a press on disable). With `motion.hold` it stops.

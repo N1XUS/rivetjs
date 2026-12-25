@@ -36,14 +36,14 @@ const time = signal<string | null>("07:30:00");
 
 ## Anatomy
 
-| Part | Element | Notes |
-| --- | --- | --- |
-| `TimePicker` (`.Root`) | TimeField root | `.time-picker`; holds the time value and the open state (`isOpen`, `defaultOpen`, `onOpenChange`). |
-| `TimeField.Group` / `.Input` / `.Segment` / `.Suffix` | [DateInputGroup](/components/date-input-group/) parts | The segmented time input. |
-| `TimePicker.Trigger` | `button` | `.time-picker__trigger`; toggles the popover, disabled with a disabled or read-only field. Needs an `aria-label`. |
-| `TimePicker.TriggerIndicator` | `span` | `.time-picker__trigger-indicator`; default icon lucide `Clock`. |
-| `TimePicker.Popover` | `div role="dialog"` on the overlay layer | `.time-picker__popover`; `placement="bottom end"` by default. No children = the default Wheels. |
-| `TimePicker.Wheels` | drums, each `role="spinbutton"` | `.time-picker__wheels` / `__wheel` / `__item`; `autoFocus` by default. |
+| Part                                                  | Element                                               | Notes                                                                                                             |
+| ----------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `TimePicker` (`.Root`)                                | TimeField root                                        | `.time-picker`; holds the time value and the open state (`isOpen`, `defaultOpen`, `onOpenChange`).                |
+| `TimeField.Group` / `.Input` / `.Segment` / `.Suffix` | [DateInputGroup](/components/date-input-group/) parts | The segmented time input.                                                                                         |
+| `TimePicker.Trigger`                                  | `button`                                              | `.time-picker__trigger`; toggles the popover, disabled with a disabled or read-only field. Needs an `aria-label`. |
+| `TimePicker.TriggerIndicator`                         | `span`                                                | `.time-picker__trigger-indicator`; default icon lucide `Clock`.                                                   |
+| `TimePicker.Popover`                                  | `div role="dialog"` on the overlay layer              | `.time-picker__popover`; `placement="bottom end"` by default. No children = the default Wheels.                   |
+| `TimePicker.Wheels`                                   | drums, each `role="spinbutton"`                       | `.time-picker__wheels` / `__wheel` / `__item`; `autoFocus` by default.                                            |
 
 ## Examples
 
@@ -61,17 +61,21 @@ The drums follow the field: the locale's hour cycle and digits, `granularity`, a
 
 `isOpen` (a value, a Signal or an accessor) with `onOpenChange`, or `defaultOpen`, controls the popover from outside, for example to open it from another button.
 
+### Motion
+
+The panel comes out of the field and goes back into it. It stands under the whole field, not under the button. `isAnimated={false}` on `TimePicker.Popover` leaves a short fade. Reduced motion is respected.
+
 ### Popover content
 
 Pass the popover content as a render function (`{() => <TimePicker.Wheels />}`): nothing inside it renders before the popover first opens. Add your own content next to the Wheels (a "Now" button, a hint) in the same function.
 
 ## Styling Reference
 
-| Class | Part |
-| --- | --- |
-| `.time-picker` | Root. |
-| `.time-picker__trigger`, `.time-picker__trigger-indicator` | Trigger and its icon. |
-| `.time-picker__popover` | Popover. |
+| Class                                                               | Part                                                                                          |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `.time-picker`                                                      | Root.                                                                                         |
+| `.time-picker__trigger`, `.time-picker__trigger-indicator`          | Trigger and its icon.                                                                         |
+| `.time-picker__popover`                                             | Popover.                                                                                      |
 | `.time-picker__wheels`, `.time-picker__wheel`, `.time-picker__item` | Drum container, one drum, one row (`TimePicker.Wheels` `class` / `wheelClass` / `itemClass`). |
 
 The input shell is styled as a [DateInputGroup](/components/date-input-group/#styling-reference).
@@ -86,7 +90,7 @@ The root accepts [TimeField props](/components/time-field/#api-reference) plus:
 | `defaultOpen`  | `boolean`                                       | `false`      |
 | `onOpenChange` | `(isOpen: boolean) => void`                     | unset        |
 
-Trigger accepts Button props; TriggerIndicator accepts children, class and a render function. Popover accepts the cdk Popover props and defaults to `placement="bottom end"`; omitted children render Wheels. Wheels accepts the cdk TimeWheels props (`minuteStep`, `secondStep`, `loop` default `true`, `visibleItems` default 5, `aria-label`) and defaults to `autoFocus={true}`.
+Trigger accepts Button props; TriggerIndicator accepts children, class and a render function. Popover accepts the cdk Popover props and defaults to `placement="bottom end"` and `shouldPush` (with no room on either side it moves over the field, the wheels stay whole); omitted children render Wheels. Wheels accepts the cdk TimeWheels props (`minuteStep`, `secondStep`, `loop` default `true`, `visibleItems` default 5, `aria-label`) and defaults to `autoFocus={true}`.
 
 ## Accessibility
 

@@ -256,7 +256,7 @@ export default function MailShowcase() {
     <div class="mx-auto h-[760px] max-w-6xl">
       <Toast.Provider />
       {/* A card-sized app shell: `contained` keeps the sidebar inside the bordered box (an icon rail when collapsed, a sheet below 768 px). */}
-      <Sidebar.Provider contained class="h-full rounded-2xl border border-separator bg-surface text-sm">
+      <Sidebar.Provider contained class="h-full rounded-2xl [--sidebar-item-radius:8px] border border-separator bg-surface text-sm">
         <Sidebar id="mail-folders" collapsible="icon" aria-label="Folders">
           <Sidebar.Header>
             <Sidebar.Menu>

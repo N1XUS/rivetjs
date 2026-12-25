@@ -82,6 +82,8 @@ Hooks for your own markup: `@rivetjs/cdk/menu/behaviour` (`menuTriggerProps(prop
 | `selectionMode` | `"none" \| "single" \| "multiple"` | `"none"` | |
 | `selectedKeys`, `defaultSelectedKeys`, `onSelectionChange` | `Selection` | none | Value or Signal. |
 | `disabledKeys` | `Iterable<Key>` | none | |
+| `beforeRowsChange` | `(change: RowsChange) => void` | none | Called right before items are filtered, for [list motion](../foundations/list-motion.md). Not with a virtualizer. |
+| `rowMark` | `RowMark` | none | `attachRowMark` of [row mark](../foundations/row-mark.md): one mark under the pointer. |
 | `shouldCloseOnSelect` | `boolean` | `true` (`false` for multiple selection) | |
 | `autoFocus` | `boolean \| "first" \| "last"` | set by MenuTrigger | |
 | `escapeKeyBehavior` | `"clearSelection" \| "none"` | `"clearSelection"` | |
@@ -107,7 +109,7 @@ Hooks for your own markup: `@rivetjs/cdk/menu/behaviour` (`menuTriggerProps(prop
 ### MenuSection, SubmenuTrigger, MenuLoadMoreItem
 
 - `MenuSection`: own `selectionMode` / `selectedKeys` / `defaultSelectedKeys` / `onSelectionChange` / `disallowEmptySelection` / `shouldCloseOnSelect`; `items` + render function.
-- `SubmenuTrigger`: `delay` (ms before hover opens, default 200); children = trigger `MenuItem` + `Popover`.
+- `SubmenuTrigger`: `delay` (ms before hover opens, default 200); children = trigger `MenuItem` + `Popover`; `drillIn` ([panel motion](../foundations/panel-motion.md)): the submenu opens in the panel of its parent on touch and in narrow windows.
 - `MenuLoadMoreItem`: `onLoadMore`, `isLoading` (value or accessor), `scrollOffset`.
 
 ## Content

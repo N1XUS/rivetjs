@@ -10,6 +10,7 @@ related: [components/button, components/tooltip, components/avatar]
 
 Notes:
 
+- The panel comes out of its trigger: it starts at the edge and with the width of the button, runs to its size, and goes back the same way. Close it halfway and it turns round from where it is. Nothing moves when it is open from the start.
 - `class`, not `className`. `isOpen` takes a signal (two-way: dismissing writes `false` back).
 - The popover renders in Rivet's div overlay layer (no native `popover` / top layer); an open popover is in the server HTML.
 - `Popover.Arrow`'s default tip is a CSS-shaped `span` filled with `var(--overlay)`. A custom arrow child is not cloned: give it `data-slot="popover-overlay-arrow"` so the placement rotation applies.
@@ -86,6 +87,14 @@ Additional exported parts: `Popover.Root`.
 
 A `Popover.Dialog` inside a Content without `dialog={false}` renders only its children (the Content already made the dialog), so its own props do not apply.
 
+### Without Motion
+
+`isAnimated={false}` on `Popover.Content` keeps the short CSS fade. With reduced motion set in the system there is only a 100 ms fade either way.
+
+### Shared Parts
+
+A picture that is on the trigger and in the panel can grow out of the trigger: give both the same `data-shared` name. See [HoverCard](/components/hover-card/#shared-picture).
+
 ## Customization
 
 ### Tailwind CSS
@@ -136,6 +145,7 @@ The component supports animation states:
 
 - **Entering**: `[data-entering]` - Applied during popover appearance
 - **Exiting**: `[data-exiting]` - Applied during popover disappearance
+- **Moved by script**: `[data-motion]` - Set unless `isAnimated={false}`. Keep CSS transitions of your own under `:not([data-motion])`
 - **Placement**: `[data-placement="*"]` - Applied based on popover position
 - **Focus**: `:focus-visible` or `[data-focus-visible="true"]`
 
@@ -161,7 +171,9 @@ See the [full module API](/api/rivetjs/ui/popover/) for every named export and p
 | `dialog`     | `boolean`                                               | `true`     | Rivet: wrap the content in a `Popover.Dialog`; `false` = write your own |
 | `placement`  | `"top" \| "bottom" \| "left" \| "right"` (and variants) | `"bottom"` | Placement of the popover                                                |
 | `offset`     | `number`                                                | `8`        | Distance from the trigger element                                       |
-| `shouldFlip` | `boolean`                                               | `true`     | Whether popover can change orientation to fit                           |
+| `shouldFlip` | `boolean \| "always"`                                   | `true`     | Other side when there is no room; an open popover keeps its side. `"always"`: chosen anew when its content changes |
+| `shouldPush` | `boolean`                                               | `false`    | Rivet: with no room on either side, move over the trigger instead of scrolling inside |
+| `isAnimated` | `boolean`                                               | `true`     | Rivet: comes out of the trigger. `false`: a CSS fade. Read once         |
 | `class`      | `string`                                                | -          | Additional CSS classes                                                  |
 | `render`     | `DOMRenderFunction<"div", PopoverRenderProps>`          | -          | Overrides the default DOM element with a custom render function.        |
 
@@ -193,7 +205,7 @@ Inside a `Popover.Content` that folds its dialog (no `dialog={false}`), `Popover
 
 ## Accessibility
 
-The content is a `dialog` labelled by `Popover.Heading`; focus moves into it on open and returns to the trigger on close. Escape and an outside press dismiss it. The trigger gets `aria-expanded` / `aria-controls`.
+The content is a `dialog` labelled by `Popover.Heading`; focus moves into it on open and returns to the trigger as soon as it begins to close. Escape and an outside press dismiss it. The trigger gets `aria-expanded` / `aria-controls`.
 
 ## Related Components
 

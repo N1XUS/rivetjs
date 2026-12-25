@@ -31,7 +31,7 @@ export function Variants() {
           </ListBox>
         </CellSelect.Popover>
       </CellSelect>
-      <div class="rounded-2xl bg-default p-1.5">
+      <div class="rounded-[18px] bg-default p-1.5">
         <CellSelect defaultValue="system" variant="secondary">
           <CellSelect.Trigger>
             <CellSelect.Label>Secondary</CellSelect.Label>

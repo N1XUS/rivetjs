@@ -3,11 +3,12 @@ import { Button } from "@rivetjs/ui/button";
 import { ButtonGroup } from "@rivetjs/ui/button-group";
 import { Description } from "@rivetjs/ui/description";
 import { RangeCalendar } from "@rivetjs/ui/range-calendar";
+import { TextSwap } from "@rivetjs/ui/text-swap";
 
 export const head = { title: "RangeCalendar: Controlled" };
 
 // #region demo
-import { getLocalTimeZone, parseDate, startOfMonth, startOfWeek, today } from "@rivetjs/cdk/date";
+import { getLocalTimeZone, startOfMonth, startOfWeek, today } from "@rivetjs/cdk/date";
 import { signal } from "@rivetjs/reactivity";
 import { useLocale } from "@rivetjs/cdk/i18n";
 
@@ -62,7 +63,7 @@ export function Controlled() {
       </RangeCalendar>
 
       <Description class="text-center">
-        Selected range: {value() ? `${parseDate(value()!.start).toString()} -> ${parseDate(value()!.end).toString()}` : "(none)"}
+        <TextSwap animation="status">{`Selected range: ${value() ? `${value()!.start} to ${value()!.end}` : "none"}`}</TextSwap>
       </Description>
 
       <div class="flex gap-2">

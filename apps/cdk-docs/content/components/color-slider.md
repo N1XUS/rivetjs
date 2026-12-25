@@ -42,6 +42,7 @@ import { SliderOutput, SliderTrack } from "@rivetjs/cdk/slider";
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | |
 | `isDisabled` | `boolean` | `false` | |
 | `snap` | `"release" \| "drag"` | `"release"` | As [Slider](slider.md#snapping): the thumb follows the pointer and animates to the closest channel step on release; `"drag"` is the React Aria behaviour. The color stays stepped either way. |
+| `motion` | `SliderMotion` | none | As [Slider](slider.md#motion): `sliderMotion({ hasBubble: false })`, because the thumb shows its color. Read once at mount. |
 | `name`, `form` | `string` | | Hidden input form submission. |
 | `id`, `slot`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details` | `string` | | Without a `<Label>`, the channel name labels the slider. |
 | `class` | `string \| (rp) => string` | `rv-ColorSlider` | |
@@ -92,6 +93,7 @@ import { SliderOutput, SliderTrack } from "@rivetjs/cdk/slider";
 
 - `<input type="range">` with `aria-valuetext` = formatted channel value (+ color name for hue).
 - Label click focuses the thumb.
+- A scroll that starts on the slider scrolls the page and changes nothing. See [Slider](/components/slider/#touch).
 
 | Key | |
 | --- | --- |

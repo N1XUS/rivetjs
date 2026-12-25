@@ -109,6 +109,12 @@ Use `isInvalid` together with validation messages to surface errors.
 
 ::example{id=input-otp-with-validation}
 
+### Confirmed
+
+Set `isConfirmed` once the code was right. The code is a result then, no longer a field: the boxes turn green one after the other, the focus leaves so that a phone puts its keyboard away, and a tap on the code does not bring it back. Say it in words too, the color alone is not enough. Without `isConfirmed` the code can be typed again. The example checks in `onChange`: `onComplete` is for the last empty box, it does not fire when somebody corrects one digit of a full code.
+
+::example{id=input-otp-confirmed}
+
 ## Customization
 
 ### Tailwind CSS
@@ -166,6 +172,7 @@ The InputOTP component uses these CSS classes ([View source styles](https://gith
 - `.input-otp__slot[data-filled="true"]` - Slot with a character
 - `.input-otp__slot[data-disabled="true"]` - Disabled slot
 - `.input-otp__slot[data-invalid="true"]` - Invalid slot
+- `.input-otp__slot[data-confirmed="true"]` - Slot of a confirmed code
 - `.input-otp__input[data-disabled="true"]` - Disabled input
 
 ### Interactive States
@@ -177,6 +184,7 @@ The component supports both CSS pseudo-classes and data attributes for flexibili
 - **Filled**: `[data-filled="true"]` on slot (contains a character)
 - **Disabled**: `[data-disabled="true"]` on the input and slots
 - **Invalid**: `[data-invalid="true"]` on slots
+- **Confirmed**: `[data-confirmed="true"]` on the input and slots
 
 ## API Reference
 
@@ -205,6 +213,7 @@ InputOTP uses Rivet’s in-tree signals implementation of input-otp, with styled
 | ------------------- | --------------- | ------- | ----------------------------------------- |
 | `isDisabled`        | `boolean`       | `false` | Whether the input is disabled.            |
 | `isInvalid`         | `boolean`       | `false` | Whether the input is in an invalid state. |
+| `isConfirmed`       | `boolean`       | `false` | The code was right: read-only, no focus.  |
 | `validationErrors`  | `string[]`      | -       | Server-side or custom validation errors.  |
 | `validationDetails` | `ValidityState` | -       | HTML5 validation details.                 |
 

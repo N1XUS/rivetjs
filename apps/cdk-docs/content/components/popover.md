@@ -82,7 +82,9 @@ import { Button } from "@rivetjs/cdk/button";
 | `offset` | `number` | `8` | Distance from the trigger along the main axis. |
 | `crossOffset` | `number` | `0` | Shift along the cross axis. |
 | `containerPadding` | `number` | `12` | Minimum distance from the boundary edges. |
-| `shouldFlip` | `boolean` | `true` | Flip to the opposite side when there is no room. |
+| `shouldFlip` | `boolean \| "always"` | `true` | Flip to the opposite side when there is no room. The side is chosen when it opens and when the window changes, and kept while the content of an open popover grows or shrinks. `"always"`: chosen anew then as well (React Aria). |
+| `shouldPush` | `boolean` | `false` | With no room on either side, move over the trigger, up to the size of the window, instead of a smaller `max-height`. For content that is used as a whole, such as a calendar. |
+| `motion` | `PanelMotion` | none | `attachPanelMotion` of [panel motion](../foundations/panel-motion.md): the popover comes out of its trigger. Sets `data-motion`. |
 | `maxHeight` | `number` | available space | Upper bound of the computed max height. |
 | `arrowBoundaryOffset` | `number` | `0` | Minimum distance of the arrow from the popover's edges. |
 | `boundaryElement` | `Element` | `document.body` | The element the popover stays within. |
@@ -177,6 +179,7 @@ The same example shows a controlled `DialogTrigger`: `isOpen` + `onOpenChange` o
 - `start` / `end` follow the text direction: left / right in a left-to-right page.
 - A cross side aligns an edge: `bottom start` lines up the start edges.
 - When the preferred side has no room the engine flips; `data-placement` on the popover and the arrow names the side used. `shouldFlip={false}` keeps the side even when the popover is clipped.
+- An open popover keeps its side: content that outgrows the room scrolls (`max-height`), or, with `shouldPush`, moves the popover over the trigger. A resized window, a turned phone and an on-screen keyboard choose anew.
 - The engine writes `position: absolute`, `top` / `left` (or `bottom` / `right`), `max-height`, `z-index: 100000` and the custom properties `--trigger-width`, `--trigger-anchor-point` (and `--rv-available-height`) through CSSOM.
 
 ## Arrow

@@ -111,6 +111,7 @@ import { I18nProvider } from "@rivetjs/cdk/i18n-provider";
 | `firstDayOfWeek` | `"sun" \| "mon" \| … \| "sat"` | the locale's | Day that starts the week. |
 | `weeksInMonth` | `number` | the locale's | Rows per month. |
 | `createCalendar` | `(identifier: CalendarIdentifier) => Calendar` | `createCalendar` of `@rivetjs/cdk/date` | Display calendar system factory. |
+| `motion` | `AttachCalendarMotion` | none | `attachRangeCalendarMotion`: months slide, the band runs and its ends glide; see [Motion](#motion). |
 | `autoFocus` | `boolean` | `false` | Focuses the focused cell once mounted. |
 | `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details` | `string` | none | Labelling: a range calendar has no visible label part. The root label is `"<aria-label>, <visible range>"`. |
 | `id` | `string` | generated | Root id and prefix of `<id>-error`, `<id>-start-prompt`, `<id>-finish-prompt`. |
@@ -133,7 +134,7 @@ No `locale` / `timeZone` props: the locale comes from the enclosing `I18nProvide
 | `CalendarHeaderCell` | `children`, `id`, `class`, `style`, `ref`, global DOM props. |
 | `CalendarGridBody` | `children: (date: CalendarDate) => Content`, `class`, `style`, `ref`, global DOM props. |
 | `CalendarCell` | `date: CalendarDate` (required), `class` / `style` / `children` (render props, see [Styling](#styling)), `ref` (the `td`), global DOM props (on the `div`). |
-| `CalendarHeading` | `offset?: DateDuration`, `format?` (Intl options of the heading), plus the `Heading` props. |
+| `CalendarHeading` | `offset?: DateDuration`, `format?` (Intl options of the heading, or `"months"`: several weeks as "Sep – Oct 2026"), plus the `Heading` props. |
 | `CalendarMonthPicker` | `format?: "numeric" \| "2-digit" \| "long" \| "short" \| "narrow"` (default `"short"`), `children: (picker: CalendarPickerAria) => Content`. |
 | `CalendarYearPicker` | `format?: { year?, era? }`, `visibleYears?: number` (default 20), `children: (picker: CalendarPickerAria) => Content`. |
 
@@ -178,6 +179,24 @@ A selection is in progress after the first press: if focus leaves the calendar (
 
 ::example{id=range-calendar-months}
 
+## Motion
+
+`motion` takes `attachRangeCalendarMotion` from `@rivetjs/cdk/range-calendar/motion`. Without it a new range is there at once and nothing is loaded.
+
+```tsx
+import { RangeCalendar } from "@rivetjs/cdk/range-calendar";
+import { attachRangeCalendarMotion } from "@rivetjs/cdk/range-calendar/motion";
+
+<RangeCalendar aria-label="Trip dates" motion={attachRangeCalendarMotion} />;
+```
+
+- Months, finger, options and the CSS the grid needs are those of [Calendar](calendar.md#motion).
+- The band runs through the weeks in reading order, from the end that stays to the one that moves. Both ends glide, also into the next month beside.
+- Which part of a day is the band and which one the mark is read from your own days at the start and in the middle of a range. One box, two boxes, borders, gaps and square corners all work.
+- Two neighbouring days in one week carry `data-selection-pair`. Give that state a background and the ends melt together: what fills the band follows how near they are.
+- While it runs, the days in play carry `data-mark-away` instead of `data-selected`, `data-selection-start` and `data-selection-end`. `aria-selected` changes at once.
+- `attachCalendarMotion` works here, too: months slide, ranges change at once.
+
 ## Month and year pickers
 
 `CalendarMonthPicker` / `CalendarYearPicker` give their render function `{ "aria-label", value(), onChange, items() }` (`value` / `items` are accessors; each item is `{ id, date, formatted }`). Picking moves the focused date, so the visible month follows; the range stays. Bind plain fields of the items: their `date` is a `CalendarDate`, which a resumable binding cannot capture.
@@ -215,6 +234,7 @@ Every part takes the global DOM events and attributes: `RangeCalendar` on the ro
 | `.rv-RangeCalendar[data-commit-behavior]` | the `commitBehavior` in use | `data-[commit-behavior=clear]:` |
 | `.rv-CalendarCell[data-selected]` | day inside the range or the live preview | `data-[selected]:` |
 | `.rv-CalendarCell[data-selection-start]` / `[data-selection-end]` | first / last day of the range | `data-[selection-start]:` / `data-[selection-end]:` |
+| `.rv-CalendarCell[data-selection-pair]` | both ends of a range of two days in one week | `data-[selection-pair]:` |
 | `.rv-CalendarCell[data-unavailable]`, `[data-disabled]`, `[data-invalid]` | unavailable, disabled, invalid day | `data-[unavailable]:` … |
 | `.rv-CalendarCell[data-outside-month]` | day of another month (hide it) | `data-[outside-month]:invisible` |
 | `.rv-CalendarCell[data-today]`, `[data-hovered]`, `[data-pressed]`, `[data-focus-visible]` | interaction states | `data-[focus-visible]:` … |

@@ -1,9 +1,12 @@
 // Example generation (tools/examples.ts): which examples run as pages of the docs app (`framePlan`), their grouped
 // stylesheets (`groupCSS`), route module exports (`exportNames`) and the plain code shown next to them (`shownFile`).
 import { strict as assert } from "node:assert";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { test } from "vitest";
 import type { ExampleConfig } from "../define.ts";
-import { exportNames, focusRegion, framePlan, groupCSS, shownFile } from "../tools/examples.ts";
+import { exportNames, focusRegion, framePlan, generateExamples, groupCSS, shownFile } from "../tools/examples.ts";
 
 const config = (extra: Partial<ExampleConfig> = {}): ExampleConfig => ({ title: "T", summary: "S", show: ["src/routes/index.tsx"], ...extra });
 const plan = (files: string[], sources: Record<string, string> = {}, extra: Partial<ExampleConfig> = {}) =>
@@ -53,6 +56,36 @@ test("framePlan: what is shown as code only, and why", () => {
   // Relative links between pages, external links and single pages with absolute hrefs stay live.
   assert.equal(why(plan(linked, { "src/routes/index.tsx": '<a href="about/">About</a> <a href="//x.dev/">x</a>' })), "live");
   assert.equal(why(plan(["src/routes/index.tsx"], { "src/routes/index.tsx": '<a href="/">Home</a>' })), "live");
+});
+
+test("frame.page: the example shows a route of the site: its files come from the app, and it gets no frame page of its own", async () => {
+  const repo = await mkdtemp(join(tmpdir(), "docs-kit-examples-"));
+  const root = join(repo, "apps", "site");
+  const put = async (file: string, text: string) => {
+    await mkdir(dirname(join(root, file)), { recursive: true });
+    await writeFile(join(root, file), text);
+  };
+  const example = (show: string) =>
+    `export default { title: "Routes", summary: "S", frame: { page: "/demo/walks/" }, show: ["${show}"], test: [{ click: "a" }] };`;
+  try {
+    await put("site.config.ts", 'export const site = { name: "T" };');
+    await put("content/index.md", "---\ntitle: Home\n---\n\n::example{id=routes}\n");
+    await put("src/routes/demo/walks/[id].tsx", "export default () => <p>Walk</p>;\n");
+    await put("examples/routes/example.ts", example("src/routes/demo/walks/[id].tsx"));
+    const { examples } = await generateExamples(root);
+    const data = examples["routes"]!;
+    assert.equal(data.page, "/demo/walks/");
+    assert.equal(data.codeOnly, undefined);
+    assert.deepEqual(data.pages, []);
+    assert.equal(data.files[0]!.path, "src/routes/demo/walks/[id].tsx");
+    assert.match(data.files[0]!.text, /Walk/);
+    assert.equal(JSON.parse(await readFile(join(root, "src/generated/examples.json"), "utf8")).routes.page, "/demo/walks/");
+    await rm(join(root, "examples/routes"), { recursive: true });
+    await put("examples/gone/example.ts", example("src/routes/gone.tsx"));
+    await assert.rejects(generateExamples(root), /gone\.tsx/);
+  } finally {
+    await rm(repo, { recursive: true, force: true });
+  }
 });
 
 test("groupCSS: Tailwind scans only the members' sources; their @source lines repeat per member", () => {

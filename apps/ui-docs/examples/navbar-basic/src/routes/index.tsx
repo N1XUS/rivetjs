@@ -15,7 +15,7 @@ export function Basic() {
           <Icon icon={Hexagon} size={22} />
           <span class="font-semibold">Northwind</span>
         </Navbar.Brand>
-        <Navbar.Content>
+        <Navbar.Content class="max-md:hidden">
           <Navbar.Item href="#features">Features</Navbar.Item>
           <Navbar.Item href="#pricing" isCurrent>
             Pricing

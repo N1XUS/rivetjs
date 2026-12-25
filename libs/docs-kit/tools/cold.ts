@@ -68,20 +68,22 @@ export function shard<T>(list: readonly T[], spec: string | undefined): T[] {
   return list.filter((_, at) => at % n === i - 1);
 }
 
-const INPUT_KINDS = ["click", "fill", "press", "key", "dblclick", "rightclick", "contextmenu", "longpress", "hover", "wheel", "drag", "tap"];
+const INPUT_KINDS = ["click", "fill", "press", "key", "dblclick", "rightclick", "contextmenu", "longpress", "hover", "wheel", "drag", "swipe", "tap"];
 const isInput = (step: Step) => INPUT_KINDS.some((kind) => kind in step);
 
 /**
  * Why the steps cannot run in `cell` (null: they can). Touch cells need a first input step a finger can do (click, tap,
- * fill, press, key); a `tap` step needs a touch context (mouse cells skip it outside Chromium, whose CDP tap needs none);
+ * swipe, fill, press, key); a `tap` step needs a touch context (mouse cells skip it outside Chromium, whose CDP tap needs none);
+ * a `swipe` step runs in Chromium only (CDP);
  * Playwright's mobile WebKit has no mouse wheel (touch / phone cells skip `wheel` steps there).
  */
 export function skipReason(steps: readonly Step[], cell: Cell): string | null {
   const first = steps.find(isInput);
   if (!first) return "no input step";
-  if (cell.input !== "mouse" && !("click" in first || "tap" in first || "fill" in first || "press" in first || "key" in first))
+  if (cell.input !== "mouse" && !("click" in first || "tap" in first || "swipe" in first || "fill" in first || "press" in first || "key" in first))
     return `first input ${Object.keys(first)[0]} has no touch form`;
   if (cell.input === "mouse" && cell.engine !== "chromium" && steps.some((step) => "tap" in step)) return "tap step needs a touch context";
+  if (cell.engine !== "chromium" && steps.some((step) => "swipe" in step)) return "swipe step: touch input over CDP, Chromium only";
   if (cell.input !== "mouse" && cell.engine === "webkit" && steps.some((step) => "wheel" in step)) return "wheel step: no mouse wheel in mobile WebKit";
   return null;
 }
@@ -245,14 +247,14 @@ async function one(
     const settled = (request: import("playwright").Request) => new URL(request.url()).origin === origin && traffic.inflight--;
     page.on("requestfinished", settled);
     page.on("requestfailed", settled);
-    const url = origin + framePath(example.id);
+    const url = origin + (example.page ?? framePath(example.id));
     let loads = 0;
     const reloads: string[] = [];
     page.on("domcontentloaded", () => {
       if (loads++) reloads.push(page.url());
     });
     const response = await page.goto(url, { waitUntil: "load" });
-    if (response?.status() !== 200) throw new Error(`${framePath(example.id)} returned ${response?.status()}`);
+    if (response?.status() !== 200) throw new Error(`${example.page ?? framePath(example.id)} returned ${response?.status()}`);
     if (cell.timing === "idle") await quiet(page, traffic);
     const span = coldSpan(steps);
     const first = steps.findIndex(isInput);

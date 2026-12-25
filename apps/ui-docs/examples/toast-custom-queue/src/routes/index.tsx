@@ -12,7 +12,7 @@ const successQueue = new ToastQueue({ maxVisibleToasts: 1, name: "successes" });
 
 export function CustomQueue() {
   return (
-    <div class="flex h-full max-w-4xl items-center justify-center gap-4">
+    <div class="flex h-full max-w-4xl flex-wrap items-center justify-center gap-4">
       {/* Notification Queue */}
       <Toast.Provider placement="bottom" queue={notificationQueue} />
       <div class="flex justify-center gap-2">

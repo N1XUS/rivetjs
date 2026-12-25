@@ -18,7 +18,7 @@ interface Entry {
 function EntryItem(props: { node: TreeNode<Entry> }) {
   const node = props.node;
   return (
-    <FileTree.Item id={node.key} title={node.value.name} icon={<Icon icon={node.children ? Folder : File} size={16} />}>
+    <FileTree.Item id={node.key} title={node.value.name} icon={<Icon icon={node.value.children ? Folder : File} size={16} />}>
       <Collection items={node.children ?? []}>{(child: TreeNode<Entry>) => <EntryItem node={child} />}</Collection>
     </FileTree.Item>
   );

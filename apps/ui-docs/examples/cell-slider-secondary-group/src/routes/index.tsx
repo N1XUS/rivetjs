@@ -6,7 +6,7 @@ export const head = { title: "CellSlider: Secondary Group" };
 // #region demo
 export function SecondaryGroup() {
   return (
-    <div class="flex w-80 flex-col gap-1.5 rounded-2xl bg-default p-1.5">
+    <div class="flex w-80 flex-col gap-1.5 rounded-[18px] bg-default p-1.5">
       <CellSlider defaultValue={70} variant="secondary">
         <CellSlider.Track>
           <CellSlider.Fill />

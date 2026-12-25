@@ -13,8 +13,9 @@ const LINKS: FooterColumn[] = [
   },
 ];
 
-/** Site frame from docs-kit (top bar, side nav, mobile drawer, footer); pages render inside it. */
+/** Site frame from docs-kit (top bar, side nav, mobile drawer, footer); pages render inside it. `/demo/…`: pages shown in an example's frame. */
 export default function Layout({ url, children }: LayoutProps) {
+  if (url().pathname.startsWith("/demo/")) return children;
   return (
     <SiteFrame path={url().pathname} links={LINKS}>
       {children}

@@ -13,7 +13,7 @@ export const head = { title: "Toolbar: With ButtonGroup" };
 // #region demo
 export function WithButtonGroup() {
   return (
-    <Toolbar aria-label="Editor toolbar">
+    <Toolbar aria-label="Editor toolbar" class="max-w-full overflow-x-auto p-1">
       <ButtonGroup variant="tertiary">
         <Button>
           <Icon icon={Undo2} size={16} />

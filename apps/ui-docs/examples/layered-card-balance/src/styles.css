@@ -1,0 +1,39 @@
+/* Tailwind v4 + the Rivet UI styles, as in an app. */
+@import "tailwindcss";
+@import "@rivetjs/ui/styles";
+@source "./**/*.{ts,tsx}";
+
+@layer base {
+  body {
+    @apply m-0 bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* The chart takes what is left between the number and the card. Its area runs on behind the card, down to the end. */
+.balance {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(46cqh + 12px);
+}
+.balance-chart {
+  --scrub-chart-height: 100%;
+  --scrub-chart-ground: 60cqh;
+  flex: 1;
+  min-height: 0;
+  margin-top: 20px;
+}
+.balance-chart > * {
+  --scrub-chart-height: inherit;
+  --scrub-chart-ground: inherit;
+}
+
+/* The balance goes ahead of the card, the chart stays a little longer. */
+.balance-value {
+  transform: translateY(calc(var(--layered-card-progress) * -56px));
+  opacity: calc(1 - var(--layered-card-progress) * 1.6);
+}
+.balance-chart {
+  transform: translateY(calc(var(--layered-card-progress) * -28px)) scaleY(calc(1 + var(--layered-card-pull) * 0.08));
+  transform-origin: 50% 100%;
+  opacity: calc(1.3 - var(--layered-card-progress) * 1.6);
+}

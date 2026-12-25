@@ -115,7 +115,7 @@ export const nav: NavSection[] = [
           { path: "guides/motion/scroll", tag: "new" },
         ],
       },
-      { title: "Assets", pages: ["guides/assets/images"] },
+      { title: "Assets", pages: ["guides/assets/images", "guides/assets/audio"] },
       { title: "Languages", pages: ["guides/i18n/translating-text", "guides/i18n/plurals-and-formatting", "guides/i18n/locale-urls"] },
       {
         title: "Performance",

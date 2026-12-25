@@ -3,8 +3,8 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 export default defineExample({
   title: "Showcase: AI chat",
   summary:
-    "An assistant chat built on the AI components: a contained, resizable conversation list and a responsive details panel, a thread with tool calls, sources and streamed Markdown answers (a shimmering pending line, letters flowing in), copy and feedback actions, suggestion pills and a composer with attachments and Stop. Answers are canned; no model is called.",
-  tags: ["showcase", "chat-conversation", "chat-message", "prompt-input", "chat-list-view", "chat-tool", "markdown", "status"],
+    "An assistant chat built on the AI components: a contained, resizable conversation list and a responsive details panel, a thread with tool calls, sources and streamed Markdown answers (a shimmering pending line, letters flowing in), copy and feedback actions, suggestion pills and a composer with attachments and Stop. Voice messages play inside the bubbles and the composer records new ones. Answers are canned; no model is called.",
+  tags: ["showcase", "chat-conversation", "chat-message", "prompt-input", "chat-list-view", "chat-tool", "markdown", "status", "audio-player", "speech-input"],
   status: "experimental",
   frame: { height: 880, width: "full" },
   show: ["src/routes/index.tsx"],
@@ -34,6 +34,11 @@ export default defineExample({
     { viewport: [1440, 900] },
     { expect: ["#chat-log", "12 halo lamps"] },
     { matches: "#assistant-online [data-slot=status].status--pulse[aria-hidden=true]" },
+    { attr: ["#voice-3", "aria-label", "Your voice message"] },
+    { expect: ["#chat-log", "Which train gets me to Porto before noon?"] },
+    { click: "#voice-4 [data-slot=audio-player-play-button]" },
+    { attr: ["#voice-4", "data-status", "playing"] },
+    { name: ["#chat-voice [data-speech-trigger]", "Record a voice message"] },
     { click: "#suggest-0" },
     { expect: ["#chat-log", "Summarise last week's sales"] },
     { matches: "#chat-log .text-shimmer" },

@@ -20,7 +20,7 @@ export function Variants() {
   return (
     <div class="flex flex-col items-center gap-3">
       <Surface class="w-72 rounded-3xl shadow-surface">
-        <ListBox id="lbi-channels" aria-label="Notification channels" class="w-full p-2" selectionMode="multiple" selectedKeys={selected}>
+        <ListBox id="lbi-channels" aria-label="Notification channels" class="w-full [--list-box-padding:8px]" selectionMode="multiple" selectedKeys={selected}>
           <ListBoxItem id="email" textValue="Email">
             {(state: ListBoxItemRenderProps) => (
               <>

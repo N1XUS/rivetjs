@@ -10,6 +10,8 @@ related: [components/button, components/popover, components/kbd]
 
 Notes:
 
+- The menu comes out of its trigger and goes back into it. One mark glides under the rows with the mouse; the arrow keys show the focus ring of the row at once.
+- A submenu opens beside its parent where a mouse has room for it. On touch screens and in windows under 640 px it opens in the same panel: the pressed row rises to the top and leads back.
 - `class`, not `className`. `selectedKeys` (menu or section) and `isOpen` take a signal (two-way) or a value; render props are accessors (`({ isSelected }) => isSelected() ? … : …`).
 - Default indicators are lucide icons with `data-slot` attributes: `Check` (with the stroke-draw animation), a filled `Circle` for `type="dot"`, `ChevronRight` for submenus.
 - `Dropdown.Popover` is optional: a `Dropdown.Menu` outside one renders its own popover (`placement` / `offset` / `crossOffset` / `shouldFlip` go on the Menu), also inside a `Dropdown.SubmenuTrigger`. Write the Popover to style it or to put more than the menu in it (see [Item shorthand](#item-shorthand)).
@@ -162,6 +164,12 @@ With `description`, the label and description sit in a `.menu-item__text` column
 
 ::example{id=dropdown-with-submenus}
 
+### Submenu in the Panel
+
+On a phone, or in this example made narrow, the folders take the place of the other rows. Press the row at the top to go back.
+
+::example{id=dropdown-move-file}
+
 ### With Custom Submenu Indicator
 
 ::example{id=dropdown-with-custom-submenu-indicator}
@@ -173,6 +181,11 @@ With `description`, the label and description sit in a `.menu-item__text` column
 ### Long Press Trigger
 
 ::example{id=dropdown-long-press-trigger}
+
+### Without Motion
+
+`isAnimated={false}` on `Dropdown.Popover` keeps the short CSS fade. With reduced motion set in the system there is only a 100 ms fade either way.
+Submenus follow the menu they are in. A `Dropdown.Menu` without a popover of its own takes the prop itself.
 
 ## Customization
 
@@ -229,6 +242,9 @@ The Dropdown component uses these CSS classes ([View source styles](https://gith
 - `.dropdown__trigger[data-pressed="true"]` - Pressed trigger state
 - `.dropdown__popover[data-entering]` - Entering animation state
 - `.dropdown__popover[data-exiting]` - Exiting animation state
+- `.dropdown__popover[data-motion]` - Moved by script (unless `isAnimated={false}`)
+- `.dropdown__popover[data-drilled-in]` - A submenu is open in this panel
+- `.dropdown__menu[data-row-mark]::before` - The mark under the pointer; `"on"` while it is seen
 - `.dropdown__menu[data-selection-mode="single"]` - Single selection mode
 - `.dropdown__menu[data-selection-mode="multiple"]` - Multiple selection mode
 
@@ -261,6 +277,7 @@ The Dropdown component uses Menu, MenuItem, and MenuSection as base components. 
 - `.menu-item[data-selected="true"]` - Selected item state
 - `.menu-item[data-disabled]` - Disabled item state
 - `.menu-item[data-has-submenu="true"]` - Item with submenu
+- `.menu-item[data-drilled]` - Item whose submenu is open in the same panel
 - `.menu-item[data-selection-mode="single"]` - Single selection mode
 - `.menu-item[data-selection-mode="multiple"]` - Multiple selection mode
 - `.menu-item[aria-checked="true"]` - Checked item (ARIA)
@@ -306,11 +323,12 @@ All [cdk Button](site:cdk/components/button/) props are also supported when usin
 
 ### Dropdown.Popover
 
-| Prop        | Type                                                                                                                                                                                                                                                                                                                     | Default    | Description                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------ |
-| `placement` | `"bottom" \| "bottom left" \| "bottom right" \| "bottom start" \| "bottom end" \| "top" \| "top left" \| "top right" \| "top start" \| "top end" \| "left" \| "left top" \| "left bottom" \| "start" \| "start top" \| "start bottom" \| "right" \| "right top" \| "right bottom" \| "end" \| "end top" \| "end bottom"` | `"bottom"` | Placement of the popover relative to the trigger |
-| `class`     | `string`                                                                                                                                                                                                                                                                                                                 | -          | Additional CSS classes                           |
-| `children`  | `Content`                                                                                                                                                                                                                                                                                                                | -          | Content children                                 |
+| Prop         | Type                                                                                                                                                                                                                                                                                                                     | Default    | Description                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | -------------------------------------------------------------------------------- |
+| `placement`  | `"bottom" \| "bottom left" \| "bottom right" \| "bottom start" \| "bottom end" \| "top" \| "top left" \| "top right" \| "top start" \| "top end" \| "left" \| "left top" \| "left bottom" \| "start" \| "start top" \| "start bottom" \| "right" \| "right top" \| "right bottom" \| "end" \| "end top" \| "end bottom"` | `"bottom"` | Placement of the popover relative to the trigger                                 |
+| `isAnimated` | `boolean`                                                                                                                                                                                                                                                                                                                | `true`     | Rivet: comes out of its trigger, submenus follow. `false`: a CSS fade. Read once |
+| `class`      | `string`                                                                                                                                                                                                                                                                                                                 | -          | Additional CSS classes                                                           |
+| `children`   | `Content`                                                                                                                                                                                                                                                                                                                | -          | Content children                                                                 |
 
 All [cdk Popover](site:cdk/components/popover/) props are also supported.
 
@@ -325,6 +343,7 @@ All [cdk Popover](site:cdk/components/popover/) props are also supported.
 | `disabledKeys`                                        | `Iterable<Key>`                    | -        | Keys of disabled items                                                         |
 | `onAction`                                            | `(key: Key) => void`               | -        | Handler called when an item is activated                                       |
 | `placement` / `offset` / `crossOffset` / `shouldFlip` | `Dropdown.Popover` props           | -        | Rivet: the popover the Menu renders when it is not inside a `Dropdown.Popover` |
+| `isAnimated`                                          | `boolean`                          | `true`   | Rivet: the same as on `Dropdown.Popover`, for a Menu without one               |
 | `class`                                               | `string`                           | -        | Additional CSS classes                                                         |
 | `children`                                            | `Content`                          | -        | Menu content                                                                   |
 

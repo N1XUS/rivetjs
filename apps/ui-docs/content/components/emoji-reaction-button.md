@@ -6,7 +6,7 @@ status: experimental
 related: [components/toggle-button, components/toggle-button-group]
 ---
 
-`EmojiReactionButton` is a [ToggleButton](/components/toggle-button/) shaped as a reaction pill. Selected means "I reacted": it gets an accent border and tint, and the count turns accent. It takes every cdk ToggleButton prop, including `isSelected` as a value or a two-way signal, plus `isReadOnly`.
+`EmojiReactionButton` is a [ToggleButton](/components/toggle-button/) shaped as a reaction pill. Selected means "I reacted": it gets an accent tint, and the count turns accent. The emoji hops when you choose it, and the count rolls to its new number. It takes every cdk ToggleButton prop, including `isSelected` as a value or a two-way signal, plus `isReadOnly`.
 
 ## Usage
 
@@ -35,6 +35,12 @@ Additional exported parts: `EmojiReactionButton.Root`.
 
 ## Examples
 
+### Reactions Under A Message
+
+Others react while you look: only their counts roll. The emoji hops for your own choice alone.
+
+::example{id=emoji-reaction-button-row}
+
 ### Disabled
 
 ::example{id=emoji-reaction-button-disabled}
@@ -53,7 +59,7 @@ Additional exported parts: `EmojiReactionButton.Root`.
 
 ### CSS Classes
 
-- `.emoji-reaction-button` - The pill. Sizes: `.emoji-reaction-button--sm`, `--md` (default), `--lg`.
+- `.emoji-reaction-button` - The pill. Sizes: `.emoji-reaction-button--sm` (28 px), `--md` (32 px, default), `--lg` (40 px). On touch `sm` and `md` are 4 px taller, and 44 px answer to a finger.
 - `.emoji-reaction-button__emoji` - The emoji.
 - `.emoji-reaction-button__count` - The count (tabular figures).
 
@@ -77,13 +83,14 @@ See the [full module API](/api/rivetjs/ui/emoji-reaction-button/) for every name
 | `onChange`        | `(isSelected: boolean) => void`       | -       | Called when the selection changes  |
 | `isReadOnly`      | `boolean`                             | -       | Keep the selection, ignore presses |
 | `isDisabled`      | `boolean`                             | -       | Disabled                           |
+| `isAnimated`      | `boolean`                             | `true`  | The emoji hops when you choose it  |
 | `children`        | `Content \| (renderProps) => Content` | -       | Emoji and count                    |
 
 Also takes the cdk ToggleButton props.
 
 ### EmojiReactionButton.Emoji / .Count
 
-`span` parts. They take `span` props and `class`.
+`span` parts. They take `span` props and `class`. `.Count` rolls when its text changes; `isAnimated={false}` changes it at once. Give it plain text: anything else is shown as it is.
 
 ## Accessibility
 

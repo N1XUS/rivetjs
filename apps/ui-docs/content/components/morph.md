@@ -63,7 +63,7 @@ Additional exported parts: `Morph.Root`.
 
 ::example{id=morph-animation}
 
-The motion is the house motion of `@rivetjs/cdk/motion` (the same integrator as the carousel, slider snap and drawer drag): one progress value from 0 to 1 drives the surface's width, height and radius as inline styles while it moves, and a `--morph-progress` variable drives the content fades in CSS. It is interruptible: a press, Escape or outside press mid-morph turns it around from where it is. At rest no inline style remains. `prefers-reduced-motion: reduce` and `animation="disabled"` jump between the states.
+The motion is the house motion of `@rivetjs/cdk/motion` (the same integrator as the carousel, slider snap and drawer drag): one progress value from 0 to 1 drives the surface's width, height and radius as inline styles while it moves, and a `--morph-progress` variable drives the content fades in CSS. The variable is written on the elements that read it (the root, the collapsed content, the panel and the panel's direct children) and is not inherited, so a frame restyles a few elements however large the panel is; read it in your own CSS on those elements only. It is interruptible: a press, Escape or outside press mid-morph turns it around from where it is. At rest no inline style remains. `prefers-reduced-motion: reduce` and `animation="disabled"` jump between the states.
 
 The same motion lifts a list item into a panel: `@rivetjs/ui/item-morph` (iOS-style long-press preview, [ListBox: Item Morph](/components/list-box/#item-morph)).
 

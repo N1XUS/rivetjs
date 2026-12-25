@@ -12,7 +12,7 @@ export function MultipleMonths() {
           <Calendar.Header>
             <Calendar.NavButton slot="previous" />
             <Calendar.Heading class="flex-none" />
-            <div class="size-6" />
+            <div class="size-9" />
           </Calendar.Header>
           <Calendar.Grid>
             <Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
@@ -21,7 +21,7 @@ export function MultipleMonths() {
         </div>
         <div class="w-64">
           <Calendar.Header>
-            <div class="size-6" />
+            <div class="size-9" />
             <Calendar.Heading class="flex-none" offset={{ months: 1 }} />
             <Calendar.NavButton slot="next" />
           </Calendar.Header>

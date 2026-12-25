@@ -87,6 +87,11 @@ The component’s parts emit these additional `data-slot` values: `list-view-ite
 - `.list-view__item-action` - Trailing actions.
 - `.list-view__empty-state` - Empty state wrapper.
 
+### CSS Variables
+
+- `--list-view-item-radius` - Outer corners of the first and the last row (`primary`).
+- `--list-view-joint-radius` - Corners between two rows; set it to `var(--list-view-item-radius)` for separate rows.
+
 ### Data Attributes
 
 - `[data-variant="primary|secondary"]` on the list.

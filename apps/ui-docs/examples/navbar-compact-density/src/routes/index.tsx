@@ -16,7 +16,7 @@ export function CompactDensity() {
           <span class="font-semibold">Northwind</span>
         </Navbar.Brand>
         <Navbar.Separator />
-        <Navbar.Content>
+        <Navbar.Content class="max-sm:hidden">
           <Navbar.Item href="#file">File</Navbar.Item>
           <Navbar.Item href="#edit">Edit</Navbar.Item>
           <Navbar.Item href="#view">View</Navbar.Item>

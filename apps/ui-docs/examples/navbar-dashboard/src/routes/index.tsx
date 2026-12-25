@@ -17,7 +17,7 @@ export function Dashboard() {
           <span class="font-semibold">Northwind</span>
         </Navbar.Brand>
         <Navbar.Separator />
-        <Navbar.Content>
+        <Navbar.Content class="max-md:hidden">
           <Navbar.Item href="#overview" isCurrent>
             Overview
           </Navbar.Item>

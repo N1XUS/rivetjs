@@ -46,6 +46,7 @@ import { ToggleButton } from "@rivetjs/cdk/toggle-button";
 | `defaultSelectedKeys` | `Iterable<Key>` | none | Initial selection (uncontrolled). |
 | `disallowEmptySelection` | `boolean` | `false` | The last selected button can not be turned off. |
 | `isDisabled` | `boolean` | `false` | Disables every button. |
+| `motion` | `AttachGroupMotion` | none | What is chosen moves; see [Moving marks](#moving-marks). Nothing is loaded without it. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Arrow keys: Left / Right or Up / Down. |
 | `id`, `slot` | `string` | none | |
 | `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details` | `string` | none | Name the group. |
@@ -88,6 +89,25 @@ Button events (`onPress`, `onFocus`, …) stay on each [ToggleButton](toggle-but
 The group is a `SharedElementTransition` scope: a `<SelectionIndicator />` inside each `ToggleButton` renders under the selected one and slides between buttons.
 
 ::example{id=toggle-button-group-indicator}
+
+## Moving marks
+
+`motion` takes one of two functions from `@rivetjs/cdk/selection-mark`. Both read your styles when something moves and leave nothing in the markup at rest.
+
+| Function | For |
+| --- | --- |
+| `attachGroupMotion(group, { isDisabled })` | One choice and a `<SelectionIndicator>` in every button (with `transition: none`): the indicator glides, takes the colour of the words with it, and can be pulled. |
+| `attachToggleMotion(group, { isDisabled, isDetached })` | Chosen buttons that paint themselves (`[data-selected]`). One choice: a mark glides. Several: chosen neighbours are one shape that grows, meets and parts. `isDetached`: each one grows and shrinks alone. |
+
+```tsx
+import { attachToggleMotion } from "@rivetjs/cdk/selection-mark";
+
+<ToggleButtonGroup selectionMode="multiple" motion={(group) => attachToggleMotion(group)}>…</ToggleButtonGroup>;
+```
+
+- Buttons that lie side by side without a gap join: take away the corners between two chosen ones in CSS (`[data-selected] + [data-selected]`).
+- A flat background, one frame and any corners move. A gradient, a picture, a shadow or a filter on the chosen button changes at once.
+- `prefers-reduced-motion`: at once.
 
 ## DOM events and attributes
 

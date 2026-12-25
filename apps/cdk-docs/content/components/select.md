@@ -134,7 +134,7 @@ import type { Key, Item, SelectState, SelectProps, SelectRenderProps, SelectValu
 | `placement` | `Placement` | `"bottom start"` | Popover side and alignment; flips when there is no room. |
 | `offset` | `number` | `8` | Gap between trigger and popover (main axis). |
 | `crossOffset` | `number` | `0` | Shift along the trigger edge. |
-| `shouldFlip` | `boolean` | `true` | Flip to the other side when there is no room. |
+| `shouldFlip` | `boolean \| "always"` | `true` | Flip to the other side when there is no room. An open one keeps its side while its content changes; `"always"` chooses anew. |
 | `maxHeight` | `number` | the available height | Cap of the popover height. |
 | `children` | `(item: () => Item, states: ItemRenderProps) => content` | the label (and description) | Option content. The trigger renders it too, with the states off. |
 | `renderValue` | `(props: SelectValueRenderProps) => content` | the selected content | Trigger value content. |

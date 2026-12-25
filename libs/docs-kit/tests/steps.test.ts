@@ -90,6 +90,33 @@ test("longpress holds the mouse down for the given time before releasing", async
   }
 });
 
+test("swipe moves one finger, after a hold, and scrolls what nobody claims", async () => {
+  page = await browser.newPage();
+  try {
+    await page.setContent(PAGE);
+    await page.evaluate(() => {
+      const b = document.getElementById("b")!;
+      const log = document.getElementById("log")!;
+      b.style.touchAction = "none";
+      let start = { x: 0, at: 0 };
+      let first = true;
+      b.addEventListener("pointerdown", (e) => (start = { x: e.clientX, at: performance.now() }));
+      b.addEventListener("pointermove", () => {
+        if (first) log.textContent += `rested:${performance.now() - start.at >= 280} `;
+        first = false;
+      });
+      b.addEventListener("pointerup", (e) => (log.textContent += `moved:${Math.round(e.clientX - start.x)} `));
+    });
+    await run(page, { swipe: ["#b", 90, 0, { hold: 300 }] }, "steps-test");
+    await run(page, { expect: ["#log", "rested:true"] }, "steps-test");
+    await run(page, { expect: ["#log", "moved:90"] }, "steps-test");
+    await run(page, { swipe: ["#scroller", 0, -60] }, "steps-test");
+    await page.waitForFunction(() => document.getElementById("scroller")!.scrollTop > 0, undefined, { timeout: 5000 });
+  } finally {
+    await page.close();
+  }
+});
+
 test("wheel fires wheel with deltaY and scrolls", async () => {
   page = await browser.newPage();
   try {

@@ -1,0 +1,53 @@
+body {
+  margin: 0;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  color: #0f172a;
+}
+:root[data-theme="dark"] body {
+  color: #e2e8f0;
+}
+.demo {
+  display: grid;
+  gap: 12px;
+  margin: 16px;
+  max-width: 360px;
+}
+.log {
+  display: flex;
+  flex-direction: column-reverse;
+  height: 200px;
+  overflow-y: auto;
+}
+.log ul {
+  display: grid;
+  flex-shrink: 0;
+  gap: 8px;
+  margin: 0 0 auto;
+  padding: 0;
+  list-style: none;
+  justify-items: end;
+}
+.log p {
+  max-width: 240px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: #1d4ed8;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  field-sizing: content;
+  max-height: 8em;
+  padding: 8px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: none;
+}

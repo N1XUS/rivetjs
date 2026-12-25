@@ -77,7 +77,7 @@ export function ColorAreaSpaceAndChannels() {
   return (
     <div class="flex flex-col items-center gap-6">
       {/* Controls */}
-      <div class="flex gap-4">
+      <div class="flex max-w-full flex-wrap justify-center gap-4">
         {/* Color Space Select */}
         <Select class="w-32" value={colorSpace} onChange={handleColorSpaceChange}>
           <Label>Color Space</Label>

@@ -3,7 +3,7 @@ title: PromptInput
 description: "The chat composer: autosizing textarea, toolbar, Send / Stop, run states, attachments, a reorderable prompt queue and a token input for @mentions and /commands."
 template: reference
 status: experimental
-related: [components/chat-attachment, components/prompt-suggestion, components/text-area]
+related: [components/speech-input, components/chat-attachment, components/prompt-suggestion, components/text-area, components/aurora, components/border-beam]
 ---
 
 `PromptInput` is the box where users write prompts. The textarea grows with its text up to `maxHeight` (CSS `field-sizing: content`, with a script fallback); Enter sends, Shift+Enter adds a line, IME composition never sends. `status` (`ready`, `submitted`, `streaming`, `error`) turns Send into Stop and, with `lockInputOnRun`, locks the textarea while a response runs.
@@ -42,6 +42,8 @@ import { PromptInput } from "@rivetjs/ui/prompt-input";
 ```
 
 Uncontrolled composers clear after `onSubmit`; controlled ones (`value`) leave clearing to you.
+
+With `flight={flyMessage}` the text you send flies to its place in the conversation: see [MessageFlight](/components/message-flight/).
 
 With tokens, `PromptInputTokens` wraps the token field and its suggestions in place of `PromptInput.TextArea`. The token parts live in their own subpath `@rivetjs/ui/prompt-input-tokens` (not `PromptInput.*` parts), so a composer without tokens ships none of their code:
 
@@ -165,6 +167,14 @@ The segments are data: pass a Signal as `value` for two-way binding (or `default
 
 ::example{id=prompt-input-token-value}
 
+### Voice look
+
+::example{id=prompt-input-voice}
+
+Put [SpeechInput](/components/speech-input/) with `variant="composer"` into the toolbar, and the effects first inside `PromptInput.Shell`. [Aurora](/components/aurora/) follows the voice while someone dictates, [BorderBeam](/components/border-beam/) runs while the answer is on its way. Keep both in the markup and switch them with `isActive`, so one light fades into the other.
+
+With a real microphone, `onStart` of `SpeechInput` hands you the level: keep its `voice` and pass it to `Aurora`. The example uses a demo voice and opens no microphone.
+
 ### Resumability
 
 Server-rendered; typing, Enter and Send resume on first input. A reorderable queue renders its drag markup on the server; the first press or Alt+Arrow key on a row resumes it and moves the row. Autosizing is CSS where `field-sizing` is supported, so nothing measures at load. A token input renders its tokens on the server too (segments are plain data); its handlers resume on the first keystroke, focus or click, and the caret is measured only while the suggestions are open.
@@ -206,6 +216,7 @@ See the [full module API](/api/rivetjs/ui/prompt-input/) for every named export 
 | --------------------------------------------------------- | ------------------------------------------------------------- | --------------------------- |
 | `value` / `defaultValue` / `onValueChange`                | `string \| Signal \| () => string` / `string` / `(v) => void` | uncontrolled `""`           |
 | `onSubmit`                                                | `(value: string) => void`                                     | —                           |
+| `flight`                                                  | `(composer: Element) => unknown`, `flyMessage`                | —                           |
 | `onStop`                                                  | `() => void`                                                  | —                           |
 | `status`                                                  | `PromptInputStatus \| () => PromptInputStatus`                | `"ready"`                   |
 | `isDisabled`                                              | `boolean \| () => boolean`                                    | `false`                     |

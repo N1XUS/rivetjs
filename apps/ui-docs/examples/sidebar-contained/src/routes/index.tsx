@@ -16,7 +16,7 @@ const FOLDERS = [
 
 export function Contained() {
   return (
-    <Card id="sbc-panel" class="h-80 w-full max-w-3xl overflow-hidden p-0">
+    <Card id="sbc-panel" class="h-80 w-full max-w-3xl overflow-hidden p-0 [--sidebar-item-radius:16px]">
       <Sidebar.Provider contained class="h-full">
         <Sidebar collapsible="icon">
           <Sidebar.Content>

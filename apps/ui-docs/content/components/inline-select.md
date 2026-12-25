@@ -117,19 +117,20 @@ See the [full module API](/api/rivetjs/ui/inline-select/) for every named export
 
 ### InlineSelect
 
-| Prop            | Type                                       | Default    | Description                                                                                         |
-| --------------- | ------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------- |
-| `value`         | `Key` \| `Signal<Key \| null>` (or arrays) | -          | Selection (controlled; Signal two-way)                                                              |
-| `defaultValue`  | `Key` \| `Key[]`                           | -          | Initial selection                                                                                   |
-| `onChange`      | `(value) => void`                          | -          | Called when the selection changes                                                                   |
-| `selectionMode` | `"single"` \| `"multiple"`                 | `"single"` | Selection mode                                                                                      |
-| `placeholder`   | `string`                                   | -          | Text while nothing is selected                                                                      |
-| `disabledKeys`  | `Iterable<Key>`                            | -          | Options that cannot be picked                                                                       |
-| `isDisabled`    | `boolean`                                  | `false`    | Disables the select                                                                                 |
-| `name`          | `string`                                   | -          | Form field name (hidden select)                                                                     |
-| `aria-label`    | `string`                                   | -          | Accessible name                                                                                     |
-| `items`         | `Iterable<T>`                              | -          | Shorthand: the list items (the root renders the parts); `children` is a render function of one item |
-| `class`         | `string` \| render-prop function           | -          | Additional CSS classes                                                                              |
+| Prop            | Type                                       | Default                          | Description                                                                                               |
+| --------------- | ------------------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `value`         | `Key` \| `Signal<Key \| null>` (or arrays) | -                                | Selection (controlled; Signal two-way)                                                                    |
+| `defaultValue`  | `Key` \| `Key[]`                           | -                                | Initial selection                                                                                         |
+| `onChange`      | `(value) => void`                          | -                                | Called when the selection changes                                                                         |
+| `selectionMode` | `"single"` \| `"multiple"`                 | `"single"`                       | Selection mode                                                                                            |
+| `placeholder`   | `string`                                   | -                                | Text while nothing is selected                                                                            |
+| `disabledKeys`  | `Iterable<Key>`                            | -                                | Options that cannot be picked                                                                             |
+| `isDisabled`    | `boolean`                                  | `false`                          | Disables the select                                                                                       |
+| `name`          | `string`                                   | -                                | Form field name (hidden select)                                                                           |
+| `aria-label`    | `string`                                   | -                                | Accessible name                                                                                           |
+| `items`         | `Iterable<T>`                              | -                                | Shorthand: the list items (the root renders the parts); `children` is a render function of one item       |
+| `isAnimated`    | `boolean`                                  | `true`, options only for `items` | `false` turns the motion off: panel, value, mark under the pointer, options. Panel and value read it once |
+| `class`         | `string` \| render-prop function           | -                                | Additional CSS classes                                                                                    |
 
 ### InlineSelect.Item
 
@@ -137,9 +138,10 @@ See the [full module API](/api/rivetjs/ui/inline-select/) for every named export
 
 ### InlineSelect.Popover
 
-| Prop        | Type        | Default        | Description                  |
-| ----------- | ----------- | -------------- | ---------------------------- |
-| `placement` | `Placement` | `"bottom end"` | Position against the trigger |
+| Prop         | Type        | Default                          | Description                                                       |
+| ------------ | ----------- | -------------------------------- | ----------------------------------------------------------------- |
+| `isAnimated` | `boolean`   | `isAnimated` of the InlineSelect | The panel comes out of the text. `false`: a short fade. Read once |
+| `placement`  | `Placement` | `"bottom end"`                   | Position against the trigger                                      |
 
 Takes the cdk `Popover` props.
 

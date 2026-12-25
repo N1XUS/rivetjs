@@ -173,9 +173,11 @@ export function PrFileReview() {
           {viewedCount()} of {ALL.length} viewed
         </span>
       </Card.Header>
-      <Card.Content class="grid gap-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <Card.Content class="grid grid-cols-1 gap-0 sm:grid-cols-2">
         <div class="border-b border-border p-2 sm:border-r sm:border-b-0 [&_[data-slot=file-tree-title]]:flex-1">
           <FileTree
+            // The card has corners of 24 px, 8 px away.
+            class="[--file-tree-radius:16px]"
             aria-label="Changed files"
             size="sm"
             items={CHANGES}

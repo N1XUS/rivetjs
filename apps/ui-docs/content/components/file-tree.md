@@ -8,6 +8,8 @@ related: [components/list-view, components/sidebar]
 
 `FileTree` shows nested folders and files. It is the cdk `Tree`: arrow keys move between rows, ArrowRight / ArrowLeft expand and collapse a folder, and typing jumps to a row. Guide lines are drawn with CSS from each row's level.
 
+When a folder opens, its files come out from under it and the rows below make room; when it folds they close up again, and a second press halfway turns them round. New and removed files move the same way. The row you press stays where it is, files you drop are at their place at once, and only rows on screen move. One mark glides under the mouse from row to row. `isAnimated={false}` turns all of that off.
+
 ## Usage
 
 ```tsx
@@ -43,13 +45,13 @@ Additional exported parts: `FileTree.Root`.
 
 ::example{id=file-tree-reduced-motion}
 
-The tree has no expand animation; its transitions are the chevron turn and the row colours, and they already stop under `prefers-reduced-motion`. `reduceMotion` turns them off for everyone.
+Under `prefers-reduced-motion` rows do not travel: new ones fade in, and the chevron turns at once. `reduceMotion` turns off all motion of the tree for everyone, `isAnimated` included.
 
 ### With Icons
 
 ::example{id=file-tree-with-icons}
 
-`icon` takes an element or a function of the row's render props (`isExpanded()`, `hasChildItems()`, …), here an open folder while expanded.
+`icon` takes an element or a function of the row's render props (`isExpanded()`, `hasChildItems()`, …), here an open folder while expanded. An icon that is replaced fades into the next one.
 
 ### Sections
 
@@ -60,6 +62,8 @@ The tree has no expand animation; its transitions are the chevron turn and the r
 ### Sizes
 
 ::example{id=file-tree-sizes}
+
+Rows are 28, 36 and 40 px high for a mouse. For a finger they are 44 px in every size, and the expand button can be hit in a square of 44 px. Without selection a press anywhere on a folder's row opens it.
 
 ### Guide Lines
 
@@ -115,11 +119,13 @@ The component’s parts emit these additional `data-slot` values: `file-tree-ite
 
 - `--file-tree-indent` - Indent per level and expand button size.
 - `--file-tree-row` - Minimum row height.
+- `--file-tree-radius` - Corners of the rows and of the mark under the pointer.
+- `--file-tree-gap` - Space between the parts of a row.
 - `--file-tree-guide` - Guide line colour.
 
 ### Data Attributes
 
-- `[data-size="sm|md|lg"]`, `[data-guide-lines="always|hover|none"]` and `[data-reduce-motion="true"]` on the tree; `[data-drop-target="true"]` while the whole tree is the drop target.
+- `[data-size="sm|md|lg"]`, `[data-guide-lines="always|hover|none"]` and `[data-reduce-motion="true"]` on the tree; `[data-row-mark="on"]` while the mark is under a row; `[data-drop-target="true"]` while the whole tree is the drop target.
 - `[data-expanded="true"]`, `[data-has-child-items="true"]`, `[data-level]`, `[data-selected="true"]`, `[data-hovered="true"]`, `[data-focus-visible="true"]`, `[data-disabled="true"]` on a row.
 - `[data-allows-dragging="true"]`, `[data-dragging="true"]` (dimmed) and `[data-drop-target="true"]` (accent background) on a row while dragging; `[data-drop-target="true"]` on the drop indicator.
 
@@ -135,7 +141,8 @@ The cdk `Tree`.
 | --------------------- | ------------------------------------ | -------- | --------------------------------------------------------- |
 | `size`                | `"sm" \| "md" \| "lg"`               | `"md"`   | Row height, text size and indent                          |
 | `showGuideLines`      | `boolean \| "hover"`                 | `true`   | Guide lines always, while hovered / focused, or never     |
-| `reduceMotion`        | `boolean`                            | `false`  | No transitions, whatever the OS setting                   |
+| `isAnimated`          | `boolean`                            | `true`   | Rows move to their places, one mark under the pointer     |
+| `reduceMotion`        | `boolean`                            | `false`  | No motion at all, whatever the OS setting                 |
 | `selectionMode`       | `"none" \| "single" \| "multiple"`   | `"none"` | Selection; adds a checkbox per row                        |
 | `selectedKeys`        | `Signal<Selection> \| Iterable<Key>` | -        | Selected rows (a signal is two-way)                       |
 | `expandedKeys`        | `Signal<Set<Key>> \| Iterable<Key>`  | -        | Expanded folders (a signal is two-way)                    |

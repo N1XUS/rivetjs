@@ -105,7 +105,7 @@ export function FormatOptions() {
       <Show keyed when={formats()}>
         {(f) => (
           <DateRangePicker
-            class="w-max min-w-80"
+            class="w-max max-w-full min-w-80"
             defaultValue={
               f().granularity === "day"
                 ? { end: parseDate("2025-02-10").toString(), start: parseDate("2025-02-03").toString() }
@@ -223,7 +223,7 @@ export function FormatOptions() {
         </div>
       </div>
 
-      <div class="flex min-w-[529px] flex-col gap-2">
+      <div class="flex flex-col gap-2 md:min-w-[529px]">
         <Switch onChange={(isSelected: boolean) => update({ hideTimeZone: isSelected })}>
           <Switch.Content>
             <Switch.Control>

@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "NumberValue: Tabular Nums",
-  summary: "isTabular uses tabular numerals: every digit has the same width, so a column of values lines up and a changing value does not jitter.",
+  summary: "Every digit has the same width, so a column lines up and a changing value does not jitter. isTabular={false} turns it off.",
   tags: ["number-value"],
   status: "experimental",
   frame: { height: 260 },

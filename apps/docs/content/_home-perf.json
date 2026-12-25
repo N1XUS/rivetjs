@@ -4,8 +4,8 @@
     "brotli": 1812
   },
   "cdk": {
-    "tests": 5524,
-    "a11y": 670
+    "tests": 5689,
+    "a11y": 675
   },
   "inlineJs": {
     "bytes": 12224,
@@ -13,7 +13,7 @@
   },
   "html": {
     "bytes": 112990,
-    "brotli": 21188
+    "brotli": 21177
   },
   "lighthouse": {
     "date": "2026-10-12",

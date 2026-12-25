@@ -158,11 +158,13 @@ Inherits from [cdk ColorPicker](site:cdk/components/color-picker/).
 
 ### ColorPicker.Popover
 
-| Prop        | Type        | Default         | Description              |
-| ----------- | ----------- | --------------- | ------------------------ |
-| `placement` | `Placement` | `"bottom left"` | Placement of the popover |
-| `children`  | `Content`   | -               | Popover content          |
-| `class`     | `string`    | -               | Additional CSS classes   |
+| Prop         | Type        | Default         | Description                                                          |
+| ------------ | ----------- | --------------- | -------------------------------------------------------------------- |
+| `placement`  | `Placement` | `"bottom left"` | Placement of the popover                                             |
+| `children`   | `Content`   | -               | Popover content                                                      |
+| `isAnimated` | `boolean`   | `true`          | The panel comes out of the trigger. `false`: a short fade. Read once |
+| `shouldPush` | `boolean`   | `true`          | With no room on either side, the panel moves over the trigger instead of scrolling inside |
+| `class`      | `string`    | -               | Additional CSS classes                                               |
 
 ### Related Types
 

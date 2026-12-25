@@ -13,6 +13,7 @@ Notes:
 - `class`, not `className`. `isOpen` on `AlertDialog.Backdrop` takes a signal (two-way: closing writes `false` back) or a read-only accessor with `onOpenChange`.
 - `useOverlayState()` (from `@rivetjs/ui`) returns `isOpen` as an accessor (`state.isOpen()`), plus `open` / `close` / `toggle` / `setOpen`.
 - The dialog renders in Rivet's div overlay layer (no native `<dialog>` / top layer); an open dialog is in the server HTML.
+- The dialog comes out of what was pressed and goes back into it. Close it halfway and it turns round from where it is. Opened by code it rises a little; open from the start, it is simply there.
 - `UNSTABLE_portalContainer` is not supported: wrap the dialog in the cdk `PortalProvider` with a `container` (selector, element or accessor) instead.
 - `AlertDialog.Icon` default icons are lucide (`Info`, `CircleCheck`, `TriangleAlert`, `CircleAlert`).
 
@@ -70,6 +71,14 @@ Additional exported parts: `AlertDialog.Root`.
 
 ::example{id=alert-dialog-controlled}
 
+### Deleting a Row
+
+One dialog serves the whole list. `origin` says which bin it comes out of, and `close({ into: row, isRemoved: true })` closes it into the line where the row was. Put the dialog beside the list: inside the row it would go with the row, at once.
+
+::example{id=alert-dialog-delete-row}
+
+The button is an [ActionButton](action-button.md): it waits for the answer, and offers another try when there is none.
+
 ### Custom Icon
 
 ::example{id=alert-dialog-custom-icon}
@@ -96,7 +105,13 @@ Additional exported parts: `AlertDialog.Root`.
 
 ### Custom Animations
 
+Your own CSS animation or transition on `AlertDialog.Backdrop`, `AlertDialog.Container` or `AlertDialog.Dialog` replaces the motion, on the way in and on the way out.
+
 ::example{id=alert-dialog-custom-animations}
+
+### Without Motion
+
+`isAnimated={false}` on `AlertDialog.Backdrop` keeps a plain CSS fade. With reduced motion set in the system there is only a 100 ms fade either way.
 
 ### Custom Portal
 
@@ -182,6 +197,7 @@ The component supports these interactive states:
 - **Focus**: `:focus-visible` or `[data-focus-visible="true"]` - Applied to trigger, dialog, and close button
 - **Hover**: `:hover` or `[data-hovered="true"]` - Applied to close button on hover
 - **Active**: `:active` or `[data-pressed="true"]` - Applied to close button when pressed
+- **Moved by script**: `[data-motion]` - On the backdrop and the container, unless `isAnimated={false}` or your own animation is used
 - **Entering**: `[data-entering]` - Applied during dialog opening animation
 - **Exiting**: `[data-exiting]` - Applied during dialog closing animation
 - **Placement**: `[data-placement="*"]` - Applied based on dialog position (auto, top, center, bottom)
@@ -212,6 +228,8 @@ See the [full module API](/api/rivetjs/ui/alert-dialog/) for every named export 
 | `isKeyboardDismissDisabled` | `boolean`                                     | `true`     | Disable ESC key to close                    |
 | `isOpen`                    | `boolean \| Signal<boolean> \| () => boolean` | -          | Controlled open state (a signal is two-way) |
 | `onOpenChange`              | `(isOpen: boolean) => void`                   | -          | Open state change handler                   |
+| `isAnimated`                | `boolean`                                     | `true`     | Out of what was pressed; `false`: a CSS fade |
+| `origin`                    | `() => Element \| null`                       | -          | What it comes out of when opened by code    |
 | `class`                     | `string \| (values) => string`                | -          | Backdrop CSS classes                        |
 
 ### AlertDialog.Container

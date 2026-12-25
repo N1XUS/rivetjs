@@ -74,6 +74,7 @@ The pure pipeline and helpers (`dataGridRows`, `sortItems`, `compareValues`, `ne
 | `sortMode` | `"client" \| "manual"` | client when uncontrolled | Who sorts. |
 | `allowsColumnResize` / `onColumnResize` / `onColumnResizeEnd` | `boolean` / `(widths: Map) => void` | `false` | |
 | `onReorder` | `(event: DataGridReorderEvent<T>) => void` | — | Adds the drag-handle column. |
+| `beforeRowsChange` | `(change: RowsChange) => void` | — | Called right before the rows change, for [list motion](../foundations/list-motion.md). |
 | `onRowAction` | `(key) => void` | — | Enter / click (toggle mode with an empty selection) / double-click (replace mode). |
 | `renderEmptyState` / `footer` | `() => Content` / `Content` | — | |
 | `onLoadMore` / `isLoadingMore` / `loadMoreContent` | `() => void` / `boolean` (live) / `Content` | — | Sentinel row after the body. |

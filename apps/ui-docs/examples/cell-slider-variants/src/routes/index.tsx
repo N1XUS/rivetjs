@@ -15,7 +15,7 @@ export function Variants() {
         <CellSlider.Label>Default</CellSlider.Label>
         <CellSlider.Output />
       </CellSlider>
-      <div class="rounded-2xl bg-default p-1.5">
+      <div class="rounded-[18px] bg-default p-1.5">
         <CellSlider defaultValue={45} variant="secondary">
           <CellSlider.Track>
             <CellSlider.Fill />

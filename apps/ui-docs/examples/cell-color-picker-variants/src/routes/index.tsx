@@ -26,7 +26,7 @@ export function Variants() {
           </ColorSwatchPicker>
         </CellColorPicker.Popover>
       </CellColorPicker>
-      <div class="rounded-2xl bg-default p-3">
+      <div class="rounded-3xl bg-default p-3">
         <CellColorPicker defaultValue="#06B6D4" variant="secondary">
           <CellColorPicker.Trigger>
             <CellColorPicker.Label>Secondary</CellColorPicker.Label>

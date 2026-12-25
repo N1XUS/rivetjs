@@ -13,6 +13,7 @@ Notes:
 - `class`, not `className`.
 - `value` takes a two-way signal (`value={amount}`) or a value; `onChange` receives the number.
 - Stepper defaults = lucide `Plus` / `Minus`; any children replace them (also text or a function result, not only an element).
+- Rivet: digits roll on a step, a held button counts on by itself, `isScrubbable` lets the label be pulled. `isAnimated={false}` gives React Aria's plain steps.
 - Shorthand (Rivet addition): `label` / `description` / `errorMessage` / `placeholder` without children render the Label, Group, Description and FieldError parts.
 
 ## Usage
@@ -106,6 +107,24 @@ Configure increment/decrement step values for precise control.
 
 ::example{id=number-field-with-step}
 
+### Hold to Count
+
+Rivet addition: a held button starts to count after 350 ms, faster and faster. After ten steps it takes five at once, later ten. A finger hides the button it is on, so on touch the number stands above it. A mouse sees the field, so there it stays in the field.
+
+Counting ends when the finger lifts, when the page scrolls and when the field is disabled. At a limit the number nudges against it.
+
+::example{id=number-field-hold}
+
+### Pull the Label
+
+Rivet addition: with `isScrubbable` the label is pulled sideways, one step for every three pixels. Use it for numbers people try out, such as a size or an angle. A finger that moves up or down still scrolls the page, and a click on the label still puts the caret into the field.
+
+::example{id=number-field-scrub}
+
+### Words for Values
+
+`valueLabel` gives the words for a value that means something of its own, for example `(value) => (value === 0 ? "Off" : undefined)`. They are announced on a step. The field keeps the number, because it can be typed. [NumberStepper](/components/number-stepper/) shows the words.
+
 ### Format Options
 
 Format numbers as currency, percentages, decimals, or units with internationalization support.
@@ -192,6 +211,7 @@ Rivet UI follows the [BEM](https://getbem.com/) methodology to ensure component 
 - `.number-field__input` – The numeric input field
 - `.number-field__increment-button` – Button to increment the value
 - `.number-field__decrement-button` – Button to decrement the value
+- `.value-bubble`, `.value-bubble--lifted` – Rivet: the number above the finger
 
 #### Variant Classes
 
@@ -209,6 +229,7 @@ NumberField automatically manages these data attributes based on its state:
 - **Focus Within**: `[data-focus-within="true"]` - Applied when the input or buttons are focused
 - **Focus Visible**: `[data-focus-visible="true"]` - Applied when focus is visible (keyboard navigation)
 - **Hovered**: `[data-hovered="true"]` - Applied when hovering over buttons
+- **Pulled**: `[data-pulling]` - Rivet: on the label while it is pulled (`isScrubbable`)
 
 Additional attributes are available through render props (see NumberFieldRenderProps below).
 
@@ -234,6 +255,9 @@ NumberField inherits all props from React Aria's [NumberField](https://react-spe
 | `fullWidth`    | `boolean`                                                                | `false`     | Whether the number field should take full width of its container                                                                                                   |
 | `id`           | `string`                                                                 | -           | The element's unique identifier.                                                                                                                                   |
 | `variant`      | `"primary" \| "secondary"`                                               | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| `isAnimated`   | `boolean`                                                                | `true`      | Rivet: digits roll on a step, a held button counts faster and faster. `false`: plain steps. Read once at mount.                                                    |
+| `isScrubbable` | `boolean`                                                                | `false`     | Rivet: the label can be pulled sideways. Read once at mount.                                                                                                       |
+| `valueLabel`   | `(value: number) => string \| undefined`                                 | -           | Rivet: words for a value, announced on a step.                                                                                                                     |
 | `render`       | `DOMRenderFunction<keyof JSX.IntrinsicElements, NumberFieldRenderProps>` | -           | Overrides the default DOM element with a custom render function.                                                                                                   |
 
 #### Value Props

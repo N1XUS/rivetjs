@@ -45,6 +45,20 @@ export default () => (
 
 Additional exported parts: `Tabs.Root`.
 
+## Motion
+
+The mark glides to the chosen tab, and a word is dark exactly where the mark covers it. The content comes from the side of its tab. Another tab chosen on the way is reached from where the mark is, with the speed it has.
+
+::example{id=tabs-swipe}
+
+- On touch screens the content follows a finger that moves sideways, with the next content beside it and the mark on the same share of its way. Let go past the middle, or flick, and the tab is chosen.
+- The mark itself can be pulled along the tabs when all of them fit.
+- Not swiped: vertical tabs, tabs that are links, and a finger that starts on something that goes sideways itself (a slider, a carousel, a scrolling table, an input) or on `data-no-drag`.
+- The neighbour content is rendered when a finger first goes its way, not before.
+- `isAnimated={false}` switches all of it off, `isSwipeable={false}` only the swipe on the content.
+- With `prefers-reduced-motion` the mark jumps and the content fades in.
+- Your own fonts, paddings, corners and borders are kept while the mark moves. A mark with a gradient or a shadow moves under the words, which then change their colour themselves.
+
 ## Examples
 
 ### Vertical
@@ -107,7 +121,7 @@ To customize the Tabs component classes, you can use the `@layer components` dir
   }
 
   .tabs__indicator {
-    @apply rounded-lg bg-foreground shadow-sm;
+    @apply rounded-lg bg-foreground;
   }
 
   .tabs--secondary > .tabs__list-container > .tabs__list {
@@ -183,6 +197,8 @@ See the [full module API](/api/rivetjs/ui/tabs/) for every named export and part
 | `disabledKeys`       | `Iterable<Key>`                             | -              | Keys of the disabled tabs                                                                    |
 | `isDisabled`         | `boolean`                                   | `false`        | Whether every tab is disabled                                                                |
 | `keyboardActivation` | `"automatic" \| "manual"`                   | `"automatic"`  | Whether tabs are selected on focus or on Enter / Space                                       |
+| `isAnimated`         | `boolean`                                   | `true`         | Rivet: the mark glides, the content comes from its side. `false`: everything changes at once |
+| `isSwipeable`        | `boolean`                                   | `true`         | Rivet: on touch the content follows a finger to the next tab. Needs `isAnimated`             |
 | `class`              | `string`                                    | -              | Additional CSS classes                                                                       |
 | `render`             | `DOMRenderFunction<"div", TabsRenderProps>` | -              | Overrides the default DOM element with a custom render function.                             |
 | `indicator`          | `boolean`                                   | `true`         | Rivet: `false` turns off the indicator each `Tabs.Tab` appends                               |

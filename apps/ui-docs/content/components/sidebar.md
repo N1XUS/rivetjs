@@ -430,6 +430,10 @@ BEM classes (Rivet-authored, `libs/ui/styles/components/sidebar.css`).
 - `.sidebar__pages`, `.sidebar__page` - Pages container / page
 - `.sidebar__tooltip` - Collapsed menu-button tooltip (tooltip classes + this)
 
+### CSS Variables
+
+- `--sidebar-item-radius` - Corner of the menu buttons. Default: `--radius-xl`, in a floating sidebar its corner minus the padding. Set it when the sidebar sits in a rounded box of your own.
+
 ### Interactive States
 
 - **Collapsed**: `.sidebar[data-state="collapsed"]` with `[data-collapsible="icon" | "offcanvas"]`

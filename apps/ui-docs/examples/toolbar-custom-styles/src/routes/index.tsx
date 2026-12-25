@@ -8,12 +8,12 @@ import { Toolbar } from "@rivetjs/ui/toolbar";
 export const head = { title: "Toolbar: Tailwind CSS" };
 
 // #region demo
-const toggleClass = "rounded-lg data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground";
+const toggleClass = "rounded-[calc(var(--radius-xl)-7px)] data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground";
 
 export function CustomStyles() {
   return (
     <Toolbar aria-label="Formatting toolbar" class="gap-1 rounded-xl border border-border/80 bg-surface-secondary p-1.5">
-      <ToggleButtonGroup aria-label="Text style" class="gap-0.5" selectionMode="multiple">
+      <ToggleButtonGroup aria-label="Text style" class="gap-0.5 bg-transparent [--toggle-button-group-padding:0px]" selectionMode="multiple">
         <ToggleButton isIconOnly aria-label="Bold" class={toggleClass} id="bold">
           <Icon icon={Bold} size={16} />
         </ToggleButton>

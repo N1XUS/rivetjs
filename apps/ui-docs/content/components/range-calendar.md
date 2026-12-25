@@ -55,7 +55,11 @@ export default () => (
 
 `RangeCalendar.YearPickerTrigger`, `RangeCalendar.YearPickerGrid`, and their body/cell subcomponents provide an integrated year navigation pattern.
 
+The days shrink into the tile of their year with the chosen range in them, and come out of the year that is pressed.
+
 ::example{id=range-calendar-year-picker}
+
+Months and years of a year in tiles work as in [Calendar](calendar.md#months-and-years): `RangeCalendar.ViewTrigger`, `RangeCalendar.MonthGrid`, `RangeCalendar.YearGrid`.
 
 ### Default Value
 
@@ -143,7 +147,24 @@ The example below shows the Indian calendar system:
 
 **Note:** The `onChange` event always returns a date in the same calendar system as the `value` or `defaultValue` (Gregorian if no value is provided), regardless of the displayed locale.
 
+## Motion
+
+- Months, title and finger work as in [Calendar](calendar.md#motion). Two months side by side slide as one strip.
+- The band runs through the weeks in reading order, from the end that stays to the day that was pressed or dragged to. It goes back the same way.
+- Two days beside each other in one week are one pill. The end that arrives melts into the other one; pulled away, they part again with the band between them.
+- Both ends are marks that glide. Each number turns light exactly where a mark covers it.
+- A new first day pulls both marks together. A first day out of nothing grows in place.
+- Everything turns round halfway. With reduced motion set in the system, ranges change at once and months only fade.
+- A finger that starts on an end of the range drags that end, one that rests on a day starts a new range there. Any other sideways move turns the month.
+- `isAnimated={false}` switches all of it off, `isSwipeable={false}` only the finger.
+
 ## Customization
+
+### Days of Your Own
+
+The function child of a cell gets the state of its day. Here it writes the price of a night, and "In" and "Out" on the two ends.
+
+::example{id=range-calendar-stay}
 
 ### Tailwind CSS
 
@@ -181,7 +202,7 @@ RangeCalendar uses these classes in `packages/styles/components/range-calendar.c
 - `.range-calendar__header` - Header row containing nav buttons and heading.
 - `.range-calendar__heading` - Current month label.
 - `.range-calendar__nav-button` - Previous/next navigation controls.
-- `.range-calendar__grid` - Main day grid.
+- `.range-calendar__grid` - Weekdays above the days, two boxes in a column.
 - `.range-calendar__grid-header` - Weekday header row wrapper.
 - `.range-calendar__grid-body` - Date rows wrapper.
 - `.range-calendar__header-cell` - Weekday header cell.
@@ -201,14 +222,15 @@ RangeCalendar supports both pseudo-classes and React Aria data attributes:
 - **Selected**: `[data-selected="true"]`
 - **Selection start**: `[data-selection-start="true"]`
 - **Selection end**: `[data-selection-end="true"]`
-- **Range middle**: `[data-selection-in-range="true"]`
+- **Two neighbouring days**: `[data-selection-pair="true"]` on both ends of a range of two days in one week. What its background shows is what fills the band while the ends come together
 - **Today**: `[data-today="true"]`
-- **Unavailable**: `[data-unavailable="true"]`
+- **Unavailable**: `[data-unavailable="true"]`, pale and struck through
 - **Outside month**: `[data-outside-month="true"]`
 - **Hovered**: `:hover` or `[data-hovered="true"]`
 - **Pressed**: `:active` or `[data-pressed="true"]`
 - **Focus visible**: `:focus-visible` or `[data-focus-visible="true"]`
-- **Disabled**: `:disabled` or `[data-disabled="true"]`
+- **Disabled**: `:disabled` or `[data-disabled="true"]`, only pale
+- **Band or mark on its way**: `[data-mark-away]` instead of `[data-selected="true"]` and the start / end attributes on the days in play (about 200 ms). `aria-selected` on the cell around them changes at once
 
 ## API Reference
 
@@ -237,29 +259,37 @@ RangeCalendar inherits all props from the [cdk RangeCalendar](site:cdk/component
 | `isReadOnly`                | `boolean`                                                        | `false`                     | Keeps content readable but prevents selection changes.                                                                     |
 | `isInvalid`                 | `boolean`                                                        | `false`                     | Marks the calendar as invalid for validation UI.                                                                           |
 | `visibleDuration`           | `{months?: number; weeks?: number; days?: number}`               | `{months: 1}`               | Visible time range. Use `{ months: n }` for month view, `{ weeks: n }` for week view, or `{ days: n }` for day view.       |
+| `isAnimated`                | `boolean`                                                        | `true`                      | Rivet: months slide, the band runs, both ends glide. `false`: everything changes at once.                                  |
+| `isSwipeable`               | `boolean`                                                        | `true`                      | Rivet: months follow a finger that moves sideways. Needs `isAnimated`.                                                     |
 | `defaultYearPickerOpen`     | `boolean`                                                        | `false`                     | Initial open state of internal year picker.                                                                                |
 | `isYearPickerOpen`          | `boolean \| Signal<boolean>`                                     | -                           | Controlled year picker open state (a signal is two-way).                                                                   |
 | `onYearPickerOpenChange`    | `(isOpen: boolean) => void`                                      | -                           | Called when year picker open state changes.                                                                                |
+| `view`                      | `'days' \| 'months' \| 'years'` or a `Signal` of it              | -                           | What is shown (a signal is two-way). Needs `RangeCalendar.MonthGrid` / `RangeCalendar.YearGrid`.                           |
+| `defaultView`               | `'days' \| 'months' \| 'years'`                                  | `'days'`                    | What is shown first.                                                                                                       |
+| `onViewChange`              | `(view: CalendarView) => void`                                   | -                           | Called when days, months or years are shown.                                                                               |
 
 ### Composition Parts
 
-| Component                                  | Description                                                                                                                 |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `RangeCalendar.Header`                     | Header container for navigation and heading.                                                                                |
-| `RangeCalendar.Heading`                    | Formatted heading for the visible range. Supports `offset` (for multi-month layouts) and `format` (month/year/day options). |
-| `RangeCalendar.NavButton`                  | Previous/next navigation control (`slot="previous"` or `slot="next"`).                                                      |
-| `RangeCalendar.Grid`                       | Day grid for one month (`offset` supported for multi-month layouts).                                                        |
-| `RangeCalendar.GridHeader`                 | Weekday header container.                                                                                                   |
-| `RangeCalendar.GridBody`                   | Date cell body container.                                                                                                   |
-| `RangeCalendar.HeaderCell`                 | Weekday label cell.                                                                                                         |
-| `RangeCalendar.Cell`                       | Individual date cell.                                                                                                       |
-| `RangeCalendar.CellIndicator`              | Optional indicator element for custom metadata.                                                                             |
-| `RangeCalendar.YearPickerTrigger`          | Trigger to toggle year-picker mode.                                                                                         |
-| `RangeCalendar.YearPickerTriggerHeading`   | Localized heading content inside the year-picker trigger.                                                                   |
-| `RangeCalendar.YearPickerTriggerIndicator` | Toggle icon inside the year-picker trigger.                                                                                 |
-| `RangeCalendar.YearPickerGrid`             | Overlay year selection grid container.                                                                                      |
-| `RangeCalendar.YearPickerGridBody`         | Body renderer for year grid cells.                                                                                          |
-| `RangeCalendar.YearPickerCell`             | Individual year option cell.                                                                                                |
+| Component                                            | Description                                                                                                                 |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `RangeCalendar.Header`                               | Header container for navigation and heading.                                                                                |
+| `RangeCalendar.Heading`                              | Formatted heading for the visible range. Supports `offset` (for multi-month layouts) and `format` (month/year/day options). |
+| `RangeCalendar.NavButton`                            | Previous/next navigation control (`slot="previous"` or `slot="next"`).                                                      |
+| `RangeCalendar.Grid`                                 | Day grid for one month (`offset` supported for multi-month layouts).                                                        |
+| `RangeCalendar.GridHeader`                           | Weekday header container.                                                                                                   |
+| `RangeCalendar.GridBody`                             | Date cell body container.                                                                                                   |
+| `RangeCalendar.HeaderCell`                           | Weekday label cell.                                                                                                         |
+| `RangeCalendar.Cell`                                 | Individual date cell.                                                                                                       |
+| `RangeCalendar.CellIndicator`                        | Optional indicator element for custom metadata.                                                                             |
+| `RangeCalendar.YearPickerTrigger`                    | Trigger to toggle year-picker mode.                                                                                         |
+| `RangeCalendar.YearPickerTriggerHeading`             | Localized heading content inside the year-picker trigger.                                                                   |
+| `RangeCalendar.YearPickerTriggerIndicator`           | Toggle icon inside the year-picker trigger.                                                                                 |
+| `RangeCalendar.YearPickerGrid`                       | Overlay year selection grid container.                                                                                      |
+| `RangeCalendar.YearPickerGridBody`                   | Body renderer for year grid cells.                                                                                          |
+| `RangeCalendar.YearPickerCell`                       | Individual year option cell.                                                                                                |
+| `RangeCalendar.ViewTrigger`                          | Title as a button: days, months of the year, years.                                                                         |
+| `RangeCalendar.MonthGrid`, `RangeCalendar.MonthCell` | Months of the year over the days.                                                                                           |
+| `RangeCalendar.YearGrid`, `RangeCalendar.YearCell`   | Twenty years over the days.                                                                                                 |
 
 ### Year Picker Parts
 

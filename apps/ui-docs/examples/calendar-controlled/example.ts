@@ -11,6 +11,6 @@ export default defineExample({
     { click: "text=Set Christmas" },
     { expect: ["[data-slot=description]", "Selected date: 2025-12-25"] },
     { click: "text=Clear" },
-    { expect: ["[data-slot=description]", "(none)"] },
+    { expect: ["[data-slot=description]", "none"] },
   ],
 });

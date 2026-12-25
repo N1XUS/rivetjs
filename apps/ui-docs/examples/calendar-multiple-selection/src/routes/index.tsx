@@ -1,6 +1,7 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/calendar/multiple-selection.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { Calendar } from "@rivetjs/ui/calendar";
 import { Description } from "@rivetjs/ui/description";
+import { TextSwap } from "@rivetjs/ui/text-swap";
 
 export const head = { title: "Calendar: Multiple Selection" };
 
@@ -24,7 +25,11 @@ export function MultipleSelection() {
           <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
         </Calendar.Grid>
       </Calendar>
-      <Description class="text-center">{value().length ? `${value().length} date(s) selected` : "Select multiple dates"}</Description>
+      <Description class="text-center">
+        <TextSwap animation="status">
+          {value().length ? `${value().length} ${value().length === 1 ? "date" : "dates"} selected` : "Select multiple dates"}
+        </TextSwap>
+      </Description>
     </div>
   );
 }

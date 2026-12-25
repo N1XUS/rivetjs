@@ -1,4 +1,3 @@
-// Rivet-authored demo (Lightbox is a Rivet addition: yet-another-react-lightbox behaviour from @rivetjs/cdk/lightbox, HeroUI look).
 import { Lightbox, LightboxCaptions, LightboxCounter, LightboxInline, type LightboxSlide } from "@rivetjs/ui/lightbox";
 import avocado from "../assets/avocado.jpg?image";
 import cactus from "../assets/cactus.jpg?image";

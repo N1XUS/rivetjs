@@ -144,7 +144,6 @@ export default function PricingShowcase() {
                     currency="EUR"
                     maximumFractionDigits={0}
                     locale="en-IE"
-                    isTabular
                     class="text-4xl font-semibold"
                   />
                   <span class="text-sm text-muted">{plan.perSeat ? "per seat / month" : "forever"}</span>
