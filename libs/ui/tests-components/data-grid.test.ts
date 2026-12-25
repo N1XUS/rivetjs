@@ -29,7 +29,7 @@ test("data-grid: SSR markup, HeroUI table CSS, first virtual window only", () =>
   onPage(async (page) => {
     const response = await page.goto(s.origin + "/data-grid");
     const html = await response!.text();
-    assert.match(html, /<div data-slot="data-grid" class="table-root data-grid table-root--primary"/);
+    assert.match(html, /<div data-slot="data-grid"[^>]* class="table-root data-grid table-root--primary"/);
     // `id` names the grid element (the `<table role="grid">`)
     assert.match(html, /<table role="grid" class="table__content data-grid__content" id="dg"/);
     assert.equal((html.match(/data-rv-select=""/g) ?? []).length, 6, "row checkboxes of #dg only (the virtual grid shows none)");

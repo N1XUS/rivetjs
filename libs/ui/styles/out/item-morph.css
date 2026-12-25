@@ -2,6 +2,12 @@
 /* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no item morph). iOS context-menu style preview of a list item on HeroUI tokens. Motion = `@rivetjs/cdk/morph/item` (house motion; inline geometry only while morphing, behaviour styles inline from JS); this sheet owns the resting look, turns `--morph-progress` (0 = the row's box, 1 = the panel) into the content fade and `--morph-hold` (0 → 1 while a long press is held) into the row's press-and-hold scale. */
 @layer properties, theme, base, components, utilities;
 @layer components {
+  @property --morph-progress {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+
   .item-morph {
     --morph-expanded-radius: var(--radius-3xl);
     background-color: var(--overlay);

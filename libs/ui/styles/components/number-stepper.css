@@ -1,7 +1,7 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no number stepper). Feature set inspired by HeroUI Pro's public docs; independent implementation on HeroUI tokens (--default, --surface, --foreground, --muted, focus / disabled status utilities). Behaviour = @rivetjs/cdk/number-field (spinbutton input + stepper buttons). The displayed value rolls in per changed character (CSS keyframes on client-created spans; none with reduced motion), also while the input is focused; the raw input text shows only while the user edits it (`data-editing`). */
+/* Rivet-authored. Behaviour = @rivetjs/cdk/number-field (text input + stepper buttons). The displayed value is one text that `rollNumber` rolls, also while the input is focused; the raw input text shows only while the user edits it (`data-editing`). `data-collapsible`: at the lowest value only the plus button is left; two nested windows carry the pill, so transforms alone open and close it. Spec: docs/design/specs/2026-12-24-numbers-design.md. */
 /* -------------------------------------------------------------------------------------------------
  * NumberStepper Component Styles
- * Block: number-stepper (parts: group / button (decrement, increment) / value / input / display / char)
+ * Block: number-stepper (parts: group / track / button (decrement, increment) / value / input / display / sizer)
  * -----------------------------------------------------------------------------------------------*/
 
 /**
@@ -20,20 +20,33 @@
   }
 }
 
+.number-stepper--md {
+  @media (pointer: coarse) {
+    --number-stepper-height: calc(var(--spacing) * 11);
+    --number-stepper-button: calc(var(--spacing) * 9);
+  }
+}
+
 .number-stepper--sm {
   --number-stepper-height: calc(var(--spacing) * 7);
   --number-stepper-button: calc(var(--spacing) * 5);
   --number-stepper-font-size: var(--text-xs);
-}
 
-.number-stepper--md {
-  /* defaults above */
+  @media (pointer: coarse) {
+    --number-stepper-height: calc(var(--spacing) * 9);
+    --number-stepper-button: calc(var(--spacing) * 7);
+  }
 }
 
 .number-stepper--lg {
   --number-stepper-height: calc(var(--spacing) * 11);
   --number-stepper-button: calc(var(--spacing) * 9);
   --number-stepper-font-size: var(--text-base);
+
+  @media (pointer: coarse) {
+    --number-stepper-height: calc(var(--spacing) * 12);
+    --number-stepper-button: calc(var(--spacing) * 10);
+  }
 }
 
 /**
@@ -62,7 +75,8 @@
  * Element: button - decrement / increment
  */
 .number-stepper__button {
-  @apply flex shrink-0 items-center justify-center rounded-full bg-surface text-foreground shadow-surface outline-none select-none no-highlight;
+  @apply relative flex shrink-0 touch-target items-center justify-center rounded-full bg-surface text-foreground shadow-surface outline-none select-none no-highlight;
+  -webkit-touch-callout: none;
 
   width: var(--number-stepper-button);
   height: var(--number-stepper-button);
@@ -135,7 +149,9 @@
 }
 
 .number-stepper__display {
-  @apply pointer-events-none col-start-1 row-start-1 inline-flex overflow-hidden whitespace-pre;
+  @apply pointer-events-none col-start-1 row-start-1 inline-block whitespace-pre;
+  /* The text a roll leaves behind is as wide as its wheels were. */
+  font-kerning: none;
 
   .number-stepper__value[data-editing="true"] & {
     visibility: hidden;
@@ -143,24 +159,102 @@
 }
 
 /**
- * Element: char - one displayed character; a client-created one rolls in
+ * Element: sizer - the longest words of the range, so that the pill keeps its width
  */
-.number-stepper__char {
-  @apply inline-block;
+.number-stepper__sizer {
+  @apply pointer-events-none invisible col-start-1 row-start-1 grid h-0 whitespace-pre;
 
-  &[data-roll] {
-    animation: number-stepper-roll var(--motion-move-duration) var(--motion-move-ease);
-    @apply motion-reduce:animate-none;
+  & > span {
+    @apply col-start-1 row-start-1;
   }
 }
 
-@keyframes number-stepper-roll {
-  from {
-    opacity: 0;
-    transform: translateY(60%);
+/**
+ * Collapsible: the plus button alone at the lowest value
+ */
+.number-stepper__track {
+  /* Its size is known to the two windows inside: the way they go follows the real pill, whatever height or font it is given. */
+  @apply pointer-events-none absolute inset-0 -z-1 overflow-clip;
+  container-type: size;
+  border-radius: inherit;
+
+  & > span {
+    @apply absolute inset-0 overflow-hidden;
+    border-radius: inherit;
+
+    &::before {
+      @apply absolute inset-0 bg-(--number-stepper-fill,var(--default));
+      border-radius: inherit;
+      content: "";
+    }
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+
+.number-stepper__group[data-collapsible="true"] {
+  @apply relative isolate bg-transparent;
+  /* From here to the plus button. */
+  --number-stepper-way: 1;
+
+  @variant rtl {
+    --number-stepper-way: -1;
+  }
+
+  .number-stepper__track > span,
+  .number-stepper__track > span::before {
+    transition: transform var(--motion-indicator-duration) var(--motion-indicator-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .number-stepper__decrement-button,
+  .number-stepper__value {
+    transition:
+      transform var(--motion-indicator-duration) var(--motion-indicator-ease),
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      visibility 0s;
+    @apply motion-reduce:transition-none;
+  }
+
+  .number-stepper__increment-button {
+    @apply z-1;
+  }
+
+  &[data-collapsed="true"] {
+    .number-stepper__track > span {
+      transform: translateX(calc((100cqw - 100cqh) * var(--number-stepper-way)));
+
+      &::before {
+        transform: translateX(calc((100cqw - 100cqh) * var(--number-stepper-way) * -1));
+      }
+    }
+
+    .number-stepper__decrement-button,
+    .number-stepper__value {
+      visibility: hidden;
+      opacity: 0;
+      transition-delay: 0s, 0s, var(--motion-indicator-duration);
+    }
+
+    .number-stepper__decrement-button {
+      transform: translateX(calc((var(--number-stepper-button) + var(--number-stepper-value-width)) * var(--number-stepper-way))) scale(0.6);
+    }
+
+    .number-stepper__value {
+      transform: translateX(calc(50% * var(--number-stepper-way))) scale(0.6);
+    }
+  }
+
+  /* The bin and the minus take turns in one place. */
+  .number-stepper__decrement-button > svg {
+    @apply absolute;
+    transition:
+      transform var(--motion-move-duration) var(--motion-move-ease),
+      opacity var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:not([data-last="true"]) [data-slot="number-stepper-remove-icon"],
+  &[data-last="true"] [data-slot="number-stepper-decrement-icon"] {
+    opacity: 0;
+    transform: rotate(40deg) scale(0.5);
   }
 }

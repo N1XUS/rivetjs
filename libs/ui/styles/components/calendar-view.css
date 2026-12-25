@@ -1,0 +1,175 @@
+/* Months and years over the days of a calendar (`Calendar.MonthGrid`, `Calendar.YearGrid`) and the title that leads to them. */
+
+/* -----------------------------------------------------------------------------
+ * Title
+ * -------------------------------------------------------------------------- */
+.calendar-view__trigger {
+  @apply relative me-auto flex h-9 touch-target items-center gap-1 rounded-full text-start text-sm font-medium outline-none no-highlight tabular-nums;
+
+  cursor: var(--cursor-interactive);
+  touch-action: manipulation;
+
+  &:focus-visible,
+  &[data-focus-visible="true"] {
+    @apply status-focused;
+  }
+
+  &:disabled,
+  &[data-disabled="true"] {
+    cursor: default;
+  }
+}
+
+.calendar-view__indicator {
+  @apply flex text-xs text-accent-soft-foreground rtl:rotate-180;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* Nothing further out. */
+  :disabled > & {
+    @apply opacity-0;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * Layers: as large as the days, over them
+ * -------------------------------------------------------------------------- */
+.calendar,
+.range-calendar {
+  position: relative;
+  anchor-scope: --calendar-days;
+
+  [role="grid"] {
+    anchor-name: --calendar-days;
+  }
+
+  &[data-view] [role="grid"] {
+    visibility: hidden;
+  }
+}
+
+.calendar-view__grid {
+  /* `touch-action`: the page keeps its scrolling. */
+  @apply absolute inset-x-0 grid scrollbar-none grid-cols-3 gap-1 overflow-y-auto;
+
+  /* The days say where it lies. A browser that cannot ask them is told by the script. */
+  position-anchor: --calendar-days;
+  position-visibility: always;
+  top: anchor(top, 0px);
+  height: anchor-size(height, 100%);
+  touch-action: pan-y pinch-zoom;
+
+  &:not([data-open]) {
+    @apply pointer-events-none;
+  }
+
+  &:not([data-open], [data-moving]) {
+    visibility: hidden;
+  }
+
+  &[data-calendar-layer="years"] {
+    @apply grid-cols-4;
+  }
+}
+
+.calendar-view__tiles {
+  /* Columns and gaps are those of the layer, which is what an app gives a class to. */
+  @apply col-span-full grid min-h-full;
+  grid-template-columns: inherit;
+  gap: inherit;
+  grid-auto-rows: minmax(0, 1fr);
+
+  @media (pointer: coarse) {
+    grid-auto-rows: minmax(2.75rem, 1fr);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * A month, a year
+ * -------------------------------------------------------------------------- */
+.calendar-view__tile {
+  @apply relative inline-flex min-w-0 items-center justify-center truncate px-1 text-sm font-medium outline-none select-none no-highlight tabular-nums;
+
+  /* Twelve px, or what lies inside the corner of a padded box around. */
+  border-radius: max(var(--r-min, 0px), var(--r-inner, var(--radius-xl)));
+  cursor: var(--cursor-interactive);
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    box-shadow var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-current="true"] {
+    @apply text-accent-soft-foreground;
+  }
+
+  @media (hover: hover) {
+    &:hover:not([data-selected="true"]) {
+      @apply bg-default;
+    }
+  }
+
+  &[data-pressed="true"]:not([data-selected="true"]) {
+    @apply bg-default;
+  }
+
+  &[data-selected="true"] {
+    @apply bg-accent text-accent-foreground;
+
+    @media (hover: hover) {
+      &:hover {
+        @apply bg-accent-hover;
+      }
+    }
+  }
+
+  &:focus-visible,
+  &[data-focus-visible="true"] {
+    /* Inside: the layer cuts at its edge. */
+    @apply status-focused;
+    outline-offset: -2px;
+  }
+
+  &:disabled,
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ * The handle under a week that opens
+ * -------------------------------------------------------------------------- */
+.calendar-view__expand-trigger {
+  /* `touch-action`: a finger pulls it. */
+  @apply relative mx-auto flex h-6 w-full touch-target touch-none items-center justify-center rounded-full outline-none no-highlight;
+
+  cursor: var(--cursor-interactive);
+
+  &:focus-visible,
+  &[data-focus-visible="true"] {
+    @apply status-focused;
+  }
+
+  &:disabled,
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.calendar-view__handle {
+  @apply h-1 w-10 rounded-full bg-separator;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @media (hover: hover) {
+    :hover > & {
+      @apply bg-accent;
+    }
+  }
+
+  :focus-visible > &,
+  [data-pressed="true"] > & {
+    @apply bg-accent;
+  }
+}

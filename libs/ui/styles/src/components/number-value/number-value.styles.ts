@@ -8,7 +8,7 @@ import {tv} from "../../utils/tv.ts";
 
 export const numberValueVariants = tv({
   defaultVariants: {
-    isTabular: false,
+    isTabular: true,
   },
   slots: {
     base: "number-value",

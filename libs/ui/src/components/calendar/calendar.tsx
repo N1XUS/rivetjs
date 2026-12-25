@@ -29,6 +29,7 @@ import {
   CalendarHeaderCell as CalendarHeaderCellPrimitive,
   CalendarHeading as CalendarHeadingPrimitive,
   Calendar as CalendarPrimitive,
+  movingRows,
 } from "@rivetjs/cdk/calendar";
 import type {
   CalendarCellProps as CalendarCellPrimitiveProps,
@@ -42,14 +43,14 @@ import type {
   CalendarRenderProps,
   CalendarSelectionMode,
 } from "@rivetjs/cdk/calendar";
-import type { CalendarIdentifier, DateValue } from "@rivetjs/cdk/date";
+import type { CalendarIdentifier, DateDuration, DateValue } from "@rivetjs/cdk/date";
 import { CalendarDate, DateFormatter, createCalendar } from "@rivetjs/cdk/date";
 import { useLocale } from "@rivetjs/cdk/i18n";
 import { controllable, setControlledValue } from "@rivetjs/cdk/interactions";
 import type { AnyCalendarState } from "@rivetjs/cdk/state/calendar";
 import { visibleRange } from "@rivetjs/cdk/state/calendar";
 import { Icon } from "@rivetjs/kit/icon";
-import { computed, createContext, useContext } from "@rivetjs/reactivity";
+import { computed, createContext, untrack, useContext } from "@rivetjs/reactivity";
 import type { Signal } from "@rivetjs/reactivity";
 import { Provider, ref } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -59,6 +60,8 @@ import { cx } from "../../../styles/src/utils/tv.ts";
 import type { CalendarVariants } from "../../../styles/src/components/calendar/index.ts";
 import { calendarVariants } from "../../../styles/src/components/calendar/index.ts";
 import { useCalendarOrRangeState } from "../calendar-year-picker/use-calendar-state.ts";
+import { expansionOf, viewsOf } from "../calendar-view/use-views.ts";
+import type { CalendarExpandProps, CalendarViewProps } from "../calendar-view/use-views.ts";
 import { YearPickerContext } from "../calendar-year-picker/year-picker-context.ts";
 import type { YearPickerContextValue } from "../calendar-year-picker/year-picker-context.ts";
 import { getDayViewGridRows, getDayViewWeekDayLabels, getGregorianYearOffset } from "../../utils/calendar.ts";
@@ -68,6 +71,7 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { dateProp } from "../../utils/date-value.ts";
 import { accessorIfLive, hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { moveMonths } from "./calendar-motion.ts";
 
 /* -------------------------------------------------------------------------------------------------
  * Calendar Context
@@ -96,12 +100,18 @@ const rootSlots = (): CalendarSlots => (SLOTS ??= calendarVariants());
  * Calendar Root
  * -----------------------------------------------------------------------------------------------*/
 interface CalendarRootProps<T extends DateValue = DateValue, M extends CalendarSelectionMode = "single">
-  extends Omit<RACCalendarProps<T, M>, "firstDayOfWeek">, CalendarVariants {
+  extends Omit<RACCalendarProps<T, M>, "firstDayOfWeek" | "motion" | "views" | "visibleDuration">, CalendarVariants, CalendarViewProps, CalendarExpandProps {
+  /** The amount of days that will be displayed at once. This affects how pagination works. @default { months: 1 } */
+  visibleDuration?: DateDuration;
   firstDayOfWeek?: DayOfWeek;
   /** Whether the year picker is open (a value, or a Signal: two-way). */
   isYearPickerOpen?: boolean | Signal<boolean>;
   onYearPickerOpenChange?: (isYearPickerOpen: boolean) => void;
   defaultYearPickerOpen?: boolean;
+  /** Months slide, the title turns and the mark of the chosen day glides to the next one. `false`: everything changes at once. @default true */
+  isAnimated?: boolean;
+  /** Months follow a finger that moves sideways. Needs `isAnimated`. @default true */
+  isSwipeable?: boolean;
 }
 
 /** Shared by Calendar / RangeCalendar: default bounds 1900-01-01 … 2099-12-31 in the locale's calendar system (+ era offset). */
@@ -131,15 +141,23 @@ function CalendarRoot<T extends DateValue = DateValue, M extends CalendarSelecti
     "children",
     "class",
     "defaultFocusedValue",
+    "defaultExpanded",
     "defaultValue",
+    "defaultView",
     "defaultYearPickerOpen",
     "firstDayOfWeek",
     "focusedValue",
+    "isAnimated",
+    "isExpanded",
+    "isSwipeable",
     "isYearPickerOpen",
     "maxValue",
     "minValue",
+    "onExpandedChange",
+    "onViewChange",
     "onYearPickerOpenChange",
     "value",
+    "view",
     "visibleDuration",
   ]);
   const visibleDuration = local.visibleDuration;
@@ -162,6 +180,9 @@ function CalendarRoot<T extends DateValue = DateValue, M extends CalendarSelecti
     dayView: isDayView && visibleDays != null ? { days: visibleDays, firstDayOfWeek } : undefined,
     inCalendar: true,
   };
+  const isAnimated = () => local.isAnimated !== false;
+  const views = viewsOf(local);
+  const expansion = expansionOf(local, visibleDuration);
   const yearPickerContext: YearPickerContextValue = {
     calendarGridSlot: "calendar-grid",
     get isYearPickerOpen() {
@@ -170,7 +191,19 @@ function CalendarRoot<T extends DateValue = DateValue, M extends CalendarSelecti
     isOpen: () => yearPickerOpen.value(),
     setIsYearPickerOpen: (open: boolean) => setControlledValue(yearPickerOpen, open),
     calendarRef: () => calendarRef(),
+    views,
+    expansion,
+    isAnimated,
   };
+  const motion = moveMonths({
+    get isDisabled() {
+      return !isAnimated();
+    },
+    get isSwipeable() {
+      return local.isSwipeable !== false;
+    },
+    titles: "[data-slot=calendar-heading], [data-slot=calendar-year-picker-trigger-heading], [data-slot=calendar-view-title]",
+  });
   const classOf = () =>
     composeTwRenderProps(local.class as never, cx(rootSlots().base(), isWeekView && "calendar--week-view", isDayView && "calendar--day-view"));
   const cls = hasLiveProp(local, ["class"]) ? (values: CalendarRenderProps) => renderClass(classOf(), values) : classOf();
@@ -178,10 +211,15 @@ function CalendarRoot<T extends DateValue = DateValue, M extends CalendarSelecti
     <CalendarPrimitive
       ref={calendarRef}
       data-slot="calendar"
+      data-year-picker-open={yearPickerOpen.value() ? "" : undefined}
+      data-calendar-motion={isAnimated() ? "" : undefined}
+      data-view={views.view() === "days" ? undefined : views.view()}
+      motion={motion}
+      views={views}
       firstDayOfWeek={firstDayOfWeek}
       maxValue={maxValue}
       minValue={minValue}
-      visibleDuration={visibleDuration}
+      visibleDuration={expansion ? expansion.visibleDuration : visibleDuration}
       {...(rest as object)}
       {...dateProps(local)}
       class={cls as never}
@@ -226,13 +264,14 @@ const CalendarHeader = <E extends keyof JSX.IntrinsicElements = "header">(props:
 interface CalendarHeadingProps extends CalendarHeadingPrimitiveProps {}
 
 const CalendarHeading = (props: CalendarHeadingProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
+  const [local, rest] = splitLive(props, ["class", "format"]);
   const context = useContext(CalendarContext);
 
   return (
     <CalendarHeadingPrimitive
       data-slot="calendar-heading"
       {...(rest as object)}
+      format={local.format ?? "months"}
       class={composeSlotClassName(slotsOf(context)?.heading, local.class as string)}
     />
   );
@@ -340,16 +379,19 @@ interface CalendarDayViewGridBodyProps {
 function CalendarDayViewGridBody(props: CalendarDayViewGridBodyProps): JSX.Element {
   const { children, firstDayOfWeek, state } = props;
   const dataSlot = props["data-slot"] ?? "calendar-grid-body";
-  const rows = computed(() => {
-    const range = visibleRange(state);
-    return getDayViewGridRows(range.start, range.end, state.locale, firstDayOfWeek);
-  });
+  const start = computed(() => visibleRange(state).start.toString());
+  const make = (view: AnyCalendarState) =>
+    untrack(() => {
+      const range = visibleRange(view);
+      return getDayViewGridRows(range.start, range.end, view.locale, firstDayOfWeek).map((row) => (
+        <tr>{row.map((date) => (date ? children(date as CalendarDate) : <td />))}</tr>
+      ));
+    });
+  const body = movingRows<HTMLTableSectionElement>(state, start, make, undefined);
 
   return (
-    <dom.tbody class={props.class} data-slot={dataSlot}>
-      {rows().map((row) => (
-        <tr>{row.map((date) => (date ? children(date as CalendarDate) : <td />))}</tr>
-      ))}
+    <dom.tbody ref={body.ref as never} class={props.class} data-slot={dataSlot}>
+      {body.rows()}
     </dom.tbody>
   );
 }

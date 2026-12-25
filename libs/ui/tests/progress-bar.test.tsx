@@ -1,6 +1,6 @@
 // DOM-target suite (happy-dom): `ProgressBar` (upstream tests/components/progress-bar/progress-bar.test.tsx ported: role + name,
 // data-slot, color modifier, data-* passthrough, indeterminate, sub-part slots) + live props: `value={v()}` / `isIndeterminate={i()}`
-// / `color={c()}` update the fill width, output text and classes in place (same nodes), context `{ color, size, state }`, ref.
+// / `color={c()}` update the fill share, output text and classes in place (same nodes), context `{ color, size, state }`, ref.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { installDom } from "./install-dom.ts";
@@ -46,7 +46,7 @@ test("progress-bar: progressbar role named by the Label; data-slot + BEM block o
     assert.equal(el.getAttribute("class"), cls);
   }
   assert.equal(r.find("[data-testid=output]")!.textContent, "60%");
-  assert.equal((r.find("[data-testid=fill]") as HTMLElement).style.width, "60%");
+  assert.equal((r.find("[data-testid=fill]") as HTMLElement).style.getPropertyValue("--progress-bar-value"), "60");
   r.unmount();
 });
 
@@ -62,18 +62,18 @@ test("progress-bar: color modifier + data attribute passthrough", () => {
   r.unmount();
 });
 
-test("progress-bar: indeterminate → no aria-valuenow, no fill width", () => {
+test("progress-bar: indeterminate → no aria-valuenow, no fill share", () => {
   const r = render(() => (
     <ProgressBar isIndeterminate aria-label="Loading">
       {bar()}
     </ProgressBar>
   ));
   assert.equal(r.find("[role=progressbar]")!.hasAttribute("aria-valuenow"), false);
-  assert.equal((r.find("[data-slot=progress-bar-fill]") as HTMLElement).style.width, "");
+  assert.equal((r.find("[data-slot=progress-bar-fill]") as HTMLElement).style.getPropertyValue("--progress-bar-value"), "");
   r.unmount();
 });
 
-test("progress-bar: live value — fill width + output follow two changes, nodes kept", () => {
+test("progress-bar: live value — fill share + output follow two changes, nodes kept", () => {
   const v = signal(10);
   const r = render(() => (
     <ProgressBar aria-label="Loading" value={v()}>
@@ -84,7 +84,7 @@ test("progress-bar: live value — fill width + output follow two changes, nodes
   const nodes = ["[role=progressbar]", "[data-slot=progress-bar-output]", "[data-slot=progress-bar-fill]"].map((s) => r.find(s));
   for (const value of [40, 85]) {
     v.set(value);
-    assert.equal((r.find("[data-slot=progress-bar-fill]") as HTMLElement).style.width, `${value}%`);
+    assert.equal((r.find("[data-slot=progress-bar-fill]") as HTMLElement).style.getPropertyValue("--progress-bar-value"), String(value));
     assert.equal(r.find("[data-slot=progress-bar-output]")!.textContent, `${value}%`);
     assert.equal(r.find("[role=progressbar]")!.getAttribute("aria-valuenow"), String(value));
   }
@@ -92,7 +92,7 @@ test("progress-bar: live value — fill width + output follow two changes, nodes
   r.unmount();
 });
 
-test("progress-bar: live isIndeterminate toggles the width and aria-valuenow both ways", () => {
+test("progress-bar: live isIndeterminate toggles the fill share and aria-valuenow both ways", () => {
   const ind = signal(false);
   const r = render(() => (
     <ProgressBar aria-label="Loading" value={30} isIndeterminate={ind()}>
@@ -101,10 +101,10 @@ test("progress-bar: live isIndeterminate toggles the width and aria-valuenow bot
   ));
   const fill = r.find("[data-slot=progress-bar-fill]") as HTMLElement;
   ind.set(true);
-  assert.equal(fill.style.width, "");
+  assert.equal(fill.style.getPropertyValue("--progress-bar-value"), "");
   assert.equal(r.find("[role=progressbar]")!.hasAttribute("aria-valuenow"), false);
   ind.set(false);
-  assert.equal(fill.style.width, "30%");
+  assert.equal(fill.style.getPropertyValue("--progress-bar-value"), "30");
   assert.equal(r.find("[role=progressbar]")!.getAttribute("aria-valuenow"), "30");
   r.unmount();
 });

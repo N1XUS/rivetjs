@@ -1,0 +1,255 @@
+/* -------------------------------------------------------------------------------------------------
+ * CashflowLine Component Styles
+ * Block: cashflow-line
+ * Elements: __head > (__headline, __lowest), __field > (__drawing > (__past, __line, __hole, __under), __zero > __zero-label, __today,
+ *   __stem, __plot > (__mark > __dot, __input), __item > __coin, __tick, __tip > (__tip-title, __tip-text))
+ * State: [data-out], [data-disabled], [data-reading], [data-below] on the block; [data-dragging], [data-income] on an item; [data-shown] on __tip
+ * Variables: --cashflow-line-edge: how far the bubble may stand out at the sides
+ * `@rivetjs/cdk/cashflow-line` places items, stems, zero and the bubble by transform. Until then the server's places hold: the level of an
+ * item is chosen here by the width of the field.
+ * -----------------------------------------------------------------------------------------------*/
+
+.cashflow-line {
+  @apply flex w-full flex-col gap-2 text-foreground select-none no-highlight;
+
+  --cashflow-line-edge: 12px;
+  --cashflow-line-surface: var(--surface);
+  --cashflow-line-bad: color-mix(in oklab, var(--danger) 80%, var(--foreground));
+
+  -webkit-touch-callout: none;
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.cashflow-line__headline {
+  @apply m-0 text-xl leading-7 font-semibold tracking-tight;
+
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .cashflow-line[data-out="true"] & {
+    color: var(--cashflow-line-bad);
+  }
+}
+
+.cashflow-line__lowest {
+  @apply m-0 text-sm leading-6 text-muted tabular-nums;
+}
+
+/* Time goes from left to right in every language here, like the line. */
+.cashflow-line__field {
+  @apply relative mx-4;
+
+  container-type: inline-size;
+  direction: ltr;
+}
+
+.cashflow-line__drawing {
+  @apply pointer-events-none absolute inset-0 block size-full overflow-visible;
+
+  & path {
+    fill: none;
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.cashflow-line__drawing .cashflow-line__past {
+  stroke: color-mix(in oklab, var(--foreground) 28%, var(--cashflow-line-surface));
+}
+
+.cashflow-line__drawing .cashflow-line__line {
+  stroke: var(--accent);
+}
+
+/* What is not here yet: dots. */
+.cashflow-line__drawing .cashflow-line__line,
+.cashflow-line__drawing .cashflow-line__under {
+  stroke-dasharray: 0.1 6;
+}
+
+.cashflow-line__drawing .cashflow-line__under {
+  stroke: var(--cashflow-line-bad);
+}
+
+.cashflow-line__drawing .cashflow-line__hole {
+  fill: color-mix(in oklab, var(--danger) 16%, transparent);
+  stroke: none;
+}
+
+.cashflow-line__zero {
+  @apply pointer-events-none absolute inset-x-0 top-0;
+
+  border-top: 1px dashed color-mix(in oklab, var(--foreground) 24%, transparent);
+}
+
+.cashflow-line__zero-label {
+  @apply absolute right-0 bottom-0.5 text-xs leading-4 text-muted tabular-nums;
+}
+
+/* Where the money is today: the line that was ends here, the dots begin. */
+.cashflow-line__today {
+  @apply pointer-events-none absolute top-0 left-0;
+
+  &::before {
+    @apply absolute -top-1 -left-1 size-2 rounded-full;
+
+    content: "";
+    background: color-mix(in oklab, var(--foreground) 60%, var(--cashflow-line-surface));
+    box-shadow: 0 0 0 2px var(--cashflow-line-surface);
+  }
+}
+
+.cashflow-line__stem,
+.cashflow-line__item {
+  @apply absolute top-0 left-0;
+
+  --cashflow-line-y: calc(var(--cashflow-line-lane) - var(--cashflow-line-level-0) * var(--cashflow-line-step));
+
+  @container (width >= 480px) {
+    --cashflow-line-y: calc(var(--cashflow-line-lane) - var(--cashflow-line-level-1) * var(--cashflow-line-step));
+  }
+
+  @container (width >= 720px) {
+    --cashflow-line-y: calc(var(--cashflow-line-lane) - var(--cashflow-line-level-2) * var(--cashflow-line-step));
+  }
+}
+
+.cashflow-line__stem {
+  @apply pointer-events-none;
+
+  width: 1.5px;
+  height: 1px;
+  transform-origin: 0 0;
+  background: color-mix(in oklab, var(--foreground) 24%, transparent);
+}
+
+.cashflow-line__plot {
+  @apply absolute inset-x-0 top-0 cursor-crosshair;
+
+  touch-action: pan-y;
+
+  &:has(> .cashflow-line__input:focus-visible) {
+    @apply rounded-lg focus-ring;
+  }
+}
+
+.cashflow-line__mark {
+  @apply pointer-events-none absolute inset-y-0 left-0 w-0 opacity-0;
+
+  &::before {
+    @apply absolute inset-y-0;
+
+    left: -0.5px;
+    width: 1px;
+    content: "";
+    background: color-mix(in oklab, var(--foreground) 40%, transparent);
+  }
+
+  .cashflow-line[data-reading] &[data-scrub-mark="to"] {
+    @apply opacity-100;
+  }
+}
+
+.cashflow-line__dot {
+  @apply absolute top-0 left-0 -m-1.5 block size-3 rounded-full bg-accent;
+
+  box-shadow: 0 0 0 2px var(--cashflow-line-surface);
+
+  .cashflow-line[data-below] & {
+    background: var(--cashflow-line-bad);
+  }
+}
+
+.cashflow-line__input {
+  @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}
+
+.cashflow-line__item {
+  @apply z-1 grid size-11 place-items-center rounded-full outline-none;
+
+  touch-action: pan-y;
+
+  &[role="slider"] {
+    @apply cursor-ew-resize;
+  }
+
+  &[data-dragging] {
+    @apply z-2;
+  }
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+}
+
+.cashflow-line__coin {
+  @apply grid size-9 place-items-center rounded-full bg-default text-sm font-semibold text-default-foreground;
+
+  /* Keeps two that stand close apart. */
+  box-shadow: 0 0 0 2px var(--cashflow-line-surface);
+  transition:
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cashflow-line__item[data-income] > & {
+    @apply bg-success-strong text-success-strong-foreground;
+  }
+
+  .cashflow-line__item[role="slider"]:focus-visible > & {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .cashflow-line__item[data-dragging] > & {
+    @apply bg-accent text-accent-foreground;
+
+    scale: 1.15;
+  }
+
+  @media (hover: hover) {
+    .cashflow-line__item[role="slider"]:hover > & {
+      @apply bg-accent text-accent-foreground;
+    }
+  }
+}
+
+.cashflow-line__tick {
+  @apply pointer-events-none absolute bottom-0 left-0 text-xs leading-5 whitespace-nowrap text-muted tabular-nums;
+
+  transform: translateX(clamp(-1 * var(--cashflow-line-edge), var(--cashflow-line-x) - 50%, 100cqi - 100% + var(--cashflow-line-edge)));
+
+  &[data-today] {
+    @apply font-medium text-foreground;
+  }
+}
+
+/* A fixed width: it is kept inside the field without being measured. */
+.cashflow-line__tip {
+  @apply pointer-events-none absolute top-0 left-0 z-3 flex w-34 flex-col items-center rounded-xl bg-foreground px-2 py-1.5 text-background opacity-0;
+
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-shown] {
+    @apply opacity-100;
+  }
+}
+
+.cashflow-line__tip-title {
+  @apply text-sm leading-5 font-semibold whitespace-nowrap tabular-nums;
+}
+
+.cashflow-line__tip-text {
+  @apply text-xs leading-4 whitespace-nowrap opacity-80;
+}

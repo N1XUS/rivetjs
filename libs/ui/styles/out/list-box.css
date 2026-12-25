@@ -12,11 +12,36 @@
   }
 }
 @layer components {
+  .list-box[data-row-mark] {
+    isolation: isolate;
+    position: relative;
+  }
+
+  .list-box[data-row-mark]:before {
+    content: "";
+    z-index: -1;
+    top: var(--rv-row-mark-top, 0);
+    left: var(--rv-row-mark-left, 0);
+    width: var(--rv-row-mark-width, 0);
+    height: var(--rv-row-mark-height, 0);
+    pointer-events: none;
+    opacity: 0;
+    background: var(--default);
+    border-radius: var(--rv-row-mark-radius, 0);
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    position: absolute;
+  }
+
+  .list-box[data-row-mark="on"]:before {
+    opacity: 1;
+  }
+
   .list-box {
-    width: 100%;
-    padding: var(--spacing, .25rem);
     --tw-outline-style: none;
-    --r-inner: initial;
+    --list-box-padding: var(--spacing);
+    --r-inner: max(var(--r-min, 0px), calc(var(--list-box-radius, min(32px, var(--radius-3xl))) - var(--list-box-padding)));
+    width: 100%;
+    padding: var(--list-box-padding);
     outline-style: none;
     position: relative;
     overflow: clip;
@@ -32,6 +57,7 @@
   }
 
   .list-box[data-slot="list-box"][data-ui-virtualized="true"] {
+    --list-box-padding: 0px;
     padding: 0;
     overflow: auto;
   }

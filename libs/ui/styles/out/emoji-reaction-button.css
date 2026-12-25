@@ -3,6 +3,23 @@
 @layer properties, theme, base, components, utilities;
 @layer components {
   .emoji-reaction-button {
+    --touch-target: 24px;
+  }
+
+  @media (pointer: coarse) {
+    .emoji-reaction-button {
+      --touch-target: 44px;
+    }
+  }
+
+  .emoji-reaction-button:after {
+    content: "";
+    inset-block: min(0px, calc(50% - var(--touch-target) / 2));
+    inset-inline: min(0px, calc(50% - var(--touch-target) / 2));
+    position: absolute;
+  }
+
+  .emoji-reaction-button {
     justify-content: center;
     align-items: center;
     gap: calc(var(--spacing, .25rem) * 1.5);
@@ -29,6 +46,7 @@
     outline-style: none;
     flex-shrink: 0;
     display: inline-flex;
+    position: relative;
   }
 
   .emoji-reaction-button:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .emoji-reaction-button:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .emoji-reaction-button:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -65,7 +83,6 @@
   .emoji-reaction-button[data-selected="true"] {
     --erb-bg: var(--accent-soft);
     --erb-bg-hover: var(--accent-soft-hover);
-    --erb-border: var(--accent);
   }
 
   .emoji-reaction-button[data-readonly="true"] {
@@ -85,11 +102,23 @@
     line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
   }
 
+  @media (pointer: coarse) {
+    .emoji-reaction-button--sm {
+      height: calc(var(--spacing, .25rem) * 8);
+    }
+  }
+
   .emoji-reaction-button--md {
     height: calc(var(--spacing, .25rem) * 8);
     padding-inline: calc(var(--spacing, .25rem) * 3);
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
+  }
+
+  @media (pointer: coarse) {
+    .emoji-reaction-button--md {
+      height: calc(var(--spacing, .25rem) * 9);
+    }
   }
 
   .emoji-reaction-button--lg {
@@ -102,12 +131,14 @@
   .emoji-reaction-button__emoji {
     --tw-leading: 1;
     line-height: 1;
+    display: inline-block;
   }
 
   .emoji-reaction-button__count {
     color: var(--muted);
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+    position: relative;
   }
 
   .emoji-reaction-button[data-selected="true"] .emoji-reaction-button__count {

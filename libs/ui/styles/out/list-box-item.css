@@ -9,15 +9,26 @@
     align-items: center;
     gap: calc(var(--spacing, .25rem) * 3);
     width: 100%;
-    padding-inline: calc(var(--spacing, .25rem) * 2);
+    padding-inline: var(--option-pad);
     padding-block: calc(var(--spacing, .25rem) * 1.5);
     --tw-outline-style: none;
     -webkit-tap-highlight-color: transparent;
     border-radius: var(--r-inner, var(--radius-2xl));
-    transition: transform var(--motion-move-duration) var(--motion-move-ease), background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
+    --option-pad: calc(var(--spacing) * 2.5);
     outline-style: none;
     display: flex;
     position: relative;
+  }
+
+  @media (pointer: coarse) {
+    .list-box-item {
+      --option-pad: calc(var(--spacing) * 3);
+      min-height: calc(var(--spacing, .25rem) * 11);
+    }
+  }
+
+  .list-box-item {
+    transition: transform var(--motion-move-duration) var(--motion-move-ease), background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
   }
 
   .list-box-item:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .list-box-item:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .list-box-item:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -49,7 +60,7 @@
   }
 
   .list-box-item:has(.list-box-item__indicator) {
-    padding-inline-end: calc(var(--spacing, .25rem) * 7);
+    padding-inline-end: calc(var(--option-pad) + var(--spacing) * 5);
   }
 
   .list-box-item:focus-visible:not([data-focused]), .list-box-item[data-focus-visible="true"] {
@@ -68,7 +79,7 @@
   }
 
   @media (hover: hover) {
-    .list-box-item:hover, .list-box-item[data-hovered="true"] {
+    .list-box-item:is(:hover, [data-hovered="true"]):where(:not([data-row-mark] *), :active, [data-pressed="true"]) {
       background-color: var(--default);
     }
   }
@@ -92,7 +103,7 @@
     transition-duration: var(--motion-move-duration);
     --tw-ease: var(--motion-move-ease);
     transition-timing-function: var(--motion-move-ease);
-    inset-inline-end: calc(var(--spacing, .25rem) * 2);
+    inset-inline-end: var(--option-pad);
     flex-shrink: 0;
     justify-content: center;
     align-items: center;
@@ -155,6 +166,12 @@
   .list-box-item:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
     min-height: calc(var(--spacing, .25rem) * 8);
     padding-block: var(--spacing, .25rem);
+  }
+
+  @media (pointer: coarse) {
+    .list-box-item:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
+      min-height: calc(var(--spacing, .25rem) * 10);
+    }
   }
 }
 @property --tw-outline-style {

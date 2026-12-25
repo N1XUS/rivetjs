@@ -200,7 +200,7 @@
  * Element: checkbox - the cdk `role="checkbox"` span takes the vendored checkbox classes
  */
 .data-grid__checkbox {
-  @apply inline-flex items-center justify-center align-middle;
+  @apply relative inline-flex touch-target items-center justify-center align-middle;
 
   &[aria-disabled="true"] {
     @apply status-disabled;
@@ -246,7 +246,7 @@
  * Element: expand - tree toggle; the chevron turns when expanded
  */
 .data-grid__expand {
-  @apply me-1 inline-flex size-5 shrink-0 items-center justify-center rounded-md align-middle text-muted outline-none;
+  @apply relative me-1 inline-flex size-5 shrink-0 touch-target items-center justify-center rounded-md align-middle text-muted outline-none;
   cursor: var(--cursor-interactive);
   transition:
     background-color var(--motion-state-duration) var(--motion-state-ease),
@@ -284,7 +284,7 @@
  * Element: drag-handle - row reorder grip
  */
 .data-grid__drag-handle {
-  @apply inline-flex size-6 items-center justify-center rounded-md align-middle text-muted outline-none;
+  @apply relative inline-flex size-6 touch-target items-center justify-center rounded-md align-middle text-muted outline-none;
   cursor: grab;
   transition:
     background-color var(--motion-state-duration) var(--motion-state-ease),

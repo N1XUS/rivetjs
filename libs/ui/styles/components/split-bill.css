@@ -1,0 +1,216 @@
+/* -------------------------------------------------------------------------------------------------
+ * SplitBill Component Styles
+ * Block: split-bill
+ * Elements: __head > (__title, __total), __bar > (__part > __fill, __photo > (__picture | __initials), __handle > __grip), __people > __person >
+ *   (__check, __name, __amount), __footer > __button, __hidden
+ * State: [data-disabled] on the block, [data-dragging] on a handle, [aria-pressed] on a person
+ * Variables: --split-bill-height, --split-bill-radius, --split-bill-color (on a part, a photo and a person)
+ * `@rivetjs/cdk/split-bill` moves __part, __fill, __photo and __handle by transform.
+ * -----------------------------------------------------------------------------------------------*/
+
+.split-bill {
+  @apply flex w-full flex-col text-foreground select-none no-highlight;
+
+  --split-bill-height: 92px;
+  --split-bill-radius: 18px;
+
+  -webkit-touch-callout: none;
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.split-bill__head {
+  @apply flex items-baseline justify-between gap-4;
+}
+
+.split-bill__title {
+  @apply min-w-0 truncate font-semibold;
+}
+
+.split-bill__total {
+  @apply inline-block text-3xl font-semibold tabular-nums;
+
+  font-kerning: none;
+  letter-spacing: -0.03em;
+  unicode-bidi: plaintext;
+}
+
+/* Places are counted from the left; a right to left page sees the whole bar in a mirror. */
+.split-bill__bar {
+  @apply relative mt-3 mb-2;
+
+  height: var(--split-bill-height);
+  container-type: inline-size;
+  direction: ltr;
+
+  @variant rtl {
+    scale: -1 1;
+  }
+}
+
+/* As wide as the bar: the frame ends where the part ends and cuts off the color, which begins where the part begins. */
+.split-bill__part,
+.split-bill__fill {
+  @apply absolute inset-0;
+
+  border-radius: var(--split-bill-radius);
+}
+
+.split-bill__part {
+  @apply overflow-hidden;
+
+  transform-origin: 100% 50%;
+}
+
+.split-bill__fill {
+  background: color-mix(in oklab, var(--split-bill-color) 24%, var(--surface));
+}
+
+.split-bill__photo {
+  @apply pointer-events-none absolute top-1/2 left-0 size-11 overflow-hidden rounded-full;
+
+  background: color-mix(in oklab, var(--split-bill-color) 32%, var(--surface));
+}
+
+.split-bill__picture,
+.split-bill__initials {
+  @variant rtl {
+    scale: -1 1;
+  }
+}
+
+.split-bill__picture {
+  @apply size-full object-cover;
+}
+
+.split-bill__initials {
+  @apply grid size-full place-items-center font-semibold;
+}
+
+.split-bill__handle {
+  @apply absolute inset-y-0 left-0 z-1 grid w-11 cursor-ew-resize place-items-center outline-none;
+
+  touch-action: none;
+}
+
+.split-bill__grip {
+  @apply h-7 w-1.5 rounded-full;
+
+  background: color-mix(in oklab, var(--foreground) 45%, var(--surface));
+  box-shadow: 0 0 0 3px var(--surface);
+  transition:
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .split-bill__handle:focus-visible > &,
+  .split-bill__handle[data-dragging] > & {
+    background: var(--accent);
+    scale: 1 1.35;
+  }
+
+  .split-bill__handle:focus-visible > & {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  @media (hover: hover) {
+    .split-bill__handle:hover > & {
+      background: var(--accent);
+      scale: 1 1.35;
+    }
+  }
+}
+
+.split-bill__people {
+  @apply flex flex-col;
+}
+
+.split-bill__person {
+  @apply flex h-13 w-full cursor-(--cursor-interactive) items-center gap-3 rounded-2xl px-1 text-start text-sm outline-none;
+
+  touch-action: manipulation;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  &:disabled {
+    @apply cursor-default;
+  }
+}
+
+.split-bill__check {
+  @apply grid size-6 flex-none place-items-center rounded-full;
+
+  /* The color of the person, never lighter than a white check can stand on. */
+  background: oklch(from var(--split-bill-color) min(l, 0.6) c h);
+  color: #fff;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > svg {
+    @apply size-4;
+
+    stroke-width: 2.5;
+    transition: scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  [aria-pressed="false"] > & {
+    @apply bg-default;
+
+    & > svg {
+      scale: 0;
+    }
+  }
+}
+
+.split-bill__name,
+.split-bill__amount {
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  [aria-pressed="false"] > & {
+    @apply text-muted;
+  }
+}
+
+.split-bill__name {
+  @apply min-w-0 flex-1 truncate;
+}
+
+.split-bill__amount {
+  @apply inline-block text-base font-semibold tabular-nums;
+
+  font-kerning: none;
+  unicode-bidi: plaintext;
+}
+
+.split-bill__footer {
+  @apply mt-3 flex flex-wrap items-center gap-2;
+}
+
+.split-bill__button {
+  @apply inline-flex h-10 cursor-(--cursor-interactive) items-center gap-2 rounded-full bg-default px-4 text-sm font-medium text-default-foreground outline-none;
+
+  touch-action: manipulation;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default-hover;
+    }
+  }
+}
+
+.split-bill__hidden {
+  @apply sr-only;
+}

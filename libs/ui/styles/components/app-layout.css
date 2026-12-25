@@ -107,7 +107,7 @@
     @apply w-0 border-s-0;
     transform: translateX(100%);
 
-    &:dir(rtl) {
+    @variant rtl {
       transform: translateX(-100%);
     }
   }

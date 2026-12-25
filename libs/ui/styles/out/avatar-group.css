@@ -37,7 +37,7 @@
     mask-image: radial-gradient(circle at var(--avatar-group-cut-center) 50%, transparent var(--avatar-group-cut-radius), #000 var(--avatar-group-cut-radius));
   }
 
-  :is(.avatar-group--clip:not(.avatar-group--grid):dir(rtl) > .avatar:not(:nth-last-child(1 of .avatar, .avatar-group__count)), :dir(rtl) .avatar-group--clip:not(.avatar-group--grid) > .avatar:not(:nth-last-child(1 of .avatar, .avatar-group__count))) {
+  .avatar-group--clip:not(.avatar-group--grid):where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) > .avatar:not(:nth-last-child(1 of .avatar, .avatar-group__count)) {
     --avatar-group-cut-center: calc(0% - (var(--avatar-size, 2.5rem) / 2) + var(--avatar-group-overlap, .5rem));
   }
 

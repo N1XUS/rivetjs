@@ -1,0 +1,405 @@
+/* -------------------------------------------------------------------------------------------------
+ * AmountInput Component Styles
+ * Block: amount-input; elements: __value > (__fit > __number, __field), __note > (__balance | __reason), __pad > __key >
+ * __key-label, __result > (__title, __line > __money), __halo, __actions > (__done > (__fill, __label), __send > __face > __cut >
+ * __paint > __body > (__send-label, __wait, __check)), __hidden
+ * State: [data-state="sending" | "sent"], [data-closing] while the mark goes back to its place, [data-empty], [data-over], [data-failed], [data-disabled]; [data-hit] on a key
+ * `@rivetjs/cdk/amount-input` moves __value, __fit and __send by transform, and pushes __cut and __paint into one another: a circle is left.
+ * -----------------------------------------------------------------------------------------------*/
+
+.amount-input {
+  @apply relative isolate flex w-full flex-col text-foreground select-none no-highlight;
+
+  --amount-input-size: 64px;
+  --amount-input-button-height: 52px;
+  --amount-input-key-height: 50px;
+  /* The sent mark: a green a white tick can stand on, and light text on dark. */
+  --amount-input-sent: --theme(--color-success-strong);
+  --amount-input-sent-foreground: --theme(--color-success-strong-foreground);
+
+  -webkit-touch-callout: none;
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.amount-input__value {
+  @apply relative grid min-h-28 flex-1 place-items-center font-semibold;
+
+  container-type: inline-size;
+  /* A number that is about to get smaller must not make the page wider. */
+  overflow-x: clip;
+}
+
+/* One width for every digit and no kerning: the digits on the move and the text at rest take the same space. Until the first press
+   a long number gets a smaller font by its length, then it is measured. */
+.amount-input__fit {
+  @apply block tabular-nums;
+
+  font-kerning: none;
+  font-size: min(var(--amount-input-size), calc((100cqi - 8px) / max(var(--amount-input-length), 1) / 0.6));
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.amount-input__number {
+  @apply inline-block whitespace-nowrap;
+
+  /* The place of the symbol belongs to the language of the number, not to the page. */
+  unicode-bidi: plaintext;
+
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.amount-input[data-empty] .amount-input__number {
+  @apply text-muted;
+}
+
+.amount-input[data-over] .amount-input__number {
+  @apply text-danger-soft-foreground;
+}
+
+/* The number above it is what people see. */
+.amount-input__field {
+  @apply absolute inset-0 h-full w-full cursor-text border-0 bg-transparent p-0 text-center text-base opacity-0 outline-none;
+
+  &[inputmode="none"] {
+    @apply pointer-events-none;
+  }
+}
+
+.amount-input__value:has(.amount-input__field:focus-visible) .amount-input__number {
+  text-decoration: underline;
+  text-decoration-color: var(--focus);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.18em;
+}
+
+.amount-input__note {
+  @apply relative mx-auto flex h-11 max-w-full items-center justify-center text-center text-sm;
+
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease) var(--motion-exit-duration);
+  @apply motion-reduce:transition-none;
+
+  .amount-input[data-state] & {
+    @apply opacity-0;
+
+    transition-delay: 0ms;
+  }
+}
+
+.amount-input__balance {
+  @apply h-full cursor-(--cursor-interactive) rounded-full px-4 text-muted;
+
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default;
+    }
+  }
+}
+
+.amount-input__money {
+  @apply inline-block font-medium text-foreground tabular-nums;
+
+  font-kerning: none;
+  unicode-bidi: plaintext;
+}
+
+.amount-input__reason {
+  @apply px-4 text-danger-soft-foreground;
+}
+
+.amount-input__pad {
+  @apply mt-1 mb-3 grid grid-cols-3;
+
+  /* Keypads run from left to right everywhere. */
+  direction: ltr;
+}
+
+.amount-input__key {
+  @apply relative grid cursor-(--cursor-interactive) place-items-center text-2xl font-medium outline-none;
+
+  height: var(--amount-input-key-height);
+  touch-action: manipulation;
+
+  /* Comes at once and goes slowly: a fast typist sees where the finger was. */
+  &::before {
+    @apply absolute rounded-3xl bg-default opacity-0;
+
+    content: "";
+    inset: 3px 8px;
+    scale: 0.8;
+    transition:
+      opacity var(--motion-enter-duration) var(--motion-enter-ease),
+      scale var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:active::before,
+  &[data-hit]::before {
+    @apply opacity-100;
+
+    scale: 1;
+    transition: none;
+  }
+
+  &:focus-visible::before {
+    @apply opacity-100 focus-ring;
+
+    scale: 1;
+  }
+
+  &:disabled {
+    @apply cursor-default;
+
+    & .amount-input__key-label {
+      @apply opacity-0;
+    }
+  }
+
+  & svg {
+    @apply size-6;
+  }
+}
+
+/* The keys leave row by row, last of all things on the way back. */
+.amount-input__key-label {
+  @apply relative;
+
+  transition:
+    opacity var(--motion-enter-duration) var(--motion-enter-ease) calc(var(--row) * 28ms + var(--motion-state-duration)),
+    translate var(--motion-enter-duration) var(--motion-enter-ease) calc(var(--row) * 28ms + var(--motion-state-duration));
+  @apply motion-reduce:transition-none;
+
+  .amount-input[data-state="sending"] & {
+    @apply opacity-25;
+
+    transition-delay: calc(var(--row) * 28ms);
+  }
+
+  .amount-input[data-state="sent"] & {
+    @apply opacity-0;
+
+    translate: 0 10px;
+    transition-delay: 0ms;
+  }
+}
+
+.amount-input__actions {
+  @apply relative;
+
+  height: var(--amount-input-button-height);
+}
+
+.amount-input__send {
+  @apply absolute inset-0 z-2 block w-full cursor-(--cursor-interactive) rounded-full text-base font-semibold outline-none;
+
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  &:disabled {
+    @apply cursor-(--cursor-disabled);
+
+    opacity: var(--disabled-opacity);
+  }
+
+  .amount-input[data-state] & {
+    @apply cursor-default ring-0;
+  }
+
+  /* On its way back over the words: nothing shows through it. It gets pale where it stands. */
+  .amount-input[data-closing] & {
+    opacity: 1;
+  }
+}
+
+.amount-input__face,
+.amount-input__cut,
+.amount-input__paint,
+.amount-input__body {
+  @apply absolute inset-0;
+}
+
+/* Two frames as big as the button: each cuts off one end of the other. */
+.amount-input__cut,
+.amount-input__paint {
+  @apply overflow-hidden rounded-full;
+}
+
+.amount-input__paint {
+  @apply bg-accent text-accent-foreground;
+
+  transition: color var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  /* The green comes by opacity: Safari shows it also while the page is busy, a new background color it does not. */
+  &::before {
+    content: "";
+    @apply absolute inset-0 opacity-0;
+
+    background-color: var(--amount-input-sent);
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .amount-input[data-state="sent"] & {
+    color: var(--amount-input-sent-foreground);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+.amount-input__face {
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  .amount-input:not([data-state]) .amount-input__send:active:not(:disabled) & {
+    scale: 0.98;
+  }
+}
+
+.amount-input__send-label,
+.amount-input__wait,
+.amount-input__check {
+  @apply absolute inset-0 grid place-items-center;
+
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.amount-input__send-label {
+  @apply truncate px-4;
+
+  transition-delay: var(--motion-enter-duration);
+
+  .amount-input[data-state] & {
+    @apply opacity-0;
+
+    transition-delay: 0ms;
+  }
+}
+
+.amount-input__wait {
+  @apply opacity-0;
+
+  .amount-input & > .spinner {
+    @apply size-7;
+  }
+
+  /* Turns only while somebody can see it. */
+  .amount-input:not([data-state="sending"]) & svg,
+  .amount-input:not([data-state="sending"]) & .spinner[data-slot="spinner"] {
+    animation-play-state: paused;
+  }
+
+  .amount-input[data-state="sending"] & {
+    @apply opacity-100;
+
+    transition-delay: var(--motion-state-duration);
+  }
+}
+
+.amount-input__check {
+  @apply opacity-0;
+
+  & svg {
+    @apply size-6.5;
+
+    stroke-width: 2.75;
+  }
+
+  /* The tick is drawn. */
+  & path {
+    stroke-dasharray: 24 48;
+    stroke-dashoffset: 25;
+  }
+
+  .amount-input[data-state="sent"] & {
+    @apply opacity-100;
+  }
+
+  /* Whole until it has faded. */
+  .amount-input[data-closing] & path {
+    stroke-dashoffset: 0;
+  }
+
+  .amount-input[data-state="sent"] & path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-exit-duration);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.amount-input__halo {
+  @apply pointer-events-none absolute left-1/2 rounded-full opacity-0;
+
+  width: calc(var(--amount-input-button-height) * 1.23);
+  height: calc(var(--amount-input-button-height) * 1.23);
+  margin: calc(var(--amount-input-button-height) * -0.615);
+  background: var(--amount-input-sent);
+}
+
+.amount-input__result {
+  @apply pointer-events-none absolute inset-x-0 text-center opacity-0;
+
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  .amount-input[data-state="sent"] & {
+    @apply opacity-100;
+  }
+}
+
+.amount-input__title {
+  @apply text-xl font-semibold;
+}
+
+.amount-input__line {
+  @apply mt-1 text-sm text-muted;
+}
+
+.amount-input__done {
+  @apply absolute inset-0 grid w-full cursor-(--cursor-interactive) place-items-center overflow-hidden rounded-full bg-default text-base font-semibold outline-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.amount-input__fill {
+  @apply absolute inset-0 rounded-full;
+
+  background: color-mix(in oklab, var(--default) 88%, var(--foreground));
+  transform: translateX(-101%);
+
+  @variant rtl {
+    transform: translateX(101%);
+  }
+}
+
+.amount-input__label {
+  @apply relative;
+}
+
+.amount-input__hidden {
+  @apply sr-only;
+}

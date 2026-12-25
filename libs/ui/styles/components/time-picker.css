@@ -12,6 +12,13 @@
   .date-input-group__prefix {
     @apply pointer-events-auto;
   }
+
+  /* 44 px for a finger, as every picker (TWEAKS.md TW-226) */
+  @media (pointer: coarse) {
+    .date-input-group {
+      @apply h-auto min-h-11;
+    }
+  }
 }
 
 .time-picker__trigger {
@@ -36,6 +43,16 @@
   &[aria-disabled="true"] {
     @apply status-disabled;
   }
+
+  /* As large as a fingertip, whatever its own size is. */
+  @media (pointer: coarse) {
+    @apply relative;
+
+    &::after {
+      content: "";
+      @apply absolute top-1/2 left-1/2 size-full min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2;
+    }
+  }
 }
 
 .time-picker__trigger-indicator {
@@ -48,41 +65,46 @@
 
   box-shadow: var(--overlay-shadow);
   border-radius: min(32px, calc(var(--radius) * 2.5));
+  /* Corners inside = corner of the panel − its padding. */
+  --r-inner: max(var(--r-min, 0px), calc(min(32px, calc(var(--radius) * 2.5)) - var(--spacing) * 2));
 
   &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
     @apply outline-none;
   }
 
-  &[data-entering="true"] {
-    @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
+  /* Without `isAnimated` (the panel that comes out of the field moves by script). */
+  &:not([data-motion]) {
+    &[data-entering="true"] {
+      @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
 
-    &[data-placement^="top"] {
-      @apply slide-in-from-bottom-1;
+      &[data-placement^="top"] {
+        @apply slide-in-from-bottom-1;
+      }
+
+      &[data-placement^="bottom"] {
+        @apply slide-in-from-top-1;
+      }
+
+      &[data-placement^="left"] {
+        @apply slide-in-from-right-1;
+      }
+
+      &[data-placement^="right"] {
+        @apply slide-in-from-left-1;
+      }
     }
 
-    &[data-placement^="bottom"] {
-      @apply slide-in-from-top-1;
+    &[data-exiting="true"] {
+      @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
+      /* Stays non-interactive while closing, even if the exit animation is interrupted. */
+      @apply pointer-events-none;
     }
 
-    &[data-placement^="left"] {
-      @apply slide-in-from-right-1;
+    &[data-exiting="true"],
+    &[data-entering="true"] {
+      @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
     }
-
-    &[data-placement^="right"] {
-      @apply slide-in-from-left-1;
-    }
-  }
-
-  &[data-exiting="true"] {
-    @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
-    /* Stays non-interactive while closing, even if the exit animation is interrupted. */
-    @apply pointer-events-none;
-  }
-
-  &[data-exiting="true"],
-  &[data-entering="true"] {
-    @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
   }
 }
 
@@ -94,9 +116,10 @@
 
   /* Selection band behind the centre row. */
   &::before {
-    @apply pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-xl bg-default;
+    @apply pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 bg-default;
 
     content: "";
+    border-radius: var(--r-inner, var(--radius-xl));
     height: var(--time-picker-item-height);
   }
 
@@ -110,16 +133,16 @@
 }
 
 .time-picker__wheel {
-  @apply w-14 rounded-xl outline-none;
+  @apply w-14 outline-none;
 
+  border-radius: var(--r-inner, var(--radius-xl));
   height: calc(var(--rv-wheel-visible) * var(--time-picker-item-height));
   cursor: var(--cursor-interactive);
   mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
 
   /* Focus ring around the centre row (the edge fade would hide a ring on the whole drum). */
   &:focus-visible .time-picker__item[data-selected="true"] {
-    @apply rounded-xl;
-
+    border-radius: var(--r-inner, var(--radius-xl));
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 

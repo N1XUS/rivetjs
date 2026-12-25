@@ -66,7 +66,8 @@ function ListViewItem<T extends object>(props: ListViewItemProps<T>): JSX.Elemen
         <>
           {values.selectionMode !== "none" ? (
             <span class={SLOTS.selectionCell()} data-slot="list-view-selection-cell">
-              <CheckboxRoot slot="selection" />
+              {/* `secondary`: made for a surface. The default box has the colour of the row in dark themes. */}
+              <CheckboxRoot slot="selection" variant="secondary" />
             </span>
           ) : null}
           {typeof children === "function" ? (children as (values: GridListItemRenderProps) => Content)(values) : children}

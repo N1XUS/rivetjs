@@ -264,6 +264,10 @@
       "types": "./src/components/calendar-year-picker/index.ts",
       "default": "./src/components/calendar-year-picker/index.ts"
     },
+    "./calendar-view": {
+      "types": "./src/components/calendar-view/index.ts",
+      "default": "./src/components/calendar-view/index.ts"
+    },
     "./drawer": {
       "types": "./src/components/drawer/index.ts",
       "default": "./src/components/drawer/index.ts"
@@ -675,6 +679,318 @@
     "./prompt-input-queue-reorder": {
       "types": "./src/components/prompt-input-queue-reorder/index.ts",
       "default": "./src/components/prompt-input-queue-reorder/index.ts"
+    },
+    "./border-beam": {
+      "types": "./src/components/border-beam/index.ts",
+      "default": "./src/components/border-beam/index.ts"
+    },
+    "./aurora": {
+      "types": "./src/components/aurora/index.ts",
+      "default": "./src/components/aurora/index.ts"
+    },
+    "./dot-matrix": {
+      "types": "./src/components/dot-matrix/index.ts",
+      "default": "./src/components/dot-matrix/index.ts"
+    },
+    "./glow-line": {
+      "types": "./src/components/glow-line/index.ts",
+      "default": "./src/components/glow-line/index.ts"
+    },
+    "./voice-orb": {
+      "types": "./src/components/voice-orb/index.ts",
+      "default": "./src/components/voice-orb/index.ts"
+    },
+    "./spotlight": {
+      "types": "./src/components/spotlight/index.ts",
+      "default": "./src/components/spotlight/index.ts"
+    },
+    "./veil": {
+      "types": "./src/components/veil/index.ts",
+      "default": "./src/components/veil/index.ts"
+    },
+    "./wave-transition": {
+      "types": "./src/components/wave-transition/index.ts",
+      "default": "./src/components/wave-transition/index.ts"
+    },
+    "./waveform": {
+      "types": "./src/components/waveform/index.ts",
+      "default": "./src/components/waveform/index.ts"
+    },
+    "./audio-player": {
+      "types": "./src/components/audio-player/index.ts",
+      "default": "./src/components/audio-player/index.ts"
+    },
+    "./voice-visualizer": {
+      "types": "./src/components/voice-visualizer/index.ts",
+      "default": "./src/components/voice-visualizer/index.ts"
+    },
+    "./mic-selector": {
+      "types": "./src/components/mic-selector/index.ts",
+      "default": "./src/components/mic-selector/index.ts"
+    },
+    "./speech-input": {
+      "types": "./src/components/speech-input/index.ts",
+      "default": "./src/components/speech-input/index.ts"
+    },
+    "./transcript": {
+      "types": "./src/components/transcript/index.ts",
+      "default": "./src/components/transcript/index.ts"
+    },
+    "./approval-card": {
+      "types": "./src/components/approval-card/index.ts",
+      "default": "./src/components/approval-card/index.ts"
+    },
+    "./agent-plan": {
+      "types": "./src/components/agent-plan/index.ts",
+      "default": "./src/components/agent-plan/index.ts"
+    },
+    "./generating-frame": {
+      "types": "./src/components/generating-frame/index.ts",
+      "default": "./src/components/generating-frame/index.ts"
+    },
+    "./animated-number": {
+      "types": "./src/components/animated-number/index.ts",
+      "default": "./src/components/animated-number/index.ts"
+    },
+    "./action-button": {
+      "types": "./src/components/action-button/index.ts",
+      "default": "./src/components/action-button/index.ts"
+    },
+    "./text-swap": {
+      "types": "./src/components/text-swap/index.ts",
+      "default": "./src/components/text-swap/index.ts"
+    },
+    "./activity-grid": {
+      "types": "./src/components/activity-grid/index.ts",
+      "default": "./src/components/activity-grid/index.ts"
+    },
+    "./bar-list": {
+      "types": "./src/components/bar-list/index.ts",
+      "default": "./src/components/bar-list/index.ts"
+    },
+    "./relative-time": {
+      "types": "./src/components/relative-time/index.ts",
+      "default": "./src/components/relative-time/index.ts"
+    },
+    "./copy-button": {
+      "types": "./src/components/copy-button/index.ts",
+      "default": "./src/components/copy-button/index.ts"
+    },
+    "./message-flight": {
+      "types": "./src/components/message-flight/index.ts",
+      "default": "./src/components/message-flight/index.ts"
+    },
+    "./swipe-actions": {
+      "types": "./src/components/swipe-actions/index.ts",
+      "default": "./src/components/swipe-actions/index.ts"
+    },
+    "./pull-to-refresh": {
+      "types": "./src/components/pull-to-refresh/index.ts",
+      "default": "./src/components/pull-to-refresh/index.ts"
+    },
+    "./hold-menu": {
+      "types": "./src/components/hold-menu/index.ts",
+      "default": "./src/components/hold-menu/index.ts"
+    },
+    "./hold-fan": {
+      "types": "./src/components/hold-fan/index.ts",
+      "default": "./src/components/hold-fan/index.ts"
+    },
+    "./scrub-chart": {
+      "types": "./src/components/scrub-chart/index.ts",
+      "default": "./src/components/scrub-chart/index.ts"
+    },
+    "./select-grid": {
+      "types": "./src/components/select-grid/index.ts",
+      "default": "./src/components/select-grid/index.ts"
+    },
+    "./card-deck": {
+      "types": "./src/components/card-deck/index.ts",
+      "default": "./src/components/card-deck/index.ts"
+    },
+    "./slide-to-confirm": {
+      "types": "./src/components/slide-to-confirm/index.ts",
+      "default": "./src/components/slide-to-confirm/index.ts"
+    },
+    "./hold-button": {
+      "types": "./src/components/hold-button/index.ts",
+      "default": "./src/components/hold-button/index.ts"
+    },
+    "./live-pill": {
+      "types": "./src/components/live-pill/index.ts",
+      "default": "./src/components/live-pill/index.ts"
+    },
+    "./morph-button": {
+      "types": "./src/components/morph-button/index.ts",
+      "default": "./src/components/morph-button/index.ts"
+    },
+    "./ruler-slider": {
+      "types": "./src/components/ruler-slider/index.ts",
+      "default": "./src/components/ruler-slider/index.ts"
+    },
+    "./index-rail": {
+      "types": "./src/components/index-rail/index.ts",
+      "default": "./src/components/index-rail/index.ts"
+    },
+    "./swipe-back": {
+      "types": "./src/components/swipe-back/index.ts",
+      "default": "./src/components/swipe-back/index.ts"
+    },
+    "./collapsible-header": {
+      "types": "./src/components/collapsible-header/index.ts",
+      "default": "./src/components/collapsible-header/index.ts"
+    },
+    "./layered-card": {
+      "types": "./src/components/layered-card/index.ts",
+      "default": "./src/components/layered-card/index.ts"
+    },
+    "./radial-dial": {
+      "types": "./src/components/radial-dial/index.ts",
+      "default": "./src/components/radial-dial/index.ts"
+    },
+    "./typing-presence": {
+      "types": "./src/components/typing-presence/index.ts",
+      "default": "./src/components/typing-presence/index.ts"
+    },
+    "./undo-bar": {
+      "types": "./src/components/undo-bar/index.ts",
+      "default": "./src/components/undo-bar/index.ts"
+    },
+    "./story-viewer": {
+      "types": "./src/components/story-viewer/index.ts",
+      "default": "./src/components/story-viewer/index.ts"
+    },
+    "./ticket-stub": {
+      "types": "./src/components/ticket-stub/index.ts",
+      "default": "./src/components/ticket-stub/index.ts"
+    },
+    "./tour": {
+      "types": "./src/components/tour/index.ts",
+      "default": "./src/components/tour/index.ts"
+    },
+    "./zoom-tile": {
+      "types": "./src/components/zoom-tile/index.ts",
+      "default": "./src/components/zoom-tile/index.ts"
+    },
+    "./light-tile": {
+      "types": "./src/components/light-tile/index.ts",
+      "default": "./src/components/light-tile/index.ts"
+    },
+    "./climate-dial": {
+      "types": "./src/components/climate-dial/index.ts",
+      "default": "./src/components/climate-dial/index.ts"
+    },
+    "./blind-control": {
+      "types": "./src/components/blind-control/index.ts",
+      "default": "./src/components/blind-control/index.ts"
+    },
+    "./door-lock": {
+      "types": "./src/components/door-lock/index.ts",
+      "default": "./src/components/door-lock/index.ts"
+    },
+    "./scene-button": {
+      "types": "./src/components/scene-button/index.ts",
+      "default": "./src/components/scene-button/index.ts"
+    },
+    "./light-pad": {
+      "types": "./src/components/light-pad/index.ts",
+      "default": "./src/components/light-pad/index.ts"
+    },
+    "./home-plan": {
+      "types": "./src/components/home-plan/index.ts",
+      "default": "./src/components/home-plan/index.ts"
+    },
+    "./sensor-tile": {
+      "types": "./src/components/sensor-tile/index.ts",
+      "default": "./src/components/sensor-tile/index.ts"
+    },
+    "./device-tile": {
+      "types": "./src/components/device-tile/index.ts",
+      "default": "./src/components/device-tile/index.ts"
+    },
+    "./energy-flow": {
+      "types": "./src/components/energy-flow/index.ts",
+      "default": "./src/components/energy-flow/index.ts"
+    },
+    "./camera-tile": {
+      "types": "./src/components/camera-tile/index.ts",
+      "default": "./src/components/camera-tile/index.ts"
+    },
+    "./rule-sentence": {
+      "types": "./src/components/rule-sentence/index.ts",
+      "default": "./src/components/rule-sentence/index.ts"
+    },
+    "./tv-remote": {
+      "types": "./src/components/tv-remote/index.ts",
+      "default": "./src/components/tv-remote/index.ts"
+    },
+    "./watering-zones": {
+      "types": "./src/components/watering-zones/index.ts",
+      "default": "./src/components/watering-zones/index.ts"
+    },
+    "./rover-map": {
+      "types": "./src/components/rover-map/index.ts",
+      "default": "./src/components/rover-map/index.ts"
+    },
+    "./swipe-reply": {
+      "types": "./src/components/swipe-reply/index.ts",
+      "default": "./src/components/swipe-reply/index.ts"
+    },
+    "./amount-input": {
+      "types": "./src/components/amount-input/index.ts",
+      "default": "./src/components/amount-input/index.ts"
+    },
+    "./currency-swap": {
+      "types": "./src/components/currency-swap/index.ts",
+      "default": "./src/components/currency-swap/index.ts"
+    },
+    "./payment-card": {
+      "types": "./src/components/payment-card/index.ts",
+      "default": "./src/components/payment-card/index.ts"
+    },
+    "./candle-chart": {
+      "types": "./src/components/candle-chart/index.ts",
+      "default": "./src/components/candle-chart/index.ts"
+    },
+    "./cashflow-line": {
+      "types": "./src/components/cashflow-line/index.ts",
+      "default": "./src/components/cashflow-line/index.ts"
+    },
+    "./money-pots": {
+      "types": "./src/components/money-pots/index.ts",
+      "default": "./src/components/money-pots/index.ts"
+    },
+    "./order-book": {
+      "types": "./src/components/order-book/index.ts",
+      "default": "./src/components/order-book/index.ts"
+    },
+    "./price-range": {
+      "types": "./src/components/price-range/index.ts",
+      "default": "./src/components/price-range/index.ts"
+    },
+    "./promo-code": {
+      "types": "./src/components/promo-code/index.ts",
+      "default": "./src/components/promo-code/index.ts"
+    },
+    "./delivery-picker": {
+      "types": "./src/components/delivery-picker/index.ts",
+      "default": "./src/components/delivery-picker/index.ts"
+    },
+    "./order-tracker": {
+      "types": "./src/components/order-tracker/index.ts",
+      "default": "./src/components/order-tracker/index.ts"
+    },
+    "./price-ticker": {
+      "types": "./src/components/price-ticker/index.ts",
+      "default": "./src/components/price-ticker/index.ts"
+    },
+    "./split-bill": {
+      "types": "./src/components/split-bill/index.ts",
+      "default": "./src/components/split-bill/index.ts"
+    },
+    "./transaction-row": {
+      "types": "./src/components/transaction-row/index.ts",
+      "default": "./src/components/transaction-row/index.ts"
     },
     "./table-tanstack": {
       "types": "./src/table-tanstack/index.ts",

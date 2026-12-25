@@ -1,0 +1,347 @@
+/* -------------------------------------------------------------------------------------------------
+ * PromoCode Component Styles
+ * Block: promo-code; elements: __field > (__pill > (__skin, __icon > (__tag, __tick), __invite, __text, __input, __end > (__apply >
+ * (__arrow, __circle), __remove)), __note), __summary > __line > (__label, __amount), __status
+ * State: [data-state="idle" | "editing" | "checking" | "accepted"], [data-note="refused" | "waiting" | "failed"], [data-active],
+ * [data-disabled];
+ * [data-total] and [data-discount] on a line
+ * How wide the pill is in a state is here; `@rivetjs/cdk/promo-code` plays the way from one width to the next.
+ * -----------------------------------------------------------------------------------------------*/
+
+.promo-code {
+  @apply flex flex-col gap-4 text-foreground;
+
+  --promo-code-background: var(--default);
+  --promo-code-accepted: var(--success-soft);
+  --promo-code-accepted-foreground: var(--success-soft-foreground);
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.promo-code__field {
+  @apply flex flex-col items-start gap-1.5;
+}
+
+.promo-code__pill {
+  @apply relative isolate block h-[52px] w-fit max-w-full cursor-text no-highlight;
+
+  .promo-code:is([data-state="editing"], [data-state="checking"]) & {
+    @apply w-full;
+  }
+
+  .promo-code[data-state="accepted"] & {
+    @apply cursor-default;
+  }
+}
+
+.promo-code__skin {
+  @apply absolute inset-y-0 start-0 -z-1 w-full rounded-full;
+
+  background: var(--promo-code-background);
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    box-shadow var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* Not while its edge is cut. */
+  .promo-code:not([data-active]) .promo-code__pill:has(> .promo-code__input:focus-visible) > & {
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  .promo-code[data-state="accepted"] & {
+    background: var(--promo-code-accepted);
+  }
+}
+
+.promo-code__icon {
+  @apply pointer-events-none absolute start-4 top-4 grid size-5;
+
+  & > svg {
+    @apply size-5;
+
+    grid-area: 1 / 1;
+    stroke-width: 1.75;
+    transition:
+      opacity var(--motion-move-duration) var(--motion-move-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease),
+      rotate var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.promo-code__tick {
+  @apply opacity-0;
+
+  color: var(--promo-code-accepted-foreground);
+  rotate: -40deg;
+  scale: 0.5;
+
+  .promo-code[data-state="accepted"] & {
+    @apply opacity-100;
+
+    rotate: none;
+    scale: 1;
+  }
+}
+
+.promo-code__tag {
+  .promo-code[data-state="accepted"] & {
+    @apply opacity-0;
+
+    rotate: 40deg;
+    scale: 0.5;
+  }
+}
+
+/* The closed pill is as wide as this. The field lies over it. */
+.promo-code__invite {
+  @apply pointer-events-none block truncate ps-[46px] pe-6 text-base font-medium;
+
+  line-height: 52px;
+  transition:
+    opacity var(--motion-move-duration) var(--motion-move-ease) var(--motion-state-duration),
+    translate var(--motion-move-duration) var(--motion-move-ease) var(--motion-state-duration);
+  @apply motion-reduce:transition-none;
+
+  .promo-code:not([data-state="idle"]) & {
+    @apply absolute inset-x-0 top-0 opacity-0;
+
+    /* Gone before the other text comes: they stand in the same place. */
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      translate var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+
+    translate: 0 -7px;
+  }
+}
+
+/* The accepted code. It takes the place of the field in one frame, so its letters stand exactly where they stood in there. */
+.promo-code__text {
+  @apply pointer-events-none invisible absolute top-0 left-0 block max-w-full truncate pr-[54px] pl-[46px] text-base font-medium whitespace-pre opacity-0;
+
+  direction: ltr;
+  letter-spacing: 0.03em;
+  line-height: 52px;
+
+  @variant rtl {
+    @apply right-0 left-auto pr-[46px] pl-[54px];
+  }
+
+  .promo-code[data-state="accepted"] & {
+    @apply pointer-events-auto visible relative opacity-100;
+  }
+
+  /* Taken away: it goes where it stands. */
+  .promo-code[data-state="idle"] & {
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      visibility var(--motion-state-duration);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.promo-code__input {
+  @apply absolute inset-y-0 start-0 w-full rounded-full border-0 bg-transparent ps-[46px] pe-[52px] text-base font-medium outline-none;
+
+  direction: ltr;
+  letter-spacing: 0.03em;
+
+  /* The letters are Latin, the pill begins on the other side. */
+  @variant rtl {
+    @apply pr-[46px] pl-[52px] text-right;
+  }
+
+  &::placeholder {
+    @apply font-normal text-muted;
+
+    letter-spacing: 0;
+    opacity: 1;
+  }
+
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease) var(--motion-state-duration);
+  @apply motion-reduce:transition-none;
+
+  .promo-code[data-state="idle"] & {
+    @apply cursor-(--cursor-interactive) opacity-0;
+
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.promo-code__end {
+  @apply absolute end-1 top-1 block size-11;
+}
+
+.promo-code__apply,
+.promo-code__remove {
+  @apply absolute inset-0 grid cursor-(--cursor-interactive) place-items-center rounded-full outline-none;
+
+  transition:
+    opacity var(--motion-move-duration) var(--motion-move-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-5;
+
+    stroke-width: 1.75;
+  }
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  &[inert] {
+    @apply pointer-events-none opacity-0;
+
+    scale: 0.4;
+  }
+}
+
+.promo-code__apply {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--foreground) 16%, transparent);
+    }
+  }
+
+  .promo-code__pill:has(> .promo-code__input:not(:placeholder-shown)) & {
+    @apply bg-accent text-accent-foreground;
+
+    @media (hover: hover) {
+      &:hover {
+        @apply bg-accent-hover;
+      }
+    }
+  }
+
+  &:not([inert]):is(:active, [data-pressed="true"]) {
+    scale: 0.93;
+  }
+}
+
+/* A circle in the round end of the pill, in the green of the pill. */
+.promo-code__remove {
+  color: var(--promo-code-accepted-foreground);
+
+  /* Inside its circle: around it the ring would touch the last letter. */
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--promo-code-accepted-foreground) 14%, transparent);
+    }
+  }
+
+  &:not([inert]):is(:active, [data-pressed="true"]) {
+    background: color-mix(in oklab, var(--promo-code-accepted-foreground) 20%, transparent);
+    scale: 0.93;
+  }
+}
+
+.promo-code__arrow {
+  transition:
+    opacity var(--motion-move-duration) var(--motion-move-ease),
+    translate var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  @variant rtl {
+    scale: -1 1;
+  }
+
+  .promo-code[data-state="checking"] & {
+    @apply translate-x-2 opacity-0;
+
+    @variant rtl {
+      translate: -8px 0;
+    }
+  }
+}
+
+.promo-code__circle {
+  @apply absolute inset-0 m-auto size-[18px] rounded-full border-2 border-current opacity-0;
+
+  border-inline-end-color: transparent;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .promo-code[data-state="checking"] & {
+    @apply animate-spin opacity-100;
+  }
+}
+
+/* Its line is always there, so nothing below moves for a short reason. */
+.promo-code__note {
+  @apply mx-4 min-h-5 text-sm text-danger-soft-foreground;
+
+  /* "20 euros more" reads the same way in every page (`dir="auto"`), and stands on the side of the page. */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+
+  .promo-code[data-note="waiting"] & {
+    @apply text-warning-soft-foreground;
+  }
+}
+
+.promo-code__summary {
+  @apply m-0 flex flex-col;
+}
+
+.promo-code__line {
+  @apply flex min-h-[34px] items-center justify-between gap-4 text-sm;
+
+  &[hidden] {
+    @apply hidden;
+  }
+
+  &[data-total] {
+    @apply mt-1.5 min-h-12 border-t border-separator pt-1.5 text-base font-semibold;
+  }
+}
+
+.promo-code__label {
+  @apply min-w-0 text-muted;
+
+  .promo-code__line[data-total] > & {
+    @apply text-foreground;
+  }
+
+  .promo-code__line[data-discount] > & {
+    color: var(--promo-code-accepted-foreground);
+  }
+}
+
+.promo-code__amount {
+  @apply m-0 shrink-0 text-end font-medium tabular-nums;
+
+  font-kerning: none;
+
+  /* The place of the symbol belongs to the language of the amount, not to the page. */
+  & > span {
+    @apply inline-block whitespace-nowrap;
+
+    unicode-bidi: plaintext;
+  }
+
+  .promo-code__line[data-discount] > & {
+    color: var(--promo-code-accepted-foreground);
+  }
+
+  .promo-code__line[data-total] > & {
+    @apply text-2xl font-semibold;
+  }
+}
+
+.promo-code__status {
+  @apply sr-only;
+}

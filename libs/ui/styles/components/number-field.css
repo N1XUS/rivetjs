@@ -14,24 +14,52 @@
   [data-slot="label"] {
     @apply w-fit;
   }
+
+  /* Rivet: a label that can be pulled sideways (TW-217) */
+  &[data-scrubbable="true"] [data-slot="label"] {
+    @apply relative inline-flex cursor-ew-resize touch-pan-y items-center gap-1.5 select-none touch-target;
+
+    & > svg {
+      @apply text-muted;
+      transition: color var(--motion-state-duration) var(--motion-state-ease);
+      @apply motion-reduce:transition-none;
+    }
+
+    &[data-pulling] > svg {
+      @apply text-accent;
+    }
+
+    @media (hover: hover) {
+      &:hover > svg {
+        @apply text-accent;
+      }
+    }
+  }
 }
 
 .number-field__group {
-  @apply grid h-9 items-center overflow-hidden rounded-field border bg-field text-sm text-field-foreground shadow-field outline-none;
+  /* Rivet: `relative` holds the picture of a roll; 44 px on touch (TW-217) */
+  --number-field-button: 40px;
+  @apply relative grid h-9 items-center overflow-hidden rounded-field border bg-field text-sm text-field-foreground shadow-field outline-none;
   border-width: var(--border-width-field);
   border-color: var(--field-border);
   grid-template-columns: 1fr;
 
+  @media (pointer: coarse) {
+    --number-field-button: 44px;
+    @apply h-11;
+  }
+
   &:has([slot="decrement"]) {
-    grid-template-columns: 40px 1fr;
+    grid-template-columns: var(--number-field-button) 1fr;
   }
 
   &:has([slot="increment"]) {
-    grid-template-columns: 1fr 40px;
+    grid-template-columns: 1fr var(--number-field-button);
   }
 
   &:has([slot="decrement"]):has([slot="increment"]) {
-    grid-template-columns: 40px 1fr 40px;
+    grid-template-columns: var(--number-field-button) 1fr var(--number-field-button);
   }
 
   /**
@@ -92,6 +120,8 @@
 
 .number-field__input {
   @apply min-w-0 rounded-none border-0 bg-transparent px-3 py-2 field-text tabular-nums shadow-none outline-none;
+  /* The text a roll leaves behind is as wide as its wheels were. */
+  font-kerning: none;
 
   /* Remove border radius on left side when decrement button is present */
   .number-field__group:has([slot="decrement"]) & {
@@ -131,7 +161,8 @@
 
 .number-field__increment-button,
 .number-field__decrement-button {
-  @apply flex h-full w-10 items-center justify-center rounded-none bg-transparent text-field-foreground outline-none;
+  @apply flex h-full w-(--number-field-button) items-center justify-center rounded-none bg-transparent text-field-foreground outline-none select-none no-highlight;
+  -webkit-touch-callout: none;
   border-width: var(--border-width-field);
   border-color: var(--field-border);
   border-style: solid;

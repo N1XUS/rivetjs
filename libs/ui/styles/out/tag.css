@@ -5,23 +5,41 @@
 @layer components {
   .tag {
     --optical-offset: .031em;
+    min-height: var(--tag-height);
     align-items: center;
     gap: var(--spacing, .25rem);
-    border-radius: calc(var(--radius) * 1.5);
     --tw-font-weight: var(--font-weight-medium, 500);
     font-weight: var(--font-weight-medium, 500);
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    padding-inline: calc(var(--spacing, .25rem) * 2);
-    padding-block: var(--spacing, .25rem);
-    font-size: var(--text-xs, .75rem);
-    line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
+    --tag-height: calc(var(--spacing) * 7);
+    --tag-pad: calc(var(--spacing) * 2.5);
+    --tag-icon: .8125rem;
+    --tag-rim: calc(var(--spacing) * .75);
+    border-radius: calc(var(--radius-xl) * 2);
+    padding: calc(var(--spacing) * .5) var(--tag-pad);
+    font-size: .8125rem;
+    line-height: 1.53846;
+    display: inline-flex;
+    position: relative;
+  }
+
+  @media (pointer: coarse) {
+    .tag {
+      --tag-height: calc(var(--spacing) * 9);
+      --tag-pad: calc(var(--spacing) * 3.5);
+      --tag-icon: .875rem;
+      --tag-rim: var(--spacing);
+      font-size: .875rem;
+      line-height: 1.42857;
+    }
+  }
+
+  .tag {
     transition: color var(--motion-state-duration) var(--motion-state-ease), scale var(--motion-move-duration) var(--motion-move-ease), opacity var(--motion-state-duration) var(--motion-state-ease), background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
     transform-origin: center;
     transform: translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
-    display: inline-flex;
-    position: relative;
   }
 
   .tag:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .tag:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .tag:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -40,10 +58,10 @@
 
   .tag svg {
     pointer-events: none;
-    width: calc(var(--spacing, .25rem) * 3.5);
-    height: calc(var(--spacing, .25rem) * 3.5);
+    width: var(--tag-icon);
+    height: var(--tag-icon);
     color: currentColor;
-    stroke-width: 3.43px;
+    stroke-width: 3.69px;
     flex-shrink: 0;
     align-self: center;
   }
@@ -77,8 +95,10 @@
   }
 
   .tag--sm {
-    padding-inline: calc(var(--spacing, .25rem) * 2);
-    padding-block: var(--spacing, .25rem);
+    --tag-height: calc(var(--spacing) * 5);
+    --tag-pad: calc(var(--spacing) * 2);
+    --tag-icon: .75rem;
+    --tag-rim: calc(var(--spacing) * .5);
     font-size: var(--text-xs, .75rem);
     line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
     --tw-leading: calc(var(--spacing, .25rem) * 3);
@@ -86,22 +106,31 @@
   }
 
   .tag--sm svg {
-    width: calc(var(--spacing, .25rem) * 3);
-    height: calc(var(--spacing, .25rem) * 3);
     stroke-width: 4px;
   }
 
-  .tag--sm .tag__remove-button {
-    width: calc(var(--spacing, .25rem) * 3);
-    height: calc(var(--spacing, .25rem) * 3);
+  @media (pointer: coarse) {
+    .tag--sm {
+      --tag-height: calc(var(--spacing) * 7);
+      --tag-pad: calc(var(--spacing) * 2.5);
+      --tag-rim: calc(var(--spacing) * .75);
+    }
   }
 
   .tag--lg {
-    border-radius: calc(var(--radius) * 2);
-    padding-inline: calc(var(--spacing, .25rem) * 3);
-    padding-block: calc(var(--spacing, .25rem) * 1.5);
+    --tag-height: calc(var(--spacing) * 8);
+    --tag-pad: calc(var(--spacing) * 3);
+    --tag-icon: .875rem;
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
+  }
+
+  @media (pointer: coarse) {
+    .tag--lg {
+      --tag-height: calc(var(--spacing) * 10);
+      --tag-pad: calc(var(--spacing) * 4);
+      --tag-rim: var(--spacing);
+    }
   }
 
   .tag--default {
@@ -144,24 +173,24 @@
   }
 
   .tag__remove-button {
-    width: calc(var(--spacing, .25rem) * 3.5);
-    height: calc(var(--spacing, .25rem) * 3.5);
+    width: calc(var(--tag-height) - var(--tag-rim) * 2);
+    height: calc(var(--tag-height) - var(--tag-rim) * 2);
     color: inherit;
+    margin-inline: calc(var(--spacing) * -.5) calc(var(--tag-rim) - var(--tag-pad));
+    margin-block: calc(var(--spacing) * -.5);
+    border-radius: max(0px, calc(var(--radius-xl) * 2 - var(--tag-rim)));
+    padding: 0;
   }
 
   .tag__remove-button svg {
-    width: inherit;
-    height: inherit;
+    width: var(--tag-icon);
+    height: var(--tag-icon);
     color: currentColor;
     flex-shrink: 0;
     align-self: center;
   }
 }
 @property --tw-font-weight {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-leading {
   syntax: "*";
   inherits: false
 }
@@ -232,4 +261,8 @@
   syntax: "*";
   inherits: false;
   initial-value: solid;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false
 }

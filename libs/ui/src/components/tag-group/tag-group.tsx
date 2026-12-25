@@ -8,6 +8,7 @@
 // - Rivet addition (identity spec §4.2, plan T22): auto form — a root with `label`, `description`, `errorMessage` or `items`
 //   renders Label + `TagGroup.List` (the children, or a render function of `items`) + Description + ErrorMessage. Children are
 //   the list content there (no "children win" rule: same as Select). Decided once at render; the compound form is unchanged.
+// - Rivet addition: tags of `items` move to their new places (`isAnimated`, `@rivetjs/cdk/list-motion/wrap`, loaded with the group's code).
 // - Root `class` is composed into a local string (a plain value for cdk `TagGroup`, which reads a live `class` in place), so a live root `class` is not re-composed; `TagGroup.List` live `class` → render-prop function.
 import { TagGroup as TagGroupPrimitive, TagList as TagListPrimitive } from "@rivetjs/cdk/tag-group";
 import type { TagGroupProps as TagGroupPrimitiveProps, TagListProps as TagListPrimitiveProps, TagListRenderProps } from "@rivetjs/cdk/tag-group";
@@ -19,6 +20,7 @@ import type { TagVariants } from "../../../styles/src/components/tag/index.ts";
 import { tagGroupVariants } from "../../../styles/src/components/tag-group/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { accessorIfLive, hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { moveTags } from "../../utils/wrap-motion.ts";
 import { DescriptionRoot } from "../description/description.tsx";
 import { ErrorMessageRoot } from "../error-message/error-message.tsx";
 import { LabelRoot } from "../label/label.tsx";
@@ -33,6 +35,7 @@ type TagGroupContext = {
   inTagGroup?: boolean;
   size?: TagVariants["size"];
   variant?: TagVariants["variant"];
+  isAnimated?: boolean | undefined;
 };
 
 const TagGroupContext = createContext<TagGroupContext>({});
@@ -48,6 +51,11 @@ const slotsOf = (context: TagGroupContext): TagGroupSlots | undefined => (contex
 type TagGroupRootProps<T extends object = object> = Omit<TagGroupPrimitiveProps, "children"> & {
   size?: TagVariants["size"];
   variant?: TagVariants["variant"];
+  /**
+   * Whether tags of `items` move to their new places when one comes or goes.
+   * @default true
+   */
+  isAnimated?: boolean;
   /** Auto form: the group's Label (before the list). */
   label?: Content;
   /** Auto form: the group's Description (after the list). */
@@ -64,12 +72,22 @@ type TagGroupRootProps<T extends object = object> = Omit<TagGroupPrimitiveProps,
   );
 
 const TagGroupRoot = <T extends object = object>(props: TagGroupRootProps<T>): JSX.Element => {
-  const [local, rest] = splitLive(props as TagGroupRootProps, ["children", "class", "description", "errorMessage", "items", "label", "size", "variant"]);
+  const [local, rest] = splitLive(props as TagGroupRootProps, [
+    "children",
+    "class",
+    "description",
+    "errorMessage",
+    "isAnimated",
+    "items",
+    "label",
+    "size",
+    "variant",
+  ]);
   // `items` next to compound (slot) children: the children win, `items` is ignored (dev warning). Decided once.
   const compound = local.items !== undefined && isSlot(local.children);
   if (DEV && compound) DEV.itemsIgnored("TagGroup");
   const auto = !compound && (local.label !== undefined || local.description !== undefined || local.errorMessage !== undefined || local.items !== undefined);
-  const contextValue: TagGroupContext = hasLiveProp(local, ["size", "variant"])
+  const contextValue: TagGroupContext = hasLiveProp(local, ["size", "variant", "isAnimated"])
     ? {
         inTagGroup: true,
         get size() {
@@ -78,8 +96,11 @@ const TagGroupRoot = <T extends object = object>(props: TagGroupRootProps<T>): J
         get variant() {
           return local.variant;
         },
+        get isAnimated() {
+          return local.isAnimated;
+        },
       }
-    : { inTagGroup: true, size: local.size, variant: local.variant };
+    : { inTagGroup: true, size: local.size, variant: local.variant, isAnimated: local.isAnimated };
   const content = () => (
     <TagGroupPrimitive class={tagGroupSlots().base({ class: local.class })} data-slot="tag-group" {...(rest as TagGroupPrimitiveProps)}>
       {auto ? (
@@ -113,8 +134,17 @@ const TagGroupList = <T extends object = object>(props: TagGroupListProps<T>): J
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.list()) as string | ((v: TagListRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: TagListRenderProps) => renderClass(classOf(), values) : classOf();
 
+  // The mark is the same on the server, where nothing says whether `items` will ever change.
+  const isMoving = props.items !== undefined && context.isAnimated !== false;
+
   return (
-    <TagListPrimitive class={cls as never} data-slot="tag-group-list" {...(rest as TagListPrimitiveProps<object>)}>
+    <TagListPrimitive
+      class={cls as never}
+      data-slot="tag-group-list"
+      data-wrap-motion={isMoving ? "" : undefined}
+      beforeRowsChange={isMoving || hasLiveProp(context, ["isAnimated"]) ? moveTags('[data-slot="tag-group"]', () => context.isAnimated) : undefined}
+      {...(rest as TagListPrimitiveProps<object>)}
+    >
       {local.children as never}
     </TagListPrimitive>
   );

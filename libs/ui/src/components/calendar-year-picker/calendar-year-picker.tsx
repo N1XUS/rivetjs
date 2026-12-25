@@ -18,10 +18,12 @@ import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
 import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@rivetjs/cdk/button";
 import { calendarHeadingProps, calendarYearPickerProps } from "@rivetjs/cdk/calendar/behaviour";
 import type { CalendarHeadingFormatOptions } from "@rivetjs/cdk/calendar/behaviour";
+import { holdDays } from "@rivetjs/cdk/calendar/views";
 import type { DateDuration } from "@rivetjs/cdk/date";
+import { moveFocus } from "@rivetjs/cdk/gestures";
 import { focusedDate, maxValueOf, minValueOf } from "@rivetjs/cdk/state/calendar";
 import { Icon } from "@rivetjs/kit/icon";
-import { computed, createContext, signal, untrack, useContext } from "@rivetjs/reactivity";
+import { batch, computed, createContext, onCleanup, signal, untrack, useContext } from "@rivetjs/reactivity";
 import { For, Provider, clientEffect, ref } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
@@ -35,6 +37,7 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { renderClass, splitLive } from "../../utils/live.tsx";
 
+import { moveViews } from "../calendar-view/calendar-view-motion.ts";
 import { useCalendarOrRangeState } from "./use-calendar-state.ts";
 import { useYearPicker } from "./year-picker-context.ts";
 
@@ -66,7 +69,7 @@ interface CalendarYearPickerTriggerHeadingProps<E extends keyof JSX.IntrinsicEle
   /** An offset from the beginning of the visible date range (multi-month calendars). */
   offset?: DateDuration;
   /** The format of the heading. */
-  format?: CalendarHeadingFormatOptions;
+  format?: CalendarHeadingFormatOptions | "months";
   children?: Content | ((values: CalendarYearPickerTriggerRenderProps) => Content);
   class?: string;
 }
@@ -163,7 +166,7 @@ const CalendarYearPickerTriggerHeading = <E extends keyof JSX.IntrinsicElements 
   const [local, rest] = splitLive(props as CalendarYearPickerTriggerHeadingSpanProps, ["children", "class", "format", "offset"]);
   const values = useCalendarYearPickerTriggerContext();
   const state = useCalendarOrRangeState();
-  const heading = () => calendarHeadingProps({ format: local.format, offset: local.offset }, state);
+  const heading = () => calendarHeadingProps({ format: local.format ?? "months", offset: local.offset }, state);
 
   return (
     <dom.span class={composeSlotClassName(slotsOf().triggerHeading, local.class)} data-slot="calendar-year-picker-trigger-heading" {...(rest as object)}>
@@ -323,10 +326,13 @@ const CalendarYearPickerGrid = <E extends keyof JSX.IntrinsicElements = "div">(
 
     const justOpened = isYearPickerOpen && !wasYearPickerOpen.current;
 
+    const wasOpen = wasYearPickerOpen.current;
     wasYearPickerOpen.current = isYearPickerOpen;
 
     const list = untrack(years);
+    const { motion } = yearPicker.views;
 
+    if (wasOpen && !isYearPickerOpen) untrack(() => motion?.change("list", "days"));
     if (!justOpened || list.length === 0) return;
 
     const [firstYear] = list;
@@ -337,9 +343,13 @@ const CalendarYearPickerGrid = <E extends keyof JSX.IntrinsicElements = "div">(
     const nextActiveYear = list.includes(focused) ? focused : firstYear;
 
     activeYear.set(nextActiveYear);
+    // Rivet: the year lies in the middle of the list before anything moves, the days go into it.
+    const yearCell = yearGrid?.querySelector<HTMLElement>(`[data-year='${nextActiveYear}']`);
+    if (yearGrid && yearCell) yearGrid.scrollTop = yearCell.offsetTop - (yearGrid.clientHeight - yearCell.offsetHeight) / 2;
+    untrack(() => motion?.change("days", "list"));
 
     const rafId = requestAnimationFrame(() => {
-      focusYearCell(nextActiveYear);
+      moveFocus(yearCell);
     });
 
     return () => {
@@ -347,8 +357,31 @@ const CalendarYearPickerGrid = <E extends keyof JSX.IntrinsicElements = "div">(
     };
   };
 
+  // Rivet: days and years go into each other (`@rivetjs/cdk/calendar/view-motion`). Until it is there, and without it, they fade.
+  if (typeof document !== "undefined") {
+    const options = {
+      get isDisabled() {
+        return !untrack(yearPicker.isAnimated);
+      },
+    };
+    onCleanup(moveViews(state, yearPicker.views, options));
+  }
   if (untrack(yearPicker.isOpen)) clientEffect(onOpen, { when: "load" });
   else clientEffect(onOpen, { when: "interaction" });
+
+  // Rivet: the years go out of sight, and a focus on one of them would be dropped by the browser. It goes back to the button that opened
+  // them, else to the day, before they are hidden (upstream leaves it on the hidden year).
+  const close = () => {
+    if (gridRef()?.contains(document.activeElement)) {
+      const calendar = yearPicker.calendarRef();
+      const back =
+        calendar?.querySelector<HTMLElement>("[data-slot='calendar-year-picker-trigger']") ??
+        calendar?.querySelector<HTMLElement>("[data-date][tabindex='0']:not([data-outside-month])");
+
+      moveFocus(back);
+    }
+    yearPicker.setIsYearPickerOpen(false);
+  };
 
   const handleYearSelect = (year: number) => {
     const item = untrack(itemByYear).get(year);
@@ -357,8 +390,11 @@ const CalendarYearPickerGrid = <E extends keyof JSX.IntrinsicElements = "div">(
       return;
     }
 
-    yearPicker.setIsYearPickerOpen(false);
-    untrack(picker).onChange(item.id);
+    holdDays(yearPicker.views);
+    batch(() => {
+      close();
+      untrack(picker).onChange(item.id);
+    });
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -372,7 +408,7 @@ const CalendarYearPickerGrid = <E extends keyof JSX.IntrinsicElements = "div">(
 
     if (e.key === "Escape" && isYearPickerOpen) {
       e.preventDefault();
-      yearPicker.setIsYearPickerOpen(false);
+      close();
 
       return;
     }
@@ -459,6 +495,7 @@ const CalendarYearPickerGrid = <E extends keyof JSX.IntrinsicElements = "div">(
         aria-label={() => picker()["aria-label"]}
         class={cls()}
         data-open={() => (yearPicker.isOpen() ? "true" : undefined)}
+        data-calendar-layer="list"
         data-slot="calendar-year-picker-grid"
         role="listbox"
         tabIndex={-1}
@@ -475,6 +512,7 @@ const CalendarYearPickerGrid = <E extends keyof JSX.IntrinsicElements = "div">(
         aria-label={picker()["aria-label"]}
         class={cls()}
         data-open={yearPicker.isOpen() ? "true" : undefined}
+        data-calendar-layer="list"
         data-slot="calendar-year-picker-grid"
         role="listbox"
         tabIndex={-1}

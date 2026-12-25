@@ -1,4 +1,4 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no lightbox): styled plugin parts over the
+// Lightbox extras: zoom, captions, counter, thumbnails, slideshow, fullscreen, share, download and the inline view. Styled parts over the
 // `@rivetjs/cdk/lightbox/<plugin>` subpaths (yet-another-react-lightbox 3.32.2 port, MIT, © Igor Danchenko).
 // Rivet:
 // - Named exports only (not compound statics of `Lightbox`): each part imports only its own cdk plugin subpath, so an unused
@@ -36,6 +36,7 @@ import {
   Film,
   GalleryThumbnails,
   Image as ImageIcon,
+  LoaderCircle,
   Maximize,
   Minimize,
   Pause,
@@ -45,6 +46,7 @@ import {
   ZoomOut,
 } from "lucide";
 
+import { moveValue } from "../../utils/value-motion.ts";
 import { LightboxNext, LightboxPrevious, LightboxSlides, lightboxButtonClass, lightboxSlots } from "./lightbox.tsx";
 
 const join = (...parts: (string | undefined)[]): string => parts.filter(Boolean).join(" ");
@@ -141,8 +143,16 @@ const LightboxThumbnailsToggle = (props: LightboxThumbnailsToggleProps): JSX.Ele
 /* -------------------------------------------------------------------------------------------------
  * Counter, captions, thumbnails
  * -----------------------------------------------------------------------------------------------*/
+/** `2 / 6`; the numbers change in place, and a circle stands beside them while a picture is slow. */
 const LightboxCounter = (props: LightboxCounterProps): JSX.Element =>
-  (<LightboxCounterPrimitive {...props} class={join(lightboxSlots().counter(), props.class)} />) as JSX.Element;
+  (
+    <LightboxCounterPrimitive
+      {...props}
+      class={join(lightboxSlots().counter(), props.class)}
+      loading={props.loading ?? <Icon icon={LoaderCircle} data-slot="lightbox-slow-icon" />}
+      motion={props.motion ?? moveValue}
+    />
+  ) as JSX.Element;
 
 type LightboxCaptionsProps = LightboxCaptionsPrimitiveProps;
 

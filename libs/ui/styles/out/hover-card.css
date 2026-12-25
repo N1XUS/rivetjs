@@ -9,6 +9,14 @@
     display: inline-flex;
   }
 
+  @media (pointer: coarse) {
+    .hover-card__trigger {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  }
+
   .hover-card__trigger:focus-visible, .hover-card__trigger[data-focus-visible="true"] {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -27,13 +35,14 @@
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     --tw-outline-style: none;
-    border-radius: min(24px, var(--radius-2xl));
+    border-radius: min(32px, var(--radius-3xl));
+    --r-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing) * 4));
     box-shadow: var(--overlay-shadow);
     outline-style: none;
   }
 
-  .hover-card__content[data-entering="true"] {
-    animation: enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .hover-card__content[data-entering="true"]:not([data-motion]) {
+    animation: ui-enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--popup-duration);
     transition-duration: var(--popup-duration);
     --tw-ease: var(--popup-ease);
@@ -42,25 +51,25 @@
     --tw-enter-scale: .95;
   }
 
-  .hover-card__content[data-entering="true"][data-placement="top"] {
+  .hover-card__content[data-entering="true"]:not([data-motion])[data-placement="top"] {
     --tw-enter-translate-y: calc(1*var(--spacing));
   }
 
-  .hover-card__content[data-entering="true"][data-placement="bottom"] {
+  .hover-card__content[data-entering="true"]:not([data-motion])[data-placement="bottom"] {
     --tw-enter-translate-y: calc(1*var(--spacing)*-1);
   }
 
-  .hover-card__content[data-entering="true"][data-placement="left"] {
+  .hover-card__content[data-entering="true"]:not([data-motion])[data-placement="left"] {
     --tw-enter-translate-x: calc(1*var(--spacing));
   }
 
-  .hover-card__content[data-entering="true"][data-placement="right"] {
+  .hover-card__content[data-entering="true"]:not([data-motion])[data-placement="right"] {
     --tw-enter-translate-x: calc(1*var(--spacing)*-1);
   }
 
-  .hover-card__content[data-exiting="true"] {
+  .hover-card__content[data-exiting="true"]:not([data-motion]) {
     pointer-events: none;
-    animation: exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+    animation: ui-exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--popup-exit-duration);
     transition-duration: var(--popup-exit-duration);
     --tw-ease: var(--popup-ease);
@@ -69,7 +78,7 @@
     --tw-exit-opacity: 0;
   }
 
-  .hover-card__content[data-exiting="true"], .hover-card__content[data-entering="true"] {
+  .hover-card__content[data-exiting="true"]:not([data-motion]), .hover-card__content[data-entering="true"]:not([data-motion]) {
     transition-property: opacity, transform;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function, cubic-bezier(.4, 0, .2, 1)));
     transition-duration: var(--tw-duration, var(--default-transition-duration, .15s));
@@ -92,18 +101,16 @@
     rotate: 90deg;
   }
 }
-@keyframes enter {
+@keyframes ui-enter {
   from {
     opacity: var(--tw-enter-opacity, 1);
     transform: translate3d(var(--tw-enter-translate-x, 0),var(--tw-enter-translate-y, 0),0)scale3d(var(--tw-enter-scale, 1),var(--tw-enter-scale, 1),var(--tw-enter-scale, 1))rotate(var(--tw-enter-rotate, 0));
-    filter: blur(var(--tw-enter-blur, 0));
   }
 }
-@keyframes exit {
+@keyframes ui-exit {
   to {
     opacity: var(--tw-exit-opacity, 1);
     transform: translate3d(var(--tw-exit-translate-x, 0),var(--tw-exit-translate-y, 0),0)scale3d(var(--tw-exit-scale, 1),var(--tw-exit-scale, 1),var(--tw-exit-scale, 1))rotate(var(--tw-exit-rotate, 0));
-    filter: blur(var(--tw-exit-blur, 0));
   }
 }
 @property --tw-outline-style {

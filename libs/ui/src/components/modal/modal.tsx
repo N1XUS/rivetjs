@@ -19,6 +19,7 @@
 //   `backdrop` → Backdrop `variant`, overlay state / dismiss props → Backdrop, `placement` / `scroll` / `size` → Container,
 //   `class` + the rest → Dialog; a `Modal.CloseTrigger` first unless `closeButton={false}`. Explicit parts stay exported.
 // - Rivet: `Modal.Header` wraps string / number children in a `Modal.Heading` (the dialog's `aria-labelledby` title).
+// - Rivet: `isAnimated` (default on) = cdk `attachDialogMotion` (dialog out of what was pressed); the CSS fades stay for `isAnimated={false}`.
 // - Live `class` / variant props → a render-prop function for the cdk part (the composed class is a local: it reaches the cdk part as a plain value); the context values
 //   for descendants (`scroll`, `size`, `placement`) are read once.
 import { Dialog as DialogPrimitive, DialogTrigger as ModalTriggerPrimitive } from "@rivetjs/cdk/dialog";
@@ -27,6 +28,7 @@ import { Heading as HeadingPrimitive } from "@rivetjs/cdk/heading";
 import type { HeadingProps as HeadingPrimitiveProps } from "@rivetjs/cdk/heading";
 import { Pressable as PressablePrimitive } from "@rivetjs/cdk/interactions/pressable";
 import { ModalOverlay as ModalOverlayPrimitive, Modal as ModalPrimitive } from "@rivetjs/cdk/modal";
+import { attachDialogMotion } from "@rivetjs/cdk/modal/motion";
 import { overlayMotion } from "../../utils/overlay-motion.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import type { ModalOverlayProps, ModalRenderProps } from "@rivetjs/cdk/modal";
@@ -142,7 +144,13 @@ const ModalTrigger = <E extends keyof JSX.IntrinsicElements = "div">(props: Moda
 /* -------------------------------------------------------------------------------------------------
  * Modal Backdrop
  * -----------------------------------------------------------------------------------------------*/
-interface ModalBackdropProps extends ModalOverlayProps {
+interface ModalBackdropProps extends Omit<ModalOverlayProps, "motion"> {
+  /**
+   * The dialog comes out of what was pressed and goes back into it; opened by code it rises a little. `false`: a fade, as styles alone can
+   * do it. Your own CSS animation or transition on a part wins. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
   variant?: ModalVariants["variant"];
   /**
    * Whether to close the modal when the user interacts outside it.
@@ -154,11 +162,12 @@ interface ModalBackdropProps extends ModalOverlayProps {
 const ModalBackdrop = (props: ModalBackdropProps): JSX.Element => {
   overlayMotion();
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "isDismissable", "onClick", "variant"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "isDismissable", "onClick", "variant"]);
   const classOf = () =>
     composeTwRenderProps(local.class as never, variantSlots({ variant: local.variant }).backdrop()) as string | ((v: ModalRenderProps) => string);
   const cls = hasLiveProp(local, ["class", "variant"]) ? (values: ModalRenderProps) => renderClass(classOf(), values) : classOf();
   const onClick = local.onClick as ((event: MouseEvent) => void) | undefined;
+  const motion = local.isAnimated === false ? undefined : attachDialogMotion;
 
   // The cdk part renders function children with its render props (upstream's `(renderProps) => …` wrapper re-provides the
   // root context unchanged: not needed).
@@ -172,6 +181,7 @@ const ModalBackdrop = (props: ModalBackdropProps): JSX.Element => {
         onClick?.(event);
       }}
       {...rest}
+      motion={motion}
     >
       {local.children}
     </ModalOverlayPrimitive>
@@ -181,7 +191,7 @@ const ModalBackdrop = (props: ModalBackdropProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * Modal Container
  * -----------------------------------------------------------------------------------------------*/
-interface ModalContainerProps extends Omit<ModalOverlayProps, Exclude<keyof ModalBackdropProps, "children" | "class">> {
+interface ModalContainerProps extends Omit<ModalOverlayProps, "motion" | Exclude<keyof ModalBackdropProps, "children" | "class">> {
   placement?: ModalPlacement;
   scroll?: ModalVariants["scroll"];
   size?: ModalVariants["size"];
@@ -335,7 +345,10 @@ const ModalCloseTrigger = (props: ModalCloseTriggerProps): JSX.Element => {
  * Modal Content (Rivet)
  * -----------------------------------------------------------------------------------------------*/
 type ModalContentProps = Omit<ModalDialogProps, "children"> &
-  Pick<ModalBackdropProps, "isOpen" | "defaultOpen" | "onOpenChange" | "isDismissable" | "isKeyboardDismissDisabled" | "shouldCloseOnInteractOutside"> & {
+  Pick<
+    ModalBackdropProps,
+    "isOpen" | "defaultOpen" | "onOpenChange" | "isDismissable" | "isKeyboardDismissDisabled" | "shouldCloseOnInteractOutside" | "isAnimated" | "origin"
+  > & {
     /** Backdrop style (`Modal.Backdrop` `variant`). @default "opaque" */
     backdrop?: ModalVariants["variant"];
     /** Render a `Modal.CloseTrigger` before the content. @default true */
@@ -356,6 +369,8 @@ const ModalContent = (props: ModalContentProps): JSX.Element => {
     "isDismissable",
     "isKeyboardDismissDisabled",
     "shouldCloseOnInteractOutside",
+    "isAnimated",
+    "origin",
   ]);
   const children = local.children;
   return (

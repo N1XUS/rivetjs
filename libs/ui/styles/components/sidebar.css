@@ -133,6 +133,7 @@
   }
 
   .sidebar[data-variant="floating"] & {
+    --sidebar-item-radius: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing) * 2));
     @apply bg-surface shadow-surface;
     border-radius: min(32px, var(--radius-3xl));
   }
@@ -395,7 +396,8 @@
  * Element: menu button (HeroUI menu-item look)
  */
 .sidebar__menu-button {
-  @apply flex h-9 w-full items-center gap-2 overflow-hidden rounded-xl p-2 text-start text-sm text-foreground no-underline outline-none no-highlight;
+  border-radius: var(--sidebar-item-radius, var(--radius-xl));
+  @apply flex h-9 w-full items-center gap-2 overflow-hidden p-2 text-start text-sm text-foreground no-underline outline-none no-highlight;
   cursor: var(--cursor-interactive);
   transition:
     transform var(--motion-move-duration) var(--motion-move-ease),
@@ -600,8 +602,10 @@
     rotate: 90deg;
   }
 
-  [aria-expanded="true"] > &:dir(rtl) {
-    rotate: -90deg;
+  [aria-expanded="true"] > & {
+    @variant rtl {
+      rotate: -90deg;
+    }
   }
 
   .sidebar[data-collapsible="icon"] & {

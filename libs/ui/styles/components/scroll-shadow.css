@@ -124,7 +124,7 @@
   &[data-left-scroll="true"] {
     --scroll-linear-gradient: 270deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
 
-    &:dir(rtl) {
+    @variant rtl {
       --scroll-linear-gradient: 90deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
     }
   }
@@ -132,7 +132,7 @@
   &[data-right-scroll="true"] {
     --scroll-linear-gradient: 90deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
 
-    &:dir(rtl) {
+    @variant rtl {
       --scroll-linear-gradient: 270deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
     }
   }
@@ -191,7 +191,7 @@
       #000 calc(100% - var(--scroll-shadow-end-fade)), transparent 100%;
 
     /* Inline-axis progress starts at the right edge in RTL, so flip the physical direction */
-    &:dir(rtl) {
+    @variant rtl {
       --scroll-linear-gradient:
         270deg, transparent 0, #000 var(--scroll-shadow-start-fade),
         #000 calc(100% - var(--scroll-shadow-end-fade)), transparent 100%;

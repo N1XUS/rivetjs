@@ -16,6 +16,7 @@ export const ratingVariants = tv({
     item: "rating__item",
     star: "rating__star",
     value: "rating__value",
+    window: "rating__window",
   },
   variants: {
     isReadOnly: {

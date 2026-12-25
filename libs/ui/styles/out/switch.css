@@ -80,6 +80,7 @@
     display: flex;
     position: relative;
     overflow: hidden;
+    container-type: inline-size;
   }
 
   .switch__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .switch__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .switch__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -176,17 +177,26 @@
   }
 
   .switch__thumb {
+    --switch-thumb-width: 1.375rem;
+    --switch-thumb-dir: 1;
     transform-origin: center;
     border-radius: calc(var(--radius) * 1);
     background-color: var(--color-white, #fff);
     color: var(--color-black, #000);
     --tw-shadow: var(--field-shadow);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    width: 1.375rem;
     height: 1rem;
-    transition: margin var(--motion-indicator-duration) var(--motion-indicator-ease), background-color var(--motion-state-duration) var(--motion-state-ease), color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
+    width: var(--switch-thumb-width);
     margin-inline-start: calc(var(--spacing, .25rem) * .5);
     display: flex;
+  }
+
+  .switch__thumb:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    --switch-thumb-dir: -1;
+  }
+
+  .switch__thumb {
+    transition: translate var(--motion-indicator-duration) var(--motion-indicator-ease), background-color var(--motion-state-duration) var(--motion-state-ease), color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
   }
 
   .switch__thumb:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .switch__thumb:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .switch__thumb:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -200,30 +210,22 @@
   }
 
   .switch[aria-checked="true"] .switch__thumb, .switch[data-selected="true"] .switch__thumb, .switch[data-native]:has(input:checked) .switch__thumb {
+    translate: calc((100cqi - var(--switch-thumb-width) - var(--spacing)) * var(--switch-thumb-dir));
     background-color: var(--accent-foreground);
     color: var(--accent);
-    margin-inline-start: calc(100% - 1.5rem);
     box-shadow: 0 0 5px #00000005, 0 2px 10px #0000000f, 0 0 1px #0000004d;
   }
 
   .switch--sm .switch__thumb {
     border-radius: calc(var(--radius) * .75);
-    width: 1.03125rem;
+    --switch-thumb-width: 1.03125rem;
     height: .75rem;
-  }
-
-  .switch[aria-checked="true"] :is(.switch--sm .switch__thumb), .switch[data-selected="true"] :is(.switch--sm .switch__thumb), .switch[data-native]:has(input:checked) :is(.switch--sm .switch__thumb) {
-    margin-inline-start: calc(100% - 1.15625rem);
   }
 
   .switch--lg .switch__thumb {
     border-radius: calc(var(--radius) * 1.5);
-    width: 1.71875rem;
+    --switch-thumb-width: 1.71875rem;
     height: 1.25rem;
-  }
-
-  .switch[aria-checked="true"] :is(.switch--lg .switch__thumb), .switch[data-selected="true"] :is(.switch--lg .switch__thumb), .switch[data-native]:has(input:checked) :is(.switch--lg .switch__thumb) {
-    margin-inline-start: calc(100% - 1.84375rem);
   }
 
   .switch__thumb > * {

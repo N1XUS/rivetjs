@@ -13,6 +13,12 @@ export const chatConversationVariants = tv({
     scrollButton: "chat-conversation__scroll-button",
     scrollButtonContainer: "chat-conversation__scroll-button-container",
     stack: "chat-conversation__stack",
+    time: "chat-conversation__time",
+  },
+  variants: {
+    isGrouped: {
+      true: {content: "chat-conversation__content--grouped"},
+    },
   },
 });
 

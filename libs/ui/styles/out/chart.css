@@ -140,6 +140,22 @@
     inset: 0;
   }
 
+  .chart__bars, .chart__slots {
+    container-type: inline-size;
+  }
+
+  .chart:not(.chart--horizontal) :is(.chart__bars, .chart__slots) {
+    direction: ltr;
+  }
+
+  :is(.chart__bars, .chart__slots):is(:hover, :focus-within) {
+    z-index: 10;
+  }
+
+  .chart__tooltip > :where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    direction: rtl;
+  }
+
   .chart__bar-group {
     min-width: 0;
     padding-inline: calc(var(--spacing, .25rem) * .5);
@@ -250,6 +266,9 @@
     max-width: min(16rem, 80cqw);
     transition: opacity var(--motion-state-duration) var(--motion-state-ease), display var(--motion-state-duration) allow-discrete;
     box-shadow: var(--overlay-shadow);
+    --_room: calc((100 - var(--chart-x, 0)) * 1cqw);
+    --_way: 1;
+    translate: calc(var(--_way) * min(0px, var(--_room) + 2px - 100%)) var(--_y, 0);
     flex-direction: column;
     display: none;
     position: absolute;
@@ -257,6 +276,8 @@
   }
 
   [data-side="start"] > .chart__tooltip {
+    --_room: calc(var(--chart-x, 100) * 1cqw);
+    --_way: -1;
     inset-inline-start: auto;
     inset-inline-end: calc(100% - var(--chart-anchor, 50%) + 10px);
   }
@@ -322,8 +343,18 @@
     position: absolute;
   }
 
-  .chart__x-label:dir(rtl) {
+  .chart__x-label:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
     --tw-translate-x: calc(1 / 2 * 100%);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+
+  .chart--horizontal .chart__x-label:last-child {
+    --tw-translate-x: -100%;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+
+  .chart--horizontal .chart__x-label:last-child:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    --tw-translate-x: 100%;
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
 
@@ -472,14 +503,15 @@
 
   .chart__anchor {
     pointer-events: none;
+    direction: ltr;
     width: 0;
     height: 0;
     position: absolute;
   }
 
   .chart__anchor > .chart__tooltip {
+    --_y: -50%;
     top: 0;
-    translate: 0 -50%;
   }
 
   .chart__polar-label {
@@ -571,6 +603,7 @@
     --tw-border-style: dashed;
     border-style: dashed;
     border-top-width: 0;
+    margin-inline-start: -1px;
     inset-block: 0;
     inset-inline: auto;
   }
@@ -624,8 +657,16 @@
   }
 
   .chart--horizontal .chart__bar-group > .chart__tooltip {
+    --_y: -50%;
     top: 50%;
-    translate: 0 -50%;
+  }
+
+  .chart--horizontal .chart__bar-group > .chart__tooltip:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    --_way: -1;
+  }
+
+  .chart--horizontal .chart__bar-group[data-side="start"] > .chart__tooltip:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    --_way: 1;
   }
 
   .chart__line[data-dashed] {

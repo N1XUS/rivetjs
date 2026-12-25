@@ -5,6 +5,9 @@
 .slider {
   @apply grid w-full gap-1;
 
+  /* Length of the visible thumb. The ends of the track keep half of it free, so that both change together. */
+  --slider-thumb-length: 1.5rem;
+
   grid-template-areas:
     "label output"
     "track track";
@@ -18,6 +21,8 @@
 
   .slider__output {
     @apply text-sm font-medium tabular-nums;
+    /* The text a roll leaves behind is as wide as its wheels were. */
+    font-kerning: none;
 
     grid-area: output;
   }
@@ -26,6 +31,21 @@
     @apply relative rounded-xl bg-default;
 
     grid-area: track;
+    /* The caps under the thumb: the colour comes to an end, and leaves the start, only when the thumb has got there. */
+    transition-property: border-color;
+
+    &:not([data-fill-start="true"]),
+    &[data-fill-end="true"] {
+      transition-delay: var(--motion-move-duration);
+    }
+
+    @media (pointer: coarse) {
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -0.75rem;
+      }
+    }
   }
 
   .slider__fill {
@@ -91,13 +111,24 @@
       @apply origin-center transition-all duration-(--motion-move-duration) ease-(--motion-move-ease) motion-reduce:transition-none;
     }
 
-    /* Dragging state - cursor changes and thumb scales down */
-    &[data-dragging="true"] {
-      @apply cursor-grabbing;
-
-      &::after {
-        @apply scale-[0.9] motion-reduce:scale-100;
+    /* A thumb is easier to hit than it looks: 60 by 52 pixels around its middle. */
+    @media (pointer: coarse) {
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -1rem;
       }
+    }
+
+    /* A finger is on it, or it is pulled: a little larger */
+    &[data-touched="true"]::after,
+    &[data-dragging="true"]::after {
+      scale: 1.08 0.92;
+      @apply motion-reduce:scale-100;
+    }
+
+    &[data-dragging="true"] {
+      @apply z-3 cursor-grabbing;
     }
 
     /* Focus state - increase z-index */
@@ -139,7 +170,7 @@
 
     .slider__marks {
       /* Match the usable track length inside the transparent thumb borders. */
-      @apply mx-3;
+      @apply mx-[calc(var(--slider-thumb-length)/2)];
     }
 
     .slider__mark {
@@ -154,8 +185,7 @@
     .slider__track {
       @apply h-5 w-full;
       /* Add transparent borders to provide space for thumb at edges */
-      /* Thumb width is 1.5rem (24px), so half is 0.75rem (12px) */
-      @apply border-x-[0.75rem] border-x-transparent;
+      @apply border-x-[calc(var(--slider-thumb-length)/2)] border-x-transparent;
 
       &[data-fill-start="true"] {
         @apply border-s-accent;
@@ -175,10 +205,10 @@
       @apply top-1/2;
 
       /* Thumb width + border width */
-      width: calc(1.5rem + 0.25rem);
+      width: calc(var(--slider-thumb-length) + 0.25rem);
 
       &::after {
-        width: 1.5rem;
+        width: var(--slider-thumb-length);
         height: 1rem;
       }
     }
@@ -210,7 +240,7 @@
     }
 
     .slider__marks {
-      @apply my-3;
+      @apply my-[calc(var(--slider-thumb-length)/2)];
 
       grid-template-rows: minmax(0, 1fr);
       grid-template-columns: max-content;
@@ -233,8 +263,7 @@
     .slider__track {
       @apply h-full w-5;
       /* Add transparent borders to provide space for thumb at edges */
-      /* Thumb height is 1.5rem (24px), so half is 0.75rem (12px) */
-      @apply border-y-[0.75rem] border-y-transparent;
+      @apply border-y-[calc(var(--slider-thumb-length)/2)] border-y-transparent;
       justify-self: center;
 
       &[data-fill-start="true"] {
@@ -256,11 +285,11 @@
       @apply left-1/2;
 
       /* Thumb height + border height */
-      height: calc(1.5rem + 0.25rem);
+      height: calc(var(--slider-thumb-length) + 0.25rem);
 
       &::after {
         width: 1rem;
-        height: 1.5rem;
+        height: var(--slider-thumb-length);
       }
     }
   }

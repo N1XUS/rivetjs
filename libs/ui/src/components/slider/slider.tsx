@@ -16,9 +16,11 @@
 //   with `children` themselves (passed through).
 // - Shorthand (identity spec §4.2): no children = Label (`label`) + Output + Track(Fill, one Thumb per value: two for an array
 //   `value` / `defaultValue`, read once at mount).
-// - Steps / Marks / Mark read the cdk state (range, step, orientation, read once at mount; `data-filled` follows the thumb
-//   positions, free drag included, the way the Fill does) and the cdk locale direction (`useLocale()` from `@rivetjs/cdk/i18n`).
+// - Steps / Marks / Mark read the cdk state (range, step, orientation, read once at mount; `data-filled` of a step follows
+//   the thumb positions, free drag included, the way the Fill does; that of a mark follows the value) and the cdk locale direction (`useLocale()` from `@rivetjs/cdk/i18n`).
 //   Dots and marks render on the server with their positions (static styles), so resumed markup = client markup.
+// - Motion (docs/design/specs/2026-12-24-numbers-design.md): the cdk `sliderMotion`: thumbs and colour travel to a new place, digits
+//   roll, the value stands beside the finger (`showBubble`), the track gives at its end; `isAnimated={false}` leaves it out.
 // - Live `class` → render-prop class functions (the composed class is a local: it reaches the cdk part as a plain value). `value` takes a two-way signal.
 import {
   Slider as SliderPrimitive,
@@ -34,6 +36,7 @@ import {
   isSliderDisabled,
   sliderMax,
   sliderMin,
+  sliderMotion,
   sliderStep,
   sliderValues,
 } from "@rivetjs/cdk/slider";
@@ -75,25 +78,44 @@ const slotsOf = (state: SliderState | null | undefined): SliderSlots | undefined
  * Slider Root
  * -----------------------------------------------------------------------------------------------*/
 interface SliderRootProps<T extends number | number[] = number | number[]> extends SliderPrimitiveProps<T>, SliderVariants {
+  /**
+   * Whether thumbs travel to a new place, digits roll and the track gives at its end. The value is there at once either way. Read
+   * once at mount.
+   *
+   * @default true
+   */
+  isAnimated?: boolean;
+  /**
+   * The value beside the finger while a thumb is pulled. Thumbs with content of their own never have it. Needs `isAnimated`. Read once
+   * at mount.
+   *
+   * @default true
+   */
+  showBubble?: boolean;
   /** Shorthand (no children): the Label; the Output, Track, Fill and Thumbs render too. */
   label?: Content;
 }
 
+const FILL = '[data-slot="slider-fill"]';
+const MOTION = sliderMotion({ fill: FILL, bubbleClass: "value-bubble" });
+const NO_BUBBLE = sliderMotion({ fill: FILL, hasBubble: false });
+
 const SliderRoot = <T extends number | number[] = number | number[]>(props: SliderRootProps<T>): JSX.Element => {
-  const [local, rest] = splitLive(props as unknown as SliderRootProps, ["class", "label", "orientation"]);
+  const [local, rest] = splitLive(props as unknown as SliderRootProps, ["class", "label", "orientation", "isAnimated", "showBubble"]);
+  const motion = local.isAnimated === false ? undefined : local.showBubble === false ? NO_BUBBLE : MOTION;
   if (DEV && (rest as { children?: unknown }).children !== undefined) DEV.shorthandIgnored("Slider", local, ["label"]);
   const classOf = (): string | ((values: SliderRenderProps) => string) => composeTwRenderProps(local.class as never, slotsFor().base());
   const cls = hasLiveProp(local, ["class"]) ? (values: SliderRenderProps) => renderClass(classOf(), values) : classOf();
 
   if ((rest as { children?: unknown }).children !== undefined)
-    return <SliderPrimitive data-slot="slider" orientation={local.orientation ?? "horizontal"} {...(rest as object)} class={cls as never} />;
+    return <SliderPrimitive data-slot="slider" orientation={local.orientation ?? "horizontal"} motion={motion} {...(rest as object)} class={cls as never} />;
   const initial = untrack(() => {
     const v = (rest as { value?: unknown; defaultValue?: unknown }).value ?? (rest as { defaultValue?: unknown }).defaultValue;
     return typeof v === "function" ? (v as () => unknown)() : v;
   });
   const thumbs = Array.isArray(initial) ? initial.length : 1;
   return (
-    <SliderPrimitive data-slot="slider" orientation={local.orientation ?? "horizontal"} {...(rest as object)} class={cls as never}>
+    <SliderPrimitive data-slot="slider" orientation={local.orientation ?? "horizontal"} motion={motion} {...(rest as object)} class={cls as never}>
       {local.label !== undefined && <LabelRoot>{local.label}</LabelRoot>}
       <SliderOutput />
       <SliderTrack>
@@ -203,14 +225,14 @@ const SliderThumb = (props: SliderThumbProps): JSX.Element => {
 type Direction = "ltr" | "rtl";
 
 /** Upstream `getIndicatorProps`: `data-filled` (between the fill's ends, endpoints included), `data-value`, the position. */
-function indicatorProps(state: SliderState, value: number, direction: Direction, min: number, max: number) {
+function indicatorProps(state: SliderState, value: number, direction: Direction, min: number, max: number, range: (state: SliderState) => [number, number]) {
   const percent = min === max ? 0 : getValuePercent(state, value);
   const side = state.orientation === "vertical" ? "bottom" : direction === "rtl" ? "right" : "left";
   return {
     "data-disabled": disabledOf(state),
-    // Rivet: against the thumb positions (free during a pointer drag, as the fill), not only the stepped values.
+    // Rivet: a dot against the colour it lies on (thumb positions, free during a pointer drag), a mark against the value.
     "data-filled": () => {
-      const [start, end] = fillRange(state);
+      const [start, end] = range(state);
       return (percent >= start - EPSILON && percent <= end + EPSILON) || undefined;
     },
     "data-value": value,
@@ -219,6 +241,12 @@ function indicatorProps(state: SliderState, value: number, direction: Direction,
 }
 
 const EPSILON = 1e-9;
+
+/** The 0–1 range of the values: while a thumb is pulled between two steps, the nearest one counts. */
+function valueRange(state: SliderState): [number, number] {
+  const values = sliderValues(state);
+  return [values.length > 1 ? getValuePercent(state, values[0]!) : 0, getValuePercent(state, values[values.length - 1]!)];
+}
 
 /** `data-disabled` of an indicator: the slider's disabled state (an accessor when `isDisabled` is live). */
 const disabledOf = (state: SliderState): true | undefined | (() => true | undefined) =>
@@ -291,7 +319,7 @@ const SliderSteps = <E extends keyof JSX.IntrinsicElements = "div">(props: Slide
         // Avoid cumulative floating-point drift in decimal steps and data-value hooks.
         const raw = min + index * step;
         const value = Math.min(max, precision <= 100 ? Number(raw.toFixed(precision)) : raw);
-        const ind = indicatorProps(state, value, direction, min, max);
+        const ind = indicatorProps(state, value, direction, min, max, fillRange);
         return (
           <span
             class={slots.step()}
@@ -359,7 +387,7 @@ const SliderMark = <E extends keyof JSX.IntrinsicElements = "div">(props: Slider
   const [min, max] = untrack(() => [sliderMin(state), sliderMax(state)]);
   if (!Number.isFinite(value) || value < min || value > max) return null as unknown as JSX.Element;
   const { direction } = useLocale();
-  const { position, ...attrs } = indicatorProps(state, value, direction, min, max);
+  const { position, ...attrs } = indicatorProps(state, value, direction, min, max, valueRange);
 
   return (
     <dom.div

@@ -8,14 +8,15 @@
 //   module-level memo (`slotsFor`, key `${color}|${size}`), `undefined` outside a `Meter` (= upstream `slots?.x`).
 // - Live props: `value` / `minValue` / `maxValue` / `valueLabel` reach cdk as live getters (cdk keeps
 //   them live), `class` / `color` / `size` make the cdk `class` a
-//   render-prop function (`renderClass`); the fill width and the output text are bindings over `state`, so a value change updates
+//   render-prop function (`renderClass`); the fill share and the output text are bindings over `state`, so a value change updates
 //   them in place (no re-created nodes).
 // - Function children: `typeof children === "function"` → `!isSlot(children)` (Rivet JSX children are compiler slots).
 // - `Output`: `children ?? state?.valueText` → the default text only when no children are given (Rivet children are slots; see
 //   `../../../CLAUDE.md` Known diffs for `children ??`).
 // - Bodies cast `props` to the default-element shape before splitting (upstream casts `props as any`).
+// - Motion (docs/design/specs/2026-12-24-numbers-design.md): cdk `progressMotion` moves the fill and counts the number on one clock.
 import type { MeterProps as MeterPrimitiveProps, MeterRenderProps } from "@rivetjs/cdk/meter";
-import { Meter as MeterPrimitive } from "@rivetjs/cdk/meter";
+import { Meter as MeterPrimitive, progressMotion } from "@rivetjs/cdk/meter";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -52,10 +53,18 @@ const slotsOf = (context: MeterContext): MeterSlots | undefined => (context.stat
 /* -------------------------------------------------------------------------------------------------
  * Meter Root
  * -----------------------------------------------------------------------------------------------*/
-interface MeterRootProps extends MeterPrimitiveProps, MeterVariants {}
+interface MeterRootProps extends Omit<MeterPrimitiveProps, "motion">, MeterVariants {
+  /**
+   * The fill runs to a new value and the number counts along. The value is there at once either way. Read once at mount.
+   * @default true
+   */
+  isAnimated?: boolean;
+}
+
+const MOTION = progressMotion({ fill: "[data-slot=meter-fill]", output: "[data-slot=meter-output]" });
 
 const STYLE_PROPS = ["class", "color", "size"] as const;
-const OWN_PROPS = ["children", ...STYLE_PROPS, "value", "minValue", "maxValue", "valueLabel"] as const;
+const OWN_PROPS = ["children", ...STYLE_PROPS, "value", "minValue", "maxValue", "valueLabel", "isAnimated"] as const;
 
 const MeterRoot = (props: MeterRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, OWN_PROPS);
@@ -68,6 +77,7 @@ const MeterRoot = (props: MeterRootProps): JSX.Element => {
     <MeterPrimitive
       data-slot="meter"
       {...rest}
+      motion={local.isAnimated === false ? undefined : MOTION}
       value={local.value as never}
       minValue={local.minValue as never}
       maxValue={local.maxValue as never}
@@ -160,7 +170,7 @@ const MeterFill = <E extends keyof JSX.IntrinsicElements = "div">(props: MeterFi
       data-slot="meter-fill"
       style={{
         ...local.style,
-        width: `${context.state?.percentage() ?? 0}%`,
+        "--meter-value": context.state?.percentage() ?? 0,
       }}
       {...rest}
     />

@@ -10,6 +10,8 @@
 //   `fullWidth` / `isDetached` / `orientation` passes a render-prop function (`renderClass`). cdk reads `isDisabled` / `orientation`
 //   lazily (group state, `aria-disabled` / `data-disabled`, `data-orientation` / `aria-orientation`, arrow keys, every ToggleButton's
 //   disabled state), so a live group `isDisabled` / `orientation` updates the group and its buttons in place.
+// - `isAnimated` (Rivet, default `true`): chosen buttons move (`toggle-button-group-motion.ts`, loaded on demand; `data-toggle-motion` says so
+//   in the markup). The buttons paint themselves at rest: no element more, the same server output with or without it.
 // - The root is created by a function called inside the provider (Rivet JSX creates nodes eagerly).
 import { slottedContext } from "@rivetjs/cdk/slots";
 import { ToggleButtonGroupContext as CdkToggleButtonGroupContext, ToggleButtonGroup as ToggleButtonGroupPrimitive } from "@rivetjs/cdk/toggle-button-group";
@@ -27,6 +29,7 @@ import { dom } from "../../utils/dom.tsx";
 import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
 
 import { TOGGLE_BUTTON_GROUP_CHILD, ToggleButtonGroupContext } from "./toggle-button-group-context.ts";
+import { moveToggles } from "./toggle-button-group-motion.ts";
 
 type Orientation = "horizontal" | "vertical";
 type ToggleButtonGroupSlots = ReturnType<typeof toggleButtonGroupVariants>;
@@ -48,6 +51,13 @@ interface ToggleButtonGroupRootProps extends ToggleButtonGroupPrimitiveProps, To
   size?: ToggleButtonVariants["size"];
   /** Whether the group buttons are visually separated (detached) instead of connected */
   isDetached?: boolean;
+  /**
+   * What is chosen moves: with one choice a mark glides to the new button, with several neighbours are one shape that grows and parts.
+   * `false`: the buttons change where they are.
+   *
+   * @default true
+   */
+  isAnimated?: boolean;
   children?: Content;
 }
 
@@ -55,7 +65,7 @@ const CONTEXT_PROPS = ["size", "isDisabled", "fullWidth", "isDetached", "orienta
 const STYLE_PROPS = ["class", "fullWidth", "isDetached", "orientation"] as const;
 
 const ToggleButtonGroupRoot = (props: ToggleButtonGroupRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "fullWidth", "isDetached", "isDisabled", "orientation", "size"]);
+  const [local, rest] = splitLive(props, ["children", "class", "fullWidth", "isAnimated", "isDetached", "isDisabled", "orientation", "size"]);
   const racContext = slottedContext(CdkToggleButtonGroupContext) as { orientation?: Orientation } | null | undefined;
   const orientation = (): Orientation => local.orientation ?? racContext?.orientation ?? "horizontal";
   const isDetached = (): boolean => local.isDetached ?? false;
@@ -87,8 +97,25 @@ const ToggleButtonGroupRoot = (props: ToggleButtonGroupRootProps): JSX.Element =
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, isDetached(), orientation()).base());
   const cls = hasLiveProp(props, STYLE_PROPS) ? (values: ToggleButtonGroupRenderProps) => renderClass(classOf(), values) : classOf();
 
+  const isAnimated = () => local.isAnimated !== false;
+  const motion = moveToggles({
+    get isDisabled() {
+      return !isAnimated();
+    },
+    get isDetached() {
+      return isDetached();
+    },
+  });
   const content = () => (
-    <ToggleButtonGroupPrimitive class={cls} data-slot="toggle-button-group" isDisabled={local.isDisabled} orientation={orientation()} {...rest}>
+    <ToggleButtonGroupPrimitive
+      class={cls}
+      data-slot="toggle-button-group"
+      data-toggle-motion={isAnimated() ? "" : undefined}
+      isDisabled={local.isDisabled}
+      motion={motion}
+      orientation={orientation()}
+      {...rest}
+    >
       {local.children}
     </ToggleButtonGroupPrimitive>
   );

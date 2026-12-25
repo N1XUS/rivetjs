@@ -1,0 +1,249 @@
+/* -------------------------------------------------------------------------------------------------
+ * HoldButton Component Styles
+ * Block: hold-button (--fill | --ring) (--sm | --md | --lg) (--default | --accent | --success | --warning | --danger)
+ * (--full-width); elements: __labels > (__label, __hint, __done > __done-label), __fill > __fill-content, __ring > __arc, __status
+ * State: [data-state="holding" | "hint" | "busy" | "done"], [data-active] until it is back
+ * `@rivetjs/cdk/hold-button` moves the fill, its content and the arcs by transform.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* `none`: a held finger trembles, and the page must not take it for a scroll. */
+.hold-button {
+  @apply relative isolate inline-grid h-(--hold-button-height) shrink-0 place-items-center rounded-full px-6 text-sm font-medium whitespace-nowrap outline-none select-none no-highlight touch-target;
+
+  cursor: var(--cursor-interactive);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  background: var(--hold-button-background);
+  color: var(--hold-button-foreground);
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+
+  & svg {
+    @apply pointer-events-none size-4 shrink-0;
+  }
+}
+
+.hold-button--sm {
+  --hold-button-height: 36px;
+
+  @apply px-4;
+}
+
+.hold-button--md {
+  --hold-button-height: 44px;
+}
+
+.hold-button--lg {
+  --hold-button-height: 56px;
+
+  @apply px-6 text-base;
+
+  & svg {
+    @apply size-5;
+  }
+}
+
+.hold-button--full-width {
+  @apply w-full;
+}
+
+/* One cell for every label: the button is as wide as the longest one. */
+.hold-button__labels {
+  @apply grid place-items-center;
+
+  & > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      translate var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.hold-button__label,
+.hold-button__done {
+  @apply flex items-center justify-center gap-2;
+}
+
+.hold-button__hint,
+.hold-button__done {
+  opacity: 0;
+  translate: 0 6px;
+}
+
+.hold-button[data-state="hint"] .hold-button__hint,
+.hold-button[data-state="done"] .hold-button__done {
+  opacity: 1;
+  translate: 0;
+}
+
+.hold-button--fill[data-state="hint"] .hold-button__label,
+.hold-button[data-state="done"] .hold-button__label {
+  opacity: 0;
+  translate: 0 -6px;
+}
+
+/* A still window would need an element more: the fill moves in, what is on it moves the other way and stands still. */
+.hold-button__fill {
+  @apply pointer-events-none absolute inset-0 overflow-hidden;
+
+  background: var(--hold-button-fill);
+  color: var(--hold-button-fill-foreground);
+  transform: translate3d(calc(-100% - 1px), 0, 0);
+
+  @variant rtl {
+    transform: translate3d(calc(100% + 1px), 0, 0);
+  }
+}
+
+.hold-button__fill-content {
+  @apply absolute inset-0 grid place-items-center;
+
+  transform: translate3d(calc(100% + 1px), 0, 0);
+
+  @variant rtl {
+    transform: translate3d(calc(-100% - 1px), 0, 0);
+  }
+}
+
+.hold-button--fill {
+  overflow: clip;
+}
+
+.hold-button--ring {
+  @apply size-(--hold-button-height) p-0;
+
+  background: var(--default);
+  color: var(--default-foreground);
+
+  &.hold-button--sm {
+    --hold-button-height: 44px;
+  }
+
+  &.hold-button--md {
+    --hold-button-height: 56px;
+  }
+
+  &.hold-button--lg {
+    --hold-button-height: 72px;
+  }
+
+  & svg {
+    @apply size-5;
+  }
+
+  &.hold-button--lg svg {
+    @apply size-6;
+  }
+
+  & .hold-button__done {
+    color: var(--hold-button-foreground);
+  }
+
+  & .hold-button__done-label {
+    @apply sr-only;
+  }
+
+  /* No room inside: what to do stands above. */
+  & .hold-button__hint {
+    @apply pointer-events-none absolute start-1/2 rounded-full px-3 py-1.5 text-xs font-medium;
+
+    bottom: calc(100% + 12px);
+    background: var(--foreground);
+    color: var(--background);
+    transform: translateX(-50%);
+
+    @variant rtl {
+      transform: translateX(50%);
+    }
+  }
+}
+
+/* A still window over one half of the ring; the arc turns out from under its edge. Windows and arcs reach a little over the
+   middle, so the two halves close without a seam. A half that has not begun is hidden, or that rest would show as a dot. */
+.hold-button__ring {
+  @apply pointer-events-none absolute -inset-y-1.5 overflow-hidden opacity-0;
+
+  width: calc(50% + 6.5px);
+
+  &[data-hold-ring="first"] {
+    left: calc(50% - 0.5px);
+
+    & > .hold-button__arc {
+      right: 0;
+      --hold-button-arc-from: -2deg;
+    }
+  }
+
+  &[data-hold-ring="second"] {
+    right: calc(50% - 0.5px);
+
+    & > .hold-button__arc {
+      left: 0;
+      --hold-button-arc-from: 178deg;
+    }
+  }
+}
+
+.hold-button__arc {
+  @apply absolute inset-y-0 rounded-full;
+
+  width: calc(200% - 1px);
+  background: conic-gradient(from var(--hold-button-arc-from), var(--hold-button-fill) 184deg, transparent 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px));
+  transform: rotate(-180deg);
+}
+
+.hold-button__status {
+  @apply sr-only;
+}
+
+.hold-button--default {
+  --hold-button-background: var(--default);
+  --hold-button-foreground: var(--default-foreground);
+  --hold-button-fill: var(--foreground);
+  --hold-button-fill-foreground: var(--background);
+}
+
+.hold-button--accent {
+  --hold-button-background: var(--accent-soft);
+  --hold-button-foreground: var(--accent-soft-foreground);
+  --hold-button-fill: var(--accent);
+  --hold-button-fill-foreground: var(--accent-foreground);
+}
+
+.hold-button--success {
+  --hold-button-background: var(--success-soft);
+  --hold-button-foreground: var(--success-soft-foreground);
+  --hold-button-fill: --theme(--color-success-strong);
+  --hold-button-fill-foreground: --theme(--color-success-strong-foreground);
+}
+
+.hold-button--warning {
+  --hold-button-background: var(--warning-soft);
+  --hold-button-foreground: var(--warning-soft-foreground);
+  --hold-button-fill: var(--warning);
+  --hold-button-fill-foreground: var(--warning-foreground);
+}
+
+.hold-button--danger {
+  --hold-button-background: var(--danger-soft);
+  --hold-button-foreground: var(--danger-soft-foreground);
+  --hold-button-fill: var(--danger);
+  --hold-button-fill-foreground: var(--danger-foreground);
+}
+
+/* Layers only while it moves. */
+.hold-button[data-active] {
+  & .hold-button__fill,
+  & .hold-button__fill-content,
+  & .hold-button__arc {
+    will-change: transform;
+  }
+}

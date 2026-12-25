@@ -2,10 +2,15 @@
 /* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no morph). Feature set inspired by HeroUI Pro's public MorphButton docs; independent implementation on HeroUI tokens. Motion = `@rivetjs/cdk/morph` (house motion, inline styles only while morphing); this sheet owns both resting states and turns `--morph-progress` (0 = collapsed, 1 = expanded) into the content cross-fade / scale / stagger. */
 @layer properties, theme, base, components, utilities;
 @layer components {
+  @property --morph-progress {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+
   .morph {
     --morph-collapsed-radius: 9999px;
     --morph-expanded-radius: min(28px, var(--radius-3xl));
-    --morph-progress: 0;
     --morph-z: 30;
     vertical-align: middle;
     -webkit-tap-highlight-color: transparent;
@@ -13,8 +18,8 @@
     position: relative;
   }
 
-  .morph[data-open] {
-    --morph-progress: 1;
+  .morph:not([data-open]) :is(.morph__collapsed, .morph__expanded, .morph__expanded > *) {
+    --morph-progress: 0;
   }
 
   .morph[data-open], .morph[data-morphing] {

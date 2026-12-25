@@ -1,0 +1,21 @@
+/* -------------------------------------------------------------------------------------------------
+ * AnimatedNumber Component Styles
+ * Block: animated-number (parts: prefix / value / suffix)
+ * State: [data-negative="true"]
+ * Digits of one width and no kerning: the rolling columns and the resting text take exactly the same space.
+ * -----------------------------------------------------------------------------------------------*/
+
+.animated-number {
+  @apply inline-flex items-baseline gap-0.5 whitespace-nowrap tabular-nums;
+
+  font-kerning: none;
+}
+
+.animated-number__value {
+  @apply relative inline-block;
+}
+
+.animated-number__prefix,
+.animated-number__suffix {
+  @apply text-[0.75em] font-normal text-muted;
+}

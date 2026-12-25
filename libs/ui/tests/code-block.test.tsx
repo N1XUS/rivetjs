@@ -61,3 +61,28 @@ test("code-block: streaming code + copy", async () => {
   assert.equal(button.getAttribute("data-copied"), "true");
   r.unmount();
 });
+
+test("code-block: a refused copy shows it, selects the code and resets", async () => {
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => Promise.reject(new Error("refused")) } });
+  document.execCommand = (() => false) as never;
+  const copied: boolean[] = [];
+  const r = render(() => (
+    <CodeBlock>
+      <CodeBlock.Header>
+        <CodeBlock.CopyButton code="npm i" onCopy={(ok) => copied.push(ok)} />
+      </CodeBlock.Header>
+      <CodeBlock.Code code="npm i" />
+    </CodeBlock>
+  ));
+  document.body.append(r.container);
+  const button = r.container.querySelector("[data-slot=code-block-copy-button]")!;
+  press(button);
+  await new Promise((done) => setTimeout(done, 90));
+  assert.deepEqual(copied, [false]);
+  assert.equal(button.getAttribute("data-copy-failed"), "true");
+  assert.equal(button.querySelector("svg[data-copy-alert]")!.getAttribute("width"), "14");
+  assert.equal(document.getSelection()!.toString(), "npm i");
+  assert.equal(document.querySelector('[data-rv-announcer="polite"]')!.textContent, "Couldn’t copy, text selected");
+  r.unmount();
+  (r.container as Element).remove();
+});

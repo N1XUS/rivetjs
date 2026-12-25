@@ -14,6 +14,7 @@
 // - `value` also takes a two-way `Signal<string>` (vendor port; upstream: a controlled string).
 // - Live props (`splitLive`): `class` / `inputClass` / `variant` / `isDisabled` / `isInvalid` / validation props are read in
 //   the JSX attributes / context getters, so a live value updates in place.
+// - `isConfirmed` (Rivet): the code was right. Every part has `data-confirmed`, the field gives the focus back and is read-only.
 // - Shorthand (identity spec §4.2): no children = one Group with a Slot per `maxLength` position (read once at mount); groups
 //   with separators keep the compound form.
 import { FieldErrorContext } from "@rivetjs/cdk/form";
@@ -39,6 +40,7 @@ interface InputOTPContext {
   variant?: InputOTPVariants["variant"];
   isDisabled?: boolean;
   isInvalid?: boolean;
+  isConfirmed?: boolean;
 }
 
 const InputOTPContext = createContext<InputOTPContext>({ isDisabled: false, isInvalid: false });
@@ -61,6 +63,8 @@ type InputOTPRootProps = Omit<OTPInputBaseProps, "disabled" | "containerClass"> 
   InputOTPVariants & {
     isDisabled?: boolean;
     isInvalid?: boolean;
+    /** The code was right: it is shown as a result, the focus leaves and a tap opens no keyboard. */
+    isConfirmed?: boolean;
     validationErrors?: string[];
     validationDetails?: ValidityState;
     /** Class of the hidden input (upstream `inputClassName`). */
@@ -70,7 +74,17 @@ type InputOTPRootProps = Omit<OTPInputBaseProps, "disabled" | "containerClass"> 
   };
 
 const InputOTPRoot = (props: InputOTPRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "inputClass", "isDisabled", "isInvalid", "validationDetails", "validationErrors", "variant", "children"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "inputClass",
+    "isConfirmed",
+    "isDisabled",
+    "isInvalid",
+    "validationDetails",
+    "validationErrors",
+    "variant",
+    "children",
+  ]);
 
   const validationOf = () => ({
     isInvalid: local.isInvalid ?? false,
@@ -80,7 +94,7 @@ const InputOTPRoot = (props: InputOTPRootProps): JSX.Element => {
   const validation = hasLiveProp(local, ["isInvalid", "validationErrors", "validationDetails"]) ? validationOf : validationOf();
 
   // Getters only when a field is live (readers then follow it), plain data otherwise.
-  const contextValue: InputOTPContext = hasLiveProp(local, ["variant", "isDisabled", "isInvalid"])
+  const contextValue: InputOTPContext = hasLiveProp(local, ["variant", "isConfirmed", "isDisabled", "isInvalid"])
     ? {
         inOTP: true,
         get variant() {
@@ -92,8 +106,11 @@ const InputOTPRoot = (props: InputOTPRootProps): JSX.Element => {
         get isInvalid() {
           return local.isInvalid ?? false;
         },
+        get isConfirmed() {
+          return local.isConfirmed;
+        },
       }
-    : { inOTP: true, variant: local.variant, isDisabled: local.isDisabled ?? false, isInvalid: local.isInvalid ?? false };
+    : { inOTP: true, variant: local.variant, isConfirmed: local.isConfirmed, isDisabled: local.isDisabled ?? false, isInvalid: local.isInvalid ?? false };
 
   // A function: Rivet JSX builds nodes eagerly, so the input is created inside the providers.
   const content = () => (
@@ -101,6 +118,8 @@ const InputOTPRoot = (props: InputOTPRootProps): JSX.Element => {
       // The OTP input package uses the `class` prop for the actual `input` element, which is not visible to the user.
       class={slotsFor(local.variant).input({ className: local.inputClass })}
       containerClass={slotsFor(local.variant).base({ className: local.class as string | undefined })}
+      confirmed={local.isConfirmed}
+      data-confirmed={dataAttr(local.isConfirmed)}
       data-disabled={dataAttr(local.isDisabled)}
       data-invalid={dataAttr(local.isInvalid)}
       data-slot="input-otp"
@@ -161,6 +180,7 @@ const InputOTPSlot = (props: InputOTPSlotProps): JSX.Element => {
       {...rest}
       class={composeSlotClassName(slotsOf(context)?.slot, local.class)}
       data-active={dataAttr(slot()?.isActive)}
+      data-confirmed={dataAttr(context.isConfirmed)}
       data-disabled={dataAttr(context.isDisabled)}
       data-filled={dataAttr(!!slot()?.char)}
       data-invalid={dataAttr(context.isInvalid)}

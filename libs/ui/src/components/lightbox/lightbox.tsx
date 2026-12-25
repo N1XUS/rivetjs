@@ -1,4 +1,4 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no lightbox): styled parts over `@rivetjs/cdk/lightbox`
+// Lightbox: pictures, videos and documents over the page, one at a time. Styled parts over `@rivetjs/cdk/lightbox`
 // (yet-another-react-lightbox 3.32.2 port, MIT, © Igor Danchenko); styles Rivet-authored in `styles/`.
 // Rivet:
 // - Core parts here (compound `Lightbox.*`): `Lightbox` (modal root: backdrop `opaque` / `blur`, default parts when no
@@ -6,6 +6,8 @@
 //   `.Image`, `.Toolbar`, `.Close` / `.Previous` / `.Next` (HeroUI icon-only Button classes + lucide icons), `.Button`.
 //   Plugin parts (`./plugins.tsx`) are named exports only (not compound statics), so an unused plugin tree-shakes.
 // - Classes are plain strings (tv slots memo); no live style props (the composed class is a local: it reaches the cdk parts as a plain value).
+// - `isAnimated` (default on) = cdk `lightboxMotion`; the CSS fades stay for `isAnimated={false}`. A pull down and a press beside the picture
+//   close it unless `controller` says otherwise.
 // - Default render functions go through the `children` attribute, never a `{fn}` JSX child (that is a slot accessor: the cdk
 //   would render the function's slot, not call it with the slide).
 import { Icon } from "@rivetjs/kit/icon";
@@ -28,6 +30,7 @@ import type {
   LightboxToolbarProps as LightboxToolbarPrimitiveProps,
 } from "@rivetjs/cdk/lightbox";
 import { LightboxEmbed as LightboxEmbedPrimitive } from "@rivetjs/cdk/lightbox/embed";
+import { lightboxMotion } from "@rivetjs/cdk/lightbox/motion";
 import { LightboxPdf as LightboxPdfPrimitive } from "@rivetjs/cdk/lightbox/pdf";
 import { LightboxVideo as LightboxVideoPrimitive } from "@rivetjs/cdk/lightbox/video";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -36,6 +39,7 @@ import { ChevronLeft, ChevronRight, FileText, ImageOff, LoaderCircle, X } from "
 import { buttonVariants } from "../../../styles/src/components/button/index.ts";
 import type { LightboxVariants } from "../../../styles/src/components/lightbox/index.ts";
 import { lightboxVariants } from "../../../styles/src/components/lightbox/index.ts";
+import { splitLive } from "../../utils/live.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
 
 type LightboxSlots = ReturnType<typeof lightboxVariants>;
@@ -52,7 +56,9 @@ export const lightboxButtonClass = (extra?: string, cls?: string): string =>
 /* -------------------------------------------------------------------------------------------------
  * Lightbox Root
  * -----------------------------------------------------------------------------------------------*/
-interface LightboxRootProps extends Omit<LightboxPrimitiveProps, "overlayClass" | "containerClass"> {
+interface LightboxRootProps extends Omit<LightboxPrimitiveProps, "overlayClass" | "containerClass" | "motion"> {
+  /** The picture grows out of its small version on the page and goes back into the one of the picture shown last. `false`: a fade. @default true */
+  isAnimated?: boolean;
   /** Backdrop look. @default "opaque" */
   backdrop?: LightboxVariants["backdrop"];
   /** Extra backdrop class. */
@@ -78,10 +84,13 @@ function LightboxDefaultParts() {
 const LightboxRoot = (props: LightboxRootProps): JSX.Element => {
   portalTheme();
   const slots = lightboxSlots(props.backdrop);
-  const children = props.children;
+  const [local, rest] = splitLive(props, ["children", "isAnimated"]);
+  const children = local.children;
   return (
     <LightboxPrimitive
-      {...props}
+      {...rest}
+      controller={{ closeOnPullDown: true, closeOnBackdropClick: true, ...props.controller }}
+      motion={local.isAnimated === false ? undefined : lightboxMotion}
       class={join(slots.base(), props.class)}
       overlayClass={join(slots.backdrop(), props.backdropClass)}
       containerClass={join(slots.container(), props.containerClass)}

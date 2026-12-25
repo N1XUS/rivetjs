@@ -13,6 +13,7 @@
 //   lucide `Info` / `CircleCheck` / `TriangleAlert` / `CircleAlert` via `@rivetjs/kit/icon` (as `Alert`), same
 //   `data-slot="alert-dialog-default-icon"` (the vendored CSS sizes it). Visual diff (stroked lucide vs filled glyphs).
 // - `AlertDialog.Trigger`: cdk `Pressable` takes a render-function child (no clone): the `div` spreads its press / focus props.
+// - Rivet: `isAnimated` (default on) = cdk `attachDialogMotion` (dialog out of what was pressed); the CSS fades stay for `isAnimated={false}`.
 // - Live `class` / variant props → a render-prop function for the cdk part (the composed class is a local: it reaches the cdk part as a plain value); the context values
 //   for descendants (`size`, `placement`) are read once.
 import { Dialog as DialogPrimitive, DialogTrigger as AlertDialogTriggerPrimitive } from "@rivetjs/cdk/dialog";
@@ -21,6 +22,7 @@ import { Heading as HeadingPrimitive } from "@rivetjs/cdk/heading";
 import type { HeadingProps as HeadingPrimitiveProps } from "@rivetjs/cdk/heading";
 import { Pressable as PressablePrimitive } from "@rivetjs/cdk/interactions/pressable";
 import { ModalOverlay as ModalOverlayPrimitive, Modal as ModalPrimitive } from "@rivetjs/cdk/modal";
+import { attachDialogMotion } from "@rivetjs/cdk/modal/motion";
 import { overlayMotion } from "../../utils/overlay-motion.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import type { ModalOverlayProps, ModalRenderProps } from "@rivetjs/cdk/modal";
@@ -126,7 +128,13 @@ const AlertDialogTrigger = (props: AlertDialogTriggerProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * AlertDialog Backdrop
  * -----------------------------------------------------------------------------------------------*/
-interface AlertDialogBackdropProps extends ModalOverlayProps {
+interface AlertDialogBackdropProps extends Omit<ModalOverlayProps, "motion"> {
+  /**
+   * The dialog comes out of what was pressed and goes back into it; opened by code it rises a little. `false`: a fade, as styles alone can
+   * do it. Your own CSS animation or transition on a part wins. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
   variant?: AlertDialogVariants["variant"];
   /**
    * Whether to close the alert dialog when the user interacts outside it.
@@ -145,11 +153,12 @@ interface AlertDialogBackdropProps extends ModalOverlayProps {
 const AlertDialogBackdrop = (props: AlertDialogBackdropProps): JSX.Element => {
   overlayMotion();
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "isDismissable", "isKeyboardDismissDisabled", "onClick", "variant"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "isDismissable", "isKeyboardDismissDisabled", "onClick", "variant"]);
   const classOf = () =>
     composeTwRenderProps(local.class as never, variantSlots({ variant: local.variant }).backdrop()) as string | ((v: ModalRenderProps) => string);
   const cls = hasLiveProp(local, ["class", "variant"]) ? (values: ModalRenderProps) => renderClass(classOf(), values) : classOf();
   const onClick = local.onClick as ((event: MouseEvent) => void) | undefined;
+  const motion = local.isAnimated === false ? undefined : attachDialogMotion;
 
   return (
     <ModalOverlayPrimitive
@@ -162,6 +171,7 @@ const AlertDialogBackdrop = (props: AlertDialogBackdropProps): JSX.Element => {
         onClick?.(event);
       }}
       {...rest}
+      motion={motion}
     >
       {local.children}
     </ModalOverlayPrimitive>
@@ -171,7 +181,7 @@ const AlertDialogBackdrop = (props: AlertDialogBackdropProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * AlertDialog Container
  * -----------------------------------------------------------------------------------------------*/
-interface AlertDialogContainerProps extends Omit<ModalOverlayProps, Exclude<keyof AlertDialogBackdropProps, "children" | "class">> {
+interface AlertDialogContainerProps extends Omit<ModalOverlayProps, "motion" | Exclude<keyof AlertDialogBackdropProps, "children" | "class">> {
   /**
    * The placement of the alert dialog on the screen.
    * @default "auto"

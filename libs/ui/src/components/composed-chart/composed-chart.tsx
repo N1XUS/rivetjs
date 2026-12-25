@@ -12,7 +12,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { chartVariants } from "../../../styles/src/components/chart/index.ts";
 import { composedChartVariants } from "../../../styles/src/components/composed-chart/index.ts";
-import { colorOf, defaultFormat, pct, renderFrame, renderTooltip, STOP_BOTTOM, STOP_TOP } from "../chart/chart.tsx";
+import { colorOf, defaultFormat, pct, renderFrame, renderTooltip, sideOf, STOP_BOTTOM, STOP_TOP } from "../chart/chart.tsx";
 import type { CartesianChartProps, ChartPoint, ChartSeries, Prepared } from "../chart/chart.tsx";
 import { areaPath, extent, linearPath, monotonePath, niceTicks, numeric } from "../chart/chart-math.ts";
 
@@ -103,7 +103,8 @@ const ComposedChart = (props: ComposedChartProps): JSX.Element => {
     return {
       left: pct(i * step),
       width: pct(step),
-      side: xOf(i) > 60 ? "start" : "end",
+      x: Math.round(xOf(i)),
+      side: sideOf(xOf(i)),
       label: `${r.label}: ${r.values.map((v, si) => `${p.labels[si]} ${format(v)}`).join(", ")}`,
       dots: r.values.map((v, si) => (isBar[si] ? null : { top: pct(y(v)), color: colors[si]! })).filter((d) => d != null),
       tip: renderTooltip(
@@ -163,7 +164,7 @@ const ComposedChart = (props: ComposedChartProps): JSX.Element => {
               role="group"
               tabIndex={0}
               aria-label={slot.label}
-              style={{ left: slot.left, width: slot.width }}
+              style={{ left: slot.left, width: slot.width, "--chart-x": slot.x }}
             >
               <span class={SLOTS.guide()} style={{ "inset-inline-start": "50%" }} />
               {slot.dots.map((dot) => (

@@ -1,0 +1,289 @@
+/* -------------------------------------------------------------------------------------------------
+ * LightPad Component Styles
+ * Block: light-pad; elements: __header > (__text > (__label, __status > __retry, __live)), __modes > __mode, __frame > __field > (__whites, __hues, __dot > __veil),
+ * __presets > __preset > __swatch, __brightness
+ * State: [data-kind="white" | "color" | "gradient"], [data-face="ok" | "asked" | "unanswered"], [data-changed] after another kind was chosen
+ * Field, ready lights, kinds and brightness are ColorArea, ColorSwatchPicker, Segment and CellSlider; here is only what a lamp adds.
+ * Two classes where a part of another component is changed: the order of the stylesheets does not matter then.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Where the dot stops, so the colors end there too. A length of its own: it glides when the dot changes size. */
+@property --light-pad-edge {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* The light in three colors: they fade into those of another light. */
+@property --light-pad-tone-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --light-pad-tone-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --light-pad-tone-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+
+.light-pad {
+  @apply grid w-full min-w-0 gap-3 text-foreground;
+
+  --light-pad-tone: linear-gradient(to right, var(--light-pad-tone-1), var(--light-pad-tone-2), var(--light-pad-tone-3));
+
+  --light-pad-field-height: 188px;
+  --light-pad-radius: 20px;
+  /* How strong the brightness is filled with the light: words lie on it. */
+  --light-pad-fill: 0.62;
+  transition:
+    --light-pad-tone-1 var(--motion-indicator-duration) var(--motion-indicator-ease),
+    --light-pad-tone-2 var(--motion-indicator-duration) var(--motion-indicator-ease),
+    --light-pad-tone-3 var(--motion-indicator-duration) var(--motion-indicator-ease);
+  @apply motion-reduce:transition-none;
+
+  /* Under a finger the color is the one of the dot. */
+  &:has(.light-pad__dot[data-dragging]) {
+    transition: none;
+  }
+}
+
+.dark .light-pad,
+[data-theme="dark"] .light-pad {
+  --light-pad-fill: 0.45;
+}
+
+.light-pad__header {
+  @apply flex items-center justify-between gap-3;
+
+  min-height: 44px;
+}
+
+.light-pad__text {
+  @apply min-w-0;
+}
+
+.light-pad__label {
+  @apply truncate text-base font-semibold;
+}
+
+.light-pad__status {
+  @apply flex items-center gap-2 text-sm whitespace-nowrap text-muted;
+
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .light-pad[data-face="unanswered"] & {
+    @apply text-danger-soft-foreground;
+  }
+}
+
+.light-pad__retry {
+  @apply relative -my-1 cursor-pointer touch-target rounded-lg px-1.5 py-1 font-medium text-accent-soft-foreground outline-none;
+
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.light-pad__live {
+  @apply sr-only;
+}
+
+.light-pad__modes.segment {
+  @apply flex w-full;
+
+  --segment-font-size: 0.9375rem;
+}
+
+.light-pad__mode.segment__item {
+  @apply min-w-0 flex-1;
+}
+
+.light-pad__frame {
+  @apply min-w-0;
+}
+
+.light-pad__field.color-area {
+  @apply max-w-none;
+
+  --color-area-radius: var(--light-pad-radius);
+  --color-area-thumb-size: 38px;
+  --color-area-thumbs-size: 27px;
+  height: var(--light-pad-field-height);
+  aspect-ratio: auto;
+
+  &[data-disabled="true"] {
+    @apply cursor-default;
+  }
+}
+
+/* Whites below, colors above: the upper layer fades. */
+.light-pad__whites,
+.light-pad__hues {
+  @apply pointer-events-none absolute inset-0 rounded-[inherit];
+
+  --light-pad-edge: var(--rv-color-area-inset);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  transition:
+    --light-pad-edge var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-indicator-duration) var(--motion-indicator-ease);
+  @apply motion-reduce:transition-none;
+
+  .color-area:has(> [data-dragging]) > & {
+    transition-property: opacity;
+  }
+
+  [dir="rtl"] & {
+    scale: -1 1;
+  }
+}
+
+.light-pad__whites {
+  background: linear-gradient(to right, var(--light-pad-whites));
+}
+
+/* The hues from yellow green round to yellow green: red, the end of a rainbow, is in the middle. Above them white, up to the depth of LIGHT_DEPTH. */
+.light-pad__hues {
+  --light-pad-way: calc(100% - 2 * var(--light-pad-edge));
+  background:
+    linear-gradient(to top, #fff var(--light-pad-edge), rgb(255 255 255 / 0.19) calc(100% - var(--light-pad-edge))),
+    linear-gradient(
+      to right,
+      #80ff00 var(--light-pad-edge),
+      #00ff00 calc(var(--light-pad-edge) + var(--light-pad-way) * 0.0833),
+      #00ffff calc(var(--light-pad-edge) + var(--light-pad-way) * 0.25),
+      #0000ff calc(var(--light-pad-edge) + var(--light-pad-way) * 0.4167),
+      #ff00ff calc(var(--light-pad-edge) + var(--light-pad-way) * 0.5833),
+      #ff0000 calc(var(--light-pad-edge) + var(--light-pad-way) * 0.75),
+      #ffff00 calc(var(--light-pad-edge) + var(--light-pad-way) * 0.9167),
+      #80ff00 calc(100% - var(--light-pad-edge))
+    );
+
+  .light-pad[data-kind="white"] & {
+    opacity: 0;
+  }
+}
+
+.light-pad__dot.color-area__thumb {
+  border-width: 3.5px;
+}
+
+/* Pale: asked, and not true yet. A lamp that answers at once never shows it. */
+.light-pad__veil {
+  @apply pointer-events-none absolute inset-0 rounded-full bg-white opacity-0;
+
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .light-pad[data-face="asked"] & {
+    opacity: 0.6;
+    transition-delay: 250ms;
+  }
+}
+
+.light-pad__presets.color-swatch-picker {
+  @apply gap-3;
+}
+
+/* A ring in the color of the text, at a distance: the picker's own ring has the color of the swatch, and a ready light has several. */
+/* One class more than every size and shape of the picker: the order of the two files must not matter. */
+.light-pad .light-pad__presets .light-pad__preset.color-swatch-picker__item {
+  @apply size-10 rounded-full border-0;
+
+  &::after {
+    content: "";
+    @apply pointer-events-none absolute -inset-1 rounded-full border-2 border-foreground opacity-0;
+
+    scale: 0.86;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-indicator-duration) var(--motion-indicator-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[data-selected="true"] {
+    box-shadow: none;
+
+    &::after {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .light-pad__swatch {
+      transform: none;
+    }
+  }
+
+  &[data-pressed="true"] .light-pad__swatch {
+    transform: scale(0.92);
+  }
+}
+
+.light-pad__swatch.color-swatch-picker__swatch {
+  background: var(--light-pad-swatch) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+/* New ready lights come in one after the other, a chosen one with its ring. */
+.light-pad[data-changed] .light-pad__swatch.color-swatch-picker__swatch,
+.light-pad[data-changed] .light-pad__presets .light-pad__preset.color-swatch-picker__item::after {
+  animation: light-pad-swatch var(--motion-enter-duration) var(--motion-enter-ease) calc(var(--at, 0) * 18ms) backwards;
+  @apply motion-reduce:animate-none;
+}
+
+/* The ring has no place of its own from the markup: as many as the ready lights that come with it. */
+.light-pad__preset {
+  &:nth-child(2) {
+    --at: 1;
+  }
+  &:nth-child(3) {
+    --at: 2;
+  }
+  &:nth-child(n + 4) {
+    --at: 3;
+  }
+}
+
+@keyframes light-pad-swatch {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.light-pad__brightness.cell-slider {
+  @apply px-4 text-base;
+
+  --cell-slider-height: 60px;
+  /* Quiet at rest, as on a LightTile. */
+  --cell-slider-thumb: color-mix(in oklab, var(--foreground) 28%, transparent);
+  border-radius: 18px;
+
+  &:has(.cell-slider__thumb:is([data-dragging="true"], [data-hovered="true"], [data-focus-visible="true"])) {
+    --cell-slider-thumb: color-mix(in oklab, var(--foreground) 55%, transparent);
+  }
+
+  .cell-slider__fill {
+    background: var(--light-pad-tone);
+    opacity: var(--light-pad-fill);
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .light-pad[data-face="asked"] & .cell-slider__fill {
+    opacity: calc(var(--light-pad-fill) * 0.5);
+    transition-delay: 250ms;
+  }
+}

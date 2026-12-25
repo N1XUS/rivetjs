@@ -29,6 +29,11 @@
     @apply pe-7;
   }
 
+  /* Rivet: 44 px for a finger, like the options (TWEAKS.md TW-245) */
+  @media (pointer: coarse) {
+    @apply min-h-11 items-center;
+  }
+
   /* Hover state - exclude when clear button is hovered to prevent double hover effect */
   @media (hover: hover) {
     &:hover:not(:has(.autocomplete__clear-button:hover)),
@@ -145,38 +150,41 @@
     @apply outline-none;
   }
 
-  /* Entering animations */
-  &[data-entering="true"] {
-    @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
+  /* Without `isAnimated` (the panel that comes out of its field moves by script). */
+  &:not([data-motion]) {
+    /* Entering animations */
+    &[data-entering="true"] {
+      @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
 
-    /* Placement-specific translations */
-    &[data-placement="top"] {
-      @apply slide-in-from-bottom-1;
+      /* Placement-specific translations */
+      &[data-placement="top"] {
+        @apply slide-in-from-bottom-1;
+      }
+
+      &[data-placement="bottom"] {
+        @apply slide-in-from-top-1;
+      }
+
+      &[data-placement="left"] {
+        @apply slide-in-from-right-1;
+      }
+
+      &[data-placement="right"] {
+        @apply slide-in-from-left-1;
+      }
     }
 
-    &[data-placement="bottom"] {
-      @apply slide-in-from-top-1;
+    /* Exiting animations */
+    &[data-exiting="true"] {
+      @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
+      /* Stays non-interactive while closing, even if the exit animation is interrupted. */
+      @apply pointer-events-none;
     }
 
-    &[data-placement="left"] {
-      @apply slide-in-from-right-1;
+    &[data-exiting="true"],
+    &[data-entering="true"] {
+      @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
     }
-
-    &[data-placement="right"] {
-      @apply slide-in-from-left-1;
-    }
-  }
-
-  /* Exiting animations */
-  &[data-exiting="true"] {
-    @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
-    /* Stays non-interactive while closing, even if the exit animation is interrupted. */
-    @apply pointer-events-none;
-  }
-
-  &[data-exiting="true"],
-  &[data-entering="true"] {
-    @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
   }
 
   /* Arrow styling */
@@ -206,10 +214,6 @@
     @apply max-h-[320px] min-h-0 scrollbar overflow-y-auto p-1.5 outline-none;
     /* Rivet: item radius = popover radius − list padding (bottom corners) (TWEAKS.md TW-123) */
     --r-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing) * 1.5));
-  }
-
-  [data-slot="list-box-item"] {
-    @apply px-2.5;
   }
 
   /* Virtualized rows: react-aria's Virtualizer wraps each row in an absolutely-positioned

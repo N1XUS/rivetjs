@@ -12,6 +12,7 @@ import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@ri
 import { ColorPicker as ColorPickerPrimitive } from "@rivetjs/cdk/color-picker";
 import type { ColorPickerProps as ColorPickerPrimitiveProps } from "@rivetjs/cdk/color-picker";
 import { DialogTrigger as DialogTriggerPrimitive } from "@rivetjs/cdk/dialog";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { createContext, useContext } from "@rivetjs/reactivity";
@@ -97,19 +98,31 @@ const ColorPickerTrigger = (props: ColorPickerTriggerProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * ColorPicker Popover
  * -----------------------------------------------------------------------------------------------*/
-interface ColorPickerPopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+interface ColorPickerPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
   children: Content;
+  /**
+   * The panel comes out of the trigger and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
 
 const ColorPickerPopover = (props: ColorPickerPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(ColorPickerContext);
   const popover = slotsOf(context)?.popover();
   const classOf = () => composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
   const content = () => (
-    <PopoverPrimitive {...(rest as object)} class={cls as never} data-slot="color-picker-popover" placement={local.placement ?? "bottom left"}>
+    <PopoverPrimitive
+      shouldPush
+      {...(rest as object)}
+      class={cls as never}
+      data-slot="color-picker-popover"
+      motion={local.isAnimated === false ? undefined : attachPanelMotion}
+      placement={local.placement ?? "bottom left"}
+    >
       {local.children}
     </PopoverPrimitive>
   );

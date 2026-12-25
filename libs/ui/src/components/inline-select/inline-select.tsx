@@ -13,6 +13,7 @@
 //   and `separator()` there (the item's Link would otherwise wrap the trigger button).
 import { Button } from "@rivetjs/cdk/button";
 import type { ButtonProps, ButtonRenderProps } from "@rivetjs/cdk/button";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { Select as SelectPrimitive, SelectStateContext, SelectValue as SelectValuePrimitive } from "@rivetjs/cdk/select/parts";
@@ -39,7 +40,9 @@ import { ListBoxItemWithIndicator, type ListBoxItemRootProps } from "../list-box
 import { SurfaceContext } from "../surface/index.ts";
 import { isSlot } from "@rivetjs/runtime/slot";
 import { DEV } from "#dev";
+import { ListMotionContext, motionOf } from "../../utils/motion-context.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
+import { moveValue } from "../../utils/value-motion.ts";
 
 /* -------------------------------------------------------------------------------------------------
  * InlineSelect Context
@@ -64,8 +67,15 @@ const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant
 /* -------------------------------------------------------------------------------------------------
  * InlineSelect Root
  * -----------------------------------------------------------------------------------------------*/
-type InlineSelectRootProps<M extends "single" | "multiple" = "single", T extends object = object> = Omit<SelectPartsProps<M>, "children"> &
-  (
+type InlineSelectRootProps<M extends "single" | "multiple" = "single", T extends object = object> = Omit<SelectPartsProps<M>, "children"> & {
+  /**
+   * `false` turns all motion off: the panel that comes out of the field, the value that changes, the options that move to their new
+   * places, the mark under the pointer. `true` also lets options written by hand move when some come or go. The panel and the value read
+   * it once.
+   * @default true, options only for `items` of the list
+   */
+  isAnimated?: boolean;
+} & (
     | { items?: undefined; children?: SelectPartsProps<M>["children"] }
     | {
         /** Auto form: the ListBox items; `children` is then a render function of one item. */
@@ -77,7 +87,7 @@ type InlineSelectRootProps<M extends "single" | "multiple" = "single", T extends
 const CONTEXT_VALUE: InlineSelectContext = { inInline: true };
 
 function InlineSelectRoot<M extends "single" | "multiple" = "single", T extends object = object>(props: InlineSelectRootProps<M, T>): JSX.Element {
-  const [local, rest] = splitLive(props as InlineSelectRootProps, ["children", "class", "items"]);
+  const [local, rest] = splitLive(props as InlineSelectRootProps, ["children", "class", "isAnimated", "items"]);
   const classOf = () => composeTwRenderProps(local.class as never, slots().base()) as string | ((v: SelectPartsRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: SelectPartsRenderProps) => renderClass(classOf(), values) : classOf();
   // `items` next to compound (slot) children: the children win, `items` is ignored (dev warning). Decided once.
@@ -111,7 +121,9 @@ function InlineSelectRoot<M extends "single" | "multiple" = "single", T extends 
 
   return (
     <Provider token={InlineSelectContext} value={CONTEXT_VALUE}>
-      {content()}
+      <Provider token={ListMotionContext} value={motionOf(local, false)}>
+        {content()}
+      </Provider>
     </Provider>
   );
 }
@@ -132,15 +144,21 @@ const InlineSelectTrigger = (props: InlineSelectTriggerProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * InlineSelect Value
  * -----------------------------------------------------------------------------------------------*/
-interface InlineSelectValueProps extends SelectValuePrimitiveProps {}
+interface InlineSelectValueProps extends Omit<SelectValuePrimitiveProps, "motion"> {}
 
 const InlineSelectValue = (props: InlineSelectValueProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(InlineSelectContext);
+  const isStill = useContext(ListMotionContext).isAnimated === false;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as string | ((v: SelectValueRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: SelectValueRenderProps) => renderClass(classOf(), values) : classOf();
   return (
-    <SelectValuePrimitive class={cls as never} data-slot="inline-select-value" {...(rest as SelectValuePrimitiveProps)}>
+    <SelectValuePrimitive
+      class={cls as never}
+      data-slot="inline-select-value"
+      motion={isStill ? undefined : moveValue}
+      {...(rest as SelectValuePrimitiveProps)}
+    >
       {local.children as never}
     </SelectValuePrimitive>
   );
@@ -186,18 +204,31 @@ const InlineSelectIndicator = (props: InlineSelectIndicatorProps): JSX.Element =
 /* -------------------------------------------------------------------------------------------------
  * InlineSelect Popover
  * -----------------------------------------------------------------------------------------------*/
-interface InlineSelectPopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+interface InlineSelectPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
   children: Content;
+  /**
+   * The panel comes out of the field and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * @default `isAnimated` of the InlineSelect, else true
+   */
+  isAnimated?: boolean;
 }
 
 const InlineSelectPopover = (props: InlineSelectPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(InlineSelectContext);
+  const field = useContext(ListMotionContext);
+  const motion = (local.isAnimated ?? field.isAnimated) === false ? undefined : attachPanelMotion;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
   const content = () => (
-    <PopoverPrimitive {...(rest as PopoverPrimitiveProps)} class={cls as never} data-slot="inline-select-popover" placement={local.placement ?? "bottom end"}>
+    <PopoverPrimitive
+      {...(rest as PopoverPrimitiveProps)}
+      class={cls as never}
+      data-slot="inline-select-popover"
+      motion={motion}
+      placement={local.placement ?? "bottom end"}
+    >
       {local.children}
     </PopoverPrimitive>
   );

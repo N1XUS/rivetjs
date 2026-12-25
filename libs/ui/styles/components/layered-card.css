@@ -1,0 +1,392 @@
+/* -------------------------------------------------------------------------------------------------
+ * LayeredCard Component Styles
+ * Block: layered-card
+ * Elements: __view > __stop, __top > __bar, __back, __card > __skin, __indicator > __ring, __title > __trigger > __handle, __label,
+ *   __arrow; __close, __refresh, __status
+ * State on the block: [data-position], [data-away], [data-settling], [data-moving], [data-front], [data-full], [data-armed],
+ *   [data-refreshing]
+ * Variables: --layered-card-peek (shows at rest), --layered-card-bar-height, --layered-card-background, --layered-card-radius;
+ *   on __back: --layered-card-progress, --layered-card-pull, --layered-card-reveal
+ * -----------------------------------------------------------------------------------------------*/
+
+@property --layered-card-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --layered-card-pull {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --layered-card-reveal {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.layered-card {
+  --layered-card-peek: 40cqh;
+  --layered-card-bar-height: 0px;
+  --layered-card-background: var(--surface);
+  --layered-card-radius: 28px;
+
+  @apply relative isolate overflow-clip;
+
+  container-type: size;
+
+  &:has(> .layered-card__view > .layered-card__top) {
+    --layered-card-bar-height: 56px;
+  }
+}
+
+.layered-card__view {
+  @apply absolute inset-0 overflow-x-clip overflow-y-auto;
+
+  overscroll-behavior: none;
+  scrollbar-width: none;
+
+  .layered-card[data-front] > & {
+    @apply overflow-hidden;
+  }
+
+  .layered-card[data-settling]:not([data-moving]) > & {
+    scroll-snap-type: y mandatory;
+  }
+
+  .layered-card[data-moving] > & {
+    @apply select-none;
+  }
+}
+
+/* The lower of the two places the card settles at. */
+.layered-card__stop {
+  @apply absolute top-0 size-px;
+
+  scroll-snap-align: start;
+}
+
+.layered-card__back {
+  @apply sticky top-0 h-full overflow-clip outline-none;
+}
+
+.layered-card__card {
+  @apply relative isolate;
+
+  min-height: calc(100% - var(--layered-card-bar-height));
+  margin-top: calc(-1 * var(--layered-card-peek));
+  scroll-snap-align: start;
+  scroll-margin-top: var(--layered-card-bar-height);
+
+  .layered-card[data-moving] & {
+    will-change: transform;
+  }
+
+  /* Away from the start, before any code is there. */
+  .layered-card[data-position="back"]:not([data-front]) & {
+    transform: translate3d(0, calc(var(--layered-card-peek) + 44px), 0);
+  }
+
+  .layered-card[data-position="back"][data-away="fold"]:not([data-front]) & {
+    transform: translate3d(0, calc(var(--layered-card-peek) - 60px), 0);
+  }
+}
+
+.layered-card[data-position="back"]:not([data-front]) .layered-card__back {
+  --layered-card-reveal: 1;
+}
+
+/* Below the content, which is not positioned. */
+.layered-card__skin {
+  @apply absolute inset-0 -z-1;
+
+  background: var(--layered-card-background);
+  border-radius: var(--layered-card-radius) var(--layered-card-radius) 0 0;
+  box-shadow: 0 -10px 34px rgb(0 0 0 / 0.2);
+  /* A little narrower at rest. */
+  scale: 0.96 1;
+}
+
+/* Everything the scroll changes by itself: one set of keyframes, two clocks. The second one, `--layered-card-progress` on the block,
+   is written by the code where the browser has no scroll timeline. */
+.layered-card__back,
+.layered-card__skin,
+.layered-card__bar,
+.layered-card__title::before,
+.layered-card__arrow::before,
+.layered-card__arrow::after {
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+
+  @supports not (animation-timeline: scroll()) {
+    animation-duration: var(--motion-move-duration);
+    animation-delay: calc(var(--layered-card-progress) * -1 * var(--motion-move-duration));
+    animation-play-state: paused;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    animation-timeline: scroll(nearest block);
+    animation-range: 0px calc(100cqh - var(--layered-card-peek) - var(--layered-card-bar-height));
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .layered-card__back {
+    animation-name: layered-card-progress;
+  }
+}
+
+.layered-card__skin {
+  animation-name: layered-card-skin;
+}
+
+/* Less motion: what the layer does with the scroll stays off, the card itself still follows it. */
+@media (prefers-reduced-motion: reduce) {
+  .layered-card__back {
+    --layered-card-progress: 0;
+
+    animation-name: none;
+  }
+}
+
+.layered-card__title {
+  @apply sticky z-2 isolate m-0;
+
+  top: var(--layered-card-bar-height);
+
+  /* Rows go under it. The inset keeps it off the round corners of the card. */
+  &::before {
+    @apply absolute inset-x-4 inset-y-0 -z-1;
+
+    content: "";
+    background: var(--layered-card-background);
+    border-radius: calc(var(--layered-card-radius) - 8px) calc(var(--layered-card-radius) - 8px) 0 0;
+    animation-name: layered-card-corners;
+  }
+
+  .layered-card[data-full] &::before {
+    @apply inset-x-0;
+  }
+}
+
+.layered-card__trigger {
+  @apply relative flex w-full cursor-pointer items-center justify-between gap-3 px-6 pt-6 pb-3 text-start text-lg font-semibold tracking-tight outline-none;
+
+  color: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -4px;
+    border-radius: calc(var(--layered-card-radius) - 4px);
+  }
+
+  &:active .layered-card__handle {
+    scale: 0.8 1;
+  }
+
+  &:active .layered-card__arrow {
+    scale: 0.84;
+  }
+}
+
+.layered-card__handle {
+  @apply absolute inset-x-0 top-2 mx-auto h-[5px] w-9 rounded-full;
+
+  background: color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+
+.layered-card__handle,
+.layered-card__arrow {
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+
+  @apply motion-reduce:transition-none;
+}
+
+.layered-card__label {
+  @apply min-w-0 truncate;
+}
+
+/* Two strokes that bend from up, over flat, to down. The same in both directions, so left and right. */
+.layered-card__arrow {
+  @apply relative size-5 shrink-0 text-muted;
+
+  &::before,
+  &::after {
+    @apply absolute top-[9px] h-0.5 w-2 rounded-full bg-current;
+
+    content: "";
+  }
+
+  &::before {
+    @apply left-[5px];
+
+    rotate: -45deg;
+    animation-name: layered-card-bend-left;
+    translate: -1.5px 0;
+  }
+
+  &::after {
+    @apply right-[5px];
+
+    rotate: 45deg;
+    animation-name: layered-card-bend-right;
+    translate: 1.5px 0;
+  }
+}
+
+/* Sticky and without a height, so it takes no room. */
+.layered-card__top {
+  @apply sticky top-0 z-3 h-0;
+}
+
+.layered-card__bar {
+  @apply flex items-center justify-between gap-3 px-6 text-sm font-semibold;
+
+  height: calc(var(--layered-card-bar-height) + 1px);
+  background: var(--layered-card-background);
+  visibility: hidden;
+  animation-name: layered-card-bar;
+}
+
+/* Above the edge of the card, and moves with it. */
+.layered-card__indicator {
+  @apply pointer-events-none absolute inset-x-0 -top-[54px] mx-auto grid size-10 place-items-center rounded-full text-accent opacity-0;
+
+  background: var(--layered-card-background);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.2);
+  scale: calc(0.7 + var(--layered-card-pull, 0) * 0.3);
+
+  .layered-card[data-refreshing] & {
+    scale: 1;
+  }
+}
+
+.layered-card__ring {
+  @apply size-6;
+
+  rotate: -90deg;
+
+  & circle {
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    /* Once around: 2 · π · 11. */
+    stroke-dasharray: 69.12;
+    stroke-dashoffset: calc(69.12 - 69.12 * var(--layered-card-pull, 0));
+  }
+
+  .layered-card[data-refreshing] & {
+    @apply animate-spin-fast motion-reduce:animate-none;
+
+    & circle {
+      stroke-dashoffset: 48;
+    }
+  }
+}
+
+/* Only while the layer is in front. */
+.layered-card__close {
+  @apply absolute end-2 top-1.5 z-1 grid size-11 cursor-pointer place-items-center rounded-full outline-none;
+
+  color: inherit;
+  visibility: hidden;
+  opacity: calc(var(--layered-card-reveal) * 2 - 1);
+  scale: calc(0.7 + var(--layered-card-reveal) * 0.3);
+
+  & svg {
+    @apply size-5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  .layered-card:is([data-front], [data-position="back"]) & {
+    visibility: visible;
+  }
+}
+
+/* For the keyboard and screen readers. In sight as soon as the keyboard is on it. */
+.layered-card__refresh {
+  @apply absolute end-3 top-3 z-4 h-9 cursor-pointer rounded-full bg-default px-4 text-sm font-medium text-default-foreground outline-none;
+
+  &:not(:focus-visible) {
+    @apply sr-only;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.layered-card__status {
+  @apply sr-only;
+}
+
+@keyframes layered-card-progress {
+  from {
+    --layered-card-progress: 0;
+  }
+
+  to {
+    --layered-card-progress: 1;
+  }
+}
+
+@keyframes layered-card-skin {
+  from {
+    scale: 0.96 1;
+  }
+
+  86% {
+    border-radius: var(--layered-card-radius) var(--layered-card-radius) 0 0;
+  }
+
+  to {
+    scale: 1 1;
+    border-radius: 0;
+  }
+}
+
+@keyframes layered-card-corners {
+  86% {
+    border-radius: calc(var(--layered-card-radius) - 8px) calc(var(--layered-card-radius) - 8px) 0 0;
+  }
+
+  to {
+    border-radius: 0;
+  }
+}
+
+@keyframes layered-card-bar {
+  0%,
+  93% {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  94% {
+    visibility: visible;
+  }
+
+  to {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+@keyframes layered-card-bend-left {
+  to {
+    rotate: 45deg;
+  }
+}
+
+@keyframes layered-card-bend-right {
+  to {
+    rotate: -45deg;
+  }
+}

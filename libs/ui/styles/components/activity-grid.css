@@ -1,0 +1,135 @@
+/* -------------------------------------------------------------------------------------------------
+ * ActivityGrid Component Styles
+ * Block: activity-grid (parts: scroller / grid / months / month / row / weekday / day / tooltip / legend / scale / swatches)
+ * State: day [data-level="0".."4"], grid [data-weekdays="true"]
+ * Variables: --activity-grid-color, --activity-grid-day-size (largest square)
+ * -----------------------------------------------------------------------------------------------*/
+
+.activity-grid {
+  --activity-grid-color: var(--accent);
+  --activity-grid-day-size: 16px;
+
+  @apply flex w-full min-w-0 flex-col gap-3 text-xs text-muted;
+}
+
+/* Laid out from the end: the last week is in view first, without a script. */
+.activity-grid__scroller {
+  @apply relative -m-1 flex flex-row-reverse overflow-x-auto overscroll-x-contain p-1;
+
+  scrollbar-width: none;
+}
+
+.activity-grid__grid {
+  @apply me-auto grid min-w-min flex-1 gap-[3px];
+
+  grid-template-columns: repeat(var(--activity-grid-weeks), minmax(12px, var(--activity-grid-day-size)));
+  grid-template-rows: auto repeat(7, auto);
+
+  &[data-weekdays="true"] {
+    grid-template-columns: max-content repeat(var(--activity-grid-weeks), minmax(12px, var(--activity-grid-day-size)));
+  }
+}
+
+.activity-grid__months,
+.activity-grid__row {
+  @apply contents;
+}
+
+.activity-grid__month {
+  @apply w-0 pb-1 leading-4 whitespace-nowrap;
+
+  grid-column: var(--activity-grid-column);
+  grid-row: 1;
+
+  [data-weekdays="true"] > .activity-grid__months > & {
+    grid-column: calc(var(--activity-grid-column) + 1);
+  }
+}
+
+.activity-grid__row {
+  &:nth-child(2) > * {
+    grid-row: 2;
+  }
+
+  &:nth-child(3) > * {
+    grid-row: 3;
+  }
+
+  &:nth-child(4) > * {
+    grid-row: 4;
+  }
+
+  &:nth-child(5) > * {
+    grid-row: 5;
+  }
+
+  &:nth-child(6) > * {
+    grid-row: 6;
+  }
+
+  &:nth-child(7) > * {
+    grid-row: 7;
+  }
+
+  &:nth-child(8) > * {
+    grid-row: 8;
+  }
+}
+
+/* Every second name: all seven would touch. The others stay for screen readers. */
+.activity-grid__weekday {
+  @apply h-0 self-center pe-2 leading-0 whitespace-nowrap;
+
+  .activity-grid__row:nth-child(even) > & {
+    @apply opacity-0;
+  }
+}
+
+.activity-grid__day {
+  @apply aspect-square min-w-0 rounded-[3px] bg-default outline-none;
+
+  &[data-level="1"] {
+    background: color-mix(in oklab, var(--activity-grid-color) 28%, var(--surface));
+  }
+
+  &[data-level="2"] {
+    background: color-mix(in oklab, var(--activity-grid-color) 52%, var(--surface));
+  }
+
+  &[data-level="3"] {
+    background: color-mix(in oklab, var(--activity-grid-color) 76%, var(--surface));
+  }
+
+  &[data-level="4"] {
+    background: var(--activity-grid-color);
+  }
+
+  .activity-grid__scroller &:hover {
+    outline: 1.5px solid var(--foreground);
+    outline-offset: 1px;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.activity-grid__tooltip {
+  @apply pointer-events-none whitespace-nowrap;
+}
+
+.activity-grid__legend {
+  @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2;
+}
+
+.activity-grid__scale {
+  @apply ms-auto inline-flex items-center gap-1.5;
+}
+
+.activity-grid__swatches {
+  @apply inline-flex gap-[3px];
+
+  & > .activity-grid__day {
+    @apply w-3;
+  }
+}

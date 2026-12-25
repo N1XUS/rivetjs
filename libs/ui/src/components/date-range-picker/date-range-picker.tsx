@@ -38,6 +38,7 @@ import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.
 import { dateProps } from "../../utils/date-value.ts";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
+import { openFromField } from "../../utils/field-motion.ts";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import { onGlobalKeyDown, restore } from "../date-picker/date-picker.tsx";
 import { SurfaceContext } from "../surface/index.ts";
@@ -191,19 +192,32 @@ const DateRangePickerRangeSeparator = <E extends keyof JSX.IntrinsicElements = "
 /* -------------------------------------------------------------------------------------------------
  * DateRangePicker Popover
  * -----------------------------------------------------------------------------------------------*/
-interface DateRangePickerPopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+interface DateRangePickerPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
   children: Content;
+  /**
+   * The panel comes out of the field and goes back into it, and the picked date changes the field with motion. `false`: a short fade, as
+   * styles alone can do it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
 
 const DateRangePickerPopover = (props: DateRangePickerPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(DateRangePickerContext);
   const popover = slotsOf(context)?.popover();
   const classOf = () => composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
   const content = () => (
-    <PopoverPrimitive {...(rest as object)} class={cls as never} data-slot="date-range-picker-popover" placement={local.placement ?? "bottom"}>
+    <PopoverPrimitive
+      shouldPush
+      {...(rest as object)}
+      class={cls as never}
+      data-slot="date-range-picker-popover"
+      motion={local.isAnimated === false ? undefined : openFromField}
+      placement={local.placement ?? "bottom"}
+    >
       {local.children}
     </PopoverPrimitive>
   );

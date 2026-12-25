@@ -37,3 +37,36 @@ for (const id of ["dps-portal", "dps-body"])
       await page.close();
     }
   });
+
+// The closed list of 200 years lies in the panel with its full height: a wheel turn scrolled the month away into 2400 px of nothing.
+test("date picker: in a low window the whole month is seen, and there is nothing to scroll", async () => {
+  const page = await s.browser.newPage({ viewport: { width: 390, height: 560 } });
+  try {
+    await page.goto(s.origin + "/date-picker-scroll");
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => scrollBy(0, document.getElementById("dps-body")!.getBoundingClientRect().top - 250));
+    await page.click("#dps-body [data-slot=date-picker-trigger]");
+    await page.waitForSelector("[data-slot=date-picker-popover] [data-slot=calendar-cell]:focus");
+    await page.waitForFunction(() => !document.getAnimations().some((animation) => animation.playState === "running"));
+    const panel = await page.$eval("[data-slot=date-picker-popover]", (el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return { top, bottom, hidden: el.scrollHeight - el.clientHeight };
+    });
+    assert.ok(panel.top >= 11.5 && panel.bottom <= 548.5, `in the window: ${JSON.stringify(panel)}`);
+    assert.ok(panel.hidden <= 1, `${panel.hidden} px to scroll`);
+    // The list still takes the focus, and does not lose it when a year is picked.
+    const list = "[data-slot=date-picker-popover] .calendar-year-picker__year-grid";
+    assert.equal(await page.$eval(list, (el) => getComputedStyle(el).visibility), "hidden");
+    await page.click("[data-slot=date-picker-popover] .calendar-year-picker__trigger");
+    await page.waitForSelector(`${list} [data-year="2026"]:focus`);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(`${list}:not([data-open="true"])`, { state: "attached" });
+    await page.waitForTimeout(300);
+    assert.ok(await page.$eval("[data-slot=date-picker-popover]", (el) => el.contains(document.activeElement)), "the focus is lost");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.querySelector("[data-slot=date-picker-popover]") === null);
+  } finally {
+    await page.close();
+  }
+});

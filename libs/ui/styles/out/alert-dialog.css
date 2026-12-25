@@ -56,8 +56,8 @@
     inset: 0;
   }
 
-  .alert-dialog__backdrop[data-entering="true"] {
-    animation: enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .alert-dialog__backdrop[data-entering="true"]:not([data-motion]) {
+    animation: ui-enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--overlay-fade-duration);
     transition-duration: var(--overlay-fade-duration);
     --tw-ease: var(--overlay-ease);
@@ -65,8 +65,8 @@
     --tw-enter-opacity: 0;
   }
 
-  .alert-dialog__backdrop[data-exiting="true"] {
-    animation: exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .alert-dialog__backdrop[data-exiting="true"]:not([data-motion]) {
+    animation: ui-exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--overlay-exit-duration);
     transition-duration: var(--overlay-exit-duration);
     --tw-ease: var(--overlay-ease);
@@ -74,16 +74,16 @@
     --tw-exit-opacity: 0;
   }
 
-  .alert-dialog__backdrop[data-exiting="true"], .alert-dialog__backdrop[data-entering="true"] {
+  .alert-dialog__backdrop[data-exiting="true"]:not([data-motion]), .alert-dialog__backdrop[data-entering="true"]:not([data-motion]) {
     will-change: opacity;
   }
 
-  :is(.alert-dialog__backdrop[data-exiting="true"], .alert-dialog__backdrop[data-entering="true"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.alert-dialog__backdrop[data-exiting="true"], .alert-dialog__backdrop[data-entering="true"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.alert-dialog__backdrop[data-exiting="true"], .alert-dialog__backdrop[data-entering="true"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+  :is(.alert-dialog__backdrop[data-exiting="true"]:not([data-motion]), .alert-dialog__backdrop[data-entering="true"]:not([data-motion])):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.alert-dialog__backdrop[data-exiting="true"]:not([data-motion]), .alert-dialog__backdrop[data-entering="true"]:not([data-motion])):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.alert-dialog__backdrop[data-exiting="true"]:not([data-motion]), .alert-dialog__backdrop[data-entering="true"]:not([data-motion])):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
     animation: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is(.alert-dialog__backdrop[data-exiting="true"], .alert-dialog__backdrop[data-entering="true"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.alert-dialog__backdrop[data-exiting="true"], .alert-dialog__backdrop[data-entering="true"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.alert-dialog__backdrop[data-exiting="true"], .alert-dialog__backdrop[data-entering="true"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+    :is(.alert-dialog__backdrop[data-exiting="true"]:not([data-motion]), .alert-dialog__backdrop[data-entering="true"]:not([data-motion])):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.alert-dialog__backdrop[data-exiting="true"]:not([data-motion]), .alert-dialog__backdrop[data-entering="true"]:not([data-motion])):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.alert-dialog__backdrop[data-exiting="true"]:not([data-motion]), .alert-dialog__backdrop[data-entering="true"]:not([data-motion])):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       animation: none;
     }
   }
@@ -125,8 +125,8 @@
     pointer-events: none;
   }
 
-  .alert-dialog__container[data-entering="true"] {
-    animation: enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .alert-dialog__container[data-entering="true"]:not([data-motion]) {
+    animation: ui-enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--overlay-duration);
     transition-duration: var(--overlay-duration);
     --tw-ease: var(--overlay-ease);
@@ -135,30 +135,30 @@
     --tw-enter-scale: calc(105*1%);
   }
 
-  .alert-dialog__container[data-entering="true"][data-placement="auto"] {
+  .alert-dialog__container[data-entering="true"]:not([data-motion])[data-placement="auto"] {
     --tw-enter-translate-y: calc(1*var(--spacing));
   }
 
   @media (min-width: 40rem) {
-    .alert-dialog__container[data-entering="true"][data-placement="auto"] {
+    .alert-dialog__container[data-entering="true"]:not([data-motion])[data-placement="auto"] {
       --tw-enter-translate-y: calc(0*100%);
     }
   }
 
-  .alert-dialog__container[data-entering="true"][data-placement="top"] {
+  .alert-dialog__container[data-entering="true"]:not([data-motion])[data-placement="top"] {
     --tw-enter-translate-y: calc(1*var(--spacing)*-1);
   }
 
-  .alert-dialog__container[data-entering="true"][data-placement="center"] {
+  .alert-dialog__container[data-entering="true"]:not([data-motion])[data-placement="center"] {
     --tw-enter-translate-y: calc(0*-100%);
   }
 
-  .alert-dialog__container[data-entering="true"][data-placement="bottom"] {
+  .alert-dialog__container[data-entering="true"]:not([data-motion])[data-placement="bottom"] {
     --tw-enter-translate-y: calc(1*var(--spacing));
   }
 
-  .alert-dialog__container[data-exiting="true"] {
-    animation: exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .alert-dialog__container[data-exiting="true"]:not([data-motion]) {
+    animation: ui-exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--overlay-exit-duration);
     transition-duration: var(--overlay-exit-duration);
     --tw-ease: var(--overlay-ease);
@@ -167,16 +167,16 @@
     --tw-exit-scale: .95;
   }
 
-  .alert-dialog__container[data-exiting="true"], .alert-dialog__container[data-entering="true"] {
+  .alert-dialog__container[data-exiting="true"]:not([data-motion]), .alert-dialog__container[data-entering="true"]:not([data-motion]) {
     will-change: opacity,transform;
   }
 
-  :is(.alert-dialog__container[data-exiting="true"], .alert-dialog__container[data-entering="true"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.alert-dialog__container[data-exiting="true"], .alert-dialog__container[data-entering="true"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.alert-dialog__container[data-exiting="true"], .alert-dialog__container[data-entering="true"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+  :is(.alert-dialog__container[data-exiting="true"]:not([data-motion]), .alert-dialog__container[data-entering="true"]:not([data-motion])):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.alert-dialog__container[data-exiting="true"]:not([data-motion]), .alert-dialog__container[data-entering="true"]:not([data-motion])):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.alert-dialog__container[data-exiting="true"]:not([data-motion]), .alert-dialog__container[data-entering="true"]:not([data-motion])):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
     animation: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is(.alert-dialog__container[data-exiting="true"], .alert-dialog__container[data-entering="true"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.alert-dialog__container[data-exiting="true"], .alert-dialog__container[data-entering="true"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.alert-dialog__container[data-exiting="true"], .alert-dialog__container[data-entering="true"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+    :is(.alert-dialog__container[data-exiting="true"]:not([data-motion]), .alert-dialog__container[data-entering="true"]:not([data-motion])):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.alert-dialog__container[data-exiting="true"]:not([data-motion]), .alert-dialog__container[data-entering="true"]:not([data-motion])):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.alert-dialog__container[data-exiting="true"]:not([data-motion]), .alert-dialog__container[data-entering="true"]:not([data-motion])):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       animation: none;
     }
   }
@@ -334,6 +334,12 @@
     display: flex;
   }
 
+  @media (pointer: coarse) {
+    .alert-dialog__footer > .button:not(.button--icon-only) {
+      height: calc(var(--spacing) * 11);
+    }
+  }
+
   .alert-dialog__close-trigger {
     inset-inline-end: calc(var(--spacing, .25rem) * 4);
     top: calc(var(--spacing, .25rem) * 4);
@@ -367,18 +373,16 @@
     margin-top: calc(var(--spacing, .25rem) * 5);
   }
 }
-@keyframes enter {
+@keyframes ui-enter {
   from {
     opacity: var(--tw-enter-opacity, 1);
     transform: translate3d(var(--tw-enter-translate-x, 0),var(--tw-enter-translate-y, 0),0)scale3d(var(--tw-enter-scale, 1),var(--tw-enter-scale, 1),var(--tw-enter-scale, 1))rotate(var(--tw-enter-rotate, 0));
-    filter: blur(var(--tw-enter-blur, 0));
   }
 }
-@keyframes exit {
+@keyframes ui-exit {
   to {
     opacity: var(--tw-exit-opacity, 1);
     transform: translate3d(var(--tw-exit-translate-x, 0),var(--tw-exit-translate-y, 0),0)scale3d(var(--tw-exit-scale, 1),var(--tw-exit-scale, 1),var(--tw-exit-scale, 1))rotate(var(--tw-exit-rotate, 0));
-    filter: blur(var(--tw-exit-blur, 0));
   }
 }
 @property --tw-ring-shadow {

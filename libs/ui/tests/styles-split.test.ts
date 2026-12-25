@@ -50,10 +50,13 @@ function styleRules(css: string, components = true): Map<string, string[]> {
       if (p.type === "atrule" && (p as postcss.AtRule).name === "layer" && /^components\b/.test((p as postcss.AtRule).params)) inComponents = true;
     if (inComponents !== components) return;
     if (rule.parent?.type === "atrule" && /keyframes$/.test((rule.parent as postcss.AtRule).name)) return;
-    const key = `${context(rule)} | ${rule.selector.replace(/\s+/g, " ")}`;
     const decls: string[] = [];
     rule.each((d) => void (d.type === "decl" && decls.push(`${d.prop}:${normalize(d.value)}${d.important ? "!" : ""}`)));
-    rules.set(key, [...(rules.get(key) ?? []), ...decls]);
+    // One entry per selector: the single bundle joins neighbours of two files that say the same (`.aurora, .veil {…}`).
+    for (const selector of rule.selectors) {
+      const key = `${context(rule)} | ${selector.replace(/\s+/g, " ")}`;
+      rules.set(key, [...(rules.get(key) ?? []), ...decls]);
+    }
   });
   for (const [key, decls] of rules) rules.set(key, [...new Set(decls)].sort());
   return rules;
@@ -64,7 +67,8 @@ test("styles split: out/ files are current (node libs/ui/scripts/build-css.ts)",
 });
 
 test("styles split: union of the component files = the single bundle's components layer", { timeout: 120_000 }, async () => {
-  const single = styleRules(await singleBundle());
+  // The component files name their own overlay keyframes (`ui-enter` / `ui-exit`, build-css.ts `OWN_KEYFRAMES`).
+  const single = styleRules((await singleBundle()).replace(/(animation:\s*)(enter|exit) /g, "$1ui-$2 "));
   const split = new Map<string, string[]>();
   for (const name of outFiles())
     for (const [key, decls] of styleRules(readFileSync(new URL(`${name}.css`, out), "utf8")))
@@ -201,6 +205,8 @@ const DISJOINT: Record<string, string> = {
   ".label|list-box-item,radio-button-group": "a list box item never sits in a radio button group",
   ".label|menu-item,radio-button-group": "a menu item never sits in a radio button group",
   ".label|checkbox-button-group,color-slider": "a color slider never sits in a checkbox button group",
+  ".label|checkbox,number-field": "a checkbox never sits in a number field, nor the other way round",
+  ".label|number-field,radio": "a radio never sits in a number field, nor the other way round",
   ".label|checkbox-button-group,meter": "a meter never sits in a checkbox button group",
   ".label|checkbox-button-group,progress-bar": "a progress bar never sits in a checkbox button group",
   ".label|checkbox-button-group,slider": "a slider never sits in a checkbox button group",
@@ -211,6 +217,8 @@ const DISJOINT: Record<string, string> = {
   ".description|checkbox,tag-group": "a tag group's description is its own child, never a checkbox's",
   ".description|switch,tag-group": "a tag group's description is its own child, never a switch's",
   ".description|radio,tag-group": "a tag group's description is its own child, never a radio's",
+  ".button|audio-player,button-group": "a player's buttons never sit in a ButtonGroup",
+  ".button|audio-player,input-group": "a player's buttons never sit in an InputGroup",
   ".spinner|button,toast": "a toast indicator never sits in a Button",
   ".separator|dropdown,sidebar": "a sidebar separator never sits in a dropdown menu",
   ".separator|menu,sidebar": "a sidebar separator never sits in a menu",
@@ -220,12 +228,28 @@ const DISJOINT: Record<string, string> = {
 /** Slot classes rendered on another component's root (`<CloseButton class={slots.closeTrigger()}>`): the element carries
  *  both classes, so the slot's rules are grouped under the composed root's key too. */
 const COMPOSED: Record<string, string> = {
+  ".agent-plan__header": ".disclosure__trigger",
+  ".agent-plan__indicator": ".disclosure__indicator",
+  ".agent-plan__progress": ".progress-bar",
   ".alert-dialog__close-trigger": ".close-button",
+  ".audio-player__play-button": ".button",
+  ".audio-player__retry-button": ".button",
+  ".audio-player__speed-button": ".button",
+  ".audio-player__volume-button": ".button",
+  ".audio-player__waveform": ".waveform",
   ".chat-attachment__remove": ".close-button",
   ".drawer__close-trigger": ".close-button",
+  ".mic-selector__bars": ".waveform",
+  ".mic-selector__mute-button": ".button",
+  ".mic-selector__trigger": ".button",
   ".modal__close-trigger": ".close-button",
   ".search-field__clear-button": ".close-button",
   ".sheet__close-trigger": ".close-button",
+  ".speech-input__cancel-button": ".button",
+  ".speech-input__confirm-button": ".button",
+  ".speech-input__retry-button": ".button",
+  ".speech-input__trigger": ".button",
+  ".speech-input__waveform": ".waveform",
   ".tag__remove-button": ".close-button",
   ".toast__close-button": ".close-button",
 };

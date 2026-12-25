@@ -9,6 +9,13 @@
     container-type: inline-size;
   }
 
+  @media (pointer: coarse) {
+    .range-calendar {
+      width: min(19.25rem, 100vw - 3rem);
+      max-width: 100%;
+    }
+  }
+
   .range-calendar--week-view .range-calendar__cell, .range-calendar--day-view .range-calendar__cell {
     aspect-ratio: 1;
     place-self: center;
@@ -16,45 +23,14 @@
     height: auto;
   }
 
-  .range-calendar--day-view .range-calendar__grid {
-    flex-direction: column;
-    display: flex;
-  }
-
-  .range-calendar--day-view .range-calendar__grid-header {
-    grid-template-columns: repeat(7, 1fr);
-    width: 100%;
-    display: grid;
-  }
-
-  .range-calendar--day-view .range-calendar__grid-header > tr {
-    display: contents;
-  }
-
-  .range-calendar--day-view .range-calendar__grid-body {
-    margin-top: var(--spacing, .25rem);
-    grid-template-columns: repeat(7, 1fr);
-    width: 100%;
-    display: grid;
-  }
-
-  .range-calendar--day-view .range-calendar__grid-body > tr {
-    display: contents;
-  }
-
-  .range-calendar--day-view .range-calendar__grid-body > tr:first-child > td {
-    margin-top: 0;
-  }
-
   .range-calendar__header {
-    padding-inline: calc(var(--spacing, .25rem) * .5);
-    padding-bottom: calc(var(--spacing, .25rem) * 4);
+    padding-bottom: calc(var(--spacing, .25rem) * 1.5);
     justify-content: space-between;
     align-items: center;
     display: flex;
   }
 
-  .range-calendar__header:has(.calendar-year-picker__trigger[data-open="true"]) .range-calendar__nav-button {
+  .range-calendar[data-year-picker-open] .range-calendar__header:has(.calendar-year-picker__trigger[data-open="true"]) .range-calendar__nav-button {
     pointer-events: none;
     opacity: 0;
   }
@@ -64,19 +40,40 @@
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     --tw-font-weight: var(--font-weight-medium, 500);
     font-weight: var(--font-weight-medium, 500);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     flex: 1;
   }
 
   .range-calendar__nav-button {
-    width: calc(var(--spacing, .25rem) * 6);
-    height: calc(var(--spacing, .25rem) * 6);
-    border-radius: calc(var(--radius) * 1.5);
+    --touch-target: 24px;
+  }
+
+  @media (pointer: coarse) {
+    .range-calendar__nav-button {
+      --touch-target: 44px;
+    }
+  }
+
+  .range-calendar__nav-button:after {
+    content: "";
+    inset-block: min(0px, calc(50% - var(--touch-target) / 2));
+    inset-inline: min(0px, calc(50% - var(--touch-target) / 2));
+    position: absolute;
+  }
+
+  .range-calendar__nav-button {
+    width: calc(var(--spacing, .25rem) * 9);
+    height: calc(var(--spacing, .25rem) * 9);
     color: var(--accent-soft-foreground);
     transition: transform var(--motion-move-duration) var(--motion-move-ease), background-color var(--motion-state-duration) var(--motion-state-ease), color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease), opacity var(--motion-state-duration) var(--motion-state-ease);
     transform: translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
+    border-radius: 3.40282e38px;
     justify-content: center;
+    align-self: flex-start;
     align-items: center;
     display: flex;
+    position: relative;
   }
 
   .range-calendar__nav-button:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .range-calendar__nav-button:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .range-calendar__nav-button:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -126,26 +123,45 @@
     height: calc(var(--spacing, .25rem) * 4);
   }
 
-  .range-calendar__nav-button-icon:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+  .range-calendar__nav-button-icon:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
     rotate: 180deg;
   }
 
   .range-calendar__grid {
-    grid-template-columns: repeat(7, 1fr);
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: pan-y pinch-zoom;
+    flex-direction: column;
     width: 100%;
-    display: grid;
+    display: flex;
+    position: relative;
   }
 
   .range-calendar__grid[aria-readonly="true"] .range-calendar__cell {
     pointer-events: none;
   }
 
-  .range-calendar__grid-header, .range-calendar__grid-header > tr, .range-calendar__grid-body, .range-calendar__grid-body > tr {
+  .range-calendar__grid-header, .range-calendar__grid-body {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    width: 100%;
+    display: grid;
+  }
+
+  :is(.range-calendar__grid-header, .range-calendar__grid-body) > tr {
     display: contents;
   }
 
-  .range-calendar__grid-body > tr:first-child > td {
-    margin-top: var(--spacing, .25rem);
+  .range-calendar__grid-body {
+    padding-top: var(--spacing, .25rem);
+    container-type: inline-size;
+  }
+
+  @media (pointer: coarse) {
+    .range-calendar__grid-body > tr > td {
+      height: calc(var(--spacing, .25rem) * 11);
+      align-items: center;
+      display: grid;
+    }
   }
 
   .range-calendar__grid-row {
@@ -167,10 +183,11 @@
   .range-calendar__cell {
     z-index: 1;
     border-radius: calc(var(--radius) * 3);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     --tw-outline-style: none;
     cursor: var(--cursor-interactive);
-    transition: background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease);
-    transform: translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease), opacity var(--motion-state-duration) var(--motion-state-ease);
     outline-style: none;
     margin-block: 2px;
     margin-inline: 0;
@@ -199,7 +216,6 @@
     color: var(--foreground);
     -webkit-tap-highlight-color: transparent;
     transition: scale var(--motion-move-duration) var(--motion-move-ease), background-color var(--motion-state-duration) var(--motion-state-ease), color var(--motion-state-duration) var(--motion-state-ease);
-    transform: translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
     justify-content: center;
     align-items: center;
     display: flex;
@@ -212,6 +228,30 @@
   @media (prefers-reduced-motion: reduce) {
     .range-calendar__cell .range-calendar__cell-button:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .range-calendar__cell .range-calendar__cell-button:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .range-calendar__cell .range-calendar__cell-button:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       transition-property: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .range-calendar__cell {
+      place-items: center;
+      height: min(2.5rem, 14.2857cqi);
+      display: grid;
+    }
+
+    .range-calendar__cell:after {
+      content: "";
+      height: calc(var(--spacing, .25rem) * 11);
+      --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+      translate: var(--tw-translate-x) var(--tw-translate-y);
+      inset-inline: 0;
+      position: absolute;
+      top: 50%;
+    }
+
+    .range-calendar__cell .range-calendar__cell-button {
+      aspect-ratio: auto;
+      height: 100%;
+      max-width: calc(var(--spacing, .25rem) * 10);
     }
   }
 
@@ -246,22 +286,22 @@
     border-radius: 0;
   }
 
-  .range-calendar__cell[data-selected="true"]:is(td:first-child > *, [aria-disabled] + td > *) {
-    border-start-start-radius: calc(var(--radius) * 1);
-    border-end-start-radius: calc(var(--radius) * 1);
+  .range-calendar__cell[data-selected="true"]:is(td:first-child > *, :is([aria-disabled], td:empty) + td > *) {
+    border-start-start-radius: calc(var(--radius) * 1.5);
+    border-end-start-radius: calc(var(--radius) * 1.5);
   }
 
-  .range-calendar__cell[data-selected="true"]:is(td:first-child > *, [aria-disabled] + td > *)[data-selection-start="true"], .range-calendar__cell[data-selected="true"]:is(td:first-child > *, [aria-disabled] + td > *)[data-selection-end="true"] {
+  .range-calendar__cell[data-selected="true"]:is(td:first-child > *, :is([aria-disabled], td:empty) + td > *)[data-selection-start="true"], .range-calendar__cell[data-selected="true"]:is(td:first-child > *, :is([aria-disabled], td:empty) + td > *)[data-selection-end="true"] {
     border-start-start-radius: calc(var(--radius) * 3);
     border-end-start-radius: calc(var(--radius) * 3);
   }
 
-  .range-calendar__cell[data-selected="true"]:is(td:last-child > *, td:has( + [aria-disabled]) > *) {
-    border-start-end-radius: calc(var(--radius) * 1);
-    border-end-end-radius: calc(var(--radius) * 1);
+  .range-calendar__cell[data-selected="true"]:is(td:last-child > *, td:has( + :is([aria-disabled], :empty)) > *) {
+    border-start-end-radius: calc(var(--radius) * 1.5);
+    border-end-end-radius: calc(var(--radius) * 1.5);
   }
 
-  .range-calendar__cell[data-selected="true"]:is(td:last-child > *, td:has( + [aria-disabled]) > *)[data-selection-start="true"], .range-calendar__cell[data-selected="true"]:is(td:last-child > *, td:has( + [aria-disabled]) > *)[data-selection-end="true"] {
+  .range-calendar__cell[data-selected="true"]:is(td:last-child > *, td:has( + :is([aria-disabled], :empty)) > *)[data-selection-start="true"], .range-calendar__cell[data-selected="true"]:is(td:last-child > *, td:has( + :is([aria-disabled], :empty)) > *)[data-selection-end="true"] {
     border-start-end-radius: calc(var(--radius) * 3);
     border-end-end-radius: calc(var(--radius) * 3);
   }
@@ -285,11 +325,39 @@
     border-end-end-radius: calc(var(--radius) * 3);
   }
 
-  :is(.range-calendar__cell:active, .range-calendar__cell[data-pressed="true"]) .range-calendar__cell-button {
+  .range-calendar__cell[data-selection-pair="true"]:is([data-selection-start="true"], [data-selection-end="true"]) {
+    background-color: var(--accent);
+  }
+
+  @media (pointer: coarse) {
+    .range-calendar__cell {
+      --range-calendar-beside: max(0px, calc((100cqi / 7 - 2.5rem) / 2));
+    }
+
+    .range-calendar__cell:is([data-selection-start="true"], [data-selection-end="true"]):not([data-outside-month="true"]) {
+      background-clip: content-box;
+    }
+
+    .range-calendar__cell[data-selection-start="true"]:not([data-outside-month="true"]) {
+      justify-items: start;
+      padding-inline-start: var(--range-calendar-beside);
+    }
+
+    .range-calendar__cell[data-selection-end="true"]:not([data-outside-month="true"]) {
+      justify-items: end;
+      padding-inline-end: var(--range-calendar-beside);
+    }
+
+    .range-calendar__cell[data-selection-start="true"]:not([data-outside-month="true"]):is(td:last-child > *, td:has( + :is([aria-disabled], :empty)) > *), .range-calendar__cell[data-selection-end="true"]:not([data-outside-month="true"]):is(td:first-child > *, :is([aria-disabled], td:empty) + td > *) {
+      padding-inline: var(--range-calendar-beside);
+    }
+  }
+
+  :is(.range-calendar__cell:active, .range-calendar__cell[data-pressed="true"]):not([data-selection-start="true"], [data-selection-end="true"]) .range-calendar__cell-button {
     scale: .9;
   }
 
-  :is(:is(.range-calendar__cell:active, .range-calendar__cell[data-pressed="true"])[data-selection-start="true"], :is(.range-calendar__cell:active, .range-calendar__cell[data-pressed="true"])[data-selection-end="true"]) .range-calendar__cell-button {
+  :is(:is(.range-calendar__cell:active, .range-calendar__cell[data-pressed="true"])[data-selection-start="true"], :is(.range-calendar__cell:active, .range-calendar__cell[data-pressed="true"])[data-selection-end="true"]):not([data-selection-pair="true"]) .range-calendar__cell-button {
     background-color: var(--accent-hover);
   }
 
@@ -318,33 +386,13 @@
     opacity: var(--disabled-opacity);
     cursor: var(--cursor-disabled);
     pointer-events: none;
+    text-decoration: line-through;
   }
 
   .range-calendar__cell:disabled:not([data-outside-month="true"]), .range-calendar__cell[data-disabled="true"]:not([data-outside-month="true"]) {
     opacity: var(--disabled-opacity);
     cursor: var(--cursor-disabled);
     pointer-events: none;
-    text-decoration: line-through;
-  }
-
-  .range-calendar__grid-body td:has( > .range-calendar__cell[data-outside-month="true"]) + td > .range-calendar__cell[data-selected="true"] {
-    border-start-start-radius: calc(var(--radius) * 1);
-    border-end-start-radius: calc(var(--radius) * 1);
-  }
-
-  .range-calendar__grid-body td:has( > .range-calendar__cell[data-outside-month="true"]) + td > .range-calendar__cell[data-selected="true"][data-outside-month="true"], .range-calendar__grid-body td:has( > .range-calendar__cell[data-outside-month="true"]) + td > .range-calendar__cell[data-selected="true"][data-selection-start="true"], .range-calendar__grid-body td:has( > .range-calendar__cell[data-outside-month="true"]) + td > .range-calendar__cell[data-selected="true"][data-selection-end="true"] {
-    border-start-start-radius: calc(var(--radius) * 3);
-    border-end-start-radius: calc(var(--radius) * 3);
-  }
-
-  .range-calendar__grid-body td:has( > .range-calendar__cell[data-selected="true"]):has( + td > .range-calendar__cell[data-outside-month="true"]) > .range-calendar__cell[data-selected="true"] {
-    border-start-end-radius: calc(var(--radius) * 1);
-    border-end-end-radius: calc(var(--radius) * 1);
-  }
-
-  .range-calendar__grid-body td:has( > .range-calendar__cell[data-selected="true"]):has( + td > .range-calendar__cell[data-outside-month="true"]) > .range-calendar__cell[data-selected="true"][data-outside-month="true"], .range-calendar__grid-body td:has( > .range-calendar__cell[data-selected="true"]):has( + td > .range-calendar__cell[data-outside-month="true"]) > .range-calendar__cell[data-selected="true"][data-selection-start="true"], .range-calendar__grid-body td:has( > .range-calendar__cell[data-selected="true"]):has( + td > .range-calendar__cell[data-outside-month="true"]) > .range-calendar__cell[data-selected="true"][data-selection-end="true"] {
-    border-start-end-radius: calc(var(--radius) * 3);
-    border-end-end-radius: calc(var(--radius) * 3);
   }
 
   .range-calendar__cell-indicator {
@@ -379,6 +427,26 @@
   inherits: false
 }
 @property --tw-font-weight {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-fraction {
   syntax: "*";
   inherits: false
 }
@@ -450,12 +518,12 @@
   inherits: false;
   initial-value: solid;
 }
-@property --tw-translate-x {
+@property --tw-translate-y {
   syntax: "*";
   inherits: false;
   initial-value: 0;
 }
-@property --tw-translate-y {
+@property --tw-translate-x {
   syntax: "*";
   inherits: false;
   initial-value: 0;

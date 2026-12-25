@@ -1,0 +1,430 @@
+/* -------------------------------------------------------------------------------------------------
+ * TvRemote Component Styles
+ * Block: tv-remote
+ * Elements: __screen > (anything, __screen-volume > __screen-level, __dark), __controls > (__pad > (__knob, __arrow),
+ *   __volume > (__level, __percent, __icons, __input)), __keys > __key, __status;
+ *   __shelves > (__shelf > (__shelf-title, __row > __item), __full > (__caption, __progress))
+ * State: [data-off] on the block; [data-held] on __pad and __volume; [data-shown] on __screen-volume; [data-muted] on __volume;
+ *   [data-state="on" | "asked" | "unanswered" | "pressed"] on __key; [data-open] on __shelves; [data-focused], [data-leaning] on __item
+ * Variables: --tv-remote-screen (height of the picture), --tv-remote-item, --tv-remote-gap (a picture on a shelf)
+ * `@rivetjs/cdk/tv-remote` writes data-held, data-leaning, --tv-lean-x, --tv-lean-y and the transforms.
+ * -----------------------------------------------------------------------------------------------*/
+
+.tv-remote {
+  @apply flex w-full flex-col gap-3 text-foreground select-none no-highlight;
+
+  --tv-remote-screen: 196px;
+  --tv-remote-item: 96px;
+  --tv-remote-gap: 10px;
+
+  -webkit-touch-callout: none;
+}
+
+/* A television is dark in every theme. */
+.tv-remote__screen {
+  @apply relative isolate shrink-0 overflow-hidden text-white;
+
+  height: var(--tv-remote-screen);
+  contain: strict;
+  border-radius: 14px;
+  background: oklch(17% 0.005 270);
+
+  & > :is(img, video, canvas) {
+    @apply absolute inset-0 size-full object-cover;
+  }
+}
+
+.tv-remote__dark {
+  @apply pointer-events-none absolute inset-0 opacity-0;
+
+  z-index: 8;
+  background: oklch(11% 0.004 270);
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  .tv-remote[data-off] & {
+    @apply opacity-100;
+  }
+}
+
+/* Comes from the edge of the screen and goes back there. */
+.tv-remote__screen-volume {
+  @apply absolute overflow-hidden rounded-full opacity-0;
+
+  z-index: 6;
+  top: 38px;
+  right: 12px;
+  width: 6px;
+  height: 120px;
+  background: rgb(255 255 255 / 25%);
+  translate: 18px 0;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    translate var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-shown] {
+    @apply opacity-100;
+
+    translate: 0;
+  }
+}
+
+.tv-remote__screen-level {
+  @apply absolute inset-0 block bg-white;
+}
+
+/* The remote keeps its sides in every language, like the one on the table. */
+.tv-remote__controls {
+  @apply grid gap-2;
+
+  height: 172px;
+  grid-template-columns: minmax(0, 1fr);
+  direction: ltr;
+
+  &:has(> .tv-remote__volume) {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+}
+
+.tv-remote__pad,
+.tv-remote__volume {
+  @apply relative overflow-hidden bg-default outline-none;
+
+  border-radius: 20px;
+  touch-action: none;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .tv-remote[data-off] & {
+    @apply status-disabled;
+  }
+}
+
+.tv-remote__pad {
+  cursor: grab;
+
+  &[data-held] {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.tv-remote__knob {
+  @apply pointer-events-none absolute top-1/2 left-1/2;
+
+  width: 56px;
+  height: 56px;
+  margin: -28px;
+
+  & > i {
+    @apply block size-full rounded-full;
+
+    background: color-mix(in oklab, var(--default) 30%, var(--surface));
+
+    @variant dark {
+      background: color-mix(in oklab, var(--default) 86%, var(--foreground));
+    }
+  }
+}
+
+.tv-remote__arrow {
+  @apply absolute m-0 grid cursor-pointer appearance-none place-items-center rounded-full border-0 bg-transparent p-0 text-muted outline-none;
+
+  width: 44px;
+  height: 44px;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:active {
+    @apply text-foreground;
+  }
+
+  &[data-direction="up"] {
+    top: 2px;
+    left: calc(50% - 22px);
+  }
+
+  &[data-direction="down"] {
+    bottom: 2px;
+    left: calc(50% - 22px);
+  }
+
+  &[data-direction="left"] {
+    top: calc(50% - 22px);
+    left: 2px;
+  }
+
+  &[data-direction="right"] {
+    top: calc(50% - 22px);
+    right: 2px;
+  }
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.tv-remote__volume {
+  cursor: ns-resize;
+
+  &:has(> .tv-remote__input:focus-visible) {
+    @apply status-focused;
+  }
+}
+
+.tv-remote__level {
+  @apply absolute inset-0 block;
+
+  background: color-mix(in oklab, var(--accent) 24%, var(--default));
+}
+
+/* Laid out in its own box: the number changes on every frame under a finger. */
+.tv-remote__percent {
+  @apply pointer-events-none absolute inset-x-0 block text-center font-medium tabular-nums;
+
+  top: 14px;
+  height: 20px;
+  font-size: 15px;
+  line-height: 20px;
+  contain: size layout;
+}
+
+.tv-remote__volume > .tv-remote__icons {
+  @apply absolute;
+
+  bottom: 14px;
+  left: 26px;
+}
+
+.tv-remote__input {
+  @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}
+
+.tv-remote__keys {
+  @apply grid gap-2;
+
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  direction: ltr;
+}
+
+.tv-remote__key {
+  @apply m-0 grid cursor-pointer appearance-none place-items-center border-0 bg-default p-0 text-default-foreground outline-none;
+
+  height: 48px;
+  border-radius: 24px;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.95;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+
+  &[data-state="on"] {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  &:is([data-state="asked"], [data-state="pressed"]) {
+    background: color-mix(in oklab, var(--accent) 38%, var(--default));
+  }
+
+  &[data-state="unanswered"] {
+    @apply bg-danger text-danger-foreground;
+  }
+
+  & > svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.tv-remote__icons {
+  @apply relative block;
+
+  width: 20px;
+  height: 20px;
+
+  & > svg {
+    @apply absolute inset-0 size-full;
+
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      transform var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & > svg:nth-child(2),
+  &[data-turned] > svg:first-child {
+    @apply opacity-0;
+
+    transform: scale(0.5) rotate(-40deg);
+  }
+
+  &[data-turned] > svg:nth-child(2) {
+    @apply opacity-100;
+
+    transform: none;
+  }
+}
+
+/* Words only when there is something to say; the red button alone would be a colour without a word. */
+.tv-remote__status {
+  @apply m-0 text-center text-sm leading-5 text-danger;
+
+  &:not([data-shown]) {
+    @apply sr-only;
+  }
+}
+
+.tv-remote__shelves {
+  @apply absolute inset-0 overflow-hidden;
+}
+
+.tv-remote__shelf {
+  @apply absolute inset-x-0;
+
+  top: 9px;
+
+  & + & {
+    top: 102px;
+  }
+}
+
+.tv-remote__shelf-title {
+  @apply block truncate font-medium;
+
+  padding: 0 14px;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgb(255 255 255 / 70%);
+}
+
+/* The server puts the focused picture where the behaviour would: in the middle, but never past the ends. */
+.tv-remote__row {
+  @apply relative flex;
+
+  --tv-remote-step: calc(var(--tv-remote-item) + var(--tv-remote-gap));
+  --tv-remote-wide: calc(var(--tv-remote-count) * var(--tv-remote-step) - var(--tv-remote-gap));
+  --tv-remote-middle: calc(var(--tv-remote-at) * var(--tv-remote-step) + var(--tv-remote-item) / 2);
+  --tv-remote-way: 1;
+
+  gap: var(--tv-remote-gap);
+  margin: 11px 14px 0;
+  transform: translateX(calc(var(--tv-remote-way) * clamp(min(0px, 100% - var(--tv-remote-wide)), 50% - var(--tv-remote-middle), 0px)));
+
+  @variant rtl {
+    --tv-remote-way: -1;
+  }
+}
+
+.tv-remote__item {
+  @apply relative block shrink-0 overflow-hidden;
+
+  width: var(--tv-remote-item);
+  aspect-ratio: 12 / 7;
+  border-radius: 8px;
+  transform: translate(var(--tv-lean-x, 0), var(--tv-lean-y, 0));
+  transition:
+    transform var(--motion-enter-duration) var(--motion-enter-ease),
+    box-shadow var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > img {
+    @apply block size-full object-cover;
+  }
+
+  &[data-focused] {
+    z-index: 2;
+    transform: translate(var(--tv-lean-x, 0), var(--tv-lean-y, 0)) scale(1.12);
+    box-shadow: 0 0 0 2.5px white;
+  }
+
+  /* Under a finger it follows at once. */
+  &[data-leaning] {
+    transition-duration: 0s;
+  }
+}
+
+.tv-remote__full {
+  @apply absolute inset-0 overflow-hidden;
+
+  z-index: 4;
+  transform-origin: 0 0;
+
+  & > img {
+    @apply absolute inset-0 size-full object-cover;
+  }
+}
+
+.tv-remote__caption {
+  @apply absolute truncate font-medium opacity-0;
+
+  bottom: 22px;
+  left: 14px;
+  max-width: calc(100% - 28px);
+  padding: 5px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  border-radius: 15px;
+  background: oklch(17% 0.005 270 / 72%);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @variant rtl {
+    right: 14px;
+    left: auto;
+  }
+
+  .tv-remote__shelves[data-open] & {
+    @apply opacity-100;
+
+    transition-delay: 160ms;
+  }
+}
+
+.tv-remote__progress {
+  @apply absolute block overflow-hidden rounded-full opacity-0;
+
+  right: 14px;
+  bottom: 12px;
+  left: 14px;
+  height: 3px;
+  background: oklch(17% 0.005 270 / 60%);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .tv-remote__shelves[data-open] & {
+    @apply opacity-100;
+
+    transition-delay: 160ms;
+  }
+
+  & > i {
+    @apply block size-full rounded-full bg-white;
+
+    transform-origin: 0 0;
+
+    @variant rtl {
+      transform-origin: 100% 0;
+    }
+  }
+}

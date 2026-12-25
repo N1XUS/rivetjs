@@ -14,6 +14,12 @@
   @apply w-63 max-w-63;
 
   container-type: inline-size;
+
+  /* Rivet: seven columns of 44 px for a finger, less where the screen is narrower (24 px on each side for the box it stands in). */
+  @media (pointer: coarse) {
+    width: min(19.25rem, 100vw - 3rem);
+    max-width: 100%;
+  }
 }
 
 /* Week view – visibleDuration={{ weeks: n }} */
@@ -29,60 +35,26 @@
   .range-calendar__cell {
     @apply aspect-square size-auto w-full place-self-center;
   }
-
-  /*
-   * Isolate header and body into separate 7-column grids. With display:contents
-   * on the root grid, fewer than 7 weekday headers flow into the same row as dates.
-   */
-  .range-calendar__grid {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .range-calendar__grid-header {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    @apply w-full;
-
-    & > tr {
-      display: contents;
-    }
-  }
-
-  .range-calendar__grid-body {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    @apply mt-1 w-full;
-
-    & > tr {
-      display: contents;
-    }
-
-    & > tr:first-child > td {
-      @apply mt-0;
-    }
-  }
 }
 
 /* -----------------------------------------------------------------------------
  * RangeCalendar Header
  * -------------------------------------------------------------------------- */
 .range-calendar__header {
-  @apply flex items-center justify-between px-0.5 pb-4;
+  @apply flex items-center justify-between pb-1.5;
 
-  &:has(.calendar-year-picker__trigger[data-open="true"]) {
-    .range-calendar__nav-button {
-      @apply pointer-events-none opacity-0;
-    }
+  .range-calendar[data-year-picker-open] &:has(.calendar-year-picker__trigger[data-open="true"]) .range-calendar__nav-button {
+    @apply pointer-events-none opacity-0;
   }
 }
 
 .range-calendar__heading {
-  @apply flex-1 text-sm font-medium;
+  @apply flex-1 text-sm font-medium tabular-nums;
 }
 
 .range-calendar__nav-button {
-  @apply flex size-6 items-center justify-center rounded-xl text-accent-soft-foreground;
+  /* `self-start`: a title in two lines (a large font) leaves the arrows where they are. */
+  @apply relative flex self-start size-9 touch-target items-center justify-center rounded-full text-accent-soft-foreground;
 
   /* Rivet (WILL-CHANGE, TW-179): no permanent `will-change: scale` (wrong property: the press animates `transform`). */
 
@@ -135,10 +107,10 @@
  * RangeCalendar Grid
  * -------------------------------------------------------------------------- */
 .range-calendar__grid {
-  /* Override table display with CSS Grid for easier customization */
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  @apply w-full;
+  /* Rivet: header and body are boxes of their own, one above the other: the month moves under the weekdays (`@rivetjs/cdk/range-calendar/motion`). */
+  @apply relative flex w-full flex-col select-none;
+  /* The page keeps its own scrolling, sideways belongs to the months. */
+  touch-action: pan-y pinch-zoom;
 
   &[aria-readonly="true"] {
     .range-calendar__cell {
@@ -147,32 +119,30 @@
   }
 }
 
-.range-calendar__grid-header {
-  /* Grid header (thead) styles */
-  display: contents;
+.range-calendar__grid-header,
+.range-calendar__grid-body {
+  @apply grid w-full grid-cols-7;
 
   & > tr {
     display: contents;
   }
 }
 
+/* Space between the weekdays and the first week. */
 .range-calendar__grid-body {
-  /* Grid body (tbody) styles */
-  display: contents;
+  @apply pt-1;
+  /* Days ask how wide a seventh of their own month is: a calendar may show two. */
+  container-type: inline-size;
+}
 
-  & > tr {
-    display: contents;
-  }
-
-  /* Add top spacing between header and first body row */
-  & > tr:first-child > td {
-    @apply mt-1;
+.range-calendar__grid-body > tr > td {
+  @media (pointer: coarse) {
+    @apply grid h-11 items-center;
   }
 }
 
 .range-calendar__grid-row {
-  /* Use 'contents' so cells participate directly in grid */
-  /* Note: This class can be used for custom row styling if needed */
+  /* Cells take part in the grid of the body. */
   display: contents;
 }
 
@@ -185,7 +155,7 @@
  * RangeCalendar Cells
  * -------------------------------------------------------------------------- */
 .range-calendar__cell {
-  @apply relative z-1 mx-0 my-[2px] rounded-3xl p-0 outline-none;
+  @apply relative z-1 mx-0 my-[2px] rounded-3xl p-0 outline-none tabular-nums;
   cursor: var(--cursor-interactive);
 
   /* Rivet (WILL-CHANGE, TW-179): no `will-change: background-color, border-color` (not compositable: no effect but a hint). */
@@ -196,8 +166,10 @@
   transition:
     background-color var(--motion-state-duration) var(--motion-state-ease),
     box-shadow var(--motion-state-duration) var(--motion-state-ease),
-    border-color var(--motion-state-duration) var(--motion-state-ease);
-  @apply transform-gpu motion-reduce:transition-none;
+    border-color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  /* No `transform-gpu`: two layers per day would make a sliding month up to 168 layers. */
+  @apply motion-reduce:transition-none;
 
   /* Inner interactive circle/capsule (equivalent to React Aria "button-base") */
   .range-calendar__cell-button {
@@ -208,7 +180,22 @@
       scale var(--motion-move-duration) var(--motion-move-ease),
       background-color var(--motion-state-duration) var(--motion-state-ease),
       color var(--motion-state-duration) var(--motion-state-ease);
-    @apply transform-gpu motion-reduce:transition-none;
+    @apply motion-reduce:transition-none;
+  }
+
+  /* A finger: rows of 44 px, band and mark 40 px high, less where a day is narrower; everything up to the neighbours can be hit */
+  @media (pointer: coarse) {
+    @apply grid place-items-center;
+    height: min(2.5rem, 100cqi / 7);
+
+    &::after {
+      content: "";
+      @apply absolute inset-x-0 top-1/2 h-11 -translate-y-1/2;
+    }
+
+    .range-calendar__cell-button {
+      @apply aspect-auto h-full max-w-10;
+    }
   }
 
   /* Focus state */
@@ -243,16 +230,16 @@
   }
 
   /* Round row boundaries so the range track looks continuous across weeks */
-  &[data-selected="true"]:is(td:first-child > *, [aria-disabled] + td > *) {
-    @apply rounded-ss-lg rounded-es-lg;
+  &[data-selected="true"]:is(td:first-child > *, :is([aria-disabled], td:empty) + td > *) {
+    @apply rounded-ss-xl rounded-es-xl;
     &[data-selection-start="true"],
     &[data-selection-end="true"] {
       @apply rounded-ss-3xl rounded-es-3xl;
     }
   }
 
-  &[data-selected="true"]:is(td:last-child > *, td:has(+ [aria-disabled]) > *) {
-    @apply rounded-se-lg rounded-ee-lg;
+  &[data-selected="true"]:is(td:last-child > *, td:has(+ :is([aria-disabled], :empty)) > *) {
+    @apply rounded-se-xl rounded-ee-xl;
     &[data-selection-start="true"],
     &[data-selection-end="true"] {
       @apply rounded-se-3xl rounded-ee-3xl;
@@ -269,10 +256,6 @@
     }
   }
 
-  /* &[data-selection-start="true"]:has(+ [data-selection-end="true"]) {
-    @apply rounded-full;
-  } */
-
   &[data-selection-start="true"]:not([data-outside-month="true"]) {
     @apply rounded-ss-3xl rounded-es-3xl;
   }
@@ -281,16 +264,48 @@
     @apply rounded-se-3xl rounded-ee-3xl;
   }
 
+  /* Two days beside each other are one pill */
+  &[data-selection-pair="true"]:is([data-selection-start="true"], [data-selection-end="true"]) {
+    @apply bg-accent;
+  }
+
+  /* Where a day is wider than its mark, the band begins and ends with the mark. */
+  @media (pointer: coarse) {
+    --range-calendar-beside: max(0px, calc((100cqi / 7 - 2.5rem) / 2));
+
+    &:is([data-selection-start="true"], [data-selection-end="true"]):not([data-outside-month="true"]) {
+      background-clip: content-box;
+    }
+
+    &[data-selection-start="true"]:not([data-outside-month="true"]) {
+      padding-inline-start: var(--range-calendar-beside);
+      justify-items: start;
+    }
+
+    &[data-selection-end="true"]:not([data-outside-month="true"]) {
+      padding-inline-end: var(--range-calendar-beside);
+      justify-items: end;
+    }
+
+    /* At the edge of a week nothing goes on beside the mark. */
+    &[data-selection-start="true"]:not([data-outside-month="true"]):is(td:last-child > *, td:has(+ :is([aria-disabled], :empty)) > *),
+    &[data-selection-end="true"]:not([data-outside-month="true"]):is(td:first-child > *, :is([aria-disabled], td:empty) + td > *) {
+      padding-inline: var(--range-calendar-beside);
+    }
+  }
+
   /* Pressed state */
   &:active,
   &[data-pressed="true"] {
-    .range-calendar__cell-button {
+    /* An end stays as large as it is: it was pressed to be taken along. */
+    &:not([data-selection-start="true"], [data-selection-end="true"]) .range-calendar__cell-button {
       scale: 0.9;
     }
 
     &[data-selection-start="true"],
     &[data-selection-end="true"] {
-      .range-calendar__cell-button {
+      /* Half a pill gets no colour of its own. */
+      &:not([data-selection-pair="true"]) .range-calendar__cell-button {
         @apply bg-accent-hover;
       }
     }
@@ -318,46 +333,17 @@
     @apply bg-default/20;
   }
 
-  /* Unavailable dates */
+  /* Unavailable dates: taken, so struck through */
   &[data-unavailable="true"] {
-    @apply status-disabled;
-  }
-
-  /* Disabled state */
-  &:disabled:not([data-outside-month="true"]),
-  &[data-disabled="true"]:not([data-outside-month="true"]) {
     @apply status-disabled;
 
     text-decoration: line-through;
   }
-}
 
-/* Outside-month cell followed by selected cell across adjacent table cells */
-.range-calendar__grid-body
-  td:has(> .range-calendar__cell[data-outside-month="true"])
-  + td
-  > .range-calendar__cell[data-selected="true"] {
-  @apply rounded-ss-lg rounded-es-lg;
-
-  &[data-outside-month="true"],
-  &[data-selection-start="true"],
-  &[data-selection-end="true"] {
-    @apply rounded-ss-3xl rounded-es-3xl;
-  }
-}
-
-/* Selected cell followed by outside-month cell across adjacent table cells */
-.range-calendar__grid-body
-  td:has(> .range-calendar__cell[data-selected="true"]):has(
-    + td > .range-calendar__cell[data-outside-month="true"]
-  )
-  > .range-calendar__cell[data-selected="true"] {
-  @apply rounded-se-lg rounded-ee-lg;
-
-  &[data-outside-month="true"],
-  &[data-selection-start="true"],
-  &[data-selection-end="true"] {
-    @apply rounded-se-3xl rounded-ee-3xl;
+  /* Disabled state: out of reach (past, outside `minValue` / `maxValue`, behind a taken day), only pale */
+  &:disabled:not([data-outside-month="true"]),
+  &[data-disabled="true"]:not([data-outside-month="true"]) {
+    @apply status-disabled;
   }
 }
 

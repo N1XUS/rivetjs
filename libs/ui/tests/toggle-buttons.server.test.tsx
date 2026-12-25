@@ -73,3 +73,19 @@ test("toggle-button-group SSR: role, classes, inherited size, selection + disabl
   assert.match(html, /class="toggle-button-group__separator"/);
   assert.match(html, /data-slot="toggle-button-group-separator"/);
 });
+
+test("toggle-button-group SSR: says that it moves, the buttons are the same with and without", async () => {
+  const group = (isAnimated?: boolean) =>
+    renderToString(() => (
+      <ToggleButtonGroup selectionMode="multiple" defaultSelectedKeys={["a", "b"]} isAnimated={isAnimated}>
+        <ToggleButton id="a">A</ToggleButton>
+        <ToggleButton id="b">B</ToggleButton>
+      </ToggleButtonGroup>
+    ));
+  const [moving, still] = [await group(), await group(false)];
+  assert.match(moving, /<div[^>]* data-toggle-motion(="")?[ >]/);
+  assert.doesNotMatch(still, /data-toggle-motion/);
+  const buttons = (html: string) => html.match(/<button[^]*<\/button>/)![0];
+  assert.equal(buttons(moving), buttons(still));
+  assert.doesNotMatch(moving, /data-selection-mark|style=/);
+});

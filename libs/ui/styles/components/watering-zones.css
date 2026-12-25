@@ -1,0 +1,612 @@
+/* -------------------------------------------------------------------------------------------------
+ * WateringZones Component Styles
+ * Block: watering-zones
+ * Elements: __stage > (__map, __settings > __setting), __line, __live, __time > (__back > __rests, __row > (__name, __lane > (__outline, __fill >
+ *   (__planned, __done), __grip), __value), __pump > (__pump-name, __pressure > (__band, __limit, __curve, __coming, __past, __lost, __rail > __dot), __knobs >
+ *   __knob), __axis > (__hours, __rail > __now)), __actions > (__go, __gear) > __icons
+ * State: [data-locked], [data-skipped] on the block; [data-open], [data-has-map] on __stage; [data-bad] on __line, __dot and __now; [data-live] on __time;
+ *   [data-dim], [data-held] on __row; [data-away] on __grip and the times; [data-held] on __limit and __knob; [data-state] on __go; [data-turned] on __icons
+ * Variables: --watering-zones-water (what was watered; what is planned is derived), --watering-zones-lane (height of a lane)
+ * -----------------------------------------------------------------------------------------------*/
+
+.watering-zones {
+  @apply flex w-full flex-col text-foreground no-highlight;
+
+  --home-plan-accent: var(--accent);
+  --home-plan-lost: var(--danger);
+  --watering-zones-water: var(--accent);
+  --watering-zones-full: color-mix(in oklab, var(--watering-zones-water) 78%, var(--surface));
+  --watering-zones-pale: color-mix(in oklab, var(--watering-zones-water) 34%, var(--surface));
+  --watering-zones-line: color-mix(in oklab, var(--muted) 72%, var(--surface));
+  --watering-zones-lane: 30px;
+
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.3;
+
+  @media (pointer: coarse) {
+    --watering-zones-lane: 44px;
+  }
+}
+
+/* The garden or the settings: both lie in one place, so it is as high as the higher one and nothing below moves. */
+.watering-zones__stage {
+  display: grid;
+  align-items: center;
+
+  & > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  &:not([data-has-map]) {
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--motion-collapse-duration) var(--motion-collapse-ease);
+    @apply motion-reduce:transition-none;
+
+    &[data-open] {
+      grid-template-rows: 1fr;
+    }
+
+    & > .watering-zones__settings {
+      min-height: 0;
+      overflow: hidden;
+    }
+  }
+}
+
+.watering-zones__map {
+  transition:
+    opacity var(--motion-exit-duration) var(--motion-enter-ease),
+    translate var(--motion-exit-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  .watering-zones__stage[data-open] > & {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+
+  .watering-zones__stage:not([data-open]) > & {
+    transition-duration: var(--motion-enter-duration);
+    transition-timing-function: var(--motion-enter-ease);
+  }
+}
+
+.watering-zones__settings {
+  @apply grid gap-1 rounded-xl outline-none;
+
+  /* All steppers are as wide as the widest. */
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.watering-zones__setting {
+  @apply col-span-full grid grid-cols-subgrid items-center;
+
+  column-gap: 12px;
+  min-height: 48px;
+  opacity: 0;
+  translate: 0 9px;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-exit-duration) var(--motion-enter-ease),
+    translate var(--motion-exit-duration) var(--motion-enter-ease),
+    visibility var(--motion-exit-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  & > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & .number-stepper__group {
+    width: 100%;
+  }
+
+  & .number-stepper__value {
+    flex: 1;
+  }
+
+  .watering-zones__stage[data-open] & {
+    opacity: 1;
+    translate: none;
+    visibility: visible;
+    transition-duration: var(--motion-enter-duration);
+    transition-timing-function: var(--motion-enter-ease);
+
+    /* One after the other. */
+    transition-delay: 60ms;
+
+    &:nth-child(2) {
+      transition-delay: 88ms;
+    }
+
+    &:nth-child(3) {
+      transition-delay: 116ms;
+    }
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 9px;
+    }
+  }
+}
+
+/* Two lines are always free, so nothing jumps when a sentence gets longer. */
+.watering-zones__line {
+  @apply grid items-center;
+
+  min-height: 2lh;
+  justify-items: start;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-bad] {
+    color: var(--danger);
+  }
+}
+
+.watering-zones__live {
+  @apply sr-only;
+}
+
+/* Names, the axis, numbers. Time runs from left to right in every language. */
+.watering-zones__time {
+  @apply relative grid select-none;
+
+  grid-template-columns: fit-content(36%) minmax(0, 1fr) auto;
+  grid-template-rows: repeat(var(--watering-zones-count), minmax(var(--watering-zones-lane), auto));
+  column-gap: 10px;
+  font-size: 13px;
+  line-height: 1.2;
+  direction: ltr;
+}
+
+.watering-zones__back {
+  @apply absolute inset-0;
+
+  /* Over the lanes and the pump, not over the times. */
+  bottom: 26px;
+  grid-column: 2 / 3;
+
+  & > svg {
+    @apply block size-full;
+  }
+}
+
+.watering-zones__rests {
+  fill: color-mix(in oklab, var(--foreground) 6%, transparent);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > rect {
+    rx: 6px;
+  }
+
+  .watering-zones[data-skipped] & {
+    opacity: 0;
+  }
+}
+
+.watering-zones__row {
+  @apply relative grid cursor-ew-resize items-center rounded-lg outline-none;
+
+  grid-row: var(--watering-zones-row);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  touch-action: pan-y;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  .watering-zones[data-locked] & {
+    cursor: var(--cursor-interactive);
+  }
+}
+
+.watering-zones__name {
+  overflow-wrap: anywhere;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  [data-dim] > & {
+    color: var(--muted);
+  }
+}
+
+.watering-zones__lane {
+  @apply relative block self-stretch;
+
+  /* As at the pressure below: at least this, also when stretching fails. */
+  min-height: var(--watering-zones-lane);
+
+  & > svg {
+    @apply absolute block w-full;
+
+    inset-block: 6px;
+    height: calc(100% - 12px);
+    overflow: visible;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  /* A finger needs a higher lane, the water in it does not. */
+  @media (pointer: coarse) {
+    & > svg {
+      inset-block: 11px;
+      height: calc(100% - 22px);
+    }
+  }
+
+  &::before {
+    @apply absolute inset-x-0 top-0;
+
+    height: 1px;
+    background: var(--separator);
+    content: "";
+  }
+
+  .watering-zones__row:first-of-type > &::before {
+    display: none;
+  }
+
+  [data-dim] > & > svg {
+    opacity: 0.4;
+  }
+}
+
+.watering-zones__outline {
+  fill: none;
+  stroke: var(--watering-zones-pale);
+  stroke-width: 1.5;
+
+}
+
+/* Also in its copies, which know nothing of the lane around them. */
+[data-watering-pieces] > rect {
+  rx: 5px;
+}
+
+/* Rain: the water sinks out of the lanes, the outline of the plan stays. */
+.watering-zones__fill {
+  stroke: none;
+  transition: transform var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  .watering-zones[data-skipped] & {
+    transform: translateY(var(--watering-zones-lane));
+  }
+}
+
+.watering-zones__planned {
+  fill: var(--watering-zones-pale);
+}
+
+.watering-zones__done {
+  fill: var(--watering-zones-full);
+}
+
+.watering-zones__grip {
+  fill: color-mix(in oklab, var(--foreground) 45%, transparent);
+  transform: translateX(-6px);
+  rx: 1.25px;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-away],
+  .watering-zones[data-locked] &,
+  .watering-zones__time[data-live] & {
+    opacity: 0;
+  }
+
+  [data-held] & {
+    fill: var(--watering-zones-water);
+  }
+}
+
+/* As wide as the longest it can say, so that the axis stays when a zone is switched off. */
+.watering-zones__value {
+  @apply grid justify-items-end font-semibold tabular-nums;
+
+  min-width: 36px;
+  font-size: 14px;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+
+  & > :first-child {
+    visibility: hidden;
+  }
+
+  & > :last-child {
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .watering-zones[data-skipped] & > :last-child {
+    opacity: 0.4;
+  }
+}
+
+.watering-zones__pump {
+  @apply grid items-stretch;
+
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin-top: 8px;
+}
+
+.watering-zones__pump-name {
+  @apply flex flex-col justify-center;
+
+  & > small {
+    @apply whitespace-nowrap tabular-nums text-muted;
+
+    font-size: 12px;
+  }
+}
+
+/* A height of its own, not a stretched one: when a color changes soon after the page came, Chromium 153 gives a stretched cell with a
+   clipped `use` in it no height at all, and the picture is gone until the next layout. */
+.watering-zones__pressure {
+  @apply relative block;
+
+  height: 84px;
+
+  & > svg {
+    @apply absolute inset-0 block size-full;
+
+    overflow: visible;
+  }
+}
+
+.watering-zones__band {
+  fill: color-mix(in oklab, var(--foreground) 5%, transparent);
+  rx: 3px;
+}
+
+/* How low is too low shows in the color of the line, not in one drawn across it. */
+.watering-zones__limit {
+  stroke: color-mix(in oklab, var(--muted) 60%, var(--surface));
+  stroke-width: 1.5;
+  transition: stroke var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-held] {
+    stroke: var(--accent);
+  }
+}
+
+/* One path, shown three times. Copies in `use` take what is inherited, so only that is set on them. */
+.watering-zones__curve {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* After the well ran dry nothing comes. */
+.watering-zones__coming {
+  stroke: var(--watering-zones-line);
+
+  [data-bad] & {
+    stroke: none;
+  }
+}
+
+.watering-zones__past {
+  stroke: var(--watering-zones-full);
+}
+
+.watering-zones__lost {
+  stroke: var(--danger);
+}
+
+.watering-zones__rail {
+  @apply pointer-events-none absolute block;
+
+  /* What moves in it is as wide as the axis and must not make the page wider. */
+  inset: -5px 0;
+  overflow: clip;
+}
+
+.watering-zones__dot {
+  @apply absolute block;
+
+  inset: 5px;
+
+  &::before {
+    @apply absolute rounded-full;
+
+    top: -5px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    background: var(--watering-zones-water);
+    box-shadow: inset 0 0 0 1px var(--surface);
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      background-color var(--motion-state-duration) var(--motion-state-ease);
+    content: "";
+    @apply motion-reduce:transition-none;
+  }
+
+  &[data-bad]::before {
+    background: var(--danger);
+  }
+
+  .watering-zones__time:not([data-live]) &::before {
+    opacity: 0;
+  }
+}
+
+.watering-zones__knobs {
+  @apply relative block cursor-ns-resize;
+
+  touch-action: none;
+
+  @media (pointer: coarse) {
+    min-width: 44px;
+  }
+}
+
+.watering-zones__knob {
+  @apply absolute inset-x-0 top-0 grid place-items-center rounded-full bg-default font-semibold tabular-nums outline-none;
+
+  height: 27%;
+  padding-inline: 6px;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &[data-held] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+
+.watering-zones__axis {
+  @apply relative;
+
+  container-type: inline-size;
+  grid-column: 2;
+  height: 26px;
+  font-size: 12px;
+}
+
+.watering-zones__hours {
+  @apply absolute inset-0 block size-full tabular-nums;
+
+  overflow: visible clip;
+
+  /* Too close to the one before: far up and cut. A share of the width against a size of the font, no query can compare these. */
+  & text:nth-child(even) {
+    translate: 0 calc(min(0px, 100cqi * var(--watering-zones-gap) - var(--watering-zones-room) * 1em) * 999);
+  }
+
+  & text {
+    fill: var(--muted);
+    dominant-baseline: central;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & [data-away] {
+    opacity: 0;
+  }
+}
+
+/* As wide as the axis: only transforms move it. */
+.watering-zones__now {
+  @apply absolute inset-0 grid items-center justify-items-start;
+
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > span {
+    @apply rounded-full font-semibold whitespace-nowrap tabular-nums;
+
+    padding: 2px 7px;
+    line-height: 16px;
+    background: var(--watering-zones-water);
+    color: var(--accent-foreground);
+  }
+
+  &[data-bad] > span {
+    background: var(--danger);
+    color: var(--danger-foreground);
+  }
+
+  .watering-zones__time:not([data-live]) & {
+    opacity: 0;
+  }
+}
+
+.watering-zones__actions {
+  @apply flex gap-2;
+}
+
+.watering-zones__go,
+.watering-zones__gear {
+  @apply m-0 flex cursor-(--cursor-interactive) items-center justify-center border-0 bg-default text-default-foreground outline-none;
+
+  min-height: 48px;
+  border-radius: 24px;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+}
+
+.watering-zones__go {
+  @apply min-w-0 grow bg-accent font-medium text-accent-foreground;
+
+  gap: 8px;
+  padding: 8px 14px;
+
+  &[data-state="asked"] {
+    background: var(--watering-zones-pale);
+    color: var(--foreground);
+  }
+
+  &[data-state="unanswered"] {
+    @apply bg-danger text-danger-foreground;
+  }
+}
+
+.watering-zones__gear {
+  @apply shrink-0;
+
+  width: 48px;
+}
+
+/* One icon turns away while the other comes. */
+.watering-zones__icons {
+  @apply grid shrink-0;
+
+  & > svg {
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 20px;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      transform var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & > :last-child,
+  &[data-turned] > :first-child {
+    opacity: 0;
+    transform: scale(0.5) rotate(-40deg);
+  }
+
+  &[data-turned] > :last-child {
+    opacity: 1;
+    transform: none;
+  }
+}

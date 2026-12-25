@@ -105,13 +105,19 @@ interface CodeBlockCopyButtonProps extends Omit<ButtonRootProps, "children" | "o
   "aria-label"?: string;
   /** Accessible name while the check shows. @default "Copied" */
   copiedLabel?: string;
+  /** Spoken when the browser refuses the copy; the code is selected then, ready for Ctrl+C / Cmd+C. @default "Couldn’t copy, text selected" */
+  failedLabel?: string;
+  /** Called after the copy with whether the clipboard accepted it. */
   onCopy?: (copied: boolean) => void;
 }
 
+const codeOf = (button: Element): Element | null | undefined => button.closest('[data-slot="code-block"]')?.querySelector("pre code");
+
 const CodeBlockCopyButton = (props: CodeBlockCopyButtonProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "code", "aria-label", "copiedLabel", "onCopy"]);
+  const [local, rest] = splitLive(props, ["class", "code", "aria-label", "copiedLabel", "failedLabel", "onCopy"]);
   const label = local["aria-label"] ?? "Copy code";
   const copiedLabel = local.copiedLabel ?? "Copied";
+  const failedLabel = local.failedLabel;
   const onCopy = local.onCopy;
   const code = local.code;
   return (
@@ -124,7 +130,7 @@ const CodeBlockCopyButton = (props: CodeBlockCopyButtonProps): JSX.Element => {
       data-slot="code-block-copy-button"
       data-copy-button=""
       onPress={(event: { target: EventTarget | null }) =>
-        copyWithFeedback(event.target, typeof code === "function" ? code() : code, { label, copiedLabel }, onCopy)
+        copyWithFeedback(event.target, typeof code === "function" ? code() : code, { label, copiedLabel, failedLabel }, onCopy, undefined, codeOf)
       }
       {...rest}
     >

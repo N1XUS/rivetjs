@@ -109,6 +109,11 @@
   /* Horizontal orientation - grow with content so ScrollShadow can detect overflow */
   &[data-orientation="horizontal"] {
     @apply w-max min-w-full flex-row;
+
+    /* The list scrolls, so a label has no reason to break. */
+    .tabs__tab {
+      @apply whitespace-nowrap;
+    }
   }
 
   /* Vertical orientation */
@@ -231,20 +236,31 @@
   }
 }
 
+/* A finger that pulls the content sideways keeps it; the page scrolls up and down. */
+.tabs[data-tabs-motion="swipe"][data-orientation="horizontal"] > .tabs__panel {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Touch: 36 px in a track of 44, and the whole track to hit. */
+@media (pointer: coarse) {
+  .tabs__tab {
+    @apply h-9;
+
+    &::after {
+      content: "";
+      @apply absolute -inset-y-1 inset-x-0;
+    }
+  }
+}
+
 /* Tab indicator - React Aria's SelectionIndicator */
 .tabs__indicator {
-  @apply absolute start-0 top-0 size-full rounded-3xl bg-segment shadow-surface;
+  @apply absolute start-0 top-0 size-full rounded-3xl bg-segment;
 
   z-index: -1;
 
-  /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
-  transition-duration: var(--motion-indicator-duration);
-  transition-property: translate, width, height;
-  transition-timing-function: var(--motion-indicator-ease);
-  @apply motion-reduce:transition-none;
+  /* It is moved by `@rivetjs/cdk/tabs/motion`, off the main thread. */
+  transition: none;
 }
 
 /* ==========================================================================
@@ -279,7 +295,17 @@
 
     /* Tab indicator - line style */
     .tabs__indicator {
-      @apply rounded-none bg-accent shadow-none;
+      @apply rounded-none bg-accent;
+    }
+  }
+
+  @media (pointer: coarse) {
+    > .tabs__list-container .tabs__tab {
+      @apply h-11;
+
+      &::after {
+        content: none;
+      }
     }
   }
 

@@ -19,6 +19,13 @@
       --tw-exit-scale: 1;
       --tw-exit-translate-x: 0;
       --tw-exit-translate-y: 0;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;
@@ -33,20 +40,14 @@
       --tw-ring-offset-width: 0px;
       --tw-ring-offset-color: #fff;
       --tw-ring-offset-shadow: 0 0 #0000;
-      --tw-font-weight: initial;
-      --tw-content: "";
-      --tw-duration: initial;
-      --tw-ease: initial;
-      --tw-leading: initial;
-      --tw-border-style: solid;
       --tw-translate-x: 0;
       --tw-translate-y: 0;
       --tw-translate-z: 0;
-      --tw-ordinal: initial;
-      --tw-slashed-zero: initial;
-      --tw-numeric-figure: initial;
-      --tw-numeric-spacing: initial;
-      --tw-numeric-fraction: initial;
+      --tw-tracking: initial;
+      --tw-content: "";
+      --tw-duration: initial;
+      --tw-ease: initial;
+      --tw-border-style: solid;
       --tw-backdrop-blur: initial;
       --tw-backdrop-brightness: initial;
       --tw-backdrop-contrast: initial;
@@ -77,7 +78,9 @@
       --tw-gradient-via-position: 50%;
       --tw-gradient-to-position: 100%;
       --tw-space-y-reverse: 0;
-      --tw-tracking: initial;
+      --tw-pan-x: initial;
+      --tw-pan-y: initial;
+      --tw-pinch-zoom: initial;
       --tw-space-x-reverse: 0;
       --tw-scroll-snap-strictness: proximity;
     }
@@ -123,6 +126,7 @@
     --leading-tight: 1.25;
     --leading-relaxed: 1.625;
     --radius-sm: calc(var(--radius) * .5);
+    --radius-lg: calc(var(--radius) * 1);
     --radius-xl: calc(var(--radius) * 1.5);
     --radius-2xl: calc(var(--radius) * 2);
     --radius-3xl: calc(var(--radius) * 3);
@@ -142,6 +146,7 @@
     --color-separator: var(--separator);
     --radius-field: var(--field-radius, calc(var(--radius) * 1.5));
     --border-width-field: var(--field-border-width, var(--border-width));
+    --color-success-strong: oklch(from var(--success) min(l, .54) min(c, .145) h);
     --color-separator-secondary: var(--separator-secondary);
     --color-separator-tertiary: var(--separator-tertiary);
     --r-min: var(--radius-sm);

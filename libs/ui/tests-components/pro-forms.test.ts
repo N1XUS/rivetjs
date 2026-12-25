@@ -43,8 +43,7 @@ test("pro-forms: SSR markup + CSS, nothing boots at load", () =>
     assert.equal(await page.getAttribute("#rbg [data-slot=radio-button-group-item]:has(input[value=team])", "data-selected"), "true");
     assert.equal(await page.$eval("#rbg input[value=team]", (el) => (el as HTMLInputElement).checked), true);
     assert.equal(await page.$eval("#cbg input[value=backup]", (el) => (el as HTMLInputElement).checked), true);
-    assert.equal(await page.$$eval("#nst [data-slot=number-stepper-char]", (els) => els.map((e) => e.textContent).join("")), "9");
-    assert.equal(await page.locator("#nst [data-roll]").count(), 0);
+    assert.equal(await page.textContent("#nst [data-slot=number-stepper-display]"), "9");
     assert.equal(await page.$eval("#nst input", (el) => getComputedStyle(el).color), "rgba(0, 0, 0, 0)");
     assert.equal(await page.textContent("#csl output"), "40");
     assert.match((await page.getAttribute("#csl [data-slot=cell-slider-fill]", "style")) ?? "", /width: ?40%/);
@@ -87,12 +86,17 @@ test("segment: resumed click selects + indicator glides; arrow keys move focus, 
     await waitAttr(page, day, "aria-checked", "true");
     assert.equal(await page.locator("#seg [data-slot=segment-indicator]").count(), 1);
     assert.equal(await page.locator(`${day} [data-slot=segment-indicator]`).count(), 1);
-    // Move through the indicator transition: the indicator element has a translate transition.
+    // The mark comes over from the old item (`@rivetjs/cdk/selection-mark`) and lies on the new one at the end.
     const month = "#seg [role=radio]:nth-of-type(3)";
     await page.click(month);
     await waitText(page, "#seg-state", "month");
-    const transition = await page.$eval(`${month} [data-slot=segment-indicator]`, (el) => getComputedStyle(el).transitionProperty);
-    assert.match(transition, /translate/);
+    await page.waitForFunction((selector) => {
+      const item = document.querySelector(selector)!;
+      const mark = item.querySelector("[data-slot=segment-indicator]");
+      if (!mark || mark.getAnimations({ subtree: true }).length) return false;
+      const [a, b] = [item.getBoundingClientRect(), mark.getBoundingClientRect()];
+      return Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1;
+    }, month);
     // Keyboard: Tab into the group focuses the selected radio; arrows move focus (toolbar), Space selects.
     await page.focus("#before");
     await page.keyboard.press("Tab");
@@ -157,15 +161,15 @@ test("checkbox-button-group: resumed clicks toggle cards; Space toggles the focu
     assert.deepEqual(seen.errors, []);
   }));
 
-test("number-stepper: resumed increment rolls the changed digit; bound disables; typing + Enter commits; ArrowUp steps", () =>
+test("number-stepper: resumed increment rolls the number; bound disables; typing + Enter commits; ArrowUp steps", () =>
   onPage(async (page) => {
     const seen = watch(page);
     await page.goto(s.origin + "/pro-forms");
-    const display = () => page.$$eval("#nst [data-slot=number-stepper-char]", (els) => els.map((e) => e.textContent).join(""));
+    const display = "#nst [data-slot=number-stepper-display]";
     await page.click("#nst [data-slot=number-stepper-increment-button]");
     await waitText(page, "#nst-state", "10");
-    assert.equal(await display(), "10");
-    assert.ok((await page.locator("#nst [data-roll]").count()) > 0, "client-created characters roll in");
+    assert.equal(await page.locator(`${display} [data-text-stage]`).count(), 1, "the number rolls");
+    await page.waitForFunction((sel) => document.querySelector(sel)!.textContent === "10", display);
     assert.equal(await page.getAttribute("#nst [data-slot=number-stepper-increment-button]", "disabled"), "");
     await page.click("#nst [data-slot=number-stepper-decrement-button]");
     await waitText(page, "#nst-state", "9");
@@ -177,7 +181,7 @@ test("number-stepper: resumed increment rolls the changed digit; bound disables;
     await page.keyboard.press("ArrowUp");
     await waitText(page, "#nst-state", "4");
     await page.focus("#before");
-    await page.waitForFunction(() => Array.from(document.querySelectorAll("#nst [data-slot=number-stepper-char]"), (e) => e.textContent).join("") === "4");
+    await page.waitForFunction((sel) => document.querySelector(sel)!.textContent === "4", display);
     assert.deepEqual(seen.errors, []);
   }));
 

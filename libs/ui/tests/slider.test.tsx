@@ -495,3 +495,16 @@ test("range track: data-fill-end at max for every lower value (no float equality
   }
   assert.deepEqual(misses, []);
 });
+
+test("isAnimated / showBubble stay out of the DOM; a new value from outside is there at once", async () => {
+  for (const props of [{}, { isAnimated: false }, { showBubble: false }]) {
+    const value = signal(30);
+    const root = renderSlider({ defaultValue: undefined, value, ...props });
+    assert.equal(/animated|bubble/i.test(root.innerHTML), false);
+    value.set(80);
+    await flush();
+    assert.equal(thumbs(root)[0]!.value, "80");
+    assert.equal(q(root, "[data-slot=slider-thumb]").style.left, "80%");
+    assert.equal(q(root, "[data-slot=slider-output]").textContent, "80");
+  }
+});

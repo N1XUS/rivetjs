@@ -40,7 +40,7 @@
     opacity: 1;
     --sheet-blur-scale: 1;
     width: 100%;
-    transition: opacity var(--overlay-fade-duration) var(--sheet-ease), --sheet-blur-scale var(--overlay-fade-duration) var(--sheet-ease);
+    transition: opacity var(--overlay-fade-duration) var(--sheet-ease);
     --sheet-ease: var(--overlay-ease);
     position: fixed;
     inset: 0;
@@ -77,6 +77,7 @@
     --sheet-blur: var(--blur-md);
     -webkit-backdrop-filter: blur(calc(var(--sheet-blur) * var(--sheet-blur-scale) * var(--sheet-backdrop-opacity, 1)));
     backdrop-filter: blur(calc(var(--sheet-blur) * var(--sheet-blur-scale) * var(--sheet-backdrop-opacity, 1)));
+    transition-property: opacity, --sheet-blur-scale;
   }
 
   .sheet__backdrop--blur:before {

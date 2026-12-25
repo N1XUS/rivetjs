@@ -104,14 +104,14 @@ test("switch (upstream): Space toggles; hover on the content; no hover when disa
     assert.deepEqual(seen.errors, []);
   }));
 
-test("switch: the thumb eases into the selected state (margin + shadow transitions on the same node)", () =>
+test("switch: the thumb eases into the selected state (translate + shadow transitions on the same node)", () =>
   onPage(async (page) => {
     const seen = watch(page);
     await page.goto(s.origin + "/toggles");
     await page.waitForLoadState("networkidle");
     const thumb = "[data-testid=sw] [data-slot=switch-thumb]";
     const props = await page.locator(thumb).evaluate((el) => getComputedStyle(el).transitionProperty);
-    for (const p of ["margin", "background-color", "box-shadow"]) assert.match(props, new RegExp(`\\b${p}\\b`), props);
+    for (const p of ["translate", "background-color", "box-shadow"]) assert.match(props, new RegExp(`\\b${p}\\b`), props);
     await page.locator(thumb).evaluate((el) => ((el as HTMLElement & { mark?: number }).mark = 1));
     await page.click("[data-testid=sw] [data-slot=switch-content]");
     await page.waitForFunction(

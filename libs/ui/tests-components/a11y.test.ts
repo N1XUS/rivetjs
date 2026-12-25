@@ -34,9 +34,13 @@ test("a11y: axe violations per story route = a11y.known.json", { timeout: 900_00
       const page = await context.newPage();
       try {
         await page.goto(s.origin + route, { waitUntil: "networkidle" });
-        await page.evaluate((scheme) => {
+        await page.evaluate(async (scheme) => {
           document.documentElement.dataset.theme = scheme;
           document.documentElement.classList.toggle("dark", scheme === "dark");
+          // The story pages paint no ground of their own: dark text colours would be measured on white.
+          document.body.style.cssText += "; background: var(--background); color: var(--foreground)";
+          // Colours have transitions: measured at once, a text is still half way between the themes.
+          await Promise.allSettled(document.getAnimations().map((a) => (a instanceof CSSTransition ? a.finished : null)));
         }, scheme);
         await page.addScriptTag({ content: axeSource });
         const ids = await page.evaluate(async () => {

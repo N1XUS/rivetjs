@@ -87,6 +87,8 @@ export type OTPInputBaseProps = Omit<InputAttributes, "value" | "onChange" | "ma
   /** Safari `autocorrect` (not in the JSX attribute types). Default `"off"` when the pattern accepts letters, else unset. */
   autoCorrect?: "on" | "off";
   onComplete?: (...args: any[]) => unknown;
+  /** Rivet: the code is a result, no longer a field. The focus leaves (a phone puts its keyboard away), nothing can be typed, a tap goes past it. */
+  confirmed?: boolean;
   pushPasswordManagerStrategy?: "increase-width" | "none" | "experimental-no-flickering";
   pasteTransformer?: (pasted: string) => string;
   /** Class of the container `div` (upstream `containerClassName`). */
@@ -218,6 +220,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
     "autoCapitalize",
     "autoCorrect",
     "onComplete",
+    "confirmed",
     "pushPasswordManagerStrategy",
     "pasteTransformer",
     "containerClass",
@@ -392,6 +395,14 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
     { when: "interaction" },
   );
 
+  // Confirmed: a phone keeps its keyboard as long as the field has the focus, also a read-only one.
+  clientEffect(
+    () => {
+      if (local.confirmed) untrack(inputRef)?.blur();
+    },
+    { when: "interaction" },
+  );
+
   // Password-manager badge: space check every second (upstream `checkHasSpace` interval).
   clientEffect(
     () => {
@@ -439,7 +450,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
   /** Render props (upstream `contextValue`). */
   const slots = computed<SlotProps[]>(() => {
     const v = value();
-    const focused = isFocused();
+    const focused = isFocused() && !local.confirmed;
     const mss = mirrorSelectionStart();
     const mse = mirrorSelectionEnd();
     const placeholder = local.placeholder;
@@ -480,7 +491,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
         translate="no"
         style={{
           position: "relative",
-          cursor: local.disabled ? "default" : "text",
+          cursor: local.disabled || local.confirmed ? "default" : "text",
           "user-select": "none",
           "-webkit-user-select": "none",
           "pointer-events": "none",
@@ -493,6 +504,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
             autoComplete={local.autoComplete || "one-time-code"}
             {...inputRest}
             disabled={local.disabled}
+            readOnly={local.confirmed || (inputRest as { readOnly?: boolean }).readOnly}
             data-input-otp
             data-input-otp-placeholder-shown={value().length === 0 || undefined}
             data-input-otp-mss={mirrorSelectionStart() ?? undefined}
@@ -512,7 +524,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
               "text-align": local.textAlign ?? "left",
               opacity: "1", // Mandatory for iOS hold-paste
               color: "transparent",
-              "pointer-events": "all",
+              "pointer-events": local.confirmed ? "none" : "all",
               background: "transparent",
               "caret-color": "transparent",
               border: "0 solid transparent",

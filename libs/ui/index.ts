@@ -4,6 +4,11 @@
 //  ===================================
 //  Components
 //  ===================================
+export * from "./src/components/candle-chart/index.ts";
+export * from "./src/components/cashflow-line/index.ts";
+export * from "./src/components/money-pots/index.ts";
+export * from "./src/components/order-book/index.ts";
+export * from "./src/components/price-ticker/index.ts";
 export * from "./src/components/surface/index.ts";
 export * from "./src/components/card/index.ts";
 export * from "./src/components/separator/index.ts";
@@ -81,6 +86,7 @@ export * from "./src/components/number-field/index.ts";
 export * from "./src/components/alert-dialog/index.ts";
 export * from "./src/components/calendar/index.ts";
 export * from "./src/components/calendar-year-picker/index.ts";
+export * from "./src/components/calendar-view/index.ts";
 export * from "./src/components/drawer/index.ts";
 // Rivet addition (no HeroUI OSS counterpart; feature set inspired by HeroUI Pro's public docs): drag / snap sheet on @rivetjs/cdk/sheet-motion.
 export * from "./src/components/sheet/index.ts";
@@ -274,3 +280,86 @@ export * from "./src/utils/dom.tsx";
 export { tv, cn, type VariantProps } from "tailwind-variants";
 
 export * from "./src/components/scheduler/index.ts";
+
+// Effects
+export * from "./src/components/border-beam/index.ts";
+export * from "./src/components/aurora/index.ts";
+export * from "./src/components/dot-matrix/index.ts";
+export * from "./src/components/glow-line/index.ts";
+export * from "./src/components/voice-orb/index.ts";
+export * from "./src/components/spotlight/index.ts";
+export * from "./src/components/veil/index.ts";
+export * from "./src/components/wave-transition/index.ts";
+
+// Voice
+export * from "./src/components/waveform/index.ts";
+export * from "./src/components/audio-player/index.ts";
+export * from "./src/components/voice-visualizer/index.ts";
+export * from "./src/components/mic-selector/index.ts";
+export * from "./src/components/speech-input/index.ts";
+export * from "./src/components/transcript/index.ts";
+
+// Agent cards
+export * from "./src/components/approval-card/index.ts";
+export * from "./src/components/agent-plan/index.ts";
+export * from "./src/components/generating-frame/index.ts";
+
+// Small animated / data components
+export * from "./src/components/animated-number/index.ts";
+export * from "./src/components/action-button/index.ts";
+export * from "./src/components/text-swap/index.ts";
+export * from "./src/components/activity-grid/index.ts";
+export * from "./src/components/bar-list/index.ts";
+export * from "./src/components/relative-time/index.ts";
+export * from "./src/components/copy-button/index.ts";
+export * from "./src/components/message-flight/index.ts";
+
+// Touch
+export * from "./src/components/swipe-actions/index.ts";
+export * from "./src/components/pull-to-refresh/index.ts";
+export * from "./src/components/hold-menu/index.ts";
+export * from "./src/components/hold-fan/index.ts";
+export * from "./src/components/scrub-chart/index.ts";
+export * from "./src/components/select-grid/index.ts";
+export * from "./src/components/card-deck/index.ts";
+export * from "./src/components/slide-to-confirm/index.ts";
+export * from "./src/components/hold-button/index.ts";
+export * from "./src/components/live-pill/index.ts";
+export * from "./src/components/morph-button/index.ts";
+export * from "./src/components/ruler-slider/index.ts";
+export * from "./src/components/index-rail/index.ts";
+export * from "./src/components/swipe-back/index.ts";
+export * from "./src/components/collapsible-header/index.ts";
+export * from "./src/components/layered-card/index.ts";
+export * from "./src/components/swipe-reply/index.ts";
+export * from "./src/components/amount-input/index.ts";
+export * from "./src/components/currency-swap/index.ts";
+export * from "./src/components/payment-card/index.ts";
+export * from "./src/components/split-bill/index.ts";
+export * from "./src/components/transaction-row/index.ts";
+export * from "./src/components/radial-dial/index.ts";
+export * from "./src/components/typing-presence/index.ts";
+export * from "./src/components/undo-bar/index.ts";
+export * from "./src/components/story-viewer/index.ts";
+export * from "./src/components/ticket-stub/index.ts";
+export * from "./src/components/tour/index.ts";
+export * from "./src/components/zoom-tile/index.ts";
+export * from "./src/components/light-pad/index.ts";
+export * from "./src/components/scene-button/index.ts";
+export * from "./src/components/door-lock/index.ts";
+export * from "./src/components/blind-control/index.ts";
+export * from "./src/components/climate-dial/index.ts";
+export * from "./src/components/light-tile/index.ts";
+export * from "./src/components/home-plan/index.ts";
+export * from "./src/components/sensor-tile/index.ts";
+export * from "./src/components/device-tile/index.ts";
+export * from "./src/components/energy-flow/index.ts";
+export * from "./src/components/camera-tile/index.ts";
+export * from "./src/components/rule-sentence/index.ts";
+export * from "./src/components/tv-remote/index.ts";
+export * from "./src/components/watering-zones/index.ts";
+export * from "./src/components/rover-map/index.ts";
+export * from "./src/components/price-range/index.ts";
+export * from "./src/components/promo-code/index.ts";
+export * from "./src/components/delivery-picker/index.ts";
+export * from "./src/components/order-tracker/index.ts";

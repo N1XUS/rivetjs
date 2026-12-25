@@ -80,7 +80,7 @@ test("lightbox SSR: plugin parts — counter, captions, thumbnails with type ico
   assert.match(html, /data-slot="lightbox-download-icon"/);
   assert.match(html, /data-when="off"[^]*data-slot="lightbox-play-icon"/);
   assert.match(html, /data-when="on"[^]*data-slot="lightbox-pause-icon"/);
-  assert.match(html, /class="lightbox__counter"[^>]*>1 \/ 4</);
+  assert.match(html, /class="lightbox__counter"[^>]*><span>1 \/ 4</);
   assert.match(html, /class="lightbox__captions"/);
   assert.match(html, /class="lightbox__captions-title"[^>]*>Mountains</);
   assert.match(html, /class="lightbox__captions-description"[^>]*>Morning light</);

@@ -10,6 +10,7 @@ export const floatingTocVariants = tv({
     bar: "floating-toc__bar",
     content: "floating-toc__content",
     item: "floating-toc__item",
+    list: "floating-toc__list",
     trigger: "floating-toc__trigger",
   },
 });

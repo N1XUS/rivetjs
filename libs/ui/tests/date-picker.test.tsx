@@ -212,3 +212,33 @@ test("date-range-picker: calls onChange when a date range is selected", async ()
   assert.equal(calls.at(-1), "2026-08-10/2026-08-12");
   unmount();
 });
+
+test("date pickers (Rivet): the panel comes out of the field; `isAnimated={false}` leaves the CSS fade", async () => {
+  const moves = async (Part: typeof DatePicker | typeof DateRangePicker, name: string, popover: object) => {
+    const Panel = Part.Popover as (props: object) => never;
+    // One shape for both: their props differ in the value only.
+    const Root = Part as unknown as typeof DatePicker;
+    const { unmount } = render(() => (
+      <Root aria-label="Date">
+        <DateField.Group>
+          <Part.Trigger aria-label="Open calendar" />
+        </DateField.Group>
+        <Panel {...popover}>Days</Panel>
+      </Root>
+    ));
+    trigger().click();
+    await flush();
+    const panel = slot(`${name}-popover`)!;
+    assert.equal(panel.hasAttribute("isanimated"), false);
+    const is = panel.hasAttribute("data-motion");
+    unmount();
+    return is;
+  };
+  for (const [Part, name] of [
+    [DatePicker, "date-picker"],
+    [DateRangePicker, "date-range-picker"],
+  ] as const) {
+    assert.equal(await moves(Part, name, {}), true, name);
+    assert.equal(await moves(Part, name, { isAnimated: false }), false, name);
+  }
+});

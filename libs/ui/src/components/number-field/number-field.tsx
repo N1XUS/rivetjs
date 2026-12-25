@@ -14,24 +14,28 @@
 // - Rivet addition (identity spec §4.2): shorthand `label` / `description` / `errorMessage` / `placeholder` when no children are
 //   given: Label + Group(DecrementButton, Input, IncrementButton) + Description + FieldError (the compound form's markup). Read once at mount: whether
 //   the shorthand form renders.
+// - Rivet addition (docs/design/specs/2026-12-24-numbers-design.md): steps roll the digits, a held button counts faster and faster with
+//   the number above the finger, a step without room nudges, `isScrubbable` lets the label be pulled. All of it is the `motion` of the
+//   cdk field; `isAnimated={false}` leaves it out. Typing is never animated.
 import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
 import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@rivetjs/cdk/button";
 import { Group as GroupPrimitive } from "@rivetjs/cdk/group";
 import type { GroupProps as GroupPrimitiveProps, GroupRenderProps } from "@rivetjs/cdk/group";
 import { Input as InputPrimitive } from "@rivetjs/cdk/input";
 import type { InputProps as InputPrimitiveProps, InputRenderProps } from "@rivetjs/cdk/input";
-import { NumberField as NumberFieldPrimitive } from "@rivetjs/cdk/number-field";
-import type { NumberFieldProps as NumberFieldPrimitiveProps, NumberFieldRenderProps } from "@rivetjs/cdk/number-field";
+import { heldStep, holdNumber, NumberField as NumberFieldPrimitive, nudgeInput, pullNumber, rollInput, settleInput } from "@rivetjs/cdk/number-field";
+import type { NumberFieldMotion, NumberFieldProps as NumberFieldPrimitiveProps, NumberFieldRenderProps } from "@rivetjs/cdk/number-field";
 import { Icon } from "@rivetjs/kit/icon";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
-import { Minus, Plus } from "lucide";
+import { ChevronsLeftRight, Minus, Plus } from "lucide";
 
 import type { NumberFieldVariants } from "../../../styles/src/components/number-field/index.ts";
 import { numberFieldVariants } from "../../../styles/src/components/number-field/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { portalTheme } from "../../utils/portal-theme.ts";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { LabelRoot } from "../label/label.tsx";
@@ -61,10 +65,28 @@ const slotsOf = (context: NumberFieldContext): NumberFieldSlots | undefined => (
 
 const CONTEXT_KEYS = ["fullWidth", "variant"] as const;
 
+/** Long ranges: a held button takes single steps first, then five and ten at once. */
+const MOTION: NumberFieldMotion = {
+  hold: (press, button, number) => holdNumber(press, button, { ...number, class: "value-bubble value-bubble--lifted", turn: (n) => number.step(heldStep(n)) }),
+  roll: rollInput,
+  settle: settleInput,
+  refuse: nudgeInput,
+};
+const PULLED: NumberFieldMotion = { pull: pullNumber };
+const SCRUBBED: NumberFieldMotion = { ...MOTION, ...PULLED };
+
 /* -------------------------------------------------------------------------------------------------
  * NumberField Root
  * -----------------------------------------------------------------------------------------------*/
-interface NumberFieldRootProps extends NumberFieldPrimitiveProps, NumberFieldVariants {
+interface NumberFieldRootProps extends Omit<NumberFieldPrimitiveProps, "motion">, NumberFieldVariants {
+  /**
+   * Digits roll on a step, and a held button counts faster and faster with the number above the finger. `false`: React Aria's plain
+   * steps. Read once at mount.
+   * @default true
+   */
+  isAnimated?: boolean;
+  /** The label can be pulled sideways to change the number. For numbers that are tried out, not known. Read once at mount. @default false */
+  isScrubbable?: boolean;
   /** Shorthand (no children): the field's Label. */
   label?: Content;
   /** Shorthand (no children): a Description under the group. */
@@ -76,7 +98,22 @@ interface NumberFieldRootProps extends NumberFieldPrimitiveProps, NumberFieldVar
 }
 
 const NumberFieldRoot = (props: NumberFieldRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "description", "errorMessage", "fullWidth", "label", "placeholder", "variant"]);
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "description",
+    "errorMessage",
+    "fullWidth",
+    "isAnimated",
+    "isScrubbable",
+    "label",
+    "placeholder",
+    "variant",
+  ]);
+  portalTheme();
+  const isAnimated = local.isAnimated !== false;
+  const isScrubbable = local.isScrubbable === true;
+  const motion = isScrubbable ? (isAnimated ? SCRUBBED : PULLED) : isAnimated ? MOTION : undefined;
   if (DEV && local.children !== undefined) DEV.shorthandIgnored("NumberField", local, ["label", "description", "errorMessage", "placeholder"]);
   // Getters only when a field is live (readers then take the render-prop class path), plain data otherwise.
   const contextValue: NumberFieldContext = hasLiveProp(local, CONTEXT_KEYS)
@@ -97,10 +134,21 @@ const NumberFieldRoot = (props: NumberFieldRootProps): JSX.Element => {
 
   // A function: Rivet JSX builds nodes eagerly, so the field is created inside the provider.
   const content = () => (
-    <NumberFieldPrimitive data-slot="number-field" {...(rest as object)} class={cls as never}>
+    <NumberFieldPrimitive
+      data-slot="number-field"
+      data-scrubbable={isScrubbable ? "true" : undefined}
+      {...(rest as object)}
+      class={cls as never}
+      motion={motion}
+    >
       {local.children === undefined ? (
         <>
-          {local.label !== undefined && <LabelRoot>{local.label}</LabelRoot>}
+          {local.label !== undefined && (
+            <LabelRoot>
+              {local.label}
+              {isScrubbable && <Icon data-slot="number-field-scrub-icon" icon={ChevronsLeftRight} size={14} />}
+            </LabelRoot>
+          )}
           <NumberFieldGroup>
             <NumberFieldDecrementButton />
             <NumberFieldInput placeholder={local.placeholder} />

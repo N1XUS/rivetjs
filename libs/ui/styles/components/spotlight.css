@@ -1,0 +1,10 @@
+/* -------------------------------------------------------------------------------------------------
+ * Spotlight Component Styles
+ * Block: spotlight (an `.effect` layer, see effect.css; the trail is drawn on a canvas inside it)
+ * State: [data-look="glow" | "dither" | "pixel" | "custom"], present once the pointer has entered
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Its canvas repaints many times a second: keep that work inside the layer. */
+.spotlight {
+  contain: strict;
+}

@@ -24,7 +24,18 @@ async function onPage(body: (page: Page) => Promise<void>): Promise<void> {
   }
 }
 
-const valueText = (page: Page, id: string) => page.$eval(`[data-testid=${id}] [data-slot=select-value]`, (el) => el.textContent!.trim());
+/** Until nothing in it moves: while one text turns into another, the letters of both are in the page. */
+const atRest = (page: Page, selector: string) => page.waitForFunction((s) => !document.querySelector(s)!.getAnimations({ subtree: true }).length, selector);
+/** The list leaves with its closing motion. Counted, not compared as a handle: printing a failed handle takes gigabytes. */
+const noList = async (page: Page) => {
+  await page.waitForFunction(() => !document.querySelector("[role=listbox]"));
+  assert.equal(await page.locator("[role=listbox]").count(), 0);
+};
+const valueText = async (page: Page, id: string) => {
+  const selector = `[data-testid=${id}] [data-slot=select-value]`;
+  await atRest(page, selector);
+  return page.$eval(selector, (el) => el.textContent!.trim());
+};
 
 test("select: SSR markup + CSS", () =>
   onPage(async (page) => {
@@ -83,7 +94,7 @@ test("select clear button (upstream): click clears, listbox stays closed, trigge
     await page.click("[data-testid=sel] [data-slot=select-clear-button]");
     await page.waitForFunction(() => document.querySelector("#sel-cleared")?.textContent === "1");
     assert.equal(await valueText(page, "sel"), "Select one");
-    assert.equal(await page.$("[role=listbox]"), null);
+    await noList(page);
     assert.equal(await page.getAttribute("[data-testid=sel] [data-slot=select-clear-button]", "data-empty"), "true");
     await page.waitForFunction(() => document.activeElement?.id === "sel-trigger");
     // Pick again, then clear with Backspace on the focused trigger.
@@ -95,7 +106,7 @@ test("select clear button (upstream): click clears, listbox stays closed, trigge
     await page.keyboard.press("Backspace");
     await page.waitForFunction(() => document.querySelector("#sel-cleared")?.textContent === "2");
     assert.equal(await valueText(page, "sel"), "Select one");
-    assert.equal(await page.$("[role=listbox]"), null);
+    await noList(page);
     assert.deepEqual(seen.errors, []);
   }));
 
@@ -189,7 +200,7 @@ test("autocomplete: trigger click opens with the search field focused, typing fi
     assert.match(await page.$eval("[data-testid=ac] [data-slot=autocomplete-value]", (el) => el.textContent!), /Panda/);
     await page.click("[data-testid=ac] [data-slot=autocomplete-clear-button]");
     await page.waitForFunction(() => document.querySelector("#ac-value")?.textContent === "null");
-    assert.equal(await page.$("[role=listbox]"), null);
+    await noList(page);
     assert.deepEqual(seen.errors, []);
   }));
 
@@ -202,7 +213,7 @@ test("autocomplete (upstream browser): removes the tag on the first press landin
     await page.mouse.click(box.x + box.width / 2 - 11, box.y + box.height / 2);
     await page.waitForFunction(() => document.querySelector("#acm-value")?.textContent === "cat,panda");
     assert.equal(await page.$$eval("[data-testid=acm] [role=row]", (els) => els.map((e) => e.textContent!.trim()).join(",")), "Cat,Panda");
-    assert.equal(await page.$("[role=listbox]"), null);
+    await noList(page);
     assert.deepEqual(seen.errors, []);
   }));
 
@@ -224,6 +235,7 @@ test("shorthand (T22): resumed ComboBox label + Items and Autocomplete label + i
     await page.waitForFunction(() => document.querySelectorAll("[data-slot=autocomplete-popover] [role=option]").length === 1);
     await page.click("[data-slot=autocomplete-popover] [role=option]:has-text('Panda')");
     await page.waitForFunction(() => document.querySelector("#ac-auto-value")?.textContent === "panda");
+    await atRest(page, `${ac} [data-slot=autocomplete-value]`);
     assert.equal(await page.$eval(`${ac} [data-slot=autocomplete-value]`, (el) => el.textContent), "Panda");
     assert.deepEqual(seen.errors, []);
   }));

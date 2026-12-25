@@ -105,3 +105,45 @@ test("progress-circle: context { color, size, state } inside the root; render-pr
   assert.equal(r2.find("b")!.textContent, "5%");
   r2.unmount();
 });
+
+test("progress-circle: Output counts the percent, Check is drawn in the track; the largest value says complete", () => {
+  const v = signal(40);
+  const ind = signal(false);
+  const r = render(() => (
+    <ProgressCircle aria-label="Upload" maxValue={80} value={v()} isIndeterminate={ind()}>
+      <ProgressCircle.Track>
+        <ProgressCircle.TrackCircle />
+        <ProgressCircle.FillCircle />
+        <ProgressCircle.Check />
+      </ProgressCircle.Track>
+      <ProgressCircle.Output />
+    </ProgressCircle>
+  ));
+  const root = r.find("[role=progressbar]")!;
+  assert.equal(r.find("[data-slot=progress-circle-output]")!.textContent, "50%");
+  assert.equal(r.find("[data-slot=progress-circle-check]")!.parentElement, r.find("[data-slot=progress-circle-track]"));
+  assert.equal(root.getAttribute("data-complete"), null);
+  v.set(80);
+  assert.equal(root.getAttribute("data-complete"), "true");
+  assert.equal(root.getAttribute("aria-valuenow"), "80");
+  ind.set(true);
+  assert.equal(root.getAttribute("data-complete"), null, "an unknown value is not done");
+  r.unmount();
+});
+
+test("progress-circle: isFailed keeps the value and stops the loop of an unknown one", () => {
+  const failed = signal(false);
+  const r = render(() => (
+    <ProgressCircle aria-label="Upload" value={30} isIndeterminate isFailed={failed()}>
+      {ring()}
+    </ProgressCircle>
+  ));
+  const root = r.find("[role=progressbar]")!;
+  assert.equal(root.getAttribute("aria-valuenow"), null);
+  failed.set(true);
+  assert.equal(root.getAttribute("data-failed"), "true");
+  assert.equal(root.getAttribute("aria-valuenow"), "30");
+  failed.set(false);
+  assert.equal(root.getAttribute("data-failed"), null);
+  r.unmount();
+});

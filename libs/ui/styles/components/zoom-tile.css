@@ -1,0 +1,43 @@
+/* -------------------------------------------------------------------------------------------------
+ * ZoomTile Component Styles
+ * Block: zoom-tile; elements: __content, __handle; above the page: __layer > __backdrop, __content
+ * State: tile [data-zoomed] its content is off the page; content [data-near]; layer [data-open] it stays big
+ * `@rivetjs/cdk/zoom-tile` moves the content.
+ * -----------------------------------------------------------------------------------------------*/
+
+.zoom-tile {
+  @apply relative;
+
+  --zoom-tile-radius: 18px;
+}
+
+.zoom-tile__content {
+  @apply h-full overflow-hidden;
+
+  border-radius: var(--zoom-tile-radius);
+}
+
+/* The button is the whole tile: one finger scrolls the page, two are ours. */
+.zoom-tile__handle {
+  @apply absolute inset-0 size-full cursor-zoom-in outline-none no-highlight;
+
+  touch-action: pan-x pan-y;
+  border-radius: var(--zoom-tile-radius);
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply pointer-events-none;
+  }
+}
+
+.zoom-tile__backdrop {
+  background: rgb(0 0 0 / 0.67);
+}
+
+.zoom-tile__layer[data-open] {
+  @apply cursor-zoom-out;
+}

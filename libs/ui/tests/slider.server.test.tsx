@@ -125,3 +125,14 @@ test("SSR: steps and marks render with their positions and filled states (resume
   assert.match(html, /data-filled="true" data-value="0" style="left:\s*0%"[^>]*>0<\/div>/);
   assert.match(html, /data-value="1" style="left:\s*100%"[^>]*>Max<\/div>/);
 });
+
+test("SSR: the motion adds nothing to the markup, so it is the same with and without it", async () => {
+  await assertSameHtml(
+    () => <Slider aria-label="Volume" defaultValue={30} />,
+    () => <Slider aria-label="Volume" defaultValue={30} isAnimated={false} />,
+  );
+  await assertSameHtml(
+    () => <Slider aria-label="Range" defaultValue={[20, 60]} />,
+    () => <Slider aria-label="Range" defaultValue={[20, 60]} showBubble={false} />,
+  );
+});

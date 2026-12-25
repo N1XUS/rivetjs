@@ -118,3 +118,32 @@
 [data-copied="true"] > .code-block__copied-icon {
   @apply inline-block;
 }
+
+/* Refused by the browser: tint, alert icon (added by the handler) and a short shake. */
+@keyframes code-block-refused {
+  25% {
+    translate: -3px 0;
+  }
+
+  50% {
+    translate: 3px 0;
+  }
+
+  75% {
+    translate: -2px 0;
+  }
+}
+
+.code-block__copy-button[data-copy-failed="true"] {
+  --button-bg: var(--danger-soft);
+  --button-bg-hover: var(--danger-soft);
+  --button-bg-pressed: var(--danger-soft-hover);
+
+  @apply text-danger-soft-foreground;
+  animation: code-block-refused 320ms ease-out;
+  @apply motion-reduce:animate-none;
+}
+
+[data-copy-failed="true"] > .code-block__copy-icon {
+  @apply hidden;
+}

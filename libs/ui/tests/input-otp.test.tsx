@@ -316,3 +316,34 @@ test("parts outside an InputOTP render without slot classes", () => {
   assert.equal(r.container.querySelector('[data-slot="input-otp-separator"]')!.getAttribute("class") ?? "", "");
   r.unmount();
 });
+
+test("a confirmed code is a result: the focus leaves, a tap goes past it, nothing can be typed; a new one is a field again", async () => {
+  const confirmed = signal(false);
+  const r = render(() => <InputOTP maxLength={6} defaultValue="123456" isConfirmed={confirmed()} />);
+  const el = input(r.container);
+  const slots = () => r.container.querySelectorAll("[data-slot=input-otp-slot][data-confirmed]").length;
+  el.focus();
+  el.dispatchEvent(new FocusEvent("focus"));
+  await flush();
+  assert.equal(el.readOnly, false);
+  assert.equal(slots(), 0);
+  assert.equal(r.container.querySelectorAll("[data-active]").length, 1);
+
+  confirmed.set(true);
+  await flush();
+  assert.ok(document.activeElement !== el, "the field has given the focus back");
+  assert.equal(el.readOnly, true);
+  assert.equal(el.style.pointerEvents, "none");
+  assert.equal(slots(), 6);
+  // Reached with the keyboard it can be read; no box asks for a digit.
+  el.dispatchEvent(new FocusEvent("focus"));
+  await flush();
+  assert.equal(r.container.querySelectorAll("[data-active]").length, 0);
+
+  confirmed.set(false);
+  await flush();
+  assert.equal(el.readOnly, false);
+  assert.equal(el.style.pointerEvents, "all");
+  assert.equal(slots(), 0);
+  r.unmount();
+});

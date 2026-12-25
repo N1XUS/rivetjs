@@ -17,7 +17,62 @@
     width: fit-content;
   }
 
+  .number-field[data-scrubbable="true"] [data-slot="label"] {
+    --touch-target: 24px;
+  }
+
+  @media (pointer: coarse) {
+    .number-field[data-scrubbable="true"] [data-slot="label"] {
+      --touch-target: 44px;
+    }
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"]:after {
+    content: "";
+    inset-block: min(0px, calc(50% - var(--touch-target) / 2));
+    inset-inline: min(0px, calc(50% - var(--touch-target) / 2));
+    position: absolute;
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"] {
+    cursor: ew-resize;
+    --tw-pan-y: pan-y;
+    touch-action: var(--tw-pan-x, ) var(--tw-pan-y, ) var(--tw-pinch-zoom, );
+    align-items: center;
+    gap: calc(var(--spacing, .25rem) * 1.5);
+    -webkit-user-select: none;
+    user-select: none;
+    display: inline-flex;
+    position: relative;
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"] > svg {
+    color: var(--muted);
+    transition: color var(--motion-state-duration) var(--motion-state-ease);
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"] > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .number-field[data-scrubbable="true"] [data-slot="label"] > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .number-field[data-scrubbable="true"] [data-slot="label"] > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .number-field[data-scrubbable="true"] [data-slot="label"] > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .number-field[data-scrubbable="true"] [data-slot="label"] > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .number-field[data-scrubbable="true"] [data-slot="label"] > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"][data-pulling] > svg {
+    color: var(--accent);
+  }
+
+  @media (hover: hover) {
+    .number-field[data-scrubbable="true"] [data-slot="label"]:hover > svg {
+      color: var(--accent);
+    }
+  }
+
   .number-field__group {
+    --number-field-button: 40px;
     height: calc(var(--spacing, .25rem) * 9);
     border-radius: var(--field-radius, calc(var(--radius) * 1.5));
     border-style: var(--tw-border-style);
@@ -35,19 +90,27 @@
     grid-template-columns: 1fr;
     align-items: center;
     display: grid;
+    position: relative;
     overflow: hidden;
   }
 
+  @media (pointer: coarse) {
+    .number-field__group {
+      --number-field-button: 44px;
+      height: calc(var(--spacing, .25rem) * 11);
+    }
+  }
+
   .number-field__group:has([slot="decrement"]) {
-    grid-template-columns: 40px 1fr;
+    grid-template-columns: var(--number-field-button) 1fr;
   }
 
   .number-field__group:has([slot="increment"]) {
-    grid-template-columns: 1fr 40px;
+    grid-template-columns: 1fr var(--number-field-button);
   }
 
   .number-field__group:has([slot="decrement"]):has([slot="increment"]) {
-    grid-template-columns: 40px 1fr 40px;
+    grid-template-columns: var(--number-field-button) 1fr var(--number-field-button);
   }
 
   .number-field__group {
@@ -146,6 +209,7 @@
     --tw-shadow: 0 0 #0000;
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     --tw-outline-style: none;
+    font-kerning: none;
     outline-style: none;
   }
 
@@ -201,9 +265,13 @@
 
   .number-field__increment-button, .number-field__decrement-button {
     height: 100%;
-    width: calc(var(--spacing, .25rem) * 10);
+    width: var(--number-field-button);
     color: var(--field-foreground, var(--foreground));
     --tw-outline-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
     border-width: var(--border-width-field);
     border-color: var(--field-border);
     transition: background-color var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease), transform var(--motion-move-duration) var(--motion-move-ease), opacity var(--motion-state-duration) var(--motion-state-ease);
@@ -341,6 +409,18 @@
   .number-field--full-width, .number-field__group--full-width {
     width: 100%;
   }
+}
+@property --tw-pan-y {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-pan-x {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-pinch-zoom {
+  syntax: "*";
+  inherits: false
 }
 @property --tw-border-style {
   syntax: "*";

@@ -1,0 +1,10 @@
+/* Rivet-authored: the value beside the finger, for controls whose own number is under the hand. Used by NumberField, NumberStepper (above a held button, `--lifted`, on the body) and Slider (inside the thumb). Spec: docs/design/specs/2026-12-24-numbers-design.md. The script that shows it moves it. */
+.value-bubble {
+  @apply w-max rounded-full bg-accent px-2.5 text-center text-sm font-medium whitespace-nowrap text-accent-foreground tabular-nums shadow-overlay select-none;
+  line-height: calc(var(--spacing) * 7);
+}
+
+.value-bubble--lifted {
+  @apply min-w-12 px-3.5 text-xl font-semibold;
+  line-height: calc(var(--spacing) * 10);
+}

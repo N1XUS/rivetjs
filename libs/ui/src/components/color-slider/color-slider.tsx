@@ -13,13 +13,14 @@
 //   two-way Signal. Live `class` → render-prop class functions. Style functions are inline arrows (resumable).
 // - Drag: the cdk color slider's free drag + animated snap to the channel step on release (`snap="release"` default, as the
 //   Slider; `snap="drag"` = RAC); the value stays stepped (hue step 1 of 360, alpha / percentage channels 1%).
+// - Motion as the Slider's (docs/design/specs/2026-12-24-numbers-design.md), without a bubble: the thumb shows its colour.
 import { ColorSlider as ColorSliderPrimitive, ColorSliderStateContext } from "@rivetjs/cdk/color-slider";
 import type { ColorSliderProps as ColorSliderPrimitiveProps, ColorSliderRenderProps } from "@rivetjs/cdk/color-slider";
 import { ColorThumb as ColorThumbPrimitive } from "@rivetjs/cdk/color-thumb";
 import type { ColorThumbProps as ColorThumbPrimitiveProps, ColorThumbRenderProps } from "@rivetjs/cdk/color-thumb";
 import { getDisplayColor, getThumbValueLabel } from "@rivetjs/cdk/color";
 import type { ColorChannel, ColorSliderState, ColorSpace } from "@rivetjs/cdk/color";
-import { SliderOutput as SliderOutputPrimitive, SliderTrack as SliderTrackPrimitive } from "@rivetjs/cdk/slider";
+import { sliderMotion, SliderOutput as SliderOutputPrimitive, SliderTrack as SliderTrackPrimitive } from "@rivetjs/cdk/slider";
 import type {
   SliderOutputProps as SliderOutputPrimitiveProps,
   SliderRenderProps,
@@ -129,7 +130,17 @@ const slotsOf = (state: ColorSliderState | null | undefined): ColorSliderSlots |
 /* -------------------------------------------------------------------------------------------------
  * ColorSlider Root
  * -----------------------------------------------------------------------------------------------*/
-interface ColorSliderRootBaseProps extends Omit<ColorSliderPrimitiveProps, "channel" | "colorSpace">, ColorSliderVariants {}
+interface ColorSliderRootBaseProps extends Omit<ColorSliderPrimitiveProps, "channel" | "colorSpace">, ColorSliderVariants {
+  /**
+   * Whether the thumb travels to a new place, digits roll and the track gives at its end. The value is there at once either way. Read
+   * once at mount.
+   *
+   * @default true
+   */
+  isAnimated?: boolean;
+}
+
+const MOTION = sliderMotion({ hasBubble: false });
 
 type ColorSliderRootProps = ColorSliderRootBaseProps & ColorSliderChannelProps;
 
@@ -141,6 +152,7 @@ const ColorSliderRoot = (props: ColorSliderRootProps): JSX.Element => {
     "orientation",
     "value",
     "defaultValue",
+    "isAnimated",
   ]);
   // Validate and auto-correct invalid channel/colorSpace combinations
   const validColorSpace = getValidColorSpace(local.channel, local.colorSpace);
@@ -153,6 +165,7 @@ const ColorSliderRoot = (props: ColorSliderRootProps): JSX.Element => {
       colorSpace={validColorSpace}
       data-slot="color-slider"
       orientation={local.orientation ?? "horizontal"}
+      motion={local.isAnimated === false ? undefined : MOTION}
       {...(rest as object)}
       {...colorProps(local, ["value", "defaultValue"])}
       class={cls as never}

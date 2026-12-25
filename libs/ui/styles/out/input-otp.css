@@ -110,6 +110,47 @@
     background-color: var(--field-focus);
   }
 
+  .input-otp__slot[data-confirmed="true"] {
+    background-color: var(--success-soft);
+    color: var(--success-soft-foreground);
+    --tw-shadow: 0 0 #0000;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    border-color: var(--color-success-strong);
+    transition-delay: calc(var(--at, 0) * 35ms);
+  }
+
+  .input-otp__slot:nth-child(2) {
+    --at: 1;
+  }
+
+  .input-otp__slot:nth-child(3) {
+    --at: 2;
+  }
+
+  .input-otp__slot:nth-child(4) {
+    --at: 3;
+  }
+
+  .input-otp__slot:nth-child(5) {
+    --at: 4;
+  }
+
+  .input-otp__slot:nth-child(n+6) {
+    --at: 5;
+  }
+
+  .input-otp__group ~ .input-otp__group .input-otp__slot {
+    --at: 3;
+  }
+
+  .input-otp__group ~ .input-otp__group .input-otp__slot:nth-child(2) {
+    --at: 4;
+  }
+
+  .input-otp__group ~ .input-otp__group .input-otp__slot:nth-child(n+3) {
+    --at: 5;
+  }
+
   .input-otp__slot-value {
     font-size: var(--text-lg, 1.125rem);
     line-height: var(--tw-leading, var(--text-lg--line-height, calc(1.75 / 1.125)));

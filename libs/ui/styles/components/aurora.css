@@ -1,0 +1,10 @@
+/* -------------------------------------------------------------------------------------------------
+ * Aurora Component Styles
+ * Block: aurora (an `.effect` layer: position, radius and looks come from effect.css; the light is drawn on canvases inside it)
+ * States: [data-look], [data-motion], [data-status], [data-active="false"], [data-paused="true"]
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Its canvases repaint many times a second: keep that work inside the layer. */
+.aurora {
+  contain: strict;
+}

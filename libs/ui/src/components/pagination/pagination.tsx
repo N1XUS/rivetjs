@@ -18,11 +18,16 @@
 //   Previous, one Link per page of `paginationRange(page, total, siblings, boundaries)` (Ellipsis in the gaps), Next.
 //   `page` = number / two-way Signal / accessor (cdk `controllable`), `defaultPage`, `onPageChange`; `previousLabel` /
 //   `nextLabel` (default "Previous" / "Next") next to the icons. Children win over `total`.
+// - The auto form has a fixed number of places, 7 or 5 by its own width (a container query, so the first picture is right without a script):
+//   the markup holds the pages of both rows, `data-only="wide" | "narrow"` says which ones belong to one of them only. The gaps are buttons
+//   that jump five pages. Where the words do not fit, Previous / Next are arrows and keep their names.
+// - `isAnimated` (default `true`): the mark glides and the numbers slide (`pagination-motion.ts`, loaded on demand; `data-pages-motion`).
+//   Only the auto form: with own `Pagination.Link`s nobody says when the page is about to change, and the numbers may be new elements.
 import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
 import { controllable, setControlledValue } from "@rivetjs/cdk/interactions";
 import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@rivetjs/cdk/button";
 import { Icon } from "@rivetjs/kit/icon";
-import { createContext, useContext } from "@rivetjs/reactivity";
+import { computed, createContext, useContext } from "@rivetjs/reactivity";
 import type { Signal } from "@rivetjs/reactivity";
 import { For, Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -35,6 +40,7 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import { DEV } from "#dev";
+import { movePages } from "./pagination-motion.ts";
 
 /* -------------------------------------------------------------------------------------------------
  * Pagination Context
@@ -81,6 +87,12 @@ interface PaginationRootProps<E extends keyof JSX.IntrinsicElements = "nav"> ext
   previousLabel?: Content;
   /** Auto form: text next to the next icon. @default "Next" */
   nextLabel?: Content;
+  /** Auto form: name of the button in the gap before the current page, which goes five pages back. @default "Five pages back" */
+  jumpBackLabel?: string;
+  /** Auto form: name of the button in the gap after the current page, which goes five pages on. @default "Five pages forward" */
+  jumpForwardLabel?: string;
+  /** Auto form: the mark glides to the new page and the numbers slide; `false`: at once. @default true */
+  isAnimated?: boolean;
 }
 
 /** A page number, or a gap (`"start-ellipsis"` / `"end-ellipsis"`: unique keys for the keyed list). */
@@ -135,6 +147,9 @@ const PaginationRoot = <E extends keyof JSX.IntrinsicElements = "nav">(props: Pa
     "boundaries",
     "previousLabel",
     "nextLabel",
+    "jumpBackLabel",
+    "jumpForwardLabel",
+    "isAnimated",
   ]);
   if (DEV && local.children !== undefined) DEV.shorthandIgnored("Pagination", local, ["total"]);
   const auto = local.children === undefined && local.total !== undefined;
@@ -147,8 +162,21 @@ const PaginationRoot = <E extends keyof JSX.IntrinsicElements = "nav">(props: Pa
       }
     : { inPagination: true, size: local.size };
 
+  // The class says how the places go into the room there is, so it is in the markup.
+  const classOf = (): string | undefined => {
+    if (!auto) return local.class;
+    const isLong = (local.total ?? 0) > 999 || paginationRange(1, local.total ?? 0, local.siblings, local.boundaries).length > 7;
+    return `pagination--auto${isLong ? " pagination--long" : ""}${local.class ? ` ${local.class}` : ""}`;
+  };
   const content = () => (
-    <dom.nav aria-label="pagination" data-slot="pagination" role="navigation" {...rest} class={composeSlotClassName(slotsFor(local.size).base, local.class)}>
+    <dom.nav
+      aria-label="pagination"
+      data-pages-motion={auto && local.isAnimated !== false ? "" : undefined}
+      data-slot="pagination"
+      role="navigation"
+      {...rest}
+      class={composeSlotClassName(slotsFor(local.size).base, classOf())}
+    >
       {auto ? <PaginationAuto {...(local as PaginationAutoProps)} /> : local.children}
     </dom.nav>
   );
@@ -165,8 +193,42 @@ const PaginationRoot = <E extends keyof JSX.IntrinsicElements = "nav">(props: Pa
  * -----------------------------------------------------------------------------------------------*/
 type PaginationAutoProps = Pick<
   PaginationRootProps,
-  "total" | "page" | "defaultPage" | "onPageChange" | "siblings" | "boundaries" | "previousLabel" | "nextLabel"
+  | "total"
+  | "page"
+  | "defaultPage"
+  | "onPageChange"
+  | "siblings"
+  | "boundaries"
+  | "previousLabel"
+  | "nextLabel"
+  | "jumpBackLabel"
+  | "jumpForwardLabel"
+  | "isAnimated"
 >;
+
+/** How far the button in a gap goes. */
+const JUMP = 5;
+
+interface PaginationPlaces {
+  /** The pages of both rows, in order. */
+  all: PaginationRangeItem[];
+  wide: PaginationRangeItem[];
+  narrow: PaginationRangeItem[];
+}
+
+/** The row of a wide and of a narrow pagination in one: the narrow one has no siblings and one page at each end. */
+function paginationPlaces(page: number, total: number, siblings?: number, boundaries = 1): PaginationPlaces {
+  const wide = paginationRange(page, total, siblings, boundaries);
+  const narrow = paginationRange(page, total, 0, Math.min(1, boundaries));
+  // A gap stands beside the page at its end, also where the other row has numbers instead.
+  const edge = (item: PaginationRangeItem): number => {
+    if (typeof item === "number") return item;
+    const row = wide.includes(item) ? wide : narrow;
+    return item === "start-ellipsis" ? ((row[row.indexOf(item) - 1] as number) ?? 0) + 0.5 : ((row[row.indexOf(item) + 1] as number) ?? total + 1) - 0.5;
+  };
+  const all = [...wide, ...narrow.filter((item) => !wide.includes(item))].sort((a, b) => edge(a) - edge(b));
+  return { all, wide, narrow };
+}
 
 const PaginationAuto = (props: PaginationAutoProps): JSX.Element => {
   // A live plain `page` (`page={p()}`) reaches the state as a read-only accessor (a const arrow: resumable).
@@ -175,9 +237,25 @@ const PaginationAuto = (props: PaginationAutoProps): JSX.Element => {
   const total = (): number => props.total ?? 1;
   // The shown page: a `page` outside 1…total is clamped (no page without an active link; Previous / Next step from it).
   const current = (): number => clampPage(state.value(), total());
-  const pages = (): PaginationRangeItem[] => paginationRange(current(), total(), props.siblings, props.boundaries);
+  const places = computed(() => paginationPlaces(current(), total(), props.siblings, props.boundaries));
+  const pages = (): PaginationRangeItem[] => places().all;
+  /** The row a place belongs to, when it is not in both. */
+  const only = (item: PaginationRangeItem): string | undefined => {
+    const { wide, narrow } = places();
+    return !narrow.includes(item) ? "wide" : wide.includes(item) ? undefined : "narrow";
+  };
+  // Before the numbers: its effect has to run while the old page is still there.
+  const list = typeof document === "undefined" ? undefined : movePages(current, () => props.isAnimated !== false);
+  const jump = (event: { target: Element }, by: number): void => {
+    const row = event.target.closest("ul");
+    setControlledValue(state, clampPage(current() + by, total()));
+    // The gap may be gone, and the focus with it: the page it led to takes it. Not at once: the first click of a page is drawn a task later.
+    setTimeout(() => {
+      if (row?.isConnected && document.activeElement === document.body) row.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+    }, 50);
+  };
   return (
-    <PaginationContent>
+    <PaginationContent ref={list as never}>
       <PaginationItem>
         <PaginationPrevious isDisabled={current() <= 1} onPress={() => setControlledValue(state, Math.max(1, current() - 1))}>
           <PaginationPreviousIcon />
@@ -186,13 +264,20 @@ const PaginationAuto = (props: PaginationAutoProps): JSX.Element => {
       </PaginationItem>
       <For each={pages} by={(item: PaginationRangeItem) => item}>
         {(item: () => PaginationRangeItem) => (
-          <PaginationItem>
+          <PaginationItem data-only={only(item())}>
             {typeof item() === "number" ? (
               <PaginationLink isActive={item() === current()} onPress={() => setControlledValue(state, item() as number)}>
                 {item()}
               </PaginationLink>
             ) : (
-              <PaginationEllipsis />
+              <PaginationLink
+                aria-label={item() === "start-ellipsis" ? (props.jumpBackLabel ?? "Five pages back") : (props.jumpForwardLabel ?? "Five pages forward")}
+                class="pagination__link--jump"
+                data-slot="pagination-jump"
+                onPress={(event) => jump(event, item() === "start-ellipsis" ? -JUMP : JUMP)}
+              >
+                <PaginationEllipsis />
+              </PaginationLink>
             )}
           </PaginationItem>
         )}
@@ -421,6 +506,7 @@ const PaginationEllipsis = <E extends keyof JSX.IntrinsicElements = "span">(prop
  * Exports
  * -----------------------------------------------------------------------------------------------*/
 export {
+  paginationPlaces,
   paginationRange,
   PaginationRoot,
   PaginationSummary,

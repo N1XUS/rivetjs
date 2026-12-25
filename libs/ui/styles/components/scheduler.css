@@ -10,6 +10,7 @@
   color: var(--foreground);
 }
 .scheduler:where(.rv-Scheduler) {
+  font-variant-numeric: tabular-nums;
   --scheduler-radius: min(32px, var(--radius-3xl));
   --scheduler-surface: var(--surface);
   min-width: 0;
@@ -101,7 +102,7 @@
   z-index: 1;
 }
 .scheduler__more {
-  @apply rounded-sm px-2 text-xs font-medium;
+  @apply rounded-sm px-2 text-xs font-medium tabular-nums;
   background: transparent;
   color: var(--accent-soft-foreground);
   border: 0;

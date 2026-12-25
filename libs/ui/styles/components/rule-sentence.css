@@ -1,0 +1,321 @@
+/* -------------------------------------------------------------------------------------------------
+ * RuleSentence Component Styles
+ * Block: rule-sentence
+ * Elements: __head > __name, __stage > (__text > (__whole, __word, __slot > (__plate, __value)), __place > (__runs > __run,
+ *   __options > __option, __control), __layer), __foot > (__status, __try > __icons)
+ * State: [data-open] a slot is open, [data-disabled] the rule is off, on the block; [aria-expanded], [aria-busy], [data-empty], [data-lit],
+ *   [data-stopped] on __slot; [aria-selected] on __option; [data-failed] on __run; [data-bad] on __status
+ * Variables: --rule-sentence-slot (surface of a slot), --rule-sentence-ink (its words), --rule-sentence-size (of the sentence)
+ * `@rivetjs/cdk/rule-sentence` moves everything by browser animations and writes data-lit and data-stopped.
+ * -----------------------------------------------------------------------------------------------*/
+
+.rule-sentence {
+  @apply flex w-full flex-col gap-3 text-foreground no-highlight;
+
+  --rule-sentence-slot: color-mix(in oklab, var(--accent) 11%, var(--surface));
+  --rule-sentence-open: color-mix(in oklab, var(--accent) 26%, var(--surface));
+  --rule-sentence-ink: color-mix(in oklab, var(--accent) 82%, var(--foreground));
+  --rule-sentence-size: 21px;
+}
+
+.rule-sentence__head {
+  @apply flex min-h-11 items-center justify-between gap-3 font-semibold;
+}
+
+.rule-sentence__name {
+  @apply min-w-0 truncate;
+}
+
+.rule-sentence__stage {
+  @apply relative flex flex-col gap-3;
+}
+
+.rule-sentence__text,
+.rule-sentence__layer {
+  @apply font-medium;
+
+  font-size: var(--rule-sentence-size);
+  line-height: 40px;
+  letter-spacing: -0.01em;
+}
+
+.rule-sentence__text {
+  @apply m-0;
+
+  min-height: 80px;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .rule-sentence[data-disabled] & {
+    opacity: 0.45;
+  }
+}
+
+/* Read as one sentence; the slots are buttons of their own. */
+.rule-sentence__whole {
+  @apply sr-only;
+}
+
+.rule-sentence__word {
+  @apply inline-block tabular-nums;
+}
+
+.rule-sentence__slot {
+  @apply relative m-0 inline-block max-w-full cursor-pointer appearance-none border-0 bg-transparent text-start align-baseline font-medium outline-none select-none;
+
+  min-height: 36px;
+  padding: 4px 10px;
+  margin-inline: 1px;
+  font-size: inherit;
+  line-height: 28px;
+  letter-spacing: inherit;
+  color: var(--rule-sentence-ink);
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* As tall as a line: a finger needs more than the surface. */
+  &::after {
+    @apply absolute;
+
+    inset: -4px 0;
+    content: "";
+  }
+
+  &:focus-visible > .rule-sentence__plate {
+    @apply status-focused;
+  }
+
+  &[data-empty] {
+    @apply inline-grid place-items-center p-0 align-top;
+
+    width: 36px;
+    margin-top: 2px;
+
+    &::after {
+      inset: -4px;
+    }
+
+    & > svg {
+      @apply relative;
+
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &[aria-busy="true"] > .rule-sentence__value {
+    opacity: 0.55;
+  }
+
+  &[data-lit] {
+    @apply text-accent-foreground;
+  }
+
+  &[data-stopped] {
+    @apply text-danger-foreground;
+  }
+}
+
+.rule-sentence__plate {
+  @apply absolute inset-0 block;
+
+  border-radius: 12px;
+  background: var(--rule-sentence-slot);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  [aria-expanded="true"] > & {
+    background: var(--rule-sentence-open);
+  }
+
+  [data-lit] > & {
+    @apply bg-accent;
+  }
+
+  [data-stopped] > & {
+    @apply bg-danger;
+  }
+}
+
+.rule-sentence__value {
+  @apply relative inline-block max-w-full tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+/* What stands there at rest and what is opened share one place: the higher one makes the room. */
+.rule-sentence__place {
+  @apply grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.rule-sentence__runs {
+  @apply m-0 flex list-none flex-col self-end p-0 text-sm leading-5;
+
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    translate var(--motion-enter-duration) var(--motion-enter-ease);
+  /* They come back once the options are gone. */
+  transition-delay: 110ms;
+  @apply motion-reduce:transition-none;
+
+  .rule-sentence[data-open] & {
+    @apply opacity-0;
+
+    transition-delay: 0s;
+    translate: 0 9px;
+  }
+}
+
+.rule-sentence__run {
+  @apply flex justify-between gap-3 border-0 border-t border-solid border-separator whitespace-nowrap tabular-nums;
+
+  padding: 9px 0;
+
+  & > :first-child {
+    @apply font-medium;
+  }
+
+  & > :last-child {
+    @apply truncate;
+
+    color: color-mix(in oklab, var(--muted) 72%, var(--foreground));
+  }
+
+  &[data-failed] > :last-child {
+    @apply text-danger;
+  }
+}
+
+.rule-sentence__options {
+  @apply relative flex flex-wrap content-start self-start;
+
+  z-index: 1;
+  gap: 8px;
+}
+
+.rule-sentence__option {
+  @apply cursor-pointer bg-default text-sm leading-5 font-medium text-default-foreground outline-none select-none;
+
+  min-height: 44px;
+  max-width: 100%;
+  padding: 12px 14px;
+  border-radius: 22px;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[aria-selected="true"] {
+    background: var(--rule-sentence-slot);
+    color: var(--rule-sentence-ink);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--default-hover);
+    }
+
+    &[aria-selected="true"]:hover {
+      background: var(--rule-sentence-open);
+    }
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.rule-sentence__control {
+  @apply relative self-start;
+
+  z-index: 1;
+}
+
+/* What leaves is drawn here, over everything, with the letters of the sentence. */
+.rule-sentence__layer {
+  @apply pointer-events-none absolute inset-0;
+
+  z-index: 2;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.rule-sentence__foot {
+  @apply flex items-center gap-3;
+
+  min-height: 48px;
+}
+
+.rule-sentence__status {
+  @apply m-0 min-w-0 flex-1;
+
+  font-size: 15px;
+  line-height: 20px;
+  color: color-mix(in oklab, var(--muted) 72%, var(--foreground));
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-bad] {
+    @apply text-danger;
+  }
+}
+
+.rule-sentence__try {
+  @apply m-0 flex shrink-0 cursor-pointer appearance-none items-center justify-center gap-2 border-0 bg-accent font-medium text-accent-foreground outline-none;
+
+  height: 48px;
+  padding: 0 20px;
+  font-size: 15px;
+  border-radius: 24px;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+}
+
+.rule-sentence__icons {
+  @apply relative block shrink-0;
+
+  width: 18px;
+  height: 18px;
+
+  & > svg {
+    @apply absolute inset-0 size-full;
+
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      transform var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & > svg:nth-child(2),
+  &[data-turned] > svg:first-child {
+    @apply opacity-0;
+
+    transform: scale(0.5) rotate(-40deg);
+  }
+
+  &[data-turned] > svg:nth-child(2) {
+    @apply opacity-100;
+
+    transform: none;
+  }
+}

@@ -66,3 +66,55 @@ test("calendar SSR: day view", async () => {
   assert.match(html, /August 12, 2026/);
   assert.match(html, /August 18, 2026/);
 });
+
+test("calendar SSR: one month in the output, marked for the motion unless switched off", async () => {
+  const Plain = (props: { isAnimated?: boolean }) => (
+    <Calendar aria-label="Date" defaultValue="2026-08-15" isAnimated={props.isAnimated}>
+      <Calendar.Grid>
+        <Calendar.GridHeader>{(day: string) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
+        <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
+      </Calendar.Grid>
+    </Calendar>
+  );
+  const html = await renderToString(() => <Plain />);
+  assert.match(html, /data-calendar-motion/);
+  assert.equal((html.match(/<tbody/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /isAnimated|isSwipeable|inert|data-mark-away/i);
+  assert.doesNotMatch(await renderToString(() => <Plain isAnimated={false} />), /data-calendar-motion/);
+});
+
+test("calendar SSR: months and years, a week that opens", async () => {
+  const Views = (props: { view?: "days" | "months" | "years" }) => (
+    <Calendar aria-label="Date" defaultValue="2026-08-15" defaultView={props.view}>
+      <Calendar.Header>
+        <Calendar.ViewTrigger />
+      </Calendar.Header>
+      <Calendar.Grid>
+        <Calendar.GridHeader>{(day: string) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
+        <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
+      </Calendar.Grid>
+      <Calendar.MonthGrid />
+      <Calendar.YearGrid />
+    </Calendar>
+  );
+  const closed = await renderToString(() => <Views />);
+  // Tiles nobody has asked for cost nothing.
+  assert.doesNotMatch(closed, /data-slot="calendar-(month|year)-cell"/);
+  const noIds = (html: string) => html.replace(/rvs\d+/g, "id");
+  assert.equal(noIds(await renderToString(() => <Views />)), noIds(closed));
+  const months = await renderToString(() => <Views view="months" />);
+  assert.equal((months.match(/data-slot="calendar-month-cell"/g) ?? []).length, 12);
+
+  const Week = () => (
+    <Calendar aria-label="Day" defaultExpanded={false} defaultValue="2026-08-15">
+      <Calendar.Grid>
+        <Calendar.GridHeader>{(day: string) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
+        <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
+      </Calendar.Grid>
+      <Calendar.ExpandTrigger />
+    </Calendar>
+  );
+  const week = await renderToString(() => <Week />);
+  assert.equal((week.match(/data-slot="calendar-cell"/g) ?? []).length, 7);
+  assert.match(week, /aria-expanded="false"/);
+});

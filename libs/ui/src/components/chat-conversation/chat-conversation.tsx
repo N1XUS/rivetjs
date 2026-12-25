@@ -8,6 +8,8 @@
 //   `syncAtBottom`) updates it, and CSS shows the `ScrollButton` only without it. The button scrolls the root to the end
 //   (`scrollToBottom`). Without `scrollButton` the root has no handler at all: a conversation without the button is static
 //   markup (no resume region, no loader, no runtime boot — 2026-10-22: a static demo booted ~80 KB for this one handler).
+// - `Content isGrouped`: messages of one side stand together. CSS alone reads who follows whom (`.chat-message--user + .chat-message--user`),
+//   so a new message regroups its neighbours without a script; pictures slide on with `@starting-style` once the page has been there.
 // - Root = `role="log"` (accessible name `aria-label`, default "Conversation"), focusable for keyboard scrolling;
 //   `isStreaming` (value or accessor) sets `aria-busy` so screen readers wait for the finished message.
 import { conversationViewportOf, scrollToBottom, syncAtBottom } from "@rivetjs/cdk/chat";
@@ -61,10 +63,30 @@ const ChatConversationRoot = (props: ChatConversationRootProps): JSX.Element => 
   );
 };
 
-const ChatConversationContent = (props: DivProps): JSX.Element => {
+interface ChatConversationContentProps extends DivProps {
+  /**
+   * Messages of one side that follow each other stand together: a small gap, joined corners, one picture and one `Meta` line at the
+   * last one. The messages have to be direct children. What stands between two messages ends a group, and so does `isGroupStart`.
+   */
+  isGrouped?: boolean;
+}
+
+const GROUPED = chatConversationVariants({ isGrouped: true });
+
+const ChatConversationContent = (props: ChatConversationContentProps): JSX.Element => {
+  const [local, rest] = splitLive(props, ["class", "children", "isGrouped"]);
+  return (
+    <div class={composeSlotClassName((local.isGrouped ? GROUPED : SLOTS).content, local.class)} data-slot="chat-conversation-content" {...rest}>
+      {local.children}
+    </div>
+  );
+};
+
+/** A time (or a day) between two groups. */
+const ChatConversationTime = (props: DivProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children"]);
   return (
-    <div class={composeSlotClassName(SLOTS.content, local.class)} data-slot="chat-conversation-content" {...rest}>
+    <div class={composeSlotClassName(SLOTS.time, local.class)} data-slot="chat-conversation-time" {...rest}>
       {local.children}
     </div>
   );
@@ -106,5 +128,5 @@ const ChatConversationScrollButton = (props: ChatConversationScrollButtonProps):
   );
 };
 
-export { ChatConversationRoot, ChatConversationContent, ChatConversationScrollAnchor, ChatConversationScrollButton };
-export type { ChatConversationRootProps, DivProps as ChatConversationContentProps, ChatConversationScrollButtonProps };
+export { ChatConversationRoot, ChatConversationContent, ChatConversationTime, ChatConversationScrollAnchor, ChatConversationScrollButton };
+export type { ChatConversationRootProps, ChatConversationContentProps, DivProps as ChatConversationTimeProps, ChatConversationScrollButtonProps };

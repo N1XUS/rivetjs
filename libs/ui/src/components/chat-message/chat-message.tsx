@@ -1,5 +1,5 @@
 // Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no chat message). Feature set inspired by commercial UI kits' public
-// ChatMessage docs (parts `Assistant` / `User` / `Avatar` / `Body` / `Bubble` / `Content` / `Actions`); independent
+// ChatMessage docs (parts `Assistant` / `User` / `Avatar` / `Body` / `Bubble` / `Quote` / `Content` / `Actions`); independent
 // implementation, Rivet-authored styles on HeroUI tokens.
 // - `Assistant` = avatar column + body column (full width: markdown, tools, sources); `User` = an end-aligned bubble.
 //   Roots carry `data-role` (`assistant` / `user`) and are `article`-free `div`s (the conversation is the `log`).
@@ -11,6 +11,7 @@
 //   streams; when it flips off the row fades in (a CSS transition on the attribute change: never at page load). Keep the
 //   streamed turn's node (update it in place) so the flip happens on the same element.
 // - Pure markup: no state, no script.
+import { Show } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { chatMessageVariants } from "../../../styles/src/components/chat-message/index.ts";
@@ -33,10 +34,15 @@ interface ChatMessageRootProps extends DivProps {
   actionsVisibility?: "always" | "hover";
   /** Rivet extra (`Assistant`): the turn is streaming; its actions stay hidden and fade in when it ends. Value or accessor. */
   isStreaming?: boolean | (() => boolean);
+  /**
+   * In a grouped conversation (`ChatConversation.Content isGrouped`): this message begins a new group although one of the same side
+   * stands before it. For another person, or after a pause.
+   */
+  isGroupStart?: boolean;
 }
 
 const ChatMessageAssistant = (props: ChatMessageRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children", "actionsVisibility", "isStreaming"]);
+  const [local, rest] = splitLive(props, ["class", "children", "actionsVisibility", "isGroupStart", "isStreaming"]);
   const isStreaming = local.isStreaming;
   const streaming = typeof isStreaming === "function" ? () => (isStreaming() ? "true" : undefined) : isStreaming ? "true" : undefined;
   return (
@@ -45,6 +51,7 @@ const ChatMessageAssistant = (props: ChatMessageRootProps): JSX.Element => {
       data-slot="chat-message"
       data-role="assistant"
       data-actions={local.actionsVisibility ?? "always"}
+      data-group-start={local.isGroupStart ? "" : undefined}
       data-streaming={streaming as never}
       {...rest}
     >
@@ -54,13 +61,14 @@ const ChatMessageAssistant = (props: ChatMessageRootProps): JSX.Element => {
 };
 
 const ChatMessageUser = (props: ChatMessageRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children", "actionsVisibility", "isStreaming"]);
+  const [local, rest] = splitLive(props, ["class", "children", "actionsVisibility", "isGroupStart", "isStreaming"]);
   return (
     <div
       class={`${SLOTS.base()} ${composeSlotClassName(SLOTS.user, local.class)}`}
       data-slot="chat-message"
       data-role="user"
       data-actions={local.actionsVisibility ?? "hover"}
+      data-group-start={local.isGroupStart ? "" : undefined}
       {...rest}
     >
       {local.children}
@@ -112,7 +120,7 @@ const ChatMessageAvatar = (props: ChatMessageAvatarProps): JSX.Element => {
 };
 
 const part =
-  (slot: "body" | "bubble" | "content" | "actions" | "meta", dataSlot: string) =>
+  (slot: "body" | "bubble" | "content" | "actions", dataSlot: string) =>
   (props: DivProps): JSX.Element => {
     const [local, rest] = splitLive(props, ["children", "class"]);
     return (
@@ -128,10 +136,41 @@ const ChatMessageBody = part("body", "chat-message-body");
 const ChatMessageBubble = part("bubble", "chat-message-bubble");
 /** Message text / content. */
 const ChatMessageContent = part("content", "chat-message-content");
+interface ChatMessageQuoteProps extends Omit<JSX.IntrinsicElements["blockquote"], "class" | "children"> {
+  class?: string;
+  /** Who wrote it. */
+  author?: Content;
+  /** The message, one line of it is shown. */
+  children?: Content;
+}
+
+/** The message a reply belongs to, above `Content` in a `Bubble`. With `flyMessage` its lines come out of `SwipeReply.Quote`. */
+const ChatMessageQuote = (props: ChatMessageQuoteProps): JSX.Element => {
+  const [local, rest] = splitLive(props, ["author", "children", "class"]);
+  return (
+    <blockquote class={composeSlotClassName(SLOTS.quote, local.class)} data-slot="chat-message-quote" {...rest}>
+      <Show when={local.author != null}>
+        <p class={SLOTS.quoteAuthor()} data-slot="chat-message-quote-author" data-flight-line="author">
+          {local.author}
+        </p>
+      </Show>
+      <p class={SLOTS.quoteText()} data-slot="chat-message-quote-text" data-flight-line="text">
+        {local.children}
+      </p>
+    </blockquote>
+  );
+};
 /** Row of message actions. */
 const ChatMessageActionsRow = part("actions", "chat-message-actions-row");
-/** Small muted line (time, model, status) — Rivet extra. */
-const ChatMessageMeta = part("meta", "chat-message-meta");
+/** Small muted line (time, model, status). In a grouped conversation only the last message of a group shows it. */
+const ChatMessageMeta = (props: DivProps): JSX.Element => {
+  const [local, rest] = splitLive(props, ["children", "class"]);
+  return (
+    <div class={composeSlotClassName(SLOTS.meta, local.class)} data-slot="chat-message-meta" data-message-line="" {...rest}>
+      {local.children}
+    </div>
+  );
+};
 
 export {
   ChatMessageAssistant,
@@ -140,7 +179,8 @@ export {
   ChatMessageBody,
   ChatMessageBubble,
   ChatMessageContent,
+  ChatMessageQuote,
   ChatMessageActionsRow,
   ChatMessageMeta,
 };
-export type { ChatMessageRootProps, ChatMessageAvatarProps, DivProps as ChatMessagePartProps };
+export type { ChatMessageRootProps, ChatMessageAvatarProps, ChatMessageQuoteProps, DivProps as ChatMessagePartProps };

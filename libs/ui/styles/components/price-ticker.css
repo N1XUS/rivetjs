@@ -1,0 +1,191 @@
+/* -------------------------------------------------------------------------------------------------
+ * PriceTicker Component Styles
+ * Block: price-ticker
+ * Elements: __head > (__label, __pause), __list > __row > (__words > (__name, __description), __line > (__drawing > __path, __dot),
+ *   __numbers > (__price, __change))
+ * State: [data-direction="up" | "down"] on a row, aria-pressed on __pause
+ * Variables: --price-ticker-row (height of a row), --price-ticker-up, --price-ticker-down
+ * `@rivetjs/cdk/price-ticker` places rows by transform; every row has the same height.
+ * -----------------------------------------------------------------------------------------------*/
+
+.price-ticker {
+  @apply flex w-full flex-col gap-2 text-foreground;
+
+  --price-ticker-row: 80px;
+  --price-ticker-up: color-mix(in oklab, var(--success) 62%, var(--foreground));
+  --price-ticker-down: color-mix(in oklab, var(--danger) 80%, var(--foreground));
+  --price-ticker-surface: var(--surface);
+
+  container-type: inline-size;
+}
+
+.price-ticker__head {
+  @apply flex items-center justify-between gap-4;
+}
+
+.price-ticker__label {
+  @apply min-w-0 truncate font-semibold;
+}
+
+.price-ticker__pause {
+  @apply grid size-11 flex-none cursor-(--cursor-interactive) place-items-center rounded-full bg-default text-default-foreground outline-none;
+
+  touch-action: manipulation;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > svg {
+    @apply size-4.5;
+
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[aria-pressed="false"] > svg:last-child,
+  &[aria-pressed="true"] > svg:first-child {
+    @apply opacity-0;
+
+    scale: 0.4;
+  }
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default-hover;
+    }
+  }
+}
+
+.price-ticker__list {
+  @apply relative m-0 list-none p-0;
+
+  height: calc(var(--price-ticker-count) * var(--price-ticker-row));
+}
+
+/* Opaque: one row passes over another. */
+.price-ticker__row {
+  @apply absolute inset-x-0 top-0 grid items-center gap-3 rounded-2xl;
+
+  height: var(--price-ticker-row);
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+  background: var(--price-ticker-surface);
+
+  &:has(> .price-ticker__words > .price-ticker__name:focus-visible) {
+    @apply focus-ring;
+  }
+
+  @container (width < 290px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.price-ticker__words {
+  @apply flex min-w-0 flex-col;
+}
+
+.price-ticker__name {
+  @apply truncate text-start text-base leading-6 font-semibold outline-none;
+
+  /* The whole row is the button. */
+  &[data-action] {
+    @apply cursor-(--cursor-interactive);
+
+    &::after {
+      @apply absolute inset-0;
+
+      content: "";
+    }
+  }
+}
+
+.price-ticker__description {
+  @apply truncate text-sm leading-5 text-muted;
+}
+
+.price-ticker__line {
+  @apply relative block overflow-hidden;
+
+  width: 96px;
+  height: 44px;
+  direction: ltr;
+  color: var(--price-ticker-up);
+
+  .price-ticker__row[data-direction="down"] > & {
+    color: var(--price-ticker-down);
+  }
+
+  @container (width < 290px) {
+    @apply hidden;
+  }
+}
+
+.price-ticker__drawing {
+  @apply absolute inset-0 block size-full overflow-visible;
+}
+
+.price-ticker__path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.price-ticker__dot {
+  @apply absolute top-0 size-1.5 rounded-full;
+
+  right: 3px;
+  margin-top: -3px;
+  background: currentcolor;
+
+  /* One price is no line yet, and a dot alone says nothing. */
+  .price-ticker__line:not(:has(path[d*="L"])) > & {
+    @apply invisible;
+  }
+}
+
+.price-ticker__numbers {
+  @apply flex flex-col items-end;
+
+  min-width: 84px;
+}
+
+.price-ticker__price {
+  @apply inline-block text-lg leading-6 font-semibold tabular-nums;
+
+  font-kerning: none;
+  letter-spacing: -0.02em;
+  unicode-bidi: plaintext;
+}
+
+.price-ticker__change {
+  @apply flex items-center gap-0.5 text-sm leading-5 font-medium tabular-nums;
+
+  color: var(--price-ticker-up);
+
+  /* The sign stays before the number in every language. */
+  & > span {
+    unicode-bidi: plaintext;
+  }
+
+  & > svg {
+    @apply size-4;
+
+    transition: rotate var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .price-ticker__row[data-direction="down"] & {
+    color: var(--price-ticker-down);
+
+    & > svg {
+      rotate: 90deg;
+    }
+  }
+}

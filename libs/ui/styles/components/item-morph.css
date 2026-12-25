@@ -7,6 +7,14 @@
  * held item)
  * -----------------------------------------------------------------------------------------------*/
 
+/* Not inherited: `@rivetjs/cdk/morph` writes it on every element that reads it, so a frame restyles those few and not the
+   whole panel. */
+@property --morph-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 /**
  * Block: item-morph - the surface (fixed, positioned by the motion); open at rest = the panel's natural box
  */

@@ -1,0 +1,251 @@
+/* -------------------------------------------------------------------------------------------------
+ * MicSelector Component Styles
+ * Block: mic-selector (parts: mute-button > mute-icon + bars / trigger > alert-icon + value + indicator / popover > dialog
+ *        > list + foot; item > item-icon + item-text; level > level-label + segments > segment; status > status-icon
+ *        + status-text + status-action)
+ * Variants: --split | --select | --icon
+ * States: root [data-status="prompt|requesting|ready|denied|empty|unavailable|unsupported"], [data-muted="true"],
+ *         [data-open="true"], [data-disabled="true"]; segments [data-clipping]; segment [data-on];
+ *         level [data-hidden="true"]; item [data-disconnected="true"]
+ * -----------------------------------------------------------------------------------------------*/
+
+.mic-selector {
+  @apply relative inline-flex min-w-0 max-w-full;
+}
+
+.mic-selector--select {
+  @apply flex w-full;
+}
+
+/* The repeated class outranks the button rules of ButtonGroup and InputGroup whatever the order of the style sheets. */
+
+/* Split: two buttons that read as one control, a hairline between them. */
+.mic-selector.mic-selector.mic-selector .mic-selector__mute-button.button {
+  @apply gap-2 rounded-e-none px-3;
+}
+
+.mic-selector.mic-selector.mic-selector--split .mic-selector__trigger.button {
+  @apply min-w-0 gap-2 px-3;
+
+  &:nth-child(1 of .mic-selector__trigger):not(:first-child) {
+    @apply rounded-s-none border-0 border-s border-separator-secondary;
+  }
+}
+
+/* One control: pressing a half must not shrink it away from the other one. */
+.mic-selector.mic-selector.mic-selector--split .button:active,
+.mic-selector.mic-selector.mic-selector--split .button[data-pressed="true"] {
+  transform: none;
+}
+
+/* The focus ring of one half stays above the other. */
+.mic-selector.mic-selector.mic-selector--split .button:focus-visible,
+.mic-selector.mic-selector.mic-selector--split .button[data-focus-visible="true"] {
+  @apply z-1;
+}
+
+.mic-selector.mic-selector.mic-selector--select .mic-selector__trigger.button {
+  @apply w-full min-w-0 justify-between gap-2 rounded-field px-3 font-normal;
+
+  &:active,
+  &[data-pressed="true"] {
+    transform: none;
+  }
+}
+
+/* A field like the other ones; another Button variant (`tertiary` on a card) keeps its own colours. */
+.mic-selector.mic-selector.mic-selector--select .mic-selector__trigger.button--outline {
+  @apply bg-field text-field-foreground shadow-field;
+  border: var(--border-width-field) solid var(--field-border);
+
+  @media (hover: hover) {
+    &:hover,
+    &[data-hovered="true"] {
+      @apply bg-field-hover;
+      border-color: var(--field-border-hover);
+    }
+  }
+}
+
+.mic-selector__value {
+  @apply min-w-0 truncate;
+}
+
+.mic-selector--select .mic-selector__value {
+  @apply flex-1 text-start;
+}
+
+.mic-selector__indicator {
+  @apply size-4 shrink-0;
+}
+
+.mic-selector__alert-icon {
+  @apply text-danger-soft-foreground;
+}
+
+/* Microphone on / off: both icons sit in one cell and trade places. */
+.mic-selector__mute-icon {
+  @apply grid size-4 shrink-0 place-items-center;
+
+  & > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      transform var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & > [data-icon="off"] {
+    @apply text-danger-soft-foreground opacity-0;
+    transform: scale(0.6);
+  }
+}
+
+.mic-selector[data-muted="true"] .mic-selector__mute-icon {
+  & > [data-icon="on"] {
+    @apply opacity-0;
+    transform: scale(0.6);
+  }
+
+  & > [data-icon="off"] {
+    @apply opacity-100;
+    transform: none;
+  }
+}
+
+.mic-selector__bars {
+  --waveform-height: 16px;
+  --waveform-bar-width: 2px;
+}
+
+/* Popover: 24 px corners, 8 px inside, so the rows get 16 px. */
+.mic-selector__popover {
+  @apply flex w-85 max-w-[calc(100vw-2rem)] flex-col overflow-hidden;
+}
+
+.mic-selector__dialog {
+  @apply flex min-h-0 flex-col p-2 outline-none;
+  --mic-selector-row-radius: calc(min(32px, var(--radius-3xl)) - var(--spacing) * 2);
+
+  & [data-slot="mic-selector-list"] {
+    @apply max-h-72 min-h-0 scrollbar overflow-y-auto p-0;
+    --r-inner: var(--mic-selector-row-radius);
+  }
+}
+
+.mic-selector__item {
+  @apply items-start gap-3 p-2;
+}
+
+.mic-selector__item-icon {
+  @apply mt-0.5 shrink-0;
+}
+
+.mic-selector__item-text {
+  @apply flex min-w-0 flex-col;
+
+  & [data-slot="label"] {
+    @apply wrap-break-word;
+  }
+}
+
+.mic-selector__item[data-disconnected="true"] .mic-selector__item-icon {
+  @apply text-danger-soft-foreground;
+}
+
+.mic-selector__foot {
+  @apply mx-2 mt-2 border-t border-separator pt-3 pb-1;
+}
+
+/* Level */
+.mic-selector__level {
+  @apply flex items-center gap-3 text-sm;
+
+  &[data-hidden="true"] {
+    @apply hidden;
+  }
+}
+
+.mic-selector__segments {
+  @apply flex min-w-0 flex-1 gap-[3px];
+}
+
+.mic-selector__segment {
+  @apply h-2 flex-1 rounded-[2px] bg-default;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-on] {
+    @apply bg-success;
+    transition: none;
+  }
+
+  /* The last two mean "too loud". */
+  &[data-on]:nth-last-child(-n + 2) {
+    @apply bg-danger;
+  }
+}
+
+/* "Input" and "Too loud" share one cell: the row keeps its width. */
+.mic-selector__level-label {
+  @apply grid shrink-0 items-center whitespace-nowrap text-muted;
+
+  & > * {
+    grid-area: 1 / 1;
+    @apply flex items-center gap-1;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & > [data-text="loud"] {
+    @apply text-danger-soft-foreground opacity-0;
+  }
+}
+
+.mic-selector__level:has([data-clipping]) .mic-selector__level-label {
+  & > [data-text="input"] {
+    @apply opacity-0;
+  }
+
+  & > [data-text="loud"] {
+    @apply opacity-100;
+  }
+}
+
+/* Status: what is wrong and the way out. Empty when the microphone just works. */
+.mic-selector__status {
+  @apply flex flex-wrap items-start gap-x-3 gap-y-2 text-sm;
+
+  &:not([data-status]) {
+    @apply contents;
+  }
+}
+
+.mic-selector__status-icon {
+  @apply mt-0.5 shrink-0 text-muted;
+}
+
+.mic-selector__status:is([data-status="denied"], [data-status="empty"], [data-status="unavailable"], [data-status="unsupported"]) .mic-selector__status-icon {
+  @apply text-danger-soft-foreground;
+}
+
+.mic-selector__status[data-status="requesting"] .mic-selector__status-icon {
+  @apply animate-spin-fast motion-reduce:animate-none;
+}
+
+.mic-selector__status-text {
+  @apply m-0 min-w-0 flex-1 text-pretty;
+
+  &:empty {
+    @apply hidden;
+  }
+}
+
+.mic-selector__status-action {
+  /* Under the text, not under the icon: 16 px icon + 12 px gap. */
+  @apply ms-7;
+}
+
+.mic-selector__status:has(.mic-selector__status-action) .mic-selector__status-text {
+  flex-basis: calc(100% - var(--spacing) * 7);
+}

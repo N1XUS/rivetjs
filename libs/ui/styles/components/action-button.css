@@ -1,0 +1,76 @@
+/* -------------------------------------------------------------------------------------------------
+ * ActionButton Component Styles
+ * Block: action-button (on `.button`); elements: __icon > (the icon, __loader), __room > (__word, __size)
+ * State: [data-status="idle" | "pending" | "done" | "failed"]
+ * The room is as wide as the longest word (`__size`, unseen copies of all of them), so the button never changes its width.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Two classes: `button.css` may be loaded after this file. */
+.button.action-button {
+  /* It says what it does itself: not paler while it works, and nothing shrinks under a press that does nothing. */
+  &[data-status="pending"][aria-disabled="true"],
+  &[data-status="done"][aria-disabled="true"] {
+    opacity: 1;
+    cursor: default;
+  }
+}
+
+.action-button__icon {
+  /* As large as the icon in it: the circle and the tick take its size. */
+  @apply relative grid min-h-4 min-w-4 shrink-0 place-items-center;
+
+  & > :not(.action-button__loader) {
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      transform var(--motion-move-duration) var(--motion-move-ease);
+  }
+
+  .action-button[data-status="pending"] & > :not(.action-button__loader),
+  .action-button[data-status="done"] & > :not(.action-button__loader) {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > :not(.action-button__loader) {
+      transition: none;
+    }
+  }
+}
+
+.action-button__loader {
+  @apply absolute inset-0 size-full overflow-visible;
+
+  &:not([data-loader-line]) {
+    visibility: hidden;
+  }
+
+  /* The script counts on this time and on linear. */
+  &[data-loader-line="spin"] {
+    animation: action-button-turn 720ms linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-loader-line="spin"] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes action-button-turn {
+  to {
+    rotate: -360deg;
+  }
+}
+
+.action-button__room {
+  @apply inline-grid justify-items-center;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.action-button__size {
+  visibility: hidden;
+}

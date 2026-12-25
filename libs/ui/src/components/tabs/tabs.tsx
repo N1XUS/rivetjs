@@ -24,6 +24,7 @@
 //   indicator sets while the children render, before the automatic one is decided: `TabBody` binds the children accessor first,
 //   then the automatic indicator's) or `indicator={false}` is set on the Tab or the root. An explicit indicator that
 //   mounts later (`<Show>`, lazy children) sets the flag's `late` signal: the automatic one hides (never two indicators).
+// - Rivet: `isAnimated` / `isSwipeable` = the cdk `motion` (`tabs-motion.ts`, loaded on demand); `data-tabs-motion` says so in the markup.
 import { SelectionIndicator as SelectionIndicatorPrimitive, SelectionIndicatorContext } from "@rivetjs/cdk/selection-indicator";
 import type { SelectionIndicatorProps as SelectionIndicatorPrimitiveProps } from "@rivetjs/cdk/selection-indicator";
 import { Tab as TabPrimitive, TabList as TabListPrimitive, TabPanel as TabPanelPrimitive, Tabs as TabsPrimitive } from "@rivetjs/cdk/tabs";
@@ -52,6 +53,7 @@ import type { DOMRenderFunction, DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import { ScrollShadow } from "../scroll-shadow/index.ts";
+import { moveTabs } from "./tabs-motion.ts";
 
 type Orientation = "horizontal" | "vertical";
 
@@ -95,10 +97,23 @@ const ListContainerContext = createContext<ListContainerInjectedProps | null>(nu
 interface TabsRootProps extends Omit<TabsPrimitiveProps, "items" | "tab" | "panel">, TabsVariants {
   /** Rivet: `false` turns off the indicator every `Tabs.Tab` appends. @default true */
   indicator?: boolean;
+  /**
+   * The mark glides to the chosen tab, the content comes from its side, and the mark can be pulled. `false`: everything changes at once.
+   *
+   * @default true
+   */
+  isAnimated?: boolean;
+  /**
+   * On touch screens a finger pulls the content to the next tab. Not for vertical tabs, tabs that are links, and not when the finger starts on
+   * something that goes sideways itself.
+   *
+   * @default true
+   */
+  isSwipeable?: boolean;
 }
 
 const TabsRoot = (props: TabsRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["align", "children", "class", "indicator", "orientation", "variant"]);
+  const [local, rest] = splitLive(props, ["align", "children", "class", "indicator", "isAnimated", "isSwipeable", "orientation", "variant"]);
   const orientation: Orientation = local.orientation ?? "horizontal";
   const contextValue: TabsContext = {
     orientation,
@@ -115,9 +130,27 @@ const TabsRoot = (props: TabsRootProps): JSX.Element => {
   };
   const classOf = () => composeTwRenderProps(local.class as never, slotsFor(local.align, local.variant).base()) as string | ((v: TabsRenderProps) => string);
   const cls = hasLiveProp(local, ["align", "class", "variant"]) ? (values: TabsRenderProps) => renderClass(classOf(), values) : classOf();
+  const isAnimated = () => local.isAnimated !== false;
+  const isSwipeable = () => local.isSwipeable !== false;
+  const motion = moveTabs({
+    get isDisabled() {
+      return !isAnimated();
+    },
+    get isSwipeable() {
+      return isSwipeable();
+    },
+    indicator: "[data-slot=tabs-indicator]",
+  });
   // A function: Rivet JSX builds nodes eagerly, the tabs must be created inside the provider.
   const content = () => (
-    <TabsPrimitive {...rest} class={cls as never} data-slot="tabs" orientation={orientation}>
+    <TabsPrimitive
+      motion={motion}
+      {...rest}
+      class={cls as never}
+      data-slot="tabs"
+      data-tabs-motion={isAnimated() ? (isSwipeable() ? "swipe" : "") : undefined}
+      orientation={orientation}
+    >
       {local.children as never}
     </TabsPrimitive>
   );
@@ -221,7 +254,8 @@ const TabList = <T extends object>(props: TabListProps<T>): JSX.Element => {
       data-slot="tabs-list"
       render={(listProps: Record<string, any>) => (
         <dom.div class={containerCls} data-slot="tabs-list-container" render={containerRender as never} {...(containerRest as {})}>
-          <ScrollShadow hideScrollBar class={scrollerClass} orientation={isVertical ? "vertical" : "horizontal"} size={64}>
+          {/* `offset`: with less than that hidden, only the padding of the last tab is, and an arrow would stand on its words. */}
+          <ScrollShadow hideScrollBar class={scrollerClass} orientation={isVertical ? "vertical" : "horizontal"} offset={12} size={64}>
             <div {...listProps} />
           </ScrollShadow>
 

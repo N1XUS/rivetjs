@@ -5,7 +5,10 @@
 //   boolean, as upstream); `setIsYearPickerOpen` is an inline arrow over that state (resumable). `calendarRef` is a `ref()` signal
 //   (accessor `() => element`) instead of a React `RefObject`. Rivet-only `isOpen` accessor: parts bind it (`data-open={() => …}`) so the
 //   binding re-runs on change without re-creating the part.
+import type { CalendarViews } from "@rivetjs/cdk/calendar/views";
 import { createContext, useContext } from "@rivetjs/reactivity";
+
+import type { CalendarExpansion } from "../calendar-view/use-views.ts";
 
 /* -------------------------------------------------------------------------------------------------
  * YearPickerContext
@@ -22,6 +25,12 @@ interface YearPickerContextValue {
   calendarGridSlot: "calendar-grid" | "range-calendar-grid";
   /** Rivet: accessor of `isYearPickerOpen` for bindings. @internal */
   isOpen: () => boolean;
+  /** Rivet: days, months, years (`../calendar-view`). @internal */
+  views: CalendarViews;
+  /** Rivet: of a calendar that opens from a week to its month. @internal */
+  expansion?: CalendarExpansion | undefined;
+  /** Rivet: `isAnimated` of the calendar. Reads. @internal */
+  isAnimated: () => boolean;
 }
 
 const YearPickerContext = createContext<YearPickerContextValue | null>(null);

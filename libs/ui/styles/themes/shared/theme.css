@@ -65,6 +65,9 @@
   --color-default-hover: var(--default-hover);
   --color-accent-hover: var(--accent-hover);
   --color-success-hover: var(--success-hover);
+  /* Rivet: green that carries white marks and words (4.5:1), from the theme's own green (TW-222). */
+  --color-success-strong: oklch(from var(--success) min(l, 0.54) min(c, 0.145) h);
+  --color-success-strong-foreground: white;
   --color-warning-hover: var(--warning-hover);
   --color-danger-hover: var(--danger-hover);
 

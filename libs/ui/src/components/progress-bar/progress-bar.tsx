@@ -8,14 +8,17 @@
 //   module-level memo (`slotsFor`, key `${color}|${size}`), `undefined` outside a `ProgressBar` (= upstream `slots?.x`).
 // - Live props: `value` / `minValue` / `maxValue` / `valueLabel` / `isIndeterminate` reach cdk as live getters (cdk keeps
 //   them live), `class` / `color` / `size` make the cdk `class` a
-//   render-prop function (`renderClass`); the fill width and the output text are bindings over `state`, so a value change updates
+//   render-prop function (`renderClass`); the fill share and the output text are bindings over `state`, so a value change updates
 //   them in place (no re-created nodes).
 // - Function children: `typeof children === "function"` → `!isSlot(children)` (Rivet JSX children are compiler slots).
 // - `Output`: `children ?? state?.valueText` → the default text only when no children are given (Rivet children are slots; see
 //   `../../../CLAUDE.md` Known diffs for `children ??`).
 // - Bodies cast `props` to the default-element shape before splitting (upstream casts `props as any`).
+// - Motion (docs/design/specs/2026-12-24-numbers-design.md): cdk `progressMotion` moves the fill and counts the number on one clock.
+//   It needs no state and no effect here: a page whose bars never change ships nothing.
+// - `isFailed`: the bar stays where it got to, in red, whatever `color` it has.
 import type { ProgressBarProps as ProgressBarPrimitiveProps, ProgressBarRenderProps } from "@rivetjs/cdk/progress-bar";
-import { ProgressBar as ProgressBarPrimitive } from "@rivetjs/cdk/progress-bar";
+import { ProgressBar as ProgressBarPrimitive, progressMotion } from "@rivetjs/cdk/progress-bar";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -54,10 +57,23 @@ const slotsOf = (context: ProgressBarContext): ProgressBarSlots | undefined =>
 /* -------------------------------------------------------------------------------------------------
  * ProgressBar Root
  * -----------------------------------------------------------------------------------------------*/
-interface ProgressBarRootProps extends ProgressBarPrimitiveProps, ProgressBarVariants {}
+interface ProgressBarRootProps extends Omit<ProgressBarPrimitiveProps, "motion">, ProgressBarVariants {
+  /**
+   * The bar runs to a new value and the number counts along. The value is there at once either way. Read once at mount.
+   * @default true
+   */
+  isAnimated?: boolean;
+  /**
+   * The work has stopped before its end: the bar stays where it got to and turns red, also when the value was unknown.
+   * @default false
+   */
+  isFailed?: boolean;
+}
+
+const MOTION = progressMotion({ fill: "[data-slot=progress-bar-fill]", output: "[data-slot=progress-bar-output]" });
 
 const STYLE_PROPS = ["class", "color", "size"] as const;
-const OWN_PROPS = ["children", ...STYLE_PROPS, "value", "minValue", "maxValue", "valueLabel", "isIndeterminate"] as const;
+const OWN_PROPS = ["children", ...STYLE_PROPS, "value", "minValue", "maxValue", "valueLabel", "isIndeterminate", "isAnimated", "isFailed"] as const;
 
 const ProgressBarRoot = (props: ProgressBarRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, OWN_PROPS);
@@ -69,12 +85,14 @@ const ProgressBarRoot = (props: ProgressBarRootProps): JSX.Element => {
   return (
     <ProgressBarPrimitive
       data-slot="progress-bar"
+      data-failed={local.isFailed ? "true" : undefined}
       {...rest}
+      motion={local.isAnimated === false ? undefined : MOTION}
       value={local.value as never}
       minValue={local.minValue as never}
       maxValue={local.maxValue as never}
       valueLabel={local.valueLabel as never}
-      isIndeterminate={local.isIndeterminate as never}
+      isIndeterminate={(local.isFailed ? false : local.isIndeterminate) as never}
       class={cls as never}
     >
       {(values: ProgressBarRenderProps) => {
@@ -161,7 +179,7 @@ const ProgressBarFill = <E extends keyof JSX.IntrinsicElements = "div">(props: P
       data-slot="progress-bar-fill"
       style={{
         ...local.style,
-        width: context.state?.isIndeterminate() ? undefined : `${context.state?.percentage() ?? 0}%`,
+        "--progress-bar-value": context.state?.isIndeterminate() ? undefined : (context.state?.percentage() ?? 0),
       }}
       {...rest}
     />

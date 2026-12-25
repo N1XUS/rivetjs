@@ -159,7 +159,7 @@
 }
 
 .drop-zone__file-meta {
-  @apply truncate text-xs text-muted;
+  @apply truncate text-xs text-muted tabular-nums;
 
   .drop-zone__file-item[data-status="failed"] & {
     @apply text-danger;

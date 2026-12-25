@@ -62,6 +62,39 @@
     @apply status-invalid-field;
     background-color: var(--field-focus);
   }
+
+  /* The code was right: green, from the first digit to the last. */
+  &[data-confirmed="true"] {
+    @apply bg-success-soft text-success-soft-foreground shadow-none;
+    border-color: var(--color-success-strong);
+    transition-delay: calc(var(--at, 0) * 35ms);
+  }
+
+  &:nth-child(2) {
+    --at: 1;
+  }
+  &:nth-child(3) {
+    --at: 2;
+  }
+  &:nth-child(4) {
+    --at: 3;
+  }
+  &:nth-child(5) {
+    --at: 4;
+  }
+  &:nth-child(n + 6) {
+    --at: 5;
+  }
+
+  .input-otp__group ~ .input-otp__group & {
+    --at: 3;
+  }
+  .input-otp__group ~ .input-otp__group &:nth-child(2) {
+    --at: 4;
+  }
+  .input-otp__group ~ .input-otp__group &:nth-child(n + 3) {
+    --at: 5;
+  }
 }
 
 /* Slot value */

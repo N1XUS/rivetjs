@@ -1,0 +1,89 @@
+/* -------------------------------------------------------------------------------------------------
+ * SwipeBack Component Styles
+ * Block: swipe-back; elements: __under, __dim, __page > __layer, __button (--plain | --overlay)
+ * State: [data-open], [data-swiping] on the block; `--swipe-back-progress` (0 covers all, 1 gone)
+ * Both pages fill the block; `@rivetjs/cdk/swipe-back` moves them by transform.
+ * -----------------------------------------------------------------------------------------------*/
+
+.swipe-back {
+  @apply relative isolate;
+
+  overflow: clip;
+}
+
+.swipe-back__under,
+.swipe-back__page {
+  @apply absolute inset-0 overflow-x-clip overflow-y-auto overscroll-y-contain bg-background outline-none;
+}
+
+/* `pan-y`: a sideways touch belongs to the page from the very first one, scrolling up and down stays with the browser. */
+.swipe-back__page {
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+}
+
+/* What nobody sees at rest is not painted. */
+.swipe-back[data-open]:not([data-swiping]) > .swipe-back__under,
+.swipe-back:not([data-open], [data-swiping]) > .swipe-back__page {
+  visibility: hidden;
+}
+
+.swipe-back__dim {
+  @apply pointer-events-none absolute inset-0 opacity-0;
+
+  background: var(--swipe-back-dim, black);
+}
+
+.swipe-back[data-swiping] {
+  @apply select-none;
+
+  & > .swipe-back__under,
+  & > .swipe-back__page,
+  & > .swipe-back__page .swipe-back__layer {
+    will-change: transform;
+  }
+
+  & > .swipe-back__page {
+    box-shadow:
+      0 0 0 1px var(--separator),
+      0 0 20px oklch(0.25 0.02 264 / 0.16);
+  }
+}
+
+.swipe-back__button {
+  @apply grid size-11 flex-none cursor-(--cursor-interactive) place-items-center rounded-full outline-none;
+
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  & svg {
+    @apply size-6;
+
+    @variant rtl {
+      scale: -1 1;
+    }
+  }
+}
+
+.swipe-back__button--plain {
+  @media (hover: hover) {
+    &:hover {
+      background: var(--default);
+    }
+  }
+}
+
+.swipe-back__button--overlay {
+  background: oklch(0% 0 0 / 0.56);
+  color: white;
+
+  &:focus-visible {
+    outline-color: white;
+    outline-offset: -4px;
+  }
+}

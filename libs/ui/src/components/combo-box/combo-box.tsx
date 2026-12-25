@@ -30,6 +30,7 @@ import type {
 } from "@rivetjs/cdk/combobox";
 import { Group as GroupPrimitive } from "@rivetjs/cdk/group";
 import type { GroupProps as GroupPrimitiveProps, GroupRenderProps } from "@rivetjs/cdk/group";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { useContext } from "@rivetjs/reactivity";
@@ -41,6 +42,7 @@ import { comboBoxVariants } from "../../../styles/src/components/combo-box/index
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { ListMotionContext, motionOf } from "../../utils/motion-context.ts";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { InputRoot } from "../input/input.tsx";
@@ -85,6 +87,11 @@ type ComboBoxRootProps<T extends object = object, M extends SelectionMode = "sin
     description?: Content;
     /** Auto form: FieldError content (shown while the field is invalid). */
     errorMessage?: FieldErrorRootProps["children"];
+    /**
+     * The panel comes out of the field, and the options move to their new places when they are filtered. The panel reads it once.
+     * @default true
+     */
+    isAnimated?: boolean;
   } & (
     | { items?: undefined; children?: ComboBoxPrimitiveProps<T, M>["children"] }
     | {
@@ -101,6 +108,7 @@ function ComboBoxRoot<T extends object = object, M extends SelectionMode = "sing
     "description",
     "errorMessage",
     "fullWidth",
+    "isAnimated",
     "label",
     "menuTrigger",
     "placeholder",
@@ -152,7 +160,9 @@ function ComboBoxRoot<T extends object = object, M extends SelectionMode = "sing
 
   return (
     <Provider token={ComboBoxContext} value={contextValue}>
-      {content()}
+      <Provider token={ListMotionContext} value={motionOf(local)}>
+        {content()}
+      </Provider>
     </Provider>
   );
 }
@@ -223,18 +233,31 @@ const ComboBoxTrigger = (props: ComboBoxTriggerProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * ComboBox Popover
  * -----------------------------------------------------------------------------------------------*/
-interface ComboBoxPopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+interface ComboBoxPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
   children: Content;
+  /**
+   * The panel comes out of the field and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * @default `isAnimated` of the ComboBox, else true
+   */
+  isAnimated?: boolean;
 }
 
 const ComboBoxPopover = (props: ComboBoxPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(ComboBoxContext);
+  const field = useContext(ListMotionContext);
+  const motion = (local.isAnimated ?? field.isAnimated) === false ? undefined : attachPanelMotion;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
   const content = () => (
-    <PopoverPrimitive {...(rest as PopoverPrimitiveProps)} class={cls as never} data-slot="combo-box-popover" placement={local.placement ?? "bottom"}>
+    <PopoverPrimitive
+      {...(rest as PopoverPrimitiveProps)}
+      class={cls as never}
+      data-slot="combo-box-popover"
+      motion={motion}
+      placement={local.placement ?? "bottom"}
+    >
       {local.children}
     </PopoverPrimitive>
   );

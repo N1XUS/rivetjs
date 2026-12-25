@@ -5,13 +5,17 @@
 //   follows) or shows its children; `Kpi.Trend` is the ui TrendChip.
 // - UI-PORT S7: `.Content` (value + trend side by side), `.Progress` (`value` 0…100, `status`), `.Actions` (a corner slot
 //   for your own Button / Dropdown), `.Separator` (edge to edge), `.Icon` `status` (success / warning / danger tint).
-// - Pure markup: no state, no script. The root provides `SurfaceContext` so nested ui parts pick the surface.
-import type { JSX } from "@rivetjs/runtime/jsx-runtime";
+// - Motion (docs/design/specs/2026-12-24-numbers-design.md): the digits roll first, then the chip follows. `isPending`: the old figures stay
+//   and turn pale if the new ones take longer than a moment.
+// - Pure markup: no state, no script while nothing changes. The root provides `SurfaceContext` so nested ui parts pick the surface.
+import { bindRef } from "@rivetjs/runtime/dom";
+import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { KpiVariants } from "../../../styles/src/components/kpi/index.ts";
 import { kpiVariants } from "../../../styles/src/components/kpi/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
+import { rolledText } from "../../utils/rolled-text.ts";
 import { cachedIntl } from "@rivetjs/cdk/i18n/intl-cache";
 import { TrendChipRoot } from "../trend-chip/trend-chip.tsx";
 import type { TrendChipProps } from "../trend-chip/trend-chip.tsx";
@@ -21,12 +25,21 @@ const SLOTS = kpiVariants();
 
 type DivProps = Omit<JSX.IntrinsicElements["div"], "class"> & { class?: string };
 
-interface KpiRootProps extends DivProps, KpiVariants {}
+interface KpiRootProps extends DivProps, KpiVariants {
+  /** New figures are on their way: the old ones stay and turn pale. */
+  isPending?: boolean;
+}
 
 const KpiRoot = (props: KpiRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "variant"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isPending", "variant"]);
   return (
-    <div class={kpiVariants({ variant: local.variant }).base({ class: local.class })} data-slot="kpi" {...rest}>
+    <div
+      class={kpiVariants({ variant: local.variant }).base({ class: local.class })}
+      data-slot="kpi"
+      data-pending={local.isPending ? "true" : undefined}
+      aria-busy={local.isPending ? "true" : undefined}
+      {...rest}
+    >
       {local.children}
     </div>
   );
@@ -78,7 +91,7 @@ interface KpiProgressProps extends DivProps {
 
 const KpiProgress = (props: KpiProgressProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "value", "status", "aria-label"]);
-  const value = Math.max(0, Math.min(100, local.value));
+  const value = () => Math.max(0, Math.min(100, local.value));
   return (
     <div
       class={composeSlotClassName(SLOTS.progress, local.class)}
@@ -88,8 +101,8 @@ const KpiProgress = (props: KpiProgressProps): JSX.Element => {
       aria-label={local["aria-label"] ?? "Progress"}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={value}
-      style={{ "--kpi-progress": `${value}%` }}
+      aria-valuenow={value()}
+      style={{ "--kpi-progress": `${value()}%` }}
       {...rest}
     >
       <div class={SLOTS.progressBar()} />
@@ -120,20 +133,31 @@ interface KpiValueProps extends Omit<JSX.IntrinsicElements["span"], "class"> {
   formatOptions?: Intl.NumberFormatOptions;
   /** @default "en-US" */
   locale?: string;
+  /**
+   * Digits roll to a new value. Read once at mount.
+   * @default true
+   */
+  isAnimated?: boolean;
   class?: string;
 }
 
 const KpiValue = (props: KpiValueProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "value", "formatOptions", "locale"]);
-  // Plain data only in the binding (an Intl.NumberFormat instance is not a resumable capture); formatters are
-  // cached per locale + options (`cachedIntl`), so a render / binding run costs a `format` call only.
-  const locale = local.locale ?? "en-US";
-  const options = local.formatOptions;
-  const v = local.value;
-  const text = typeof v === "number" ? cachedIntl(Intl.NumberFormat, locale, options).format(v) : undefined;
+  const [local, rest] = splitLive(props, ["children", "class", "value", "formatOptions", "locale", "isAnimated", "ref"]);
+  const digits = rolledText({ isStill: local.isAnimated === false });
+  // Formatters are cached per locale + options (`cachedIntl`), so a binding run costs a `format` call only.
+  const shown = (): Content => {
+    const value = typeof local.value === "function" ? local.value() : local.value;
+    if (value === undefined) return digits.show(local.children);
+    return digits.show(cachedIntl(Intl.NumberFormat, local.locale ?? "en-US", local.formatOptions).format(value), value);
+  };
   return (
-    <span class={composeSlotClassName(SLOTS.value, local.class)} data-slot="kpi-value" {...rest}>
-      {text ?? (typeof v === "function" ? cachedIntl(Intl.NumberFormat, locale, options).format(v()) : local.children)}
+    <span
+      class={composeSlotClassName(SLOTS.value, local.class)}
+      data-slot="kpi-value"
+      {...rest}
+      ref={(element) => (digits.on(element), bindRef(element, local.ref as never))}
+    >
+      {shown()}
     </span>
   );
 };

@@ -14,10 +14,11 @@
 @layer components {
   .menu {
     gap: var(--spacing, .25rem);
-    width: 100%;
-    padding: var(--spacing, .25rem);
     --tw-outline-style: none;
-    --r-inner: initial;
+    --menu-padding: var(--spacing);
+    --r-inner: max(var(--r-min, 0px), calc(var(--menu-radius, min(32px, var(--radius-3xl))) - var(--menu-padding)));
+    width: 100%;
+    padding: var(--menu-padding);
     outline-style: none;
     flex-direction: column;
     display: flex;

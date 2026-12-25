@@ -37,7 +37,7 @@ import type {
   RangeCalendarProps as RACRangeCalendarProps,
   RangeCalendarRenderProps,
 } from "@rivetjs/cdk/calendar";
-import type { DateValue } from "@rivetjs/cdk/date";
+import type { DateDuration, DateValue } from "@rivetjs/cdk/date";
 import { useLocale } from "@rivetjs/cdk/i18n";
 import { controllable, setControlledValue } from "@rivetjs/cdk/interactions";
 import { Icon } from "@rivetjs/kit/icon";
@@ -53,6 +53,8 @@ import type { RangeCalendarVariants } from "../../../styles/src/components/range
 import { rangeCalendarVariants } from "../../../styles/src/components/range-calendar/index.ts";
 import { CalendarDayViewGridBody, CalendarDayViewGridHeader, defaultBounds } from "../calendar/calendar.tsx";
 import { useCalendarOrRangeState } from "../calendar-year-picker/use-calendar-state.ts";
+import { viewsOf } from "../calendar-view/use-views.ts";
+import type { CalendarViewProps } from "../calendar-view/use-views.ts";
 import { YearPickerContext } from "../calendar-year-picker/year-picker-context.ts";
 import type { YearPickerContextValue } from "../calendar-year-picker/year-picker-context.ts";
 import type { DayOfWeek } from "../../utils/calendar.ts";
@@ -61,6 +63,7 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { dateProp } from "../../utils/date-value.ts";
 import { accessorIfLive, hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { moveRange } from "./range-calendar-motion.ts";
 
 /* -------------------------------------------------------------------------------------------------
  * Calendar Context
@@ -88,12 +91,19 @@ const rootSlots = (): RangeCalendarSlots => (SLOTS ??= rangeCalendarVariants());
 /* -------------------------------------------------------------------------------------------------
  * Calendar Root
  * -----------------------------------------------------------------------------------------------*/
-interface RangeCalendarRootProps<T extends DateValue = DateValue> extends Omit<RACRangeCalendarProps<T>, "firstDayOfWeek">, RangeCalendarVariants {
+interface RangeCalendarRootProps<T extends DateValue = DateValue>
+  extends Omit<RACRangeCalendarProps<T>, "firstDayOfWeek" | "motion" | "views" | "visibleDuration">, RangeCalendarVariants, CalendarViewProps {
+  /** The amount of days that will be displayed at once. This affects how pagination works. @default { months: 1 } */
+  visibleDuration?: DateDuration;
   firstDayOfWeek?: DayOfWeek;
   /** Whether the year picker is open (a value, or a Signal: two-way). */
   isYearPickerOpen?: boolean | Signal<boolean>;
   onYearPickerOpenChange?: (isYearPickerOpen: boolean) => void;
   defaultYearPickerOpen?: boolean;
+  /** Months slide, the title turns, the band of the range runs to its new days and its ends glide. `false`: everything changes at once. @default true */
+  isAnimated?: boolean;
+  /** Months follow a finger that moves sideways. Needs `isAnimated`. @default true */
+  isSwipeable?: boolean;
 }
 
 /** The cdk value props in their string form (`dateProp`); only the props that were passed (cdk tells controlled by `!== undefined`). */
@@ -112,14 +122,19 @@ function RangeCalendarRoot<T extends DateValue = DateValue>(props: RangeCalendar
     "class",
     "defaultFocusedValue",
     "defaultValue",
+    "defaultView",
     "defaultYearPickerOpen",
     "firstDayOfWeek",
     "focusedValue",
+    "isAnimated",
+    "isSwipeable",
     "isYearPickerOpen",
     "maxValue",
     "minValue",
+    "onViewChange",
     "onYearPickerOpenChange",
     "value",
+    "view",
     "visibleDuration",
   ]);
   const visibleDuration = local.visibleDuration;
@@ -142,6 +157,8 @@ function RangeCalendarRoot<T extends DateValue = DateValue>(props: RangeCalendar
     dayView: isDayView && visibleDays != null ? { days: visibleDays, firstDayOfWeek } : undefined,
     inRangeCalendar: true,
   };
+  const isAnimated = () => local.isAnimated !== false;
+  const views = viewsOf(local);
   const yearPickerContext: YearPickerContextValue = {
     calendarGridSlot: "range-calendar-grid",
     get isYearPickerOpen() {
@@ -150,7 +167,18 @@ function RangeCalendarRoot<T extends DateValue = DateValue>(props: RangeCalendar
     isOpen: () => yearPickerOpen.value(),
     setIsYearPickerOpen: (open: boolean) => setControlledValue(yearPickerOpen, open),
     calendarRef: () => calendarRef(),
+    views,
+    isAnimated,
   };
+  const motion = moveRange({
+    get isDisabled() {
+      return !isAnimated();
+    },
+    get isSwipeable() {
+      return local.isSwipeable !== false;
+    },
+    titles: "[data-slot=range-calendar-heading], [data-slot=calendar-year-picker-trigger-heading], [data-slot=calendar-view-title]",
+  });
   const classOf = () =>
     composeTwRenderProps(local.class as never, cx(rootSlots().base(), isWeekView && "range-calendar--week-view", isDayView && "range-calendar--day-view"));
   const cls = hasLiveProp(local, ["class"]) ? (values: RangeCalendarRenderProps) => renderClass(classOf(), values) : classOf();
@@ -158,6 +186,11 @@ function RangeCalendarRoot<T extends DateValue = DateValue>(props: RangeCalendar
     <RangeCalendarPrimitive
       ref={calendarRef}
       data-slot="range-calendar"
+      data-year-picker-open={yearPickerOpen.value() ? "" : undefined}
+      data-calendar-motion={isAnimated() ? "range" : undefined}
+      data-view={views.view() === "days" ? undefined : views.view()}
+      motion={motion}
+      views={views}
       firstDayOfWeek={firstDayOfWeek}
       maxValue={maxValue}
       minValue={minValue}
@@ -206,13 +239,14 @@ const RangeCalendarHeader = <E extends keyof JSX.IntrinsicElements = "header">(p
 interface RangeCalendarHeadingProps extends CalendarHeadingPrimitiveProps {}
 
 const RangeCalendarHeading = (props: RangeCalendarHeadingProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
+  const [local, rest] = splitLive(props, ["class", "format"]);
   const context = useContext(RangeCalendarContext);
 
   return (
     <CalendarHeadingPrimitive
       data-slot="range-calendar-heading"
       {...(rest as object)}
+      format={local.format ?? "months"}
       class={composeSlotClassName(slotsOf(context)?.heading, local.class as string)}
     />
   );

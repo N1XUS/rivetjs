@@ -1,0 +1,362 @@
+/* -------------------------------------------------------------------------------------------------
+ * BlindControl Component Styles
+ * Block: blind-control; elements: __scene > (__floor > __light, __window > (__view, __slats > (__slat, __cords, __rail), __pull > (__line, __grip),
+ * __input)), __status (__retry, __live), __stops > __stop
+ * State: [data-face="ok" | "asked" | "unanswered"], __window[data-held]
+ * Numbers, 0 to 1: --blind-control-open (where the blind is), --blind-control-asked (where the rail was pulled to), --blind-control-tilt
+ * (how far the slats are shut). Slats hang at even steps until the rail lifts them, then they pile up on it. The gaps between them throw
+ * the light on the floor.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Glides at the speed of a motor, and everything below is calculated from it. */
+@property --blind-control-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Lengths, worked out once per slat. Unregistered, each would be pasted as text into the next one: twice the work in every frame. */
+@property --blind-control-step {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --blind-control-full {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --blind-control-bar {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --blind-control-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --blind-control-y2 {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --blind-control-tall {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* The only one that the line in `::after` reads, so it is handed down. */
+@property --blind-control-seam {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --blind-control-from {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --blind-control-to {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.blind-control {
+  @apply relative w-full min-w-0 overflow-hidden pb-4 text-foreground;
+
+  --blind-control-floor: color-mix(in oklab, var(--foreground) 7%, var(--surface));
+  --blind-control-light: rgb(255 214 132 / 0.62);
+  --blind-control-slat: #f6f6f8;
+  --blind-control-slat-shade: #d6d6dd;
+  --blind-control-edge: rgb(24 24 27 / 0.13);
+  --blind-control-rail: #fbfbfc;
+  --blind-control-dim: transparent;
+  --blind-control-pale: rgb(255 255 255 / 0.75);
+  --blind-control-grip: #7b7b85;
+  --blind-control-view: linear-gradient(#a9cdf2, #dcebf8 62%, #f3efe4);
+  /* The wall, and the floor from 14 px below the window. */
+  background: linear-gradient(var(--surface) 266px, var(--blind-control-floor) 266px);
+  border-radius: 24px;
+}
+
+.dark .blind-control,
+[data-theme="dark"] .blind-control {
+  --blind-control-light: rgb(255 205 140 / 0.3);
+  --blind-control-slat: #56565f;
+  --blind-control-slat-shade: #3a3a41;
+  --blind-control-edge: rgb(0 0 0 / 0.34);
+  --blind-control-rail: #6a6a74;
+  --blind-control-dim: rgb(8 8 12 / 0.25);
+  --blind-control-pale: rgb(255 255 255 / 0.5);
+  --blind-control-grip: #c9c9d1;
+  --blind-control-view: linear-gradient(#5f86b4, #93abc4 62%, #b7ad9a);
+}
+
+.blind-control__scene {
+  @apply relative;
+
+  /* Window 232 high, 15 slats, 3 px each in a pile. */
+  --blind-control-height: 232px;
+  --blind-control-step: calc((var(--blind-control-height) - 6px) / 15);
+  --blind-control-full: calc(var(--blind-control-step) * 1.06);
+  --blind-control-bar: calc(52px + (1 - var(--blind-control-open)) * 174px);
+  height: calc(20px + var(--blind-control-height) + 14px + 86px);
+  transition: --blind-control-open var(--blind-control-time, 0ms) linear;
+  @apply motion-reduce:transition-none;
+}
+
+.blind-control__window {
+  @apply absolute inset-x-5 top-5 mx-auto overflow-hidden bg-cover;
+
+  max-width: 420px;
+  height: var(--blind-control-height);
+  border-radius: 14px;
+  background-image: var(--blind-control-view);
+  background-position: 50% 60%;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:has(> .blind-control__input:focus-visible) {
+    @apply status-focused;
+  }
+
+  .blind-control[data-disabled="true"] & {
+    @apply status-disabled;
+  }
+}
+
+/* Not a background from the script: a style with `url()` in it is refused. */
+.blind-control__view {
+  @apply pointer-events-none absolute inset-0 size-full max-w-none object-cover;
+
+  object-position: 50% 60%;
+}
+
+/* The slats --------------------------------------------------------------------------------- */
+.blind-control__slats {
+  @apply pointer-events-none absolute inset-0;
+
+  background: var(--blind-control-dim);
+}
+
+.blind-control__slat,
+.blind-control__light {
+  /* Top of this slat, top of the next one, and how much of it is seen. */
+  --blind-control-y: min(calc((var(--i) + 0.15) * var(--blind-control-step)), calc(var(--blind-control-bar) - (15 - var(--i)) * 3px));
+  --blind-control-y2: min(calc((var(--i) + 1.15) * var(--blind-control-step)), calc(var(--blind-control-bar) - (14 - var(--i)) * 3px));
+  --blind-control-tall: min(max(2.4px, calc(var(--blind-control-full) * var(--blind-control-tilt))), calc(var(--blind-control-y2) - var(--blind-control-y) + 1px));
+
+  &[data-part="last"] {
+    --blind-control-y2: calc(var(--blind-control-bar) - 1px);
+  }
+}
+
+.blind-control__slat {
+  @apply absolute inset-x-0 top-0;
+
+  /* The line on its lower edge, always just above the next slat: shut slats stay slats. */
+  --blind-control-seam: calc(min(var(--blind-control-tall), var(--blind-control-y2) - var(--blind-control-y)) - 1px);
+  height: var(--blind-control-full);
+  background: color-mix(in srgb, var(--blind-control-slat) calc(var(--blind-control-tilt) * 100%), var(--blind-control-slat-shade));
+  clip-path: inset(0 0 calc(var(--blind-control-full) - var(--blind-control-tall)) 0);
+  transform: translateY(var(--blind-control-y));
+
+  &::after {
+    content: "";
+    @apply absolute inset-x-0 top-0;
+
+    height: 1px;
+    background: var(--blind-control-edge);
+    transform: translateY(var(--blind-control-seam));
+  }
+}
+
+.blind-control__cords {
+  @apply absolute inset-0;
+
+  background:
+    linear-gradient(var(--blind-control-edge), var(--blind-control-edge)) 18% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--blind-control-edge), var(--blind-control-edge)) 82% 0 / 1px 100% no-repeat;
+  clip-path: inset(0 0 calc(var(--blind-control-height) - var(--blind-control-bar)) 0);
+}
+
+.blind-control__rail {
+  @apply absolute inset-x-0 top-0;
+
+  height: 8px;
+  background: var(--blind-control-rail);
+  box-shadow: 0 1px 0 var(--blind-control-edge);
+  transform: translateY(calc(var(--blind-control-bar) - 2px));
+}
+
+/* What was asked: the grip stands there, and a pale line until the blind has come. */
+.blind-control__pull {
+  @apply absolute inset-x-0 top-0;
+
+  --blind-control-wish: calc(52px + (1 - var(--blind-control-asked)) * 174px);
+  height: 52px;
+  transform: translateY(calc(var(--blind-control-wish) - 24px));
+  touch-action: none;
+  transition: transform var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  /* Under the finger it is where the finger is. */
+  .blind-control__window[data-held] & {
+    transition: none;
+  }
+}
+
+.blind-control__line {
+  @apply absolute inset-x-0;
+
+  top: 24px;
+  height: 3px;
+  background: var(--blind-control-pale);
+  opacity: 0;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .blind-control[data-face="asked"] & {
+    opacity: 1;
+  }
+}
+
+.blind-control__grip {
+  @apply absolute left-1/2;
+
+  top: 23.5px;
+  width: 44px;
+  height: 5px;
+  margin-inline-start: -22px;
+  border-radius: 2.5px;
+  background: var(--blind-control-grip);
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-indicator-duration) var(--motion-indicator-ease);
+  @apply motion-reduce:transition-none;
+
+  .blind-control__window[data-held] & {
+    @apply bg-accent;
+
+    scale: 1.14 1;
+  }
+}
+
+/* The light --------------------------------------------------------------------------------- */
+.blind-control__floor {
+  @apply absolute inset-x-0 bottom-0 overflow-hidden;
+
+  height: 86px;
+}
+
+/* A strip of the window from --blind-control-from to --blind-control-to, laid on the floor: further away is lower, wider and more to the side. */
+.blind-control__light {
+  @apply absolute top-0 mx-auto;
+
+  --blind-control-from: calc(var(--blind-control-y) + var(--blind-control-tall));
+  --blind-control-to: max(var(--blind-control-from), var(--blind-control-y2));
+  --y1: calc((var(--blind-control-height) - var(--blind-control-from)) * 0.3276 + 10px);
+  --y2: calc((var(--blind-control-height) - var(--blind-control-to)) * 0.3276 + 10px);
+  --l1: calc(34px + (var(--blind-control-height) - var(--blind-control-from)) * 0.0517);
+  --l2: calc(34px + (var(--blind-control-height) - var(--blind-control-to)) * 0.0517);
+  --r1: calc(100% - 34px + (var(--blind-control-height) - var(--blind-control-from)) * 0.1379);
+  --r2: calc(100% - 34px + (var(--blind-control-height) - var(--blind-control-to)) * 0.1379);
+  inset-inline: 0;
+  max-width: 460px;
+  height: 86px;
+  background: var(--blind-control-light);
+  clip-path: polygon(var(--l2) var(--y2), var(--r2) var(--y2), var(--r1) var(--y1), var(--l1) var(--y1));
+
+  &[data-part="gap"] {
+    --blind-control-from: calc(var(--blind-control-bar) + 5px);
+    --blind-control-to: max(var(--blind-control-from), var(--blind-control-height));
+  }
+}
+
+.blind-control__input {
+  @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}
+
+/* The words --------------------------------------------------------------------------------- */
+.blind-control__status {
+  @apply flex items-center justify-center gap-2 text-center text-muted;
+
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .blind-control[data-face="unanswered"] & {
+    @apply text-danger-soft-foreground;
+  }
+}
+
+.blind-control__retry {
+  @apply relative -my-1 cursor-pointer touch-target rounded-lg px-1.5 py-1 font-medium text-accent-soft-foreground outline-none;
+
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.blind-control__live {
+  @apply sr-only;
+}
+
+.blind-control__stops {
+  @apply flex flex-wrap justify-center gap-2;
+}
+
+.blind-control__stop {
+  @apply rounded-full bg-surface px-4 font-medium whitespace-nowrap outline-none no-highlight;
+
+  height: 44px;
+  font-size: 0.9375rem;
+  cursor: var(--cursor-interactive);
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+
+  &[aria-pressed="true"] {
+    @apply bg-accent text-accent-foreground;
+  }
+}

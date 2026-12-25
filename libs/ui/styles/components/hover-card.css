@@ -10,6 +10,12 @@
 .hover-card__trigger {
   @apply inline-flex rounded-sm outline-none;
 
+  /* A long press opens the card, not the browser's text selection and its menu on top of it. */
+  @media (pointer: coarse) {
+    @apply select-none;
+    -webkit-touch-callout: none;
+  }
+
   &:focus-visible,
   &[data-focus-visible="true"] {
     @apply status-focused;
@@ -21,10 +27,12 @@
  */
 .hover-card__content {
   @apply origin-(--trigger-anchor-point) bg-overlay p-4 text-sm outline-none;
-  border-radius: min(24px, var(--radius-2xl));
+  border-radius: min(32px, var(--radius-3xl));
+  /* Nested surfaces: card radius - padding. */
+  --r-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing) * 4));
   box-shadow: var(--overlay-shadow);
 
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
 
     &[data-placement="top"] {
@@ -44,12 +52,12 @@
     }
   }
 
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out pointer-events-none;
   }
 
-  &[data-exiting="true"],
-  &[data-entering="true"] {
+  &[data-exiting="true"]:not([data-motion]),
+  &[data-entering="true"]:not([data-motion]) {
     @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
   }
 }

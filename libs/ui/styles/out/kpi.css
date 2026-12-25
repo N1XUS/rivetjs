@@ -4,10 +4,11 @@
 @layer components {
   .kpi {
     --kpi-padding: calc(var(--spacing, .25rem) * 4);
+    --kpi-radius: min(28px, var(--radius-3xl));
     gap: calc(var(--spacing, .25rem) * 2);
     min-width: 0;
     padding: var(--kpi-padding);
-    border-radius: min(28px, var(--radius-3xl));
+    border-radius: var(--kpi-radius);
     flex-direction: column;
     display: flex;
     position: relative;
@@ -108,10 +109,22 @@
   }
 
   .kpi__progress-bar {
+    --kpi-progress-way: 1;
     height: 100%;
-    width: var(--kpi-progress, 0%);
+    translate: calc((var(--kpi-progress, 0%) - 100%) * var(--kpi-progress-way));
     background-color: var(--kpi-progress-color);
+    transition: translate var(--motion-enter-duration) var(--motion-enter-ease), background-color var(--motion-state-duration) var(--motion-state-ease);
     border-radius: 3.40282e38px;
+  }
+
+  .kpi__progress-bar:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    --kpi-progress-way: -1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kpi__progress-bar {
+      transition: none;
+    }
   }
 
   .kpi__separator {
@@ -146,6 +159,25 @@
     font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
   }
 
+  [data-slot="kpi-trend"] {
+    --trend-chip-wait: calc(var(--motion-state-duration) / 2);
+  }
+
+  .kpi__value, .kpi__chart, .kpi [data-slot="kpi-trend"] {
+    transition-property: opacity, color, background-color;
+    transition-duration: var(--motion-state-duration);
+    transition-timing-function: var(--motion-state-ease);
+  }
+
+  .kpi[data-pending="true"] :is(.kpi__value, .kpi__chart, .kpi [data-slot="kpi-trend"]) {
+    opacity: .5;
+    transition-delay: var(--motion-state-duration);
+  }
+
+  .kpi:not([data-pending="true"]) [data-slot="kpi-trend"] {
+    transition-delay: 0s, var(--trend-chip-wait), var(--trend-chip-wait);
+  }
+
   .kpi__description {
     font-size: var(--text-xs, .75rem);
     line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
@@ -163,6 +195,30 @@
     border-end-end-radius: inherit;
     border-end-start-radius: inherit;
     overflow: hidden;
+  }
+
+  .kpi__chart:last-child:has(.chart__slots, .chart__bars) {
+    overflow: visible;
+  }
+
+  .kpi__chart:last-child .chart__svg:has( ~ .chart__slots) {
+    clip-path: inset(-2px 0 0 round 0 0 var(--kpi-radius) var(--kpi-radius));
+  }
+
+  .kpi__chart:last-child .chart__slot:first-child .chart__guide, .kpi__chart:last-child .chart__slot:last-child .chart__guide {
+    bottom: var(--kpi-radius);
+  }
+
+  .kpi__chart .chart__slot:first-child .chart__dot {
+    translate: 0 -50%;
+  }
+
+  .kpi__chart .chart__slot:last-child .chart__dot {
+    translate: -100% -50%;
+  }
+
+  .kpi__chart .chart__slot:last-child .chart__guide {
+    translate: -100%;
   }
 
   .kpi__footer {

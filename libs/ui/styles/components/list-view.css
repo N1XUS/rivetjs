@@ -3,6 +3,7 @@
  * ListView Component Styles
  * Block: list-view (modifiers: primary / secondary; parts: item / item-content / title / description / item-action /
  *   selection-cell / empty-state)
+ * Variables: --list-view-item-radius (outer corners of the group), --list-view-joint-radius (corners between two rows)
  * States: item [data-hovered] [data-pressed] [data-selected] [data-focus-visible] [data-disabled] [data-dragging]
  * -----------------------------------------------------------------------------------------------*/
 
@@ -22,16 +23,48 @@
   }
 }
 
-/* Primary: a grey card holding surface rows */
+/* Primary: a grey card holding surface rows. They are one group: only its first and last row follow the corners of the card, between two
+ * rows the corners are small (same share as in a group of chat messages). */
 .list-view--primary {
-  @apply gap-1 rounded-3xl bg-default p-1;
+  @apply gap-[3px] rounded-3xl bg-default p-1;
+
+  --list-view-item-radius: max(var(--r-min, 0px), calc(var(--radius-3xl) - var(--spacing)));
+  --list-view-joint-radius: calc(var(--list-view-item-radius) * 0.28);
 
   --list-view-item-bg: var(--surface);
   --list-view-item-bg-hover: color-mix(in oklab, var(--surface) 70%, var(--default));
   --list-view-item-bg-selected: color-mix(in oklab, var(--surface) 85%, var(--accent));
 
   .list-view__item {
-    @apply rounded-2xl;
+    border-radius: var(--list-view-joint-radius);
+  }
+
+  /* Virtualized rows have a holder each: the row says which one it is, the last holder in the page is the last row or out of sight. */
+  > .list-view__item:nth-child(1 of .list-view__item),
+  > .rv-Virtualizer-content .list-view__item[aria-rowindex="1"] {
+    border-start-start-radius: var(--list-view-item-radius);
+    border-start-end-radius: var(--list-view-item-radius);
+  }
+
+  > .list-view__item:nth-last-child(1 of .list-view__item),
+  > .rv-Virtualizer-content > :last-child > .list-view__item {
+    border-end-start-radius: var(--list-view-item-radius);
+    border-end-end-radius: var(--list-view-item-radius);
+  }
+}
+
+/* Virtualized: the holders of the rows are as wide as the list and as high as `rowHeight`, so the inset and the gap are inside of them. */
+.list-view--primary:has(> .rv-Virtualizer-content) {
+  padding-inline: 0;
+
+  .list-view__item {
+    width: auto;
+    height: calc(100% - 3px);
+    margin-inline: var(--spacing);
+  }
+
+  > .rv-Virtualizer-content > :last-child > .list-view__item {
+    height: 100%;
   }
 }
 
@@ -53,7 +86,9 @@
 
   background-color: var(--list-view-item-bg);
   cursor: var(--cursor-interactive);
-  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    border-radius var(--motion-move-duration) var(--motion-move-ease);
   @apply motion-reduce:transition-none;
 
   @media (hover: hover) {

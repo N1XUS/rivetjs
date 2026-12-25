@@ -1,0 +1,304 @@
+/* -------------------------------------------------------------------------------------------------
+ * ClimateDial Component Styles
+ * Block: climate-dial; elements: __rise, __sink (Veil), __stage > __ring > (__dial (RadialDial) > __inside, __dot, __day > (__hour, __time)),
+ * __stepper (NumberStepper) > __row > (__button, __text > (__status > __icons, __below > __retry, __live))
+ * State: [data-mode="heat" | "cool" | "hold"], [data-resting="true"] the ring is the day, [data-face="ok" | "asked" | "unanswered"]
+ * Angles from the script: --climate-dial-from / -to (the way still to go), --climate-dial-room, --climate-dial-hand (handle to hour).
+ * Two classes where a part of another component is changed: the order of the stylesheets does not matter then.
+ * -----------------------------------------------------------------------------------------------*/
+
+.climate-dial {
+  @apply relative isolate w-full min-w-0 overflow-hidden bg-surface p-4 text-foreground;
+
+  --climate-dial-warm: rgb(214 78 14);
+  --climate-dial-cool: rgb(11 111 232);
+  --climate-dial-calm: rgb(99 99 107);
+  --climate-dial-tone: var(--climate-dial-calm);
+  --climate-dial-day-warm: rgb(236 150 84);
+  --climate-dial-day-cold: rgb(142 172 214);
+  --climate-dial-mark: rgb(202 202 209);
+  border-radius: 24px;
+
+  &[data-mode="heat"] {
+    --climate-dial-tone: var(--climate-dial-warm);
+  }
+
+  &[data-mode="cool"] {
+    --climate-dial-tone: var(--climate-dial-cool);
+  }
+}
+
+.dark .climate-dial,
+[data-theme="dark"] .climate-dial {
+  --climate-dial-warm: rgb(255 132 66);
+  --climate-dial-cool: rgb(82 160 255);
+  --climate-dial-calm: rgb(161 161 170);
+  --climate-dial-day-warm: rgb(222 142 84);
+  --climate-dial-day-cold: rgb(88 122 170);
+  --climate-dial-mark: rgb(74 74 82);
+}
+
+/* Upside down: warm light comes from below. */
+.climate-dial__rise {
+  scale: 1 -1;
+}
+
+.climate-dial__stage {
+  @apply relative;
+
+  container-type: inline-size;
+}
+
+/* The marks of the day reach a tenth further out than the dial. */
+.climate-dial__ring {
+  @apply relative mx-auto;
+
+  --dial: min(288px, 100cqi / 1.1);
+  --u: calc(var(--dial) / 288);
+  width: var(--dial);
+  margin-block: calc(var(--dial) * 0.055);
+}
+
+.climate-dial__dial.radial-dial {
+  --radial-dial-size: var(--dial);
+  --radial-dial-mark: var(--climate-dial-mark);
+  --radial-dial-disc: var(--surface);
+
+  .radial-dial__label {
+    @apply hidden;
+  }
+
+  .radial-dial__disc {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+    transition:
+      scale var(--motion-indicator-duration) var(--motion-indicator-ease),
+      rotate var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .radial-dial__handle::before {
+    transition:
+      scale var(--motion-indicator-duration) var(--motion-indicator-ease),
+      background-color var(--motion-state-duration) var(--motion-state-ease),
+      opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  /* Colored from the room to the handle, not from the start of the scale. The tangent of `atan2` is one angle divided by the other. */
+  .radial-dial__mark {
+    --on: calc(
+      clamp(0, tan(atan2(var(--angle) - var(--climate-dial-from), 7.5deg)) + 0.5, 1) *
+        clamp(0, tan(atan2(var(--climate-dial-to) - var(--angle), 7.5deg)) + 0.5, 1)
+    );
+    background: color-mix(in oklab, var(--climate-dial-tone) calc(max(var(--on), var(--near, 0) * 0.6) * 100%), var(--climate-dial-mark));
+    transition: opacity var(--motion-indicator-duration) var(--motion-indicator-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+/* Nothing is on its way: no mark is colored. */
+.climate-dial[data-mode="hold"] .climate-dial__dial .radial-dial__mark {
+  --on: 0;
+}
+
+/* Pale: asked, and not set yet. A thermostat that answers at once never shows it. */
+.climate-dial[data-face="asked"] .climate-dial__dial .radial-dial__handle::before {
+  opacity: 0.42;
+  transition-delay: 0ms, 0ms, 250ms;
+}
+
+.climate-dial__inside {
+  @apply text-muted;
+
+  font-size: max(13px, calc(15 * var(--u)));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.climate-dial__dot {
+  @apply absolute top-1/2 left-1/2 rounded-full;
+
+  background: var(--climate-dial-calm);
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  margin: calc(-4 * var(--u));
+  transform: rotate(var(--climate-dial-room)) translateY(calc(-151 * var(--u)));
+  transition:
+    transform var(--motion-move-duration) linear,
+    opacity var(--motion-indicator-duration) var(--motion-indicator-ease);
+  @apply motion-reduce:transition-none;
+
+  &[hidden] {
+    @apply hidden;
+  }
+}
+
+/* The day ----------------------------------------------------------------------------------- */
+.climate-dial__day {
+  @apply pointer-events-none absolute inset-0;
+}
+
+/* As long as a mark ever gets, from radius 118 to 160. What shows of it is a clip, so its ends stay round while it grows out of the mark
+   of the dial at the same place. */
+.climate-dial__hour {
+  @apply absolute top-1/2 left-1/2;
+
+  --tone: color-mix(in oklab, var(--climate-dial-day-warm) calc(var(--warm) * 100%), var(--climate-dial-day-cold));
+  width: calc(3.4 * var(--u));
+  height: calc(42 * var(--u));
+  background: var(--tone);
+  clip-path: inset(calc(30 * var(--u)) 0 0 0 round calc(1.7 * var(--u)));
+  opacity: 0;
+  transform: rotate(var(--angle)) translate(-50%, calc(-160 * var(--u)));
+  transform-origin: 0 0;
+  transition:
+    clip-path var(--motion-indicator-duration) var(--motion-indicator-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-past="true"] {
+    --tone: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--climate-dial-day-warm) calc(var(--warm) * 100%), var(--climate-dial-day-cold)) 28%,
+      var(--climate-dial-mark)
+    );
+  }
+
+  &[data-now="true"] {
+    --tone: var(--climate-dial-calm);
+    width: calc(4.2 * var(--u));
+  }
+}
+
+.climate-dial__time {
+  @apply absolute text-muted;
+
+  font-size: max(11px, calc(12 * var(--u)));
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--motion-indicator-duration) var(--motion-indicator-ease);
+  translate: -50% -50%;
+  @apply motion-reduce:transition-none;
+
+  --out: calc(101 * var(--u));
+  top: 50%;
+  left: 50%;
+
+  &[data-place="top"] {
+    top: calc(50% - var(--out));
+  }
+
+  &[data-place="bottom"] {
+    top: calc(50% + var(--out));
+  }
+
+  &[data-place="left"] {
+    left: calc(50% - var(--out));
+  }
+
+  &[data-place="right"] {
+    left: calc(50% + var(--out));
+  }
+}
+
+.climate-dial[data-resting="true"] {
+  .climate-dial__hour {
+    clip-path: inset(calc((42 - var(--long)) * var(--u)) 0 0 0 round calc(1.7 * var(--u)));
+    opacity: 1;
+    transition:
+      clip-path var(--motion-enter-duration) var(--motion-enter-ease) calc((1 - var(--away)) * var(--motion-enter-duration)),
+      opacity var(--motion-state-duration) var(--motion-state-ease) calc((1 - var(--away)) * var(--motion-enter-duration));
+    @apply motion-reduce:transition-none;
+  }
+
+  .climate-dial__time {
+    opacity: 1;
+  }
+
+  .climate-dial__dot,
+  .climate-dial__dial .radial-dial__mark {
+    opacity: 0;
+  }
+
+  .climate-dial__dial .radial-dial__disc {
+    rotate: var(--climate-dial-hand);
+  }
+}
+
+/* The words --------------------------------------------------------------------------------- */
+.climate-dial__stepper.number-stepper {
+  @apply mt-4 flex w-full;
+}
+
+.climate-dial__row.number-stepper__group {
+  @apply flex h-auto w-full gap-2 rounded-none bg-transparent p-0;
+}
+
+.climate-dial__button.number-stepper__button {
+  @apply bg-default shadow-none;
+
+  --number-stepper-button: 44px;
+
+  & svg {
+    @apply size-5;
+  }
+}
+
+.climate-dial__text {
+  @apply min-w-0 flex-1 text-center;
+
+  font-size: 0.9375rem;
+  line-height: 20px;
+}
+
+.climate-dial__status {
+  @apply relative inline-block max-w-full font-medium motion-reduce:transition-none tabular-nums;
+
+  /* The words change letter by letter: the colour goes over with them, not before. */
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+
+  .climate-dial[data-face="unanswered"] & {
+    @apply text-danger-soft-foreground;
+  }
+}
+
+/* Beside the words, not in their line: they stay in the middle whether there is one or not. */
+.climate-dial__icons {
+  @apply absolute top-0 grid h-5 place-items-center;
+
+  inset-inline-end: calc(100% + 6px);
+  color: var(--climate-dial-tone);
+
+  > svg {
+    @apply size-4 opacity-0;
+
+    grid-area: 1 / 1;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .climate-dial[data-mode="heat"] &:not([data-told]) > [data-mode="heat"],
+  .climate-dial[data-mode="cool"] &:not([data-told]) > [data-mode="cool"],
+  .climate-dial[data-mode="hold"] &:not([data-told]) > [data-mode="hold"] {
+    opacity: 1;
+  }
+}
+
+.climate-dial__below {
+  font-size: 0.8125rem;
+  color: color-mix(in oklab, var(--foreground) 72%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.climate-dial__retry {
+  @apply relative cursor-pointer touch-target rounded-lg px-1.5 font-medium text-accent-soft-foreground outline-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.climate-dial__live {
+  @apply sr-only;
+}

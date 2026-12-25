@@ -342,7 +342,9 @@
 }
 
 .prompt-input__queue-item {
-  @apply flex min-h-9 items-center gap-1.5 rounded-xl px-1.5 py-1 text-sm;
+  @apply flex min-h-9 items-center gap-1.5 px-1.5 py-1 text-sm;
+  /* The queue: `rounded-t-2xl`, a border of 1 px, `p-1.5` */
+  border-radius: max(var(--r-min, 0px), calc(var(--radius-2xl) - var(--spacing) * 1.5 - 1px));
 
   &:hover {
     @apply bg-default;

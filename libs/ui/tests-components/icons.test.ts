@@ -37,7 +37,7 @@ const SLOTS: Record<string, Slot> = {
     size: 14,
     stroke: ABS_2PX(14),
   },
-  "Tag md / lg icon": { route: "/icons", svg: ".tag:not(.tag--sm) svg", size: 14, stroke: ABS_2PX(14) },
+  "Tag md / lg icon": { route: "/icons", svg: ".tag:not(.tag--sm) svg", size: 13, stroke: ABS_2PX(13) },
   "Tag sm icon": { route: "/icons", svg: ".tag--sm svg", size: 12, stroke: ABS_2PX(12) },
   "SearchField clear": { route: "/visual/search-field", svg: ".search-field__clear-button [data-slot=close-button-icon]", size: 14, stroke: 2 },
   "Alert status": { route: "/visual/alert", svg: "[data-slot=alert-default-icon]", size: 16, stroke: 2 },

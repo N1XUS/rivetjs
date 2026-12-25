@@ -1,0 +1,70 @@
+/* -------------------------------------------------------------------------------------------------
+ * Transcript Component Styles
+ * Block: transcript (parts: turn > speaker / text > word, hint = keyboard help for screen readers)
+ * States: root [data-interactive="true"] (words seek), [data-started] (the recording is past its start);
+ *   word [data-spoken] (already said), [data-active] (now)
+ * -----------------------------------------------------------------------------------------------*/
+
+.transcript {
+  /* 2 px on the sides: a box that scrolls would cut the highlight of the first word. */
+  @apply relative flex min-w-0 flex-col gap-3 rounded-lg px-0.5 text-[15px] leading-[26px] text-foreground outline-none;
+
+  overflow-wrap: anywhere;
+}
+
+.transcript:focus-visible {
+  @apply status-focused;
+}
+
+.transcript__turn {
+  @apply min-w-0;
+}
+
+.transcript__speaker {
+  @apply m-0 text-[13px] leading-5 text-muted;
+}
+
+.transcript__text {
+  @apply m-0;
+}
+
+.transcript__word {
+  /* Room for the highlight without moving the text. */
+  @apply -mx-0.5 rounded-md px-0.5 py-px outline-none;
+
+  box-decoration-break: clone;
+  transition:
+    color var(--motion-state-duration) var(--motion-state-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  @apply motion-reduce:transition-none;
+}
+
+/* Once the recording runs, words wait in a quiet colour until they are said. */
+.transcript[data-started="true"] .transcript__word:not([data-spoken]) {
+  @apply text-muted;
+}
+
+.transcript__word[data-active] {
+  background: var(--accent-soft-hover);
+  color: var(--accent-soft-foreground);
+}
+
+.transcript[data-interactive="true"] .transcript__word {
+  cursor: var(--cursor-interactive);
+}
+
+@media (hover: hover) {
+  .transcript[data-interactive="true"] .transcript__word:hover:not([data-active]) {
+    background: var(--default);
+  }
+}
+
+/* Tight: the next word is one space away. */
+.transcript__word:focus-visible {
+  @apply status-focused ring-offset-0;
+}
+
+.transcript__hint {
+  @apply sr-only;
+}

@@ -26,6 +26,7 @@ import type { HeadingProps as HeadingPrimitiveProps } from "@rivetjs/cdk/heading
 import { Pressable as PressablePrimitive } from "@rivetjs/cdk/interactions/pressable";
 import { OverlayArrow } from "@rivetjs/cdk/overlay-arrow";
 import type { OverlayArrowProps } from "@rivetjs/cdk/overlay-arrow";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { createContext, useContext } from "@rivetjs/reactivity";
@@ -88,7 +89,12 @@ const PopoverRoot = (props: PopoverRootProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * Popover Content
  * -----------------------------------------------------------------------------------------------*/
-interface PopoverContentProps extends Omit<PopoverPrimitiveProps, "children">, PopoverVariants {
+interface PopoverContentProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn">, PopoverVariants {
+  /**
+   * The panel comes out of its button and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
   /** Content; with the folded Dialog also a function of the dialog render props (`{ close }`). */
   children?: Content | ((opts: DialogRenderProps) => Content);
   /** Rivet: wrap the content in a `Popover.Dialog` (`false`: the cdk Popover only, write your own Dialog). @default true */
@@ -99,7 +105,7 @@ interface PopoverContentProps extends Omit<PopoverPrimitiveProps, "children">, P
 
 const PopoverContent = (props: PopoverContentProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "dialog", "title"]);
+  const [local, rest] = splitLive(props, ["children", "class", "dialog", "isAnimated", "title"]);
   const context = useContext(PopoverContext);
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.base()) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
@@ -121,8 +127,9 @@ const PopoverContent = (props: PopoverContentProps): JSX.Element => {
         {children as Content}
       </Provider>
     );
+  const motion = local.isAnimated === false ? undefined : attachPanelMotion;
   const content = () => (
-    <PopoverPrimitive {...rest} class={cls as never}>
+    <PopoverPrimitive {...rest} class={cls as never} motion={motion}>
       {inner()}
     </PopoverPrimitive>
   );

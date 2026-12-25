@@ -64,7 +64,7 @@ const CASES: [file: string, start: string, props: string[]][] = [
   ["number-stepper.css", ".number-stepper__button {", ["opacity", "background-color"]],
   ["chart.css", ".chart__guide {", ["opacity"]],
   ["chart.css", ".chart__dot {", ["opacity"]],
-  ["rating.css", ".rating__fill {", ["clip-path", "scale"]],
+  ["rating.css", ".rating__fill {", ["translate"]],
   ["sidebar.css", ".sidebar__group-action,", ["background-color", "opacity"]],
   ["sidebar.css", ".sidebar__menu-actions {", ["opacity"]],
   ["sidebar.css", ".sidebar__menu-badge {", ["opacity"]],

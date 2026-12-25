@@ -49,9 +49,7 @@
   @apply h-(--visual-viewport-height) w-full;
   opacity: 1;
   --sheet-blur-scale: 1;
-  transition:
-    opacity var(--overlay-fade-duration) var(--sheet-ease),
-    --sheet-blur-scale var(--overlay-fade-duration) var(--sheet-ease);
+  transition: opacity var(--overlay-fade-duration) var(--sheet-ease);
 
   --sheet-ease: var(--overlay-ease);
 
@@ -81,6 +79,8 @@
 }
 
 .sheet__backdrop--blur {
+  /* Only here: a custom property animates on the main thread. */
+  transition-property: opacity, --sheet-blur-scale;
   --sheet-blur: var(--blur-md);
   -webkit-backdrop-filter: blur(calc(var(--sheet-blur) * var(--sheet-blur-scale) * var(--sheet-backdrop-opacity, 1)));
   backdrop-filter: blur(calc(var(--sheet-blur) * var(--sheet-blur-scale) * var(--sheet-backdrop-opacity, 1)));

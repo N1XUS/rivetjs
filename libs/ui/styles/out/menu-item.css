@@ -77,6 +77,10 @@
     transform: scale(.98);
   }
 
+  .menu-item:active:not([data-disabled="true"]), .menu-item[data-pressed="true"] {
+    background-color: var(--default);
+  }
+
   @media (hover: hover) {
     .menu-item:hover, .menu-item[data-hovered="true"] {
       background-color: var(--default);
@@ -245,6 +249,12 @@
   .menu-item:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
     min-height: calc(var(--spacing, .25rem) * 8);
     padding-block: var(--spacing, .25rem);
+  }
+
+  @media (pointer: coarse) {
+    .menu-item, .menu-item:where([data-density="compact"] *) {
+      min-height: calc(var(--spacing, .25rem) * 11);
+    }
   }
 }
 @property --tw-outline-style {

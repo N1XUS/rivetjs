@@ -1,0 +1,399 @@
+/* -------------------------------------------------------------------------------------------------
+ * SensorTile Component Styles
+ * Blocks: sensor-tile-group, sensor-tile
+ * Elements: __back, __plot > (__band, __line > __stop, __window > __copy, __marks > __mark, __dot), __hours > __hour, __water > __wave,
+ *   __name, __value, __note, __action, __live, __input
+ * State: [data-raised] the tile has an alarm and is in front; [data-alarm="on" | "over"]; [data-reading], [data-held] while somebody reads;
+ *   [data-level="warning" | "danger"] on the block (value, dot), on __note and __stop; [data-on], [data-ahead] on __mark
+ * Variables: --sensor-tile-surface, --sensor-tile-line, --sensor-tile-band, --sensor-tile-water
+ * `@rivetjs/cdk/sensor-tile` writes `data-raised`, `data-reading`, `data-held`, `data-level`, `data-ahead` and the transforms.
+ * -----------------------------------------------------------------------------------------------*/
+
+.sensor-tile-group {
+  @apply grid w-full grid-cols-2 content-start gap-2;
+}
+
+.sensor-tile {
+  @apply relative min-w-0 overflow-hidden text-foreground select-none no-highlight;
+
+  --sensor-tile-surface: var(--default);
+  --sensor-tile-line: color-mix(in oklab, var(--muted) 82%, var(--default));
+  --sensor-tile-band: color-mix(in oklab, var(--surface) 65%, transparent);
+  --sensor-tile-water: var(--accent);
+  --sensor-tile-quiet: color-mix(in oklab, var(--muted) 82%, var(--foreground));
+  --sensor-tile-warning: color-mix(in oklab, var(--warning) 88%, var(--foreground));
+
+  min-height: 204px;
+  border-radius: 20px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+
+  /* An alarm tile stands before the others over the whole width, they become rows. */
+  .sensor-tile-group &[data-raised] {
+    @apply col-span-2 -order-1;
+
+    min-height: 212px;
+  }
+
+  &[data-raised],
+  &[data-lowering] {
+    z-index: 1;
+  }
+
+  .sensor-tile-group:has([data-raised]) &:not([data-raised]) {
+    @apply col-span-2;
+
+    min-height: 60px;
+  }
+
+  &[data-raised],
+  .sensor-tile-group:has([data-raised]) & {
+    cursor: default;
+  }
+
+  &:has(> .sensor-tile__input:focus-visible) {
+    @apply status-focused;
+  }
+}
+
+/* The surface. While the tile takes another shape it reaches further than the tile, and the tile is cut. */
+.sensor-tile__back {
+  @apply absolute;
+
+  inset: calc(-1 * var(--reshape-top, 0px)) calc(-1 * var(--reshape-right, 0px)) calc(-1 * var(--reshape-bottom, 0px)) calc(-1 * var(--reshape-left, 0px));
+  background: var(--sensor-tile-surface);
+}
+
+/* Time goes from left to right in every language, and ends before the edge: the dot stands there. */
+.sensor-tile__plot {
+  @apply pointer-events-none absolute;
+
+  right: 18px;
+  bottom: 32px;
+  left: 0;
+  height: 78px;
+  direction: ltr;
+}
+
+.sensor-tile__plot,
+.sensor-tile__hours,
+.sensor-tile__note {
+  /* After an alarm they come once the tiles are back. */
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-enter-duration);
+  @apply motion-reduce:transition-none;
+}
+
+.sensor-tile[data-raised] .sensor-tile__plot,
+.sensor-tile[data-raised] .sensor-tile__hours,
+.sensor-tile-group:has([data-raised]) .sensor-tile:not([data-raised]) :is(.sensor-tile__plot, .sensor-tile__hours, .sensor-tile__note) {
+  @apply opacity-0;
+
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.sensor-tile__band {
+  @apply absolute left-0;
+
+  right: -18px;
+  background: var(--sensor-tile-band);
+}
+
+.sensor-tile__line {
+  @apply absolute inset-0 block size-full overflow-visible;
+
+  & path {
+    fill: none;
+    stroke-width: 2.25px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .sensor-tile[data-reading] .sensor-tile__plot > & {
+    opacity: 0.28;
+  }
+}
+
+.sensor-tile__stop {
+  stop-color: var(--sensor-tile-line);
+
+  &[data-level="warning"] {
+    stop-color: var(--sensor-tile-warning);
+  }
+
+  &[data-level="danger"] {
+    stop-color: var(--danger);
+  }
+}
+
+/* As tall as a round line end needs over the edge. */
+.sensor-tile__window {
+  @apply absolute inset-x-0 overflow-hidden;
+
+  top: -8px;
+  bottom: -8px;
+}
+
+.sensor-tile__copy {
+  @apply absolute inset-x-0;
+
+  top: 8px;
+  bottom: 8px;
+}
+
+.sensor-tile__marks {
+  @apply absolute inset-x-0 flex items-end;
+
+  bottom: 3px;
+}
+
+.sensor-tile__mark {
+  @apply block min-w-0 flex-1;
+
+  transform-origin: 50% 100%;
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &::before {
+    @apply mx-auto block h-full rounded-full;
+
+    width: 2px;
+    content: "";
+    background: var(--muted);
+    opacity: 0.5;
+  }
+
+  &[data-on]::before {
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  /* Under a finger they follow at once. */
+  .sensor-tile[data-held] & {
+    transition: none;
+  }
+
+  &[data-ahead] {
+    opacity: 0.35;
+  }
+}
+
+.sensor-tile__dot {
+  @apply absolute inset-0;
+
+  &::before {
+    @apply absolute block rounded-full;
+
+    top: -5px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    content: "";
+    background: var(--accent);
+    box-shadow: 0 0 0 2.5px var(--sensor-tile-surface);
+    transition: scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .sensor-tile[data-level="warning"] &::before {
+    background: var(--sensor-tile-warning);
+  }
+
+  .sensor-tile[data-level="danger"] &::before {
+    background: var(--danger);
+  }
+
+  .sensor-tile[data-held] &::before {
+    scale: 1.2;
+  }
+
+  /* Under the marks a small one is enough. */
+  .sensor-tile__marks ~ &::before {
+    top: 1.5px;
+    left: -2.5px;
+    width: 5px;
+    height: 5px;
+    box-shadow: none;
+  }
+}
+
+.sensor-tile__hours {
+  @apply pointer-events-none absolute text-xs leading-4 font-medium text-muted tabular-nums;
+
+  right: 18px;
+  bottom: 7px;
+  left: 0;
+  height: 16px;
+  font-size: 11px;
+  container-type: inline-size;
+  direction: ltr;
+}
+
+.sensor-tile__hour {
+  @apply absolute top-0 whitespace-nowrap;
+
+  transform: translateX(-50%);
+
+  /* "6 AM" needs more room than "06": every other one on a narrow tile. */
+  .sensor-tile__hours[data-long] > &:nth-child(even) {
+    @container (width < 142px) {
+      display: none;
+    }
+  }
+}
+
+/* On the floor of the tile, also while the tile is larger than its place. */
+.sensor-tile__pool {
+  @apply pointer-events-none absolute inset-y-0 overflow-hidden;
+
+  right: calc(-1 * var(--reshape-right, 0px));
+  left: calc(-1 * var(--reshape-left, 0px));
+}
+
+.sensor-tile__water {
+  @apply pointer-events-none absolute inset-x-0 bottom-0;
+
+  height: min(60%, 100% - 104px);
+  background: color-mix(in oklab, var(--sensor-tile-water) 34%, var(--sensor-tile-surface));
+
+  /* It swings over its level when it comes: there is more of it below. */
+  &::after {
+    @apply absolute inset-x-0 top-full h-1/2;
+
+    content: "";
+    background: inherit;
+  }
+}
+
+.sensor-tile__wave {
+  @apply absolute left-0 block;
+
+  bottom: calc(100% - 1px);
+  width: 200%;
+  height: 12px;
+  fill: color-mix(in oklab, var(--sensor-tile-water) 34%, var(--sensor-tile-surface));
+  transform: scaleY(0);
+  transform-origin: 0 100%;
+
+  &:first-child {
+    height: 18px;
+    fill: color-mix(in oklab, var(--sensor-tile-water) 22%, var(--sensor-tile-surface));
+  }
+}
+
+.sensor-tile__name {
+  @apply pointer-events-none absolute text-sm leading-5 font-medium whitespace-nowrap;
+
+  inset-inline-start: 16px;
+  top: 14px;
+  color: var(--sensor-tile-quiet);
+}
+
+.sensor-tile__value {
+  @apply pointer-events-none absolute font-semibold tracking-tight whitespace-nowrap tabular-nums;
+
+  inset-inline-start: 16px;
+  top: 35px;
+  unicode-bidi: plaintext;
+  font-size: 26px;
+  line-height: 34px;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.sensor-tile__note {
+  @apply pointer-events-none absolute truncate tabular-nums;
+
+  inset-inline-start: 16px;
+  top: 70px;
+  unicode-bidi: plaintext;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sensor-tile-quiet);
+}
+
+/* Words that change on every frame, or turn into others: a box that does not depend on them. */
+.sensor-tile__value,
+.sensor-tile__note {
+  width: calc(100% - 24px);
+  height: 1lh;
+  text-align: left;
+  contain: size layout;
+
+  @variant rtl {
+    text-align: right;
+  }
+}
+
+.sensor-tile[data-level="warning"] .sensor-tile__value,
+.sensor-tile__note[data-level="warning"] {
+  color: var(--warning-soft-foreground);
+}
+
+.sensor-tile[data-level="danger"] .sensor-tile__value,
+.sensor-tile__note[data-level="danger"] {
+  color: var(--danger-soft-foreground);
+}
+
+.sensor-tile-group:has([data-raised]) .sensor-tile:not([data-raised]) {
+  & .sensor-tile__name {
+    top: 20px;
+  }
+
+  & .sensor-tile__value {
+    inset-inline: auto 16px;
+    top: 20px;
+    width: auto;
+    contain: none;
+    font-size: 15.3px;
+    line-height: 20px;
+  }
+}
+
+.sensor-tile__action {
+  @apply absolute border-0 bg-accent px-5 text-base font-medium text-accent-foreground outline-none no-highlight;
+
+  bottom: 16px;
+  inset-inline-start: 16px;
+  max-width: calc(100% - 32px);
+  height: 44px;
+  border-radius: 22px;
+  cursor: var(--cursor-interactive);
+  touch-action: manipulation;
+  transition:
+    opacity var(--motion-enter-duration) var(--motion-enter-ease) 160ms,
+    translate var(--motion-enter-duration) var(--motion-enter-ease) 160ms,
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &[data-state="asked"] {
+    background: color-mix(in oklab, var(--accent) 55%, var(--sensor-tile-surface));
+    cursor: default;
+  }
+
+  &[inert] {
+    @apply opacity-0;
+
+    translate: 0 8px;
+    transition-delay: 0s;
+  }
+}
+
+.sensor-tile__live {
+  @apply sr-only;
+}
+
+.sensor-tile__input {
+  @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}

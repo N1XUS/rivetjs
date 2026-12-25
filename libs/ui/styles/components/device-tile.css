@@ -1,0 +1,439 @@
+/* -------------------------------------------------------------------------------------------------
+ * DeviceTile Component Styles
+ * Blocks: device-tile-group, device-tile (the cell in the grid)
+ * Elements: __face (the tile, closed in its cell, open over the group) > (__back > __level > __fill, __expand, __icon > __picture, __name,
+ *   __status, __power > __ring, __close, __panel > (__detail, __history > (__bars > __bar, __hours), __timer > (__timer-text, __options > __option)), __live)
+ * State: [data-state="on" | "off" | "asked" | "unanswered"], [data-finished], [data-disabled]; [data-open], [data-closing], [data-opened]
+ *   written by `@rivetjs/cdk/device-tile`; [data-timed] on __power; [data-progress] on __fill
+ * Variables: --device-tile-surface, --device-tile-tint, --device-tile-open-height
+ * -----------------------------------------------------------------------------------------------*/
+
+.device-tile-group {
+  @apply relative grid w-full grid-cols-2 gap-2;
+
+  --device-tile-open-height: 420px;
+
+  /* Room for an open tile where the others do not make it. */
+  &:has([data-open]) {
+    min-height: var(--device-tile-open-height);
+    align-content: start;
+  }
+}
+
+.device-tile {
+  @apply relative min-w-0 text-foreground no-highlight;
+
+  --device-tile-surface: var(--default);
+  --device-tile-tint: color-mix(in oklab, var(--accent) 24%, var(--default));
+  --device-tile-quiet: color-mix(in oklab, var(--muted) 72%, var(--foreground));
+  --device-tile-knob: var(--segment);
+
+  min-height: 204px;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    visibility var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* The face takes its place from the group then. */
+  &[data-open] {
+    position: static;
+  }
+
+  &[data-closing] {
+    z-index: 3;
+  }
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+
+  /* The others step back, out of the way of the keys too. */
+  .device-tile-group:has([data-open]) &:not([data-open]) {
+    @apply invisible opacity-0;
+
+    scale: 0.96;
+  }
+}
+
+.device-tile__face {
+  @apply absolute inset-0 overflow-hidden;
+
+  border-radius: 20px;
+
+  .device-tile[data-open] > & {
+    z-index: 3;
+    top: var(--device-tile-top, 0);
+    bottom: auto;
+    height: min(100%, var(--device-tile-open-height));
+    border-radius: 24px;
+  }
+}
+
+/* The surface. While the tile takes another shape it reaches further than the tile, and the tile is cut. */
+.device-tile__back {
+  @apply absolute overflow-hidden;
+
+  inset: calc(-1 * var(--reshape-top, 0px)) calc(-1 * var(--reshape-right, 0px)) calc(-1 * var(--reshape-bottom, 0px)) calc(-1 * var(--reshape-left, 0px));
+  background: var(--device-tile-surface);
+}
+
+/* The height of the face, whatever the surface has now: the fill is a share of it. */
+.device-tile__level {
+  @apply absolute;
+
+  inset: var(--reshape-top, 0px) var(--reshape-right, 0px) var(--reshape-bottom, 0px) var(--reshape-left, 0px);
+}
+
+.device-tile__fill {
+  @apply absolute inset-0;
+
+  transition:
+    transform var(--motion-enter-duration) var(--motion-enter-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &::before {
+    @apply absolute;
+
+    inset: 0 -200% -200%;
+    content: "";
+    background: var(--device-tile-tint);
+  }
+
+  /* Asked, not done: pale. */
+  .device-tile:is([data-state="asked"], [data-state="off"]) &:not([data-progress]) {
+    opacity: 0.42;
+  }
+}
+
+.device-tile__expand {
+  @apply absolute inset-0 m-0 cursor-pointer appearance-none border-0 bg-transparent outline-none;
+
+  border-radius: inherit;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  /* It is where the tile will be: the ring comes when the tile has arrived. */
+  .device-tile[data-closing] &:focus-visible {
+    box-shadow: none;
+  }
+
+  .device-tile[data-open] & {
+    @apply invisible;
+  }
+}
+
+.device-tile__icon {
+  @apply pointer-events-none absolute;
+
+  inset-inline-start: 16px;
+  top: 16px;
+}
+
+.device-tile__picture {
+  @apply block size-6;
+
+  & > svg {
+    @apply block size-6;
+  }
+}
+
+.device-tile__name {
+  @apply pointer-events-none absolute truncate text-base font-medium;
+
+  inset-inline-start: 16px;
+  bottom: 34px;
+  max-width: calc(100% - 28px);
+  line-height: 22px;
+
+  .device-tile[data-open] & {
+    inset-inline-start: 52px;
+    top: 17px;
+    bottom: auto;
+    max-width: calc(100% - 164px);
+  }
+}
+
+/* The same shape in both sizes, so it can be scaled from one to the other. */
+.device-tile__status {
+  @apply pointer-events-none absolute font-medium whitespace-nowrap tabular-nums;
+
+  inset-inline-start: 16px;
+  bottom: 14px;
+  font-size: 14px;
+  line-height: calc(20em / 14);
+  color: var(--device-tile-quiet);
+  max-width: calc(100% - 28px);
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* "35 min left" keeps its order in a right-to-left page. A long one ends in dots, moving letters are not cut above and below. */
+  &,
+  & > .swap-text {
+    unicode-bidi: plaintext;
+  }
+
+  & > .swap-text {
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    vertical-align: top;
+  }
+
+  .device-tile[data-open] & {
+    top: 68px;
+    bottom: auto;
+    font-size: 32px;
+    color: var(--foreground);
+  }
+
+  .device-tile[data-state="unanswered"] & {
+    color: var(--danger-soft-foreground);
+  }
+}
+
+.device-tile__power {
+  @apply absolute m-0 grid size-12 cursor-pointer appearance-none place-items-center rounded-full border-0 bg-transparent p-0 text-foreground outline-none;
+
+  inset-inline-end: 8px;
+  top: 8px;
+  touch-action: manipulation;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &::before {
+    @apply absolute rounded-full;
+
+    inset: 4px;
+    content: "";
+    background: var(--device-tile-knob);
+    transition:
+      background-color var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:active::before {
+    scale: 0.94;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  & > svg {
+    @apply relative;
+
+    width: 18px;
+    height: 18px;
+  }
+
+  .device-tile[data-open] & {
+    inset-inline-end: 60px;
+    top: 6px;
+  }
+
+  .device-tile[data-state="on"] & {
+    @apply text-accent-foreground;
+
+    &::before {
+      background: var(--accent);
+    }
+  }
+
+  .device-tile[data-state="asked"] &::before {
+    background: color-mix(in oklab, var(--accent) 42%, var(--device-tile-knob));
+  }
+
+  .device-tile[data-state="unanswered"] & {
+    @apply text-danger-foreground;
+
+    &::before {
+      background: var(--danger);
+    }
+  }
+}
+
+.device-tile__power > .device-tile__ring {
+  @apply pointer-events-none absolute inset-0 size-full;
+
+  transform: rotate(-90deg);
+
+  & circle {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+    /* Its length, twice as much gap, and more than the round end shows. */
+    stroke-dasharray: 141.4 283;
+    stroke-dashoffset: 146;
+    transition: stroke-dashoffset var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .device-tile__power[data-timed="true"] > & circle {
+    stroke-dashoffset: 0;
+  }
+}
+
+.device-tile__close {
+  @apply absolute m-0 hidden size-11 cursor-pointer appearance-none place-items-center rounded-full border-0 bg-transparent p-0 text-foreground outline-none;
+
+  inset-inline-end: 8px;
+  top: 8px;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  & > svg {
+    @apply size-5;
+  }
+
+  .device-tile[data-open] & {
+    @apply grid;
+  }
+}
+
+.device-tile__panel {
+  @apply absolute hidden flex-col gap-3;
+
+  inset: 114px 16px 16px;
+
+  .device-tile[data-open] & {
+    @apply flex;
+  }
+
+  /* It goes where it stands, while the tile closes over it. */
+  .device-tile[data-closing] & {
+    @apply pointer-events-none flex opacity-0;
+
+    bottom: auto;
+    animation: device-tile-vanish var(--motion-exit-duration) var(--motion-enter-ease);
+    @apply motion-reduce:animate-none;
+  }
+}
+
+.device-tile[data-opened][data-open] :is(.device-tile__panel, .device-tile__close) {
+  animation: device-tile-appear var(--motion-enter-duration) var(--motion-state-ease) backwards;
+  @apply motion-reduce:animate-none;
+}
+
+.device-tile__detail {
+  @apply text-sm leading-5;
+
+  --device-tile-seen: initial;
+
+  /* Once the words above it have arrived. */
+  .device-tile[data-opened]:is([data-open], [data-closing]) & {
+    animation: device-tile-appear var(--motion-enter-duration) var(--motion-state-ease) 200ms backwards;
+    @apply motion-reduce:animate-none;
+  }
+
+  min-height: 20px;
+  color: var(--device-tile-quiet);
+}
+
+.device-tile__history {
+  @apply flex min-h-0 flex-1 flex-col justify-end gap-1.5;
+}
+
+.device-tile__bars {
+  @apply flex min-h-0 flex-1 items-end;
+
+  max-height: 100px;
+  gap: 3px;
+  direction: ltr;
+}
+
+.device-tile__bar {
+  @apply block min-w-0 flex-1;
+
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--accent) 38%, var(--device-tile-surface));
+  transform-origin: 50% 100%;
+
+  &:last-child {
+    background: var(--accent);
+  }
+
+  .device-tile[data-opened]:is([data-open], [data-closing]) & {
+    animation: device-tile-rise var(--motion-enter-duration) var(--motion-enter-ease) calc(90ms + var(--device-tile-index) * 9ms) backwards;
+    @apply motion-reduce:animate-none;
+  }
+}
+
+.device-tile__hours {
+  @apply flex justify-between tabular-nums;
+
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--device-tile-quiet);
+  direction: ltr;
+}
+
+.device-tile__timer {
+  @apply flex flex-col gap-2;
+}
+
+.device-tile__timer-text {
+  @apply text-sm leading-5;
+}
+
+.device-tile__options {
+  @apply flex flex-wrap gap-2;
+}
+
+.device-tile__option {
+  @apply m-0 cursor-pointer appearance-none border-0 px-2 font-medium whitespace-nowrap text-foreground outline-none;
+
+  flex: 1 1 0;
+  min-width: max-content;
+  height: 44px;
+  font-size: 15px;
+  border-radius: 22px;
+  background: var(--device-tile-knob);
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &[aria-pressed="true"] {
+    @apply bg-accent text-accent-foreground;
+  }
+}
+
+.device-tile__live {
+  @apply sr-only;
+}
+
+/* From what is seen when somebody turns the tile round on the way. */
+@keyframes device-tile-appear {
+  from {
+    opacity: var(--device-tile-seen, 0);
+  }
+}
+
+@keyframes device-tile-vanish {
+  from {
+    opacity: var(--device-tile-seen, 1);
+  }
+}
+
+@keyframes device-tile-rise {
+  from {
+    transform: scaleY(0);
+  }
+}

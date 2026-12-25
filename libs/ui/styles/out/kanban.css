@@ -98,7 +98,6 @@
 
   .kanban__column-body {
     gap: calc(var(--spacing, .25rem) * 2);
-    border-radius: calc(var(--radius) * 2);
     background-color: var(--default);
     flex-direction: column;
     display: flex;
@@ -112,6 +111,7 @@
 
   .kanban__column-body {
     padding: calc(var(--spacing, .25rem) * 2);
+    border-radius: calc(var(--radius-xl) + var(--spacing) * 2);
   }
 
   .kanban__scroll-shadow {

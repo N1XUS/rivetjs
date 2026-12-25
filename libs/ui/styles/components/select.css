@@ -40,6 +40,11 @@
     @apply pe-7;
   }
 
+  /* Rivet: 44 px for a finger, like the options (TWEAKS.md TW-224) */
+  @media (pointer: coarse) {
+    @apply min-h-11 items-center;
+  }
+
   /* Hover state - exclude when clear button is hovered to prevent double hover effect */
   @media (hover: hover) {
     &:hover:not(:has(.select__clear-button:hover)),
@@ -200,7 +205,7 @@
   }
 
   /* Entering animations */
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
 
     /* Placement-specific translations */
@@ -222,14 +227,14 @@
   }
 
   /* Exiting animations */
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
     /* Stays non-interactive while closing, even if the exit animation is interrupted. */
     @apply pointer-events-none;
   }
 
-  &[data-exiting="true"],
-  &[data-entering="true"] {
+  &[data-exiting="true"]:not([data-motion]),
+  &[data-entering="true"]:not([data-motion]) {
     @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
   }
 
@@ -258,10 +263,6 @@
     --r-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing) * 1.5));
   }
 
-  [data-slot="list-box-item"] {
-    @apply px-2.5;
-  }
-
   /* As the popover closes fast in single-select mode, the default item indicator transition is not even visible - so we disable it only for single-select */
   [data-slot="list-box"]:not([aria-multiselectable="true"]) [data-slot="list-box-item-indicator"],
   [data-slot="list-box"]:not([aria-multiselectable="true"])
@@ -284,4 +285,7 @@
    padding one scale step; a `data-density="comfortable"` ancestor restores the default. */
 .select__trigger:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
   @apply min-h-8 py-1.5;
+  @media (pointer: coarse) {
+    @apply min-h-10;
+  }
 }

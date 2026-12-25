@@ -1,7 +1,7 @@
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
 import { FileTree } from "@rivetjs/ui/file-tree";
-import { File, Folder } from "lucide";
+import { File, Folder, FolderOpen } from "lucide";
 
 export const head = { title: "FileTree" };
 
@@ -9,7 +9,7 @@ export const head = { title: "FileTree" };
 // multiple selection. Resumes on the first press / key.
 export default function FileTreeStory() {
   const count = signal(0);
-  const folder = () => <Icon icon={Folder} size={16} />;
+  const folder = () => (row: { isExpanded: () => boolean }) => (row.isExpanded() ? <Icon icon={FolderOpen} size={16} /> : <Icon icon={Folder} size={16} />);
   const file = () => <Icon icon={File} size={16} />;
   return (
     <main class="flex max-w-md flex-col gap-8 bg-background p-6 text-foreground">

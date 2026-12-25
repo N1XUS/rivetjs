@@ -5,9 +5,16 @@
    ========================================================================== */
 
 .list-box-item {
-  @apply relative flex min-h-9 w-full items-center justify-start gap-3 px-2 py-1.5 outline-none no-highlight;
+  @apply relative flex min-h-9 w-full items-center justify-start gap-3 px-(--option-pad) py-1.5 outline-none no-highlight;
   /* Rivet: concentric with the padded popover list it sits in (`--r-inner`), else HeroUI's 16 px (TWEAKS.md TW-123) */
   border-radius: var(--r-inner, var(--radius-2xl));
+
+  /* Rivet: 36 px and 10 px at the sides for a mouse, 44 and 12 for a finger (TWEAKS.md TW-221) */
+  --option-pad: calc(var(--spacing) * 2.5);
+  @media (pointer: coarse) {
+    --option-pad: calc(var(--spacing) * 3);
+    @apply min-h-11;
+  }
 
   /**
    * Transitions
@@ -33,7 +40,7 @@
 
   /* Add inline-end padding when indicator is present */
   &:has(.list-box-item__indicator) {
-    @apply pe-7;
+    padding-inline-end: calc(var(--option-pad) + var(--spacing) * 5);
   }
 
   /* Focus visible state (keyboard focus only).
@@ -55,10 +62,9 @@
     transform: scale(0.98);
   }
 
-  /* Hover state */
+  /* Hover state. Rivet: a list with one mark under the pointer (utility `row-mark`) shows it instead, but for the pressed row */
   @media (hover: hover) {
-    &:hover,
-    &[data-hovered="true"] {
+    &:is(:hover, [data-hovered="true"]):where(:not([data-row-mark] *), :active, [data-pressed="true"]) {
       @apply bg-default;
     }
   }
@@ -79,7 +85,7 @@
    ========================================================================== */
 
 .list-box-item__indicator {
-  @apply absolute end-2 top-1/2 flex size-4 shrink-0 -translate-y-1/2 items-center justify-center text-default-foreground;
+  @apply absolute end-(--option-pad) top-1/2 flex size-4 shrink-0 -translate-y-1/2 items-center justify-center text-default-foreground;
 
   /**
    * Transitions
@@ -128,4 +134,7 @@
    padding one scale step; a `data-density="comfortable"` ancestor restores the default. */
 .list-box-item:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
   @apply min-h-8 py-1;
+  @media (pointer: coarse) {
+    @apply min-h-10;
+  }
 }

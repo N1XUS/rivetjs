@@ -409,3 +409,33 @@ test("select (Rivet): items + render function, two-way value signal", async () =
   assert.equal(q('[data-slot="select-value"]')!.textContent, "California");
   r.unmount();
 });
+
+test("select (Rivet): the panel comes out of the field; `isAnimated={false}` on the root or the popover leaves the CSS fade", async () => {
+  const moves = async (props: object, popover: object = {}) => {
+    const r = render(() => (
+      <Select aria-label="State" {...props}>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Popover {...popover}>
+          <ListBox>
+            <Select.Item id="tx">Texas</Select.Item>
+          </ListBox>
+        </Select.Popover>
+      </Select>
+    ));
+    await flush();
+    press(trigger());
+    await flush();
+    const panel = q('[data-slot="select-popover"]')!;
+    const is = panel.hasAttribute("data-motion");
+    assert.equal(panel.hasAttribute("isanimated"), false);
+    r.unmount();
+    return is;
+  };
+  assert.equal(await moves({}), true);
+  assert.equal(await moves({ isAnimated: true }), true);
+  assert.equal(await moves({ isAnimated: false }), false);
+  assert.equal(await moves({}, { isAnimated: false }), false);
+  assert.equal(await moves({ isAnimated: false }, { isAnimated: true }), true);
+});

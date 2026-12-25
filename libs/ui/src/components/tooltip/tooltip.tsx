@@ -34,6 +34,7 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
+import { loadTooltipMotion, moveTooltip } from "./tooltip-motion.ts";
 
 /* -------------------------------------------------------------------------------------------------
  * Tooltip Context
@@ -118,21 +119,29 @@ const TooltipRoot = (props: TooltipRootProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * Tooltip Content
  * -----------------------------------------------------------------------------------------------*/
-interface TooltipContentProps extends Omit<TooltipPrimitiveProps, "children">, TooltipVariants {
+interface TooltipContentProps extends Omit<TooltipPrimitiveProps, "children" | "motion">, TooltipVariants {
+  /**
+   * The tooltip comes from its button, and slides to the next one when that takes over. `false`: a short fade, as styles alone can do
+   * it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
   showArrow?: boolean;
   children: Content;
 }
 
 const TooltipContent = (props: TooltipContentProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "offset", "showArrow"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "offset", "showArrow"]);
   const context = useContext(TooltipContext);
   const offset = local.offset ? local.offset : (local.showArrow ?? false) ? 7 : 3;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.base()) as string | ((v: TooltipRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: TooltipRenderProps) => renderClass(classOf(), values) : classOf();
 
+  const motion = local.isAnimated === false ? undefined : moveTooltip;
+  if (motion) void loadTooltipMotion();
   return (
-    <TooltipPrimitive {...rest} class={cls as never} offset={offset}>
+    <TooltipPrimitive {...rest} class={cls as never} motion={motion} offset={offset}>
       {local.children}
     </TooltipPrimitive>
   );

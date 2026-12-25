@@ -73,3 +73,14 @@ test("segment SSR: function children get the render props", async () => {
   assert.match(html, />List</);
   assert.match(html, />Grid on</);
 });
+
+test("segment SSR: data-segment-motion unless isAnimated={false}", async () => {
+  const segment = (props: { isAnimated?: boolean }) =>
+    renderToString(() => (
+      <Segment aria-label="M" defaultSelectedKey="a" {...props}>
+        <Segment.Item id="a">A</Segment.Item>
+      </Segment>
+    ));
+  assert.match(await segment({}), /data-segment-motion/);
+  assert.doesNotMatch(await segment({ isAnimated: false }), /data-segment-motion/);
+});

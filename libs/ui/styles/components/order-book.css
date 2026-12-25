@@ -1,0 +1,161 @@
+/* -------------------------------------------------------------------------------------------------
+ * OrderBook Component Styles
+ * Block: order-book
+ * Elements: __head > (__label, __pause), __body > (__ladder > (__titles, __row > (__bar, __price, __amount > __number),
+ *   __middle > (__now, __words)), __input)
+ * State: [data-ordering] on the block while an order is marked, [data-side="ask" | "bid"] and [data-reached] on a row, aria-pressed on __pause
+ * Variables: --order-book-row, --order-book-middle (written by the component); --order-book-up, --order-book-down
+ * `@rivetjs/cdk/order-book` writes the place of a row and the length of its bar; the transitions here move them.
+ * -----------------------------------------------------------------------------------------------*/
+
+.order-book {
+  @apply flex w-full flex-col gap-2 text-foreground select-none no-highlight;
+
+  --order-book-up: color-mix(in oklab, var(--success) 62%, var(--foreground));
+  --order-book-down: color-mix(in oklab, var(--danger) 80%, var(--foreground));
+
+  -webkit-touch-callout: none;
+}
+
+.order-book__head {
+  @apply flex items-center justify-between gap-4;
+}
+
+.order-book__label {
+  @apply min-w-0 truncate font-semibold;
+}
+
+.order-book__pause {
+  @apply grid size-11 flex-none cursor-(--cursor-interactive) place-items-center rounded-full bg-default text-default-foreground outline-none;
+
+  touch-action: manipulation;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > svg {
+    @apply size-4.5;
+
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[aria-pressed="false"] > svg:last-child,
+  &[aria-pressed="true"] > svg:first-child {
+    @apply opacity-0;
+
+    scale: 0.4;
+  }
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default-hover;
+    }
+  }
+}
+
+.order-book__body {
+  @apply relative;
+
+  &:has(> .order-book__input:focus-visible) {
+    @apply rounded-xl focus-ring;
+  }
+}
+
+/* A finger that rests a moment slides over the levels, a quick one scrolls the page. */
+.order-book__ladder {
+  @apply relative cursor-ns-resize overflow-hidden;
+
+  touch-action: pan-y;
+}
+
+.order-book__titles {
+  @apply sr-only;
+}
+
+.order-book__row {
+  @apply absolute inset-x-0 top-0 flex items-center justify-between px-2.5 text-sm tabular-nums;
+
+  --order-book-color: var(--order-book-up);
+
+  height: var(--order-book-row);
+  transition:
+    transform var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-side="ask"] {
+    --order-book-color: var(--order-book-down);
+  }
+}
+
+.order-book__bar {
+  @apply absolute inset-x-0 rounded-lg;
+
+  inset-block: 1px;
+  transform-origin: 100% 0;
+  background: color-mix(in oklab, var(--order-book-color) 13%, transparent);
+  transition:
+    transform var(--motion-move-duration) var(--motion-move-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @variant rtl {
+    transform-origin: 0 0;
+  }
+
+  .order-book__row[data-reached] > & {
+    background: color-mix(in oklab, var(--order-book-color) 34%, transparent);
+  }
+}
+
+.order-book__price {
+  @apply relative font-medium;
+
+  color: var(--order-book-color);
+
+  .order-book__row[data-reached] > & {
+    @apply text-foreground;
+  }
+}
+
+.order-book__amount {
+  @apply relative;
+}
+
+.order-book__number {
+  @apply inline-block;
+
+  font-kerning: none;
+}
+
+.order-book__middle {
+  @apply absolute inset-x-0 flex items-center justify-between gap-3 px-2.5 text-sm tabular-nums;
+
+  height: var(--order-book-middle);
+}
+
+.order-book__now {
+  @apply inline-block text-2xl font-semibold;
+
+  font-kerning: none;
+  letter-spacing: -0.02em;
+}
+
+.order-book__words {
+  @apply min-w-0 truncate text-end text-muted;
+
+  .order-book[data-ordering] & {
+    @apply font-medium text-foreground;
+  }
+}
+
+.order-book__input {
+  @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}

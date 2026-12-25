@@ -53,7 +53,56 @@
   [data-copied="true"] > .chat-message-actions__copied-icon {
     display: inline-block;
   }
+
+  @keyframes chat-message-actions-refused {
+    25% {
+      translate: -3px;
+    }
+
+    50% {
+      translate: 3px;
+    }
+
+    75% {
+      translate: -2px;
+    }
+  }
+
+  .chat-message-actions__action[data-copy-failed="true"] {
+    --button-bg: var(--danger-soft);
+    --button-bg-hover: var(--danger-soft);
+    --button-bg-pressed: var(--danger-soft-hover);
+    color: var(--danger-soft-foreground);
+    animation: .32s ease-out chat-message-actions-refused;
+  }
+
+  .chat-message-actions__action[data-copy-failed="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .chat-message-actions__action[data-copy-failed="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .chat-message-actions__action[data-copy-failed="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-message-actions__action[data-copy-failed="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .chat-message-actions__action[data-copy-failed="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .chat-message-actions__action[data-copy-failed="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      animation: none;
+    }
+  }
+
+  [data-copy-failed="true"] > .chat-message-actions__copy-icon {
+    display: none;
+  }
 }
+@keyframes chat-message-actions-refused {
+    25% {
+      translate: -3px;
+    }
+
+    50% {
+      translate: 3px;
+    }
+
+    75% {
+      translate: -2px;
+    }
+  }
 @property --tw-ease {
   syntax: "*";
   inherits: false

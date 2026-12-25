@@ -204,3 +204,50 @@ test("prompt-input: Send honours isDisabled as a value and as an accessor; a dis
   assert.equal(b.container.querySelector<HTMLButtonElement>("#chip")!.disabled, false);
   b.unmount();
 });
+
+test("prompt-input: a live placeholder follows its signal, in the field and in the default name", async () => {
+  const listening = signal(false);
+  const r = render(() => (
+    <PromptInput>
+      <PromptInput.TextArea placeholder={listening() ? "Listening…" : "Ask anything"} />
+    </PromptInput>
+  ));
+  const field = r.container.querySelector("textarea")!;
+  assert.equal(field.getAttribute("placeholder"), "Ask anything");
+  listening.set(true);
+  await flush();
+  assert.equal(field.getAttribute("placeholder"), "Listening…");
+  assert.equal(field.getAttribute("aria-label"), "Listening…");
+  r.unmount();
+});
+
+test("prompt-input: flight gets the composer before onSubmit, from Enter and from Send; a compact composer goes back to one row", async () => {
+  const seen: string[] = [];
+  const { container, unmount } = render(() => (
+    <PromptInput
+      layout="compact"
+      flight={(composer) => seen.push(`flight ${(composer as HTMLElement).dataset.slot} ${composer.querySelector("textarea")!.value}`)}
+      onSubmit={(text) => seen.push(text)}
+    >
+      <PromptInput.Shell>
+        <PromptInput.TextArea />
+        <PromptInput.Send />
+      </PromptInput.Shell>
+    </PromptInput>
+  ));
+  const root = container.querySelector("[data-slot=prompt-input]")!;
+  const field = container.querySelector("textarea")!;
+  type(field, "a\nb");
+  await flush();
+  assert.equal(root.hasAttribute("data-expanded"), true);
+  key(field, "Enter");
+  await flush();
+  assert.equal(root.hasAttribute("data-expanded"), false);
+  type(field, "c");
+  await flush();
+  press(container.querySelector("[data-slot=prompt-input-send]")!);
+  await flush();
+  key(field, "Enter");
+  assert.deepEqual(seen, ["flight prompt-input a\nb", "a\nb", "flight prompt-input c", "c"]);
+  unmount();
+});

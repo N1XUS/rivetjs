@@ -7,8 +7,9 @@
 //   outside a ColorArea (= upstream `slots?.thumb()`).
 // - `value` / `defaultValue` reach the cdk area in their string form (`../../utils/color-value.ts`); a controlled `value` may be a two-way
 //   Signal. Live `class` / `showDots` → render-prop class function. The style functions are inline arrows (resumable).
-import { ColorArea as ColorAreaPrimitive } from "@rivetjs/cdk/color-area";
-import type { ColorAreaProps as ColorAreaPrimitiveProps, ColorAreaRenderProps } from "@rivetjs/cdk/color-area";
+// - `ColorArea.Line` + `values` / `soloIndex` / `index` (several colors on one area): additions of the cdk area.
+import { ColorArea as ColorAreaPrimitive, ColorAreaLine as ColorAreaLinePrimitive } from "@rivetjs/cdk/color-area";
+import type { ColorAreaLineProps, ColorAreaProps as ColorAreaPrimitiveProps, ColorAreaRenderProps } from "@rivetjs/cdk/color-area";
 import { ColorThumb as ColorThumbPrimitive } from "@rivetjs/cdk/color-thumb";
 import type { ColorThumbProps as ColorThumbPrimitiveProps, ColorThumbRenderProps } from "@rivetjs/cdk/color-thumb";
 import { createContext, useContext } from "@rivetjs/reactivity";
@@ -109,8 +110,17 @@ const ColorAreaThumb = (props: ColorAreaThumbProps): JSX.Element => {
 };
 
 /* -------------------------------------------------------------------------------------------------
+ * ColorArea Line
+ * -----------------------------------------------------------------------------------------------*/
+/** The line through the dots of an area with `values`. Put it before the dots. */
+const ColorAreaLine = (props: ColorAreaLineProps): JSX.Element => {
+  const context = useContext(ColorAreaContext);
+  return <ColorAreaLinePrimitive class={composeTwRenderProps(props.class as never, slotsFor(context.showDots).line()) as string} />;
+};
+
+/* -------------------------------------------------------------------------------------------------
  * Exports
  * -----------------------------------------------------------------------------------------------*/
-export { ColorAreaRoot, ColorAreaThumb };
+export { ColorAreaLine, ColorAreaRoot, ColorAreaThumb };
 
-export type { ColorAreaRootProps, ColorAreaThumbProps };
+export type { ColorAreaLineProps, ColorAreaRootProps, ColorAreaThumbProps };

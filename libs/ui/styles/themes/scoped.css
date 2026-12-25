@@ -139,6 +139,7 @@
     --color-default-hover: var(--default-hover);
     --color-accent-hover: var(--accent-hover);
     --color-success-hover: var(--success-hover);
+    --color-success-strong: oklch(from var(--success) min(l, 0.54) min(c, 0.145) h);
     --color-warning-hover: var(--warning-hover);
     --color-danger-hover: var(--danger-hover);
     --color-field-focus: var(--field-focus);

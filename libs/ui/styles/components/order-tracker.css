@@ -1,0 +1,361 @@
+/* -------------------------------------------------------------------------------------------------
+ * OrderTracker Component Styles
+ * Block: order-tracker; elements: __header > (__title, __detail), __road > (__tile > (__goods, __flap x 2, __parcel, __tick), __way,
+ * __line, __stops > __stop > __label), __axis > (__rail > __window, __marks), __notes > __note > (__time, __text), __announcer
+ * State: [data-status="onTime" | "late" | "failed"], [data-parcel="open" | "packed" | "delivered"], [data-close] the window is an hour
+ * or less; [data-long] on the road: words that need room; [data-reached] and [aria-current] on a stop, [data-none] on the axis and a note, [data-problem] on a note
+ * `@rivetjs/cdk/order-tracker` writes the variables --order-place, --order-from and --order-to. The places at rest are worked out here,
+ * the way between them there.
+ * -----------------------------------------------------------------------------------------------*/
+
+.order-tracker {
+  @apply flex flex-col gap-4 text-foreground;
+
+  --order-color: var(--accent);
+  --order-window-color: color-mix(in oklab, var(--order-color) 32%, transparent);
+  --order-late-color: var(--warning);
+  --order-tile: 56px;
+  /* As high as the window is. */
+  --order-window: 28px;
+  --order-side: 1;
+
+  @variant rtl {
+    --order-side: -1;
+  }
+}
+
+.order-tracker__header {
+  @apply flex flex-col gap-0.5;
+}
+
+.order-tracker__title {
+  @apply min-h-7 text-xl font-semibold tracking-tight;
+
+  .order-tracker[data-status="failed"] & {
+    @apply text-warning-soft-foreground;
+  }
+}
+
+.order-tracker__detail {
+  @apply m-0 min-h-5 text-sm text-muted;
+
+  .order-tracker:is([data-status="late"], [data-status="failed"]) & {
+    @apply text-warning-soft-foreground;
+  }
+}
+
+.order-tracker__title,
+.order-tracker__detail {
+  /* "13:00 to 16:30" reads the same way in every page (`dir="auto"`), and stands on the side of the page. */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  /* The old words leave in the colour they had: the new one comes with the new words. */
+  transition: color var(--motion-state-duration) var(--motion-state-ease) var(--motion-state-duration);
+  @apply motion-reduce:transition-none;
+}
+
+.order-tracker__road {
+  @apply relative;
+
+  --half: calc(var(--order-tile) / 2);
+
+  container-type: inline-size;
+}
+
+.order-tracker__tile {
+  @apply relative isolate overflow-hidden rounded-[14px] bg-default;
+
+  height: var(--order-tile);
+  margin-inline-start: calc((100% - var(--order-tile)) * var(--order-place));
+  width: var(--order-tile);
+}
+
+.order-tracker__goods {
+  @apply absolute inset-0 grid grid-cols-2 grid-rows-2 gap-0.5 bg-surface;
+
+  & > img {
+    @apply row-span-2 size-full min-h-0 object-cover;
+  }
+
+  & > img:only-child {
+    @apply col-span-2;
+  }
+
+  &:has(> img:nth-child(3)) > img:nth-child(n + 2) {
+    @apply col-start-2 row-span-1;
+  }
+
+  & > img:nth-child(n + 4) {
+    @apply hidden;
+  }
+
+  /* No pictures: the parcel itself. */
+  &:not(:has(> *)) {
+    @apply bg-default;
+  }
+}
+
+/* The parcel closes from above and below. */
+.order-tracker__flap {
+  @apply absolute inset-x-0 top-0;
+
+  background: var(--order-color);
+  height: 51%;
+  translate: 0 -101%;
+  transition: translate var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  & + & {
+    @apply top-auto bottom-0;
+
+    translate: 0 101%;
+  }
+
+  .order-tracker[data-parcel="packed"] & {
+    translate: 0 0;
+  }
+}
+
+.order-tracker__parcel {
+  @apply absolute inset-0 m-auto size-6 text-accent-foreground opacity-0;
+
+  scale: 0.6;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  .order-tracker[data-parcel="packed"] & {
+    @apply opacity-100;
+
+    scale: 1;
+    transition-delay: var(--motion-move-duration);
+  }
+
+  /* Without pictures it is there from the start. */
+  .order-tracker:not([data-parcel="packed"]) .order-tracker__goods:not(:has(> *)) ~ & {
+    @apply text-muted opacity-100;
+
+    scale: 1;
+  }
+}
+
+.order-tracker__tick {
+  @apply absolute end-1 bottom-1 grid size-[22px] place-items-center rounded-full bg-success-strong text-success-strong-foreground;
+
+  scale: 0;
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-3.5;
+
+    stroke-width: 2.5;
+  }
+
+  .order-tracker[data-parcel="delivered"] & {
+    scale: 1;
+    transition-delay: var(--motion-enter-duration);
+  }
+}
+
+.order-tracker__way,
+.order-tracker__line {
+  @apply absolute block h-1 rounded-full bg-default;
+
+  inset-inline: var(--half);
+  top: calc(var(--order-tile) + 16px);
+}
+
+.order-tracker__line {
+  background: var(--order-color);
+  transform: scaleX(var(--order-place));
+  transform-origin: calc(50% - 50% * var(--order-side)) 50%;
+}
+
+.order-tracker__stops {
+  @apply relative m-0 grid list-none p-0;
+
+  margin-inline: var(--half);
+  margin-top: 12px;
+}
+
+.order-tracker__stop {
+  @apply grid w-0 justify-items-center gap-1 text-sm text-muted;
+
+  grid-area: 1 / 1;
+  /* No width of its own: the dot and the word stand around one point. */
+  grid-template-columns: 0;
+  margin-inline-start: calc(100% * var(--at));
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &::before {
+    @apply size-3 rounded-full;
+
+    /* Not over the surface: inside a LivePill that is another one. */
+    background: color-mix(in oklab, var(--foreground) 14%, var(--default));
+    content: "";
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[data-reached] {
+    @apply text-foreground;
+
+    &::before {
+      background: var(--order-color);
+    }
+  }
+}
+
+/* As wide as the way from one stop to the next, so two words never meet. */
+.order-tracker__label {
+  @apply text-center wrap-anywhere;
+
+  hyphens: auto;
+  unicode-bidi: plaintext;
+  width: max-content;
+
+  --step: calc((100cqw - var(--order-tile)) / (var(--order-steps) - 1));
+
+  max-width: calc(var(--step) - 4px);
+
+  /* The outer ones end where the road ends: a short word stands in the middle under its dot, a longer one grows inwards. */
+  .order-tracker__stop:first-child > &,
+  .order-tracker__stop:last-child > & {
+    max-width: calc(var(--half) + var(--step) / 2 - 2px);
+    min-width: var(--order-tile);
+  }
+
+  .order-tracker__stop:first-child > & {
+    justify-self: start;
+    margin-inline-start: calc(var(--half) * -1);
+  }
+
+  .order-tracker__stop:last-child > & {
+    justify-self: end;
+    margin-inline-end: calc(var(--half) * -1);
+  }
+}
+
+/* Too many words for the room: only the one where the parcel is. The others are still read out. */
+@container (width < 360px) {
+  .order-tracker__road:is([data-steps="5"], [data-steps="6"]) .order-tracker__stop:not([aria-current]) > .order-tracker__label {
+    @apply sr-only;
+  }
+
+  .order-tracker__road:is([data-steps="5"], [data-steps="6"]) .order-tracker__label {
+    @apply max-w-none;
+  }
+}
+
+/* The same for few but long words. */
+@container (width < 300px) {
+  .order-tracker__road[data-long] .order-tracker__stop:not([aria-current]) > .order-tracker__label {
+    @apply sr-only;
+  }
+
+  .order-tracker__road[data-long] .order-tracker__label {
+    @apply max-w-none;
+  }
+}
+
+.order-tracker__axis {
+  @apply relative;
+
+  container-type: inline-size;
+
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-none] {
+    @apply opacity-0;
+  }
+}
+
+.order-tracker__rail {
+  @apply overflow-hidden rounded-full bg-default;
+
+  height: var(--order-window);
+}
+
+.order-tracker__window {
+  @apply h-full;
+
+  --from: min(var(--order-from) * 100%, 100% - var(--order-window));
+  --rest: min((1 - var(--order-to)) * 100%, (1 - var(--order-from)) * 100% - var(--order-window));
+
+  background: var(--order-window-color);
+  /* Never shorter than it is high, so a moment is a dot. */
+  clip-path: inset(0 max(0px, var(--rest)) 0 max(0px, var(--from)) round 999px);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @variant rtl {
+    clip-path: inset(0 max(0px, var(--from)) 0 max(0px, var(--rest)) round 999px);
+  }
+
+  .order-tracker[data-close] & {
+    background: var(--order-color);
+  }
+
+  .order-tracker:is([data-status="late"], [data-status="failed"]) & {
+    background: var(--order-late-color);
+  }
+}
+
+.order-tracker__marks {
+  @apply relative h-6 text-xs text-muted tabular-nums;
+
+  & > span {
+    @apply absolute top-1 whitespace-nowrap;
+
+    inset-inline-start: calc(100% * var(--at));
+    line-height: 18px;
+    translate: calc(-50% * var(--order-side)) 0;
+    /* "6 PM", also in a right-to-left page. */
+    unicode-bidi: plaintext;
+  }
+}
+
+/* Six days do not fit side by side on a small phone. */
+@container (width < 300px) {
+  .order-tracker__marks:has(> :nth-child(6)) > :nth-child(even) {
+    @apply hidden;
+  }
+}
+
+.order-tracker__notes {
+  @apply m-0 grid list-none grid-cols-[auto_1fr] gap-x-3 p-0 text-sm;
+}
+
+.order-tracker__note {
+  @apply col-span-2 grid min-h-[30px] grid-cols-subgrid items-baseline py-1;
+
+  &[data-none] {
+    @apply invisible;
+  }
+
+  &[data-problem] {
+    @apply text-warning-soft-foreground;
+  }
+}
+
+.order-tracker__time {
+  @apply whitespace-nowrap text-muted tabular-nums;
+
+  unicode-bidi: plaintext;
+}
+
+.order-tracker__text {
+  @apply min-w-0;
+
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  unicode-bidi: plaintext;
+}
+
+.order-tracker__announcer {
+  @apply sr-only;
+}

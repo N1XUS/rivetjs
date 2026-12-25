@@ -11,6 +11,7 @@
 //   resumable). Nothing runs before the first keystroke / press.
 // - `onSubmit(value)` (Rivet: the text is passed); an uncontrolled composer clears itself after submitting. `Send` (and
 //   Enter) submit only a non-blank value while `status` is ready / error; while submitted / streaming `Send` calls `onStop`.
+// - `flight` (a function, so a composer without it ships nothing of it) gets the composer element right before `onSubmit`.
 // - `TextArea` = native `<textarea>` sized by CSS `field-sizing: content` up to `--prompt-input-max-height` (fallback
 //   `@rivetjs/cdk/chat` `autosizeTextArea` on input). Compact layout: one row until the text wraps / has a newline /
 //   attachments show (`data-expanded`, written on input).
@@ -45,7 +46,8 @@ interface PromptInputContext {
   disabled?: () => boolean;
   lockInputOnRun?: boolean;
   layout?: PromptInputLayout;
-  submit?: () => void;
+  /** `from`: anything inside the composer. */
+  submit?: (from?: EventTarget | null) => void;
   stop?: () => void;
   /** Set by `TokenInput` while it renders: the token field owns the prompt (its flattened text). */
   text?: () => string;
@@ -70,6 +72,8 @@ interface PromptInputRootProps extends Omit<DivProps, "onSubmit"> {
   onValueChange?: (value: string) => void;
   /** Submit requested (Enter / Send) with the current text. */
   onSubmit?: (value: string) => void;
+  /** `flyMessage` from `@rivetjs/ui/message-flight`: the text you send flies to its place in the conversation. Called before `onSubmit`. */
+  flight?: (composer: Element) => unknown;
   /** Stop requested (Send while submitted / streaming). */
   onStop?: () => void;
   /** Run state. Value or accessor. @default "ready" */
@@ -96,6 +100,7 @@ const PromptInputRoot = (props: PromptInputRootProps): JSX.Element => {
     "defaultValue",
     "onValueChange",
     "onSubmit",
+    "flight",
     "onStop",
     "status",
     "isDisabled",
@@ -115,6 +120,7 @@ const PromptInputRoot = (props: PromptInputRootProps): JSX.Element => {
     return (typeof value === "function" ? value() : value) === true;
   };
   const onSubmit = local.onSubmit;
+  const flight = local.flight;
   const onStop = local.onStop;
   const stop = (): void => onStop?.();
   const layout = local.layout ?? "stacked";
@@ -125,10 +131,19 @@ const PromptInputRoot = (props: PromptInputRootProps): JSX.Element => {
     disabled,
     lockInputOnRun: local.lockInputOnRun !== false,
     layout,
-    submit: () => {
+    submit: (from) => {
       const text = context.text ? context.text() : state.value();
       if (disabled() || isRunning(status()) || !text.trim()) return;
+      const composer = (from as Element | null | undefined)?.closest("[data-slot=prompt-input]");
+      if (composer) flight?.(composer);
       onSubmit?.(text);
+      const field = composer?.querySelector("textarea");
+      // Emptied by a value and not by a hand, the field gets no `input` event: back to one row here.
+      if (field)
+        queueMicrotask(() => {
+          if (field.dataset.autosize !== "false") autosizeTextArea(field);
+          if (layout === "compact") syncCompactExpanded(field);
+        });
       if (state.isControlled) return;
       setControlledValue(state, "");
       context.reset?.();
@@ -220,14 +235,14 @@ const PromptInputTextArea = (props: PromptInputTextAreaProps): JSX.Element => {
   const autosize = local.disableAutosize !== true;
   const allowsNewlines = local.allowsNewlines !== false;
   const compact = context.layout === "compact";
-  const placeholder = local.placeholder ?? "What do you want to know?";
+  const placeholder = (): string => local.placeholder ?? "What do you want to know?";
   const locked = (): boolean => !!context.disabled?.() || (context.lockInputOnRun !== false && isRunning(context.status?.() ?? "ready"));
   return (
     <textarea
       class={composeSlotClassName(SLOTS.textarea, local.class)}
       rows={1}
-      placeholder={placeholder}
-      aria-label={local["aria-label"] ?? placeholder}
+      placeholder={placeholder()}
+      aria-label={local["aria-label"] ?? placeholder()}
       disabled={locked()}
       value={state ? state.value() : ""}
       data-autosize={autosize ? undefined : "false"}
@@ -241,7 +256,7 @@ const PromptInputTextArea = (props: PromptInputTextAreaProps): JSX.Element => {
       onKeyDown={(event: KeyboardEvent) => {
         if (!isSubmitKey(event, allowsNewlines)) return;
         event.preventDefault();
-        context.submit?.();
+        context.submit?.(event.currentTarget);
       }}
       {...rest}
     />
@@ -310,9 +325,9 @@ const PromptInputSend = (props: PromptInputSendProps): JSX.Element => {
       isDisabled={isDisabled()}
       data-status={status}
       data-slot="prompt-input-send"
-      onPress={() => {
+      onPress={(event: { target: EventTarget | null }) => {
         if (isRunning(status())) context.stop?.();
-        else context.submit?.();
+        else context.submit?.(event.target);
       }}
       {...rest}
     >

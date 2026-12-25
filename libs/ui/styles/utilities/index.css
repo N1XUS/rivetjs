@@ -35,6 +35,34 @@
 }
 
 /**
+ * Rivet: the one mark under the pointer of a list of rows (cdk `@rivetjs/cdk/row-mark`, TWEAKS.md TW-212): `@apply row-mark` on the
+ * list. It lies behind the rows, whatever their order; the rows drop their own hover background under `[data-row-mark]`.
+ */
+@utility row-mark {
+  &[data-row-mark] {
+    position: relative;
+    isolation: isolate;
+  }
+  &[data-row-mark]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: var(--rv-row-mark-top, 0);
+    left: var(--rv-row-mark-left, 0);
+    width: var(--rv-row-mark-width, 0);
+    height: var(--rv-row-mark-height, 0);
+    pointer-events: none;
+    opacity: 0;
+    background: var(--default);
+    border-radius: var(--rv-row-mark-radius, 0);
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  }
+  &[data-row-mark="on"]::before {
+    opacity: 1;
+  }
+}
+
+/**
  * Widens the pressable area of a control smaller than the minimum target size with a transparent
  * overlay, leaving its size, its visible content and the surrounding layout untouched: 24 x 24 on
  * fine pointers (WCAG 2.5.8), 44 x 44 on coarse pointers (Rivet: identity spec §3.2, TWEAKS.md TW-138).

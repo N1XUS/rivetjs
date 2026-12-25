@@ -1,0 +1,111 @@
+/* -------------------------------------------------------------------------------------------------
+ * GeneratingFrame Component Styles
+ * Block: generating-frame; elements: __content (the finished result), __field (canvas above it), __chip (status) > __progress,
+ * __error (message + retry) > __error-label
+ * States: [data-state="generating" | "done" | "error"], [data-revealed] while any part of the content shows through the field
+ * Variables: --generating-frame-radius, --generating-frame-surface (the paper the colours are mixed with; opaque),
+ * --generating-reveal (0–1, written by the field while it dissolves)
+ * -----------------------------------------------------------------------------------------------*/
+
+.generating-frame {
+  --generating-frame-radius: calc(var(--spacing) * 4);
+  --generating-frame-surface: var(--surface-secondary);
+
+  @apply relative isolate w-full text-foreground;
+
+  overflow: clip;
+  border-radius: var(--generating-frame-radius);
+  background-color: var(--generating-frame-surface);
+}
+
+/* It takes the focus when the retry button leaves. */
+.generating-frame:focus {
+  @apply outline-none;
+}
+
+.generating-frame:focus-visible {
+  @apply status-focused;
+}
+
+.generating-frame__content {
+  @apply absolute inset-0;
+
+  opacity: var(--generating-reveal, 1);
+}
+
+.generating-frame__content > :is(img, video, canvas, picture) {
+  @apply block size-full object-cover;
+}
+
+.generating-frame:not([data-state="done"], [data-revealed]) .generating-frame__content {
+  visibility: hidden;
+}
+
+.generating-frame__field {
+  @apply pointer-events-none absolute inset-0;
+}
+
+.generating-frame__field canvas {
+  @apply absolute;
+
+  left: 0;
+  top: 0;
+  max-width: none;
+}
+
+.generating-frame__field:not([data-look="glow"]) canvas {
+  image-rendering: pixelated;
+}
+
+/* Pixels keep a gap between each other. */
+.generating-frame__field[data-look="pixel"] canvas {
+  mask:
+    repeating-linear-gradient(90deg, #000 0 calc(var(--effect-cell) * 0.67), transparent 0 var(--effect-cell)) intersect,
+    repeating-linear-gradient(#000 0 calc(var(--effect-cell) * 0.67), transparent 0 var(--effect-cell));
+}
+
+.generating-frame__chip {
+  @apply absolute flex h-8 items-center gap-2 bg-overlay px-3 text-sm text-overlay-foreground tabular-nums;
+
+  inset-block-end: calc(var(--spacing) * 2);
+  inset-inline-start: calc(var(--spacing) * 2);
+  border-radius: calc(var(--spacing) * 4);
+  box-shadow: var(--surface-shadow);
+  transition:
+    opacity var(--motion-enter-duration) var(--motion-enter-ease),
+    visibility var(--motion-enter-duration) var(--motion-enter-ease);
+}
+
+/* "Done" stays readable while the field dissolves (1.3 s), then goes. */
+.generating-frame[data-state="done"] .generating-frame__chip {
+  opacity: 0;
+  transition-delay: 900ms;
+  visibility: hidden;
+}
+
+.generating-frame__progress {
+  @apply flex items-center gap-2;
+}
+
+.generating-frame__error {
+  @apply absolute flex min-h-12 items-center gap-2 bg-overlay py-1.5 ps-4 pe-1.5 text-sm text-overlay-foreground;
+
+  inset-block-end: calc(var(--spacing) * 2);
+  inset-inline: calc(var(--spacing) * 2);
+  border-radius: calc(var(--spacing) * 6);
+  box-shadow: var(--surface-shadow);
+}
+
+.generating-frame__error > svg {
+  @apply shrink-0;
+
+  color: var(--danger-soft-foreground);
+}
+
+.generating-frame__error-label {
+  @apply min-w-0 flex-1;
+}
+
+.generating-frame .generating-frame__chip {
+  @apply motion-reduce:transition-none;
+}

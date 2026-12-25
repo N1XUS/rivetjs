@@ -106,15 +106,11 @@
     --scroll-linear-gradient: 270deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
   }
 
-  .scroll-shadow--fade.scroll-shadow--horizontal[data-left-scroll="true"]:dir(rtl) {
+  .scroll-shadow--fade.scroll-shadow--horizontal[data-left-scroll="true"]:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)), .scroll-shadow--fade.scroll-shadow--horizontal[data-right-scroll="true"] {
     --scroll-linear-gradient: 90deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
   }
 
-  .scroll-shadow--fade.scroll-shadow--horizontal[data-right-scroll="true"] {
-    --scroll-linear-gradient: 90deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
-  }
-
-  .scroll-shadow--fade.scroll-shadow--horizontal[data-right-scroll="true"]:dir(rtl) {
+  .scroll-shadow--fade.scroll-shadow--horizontal[data-right-scroll="true"]:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
     --scroll-linear-gradient: 270deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
   }
 
@@ -149,7 +145,7 @@
       animation-timeline: scroll(self inline), scroll(self inline);
     }
 
-    .scroll-shadow.scroll-shadow--fade.scroll-shadow--horizontal[data-scroll-shadow-mode="auto"]:dir(rtl) {
+    .scroll-shadow.scroll-shadow--fade.scroll-shadow--horizontal[data-scroll-shadow-mode="auto"]:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
       --scroll-linear-gradient: 270deg, transparent 0, #000 var(--scroll-shadow-start-fade),
         #000 calc(100% - var(--scroll-shadow-end-fade)), transparent 100%;
     }

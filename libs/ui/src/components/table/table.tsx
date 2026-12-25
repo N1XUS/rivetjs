@@ -60,6 +60,7 @@ import { tableVariants } from "../../../styles/src/components/table/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
+import { moveRows } from "../../utils/list-motion.ts";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import { nativeAttrs, nativeProps } from "../../utils/native.ts";
 
@@ -70,6 +71,8 @@ interface TableContext {
   /** `true` inside a `Table` (the variant may be `undefined` = default). */
   inTable?: boolean;
   variant?: TableVariants["variant"];
+  /** Whether rows move to their new places; `undefined`: when they come from `items` (`TableBody` decides). */
+  isAnimated?: boolean;
   /** A native (static, zero-JS) table: the parts render plain table elements (TABLE-NATIVE). */
   native?: NativeTable;
 }
@@ -101,8 +104,8 @@ const liveClass = (local: object, classOf: ClassOf): unknown =>
  * before or after input. Row headers (`isRowHeader` columns) are `th scope="row"` cells; the table keeps its accessible
  * name (`aria-label` / `aria-labelledby` on `Table.Content`, or on the root in the auto form).
  */
-// @rivet-native TableRoot(children,class,variant,columns,items,footer,id) TableScrollContainer(children,class,id) TableContent(children,class,id) TableHeader(children,class) TableColumn(children,class,id,isRowHeader,textValue) TableBody(children,class) TableRow(children,class,id,textValue) TableCell(children,class,id,textValue,colSpan) TableFooter(children,class,id)
-const NATIVE_ROOT = new Set(["children", "class", "variant", "columns", "items", "footer", "id"]);
+// @rivet-native TableRoot(children,class,variant,columns,items,footer,id,isAnimated) TableScrollContainer(children,class,id) TableContent(children,class,id) TableHeader(children,class) TableColumn(children,class,id,isRowHeader,textValue) TableBody(children,class) TableRow(children,class,id,textValue) TableCell(children,class,id,textValue,colSpan) TableFooter(children,class,id)
+const NATIVE_ROOT = new Set(["children", "class", "variant", "columns", "items", "footer", "id", "isAnimated"]);
 
 /** One native table's header bookkeeping: row-header column indexes, the next column index, the current row's next cell. */
 interface NativeTable {
@@ -182,6 +185,11 @@ interface TableRootBaseProps<E extends keyof JSX.IntrinsicElements = "div"> exte
   class?: string;
   /** Visual variant. */
   variant?: TableVariants["variant"];
+  /**
+   * Rows move to their new places when `items` change (a sort, a delete) or a row unfolds. `false`: they jump. Another page and new data
+   * are there at once anyway. Rows written by hand (no `items`) move only with `true`. @default true
+   */
+  isAnimated?: boolean;
 }
 
 /** Compound form: the parts. */
@@ -280,20 +288,25 @@ function TableRoot(props: TableRootDivProps): JSX.Element {
     "class",
     "columns",
     "footer",
+    "isAnimated",
     "items",
     "variant",
     "$native" as never, // the build's mark (a proven site the run-time check refused): never rendered
   ]);
   const auto = local.columns !== undefined || others["aria-label"] !== undefined || others["aria-labelledby"] !== undefined;
   const [contentProps, rest] = auto ? splitLive(others, CONTENT_KEYS as never) : [{}, others];
-  const contextValue: TableContext = hasLiveProp(local, ["variant"])
+  const contextValue: TableContext = hasLiveProp(local, ["variant", "isAnimated"])
     ? {
         inTable: true,
         get variant() {
           return local.variant;
         },
+        get isAnimated() {
+          return local.isAnimated;
+        },
       }
     : { inTable: true, variant: local.variant };
+  if (local.isAnimated !== undefined && !hasLiveProp(contextValue, ["isAnimated"])) contextValue.isAnimated = local.isAnimated;
 
   const children = local.children;
   const body = (): Content => {
@@ -495,8 +508,18 @@ const TableBody = <T extends object = object>(props: TableBodyPartProps<T>): JSX
   }
   const [local, rest] = splitLive(props as TableBodyPartProps, ["class"]);
   const cls = liveClass(local, () => composeTwRenderProps(local.class as never, slotsOf(context)?.body()));
+  // The mark is the same on the server, where nothing says whether `items` will ever change.
+  const isMoving = context.isAnimated ?? props.items !== undefined;
 
-  return <TableBodyPrimitive class={cls as never} data-slot="table-body" {...(rest as TableBodyProps<object>)} />;
+  return (
+    <TableBodyPrimitive
+      class={cls as never}
+      data-slot="table-body"
+      data-list-motion={isMoving ? "" : undefined}
+      beforeRowsChange={isMoving || hasLiveProp(context, ["isAnimated"]) ? moveRows('[data-slot="table"]', () => context.isAnimated) : undefined}
+      {...(rest as TableBodyProps<object>)}
+    />
+  );
 };
 
 /* -------------------------------------------------------------------------------------------------

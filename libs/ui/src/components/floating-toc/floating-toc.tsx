@@ -7,7 +7,9 @@
 //   Context `rv-ui-floating-toc` carries plain data (`placement`, `triggerMode`).
 // - `.Trigger` = cdk `Button` (`.floating-toc__trigger`, `data-placement`) holding the bars; `.Bar` = `span` with
 //   `data-active` and `--floating-toc-level`.
-// - `.Content` = cdk `Popover`: placement derived from the root (`right` → "left", `left` → "right"), non-modal in hover mode.
+// - `.Content` = cdk `Popover`: placement derived from the root (`right` → "left", `left` → "right"), non-modal in hover mode. The box,
+//   the rows and the motion are those of `Dropdown`: the panel comes out of the bars (`@rivetjs/cdk/panel-motion`), one mark follows the
+//   pointer (`@rivetjs/cdk/row-mark`). `.floating-toc__list` inside it scrolls.
 // - `.Item` = cdk `Button` (`data-active`, `--floating-toc-level` indent); a press closes the content (both modes).
 // - Which section is active is the app's state (e.g. an IntersectionObserver in the page): pass `active` to bars and items.
 import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
@@ -16,10 +18,12 @@ import { DialogTrigger as DialogTriggerPrimitive, OverlayTriggerStateContext } f
 import type { PressEvent } from "@rivetjs/cdk/interactions/press";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
+import { attachRowMark } from "@rivetjs/cdk/row-mark";
 import { closeOverlay } from "@rivetjs/cdk/state/overlays";
 import type { OverlayTriggerState } from "@rivetjs/cdk/state/overlays";
 import { createContext, useContext, type Signal } from "@rivetjs/reactivity";
-import { Provider } from "@rivetjs/runtime/dom";
+import { Provider, clientEffect, ref } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { floatingTocVariants } from "../../../styles/src/components/floating-toc/index.ts";
@@ -134,15 +138,45 @@ const FloatingTocBar = (props: FloatingTocBarProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * FloatingToc Content
  * -----------------------------------------------------------------------------------------------*/
-interface FloatingTocContentProps extends Omit<PopoverPrimitiveProps, "children" | "isOpen" | "defaultOpen" | "onOpenChange" | "triggerRef"> {
+interface FloatingTocContentProps extends Omit<
+  PopoverPrimitiveProps,
+  "children" | "isOpen" | "defaultOpen" | "onOpenChange" | "triggerRef" | "motion" | "drillIn"
+> {
   children?: Content;
+  /**
+   * The panel comes out of the bars and goes back into them, one mark follows the pointer. `false`: a short fade, as styles alone can do
+   * it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
+
+/** What scrolls in the panel. Its own component: it exists while the panel is open. */
+const FloatingTocList = (props: { isAnimated: boolean; children?: Content }): JSX.Element => {
+  const list = ref<HTMLDivElement>();
+  if (props.isAnimated)
+    clientEffect(
+      () => {
+        const element = list();
+        if (!element) return;
+        const mark = attachRowMark(element, { rows: '[data-slot="floating-toc-item"]' });
+        return () => mark.destroy();
+      },
+      { when: "interaction" },
+    );
+  return (
+    <div ref={list} class={SLOTS.list()} data-slot="floating-toc-list">
+      {props.children}
+    </div>
+  );
+};
 
 const FloatingTocContent = (props: FloatingTocContentProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["class", "children", "offset", "placement"]);
+  const [local, rest] = splitLive(props, ["class", "children", "offset", "placement", "isAnimated"]);
   const context = useContext(FloatingTocContext);
   const cls = composeTwRenderProps(local.class as never, SLOTS.content()) as string | ((values: PopoverRenderProps) => string);
+  const isAnimated = local.isAnimated !== false;
   const placement = local.placement ?? (context.placement === "left" ? "right top" : "left top");
   return (
     <PopoverPrimitive
@@ -152,8 +186,9 @@ const FloatingTocContent = (props: FloatingTocContentProps): JSX.Element => {
       class={cls as never}
       offset={local.offset ?? 8}
       placement={placement as never}
+      motion={isAnimated ? attachPanelMotion : undefined}
     >
-      {local.children}
+      <FloatingTocList isAnimated={isAnimated}>{local.children}</FloatingTocList>
     </PopoverPrimitive>
   );
 };

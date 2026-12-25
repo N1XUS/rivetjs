@@ -96,7 +96,7 @@
 }
 
 .date-input-group__segment {
-  @apply inline-block rounded-md px-0.5 text-end text-nowrap outline-none;
+  @apply inline-block rounded-md px-0.5 text-end text-nowrap outline-none tabular-nums;
 
   /* Segment separators styling "/" */
   &[data-type="literal"] {

@@ -208,10 +208,28 @@
   }
 
   .data-grid__checkbox {
+    --touch-target: 24px;
+  }
+
+  @media (pointer: coarse) {
+    .data-grid__checkbox {
+      --touch-target: 44px;
+    }
+  }
+
+  .data-grid__checkbox:after {
+    content: "";
+    inset-block: min(0px, calc(50% - var(--touch-target) / 2));
+    inset-inline: min(0px, calc(50% - var(--touch-target) / 2));
+    position: absolute;
+  }
+
+  .data-grid__checkbox {
     vertical-align: middle;
     justify-content: center;
     align-items: center;
     display: inline-flex;
+    position: relative;
   }
 
   .data-grid__checkbox[aria-disabled="true"] {
@@ -268,6 +286,23 @@
   }
 
   .data-grid__expand {
+    --touch-target: 24px;
+  }
+
+  @media (pointer: coarse) {
+    .data-grid__expand {
+      --touch-target: 44px;
+    }
+  }
+
+  .data-grid__expand:after {
+    content: "";
+    inset-block: min(0px, calc(50% - var(--touch-target) / 2));
+    inset-inline: min(0px, calc(50% - var(--touch-target) / 2));
+    position: absolute;
+  }
+
+  .data-grid__expand {
     width: calc(var(--spacing, .25rem) * 5);
     height: calc(var(--spacing, .25rem) * 5);
     border-radius: calc(var(--radius) * .75);
@@ -282,6 +317,7 @@
     align-items: center;
     margin-inline-end: var(--spacing, .25rem);
     display: inline-flex;
+    position: relative;
   }
 
   .data-grid__expand:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .data-grid__expand:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .data-grid__expand:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -347,6 +383,23 @@
   }
 
   .data-grid__drag-handle {
+    --touch-target: 24px;
+  }
+
+  @media (pointer: coarse) {
+    .data-grid__drag-handle {
+      --touch-target: 44px;
+    }
+  }
+
+  .data-grid__drag-handle:after {
+    content: "";
+    inset-block: min(0px, calc(50% - var(--touch-target) / 2));
+    inset-inline: min(0px, calc(50% - var(--touch-target) / 2));
+    position: absolute;
+  }
+
+  .data-grid__drag-handle {
     width: calc(var(--spacing, .25rem) * 6);
     height: calc(var(--spacing, .25rem) * 6);
     border-radius: calc(var(--radius) * .75);
@@ -359,6 +412,7 @@
     justify-content: center;
     align-items: center;
     display: inline-flex;
+    position: relative;
   }
 
   .data-grid__drag-handle:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .data-grid__drag-handle:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .data-grid__drag-handle:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {

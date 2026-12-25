@@ -22,6 +22,7 @@ import { contextMenuUsesLongPress, menuTriggerContextMenuLongPress } from "@rive
 import { longPressEnd, longPressStart } from "@rivetjs/cdk/interactions/long-press";
 import { pressProps } from "@rivetjs/cdk/interactions/press";
 import { ClearPressResponder, PressResponderContext } from "@rivetjs/cdk/interactions/pressable";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { createContext, useContext } from "@rivetjs/reactivity";
@@ -111,20 +112,29 @@ const ContextMenuTrigger = (props: ContextMenuTriggerProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * ContextMenu Popover
  * -----------------------------------------------------------------------------------------------*/
-interface ContextMenuPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "isOpen" | "triggerRef"> {
+interface ContextMenuPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "isOpen" | "triggerRef" | "motion" | "drillIn"> {
   children?: Content;
+  /**
+   * The panel opens from the pointer, one mark follows it, and submenus open in the same panel on touch and in
+   * narrow windows. `false`: a short fade, as styles alone can do it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
 
 const ContextMenuPopover = (props: ContextMenuPopoverProps): JSX.Element | null => {
   portalTheme();
   if (useContext(ContextMenuContext).disabled) return null;
-  const [local, rest] = splitLive(props, ["children", "class"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated"]);
+  const outer = useContext(DropdownContext);
+  const isStill = (local.isAnimated ?? !outer.isStill) === false;
+  const motion = isStill ? undefined : attachPanelMotion;
   // A submenu's `.Menu` sits in the popover like Dropdown.Popover's: without this it opened a second, unpositioned popover.
-  const dropdown = popoverContextOf(useContext(DropdownContext));
+  const dropdown = popoverContextOf(outer, isStill);
   const classOf = () => composeTwRenderProps(local.class as never, SLOTS.popover()) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
   const content = () => (
-    <PopoverPrimitive data-slot="context-menu-popover" {...(rest as PopoverPrimitiveProps)} class={cls as never}>
+    <PopoverPrimitive data-slot="context-menu-popover" {...(rest as PopoverPrimitiveProps)} class={cls as never} motion={motion}>
       {local.children}
     </PopoverPrimitive>
   );
@@ -140,7 +150,7 @@ const ContextMenuPopover = (props: ContextMenuPopoverProps): JSX.Element | null 
 /* -------------------------------------------------------------------------------------------------
  * ContextMenu Menu / Separator
  * -----------------------------------------------------------------------------------------------*/
-type ContextMenuMenuProps<T extends object = object> = Omit<DropdownMenuProps<T>, "placement" | "offset" | "crossOffset" | "shouldFlip">;
+type ContextMenuMenuProps<T extends object = object> = Omit<DropdownMenuProps<T>, "placement" | "offset" | "crossOffset" | "shouldFlip" | "isAnimated">;
 
 function ContextMenuMenu<T extends object = object>(props: ContextMenuMenuProps<T>): JSX.Element {
   const [local, rest] = splitLive(props as ContextMenuMenuProps<object>, ["class"]);

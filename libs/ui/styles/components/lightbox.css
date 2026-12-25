@@ -1,4 +1,4 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no lightbox). Behaviour = yet-another-react-lightbox 3.32.2 port (MIT, © Igor Danchenko) via @rivetjs/cdk/lightbox; look = HeroUI tokens (backdrop, overlay surface, icon-only buttons, focus ring, radii). */
+/* Lightbox: pictures, videos and documents over the page. Behaviour = yet-another-react-lightbox 3.32.2 port (MIT, © Igor Danchenko) via @rivetjs/cdk/lightbox. */
 /* Rivet: modified, see TWEAKS.md */
 /* -------------------------------------------------------------------------------------------------
  * Lightbox Component Styles
@@ -17,33 +17,37 @@
   @apply h-(--visual-viewport-height) w-full;
   /* Pull to close fades the backdrop (cdk writes --rv-lightbox-pull-opacity on the container) */
   &:has([style*="--rv-lightbox-pull-opacity"]) {
-    background-color: color-mix(in oklab, var(--backdrop) calc(var(--rv-lightbox-pull-opacity, 1) * 100%), transparent);
+    background-color: color-mix(in oklab, var(--lightbox-backdrop) calc(var(--rv-lightbox-pull-opacity, 1) * 100%), transparent);
   }
 
-  /* Overlay motion tokens = a Modal backdrop (TWEAKS.md TW-186); an explicit `animation.fade` (--rv-lightbox-fade) wins */
-  &[data-entering="true"] {
+  /* `isAnimated={false}`: overlay motion tokens = a Modal backdrop (TWEAKS.md TW-186); an explicit `animation.fade` (--rv-lightbox-fade) wins.
+     Otherwise the cdk moves the picture and dims the page (`data-motion`). */
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in ease-(--overlay-ease) fade-in-0;
     animation-duration: var(--rv-lightbox-fade, var(--overlay-fade-duration));
   }
 
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out ease-(--overlay-ease) fade-out-0;
     animation-duration: var(--rv-lightbox-fade, var(--overlay-exit-duration));
   }
 
-  &[data-exiting="true"],
-  &[data-entering="true"] {
+  &[data-exiting="true"]:not([data-motion]),
+  &[data-entering="true"]:not([data-motion]) {
     @apply will-change-[opacity];
     @apply motion-reduce:animate-none;
   }
 }
 
 .lightbox__backdrop--opaque {
-  background-color: color-mix(in oklab, black 90%, transparent);
+  /* Solid: pictures are half transparent while they change, and the page (often the same pictures, small) would show through them. */
+  --lightbox-backdrop: black;
+  background-color: var(--lightbox-backdrop);
 }
 
 .lightbox__backdrop--blur {
-  background-color: color-mix(in oklab, black 70%, transparent);
+  --lightbox-backdrop: color-mix(in oklab, black 70%, transparent);
+  background-color: var(--lightbox-backdrop);
   @apply backdrop-blur-md;
 }
 
@@ -85,7 +89,7 @@
  * Element: image / video / embed / pdf - slide media
  */
 .lightbox__image {
-  @apply block;
+  @apply block rounded-xl;
   -webkit-touch-callout: none;
 }
 
@@ -126,6 +130,17 @@
   &[data-status="loading"] svg {
     @apply animate-spin motion-reduce:animate-none;
   }
+
+  /* On a small picture that waits for the large one, or that stays because there is none */
+  &[data-corner="true"] {
+    @apply m-3 rounded-full p-2;
+    background-color: var(--lightbox-control-bg);
+    color: var(--lightbox-control-fg);
+
+    & svg {
+      @apply block size-4;
+    }
+  }
 }
 
 /**
@@ -144,7 +159,7 @@
   --button-bg-hover: color-mix(in oklab, black 65%, transparent);
   --button-bg-pressed: color-mix(in oklab, black 75%, transparent);
   --button-fg: var(--lightbox-control-fg);
-  @apply backdrop-blur-sm;
+  @apply relative touch-target backdrop-blur-sm;
 
   &[hidden] {
     @apply hidden;
@@ -197,9 +212,17 @@
  */
 .lightbox__counter {
   grid-area: main;
-  @apply absolute start-0 top-0 z-10 m-3 rounded-full px-3 py-1.5 text-sm font-medium tabular-nums;
+  @apply absolute start-0 top-0 z-10 m-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium tabular-nums;
   background-color: var(--lightbox-control-bg);
   color: var(--lightbox-control-fg);
+
+  &[hidden] {
+    @apply hidden;
+  }
+
+  & [data-slot="lightbox-slow-icon"] {
+    @apply block size-3.5 animate-spin motion-reduce:animate-none;
+  }
 }
 
 /**

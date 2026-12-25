@@ -15,6 +15,7 @@ import { Button } from "@rivetjs/cdk/button";
 import type { ButtonProps, ButtonRenderProps } from "@rivetjs/cdk/button";
 import { Label as LabelPrimitive } from "@rivetjs/cdk/label";
 import type { LabelProps as LabelPrimitiveProps } from "@rivetjs/cdk/label";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { Select as SelectPrimitive, SelectStateContext, SelectValue as SelectValuePrimitive } from "@rivetjs/cdk/select/parts";
@@ -40,7 +41,9 @@ import { ListBoxItemWithIndicator, type ListBoxItemRootProps } from "../list-box
 import { SurfaceContext } from "../surface/index.ts";
 import { isSlot } from "@rivetjs/runtime/slot";
 import { DEV } from "#dev";
+import { ListMotionContext, motionOf } from "../../utils/motion-context.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
+import { moveValue } from "../../utils/value-motion.ts";
 
 /* -------------------------------------------------------------------------------------------------
  * CellSelect Context
@@ -70,6 +73,13 @@ type CellSelectRootProps<M extends "single" | "multiple" = "single", T extends o
   CellSelectVariants & {
     /** Auto form: the label on the left of the cell (with `label` or `items`, the root renders Trigger + Popover + ListBox). */
     label?: Content;
+    /**
+     * `false` turns all motion off: the panel that comes out of the field, the value that changes, the options that move to their new
+     * places, the mark under the pointer. `true` also lets options written by hand move when some come or go. The panel and the value read
+     * it once.
+     * @default true, options only for `items` of the list
+     */
+    isAnimated?: boolean;
   } & (
     | { items?: undefined; children?: SelectPartsProps<M>["children"] }
     | {
@@ -80,7 +90,7 @@ type CellSelectRootProps<M extends "single" | "multiple" = "single", T extends o
   );
 
 function CellSelectRoot<M extends "single" | "multiple" = "single", T extends object = object>(props: CellSelectRootProps<M, T>): JSX.Element {
-  const [local, rest] = splitLive(props as CellSelectRootProps, ["children", "class", "items", "label", "variant"]);
+  const [local, rest] = splitLive(props as CellSelectRootProps, ["children", "class", "isAnimated", "items", "label", "variant"]);
   const contextValue: CellSelectContext = hasLiveProp(local, ["variant"])
     ? {
         inCell: true,
@@ -117,7 +127,9 @@ function CellSelectRoot<M extends "single" | "multiple" = "single", T extends ob
 
   return (
     <Provider token={CellSelectContext} value={contextValue}>
-      {content()}
+      <Provider token={ListMotionContext} value={motionOf(local, false)}>
+        {content()}
+      </Provider>
     </Provider>
   );
 }
@@ -155,15 +167,16 @@ const CellSelectLabel = (props: CellSelectLabelProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * CellSelect Value
  * -----------------------------------------------------------------------------------------------*/
-interface CellSelectValueProps extends SelectValuePrimitiveProps {}
+interface CellSelectValueProps extends Omit<SelectValuePrimitiveProps, "motion"> {}
 
 const CellSelectValue = (props: CellSelectValueProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(CellSelectContext);
+  const isStill = useContext(ListMotionContext).isAnimated === false;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as string | ((v: SelectValueRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: SelectValueRenderProps) => renderClass(classOf(), values) : classOf();
   return (
-    <SelectValuePrimitive class={cls as never} data-slot="cell-select-value" {...(rest as SelectValuePrimitiveProps)}>
+    <SelectValuePrimitive class={cls as never} data-slot="cell-select-value" motion={isStill ? undefined : moveValue} {...(rest as SelectValuePrimitiveProps)}>
       {local.children as never}
     </SelectValuePrimitive>
   );
@@ -210,18 +223,31 @@ const CellSelectIndicator = (props: CellSelectIndicatorProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * CellSelect Popover
  * -----------------------------------------------------------------------------------------------*/
-interface CellSelectPopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+interface CellSelectPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
   children: Content;
+  /**
+   * The panel comes out of the field and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * @default `isAnimated` of the CellSelect, else true
+   */
+  isAnimated?: boolean;
 }
 
 const CellSelectPopover = (props: CellSelectPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(CellSelectContext);
+  const field = useContext(ListMotionContext);
+  const motion = (local.isAnimated ?? field.isAnimated) === false ? undefined : attachPanelMotion;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
   const content = () => (
-    <PopoverPrimitive {...(rest as PopoverPrimitiveProps)} class={cls as never} data-slot="cell-select-popover" placement={local.placement ?? "bottom end"}>
+    <PopoverPrimitive
+      {...(rest as PopoverPrimitiveProps)}
+      class={cls as never}
+      data-slot="cell-select-popover"
+      motion={motion}
+      placement={local.placement ?? "bottom end"}
+    >
       {local.children}
     </PopoverPrimitive>
   );

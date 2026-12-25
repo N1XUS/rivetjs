@@ -62,3 +62,38 @@ test("chat-message-actions: action press + copy feedback", async () => {
   r.unmount();
   void window;
 });
+
+test("chat-message-actions: a refused copy shows it and selects the message", async () => {
+  const { ChatMessage } = await import("../src/components/chat-message/index.ts");
+  const copied: boolean[] = [];
+  const clipboard = navigator.clipboard;
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => Promise.reject(new Error("refused")) } });
+  document.execCommand = (() => false) as never;
+  const r = render(() => (
+    <ChatMessage.Assistant>
+      <ChatMessage.Content>The answer</ChatMessage.Content>
+      <ChatMessageActions>
+        <ChatMessageActions.Copy text="The answer" onCopy={(ok) => copied.push(ok)} />
+      </ChatMessageActions>
+    </ChatMessage.Assistant>
+  ));
+  document.body.append(r.container);
+  const copy = r.container.querySelector("[data-copy-button]") as HTMLElement;
+  press(copy);
+  await new Promise((done) => setTimeout(done, 90));
+  assert.deepEqual(copied, [false]);
+  assert.equal(copy.getAttribute("data-copy-failed"), "true");
+  assert.equal(copy.hasAttribute("data-copied"), false);
+  assert.equal(copy.querySelectorAll("svg[data-copy-alert]").length, 1);
+  assert.equal(document.getSelection()!.toString(), "The answer");
+  assert.equal(document.querySelector('[data-rv-announcer="polite"]')!.textContent, "Couldn’t copy, text selected");
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: clipboard });
+  // The next copy works and takes the alert away.
+  press(copy);
+  await flush();
+  assert.equal(copy.getAttribute("data-copied"), "true");
+  assert.equal(copy.hasAttribute("data-copy-failed"), false);
+  assert.equal(copy.querySelector("[data-copy-alert]"), null);
+  r.unmount();
+  (r.container as Element).remove();
+});

@@ -154,3 +154,45 @@ test("live props: <Chip color={c()} variant={v()}> root + label follow, nodes ke
   assert.ok(r.find("#c") === root && r.find("[data-slot=chip-label]") === label, "nodes kept");
   r.unmount();
 });
+
+test("live props: <TrendChip trend={v()}> turns around: tone and attribute, same chip, same arrow (CSS turns it over)", async () => {
+  const { TrendChip } = await import("../src/components/trend-chip/index.ts");
+  const v = signal<"up" | "down" | "neutral">("up");
+  const r = render(() => (
+    <TrendChip id="chip" trend={v()}>
+      2%
+    </TrendChip>
+  ));
+  const chip = r.find("#chip")!;
+  const icon = () => chip.querySelector("svg")!;
+  const before = { class: chip.className, svg: icon(), shape: icon().innerHTML };
+  v.set("down");
+  await Promise.resolve();
+  assert.equal(r.find("#chip"), chip);
+  assert.equal(chip.getAttribute("data-trend"), "down");
+  assert.notEqual(chip.className, before.class);
+  assert.equal(icon(), before.svg);
+  assert.equal(icon().innerHTML, before.shape);
+  v.set("neutral");
+  await Promise.resolve();
+  assert.notEqual(icon().innerHTML, before.shape);
+});
+
+test("live props: <SelectGrid selectedKeys={v()}> follows a plain value from outside, same tiles", async () => {
+  const { SelectGrid } = await import("../src/components/select-grid/index.ts");
+  const v = signal<string[]>(["a"]);
+  const r = render(() => (
+    <SelectGrid aria-label="Photos" selectedKeys={v()} onSelectionChange={() => {}}>
+      <SelectGrid.Item id="a">A</SelectGrid.Item>
+      <SelectGrid.Item id="b">B</SelectGrid.Item>
+    </SelectGrid>
+  ));
+  const find = () => ["a", "b"].map((id) => r.find(`[data-key=${id}]`));
+  const tiles = find();
+  const selected = () => tiles.map((tile) => tile.getAttribute("aria-pressed"));
+  assert.deepEqual(selected(), ["true", "false"]);
+  v.set(["b"]);
+  await Promise.resolve();
+  find().forEach((tile, i) => assert.equal(tile, tiles[i]));
+  assert.deepEqual(selected(), ["false", "true"]);
+});

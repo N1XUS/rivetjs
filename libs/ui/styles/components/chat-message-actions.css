@@ -35,3 +35,32 @@
 [data-copied="true"] > .chat-message-actions__copied-icon {
   @apply inline-block;
 }
+
+/* Refused by the browser: tint, alert icon (added by the handler) and a short shake. */
+@keyframes chat-message-actions-refused {
+  25% {
+    translate: -3px 0;
+  }
+
+  50% {
+    translate: 3px 0;
+  }
+
+  75% {
+    translate: -2px 0;
+  }
+}
+
+.chat-message-actions__action[data-copy-failed="true"] {
+  --button-bg: var(--danger-soft);
+  --button-bg-hover: var(--danger-soft);
+  --button-bg-pressed: var(--danger-soft-hover);
+
+  @apply text-danger-soft-foreground;
+  animation: chat-message-actions-refused 320ms ease-out;
+  @apply motion-reduce:animate-none;
+}
+
+[data-copy-failed="true"] > .chat-message-actions__copy-icon {
+  @apply hidden;
+}

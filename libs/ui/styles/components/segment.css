@@ -1,4 +1,4 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no segmented control). Feature set inspired by HeroUI Pro's public docs; independent implementation on HeroUI tokens (--default, --segment, --accent-soft, --radius, focus ring). Behaviour = RAC ToggleButtonGroup (single selection, radiogroup) + SelectionIndicator via @rivetjs/cdk; the indicator glides between items with CSS transitions (SharedElement: translate + size), none with reduced motion. */
+/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no segmented control). Feature set inspired by HeroUI Pro's public docs; independent implementation on HeroUI tokens (--default, --segment, --accent-soft, --radius, focus ring). Behaviour = RAC ToggleButtonGroup (single selection, radiogroup) + SelectionIndicator via @rivetjs/cdk; the indicator is moved between items by `@rivetjs/cdk/selection-mark`. */
 /* -------------------------------------------------------------------------------------------------
  * Segment Component Styles
  * Block: segment (parts: item[data-selected] / indicator / label / separator)
@@ -8,7 +8,8 @@
  * Block: segment - the track holding the items
  */
 .segment {
-  @apply relative inline-flex w-fit items-center gap-0.5 p-1 select-none;
+  /* One layer for the whole group: the gliding thumb stays under every label, not only under its own. */
+  @apply relative isolate inline-flex w-fit items-center gap-0.5 p-1 select-none;
 
   --segment-height: calc(var(--spacing) * 8);
   --segment-padding-x: calc(var(--spacing) * 3.5);
@@ -43,11 +44,33 @@
   --segment-gap: calc(var(--spacing) * 2);
 }
 
+/* Touch: 4 px higher, and the whole track to hit, at least 44 px. */
+@media (pointer: coarse) {
+  .segment {
+    --segment-height: calc(var(--spacing) * 9);
+  }
+
+  .segment--sm {
+    --segment-height: calc(var(--spacing) * 8);
+  }
+
+  .segment--lg {
+    --segment-height: calc(var(--spacing) * 11);
+  }
+
+  .segment__item::after {
+    content: "";
+    @apply absolute inset-x-0;
+
+    inset-block: min(-4px, calc(50% - 22px));
+  }
+}
+
 /**
  * Element: item - one ToggleButton (role=radio)
  */
 .segment__item {
-  @apply relative isolate inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap text-muted outline-none no-highlight;
+  @apply relative inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap text-muted outline-none no-highlight;
 
   height: var(--segment-height);
   padding-inline: var(--segment-padding-x);
@@ -103,22 +126,16 @@
  * Element: indicator - SelectionIndicator behind the selected item (moves between items)
  */
 .segment__indicator {
-  @apply pointer-events-none absolute inset-0 bg-segment shadow-surface;
+  @apply pointer-events-none absolute inset-0 bg-segment;
 
   z-index: -1;
   border-radius: inherit;
 
-  /**
-   * Transitions
-   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-   */
-  transition-duration: var(--motion-indicator-duration);
-  transition-property: translate, width, height;
-  transition-timing-function: var(--motion-indicator-ease);
-  @apply motion-reduce:transition-none;
+  /* It is moved by `@rivetjs/cdk/selection-mark`, off the main thread. */
+  transition: none;
 
   .segment--ghost & {
-    @apply bg-accent-soft shadow-none;
+    @apply bg-accent-soft;
   }
 }
 

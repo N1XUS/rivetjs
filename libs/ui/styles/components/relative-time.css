@@ -1,0 +1,12 @@
+/* -------------------------------------------------------------------------------------------------
+ * RelativeTime Component Styles
+ * Block: relative-time (a `time` element; inherits size, weight and colour)
+ * -----------------------------------------------------------------------------------------------*/
+
+.relative-time {
+  @apply rounded-sm whitespace-nowrap tabular-nums outline-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}

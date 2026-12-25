@@ -197,7 +197,56 @@
   [data-copied="true"] > .code-block__copied-icon {
     display: inline-block;
   }
+
+  @keyframes code-block-refused {
+    25% {
+      translate: -3px;
+    }
+
+    50% {
+      translate: 3px;
+    }
+
+    75% {
+      translate: -2px;
+    }
+  }
+
+  .code-block__copy-button[data-copy-failed="true"] {
+    --button-bg: var(--danger-soft);
+    --button-bg-hover: var(--danger-soft);
+    --button-bg-pressed: var(--danger-soft-hover);
+    color: var(--danger-soft-foreground);
+    animation: .32s ease-out code-block-refused;
+  }
+
+  .code-block__copy-button[data-copy-failed="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .code-block__copy-button[data-copy-failed="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .code-block__copy-button[data-copy-failed="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .code-block__copy-button[data-copy-failed="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .code-block__copy-button[data-copy-failed="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .code-block__copy-button[data-copy-failed="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      animation: none;
+    }
+  }
+
+  [data-copy-failed="true"] > .code-block__copy-icon {
+    display: none;
+  }
 }
+@keyframes code-block-refused {
+    25% {
+      translate: -3px;
+    }
+
+    50% {
+      translate: 3px;
+    }
+
+    75% {
+      translate: -2px;
+    }
+  }
 @property --tw-border-style {
   syntax: "*";
   inherits: false;

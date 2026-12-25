@@ -1,0 +1,9 @@
+/* -------------------------------------------------------------------------------------------------
+ * TextSwap Component Styles
+ * Block: swap-text (one text node; `@rivetjs/cdk/text-transition` adds a stage inside while it changes)
+ * State: [data-empty="true"]
+ * -----------------------------------------------------------------------------------------------*/
+
+.swap-text {
+  @apply relative inline-block max-w-full;
+}

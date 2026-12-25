@@ -65,6 +65,12 @@
     transform: scale(0.98);
   }
 
+  /* A finger has no hover: the row answers when it is pressed. */
+  &:active:not([data-disabled="true"]),
+  &[data-pressed="true"] {
+    @apply bg-default;
+  }
+
   /* Hover state */
   @media (hover: hover) {
     &:hover,
@@ -199,4 +205,12 @@
    padding one scale step; a `data-density="comfortable"` ancestor restores the default. */
 .menu-item:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
   @apply min-h-8 py-1;
+}
+
+/* A row for a finger. */
+@media (pointer: coarse) {
+  .menu-item,
+  .menu-item:where([data-density="compact"] *) {
+    @apply min-h-11;
+  }
 }

@@ -48,7 +48,7 @@ test("number value: formatting options", () => {
 });
 
 test("number value SSR: shorthand, compound parts, render function", async () => {
-  const plain = await renderToString(() => <NumberValue value={48210} style="currency" currency="USD" maximumFractionDigits={0} isTabular />);
+  const plain = await renderToString(() => <NumberValue value={48210} style="currency" currency="USD" maximumFractionDigits={0} />);
   assert.match(
     plain,
     /<span class="number-value number-value--tabular" data-slot="number-value"><span class="number-value__value" data-slot="number-value-value">\$48,210<\/span><\/span>/,

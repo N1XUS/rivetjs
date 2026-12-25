@@ -18,6 +18,7 @@ export const trendChipVariants = tv({
     indicator: "trend-chip__indicator",
     prefix: "trend-chip__prefix",
     suffix: "trend-chip__suffix",
+    value: "trend-chip__value",
   },
   variants: {
     size: {

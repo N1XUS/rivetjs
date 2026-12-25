@@ -1,0 +1,237 @@
+/* -------------------------------------------------------------------------------------------------
+ * BorderBeam Component Styles
+ * Block: effect-beam (an `.effect` layer); elements: __glow > __ring × 3 (the glow look: three blurred copies of one ring)
+ * States: [data-motion="rotate" | "pulse" | "none"], [data-status], [data-active="false"], [data-paused="true"]
+ * Variables: --border-beam-colors (gradient stops), --border-beam-rim (full ring), --border-beam-strength, --border-beam-size,
+ * --border-beam-duration
+ * -----------------------------------------------------------------------------------------------*/
+
+@property --border-beam-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+/* Slow detours on top of the turn. Their periods share no common length with it, so the light never repeats itself. */
+@property --border-beam-sway {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --border-beam-stray {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes border-beam-sway {
+  from {
+    --border-beam-sway: -24deg;
+  }
+
+  to {
+    --border-beam-sway: 24deg;
+  }
+}
+
+@keyframes border-beam-stray {
+  from {
+    --border-beam-stray: -40deg;
+  }
+
+  to {
+    --border-beam-stray: 65deg;
+  }
+}
+
+@keyframes border-beam-turn {
+  to {
+    --border-beam-angle: 360deg;
+  }
+}
+
+@keyframes border-beam-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Status colour holds, then the light goes. */
+@keyframes border-beam-leave {
+  0%,
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.effect-beam {
+  /* The rings measure their depth against the host (`cqmin`): the light hugs the edge of a chip as it does of a card. */
+  container-type: size;
+  --border-beam-size: 1;
+  --border-beam-duration: 6s;
+  /* Light on white is a tint, on black it is a lamp: softer colours and a weaker halo in the light theme. */
+  --border-beam-strength: 0.55;
+  /* Effect light, not theme tokens: every stop is replaceable through `palette` or this variable. */
+  --border-beam-colors: transparent 0 6%, #4c7df0 15%, #8468e8 22%, #dd78b8 30%, #eeb062 37%, transparent 48% 56%, #55bcd8 65%, #7f74ea 74%, #d47cc8 82%, transparent 94%;
+  --border-beam-rim: #4c7df0, #8468e8, #dd78b8, #eeb062, #55bcd8, #4c7df0;
+}
+
+.dark .effect-beam,
+[data-theme="dark"] .effect-beam {
+  --border-beam-strength: 1;
+  --border-beam-colors: transparent 0 6%, #0360fa 15%, #5b00f8 22%, #f930bf 30%, #ffb020 37%, transparent 48% 56%, #01eef9 65%, #5b00f8 74%, #f827f5 82%, transparent 94%;
+  --border-beam-rim: #0360fa, #5b00f8, #f930bf, #ffb020, #01eef9, #0360fa;
+}
+
+.effect-beam[data-palette="ocean"] {
+  --border-beam-colors: transparent 0 6%, #4c7df0 16%, #3fa9c4 26%, #57bfa6 36%, transparent 48% 56%, #3fa9c4 66%, #5c88ee 80%, transparent 94%;
+  --border-beam-rim: #4c7df0, #3fa9c4, #57bfa6, #5c88ee, #4c7df0;
+}
+
+.effect-beam[data-palette="ember"] {
+  --border-beam-colors: transparent 0 6%, #ea7a62 16%, #ecab5c 26%, #e2739c 36%, transparent 48% 56%, #ecab5c 66%, #c574b0 80%, transparent 94%;
+  --border-beam-rim: #ea7a62, #ecab5c, #e2739c, #c574b0, #ea7a62;
+}
+
+.dark .effect-beam[data-palette="ocean"],
+[data-theme="dark"] .effect-beam[data-palette="ocean"] {
+  --border-beam-colors: transparent 0 6%, #0360fa 16%, #01bedc 26%, #50e6be 36%, transparent 48% 56%, #01bedc 66%, #3c82ff 80%, transparent 94%;
+  --border-beam-rim: #0360fa, #01bedc, #50e6be, #3c82ff, #0360fa;
+}
+
+.dark .effect-beam[data-palette="ember"],
+[data-theme="dark"] .effect-beam[data-palette="ember"] {
+  --border-beam-colors: transparent 0 6%, #ff5a3c 16%, #ffaa32 26%, #f93078 36%, transparent 48% 56%, #ffaa32 66%, #c828a0 80%, transparent 94%;
+  --border-beam-rim: #ff5a3c, #ffaa32, #f93078, #c828a0, #ff5a3c;
+}
+
+.effect-beam[data-palette="mono"],
+:is(.dark, [data-theme="dark"]) .effect-beam[data-palette="mono"] {
+  --border-beam-colors: transparent 0 6%, currentColor 24%, transparent 48% 56%, currentColor 74%, transparent 94%;
+  --border-beam-rim: currentColor, transparent, currentColor;
+}
+
+.effect-beam__glow {
+  @apply absolute inset-0;
+
+  animation:
+    border-beam-turn var(--border-beam-duration) linear infinite,
+    border-beam-sway calc(var(--border-beam-duration) * 0.71) ease-in-out infinite alternate,
+    border-beam-stray calc(var(--border-beam-duration) * 1.13) ease-in-out infinite alternate;
+  border-radius: inherit;
+  transition: opacity 400ms var(--ease-out);
+
+  /* Joins a drawn look that is fading out. */
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.effect-beam__ring {
+  @apply absolute inset-0;
+
+  --ring-from: calc(var(--border-beam-angle) + var(--border-beam-sway));
+
+  border-radius: inherit;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.effect-beam__ring::before {
+  @apply absolute inset-0;
+
+  /* Every copy starts at the box edge: the inner contour then follows the host's own radius. */
+  padding: var(--ring-width);
+  border-radius: inherit;
+  background: conic-gradient(from var(--ring-from), var(--border-beam-colors));
+  content: "";
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.effect-beam__ring:nth-child(1) {
+  --ring-width: 1px;
+
+  opacity: calc(0.35 + 0.55 * var(--border-beam-strength));
+}
+
+.effect-beam__ring:nth-child(2) {
+  --ring-width: calc(clamp(1px, 3cqmin, 3px) * var(--border-beam-size));
+
+  filter: blur(calc(clamp(1.5px, 4cqmin, 4px) * var(--border-beam-size)));
+  mask: conic-gradient(from calc(30deg - 2 * var(--border-beam-stray)), #000 0 9%, rgb(0 0 0 / 0.35) 21%, #000 33% 38%, rgb(0 0 0 / 0.6) 47%, #000 61%, rgb(0 0 0 / 0.25) 78%, #000);
+  opacity: var(--border-beam-strength);
+}
+
+.effect-beam__ring:nth-child(3) {
+  --ring-width: calc(clamp(2px, 7cqmin, 8px) * var(--border-beam-size));
+  /* The far light comes a little apart from the near one. */
+  --ring-from: calc(var(--border-beam-angle) - var(--border-beam-sway) + var(--border-beam-stray) * 0.4);
+
+  filter: blur(calc(clamp(3px, 8cqmin, 10px) * var(--border-beam-size)));
+  /* Uneven depth: the light reaches further in where this lets it through. */
+  mask: conic-gradient(from calc(200deg + 3 * var(--border-beam-stray)), #000 0 6%, rgb(0 0 0 / 0.12) 19%, rgb(0 0 0 / 0.7) 31%, rgb(0 0 0 / 0.1) 44%, #000 57% 63%, rgb(0 0 0 / 0.3) 71%, rgb(0 0 0 / 0.08) 88%, #000);
+  opacity: calc(0.85 * var(--border-beam-strength));
+}
+
+/* Pulse and none light the whole edge. */
+.effect-beam:is([data-motion="pulse"], [data-motion="none"]) .effect-beam__ring::before {
+  background: conic-gradient(from var(--ring-from), var(--border-beam-rim));
+}
+
+.effect-beam[data-motion="pulse"] .effect-beam__glow {
+  animation:
+    border-beam-turn calc(var(--border-beam-duration) * 3) linear infinite,
+    border-beam-sway calc(var(--border-beam-duration) * 0.71) ease-in-out infinite alternate,
+    border-beam-stray calc(var(--border-beam-duration) * 1.13) ease-in-out infinite alternate,
+    border-beam-pulse calc(var(--border-beam-duration) * 0.55) ease-in-out infinite;
+}
+
+.effect-beam[data-motion="none"] .effect-beam__glow {
+  animation: none;
+}
+
+/* A still rim and a result are even. */
+.effect-beam:is([data-motion="none"], [data-status="success"], [data-status="error"]) .effect-beam__ring {
+  mask: none;
+}
+
+.effect-beam:is([data-status="success"], [data-status="error"]) .effect-beam__glow {
+  animation: border-beam-leave 1.9s var(--ease-out) both;
+}
+
+.effect-beam[data-status="success"] .effect-beam__ring::before {
+  background: var(--effect-success);
+}
+
+.effect-beam[data-status="error"] .effect-beam__ring::before {
+  background: var(--effect-error);
+}
+
+/* Off, or a live `look` / `motion` handed over to the canvas. The rings fade: an animation holds the opacity of the glow. */
+.effect-beam[data-active="false"] .effect-beam__glow,
+.effect-beam .effect-beam__glow[data-hidden="true"] {
+  animation-play-state: paused;
+}
+
+.effect-beam[data-active="false"] .effect-beam__glow > .effect-beam__ring,
+.effect-beam .effect-beam__glow[data-hidden="true"] > .effect-beam__ring {
+  opacity: 0;
+}
+
+.effect-beam[data-paused="true"] .effect-beam__glow {
+  animation-play-state: paused;
+}
+
+.effect-beam .effect-beam__glow {
+  @apply motion-reduce:animate-none motion-reduce:transition-none;
+}
+
+.effect-beam .effect-beam__ring {
+  @apply motion-reduce:transition-none;
+}

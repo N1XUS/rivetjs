@@ -12,12 +12,19 @@
 //   (`stroke-width`, …: React renames them, Rivet does not), so the DOM attributes are the same.
 // - Function children: `typeof children === "function"` → `!isSlot(children)` (Rivet JSX children are compiler slots).
 // - Bodies cast `props` to the default-element shape before splitting (upstream casts `props as any`).
+// - Motion (docs/design/specs/2026-12-24-numbers-design.md): cdk `progressMotion` moves the arc and counts the number on one clock.
+//   It needs no state and no effect here: a page whose rings never change ships nothing.
+// - `Output` (the number in the ring) and `Check` (drawn when the arc has arrived at the end, the number goes) are Rivet's. What decides
+//   is on the root: `data-complete` = the value is the largest one, `data-moving` (cdk) = the arc is not there yet.
+// - `isFailed`: the arc stays where it got to, in red, whatever `color` it has.
+import { percentageOfProps } from "@rivetjs/cdk/progress-bar/behaviour";
 import type { ProgressBarProps as ProgressBarPrimitiveProps, ProgressBarRenderProps } from "@rivetjs/cdk/progress-bar";
-import { ProgressBar as ProgressBarPrimitive } from "@rivetjs/cdk/progress-bar";
+import { ProgressBar as ProgressBarPrimitive, progressMotion } from "@rivetjs/cdk/progress-bar";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
+import { Check } from "lucide";
 
 import type { ProgressCircleVariants } from "../../../styles/src/components/progress-circle/index.ts";
 import { progressCircleVariants } from "../../../styles/src/components/progress-circle/index.ts";
@@ -60,10 +67,23 @@ const slotsOf = (context: ProgressCircleContext): ProgressCircleSlots | undefine
 /* -------------------------------------------------------------------------------------------------
  * ProgressCircle Root
  * -----------------------------------------------------------------------------------------------*/
-interface ProgressCircleRootProps extends ProgressBarPrimitiveProps, ProgressCircleVariants {}
+interface ProgressCircleRootProps extends Omit<ProgressBarPrimitiveProps, "motion">, ProgressCircleVariants {
+  /**
+   * The arc runs to a new value and the number counts along. The value is there at once either way. Read once at mount.
+   * @default true
+   */
+  isAnimated?: boolean;
+  /**
+   * The work has stopped before its end: the arc stays where it got to and turns red, also when the value was unknown.
+   * @default false
+   */
+  isFailed?: boolean;
+}
+
+const MOTION = progressMotion({ kind: "ring", fill: "[data-slot=progress-circle-fill-circle]", output: "[data-slot=progress-circle-output]" });
 
 const STYLE_PROPS = ["class", "color", "size"] as const;
-const OWN_PROPS = ["children", ...STYLE_PROPS, "value", "minValue", "maxValue", "valueLabel", "isIndeterminate"] as const;
+const OWN_PROPS = ["children", ...STYLE_PROPS, "value", "minValue", "maxValue", "valueLabel", "isIndeterminate", "isAnimated", "isFailed"] as const;
 
 const ProgressCircleRoot = (props: ProgressCircleRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, OWN_PROPS);
@@ -75,12 +95,15 @@ const ProgressCircleRoot = (props: ProgressCircleRootProps): JSX.Element => {
   return (
     <ProgressBarPrimitive
       data-slot="progress-circle"
+      data-complete={!local.isIndeterminate && percentageOfProps(local as never) >= 100 ? "true" : undefined}
+      data-failed={local.isFailed ? "true" : undefined}
       {...rest}
+      motion={local.isAnimated === false ? undefined : MOTION}
       value={local.value as never}
       minValue={local.minValue as never}
       maxValue={local.maxValue as never}
       valueLabel={local.valueLabel as never}
-      isIndeterminate={local.isIndeterminate as never}
+      isIndeterminate={(local.isFailed ? false : local.isIndeterminate) as never}
       class={cls as never}
     >
       {(values: ProgressBarRenderProps) => {
@@ -203,15 +226,78 @@ const ProgressCircleFillCircle = <E extends keyof JSX.IntrinsicElements = "circl
 };
 
 /* -------------------------------------------------------------------------------------------------
+ * ProgressCircle Check
+ * -----------------------------------------------------------------------------------------------*/
+type ProgressCircleCheckProps = Omit<JSX.IntrinsicElements["path"], "class" | "d"> & { class?: string };
+
+/** lucide `Check`, a box of 24, in the middle of the ring. */
+const CHECK = Check[0]![1].d as string;
+const CHECK_SCALE = 0.68;
+const CHECK_PLACE = `translate(${CENTER - 12 * CHECK_SCALE} ${CENTER - 12 * CHECK_SCALE}) scale(${CHECK_SCALE})`;
+
+/** Goes into the `Track`. */
+const ProgressCircleCheck = (props: ProgressCircleCheckProps): JSX.Element => {
+  const [local, rest] = splitLive(props, ["class"]);
+  const context = useContext(ProgressCircleContext);
+  return (
+    <path
+      d={CHECK}
+      data-slot="progress-circle-check"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width={STROKE_WIDTH}
+      transform={CHECK_PLACE}
+      {...rest}
+      class={composeSlotClassName(slotsOf(context)?.check, local.class)}
+    />
+  );
+};
+
+/* -------------------------------------------------------------------------------------------------
+ * ProgressCircle Output
+ * -----------------------------------------------------------------------------------------------*/
+interface ProgressCircleOutputProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+  children?: Content;
+  class?: string;
+}
+
+/** `ProgressCircleOutput` props for the default element (`span`). */
+type ProgressCircleOutputSpanProps = ProgressCircleOutputProps & Omit<JSX.IntrinsicElements["span"], keyof ProgressCircleOutputProps>;
+
+const ProgressCircleOutput = <E extends keyof JSX.IntrinsicElements = "span">(props: ProgressCircleOutputProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+  const [local, rest] = splitLive(props as ProgressCircleOutputSpanProps, ["children", "class"]);
+  const context = useContext(ProgressCircleContext);
+
+  return (
+    <dom.span class={composeSlotClassName(slotsOf(context)?.output, local.class)} data-slot="progress-circle-output" {...rest}>
+      {local.children ?? context.state?.valueText()}
+    </dom.span>
+  );
+};
+
+/* -------------------------------------------------------------------------------------------------
  * Exports
  * -----------------------------------------------------------------------------------------------*/
-export { ProgressCircleRoot, ProgressCircleTrack, ProgressCircleTrackCircle, ProgressCircleFillCircle, ProgressCircleContext, CIRCUMFERENCE, RADIUS };
+export {
+  ProgressCircleRoot,
+  ProgressCircleTrack,
+  ProgressCircleTrackCircle,
+  ProgressCircleFillCircle,
+  ProgressCircleCheck,
+  ProgressCircleOutput,
+  ProgressCircleContext,
+  CIRCUMFERENCE,
+  RADIUS,
+};
 
 export type {
   ProgressCircleRootProps,
   ProgressCircleTrackProps,
   ProgressCircleTrackCircleProps,
   ProgressCircleFillCircleProps,
+  ProgressCircleCheckProps,
+  ProgressCircleOutputProps,
+  ProgressCircleOutputSpanProps,
   ProgressCircleTrackSvgProps,
   ProgressCircleTrackCircleCircleProps,
   ProgressCircleFillCircleCircleProps,

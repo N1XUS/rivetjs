@@ -1,0 +1,72 @@
+/* -------------------------------------------------------------------------------------------------
+ * SelectGrid Component Styles
+ * Block: select-grid; elements: __item > __media, __check
+ * State: [data-selecting] on the grid while a finger selects; item [aria-pressed]; `--select-grid-columns`
+ * -----------------------------------------------------------------------------------------------*/
+
+/* `pan-y`: the page scrolls up and down, a sideways swipe selects, two fingers change the columns. */
+.select-grid {
+  @apply grid gap-1 select-none;
+
+  --select-grid-item-radius: var(--radius-lg);
+
+  grid-template-columns: repeat(var(--select-grid-columns), minmax(0, 1fr));
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  /* The attached behaviour keeps the place itself when the columns change. */
+  overflow-anchor: none;
+}
+
+.select-grid__item {
+  @apply relative block aspect-square min-w-0 cursor-pointer bg-default outline-none no-highlight;
+
+  border-radius: var(--select-grid-item-radius);
+
+  &:focus-visible {
+    @apply z-1 status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+}
+
+.select-grid__media {
+  @apply block size-full overflow-hidden;
+
+  border-radius: inherit;
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+
+  @apply motion-reduce:transition-none;
+
+  & > img {
+    @apply pointer-events-none size-full object-cover;
+  }
+
+  [aria-pressed="true"] > & {
+    scale: 0.84;
+  }
+}
+
+.select-grid__check {
+  @apply absolute end-1 bottom-1 grid size-5 place-items-center rounded-full bg-accent text-accent-foreground opacity-0;
+
+  scale: 0.5;
+  transition:
+    opacity var(--motion-move-duration) var(--motion-move-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-3;
+
+    stroke-width: 3;
+  }
+
+  [aria-pressed="true"] > & {
+    @apply opacity-100;
+
+    scale: 1;
+  }
+}

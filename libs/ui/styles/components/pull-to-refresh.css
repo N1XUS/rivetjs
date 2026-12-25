@@ -1,0 +1,104 @@
+/* -------------------------------------------------------------------------------------------------
+ * PullToRefresh Component Styles
+ * Block: pull-to-refresh; elements: __button, __indicator > __ring, __content, __status
+ * State on the block: [data-pulling], [data-armed], [data-refreshing]; `--pull-progress` on the indicator
+ * -----------------------------------------------------------------------------------------------*/
+
+/* `clip` where it is not the scroll container itself: rows that arrive slide in from above. */
+.pull-to-refresh {
+  @apply relative isolate;
+
+  container: pull-to-refresh / scroll-state;
+  overflow: clip;
+  overscroll-behavior-y: contain;
+}
+
+:root:has(.pull-to-refresh) {
+  container: pull-to-refresh-page / scroll-state;
+}
+
+.pull-to-refresh__content {
+  @apply relative z-1;
+}
+
+/* At the top a finger that goes down belongs to the pull, also on a page that has not started yet. Not further down: there it
+   scrolls. Browsers that cannot ask keep the first touch for themselves. */
+@container pull-to-refresh not scroll-state(scrollable: top) {
+  @container pull-to-refresh-page not scroll-state(scrollable: top) {
+    .pull-to-refresh__content {
+      touch-action: pan-x pan-down pinch-zoom;
+    }
+  }
+}
+
+.pull-to-refresh__indicator {
+  @apply pointer-events-none absolute inset-x-0 top-4 mx-auto grid size-7 place-items-center text-accent opacity-0;
+}
+
+.pull-to-refresh__ring {
+  @apply size-7;
+
+  rotate: -90deg;
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+
+  @apply motion-reduce:transition-none;
+
+  & circle {
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    /* Once around: 2 · π · 11. */
+    stroke-dasharray: 69.12;
+    stroke-dashoffset: calc(69.12 - 69.12 * min(1, var(--pull-progress, 0)));
+  }
+}
+
+.pull-to-refresh[data-armed] .pull-to-refresh__ring {
+  scale: 1.18;
+}
+
+/* Loading. The same place `@rivetjs/cdk/pull-to-refresh` holds it at, for a page that loads already when it arrives. */
+.pull-to-refresh[data-refreshing] {
+  & > .pull-to-refresh__content {
+    transform: translate3d(0, 60px, 0);
+  }
+
+  & > .pull-to-refresh__indicator {
+    @apply opacity-100;
+  }
+
+  & .pull-to-refresh__ring {
+    @apply animate-spin-fast motion-reduce:animate-none;
+
+    & circle {
+      stroke-dashoffset: 20;
+    }
+  }
+}
+
+.pull-to-refresh[data-pulling] {
+  @apply select-none;
+
+  & > .pull-to-refresh__content,
+  & > .pull-to-refresh__indicator {
+    will-change: transform;
+  }
+}
+
+/* For the keyboard and screen readers. In sight as soon as the keyboard is on it. */
+.pull-to-refresh__button {
+  @apply absolute end-3 top-3 z-2 h-9 cursor-pointer rounded-full bg-default px-4 text-sm font-medium text-default-foreground outline-none;
+
+  &:not(:focus-visible) {
+    @apply sr-only;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.pull-to-refresh__status {
+  @apply sr-only;
+}

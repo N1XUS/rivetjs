@@ -29,6 +29,7 @@ import { Group as GroupPrimitive } from "@rivetjs/cdk/group";
 import { createFilter, type Filter } from "@rivetjs/cdk/i18n/filter";
 import { mergeRefs } from "@rivetjs/cdk/interactions/merge-props";
 import type { GroupProps as GroupPrimitiveProps, GroupRenderProps } from "@rivetjs/cdk/group";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import {
@@ -58,6 +59,8 @@ import type { SurfaceVariants } from "../../../styles/src/components/surface/ind
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { accessorIfLive, hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { ListMotionContext, motionOf } from "../../utils/motion-context.ts";
+import { moveValue } from "../../utils/value-motion.ts";
 import { LabelRoot } from "../label/label.tsx";
 import { ListBoxRoot } from "../list-box/list-box.tsx";
 import { ListBoxItemWithIndicator, type ListBoxItemRootProps } from "../list-box-item/list-box-item.tsx";
@@ -113,6 +116,12 @@ type AutocompleteRootProps<M extends "single" | "multiple" = "single", T extends
     filter?: (textValue: string, inputValue: string) => boolean;
     /** Auto form: accessible name of the SearchField in the popover. @default "Search" */
     searchLabel?: string;
+    /**
+     * The panel comes out of the field, the value changes with motion, options move to their new places when they are filtered. The panel
+     * and the value read it once.
+     * @default true
+     */
+    isAnimated?: boolean;
   } & (
     | { items?: undefined; children?: SelectPartsProps<M>["children"] }
     | {
@@ -134,6 +143,7 @@ function AutocompleteRoot<M extends "single" | "multiple" = "single", T extends 
     "class",
     "filter",
     "fullWidth",
+    "isAnimated",
     "isDisabled",
     "items",
     "label",
@@ -188,7 +198,9 @@ function AutocompleteRoot<M extends "single" | "multiple" = "single", T extends 
 
   return (
     <Provider token={AutocompleteContext} value={contextValue}>
-      {content()}
+      <Provider token={ListMotionContext} value={motionOf(local)}>
+        {content()}
+      </Provider>
     </Provider>
   );
 }
@@ -236,16 +248,17 @@ const AutocompleteTrigger = (props: AutocompleteTriggerProps): JSX.Element | nul
 /* -------------------------------------------------------------------------------------------------
  * Autocomplete Value
  * -----------------------------------------------------------------------------------------------*/
-interface AutocompleteValueProps extends SelectValuePrimitiveProps {}
+interface AutocompleteValueProps extends Omit<SelectValuePrimitiveProps, "motion"> {}
 
 const AutocompleteValue = (props: AutocompleteValueProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(AutocompleteContext);
+  const isStill = useContext(ListMotionContext).isAnimated === false;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as string | ((v: SelectValueRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: SelectValueRenderProps) => renderClass(classOf(), values) : classOf();
 
   return (
-    <SelectValuePrimitive class={cls as never} data-slot="autocomplete-value" {...(rest as SelectValuePrimitiveProps)}>
+    <SelectValuePrimitive class={cls as never} data-slot="autocomplete-value" motion={isStill ? undefined : moveValue} {...(rest as SelectValuePrimitiveProps)}>
       {local.children as never}
     </SelectValuePrimitive>
   );
@@ -296,14 +309,21 @@ const AutocompleteIndicator = (props: AutocompleteIndicatorSpanProps): JSX.Eleme
 /* -------------------------------------------------------------------------------------------------
  * Autocomplete Popover
  * -----------------------------------------------------------------------------------------------*/
-interface AutocompletePopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+interface AutocompletePopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
   children: Content;
+  /**
+   * The panel comes out of the field and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * @default `isAnimated` of the Autocomplete, else true
+   */
+  isAnimated?: boolean;
 }
 
 const AutocompletePopover = (props: AutocompletePopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(AutocompleteContext);
+  const field = useContext(ListMotionContext);
+  const motion = (local.isAnimated ?? field.isAnimated) === false ? undefined : attachPanelMotion;
   const triggerRef = context.triggerRef;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
@@ -312,6 +332,7 @@ const AutocompletePopover = (props: AutocompletePopoverProps): JSX.Element => {
       {...(rest as PopoverPrimitiveProps)}
       class={cls as never}
       data-slot="autocomplete-popover"
+      motion={motion}
       placement={local.placement ?? "bottom"}
       triggerRef={triggerRef}
     >

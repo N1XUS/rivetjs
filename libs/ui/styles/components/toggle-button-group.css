@@ -6,7 +6,22 @@
 
 /* Base styles */
 .toggle-button-group {
-  @apply inline-flex h-auto w-fit items-center justify-center gap-0;
+  /* How far a chosen button stays inside the group, and the corners of the group: those of the buttons follow. */
+  --toggle-button-group-padding: 3px;
+  --toggle-button-group-radius: var(--radius-3xl);
+
+  @apply relative isolate inline-flex h-auto w-fit items-center justify-center gap-0;
+
+  border-radius: var(--toggle-button-group-radius);
+
+  /* The group fades as one: its buttons are not faded once more. */
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+
+  &[data-disabled="true"] .toggle-button {
+    opacity: 1;
+  }
 }
 
 /* ==========================================================================
@@ -30,59 +45,123 @@
 }
 
 /* ==========================================================================
-   Attached mode (default) - buttons connected with dividers
+   Attached mode (default) - one track, chosen buttons are marks in it
    ========================================================================== */
 
-/* Remove border radius from all toggle buttons in attached group */
+.toggle-button-group:not(.toggle-button-group--detached) {
+  padding: var(--toggle-button-group-padding);
+
+  /* The track. Ghost buttons have none. */
+  &:has(.toggle-button--default) {
+    background-color: var(--default);
+  }
+
+  /* A button is a cell of the group without the padding: 36 px with a mouse, 44 px high in all under a finger. */
+  .toggle-button {
+    --toggle-button-group-cell: calc(var(--spacing) * 10);
+    --toggle-button-bg: transparent;
+
+    height: calc(var(--toggle-button-group-cell) - 2 * var(--toggle-button-group-padding));
+    border-radius: calc(var(--toggle-button-group-radius) - var(--toggle-button-group-padding));
+
+    @variant md {
+      --toggle-button-group-cell: calc(var(--spacing) * 9);
+    }
+
+    @media (pointer: coarse) {
+      --toggle-button-group-cell: calc(var(--spacing) * 11);
+    }
+  }
+
+  .toggle-button--sm {
+    --toggle-button-group-cell: calc(var(--spacing) * 9);
+
+    @variant md {
+      --toggle-button-group-cell: calc(var(--spacing) * 8);
+    }
+
+    @media (pointer: coarse) {
+      --toggle-button-group-cell: calc(var(--spacing) * 10);
+    }
+  }
+
+  .toggle-button--lg {
+    --toggle-button-group-cell: calc(var(--spacing) * 11);
+
+    @variant md {
+      --toggle-button-group-cell: calc(var(--spacing) * 10);
+    }
+
+    @media (pointer: coarse) {
+      --toggle-button-group-cell: calc(var(--spacing) * 12);
+    }
+  }
+
+  .toggle-button--icon-only {
+    width: var(--toggle-button-group-cell);
+
+    @media (pointer: coarse) {
+      min-width: 44px;
+    }
+  }
+
+  /* One below the other: the cell is as high as it was, the padding is at the sides. */
+  &.toggle-button-group--vertical {
+    @apply items-stretch;
+
+    .toggle-button {
+      width: auto;
+      height: var(--toggle-button-group-cell);
+    }
+
+    .toggle-button--icon-only {
+      width: calc(var(--toggle-button-group-cell) - 2 * var(--toggle-button-group-padding));
+      min-width: 0;
+    }
+  }
+
+  /* Chosen neighbours are one shape. */
+  &.toggle-button-group--horizontal {
+    .toggle-button[data-selected="true"]:has(+ .toggle-button[data-selected="true"]) {
+      @apply rounded-e-none;
+    }
+
+    .toggle-button[data-selected="true"] + .toggle-button[data-selected="true"] {
+      @apply rounded-s-none;
+    }
+  }
+
+  &.toggle-button-group--vertical {
+    .toggle-button[data-selected="true"]:has(+ .toggle-button[data-selected="true"]) {
+      @apply rounded-b-none;
+    }
+
+    .toggle-button[data-selected="true"] + .toggle-button[data-selected="true"] {
+      @apply rounded-t-none;
+    }
+  }
+}
+
+/* The whole height of the group and at least 44 px under a finger, whatever the size. */
 .toggle-button-group .toggle-button {
-  @apply rounded-none;
+  @apply touch-target;
 }
 
-/* Apply border radius to first button (start edge) */
-.toggle-button-group--horizontal .toggle-button:first-child {
-  @apply rounded-s-3xl;
-}
-
-/* Apply border radius to last button (end edge) */
-.toggle-button-group--horizontal .toggle-button:last-child {
-  @apply rounded-e-3xl;
-}
-
-/* If only one button, apply both rounded edges */
-.toggle-button-group--horizontal .toggle-button:first-child:last-child {
-  @apply rounded-3xl;
-}
-
-/* Apply border radius to first button (top edge) in vertical */
-.toggle-button-group--vertical .toggle-button:first-child {
-  @apply rounded-t-3xl;
-}
-
-/* Apply border radius to last button (bottom edge) in vertical */
-.toggle-button-group--vertical .toggle-button:last-child {
-  @apply rounded-b-3xl;
-}
-
-/* If only one button in vertical, apply all rounded edges */
-.toggle-button-group--vertical .toggle-button:first-child:last-child {
-  @apply rounded-3xl;
-}
-
-/* Remove scale transform on active/pressed state for buttons in group */
-.toggle-button-group .toggle-button:active,
-.toggle-button-group .toggle-button[data-pressed="true"] {
+/* No scale in a group, and no layer of its own: chosen neighbours must meet on the same pixel. The class twice: stronger than the pressed
+   button's own scale, whichever file comes first. */
+.toggle-button-group .toggle-button.toggle-button {
   transform: none;
 }
 
-/* Override focus ring to use inset style so it stays within button bounds */
+/* The focus ring touches the button: the padding of the group has room for it. */
 .toggle-button-group .toggle-button:focus-visible:not([data-focused]),
 .toggle-button-group .toggle-button.toggle-button[data-focus-visible="true"] /* Rivet: beats toggle-button.css's ring by specificity, not file order (TW-118) */ {
   --tw-ring-offset-width: 0px;
-  @apply ring-inset;
+  z-index: 1;
 }
 
 /* Full width: stretch each toggle button */
-.toggle-button-group--full-width .toggle-button {
+.toggle-button-group--full-width.toggle-button-group--horizontal .toggle-button {
   @apply flex-1;
 }
 
@@ -117,6 +196,12 @@
     width: 50%;
     height: 1px;
   }
+
+  /* Not beside a chosen button */
+  .toggle-button[data-selected="true"] &,
+  .toggle-button[data-selected="true"] + .toggle-button & {
+    @apply opacity-0;
+  }
 }
 
 /* ==========================================================================
@@ -125,11 +210,6 @@
 
 .toggle-button-group--detached {
   @apply gap-1;
-}
-
-/* Restore border radius in detached mode */
-.toggle-button-group--detached .toggle-button {
-  @apply rounded-3xl;
 }
 
 /* Hide separators in detached mode */

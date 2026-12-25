@@ -79,50 +79,50 @@
   .floating-toc__content {
     max-height: calc(var(--spacing, .25rem) * 96);
     min-width: calc(var(--spacing, .25rem) * 48);
-    gap: calc(var(--spacing, .25rem) * .5);
     background-color: var(--overlay);
-    padding: calc(var(--spacing, .25rem) * 1.5);
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     --tw-outline-style: none;
     --floating-toc-item-indent: .75rem;
-    border-radius: min(20px, var(--radius-2xl));
+    --floating-toc-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing)));
+    --list-box-radius: var(--floating-toc-inner);
+    border-radius: min(32px, var(--radius-3xl));
     box-shadow: var(--overlay-shadow);
     outline-style: none;
     flex-direction: column;
     display: flex;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
-  .floating-toc__content[data-entering="true"] {
-    animation: enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .floating-toc__content[data-entering="true"]:not([data-motion]) {
+    animation: ui-enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--popup-duration);
     transition-duration: var(--popup-duration);
     --tw-ease: var(--popup-ease);
     transition-timing-function: var(--popup-ease);
     --tw-enter-opacity: 0;
-    --tw-enter-scale: .95;
+    --tw-enter-scale: .9;
   }
 
-  .floating-toc__content[data-entering="true"][data-placement="left"] {
+  .floating-toc__content[data-entering="true"]:not([data-motion])[data-placement="left"] {
     --tw-enter-translate-x: calc(1*var(--spacing));
   }
 
-  .floating-toc__content[data-entering="true"][data-placement="right"] {
+  .floating-toc__content[data-entering="true"]:not([data-motion])[data-placement="right"] {
     --tw-enter-translate-x: calc(1*var(--spacing)*-1);
   }
 
-  .floating-toc__content[data-entering="true"][data-placement="top"] {
+  .floating-toc__content[data-entering="true"]:not([data-motion])[data-placement="top"] {
     --tw-enter-translate-y: calc(1*var(--spacing));
   }
 
-  .floating-toc__content[data-entering="true"][data-placement="bottom"] {
+  .floating-toc__content[data-entering="true"]:not([data-motion])[data-placement="bottom"] {
     --tw-enter-translate-y: calc(1*var(--spacing)*-1);
   }
 
-  .floating-toc__content[data-exiting="true"] {
+  .floating-toc__content[data-exiting="true"]:not([data-motion]) {
     pointer-events: none;
-    animation: exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+    animation: ui-exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--popup-exit-duration);
     transition-duration: var(--popup-exit-duration);
     --tw-ease: var(--popup-ease);
@@ -131,8 +131,42 @@
     --tw-exit-opacity: 0;
   }
 
+  .floating-toc__list[data-row-mark] {
+    isolation: isolate;
+    position: relative;
+  }
+
+  .floating-toc__list[data-row-mark]:before {
+    content: "";
+    z-index: -1;
+    top: var(--rv-row-mark-top, 0);
+    left: var(--rv-row-mark-left, 0);
+    width: var(--rv-row-mark-width, 0);
+    height: var(--rv-row-mark-height, 0);
+    pointer-events: none;
+    opacity: 0;
+    background: var(--default);
+    border-radius: var(--rv-row-mark-radius, 0);
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    position: absolute;
+  }
+
+  .floating-toc__list[data-row-mark="on"]:before {
+    opacity: 1;
+  }
+
+  .floating-toc__list {
+    gap: calc(var(--spacing, .25rem) * .5);
+    min-height: 0;
+    padding: var(--spacing, .25rem);
+    flex-direction: column;
+    display: flex;
+    position: relative;
+    overflow-y: auto;
+  }
+
   .floating-toc__item {
-    border-radius: calc(var(--radius) * 1);
+    min-height: calc(var(--spacing, .25rem) * 9);
     border-style: var(--tw-border-style);
     width: 100%;
     padding-block: calc(var(--spacing, .25rem) * 1.5);
@@ -141,13 +175,15 @@
     --tw-outline-style: none;
     -webkit-user-select: none;
     user-select: none;
+    border-radius: var(--floating-toc-inner);
     cursor: var(--cursor-interactive);
-    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+    transition: transform var(--motion-move-duration) var(--motion-move-ease), background-color var(--motion-state-duration) var(--motion-state-ease);
     background-color: #0000;
     border-width: 0;
     outline-style: none;
+    flex-shrink: 0;
     align-items: center;
-    padding-inline-start: calc(.625rem + (var(--floating-toc-level, 1) - 1) * var(--floating-toc-item-indent));
+    padding-inline-start: calc(var(--spacing) * 3 + (var(--floating-toc-level, 1) - 1) * var(--floating-toc-item-indent));
     padding-inline-end: calc(var(--spacing, .25rem) * 3);
     display: flex;
   }
@@ -169,7 +205,8 @@
   }
 
   .floating-toc__item:active, .floating-toc__item[data-pressed="true"] {
-    background-color: var(--default-hover);
+    background-color: var(--default);
+    transform: scale(.98);
   }
 
   .floating-toc__item[data-active="true"] {
@@ -194,19 +231,21 @@
     cursor: var(--cursor-disabled);
     pointer-events: none;
   }
+
+  .floating-toc__list[data-row-mark] .floating-toc__item:not(:active, [data-pressed="true"]):is(:hover, [data-hovered="true"]) {
+    background: none;
+  }
 }
-@keyframes enter {
+@keyframes ui-enter {
   from {
     opacity: var(--tw-enter-opacity, 1);
     transform: translate3d(var(--tw-enter-translate-x, 0),var(--tw-enter-translate-y, 0),0)scale3d(var(--tw-enter-scale, 1),var(--tw-enter-scale, 1),var(--tw-enter-scale, 1))rotate(var(--tw-enter-rotate, 0));
-    filter: blur(var(--tw-enter-blur, 0));
   }
 }
-@keyframes exit {
+@keyframes ui-exit {
   to {
     opacity: var(--tw-exit-opacity, 1);
     transform: translate3d(var(--tw-exit-translate-x, 0),var(--tw-exit-translate-y, 0),0)scale3d(var(--tw-exit-scale, 1),var(--tw-exit-scale, 1),var(--tw-exit-scale, 1))rotate(var(--tw-exit-rotate, 0));
-    filter: blur(var(--tw-exit-blur, 0));
   }
 }
 @property --tw-border-style {

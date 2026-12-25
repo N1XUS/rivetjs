@@ -12,6 +12,7 @@ import { focusableProps } from "@rivetjs/cdk/focusable";
 import { mergeProps } from "@rivetjs/cdk/interactions/merge-props";
 import { OverlayArrow } from "@rivetjs/cdk/overlay-arrow";
 import type { OverlayArrowProps } from "@rivetjs/cdk/overlay-arrow";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { PreviewTrigger } from "@rivetjs/cdk/preview-trigger";
@@ -84,17 +85,34 @@ const HoverCardTrigger = <E extends keyof JSX.IntrinsicElements = "span">(props:
 /* -------------------------------------------------------------------------------------------------
  * HoverCard Content
  * -----------------------------------------------------------------------------------------------*/
-interface HoverCardContentProps extends Omit<PopoverPrimitiveProps, "children" | "isOpen" | "defaultOpen" | "onOpenChange" | "triggerRef"> {
+interface HoverCardContentProps extends Omit<
+  PopoverPrimitiveProps,
+  "children" | "isOpen" | "defaultOpen" | "onOpenChange" | "triggerRef" | "motion" | "drillIn"
+> {
   children?: Content;
+  /**
+   * The panel comes out of its button and goes back into it, with every part that is marked with the same
+   * `data-shared` name in the trigger and in the card. `false`: a short fade, as styles alone can do it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
 
 const HoverCardContent = (props: HoverCardContentProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "offset", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "offset", "placement"]);
   const classOf = () => composeTwRenderProps(local.class as never, SLOTS.content()) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
+  const motion = local.isAnimated === false ? undefined : attachPanelMotion;
   return (
-    <PopoverPrimitive data-slot="hover-card-content" {...rest} class={cls as never} offset={local.offset ?? 8} placement={local.placement ?? "top"}>
+    <PopoverPrimitive
+      data-slot="hover-card-content"
+      {...rest}
+      class={cls as never}
+      motion={motion}
+      offset={local.offset ?? 8}
+      placement={local.placement ?? "top"}
+    >
       {local.children}
     </PopoverPrimitive>
   );

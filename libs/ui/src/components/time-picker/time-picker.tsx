@@ -4,7 +4,7 @@
 // edit the same value. Parts mirror DatePicker (Root / Trigger / TriggerIndicator / Popover) + `Wheels`.
 // - Root = ui `TimeFieldRoot` (+ `time-picker` class) whose children sit in a cdk `DialogTrigger` (`isOpen` / `defaultOpen` /
 //   `onOpenChange`): the Trigger (cdk Button) toggles it, the Popover (cdk, on the div overlay layer, role=dialog) is
-//   positioned at the trigger, focus returns to the trigger on close (cdk Overlay focus scope).
+//   positioned at the field the trigger stands in (no field: at the trigger), focus returns to the trigger on close (cdk Overlay focus scope).
 // - Popover children: a render function (`{() => <TimePicker.Wheels />}`) so nothing renders (or loads) before it opens;
 //   no children = the default Wheels.
 // - Trigger disabled with the field (`isDisabled` / `isReadOnly` of the TimeField state).
@@ -17,6 +17,7 @@ import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@ri
 import { TimeFieldStateContext } from "@rivetjs/cdk/date-field";
 import type { DateFieldRenderProps } from "@rivetjs/cdk/date-field";
 import { DialogTrigger } from "@rivetjs/cdk/dialog";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { ownerOf } from "@rivetjs/cdk/state/date-field";
@@ -172,21 +173,40 @@ const TimePickerWheels = (props: TimePickerWheelsProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * TimePicker Popover
  * -----------------------------------------------------------------------------------------------*/
-interface TimePickerPopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+/** The panel belongs to the whole field the button stands in, as in a date picker. */
+const fieldRect = (button: Element): DOMRect | null => {
+  const field = button.closest('[data-slot="date-input-group"]') ?? button;
+  return field.getClientRects().length ? field.getBoundingClientRect() : null;
+};
+
+interface TimePickerPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
   /** Popover content; a render function renders on open. @default the Wheels */
   children?: Content;
+  /**
+   * The panel comes out of the field and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
 
 const TimePickerPopover = (props: TimePickerPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(TimePickerContext);
   const popover = slotsOf(context)?.popover();
   const classOf = () => composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
   const children = local.children ?? (() => <TimePickerWheels />);
   const content = () => (
-    <PopoverPrimitive {...(rest as object)} class={cls as never} data-slot="time-picker-popover" placement={local.placement ?? "bottom end"}>
+    <PopoverPrimitive
+      shouldPush
+      getTargetRect={fieldRect}
+      {...(rest as object)}
+      class={cls as never}
+      data-slot="time-picker-popover"
+      motion={local.isAnimated === false ? undefined : attachPanelMotion}
+      placement={local.placement ?? "bottom end"}
+    >
       {children}
     </PopoverPrimitive>
   );

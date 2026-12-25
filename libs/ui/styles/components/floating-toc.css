@@ -67,17 +67,20 @@
 }
 
 /**
- * Element: content - the floating list
+ * Element: content - the floating box, the same as `.dropdown__popover`
  */
 .floating-toc__content {
-  @apply flex max-h-96 min-w-48 flex-col gap-0.5 overflow-y-auto bg-overlay p-1.5 text-sm outline-none;
+  @apply flex max-h-96 min-w-48 flex-col overflow-hidden bg-overlay text-sm outline-none;
 
   --floating-toc-item-indent: 0.75rem;
-  border-radius: min(20px, var(--radius-2xl));
+  --floating-toc-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing)));
+  /* A list in it that fills it */
+  --list-box-radius: var(--floating-toc-inner);
+  border-radius: min(32px, var(--radius-3xl));
   box-shadow: var(--overlay-shadow);
 
-  &[data-entering="true"] {
-    @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
+  &[data-entering="true"]:not([data-motion]) {
+    @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-90;
 
     &[data-placement="left"] {
       @apply slide-in-from-right-1;
@@ -96,20 +99,30 @@
     }
   }
 
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out pointer-events-none;
   }
+}
+
+/**
+ * Element: list - the rows, the same as `.dropdown__menu`; scrolls
+ */
+.floating-toc__list {
+  @apply relative flex min-h-0 flex-col gap-0.5 overflow-y-auto p-1 row-mark;
 }
 
 /**
  * Element: item - one section entry
  */
 .floating-toc__item {
-  @apply flex w-full items-center rounded-lg border-0 bg-transparent py-1.5 pe-3 text-start text-muted outline-none select-none;
+  @apply flex min-h-9 w-full shrink-0 items-center border-0 bg-transparent py-1.5 pe-3 text-start text-muted outline-none select-none;
 
-  padding-inline-start: calc(0.625rem + (var(--floating-toc-level, 1) - 1) * var(--floating-toc-item-indent));
+  border-radius: var(--floating-toc-inner);
+  padding-inline-start: calc(var(--spacing) * 3 + (var(--floating-toc-level, 1) - 1) * var(--floating-toc-item-indent));
   cursor: var(--cursor-interactive);
-  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  transition:
+    transform var(--motion-move-duration) var(--motion-move-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
   @media (hover: hover) {
@@ -121,7 +134,8 @@
 
   &:active,
   &[data-pressed="true"] {
-    background-color: var(--default-hover);
+    background-color: var(--default);
+    transform: scale(0.98);
   }
 
   &[data-active="true"] {
@@ -137,4 +151,9 @@
   &[aria-disabled="true"] {
     @apply status-disabled;
   }
+}
+
+/* The mark under the pointer (utility `row-mark`) instead of a background on each row. */
+.floating-toc__list[data-row-mark] .floating-toc__item:not(:active, [data-pressed="true"]):is(:hover, [data-hovered="true"]) {
+  background: transparent;
 }

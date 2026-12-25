@@ -2,12 +2,21 @@
 // Rivet: `ComponentProps<typeof ProgressCircleX>` → the default-element prop types (`ProgressCircleTrackSvgProps`, …); `@heroui/styles`
 // → vendored `styles/`.
 import type {
+  ProgressCircleCheckProps,
   ProgressCircleFillCircleCircleProps,
+  ProgressCircleOutputSpanProps,
   ProgressCircleRootProps,
   ProgressCircleTrackCircleCircleProps,
   ProgressCircleTrackSvgProps,
 } from "./progress-circle.tsx";
-import { ProgressCircleFillCircle, ProgressCircleRoot, ProgressCircleTrack, ProgressCircleTrackCircle } from "./progress-circle.tsx";
+import {
+  ProgressCircleCheck,
+  ProgressCircleFillCircle,
+  ProgressCircleOutput,
+  ProgressCircleRoot,
+  ProgressCircleTrack,
+  ProgressCircleTrackCircle,
+} from "./progress-circle.tsx";
 
 /* -------------------------------------------------------------------------------------------------
  * Compound Component
@@ -17,6 +26,8 @@ export const ProgressCircle = Object.assign(ProgressCircleRoot, {
   Track: ProgressCircleTrack,
   TrackCircle: ProgressCircleTrackCircle,
   FillCircle: ProgressCircleFillCircle,
+  Check: ProgressCircleCheck,
+  Output: ProgressCircleOutput,
 });
 
 export type ProgressCircle = {
@@ -25,12 +36,14 @@ export type ProgressCircle = {
   TrackProps: ProgressCircleTrackSvgProps;
   TrackCircleProps: ProgressCircleTrackCircleCircleProps;
   FillCircleProps: ProgressCircleFillCircleCircleProps;
+  CheckProps: ProgressCircleCheckProps;
+  OutputProps: ProgressCircleOutputSpanProps;
 };
 
 /* -------------------------------------------------------------------------------------------------
  * Named Component
  * -----------------------------------------------------------------------------------------------*/
-export { ProgressCircleRoot, ProgressCircleTrack, ProgressCircleTrackCircle, ProgressCircleFillCircle };
+export { ProgressCircleRoot, ProgressCircleTrack, ProgressCircleTrackCircle, ProgressCircleFillCircle, ProgressCircleCheck, ProgressCircleOutput };
 
 export type {
   ProgressCircleRootProps,
@@ -38,6 +51,8 @@ export type {
   ProgressCircleTrackProps,
   ProgressCircleTrackCircleProps,
   ProgressCircleFillCircleProps,
+  ProgressCircleCheckProps,
+  ProgressCircleOutputProps,
 } from "./progress-circle.tsx";
 
 /* -------------------------------------------------------------------------------------------------

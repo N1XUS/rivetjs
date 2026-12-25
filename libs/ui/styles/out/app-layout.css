@@ -143,7 +143,7 @@
     transform: translateX(100%);
   }
 
-  .app-layout__aside[data-state="closed"]:dir(rtl) {
+  .app-layout__aside[data-state="closed"]:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
     transform: translateX(-100%);
   }
 

@@ -1,7 +1,7 @@
 // Rivet addition (no HeroUI v3.2.6 counterpart): emoji reaction toggle; feature set inspired by commercial UI kits' public Emoji
 // Reaction Button docs, independent implementation (see `emoji-reaction-button.tsx`).
 import { EmojiReactionButtonCount, EmojiReactionButtonEmoji, EmojiReactionButtonRoot } from "./emoji-reaction-button.tsx";
-import type { EmojiReactionButtonPartProps, EmojiReactionButtonRootProps } from "./emoji-reaction-button.tsx";
+import type { EmojiReactionButtonCountProps, EmojiReactionButtonPartProps, EmojiReactionButtonRootProps } from "./emoji-reaction-button.tsx";
 
 /* -------------------------------------------------------------------------------------------------
  * Compound Component
@@ -16,6 +16,7 @@ export type EmojiReactionButton = {
   Props: EmojiReactionButtonRootProps;
   RootProps: EmojiReactionButtonRootProps;
   PartProps: EmojiReactionButtonPartProps;
+  CountProps: EmojiReactionButtonCountProps;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -26,6 +27,7 @@ export type {
   EmojiReactionButtonRootProps,
   EmojiReactionButtonRootProps as EmojiReactionButtonProps,
   EmojiReactionButtonPartProps,
+  EmojiReactionButtonCountProps,
 } from "./emoji-reaction-button.tsx";
 
 /* -------------------------------------------------------------------------------------------------

@@ -11,10 +11,13 @@
  * Block: file-tree - the tree
  */
 .file-tree {
-  @apply flex w-full min-w-0 flex-col gap-px text-foreground outline-none;
+  @apply flex w-full min-w-0 flex-col text-foreground outline-none row-mark;
 
+  /* For a mouse 36 px (sm 28, lg 40) and corners of 10 px, for a finger 44 and 12 in every size (TWEAKS.md TW-223) */
   --file-tree-indent: 1.25rem;
-  --file-tree-row: 2rem;
+  --file-tree-row: 2.25rem;
+  --file-tree-gap: 0.375rem;
+  --file-tree-radius: calc(var(--radius) * 1.25);
   --file-tree-guide: var(--border);
   --file-tree-guide-current: var(--file-tree-guide);
 }
@@ -37,9 +40,15 @@
   --file-tree-row: 2.5rem;
 }
 
-.file-tree[data-drop-target="true"] {
-  @apply rounded-lg;
+@media (pointer: coarse) {
+  .file-tree {
+    --file-tree-row: 2.75rem;
+    --file-tree-radius: calc(var(--radius) * 1.5);
+  }
+}
 
+.file-tree[data-drop-target="true"] {
+  border-radius: var(--file-tree-radius);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
@@ -50,8 +59,10 @@
 .file-tree[data-guide-lines="hover"] {
   --file-tree-guide-current: transparent;
 
+  /* The last one: a row that closes lies in a box of its own beside the tree (list motion). */
   &:hover,
-  &:focus-within {
+  &:focus-within,
+  :hover > &[data-list-leaving] {
     --file-tree-guide-current: var(--file-tree-guide);
   }
 }
@@ -60,15 +71,17 @@
  * Element: item - one row (TreeItem)
  */
 .file-tree__item {
-  @apply relative rounded-lg px-1 outline-none select-none;
+  @apply relative ps-2 pe-2.5 outline-none select-none;
 
   min-height: var(--file-tree-row);
+  border-radius: var(--file-tree-radius);
   cursor: var(--cursor-interactive);
   transition: background-color var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
+  /* The tree has one mark under the pointer (utility `row-mark`) and shows it instead, but for the pressed row */
   @media (hover: hover) {
-    &[data-hovered="true"]:not([data-disabled="true"]) {
+    &:is(:hover, [data-hovered="true"]):where(:not([data-row-mark] *), :active, [data-pressed="true"]):where(:not([data-disabled="true"])) {
       background-color: var(--default);
     }
   }
@@ -103,27 +116,29 @@
  * Element: content - the row's flex line
  */
 .file-tree__content {
-  @apply flex items-center gap-1.5;
+  @apply flex items-center;
 
+  gap: var(--file-tree-gap);
   min-height: var(--file-tree-row);
 }
 
 /**
- * Element: indent - one guide column per ancestor level
+ * Element: indent - one guide column per ancestor level, as wide as the expand button and right above it: no space between the two
  */
 .file-tree__indent {
   @apply shrink-0 self-stretch;
 
   width: calc((var(--tree-item-level, 1) - 1) * var(--file-tree-indent));
-  background-image: repeating-linear-gradient(
+  margin-inline-end: calc(var(--file-tree-gap) * -1);
+  /* One tile per level: a gradient over the whole width puts the lines of deeper rows a fraction of a pixel off (Safari). */
+  background-image: linear-gradient(
     to right,
-    transparent 0,
-    transparent calc(var(--file-tree-indent) / 2 - 0.5px),
-    var(--file-tree-guide-current) calc(var(--file-tree-indent) / 2 - 0.5px),
-    var(--file-tree-guide-current) calc(var(--file-tree-indent) / 2 + 0.5px),
-    transparent calc(var(--file-tree-indent) / 2 + 0.5px),
-    transparent var(--file-tree-indent)
+    transparent calc(50% - 0.5px),
+    var(--file-tree-guide-current) calc(50% - 0.5px),
+    var(--file-tree-guide-current) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
   );
+  background-size: var(--file-tree-indent) 100%;
 }
 
 /**
@@ -168,7 +183,7 @@
     @apply absolute rounded-full;
 
     content: "";
-    inset-inline: calc((var(--tree-item-level, 1) - 1) * var(--file-tree-indent) + 0.25rem) 0.25rem;
+    inset-inline: calc((var(--tree-item-level, 1) - 1) * var(--file-tree-indent) + 0.5rem) 0.5rem;
     top: -1px;
     height: 2px;
     background-color: var(--accent);
@@ -179,7 +194,7 @@
  * Element: indicator - expand button (or an empty spacer on leaves)
  */
 .file-tree__indicator {
-  @apply grid shrink-0 place-items-center rounded-md border-0 bg-transparent p-0 text-muted outline-none;
+  @apply relative grid shrink-0 place-items-center rounded-md border-0 bg-transparent p-0 text-muted outline-none;
 
   width: var(--file-tree-indent);
   height: var(--file-tree-indent);
@@ -188,6 +203,10 @@
   &[data-focus-visible="true"] {
     @apply status-focused;
   }
+}
+
+button.file-tree__indicator {
+  @apply touch-target;
 }
 
 .file-tree__indicator-icon {
@@ -211,7 +230,7 @@
 }
 
 .file-tree__icon {
-  @apply flex shrink-0 items-center text-muted;
+  @apply relative flex shrink-0 items-center text-muted;
 }
 
 .file-tree__title {
@@ -222,7 +241,7 @@
  * Element: section - a group of rows (TreeSection, role="rowgroup") / section-header - its label (TreeHeader)
  */
 .file-tree__section {
-  @apply flex min-w-0 flex-col gap-px;
+  @apply flex min-w-0 flex-col;
 
   & + & {
     @apply pt-2;

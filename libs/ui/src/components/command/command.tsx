@@ -1,7 +1,9 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no command palette). Feature set inspired by commercial UI kits' public Command
-// docs (a modal palette: search, filtered list with groups, header / footer; sizes; backdrop variants; parts `.Backdrop`,
-// `.Container`, `.Dialog`, `.Header`, `.InputGroup` (+ `.Prefix` / `.Input` / `.ClearButton` / `.Suffix`), `.List`, `.Group`,
-// `.Item`, `.Separator`, `.Footer`); independent implementation, Rivet-authored styles on HeroUI tokens.
+// Command: a palette over the page where somebody types what they want to do. A search field, the rows that match it in groups, a header and a
+// footer; sizes and backdrop looks. Parts `.Backdrop`, `.Container`, `.Dialog`, `.Header`, `.InputGroup` (+ `.Prefix` / `.Input` /
+// `.ClearButton` / `.Suffix`), `.List`, `.Group`, `.Item`, `.Separator`, `.Footer`.
+// - Motion (`isAnimated`, default on): cdk `attachDialogMotion` with a quicker pace (out of the trigger in 200 ms, back in 130; opened with a key
+//   a 90 ms fade, nothing travels), rows and the edge of the panel follow the typing (cdk `/list-motion`, loaded when a palette opens), one
+//   hover mark (`/row-mark`). A trigger that looks like a search field marks its icon `data-shared="search"`: the palette starts where it is.
 // - Root = cdk `DialogTrigger` (a `<Button>` child opens it; `isOpen` value or two-way Signal / `defaultOpen` / `onOpenChange`).
 // - `.Backdrop` = cdk `ModalOverlay` (div overlay layer, `isDismissable` default true, `variant` opaque / blur / transparent),
 //   `.Container` = cdk `Modal` (`size` sm / md / lg → the dialog's max width and height, through context).
@@ -24,9 +26,12 @@ import { Menu as MenuPrimitive } from "@rivetjs/cdk/menu";
 import type { MenuProps as MenuPrimitiveProps } from "@rivetjs/cdk/menu";
 import { ModalOverlay as ModalOverlayPrimitive, Modal as ModalPrimitive } from "@rivetjs/cdk/modal";
 import type { ModalOverlayProps } from "@rivetjs/cdk/modal";
+import { attachDialogMotion } from "@rivetjs/cdk/modal/motion";
+import type { DialogMotion } from "@rivetjs/cdk/modal/motion";
+import { attachRowMark } from "@rivetjs/cdk/row-mark";
 import { SearchField as SearchFieldPrimitive } from "@rivetjs/cdk/search-field";
 import type { SearchFieldProps as SearchFieldPrimitiveProps } from "@rivetjs/cdk/search-field";
-import { createContext, useContext } from "@rivetjs/reactivity";
+import { createContext, untrack, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
@@ -34,6 +39,7 @@ import type { CommandVariants } from "../../../styles/src/components/command/ind
 import { commandVariants } from "../../../styles/src/components/command/index.ts";
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
+import { moveRows } from "../../utils/list-motion.ts";
 import { overlayMotion } from "../../utils/overlay-motion.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import { splitLive } from "../../utils/live.tsx";
@@ -45,6 +51,7 @@ import { HeaderRoot } from "../header/header.tsx";
 import { SeparatorRoot } from "../separator/separator.tsx";
 import type { SeparatorRootProps } from "../separator/separator.tsx";
 import { SurfaceContext } from "../surface/index.ts";
+import { focusField, isKeyLast } from "./focus.ts";
 
 const SLOTS = commandVariants();
 const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
@@ -53,6 +60,13 @@ interface CommandContext {
   size?: CommandVariants["size"];
 }
 const CommandContext = createContext<CommandContext>({});
+interface CommandMotionContext {
+  isAnimated?: boolean;
+}
+const CommandMotionContext = createContext<CommandMotionContext>({});
+
+/** Out of the field in 200 ms, back in 130: a palette is opened many times a day. */
+const commandMotion: DialogMotion = (parts, source) => attachDialogMotion(parts, source, { opening: 26, closing: 36, isQuick: isKeyLast });
 
 let collator: Filter | undefined;
 /** Default filter: substring match, case- and accent-insensitive (collator created on first use). */
@@ -74,20 +88,38 @@ interface CommandBackdropProps extends ModalOverlayProps {
   variant?: CommandVariants["variant"];
   /** Close on a press outside the palette. @default true */
   isDismissable?: boolean;
+  /**
+   * The palette comes out of its trigger (or `origin`) and goes back into it, opened with a key it only fades, and the rows move to their
+   * new places while somebody types. `false`: short CSS fades, no motion in the list. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
 
 const CommandBackdrop = (props: CommandBackdropProps): JSX.Element => {
   overlayMotion();
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "isDismissable", "variant"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "isDismissable", "onEnter", "variant"]);
+  const onEnter = local.onEnter;
+  const isAnimated = untrack(() => local.isAnimated) !== false;
+  const children = local.children;
   return (
     <ModalOverlayPrimitive
       data-slot="command-backdrop"
       {...rest}
       class={commandVariants({ variant: local.variant }).backdrop({ class: local.class as string | undefined })}
       isDismissable={local.isDismissable ?? true}
+      motion={isAnimated ? commandMotion : undefined}
+      onEnter={(overlay) => {
+        focusField(overlay);
+        return onEnter?.(overlay);
+      }}
     >
-      {local.children}
+      {() => (
+        <Provider token={CommandMotionContext} value={{ isAnimated }}>
+          {children as Content}
+        </Provider>
+      )}
     </ModalOverlayPrimitive>
   );
 };
@@ -158,11 +190,11 @@ const CommandDialog = (props: CommandDialogProps): JSX.Element => {
  * Command Header / Footer / InputGroup parts
  * -----------------------------------------------------------------------------------------------*/
 const divPart =
-  (slot: "header" | "footer" | "prefix" | "suffix", dataSlot: string) =>
+  (slot: "header" | "footer" | "prefix" | "suffix", dataSlot: string, shared?: string) =>
   (props: DivProps): JSX.Element => {
     const [local, rest] = splitLive(props, ["children", "class"]);
     return (
-      <div class={composeSlotClassName(SLOTS[slot], local.class)} data-slot={dataSlot} {...rest}>
+      <div class={composeSlotClassName(SLOTS[slot], local.class)} data-slot={dataSlot} data-shared={shared} {...rest}>
         {local.children}
       </div>
     );
@@ -170,7 +202,7 @@ const divPart =
 
 const CommandHeader = divPart("header", "command-header");
 const CommandFooter = divPart("footer", "command-footer");
-const CommandInputGroupPrefix = divPart("prefix", "command-input-group-prefix");
+const CommandInputGroupPrefix = divPart("prefix", "command-input-group-prefix", "search");
 const CommandInputGroupSuffix = divPart("suffix", "command-input-group-suffix");
 
 interface CommandInputGroupProps extends Omit<SearchFieldPrimitiveProps, "class" | "children"> {
@@ -224,10 +256,18 @@ interface CommandListProps<T extends object = object> extends Omit<MenuPrimitive
 function CommandList<T extends object = object>(props: CommandListProps<T>): JSX.Element {
   const [local, rest] = splitLive(props as CommandListProps<object>, ["class", "renderEmptyState"]);
   const empty = local.renderEmptyState;
+  const isAnimated = useContext(CommandMotionContext).isAnimated !== false;
+  const move = isAnimated ? moveRows('[data-slot="command-dialog"]', () => true) : undefined;
   return (
     <MenuPrimitive
       aria-label="Commands"
+      beforeRowsChange={
+        // On its way the palette is held at one height: it takes the new one when it has arrived.
+        move && ((change) => void (change.rows.closest("[data-entering], [data-exiting]") || move(change)))
+      }
+      data-list-motion={isAnimated ? "" : undefined}
       data-slot="command-list"
+      rowMark={isAnimated ? attachRowMark : undefined}
       {...(rest as MenuPrimitiveProps<object>)}
       class={composeSlotClassName(SLOTS.list, local.class)}
       renderEmptyState={() => <div class={SLOTS.empty()}>{empty ? empty() : "No results"}</div>}

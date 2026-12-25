@@ -30,7 +30,10 @@ function Picker(props: { id: string }) {
         <DatePicker.Popover>
           <Calendar aria-label="Demo date">
             <Calendar.Header>
-              <Calendar.Heading />
+              <Calendar.YearPickerTrigger>
+                <Calendar.YearPickerTriggerHeading />
+                <Calendar.YearPickerTriggerIndicator />
+              </Calendar.YearPickerTrigger>
               <Calendar.NavButton slot="previous" />
               <Calendar.NavButton slot="next" />
             </Calendar.Header>
@@ -38,6 +41,9 @@ function Picker(props: { id: string }) {
               <Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
               <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
             </Calendar.Grid>
+            <Calendar.YearPickerGrid>
+              <Calendar.YearPickerGridBody>{({ year }) => <Calendar.YearPickerCell year={year} />}</Calendar.YearPickerGridBody>
+            </Calendar.YearPickerGrid>
           </Calendar>
         </DatePicker.Popover>
       </DatePicker>

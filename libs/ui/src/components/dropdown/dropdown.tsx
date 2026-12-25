@@ -22,6 +22,8 @@ import { Button } from "@rivetjs/cdk/button";
 import type { ButtonProps, ButtonRenderProps } from "@rivetjs/cdk/button";
 import { Menu as MenuPrimitive, MenuTrigger as MenuTriggerPrimitive, SubmenuTrigger as SubmenuTriggerPrimitive } from "@rivetjs/cdk/menu";
 import type { MenuProps as MenuPrimitiveProps, MenuRenderProps, MenuTriggerProps, SubmenuTriggerProps } from "@rivetjs/cdk/menu";
+import { attachPanelMotion, drillIn } from "@rivetjs/cdk/panel-motion";
+import { attachRowMark } from "@rivetjs/cdk/row-mark";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
 import { Icon } from "@rivetjs/kit/icon";
@@ -57,6 +59,8 @@ type DropdownContext = {
   inDropdown?: boolean;
   /** Rivet: directly inside a `Dropdown.Popover` (its Menu renders no popover of its own); a SubmenuTrigger resets it. */
   inPopover?: boolean;
+  /** Rivet: `isAnimated={false}` on the popover holds for its submenus too. */
+  isStill?: boolean;
 };
 
 const DropdownContext = createContext<DropdownContext>({});
@@ -65,7 +69,10 @@ const ROOT_CONTEXT: DropdownContext = { inDropdown: true };
 const POPOVER_CONTEXT: DropdownContext = { inDropdown: true, inPopover: true };
 const LONE_POPOVER_CONTEXT: DropdownContext = { inPopover: true };
 /** The context a popover gives its menu: the menu renders in place instead of opening its own popover (ContextMenu.Popover too). */
-const popoverContextOf = (context: DropdownContext): DropdownContext => (context.inDropdown ? POPOVER_CONTEXT : LONE_POPOVER_CONTEXT);
+const popoverContextOf = (context: DropdownContext, isStill = false): DropdownContext => {
+  const own = context.inDropdown ? POPOVER_CONTEXT : LONE_POPOVER_CONTEXT;
+  return isStill ? { ...own, isStill } : own;
+};
 const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
 
 type DropdownSlots = ReturnType<typeof dropdownVariants>;
@@ -108,25 +115,33 @@ const DropdownTrigger = (props: DropdownTriggerProps): JSX.Element => {
 /* -------------------------------------------------------------------------------------------------
  * Dropdown Popover (Popover wrapper)
  * -----------------------------------------------------------------------------------------------*/
-interface DropdownPopoverProps extends Omit<PopoverPrimitiveProps, "children">, DropdownVariants {
+interface DropdownPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn">, DropdownVariants {
   children: Content;
+  /**
+   * The panel comes out of its button and goes back into it, one mark follows the pointer, and submenus open in the
+   * same panel on touch and in narrow windows. `false`: a short fade, as styles alone can do it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
 
 const DropdownPopover = (props: DropdownPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated"]);
   const context = useContext(DropdownContext);
+  const isStill = (local.isAnimated ?? !context.isStill) === false;
+  const motion = isStill ? undefined : attachPanelMotion;
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as string | ((v: PopoverRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
   const content = () => (
-    <PopoverPrimitive {...(rest as PopoverPrimitiveProps)} class={cls as never} data-slot="dropdown-popover">
+    <PopoverPrimitive {...(rest as PopoverPrimitiveProps)} class={cls as never} data-slot="dropdown-popover" motion={motion}>
       {local.children}
     </PopoverPrimitive>
   );
 
   return (
     <Provider token={SurfaceContext} value={DEFAULT_SURFACE_CONTEXT}>
-      <Provider token={DropdownContext} value={popoverContextOf(context)}>
+      <Provider token={DropdownContext} value={popoverContextOf(context, isStill)}>
         {content()}
       </Provider>
     </Provider>
@@ -137,19 +152,24 @@ const DropdownPopover = (props: DropdownPopoverProps): JSX.Element => {
  * Dropdown Menu (Menu wrapper)
  * -----------------------------------------------------------------------------------------------*/
 interface DropdownMenuProps<T extends object = object>
-  extends MenuPrimitiveProps<T>, DropdownVariants, Pick<DropdownPopoverProps, "placement" | "offset" | "crossOffset" | "shouldFlip"> {}
+  extends
+    Omit<MenuPrimitiveProps<T>, "rowMark">,
+    DropdownVariants,
+    Pick<DropdownPopoverProps, "placement" | "offset" | "crossOffset" | "shouldFlip" | "isAnimated"> {}
 
 function DropdownMenu<T extends object = object>(props: DropdownMenuProps<T>): JSX.Element {
   const [local, others] = splitLive(props as DropdownMenuProps<object>, ["class"]);
-  const [popover, rest] = splitLive(others, ["placement", "offset", "crossOffset", "shouldFlip"]);
+  const [popover, rest] = splitLive(others, ["placement", "offset", "crossOffset", "shouldFlip", "isAnimated"]);
   const context = useContext(DropdownContext);
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.menu()) as string | ((v: MenuRenderProps) => string);
   const cls = hasLiveProp(local, ["class"]) ? (values: MenuRenderProps) => renderClass(classOf(), values) : classOf();
+  const rowMark = (popover.isAnimated ?? !context.isStill) === false ? undefined : attachRowMark;
   const menu = () => (
     <MenuPrimitive
       class={cls as never}
       data-selection-mode={(rest as MenuPrimitiveProps<object>).selectionMode}
       data-slot="dropdown-menu"
+      rowMark={rowMark}
       {...(rest as MenuPrimitiveProps<object>)}
     />
   );
@@ -228,14 +248,19 @@ const DropdownSubmenuIndicator = (props: DropdownSubmenuIndicatorProps): JSX.Ele
 /* -------------------------------------------------------------------------------------------------
  * Dropdown Submenu Trigger
  * -----------------------------------------------------------------------------------------------*/
-type DropdownSubmenuTriggerProps = SubmenuTriggerProps;
+type DropdownSubmenuTriggerProps = Omit<SubmenuTriggerProps, "drillIn">;
 
 // A submenu's Menu is outside any Dropdown.Popover again (it folds into its own unless one is written).
-const DropdownSubmenuTrigger = (props: DropdownSubmenuTriggerProps): JSX.Element => (
-  <Provider token={DropdownContext} value={ROOT_CONTEXT}>
-    {(<SubmenuTriggerPrimitive {...props} />) as JSX.Element}
-  </Provider>
-);
+const DropdownSubmenuTrigger = (props: DropdownSubmenuTriggerProps): JSX.Element => {
+  const isStill = useContext(DropdownContext).isStill;
+  const context = isStill ? { ...ROOT_CONTEXT, isStill } : ROOT_CONTEXT;
+  const inside = isStill ? undefined : drillIn;
+  return (
+    <Provider token={DropdownContext} value={context}>
+      {(<SubmenuTriggerPrimitive {...props} drillIn={inside} />) as JSX.Element}
+    </Provider>
+  );
+};
 
 /* -------------------------------------------------------------------------------------------------
  * Dropdown Item Indicator (MenuItemIndicator wrapper)

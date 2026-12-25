@@ -2,15 +2,18 @@
 // (read-only display with fractional values, interactive selection, sizes, max value, disabled); independent implementation,
 // Rivet-authored styles on HeroUI tokens.
 // - Read-only (`isReadOnly`, or no `value` / `defaultValue` / `onChange` handling needed): `div role="img"` named
-//   "<value> out of <max>"; each star = lucide `Star` twice (outline + a filled layer clipped to `--rating-fill`), so
+//   "<value> out of <max>"; each star = lucide `Star` twice (outline + a filled layer in a window as wide as `--rating-fill`), so
 //   fractional values (4.3) render exactly.
 // - Interactive: a `radiogroup` of native radios (visually hidden inside each star's label, one shared `name`): arrow
 //   keys, form submission and the filled / hover-preview states work without JS (CSS `:checked` / `:hover`); the group's
 //   delegated `change` handler writes the controllable value (value / two-way Signal / accessor + `onChange`).
+// - Motion (docs/design/specs/2026-12-24-numbers-design.md): stars fill one after the other and hop (`rating-motion.ts`), a finger slides over
+//   them. Without script, or with `isAnimated={false}`, CSS fills them. A read-only rating never needs script; a live average fills by CSS.
 // - UI-PORT S7: `icon` (a lucide icon, or one per star value) replaces the star; `renderItem` draws a star's content
 //   from `{ value, isActive, isPartial, partialPercent }` (read in the item's slot, so it follows the value). Colours:
 //   `--rating-color` / `--rating-empty`.
 import { visuallyHidden } from "@rivetjs/cdk/a11y";
+import type { Gesture } from "@rivetjs/cdk/gestures";
 import { createId } from "@rivetjs/cdk/id";
 import { controllable, setControlledValue } from "@rivetjs/cdk/interactions";
 import { Icon } from "@rivetjs/kit/icon";
@@ -22,6 +25,7 @@ import { Star } from "lucide";
 import type { RatingVariants } from "../../../styles/src/components/rating/index.ts";
 import { ratingVariants } from "../../../styles/src/components/rating/index.ts";
 import { splitLive } from "../../utils/live.tsx";
+import { playStars, slideStars } from "./rating-motion.ts";
 
 type RatingSlots = ReturnType<typeof ratingVariants>;
 
@@ -42,6 +46,11 @@ interface RatingProps extends Omit<JSX.IntrinsicElements["div"], "children" | "c
   /** Display only (`role="img"`), no radios. */
   isReadOnly?: boolean;
   isDisabled?: boolean;
+  /**
+   * Stars fill one after the other and hop, an average fills to its new value. Read once at mount.
+   * @default true
+   */
+  isAnimated?: boolean;
   /** Radio group name (form submission). Default: a generated id. */
   name?: string;
   /** Renders the value (one decimal) after the stars. */
@@ -76,6 +85,7 @@ const RatingRoot = (props: RatingProps): JSX.Element => {
     "maxValue",
     "isReadOnly",
     "isDisabled",
+    "isAnimated",
     "name",
     "showValue",
     "icon",
@@ -96,10 +106,12 @@ const RatingRoot = (props: RatingProps): JSX.Element => {
   const baseClass = slots.base({ class: local.class });
   const itemClass = slots.item();
   const starClass = slots.star();
+  const windowClass = slots.window();
   const fillClass = slots.fill();
   const valueClass = slots.value();
   const iconSize = size === "sm" ? 16 : size === "lg" ? 28 : 20;
   const showValue = local.showValue === true;
+  const isAnimated = local.isAnimated !== false;
   const label = local["aria-label"];
   const iconOf = (n: number): IconNode => {
     const icon = local.icon;
@@ -118,7 +130,9 @@ const RatingRoot = (props: RatingProps): JSX.Element => {
     ) : (
       <>
         <Icon icon={iconOf(n)} size={iconSize} class={starClass} />
-        <Icon icon={iconOf(n)} size={iconSize} class={fillClass} />
+        <span class={windowClass} data-slot="rating-window">
+          <Icon icon={iconOf(n)} size={iconSize} class={fillClass} />
+        </span>
       </>
     );
 
@@ -129,6 +143,7 @@ const RatingRoot = (props: RatingProps): JSX.Element => {
         data-slot="rating"
         role="img"
         aria-label={label ?? `${Math.round(shown() * 10) / 10} out of ${max}`}
+        data-animated={isAnimated ? undefined : "false"}
         data-disabled={disabled ? "true" : undefined}
         {...rest}
       >
@@ -147,6 +162,7 @@ const RatingRoot = (props: RatingProps): JSX.Element => {
 
   const state = controllable(local.value, local.defaultValue ?? 0, local.onChange);
   const name = local.name ?? createId();
+  let slide: Gesture | undefined;
   return (
     <div
       class={baseClass}
@@ -154,10 +170,20 @@ const RatingRoot = (props: RatingProps): JSX.Element => {
       role="radiogroup"
       aria-label={label ?? "Rating"}
       aria-disabled={disabled ? "true" : undefined}
+      data-animated={isAnimated ? undefined : "false"}
       data-disabled={disabled ? "true" : undefined}
       onChange={(e) => {
         const input = e.target as HTMLInputElement;
-        if (input.type === "radio" && input.checked) setControlledValue(state, Number(input.value));
+        if (input.type !== "radio" || !input.checked) return;
+        const root = e.currentTarget as HTMLElement;
+        // After a slide the stars are there already.
+        if (isAnimated && !root.hasAttribute("data-dragging")) playStars(root, Math.round(state.value()), Number(input.value));
+        setControlledValue(state, Number(input.value));
+      }}
+      onPointerDown={(e) => {
+        if (disabled) return;
+        slide ??= slideStars(e.currentTarget as HTMLElement, () => Math.round(state.value()));
+        slide.press(e);
       }}
       {...rest}
     >

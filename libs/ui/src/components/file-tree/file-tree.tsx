@@ -16,7 +16,12 @@
 // - Sections (PRO-LAST 2026-10-29): `Section` = cdk `TreeSection` (`.file-tree__section`, a `role="rowgroup"`; its
 //   `FileTree.Item`s are top-level rows of their group), `Header` = cdk `TreeHeader` (`.file-tree__section-header`, the
 //   group's `aria-labelledby`); a section without a header needs `aria-label`.
+// - Motion (2026-12-24): rows move to their places when a folder opens or folds and when files come or go (`isAnimated`,
+//   `@rivetjs/cdk/list-motion`, loaded with the tree's own code), one mark under the pointer for all rows
+//   (`@rivetjs/cdk/row-mark`), the icon of a folder fades into the next one (`utils/swap-icons.ts`). Without a script the rows show their
+//   own hover background.
 import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
+import { attachRowMark } from "@rivetjs/cdk/row-mark";
 import {
   Tree as TreePrimitive,
   TreeHeader as TreeHeaderPrimitive,
@@ -39,7 +44,9 @@ import { ChevronRight, GripVertical } from "lucide";
 import type { FileTreeVariants } from "../../../styles/src/components/file-tree/index.ts";
 import { fileTreeVariants } from "../../../styles/src/components/file-tree/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { splitLive } from "../../utils/live.tsx";
+import { moveRows } from "../../utils/list-motion.ts";
+import { hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { swapIcons } from "../../utils/swap-icons.ts";
 import { CheckboxRoot } from "../checkbox/checkbox.tsx";
 
 const SLOTS = fileTreeVariants();
@@ -50,21 +57,46 @@ const SLOTS = fileTreeVariants();
 interface FileTreeRootProps<T extends object = object> extends TreePrimitiveProps<T>, FileTreeVariants {
   /** Vertical guide lines per nesting level: always, only while the tree is hovered / focused, or never. @default true */
   showGuideLines?: boolean | "hover";
-  /** Turn off the tree's transitions (chevron turn, row hover / selection colour) regardless of `prefers-reduced-motion`. @default false */
+  /**
+   * Whether rows move to their new places when a folder opens or folds, and when files come or go. `false` also turns off the mark that
+   * glides under the pointer.
+   * @default true
+   */
+  isAnimated?: boolean;
+  /** Turn off all motion of the tree, `isAnimated` and the transitions (chevron turn, row colours), regardless of `prefers-reduced-motion`. @default false */
   reduceMotion?: boolean;
 }
 
 function FileTreeRoot<T extends object>(props: FileTreeRootProps<T>): JSX.Element {
-  const [local, rest] = splitLive(props, ["class", "size", "showGuideLines", "reduceMotion"]);
+  const [local, rest] = splitLive(props, ["class", "size", "showGuideLines", "reduceMotion", "isAnimated"]);
   const size = local.size ?? "md";
   const guides = local.showGuideLines === "hover" ? "hover" : local.showGuideLines === false ? "none" : "always";
   const cls = composeTwRenderProps(local.class as never, fileTreeVariants({ size }).base()) as string | ((values: TreeRenderProps) => string);
+  const isAnimated = (): boolean => local.isAnimated !== false && !local.reduceMotion;
+  const isMoving = isAnimated();
+  const motion = {
+    "data-list-motion": isMoving ? "" : undefined,
+    beforeRowsChange: isMoving || hasLiveProp(local, ["isAnimated", "reduceMotion"]) ? moveRows(undefined, isAnimated) : undefined,
+    rowMark: isMoving
+      ? (tree: HTMLElement) => {
+          const mark = attachRowMark(tree, { rows: '[role="row"][data-key]' });
+          const icons = swapIcons(tree, ".file-tree__icon", isAnimated);
+          return {
+            destroy() {
+              mark.destroy();
+              icons.destroy();
+            },
+          };
+        }
+      : undefined,
+  };
   return (
     <TreePrimitive
       data-slot="file-tree"
       data-size={size}
       data-guide-lines={guides}
       data-reduce-motion={local.reduceMotion ? "true" : undefined}
+      {...motion}
       {...(rest as object)}
       class={cls as never}
     />

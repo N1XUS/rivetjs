@@ -65,16 +65,22 @@ interface ChatMessageCopyProps extends Omit<ChatMessageActionProps, "children" |
   "aria-label"?: string;
   /** Accessible name while the check shows. @default "Copied" */
   copiedLabel?: string;
+  /** Spoken when the browser refuses the copy; the message is selected then, ready for Ctrl+C / Cmd+C. @default "Couldn’t copy, text selected" */
+  failedLabel?: string;
   /** Called after the copy with whether the clipboard accepted it. */
   onCopy?: (copied: boolean) => void;
   /** Icon size (px). @default 16 */
   iconSize?: number;
 }
 
+const messageOf = (button: Element): Element | null | undefined =>
+  button.closest('[data-slot="chat-message"]')?.querySelector('[data-slot="chat-message-content"]');
+
 const ChatMessageCopy = (props: ChatMessageCopyProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["text", "aria-label", "copiedLabel", "onCopy", "iconSize"]);
+  const [local, rest] = splitLive(props, ["text", "aria-label", "copiedLabel", "failedLabel", "onCopy", "iconSize"]);
   const label = local["aria-label"] ?? "Copy";
   const copiedLabel = local.copiedLabel ?? "Copied";
+  const failedLabel = local.failedLabel;
   const onCopy = local.onCopy;
   const text = local.text;
   const size = local.iconSize ?? 16;
@@ -83,7 +89,7 @@ const ChatMessageCopy = (props: ChatMessageCopyProps): JSX.Element => {
       aria-label={label}
       data-copy-button=""
       onPress={(event: { target: EventTarget | null }) =>
-        copyWithFeedback(event.target, typeof text === "function" ? text() : text, { label, copiedLabel }, onCopy)
+        copyWithFeedback(event.target, typeof text === "function" ? text() : text, { label, copiedLabel, failedLabel }, onCopy, undefined, messageOf)
       }
       {...rest}
     >

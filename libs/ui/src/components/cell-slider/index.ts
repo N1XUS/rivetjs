@@ -1,8 +1,8 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): settings-cell slider; feature set scoped from public docs of commercial UI kits,
-// independent implementation (see `cell-slider.tsx`).
-import { CellSliderFill, CellSliderLabel, CellSliderOutput, CellSliderRoot, CellSliderThumb, CellSliderTrack } from "./cell-slider.tsx";
+// `@rivetjs/ui/cell-slider`: a slider that is a whole cell (see `cell-slider.tsx`).
+import { CellSliderFill, CellSliderIcon, CellSliderLabel, CellSliderOutput, CellSliderRoot, CellSliderThumb, CellSliderTrack } from "./cell-slider.tsx";
 import type {
   CellSliderFillProps,
+  CellSliderIconProps,
   CellSliderLabelProps,
   CellSliderOutputProps,
   CellSliderRootProps,
@@ -15,6 +15,7 @@ import type {
  * -----------------------------------------------------------------------------------------------*/
 export const CellSlider = Object.assign(CellSliderRoot, {
   Root: CellSliderRoot,
+  Icon: CellSliderIcon,
   Label: CellSliderLabel,
   Output: CellSliderOutput,
   Track: CellSliderTrack,
@@ -25,6 +26,7 @@ export const CellSlider = Object.assign(CellSliderRoot, {
 export type CellSlider = {
   Props: CellSliderRootProps;
   RootProps: CellSliderRootProps;
+  IconProps: CellSliderIconProps;
   LabelProps: CellSliderLabelProps;
   OutputProps: CellSliderOutputProps;
   TrackProps: CellSliderTrackProps;
@@ -35,10 +37,20 @@ export type CellSlider = {
 /* -------------------------------------------------------------------------------------------------
  * Named Component
  * -----------------------------------------------------------------------------------------------*/
-export { CellSliderRoot, CellSliderLabel, CellSliderOutput, CellSliderTrack, CellSliderFill, CellSliderThumb, CellSliderContext } from "./cell-slider.tsx";
+export {
+  CellSliderRoot,
+  CellSliderIcon,
+  CellSliderLabel,
+  CellSliderOutput,
+  CellSliderTrack,
+  CellSliderFill,
+  CellSliderThumb,
+  CellSliderContext,
+} from "./cell-slider.tsx";
 export type {
   CellSliderRootProps,
   CellSliderRootProps as CellSliderProps,
+  CellSliderIconProps,
   CellSliderLabelProps,
   CellSliderOutputProps,
   CellSliderTrackProps,

@@ -4,7 +4,7 @@
 // Behaviour = `@rivetjs/cdk/toggle-button-group` in single selection (`role="radiogroup"`, items `role="radio"` +
 // `aria-checked`, toolbar arrow keys move focus, Enter / Space select; RAC ToggleButtonGroup semantics) with
 // `disallowEmptySelection`, the cdk `selectedKey` extension (two-way `Signal<Key | null>`), and a cdk `SelectionIndicator` per
-// item (one shared element: moves between the items with CSS transitions, none with reduced motion).
+// item (one shared element, moved by the cdk `motion` of the group: `segment-motion.ts`, loaded on demand; `data-segment-motion` says so in the markup).
 // - `SegmentContext` (resumable `rv-ui-segment`, `{}` default) carries plain data `{ inSegment, size, variant }` (getters when
 //   live); slots come from a module-level memo per `size|variant`.
 // - Roving tab stop (APG radio group): while an item is selected, only it is in the Tab order (the others get
@@ -20,7 +20,7 @@ import { ToggleButtonGroup as ToggleButtonGroupPrimitive, ToggleGroupStateContex
 import { isKeySelected, selectedKeysOf } from "@rivetjs/cdk/state/toggle-group";
 import type { ToggleButtonGroupProps as ToggleButtonGroupPrimitiveProps, ToggleButtonGroupRenderProps } from "@rivetjs/cdk/toggle-button-group";
 import type { Key } from "@rivetjs/cdk/collections/types";
-import { createContext, useContext, type Signal } from "@rivetjs/reactivity";
+import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
@@ -31,6 +31,7 @@ import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { moveSegment } from "./segment-motion.ts";
 
 /* -------------------------------------------------------------------------------------------------
  * Segment Context
@@ -54,6 +55,9 @@ const slotsFor = (size: SegmentVariants["size"], variant: SegmentVariants["varia
 /** `undefined` outside a Segment. */
 const slotsOf = (context: SegmentContext): SegmentSlots | undefined => (context.inSegment ? slotsFor(context.size, context.variant) : undefined);
 
+/** Any signal that holds a key: `Signal<Key | null>`, `Signal<string>`, `Signal<"week" | "month">`. */
+type KeySignal = (() => Key | null) & { set: (value: never) => unknown };
+
 /* -------------------------------------------------------------------------------------------------
  * Segment Root
  * -----------------------------------------------------------------------------------------------*/
@@ -64,8 +68,8 @@ interface SegmentRootProps
       "selectionMode" | "selectedKeys" | "defaultSelectedKeys" | "onSelectionChange" | "selectedKey" | "defaultSelectedKey"
     >,
     SegmentVariants {
-  /** The selected item's key (controlled: a key or `null`, or a two-way `Signal<Key | null>`). */
-  selectedKey?: Key | null | Signal<Key | null> | Signal<string | null> | Signal<number | null>;
+  /** The selected item's key (controlled: a key or `null`, or a two-way signal of keys, also of a few only). */
+  selectedKey?: Key | null | KeySignal;
   /** The initially selected item's key (uncontrolled). */
   defaultSelectedKey?: Key;
   /** Called with the newly selected key. */
@@ -76,13 +80,19 @@ interface SegmentRootProps
    * @default false
    */
   allowsEmptySelection?: boolean;
+  /**
+   * The mark glides to the chosen item and can be pulled there. `false`: it jumps.
+   *
+   * @default true
+   */
+  isAnimated?: boolean;
   children?: Content;
 }
 
 const CONTEXT_PROPS = ["size", "variant"] as const;
 
 const SegmentRoot = (props: SegmentRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "size", "variant", "onSelectionChange", "allowsEmptySelection"]);
+  const [local, rest] = splitLive(props, ["children", "class", "size", "variant", "onSelectionChange", "allowsEmptySelection", "isAnimated"]);
   const onChange = local.onSelectionChange;
   const contextValue: SegmentContext = hasLiveProp(local, CONTEXT_PROPS)
     ? {
@@ -99,10 +109,19 @@ const SegmentRoot = (props: SegmentRootProps): JSX.Element => {
     composeTwRenderProps(local.class as never, slotsFor(local.size, local.variant).base());
   const cls = hasLiveProp(local, ["class", "size", "variant"]) ? (values: ToggleButtonGroupRenderProps) => renderClass(classOf(), values) : classOf();
 
+  const isAnimated = () => local.isAnimated !== false;
+  const motion = moveSegment({
+    get isDisabled() {
+      return !isAnimated();
+    },
+    indicator: "[data-slot=segment-indicator]",
+  });
   // A function: Rivet JSX builds nodes eagerly, so the group is created inside the provider.
   const content = () => (
     <ToggleButtonGroupPrimitive
       data-slot="segment"
+      data-segment-motion={isAnimated() ? "" : undefined}
+      motion={motion}
       disallowEmptySelection={!local.allowsEmptySelection}
       {...(rest as ToggleButtonGroupPrimitiveProps)}
       class={cls as never}

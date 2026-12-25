@@ -71,7 +71,7 @@
 }
 
 .chat-attachment__size {
-  @apply truncate text-xs leading-4 text-muted;
+  @apply truncate text-xs leading-4 text-muted tabular-nums;
 }
 
 /* Media: name / size become a hover overlay. */

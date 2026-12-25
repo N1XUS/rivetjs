@@ -1,0 +1,522 @@
+/* -------------------------------------------------------------------------------------------------
+ * MorphButton Component Styles
+ * Block: morph-button (--align-start | --align-center | --align-end, --side-top | --side-center | --side-bottom);
+ * elements: __idle (the button, keeps the room) > __icon, __label; __place > (__reason > __size, __error), (__shape > __size,
+ * __words > __word, __retry, __bar > __fill, __amount, __thumbnail, __disc, __loader, (__card > __room, __item)); __status
+ * State: [data-status="idle" | "pending" | "failed" | "done" | "card"], [data-look="bar" | "word"], [data-icon], [data-photo],
+ * [data-error-side="bottom" | "end"], [data-moving] during a change, [data-leaving] while the card goes
+ * Every rule here is a rest: what a status looks like when nothing moves. `@rivetjs/cdk/morph-button` moves between two of them.
+ * Widths come from the words (`__size` is an invisible copy that gives the shape its width).
+ * -----------------------------------------------------------------------------------------------*/
+
+.morph-button {
+  --morph-button-background: var(--accent);
+  --morph-button-foreground: var(--accent-foreground);
+  --morph-button-radius: 1.5rem;
+  --morph-button-start: 1.5rem;
+  --morph-button-side: 1;
+  --morph-button-amount-left: auto;
+  --morph-button-amount-right: 1.5rem;
+
+  @apply relative inline-block align-middle text-base leading-5 font-medium;
+
+  -webkit-tap-highlight-color: transparent;
+
+  @variant rtl {
+    --morph-button-side: -1;
+    --morph-button-amount-left: 1.5rem;
+    --morph-button-amount-right: auto;
+  }
+
+  &:not([data-status="idle"]),
+  &[data-moving] {
+    z-index: 30;
+  }
+
+  /* Words start after the icon, and stay there when something else takes its place. */
+  &[data-icon],
+  &[data-look="bar"][data-status="failed"] {
+    --morph-button-start: 3.25rem;
+  }
+
+  &:has(> .morph-button__idle:disabled) {
+    opacity: 0.5;
+  }
+}
+
+/* The button itself. The shape behind it has the colour. */
+.morph-button__idle {
+  @apply relative z-1 flex h-12 cursor-(--cursor-interactive) items-center gap-2 rounded-full bg-transparent px-6 whitespace-nowrap outline-none select-none;
+
+  color: var(--morph-button-foreground);
+  touch-action: manipulation;
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: var(--cursor-disabled);
+  }
+
+  .morph-button[data-status="card"] > & {
+    visibility: hidden;
+  }
+}
+
+.morph-button__icon,
+.morph-button__retry {
+  @apply grid flex-none place-items-center;
+
+  & svg {
+    @apply size-5;
+  }
+}
+
+.morph-button:not([data-status="idle"]) .morph-button__icon,
+.morph-button:not([data-status="failed"]) .morph-button__retry {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.morph-button__label {
+  width: max-content;
+}
+
+.morph-button:not([data-status="idle"]) .morph-button__label,
+.morph-button[data-moving] .morph-button__label {
+  opacity: 0;
+}
+
+.morph-button__status {
+  @apply sr-only;
+}
+
+/* The room of the button, in which the shape finds its place. */
+.morph-button__place {
+  @apply pointer-events-none absolute inset-0 grid place-items-center;
+
+  grid-template: 100% / 100%;
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+
+  .morph-button:has(> .morph-button__idle:not([aria-disabled="true"], :disabled):active) > & {
+    scale: 0.97;
+  }
+
+  @apply motion-reduce:transition-none;
+}
+
+.morph-button--align-start > .morph-button__place {
+  justify-items: start;
+}
+
+.morph-button--align-end > .morph-button__place {
+  justify-items: end;
+}
+
+.morph-button--side-top > .morph-button__place {
+  align-items: end;
+}
+
+.morph-button--side-bottom > .morph-button__place {
+  align-items: start;
+}
+
+.morph-button__shape,
+.morph-button__reason {
+  @apply relative;
+
+  grid-area: 1 / 1;
+  height: 3rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  translate: var(--morph-button-shift, 0px) 0;
+}
+
+.morph-button__shape {
+  @apply overflow-clip;
+
+  border-radius: 1.75rem;
+  background-color: var(--morph-button-background);
+  color: var(--morph-button-foreground);
+
+  .morph-button[data-status="idle"] & {
+    @apply size-full;
+  }
+
+  .morph-button[data-status="failed"] & {
+    @apply pointer-events-auto cursor-(--cursor-interactive);
+
+    touch-action: manipulation;
+    background-color: var(--danger);
+    color: var(--danger-foreground);
+  }
+
+  .morph-button[data-status="done"] & {
+    background-color: --theme(--color-success-strong);
+    color: --theme(--color-success-strong-foreground);
+  }
+
+  .morph-button[data-look="bar"][data-status="pending"] & {
+    height: 3.5rem;
+    min-width: min(14rem, 100vw - 2rem);
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+
+  /* The disc covers it. */
+  .morph-button[data-look="bar"][data-status="done"] & {
+    @apply size-14;
+
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+
+  /* The page scrolls sideways under a finger; up and down pulls the card. */
+  .morph-button[data-status="card"] & {
+    @apply pointer-events-auto;
+
+    height: auto;
+    border-radius: var(--morph-button-radius);
+    background-color: var(--overlay);
+    box-shadow: var(--overlay-shadow);
+    color: var(--overlay-foreground);
+    touch-action: pan-x;
+  }
+
+  .morph-button:has(> .morph-button__idle:focus-visible) & {
+    @apply focus-ring;
+
+    --ring-offset-width: 2px;
+  }
+}
+
+/* Gives a shape the width of its words. The words themselves are drawn over it. */
+.morph-button__size {
+  @apply invisible hidden whitespace-nowrap;
+
+  padding-inline: var(--morph-button-start) 1.5rem;
+
+  .morph-button[data-status="pending"] &[data-size="pending"],
+  .morph-button[data-status="failed"] &[data-size="failed"],
+  .morph-button[data-look="word"][data-status="done"] &[data-size="done"] {
+    display: block;
+  }
+
+  /* The loader stands behind the word, or where the icon was. */
+  .morph-button[data-look="word"]:not([data-icon]) &:not([data-size="failed"]) {
+    padding-inline-end: 3.125rem;
+  }
+
+  .morph-button[data-look="bar"] &[data-size="pending"] {
+    @apply text-sm leading-5;
+
+    padding-inline-start: 1.5rem;
+  }
+
+  .morph-button[data-photo] &[data-size="pending"] {
+    padding-inline-start: 3.875rem;
+  }
+
+  &[data-known]::after {
+    @apply tabular-nums;
+
+    margin-inline-start: 1.25rem;
+    content: "100%";
+  }
+}
+
+.morph-button__words {
+  .morph-button[data-status="idle"]:not([data-moving]) & {
+    visibility: hidden;
+  }
+}
+
+.morph-button__word {
+  @apply absolute w-max whitespace-nowrap;
+
+  inset-inline-start: var(--morph-button-start);
+  top: 0.875rem;
+
+  .morph-button[data-look="bar"][data-status="pending"] & {
+    @apply text-sm leading-5;
+
+    inset-inline-start: 1.5rem;
+    top: 0.5625rem;
+  }
+
+  .morph-button[data-photo][data-status="pending"] & {
+    inset-inline-start: 3.875rem;
+  }
+}
+
+.morph-button__retry {
+  @apply absolute;
+
+  inset-inline-start: 1.5rem;
+  top: 0.875rem;
+}
+
+.morph-button__bar {
+  @apply invisible absolute h-1 overflow-clip rounded-full;
+
+  inset-inline: 1.5rem;
+  top: 2.25rem;
+  background: color-mix(in oklab, currentColor 25%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+
+  @variant rtl {
+    transform-origin: 100% 50%;
+  }
+
+  .morph-button[data-photo] & {
+    inset-inline-start: 3.875rem;
+  }
+
+  .morph-button[data-status="pending"] & {
+    visibility: visible;
+    transform: none;
+  }
+}
+
+.morph-button__fill {
+  @apply block h-full rounded-full;
+
+  background: currentColor;
+  transform: translateX(calc((var(--morph-button-progress, 0) - 1) * 100% * var(--morph-button-side)));
+  transition: transform var(--motion-indicator-duration) linear;
+
+  .morph-button__bar[data-unknown] > & {
+    /* Travels from edge to edge: anchored left in both directions of reading. */
+    position: absolute;
+    left: 0;
+    width: 40%;
+  }
+
+  /* Only while it is seen: so it comes in at the start of the bar, and nothing runs behind a button that rests. */
+  .morph-button[data-status="pending"] .morph-button__bar[data-unknown] > & {
+    animation: morph-button-wait calc(var(--motion-enter-duration) * 5) linear infinite;
+
+    @variant rtl {
+      animation-direction: reverse;
+    }
+  }
+}
+
+@keyframes morph-button-wait {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.morph-button__amount {
+  @apply absolute text-sm leading-5 tabular-nums;
+
+  /* It reads from left to right on every page, so its own end is not the end of the button. */
+  inset: 0.625rem var(--morph-button-amount-right) auto var(--morph-button-amount-left);
+
+  .morph-button:not([data-status="pending"]) & {
+    opacity: 0;
+    translate: calc(0.5rem * var(--morph-button-side)) 0;
+  }
+}
+
+/* The photo is as large as in the card and drawn smaller before. Its place is that of its middle. */
+.morph-button__thumbnail {
+  @apply absolute size-16 overflow-clip;
+
+  inset-inline-start: -0.25rem;
+  top: -0.25rem;
+  border-radius: 2rem;
+  transform: scale(0.6875);
+
+  & > * {
+    @apply size-full object-cover;
+  }
+
+  .morph-button:is([data-status="idle"], [data-status="failed"]) & {
+    inset-inline-start: 0.125rem;
+    top: -0.5rem;
+    transform: scale(0);
+  }
+
+  .morph-button[data-status="card"] & {
+    inset-inline-start: 0.75rem;
+    top: 0.75rem;
+    border-radius: calc(var(--morph-button-radius) - 0.75rem);
+    transform: none;
+  }
+}
+
+/* Covers the closed shape; in the card it is a small mark on the photo. */
+.morph-button__disc {
+  @apply absolute grid size-15.5 place-items-center rounded-full;
+
+  inset-inline-start: calc(50% - 1.9375rem);
+  top: -0.1875rem;
+  background: --theme(--color-success-strong);
+  color: --theme(--color-success-strong-foreground);
+  transform: scale(0);
+
+  & svg {
+    @apply size-[55%];
+  }
+
+  &::before {
+    @apply absolute inset-0 rounded-full opacity-0;
+
+    box-shadow: 0 0 0 0.375rem var(--overlay);
+    content: "";
+    transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+  }
+
+  .morph-button[data-photo] & {
+    inset-inline-start: -0.1875rem;
+  }
+
+  .morph-button[data-status="done"] & {
+    transform: none;
+  }
+
+  .morph-button[data-photo][data-status="card"] & {
+    inset-inline-start: 2.4375rem;
+    top: 2.4375rem;
+    transform: scale(0.3226);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+.morph-button__loader {
+  @apply absolute size-5 overflow-visible;
+
+  inset-inline-end: 1.25rem;
+  top: 0.875rem;
+
+  .morph-button[data-icon] & {
+    inset-inline: 1.5rem auto;
+  }
+
+  &:not([data-loader-line]) {
+    visibility: hidden;
+  }
+
+  /* The script counts on this time and on linear. */
+  &[data-loader-line="spin"] {
+    animation: morph-button-turn 720ms linear infinite;
+  }
+}
+
+@keyframes morph-button-turn {
+  to {
+    rotate: -360deg;
+  }
+}
+
+.morph-button__card {
+  @apply hidden flex-wrap items-center gap-3 p-3 text-sm font-normal outline-none;
+
+  min-width: min(18rem, 100vw - 2rem);
+
+  .morph-button[data-status="card"] &,
+  .morph-button[data-leaving] & {
+    display: flex;
+  }
+
+  /* Words beside the photo take what is left; what does not fit beside them gets its own row. */
+  & > * {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+
+  & > .morph-button__room {
+    @apply size-16 flex-none self-start;
+  }
+
+  & > .morph-button__room + * {
+    flex: 1000 1 auto;
+    max-width: calc(100% - 4.75rem);
+  }
+
+  & > .morph-button__item > .button:only-child {
+    width: 100%;
+  }
+
+  & :is(button, a) {
+    @apply touch-target;
+  }
+}
+
+.morph-button__item {
+  @apply relative;
+}
+
+/* As large as the failed shape, so that the reason finds its place beside it. */
+.morph-button__reason {
+  @apply -z-1;
+}
+
+.morph-button__error {
+  --morph-button-error-width: min(18.75rem, 100vw - 4rem);
+
+  @apply absolute m-0 text-center text-sm font-normal text-danger;
+
+  top: calc(100% + 0.75rem);
+  left: calc(50% - var(--morph-button-error-width) / 2 + var(--morph-button-error-shift, 0px));
+  width: var(--morph-button-error-width);
+
+  &:empty {
+    display: none;
+  }
+
+  .morph-button[data-error-side="end"] & {
+    inset-block: 0;
+    inset-inline: calc(100% + 0.75rem) auto;
+    width: max-content;
+    max-width: 13rem;
+    height: fit-content;
+    margin-block: auto;
+    text-align: start;
+  }
+
+  .morph-button:not([data-status="failed"]) & {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+
+  .morph-button[data-error-side="end"]:not([data-status="failed"]) & {
+    translate: calc(-1.75rem * var(--morph-button-side)) 0;
+  }
+
+  .morph-button:not([data-status="failed"], [data-moving]) & {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-button__fill {
+    transition: none;
+  }
+
+  .morph-button__bar[data-unknown] > .morph-button__fill {
+    width: 100%;
+    opacity: 0.6;
+    transform: none;
+  }
+
+  .morph-button[data-status="pending"] .morph-button__bar[data-unknown] > .morph-button__fill {
+    animation: none;
+  }
+
+  .morph-button__disc::before {
+    transition: none;
+  }
+
+  .morph-button__loader[data-loader-line="spin"] {
+    animation: none;
+  }
+}

@@ -119,3 +119,23 @@ test("tabs SSR: List without ListContainer + automatic indicators = the explicit
   assert.equal((explicit.match(/data-slot="tabs-indicator"/g) ?? []).length, 1);
   assert.equal(mask(folded), mask(explicit));
 });
+
+test("tabs SSR: says in the markup what moves; no copies, no inline styles", async () => {
+  const tabs = (props: { isAnimated?: boolean; isSwipeable?: boolean }) =>
+    renderToString(() => (
+      <Tabs id="m" {...props}>
+        <Tabs.List aria-label="M">
+          <Tabs.Tab id="a">A</Tabs.Tab>
+          <Tabs.Tab id="b">B</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel id="a">Panel A</Tabs.Panel>
+        <Tabs.Panel id="b">{() => "Panel B"}</Tabs.Panel>
+      </Tabs>
+    ));
+  const html = await tabs({});
+  assert.match(html, /data-tabs-motion="swipe"/);
+  assert.doesNotMatch(html, /Panel B|data-selection-mark/);
+  for (const [tag] of html.matchAll(/<[^>]*(?:role="tab"|role="tablist"|tabs__panel)[^>]*>/g)) assert.doesNotMatch(tag, / style=/);
+  assert.match(await tabs({ isSwipeable: false }), /data-tabs-motion(=""|[ >])/);
+  assert.doesNotMatch(await tabs({ isAnimated: false }), /data-tabs-motion/);
+});

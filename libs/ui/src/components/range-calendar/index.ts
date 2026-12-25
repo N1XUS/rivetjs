@@ -9,6 +9,14 @@ import {
   CalendarYearPickerTriggerHeading,
   CalendarYearPickerTriggerIndicator,
 } from "../calendar-year-picker/index.ts";
+import { CalendarMonthCell, CalendarMonthGrid, CalendarViewTrigger, CalendarYearCell, CalendarYearGrid } from "../calendar-view/index.ts";
+import type {
+  CalendarMonthCellProps,
+  CalendarMonthGridProps,
+  CalendarViewTriggerProps,
+  CalendarYearCellProps,
+  CalendarYearGridProps,
+} from "../calendar-view/index.ts";
 import type {
   CalendarYearPickerCellProps,
   CalendarYearPickerGridBodyProps,
@@ -66,6 +74,11 @@ export const RangeCalendar = Object.assign(RangeCalendarRoot, {
   YearPickerGrid: CalendarYearPickerGrid,
   YearPickerGridBody: CalendarYearPickerGridBody,
   YearPickerCell: CalendarYearPickerCell,
+  ViewTrigger: CalendarViewTrigger,
+  MonthGrid: CalendarMonthGrid,
+  MonthCell: CalendarMonthCell,
+  YearGrid: CalendarYearGrid,
+  YearCell: CalendarYearCell,
 });
 
 export type RangeCalendar = {
@@ -86,6 +99,11 @@ export type RangeCalendar = {
   YearPickerGridProps: CalendarYearPickerGridProps;
   YearPickerGridBodyProps: CalendarYearPickerGridBodyProps;
   YearPickerCellProps: CalendarYearPickerCellProps;
+  ViewTriggerProps: CalendarViewTriggerProps;
+  MonthGridProps: CalendarMonthGridProps;
+  MonthCellProps: CalendarMonthCellProps;
+  YearGridProps: CalendarYearGridProps;
+  YearCellProps: CalendarYearCellProps;
 };
 
 /* -------------------------------------------------------------------------------------------------

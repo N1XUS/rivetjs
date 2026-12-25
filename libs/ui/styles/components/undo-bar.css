@@ -1,0 +1,107 @@
+/* -------------------------------------------------------------------------------------------------
+ * UndoBar Component Styles
+ * Block: undo-bar; elements: __skin, __content > __trigger, __pill > (__ring > (__track, __time), __label, __undo), __status
+ * State: [data-state="idle" | "pending" | "gone" | "failed"], [data-timeless] without a clock
+ * `@rivetjs/cdk/undo-bar` cuts the skin to the shape between row and bar and cross-fades content and pill; what a state looks like at
+ * rest is here.
+ * -----------------------------------------------------------------------------------------------*/
+
+.undo-bar {
+  @apply relative isolate;
+
+  --undo-bar-background: var(--default);
+  --undo-bar-radius: 18px;
+
+  &[data-state="pending"] {
+    height: 44px;
+  }
+
+  &[data-state="gone"] {
+    display: none;
+  }
+}
+
+.undo-bar__skin {
+  @apply absolute inset-x-0 top-0 -z-1 h-full;
+
+  border-radius: var(--undo-bar-radius);
+  background: var(--undo-bar-background);
+}
+
+/* Keeps its own height while the row is lower, so nothing in it is laid out again. */
+.undo-bar__content {
+  @apply flex items-center gap-3 py-2 ps-4 pe-2;
+
+  min-height: 60px;
+
+  .undo-bar[data-state="pending"] > & {
+    @apply pointer-events-none invisible absolute inset-x-0 top-0;
+  }
+}
+
+.undo-bar__trigger {
+  @apply ms-auto text-muted;
+
+  &:focus-visible {
+    @apply text-danger;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply text-danger;
+    }
+  }
+}
+
+.undo-bar__pill {
+  @apply invisible absolute top-0 left-1/2 flex w-max max-w-full items-center gap-2 ps-3 text-sm text-foreground;
+
+  height: 44px;
+  transform: translateX(-50%);
+
+  .undo-bar[data-state="pending"] > & {
+    visibility: visible;
+  }
+}
+
+.undo-bar__label {
+  @apply truncate;
+}
+
+.undo-bar__ring {
+  @apply size-5 shrink-0;
+
+  transform: rotate(-90deg);
+  stroke-width: 2.5;
+
+  .undo-bar[data-timeless] & {
+    display: none;
+  }
+}
+
+.undo-bar__track {
+  stroke: var(--border);
+}
+
+.undo-bar__time {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.undo-bar__undo {
+  @apply h-full shrink-0 cursor-pointer rounded-full px-4 font-semibold text-accent-soft-foreground outline-none;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -4px;
+  }
+}
+
+/* Only a reader of the page hears it, until something went wrong. */
+.undo-bar__status {
+  @apply sr-only;
+
+  .undo-bar[data-state="failed"] > & {
+    @apply not-sr-only px-4 pb-3 text-sm text-danger-soft-foreground;
+  }
+}

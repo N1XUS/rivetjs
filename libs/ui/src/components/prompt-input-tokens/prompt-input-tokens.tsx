@@ -477,7 +477,7 @@ const PromptInputTokenInput = (props: PromptInputTokenInputProps): JSX.Element =
             if (field.keyDown(textarea, event)) return;
             if (!isSubmitKey(event, allowsNewlines)) return;
             event.preventDefault();
-            context.submit?.();
+            context.submit?.(event.currentTarget);
           }}
           onKeyUp={(event: KeyboardEvent) => field.caret(event.currentTarget as HTMLTextAreaElement)}
           onPointerUp={(event: PointerEvent) => field.caret(event.currentTarget as HTMLTextAreaElement)}

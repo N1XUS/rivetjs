@@ -248,7 +248,8 @@ function Cartesian(props: AreaChartProps & { kind: "area" | "line" }): JSX.Eleme
       width: pct(right - left),
       // the guide / dots sit at the point: offset inside the clipped slot
       inner: pct(right - left === 0 ? 50 : ((x - left) / (right - left)) * 100),
-      side: x > 60 ? "start" : "end",
+      x: Math.round(x),
+      side: sideOf(x),
       label: tooltipLabel(p, r),
       title: r.label,
       dots: r.values.flatMap((v, si) => (hasValue(r, si) ? [{ top: pct(p.y(stacked ? r.sums[si]! : v)), color: p.colors[si]! }] : [])),
@@ -296,7 +297,7 @@ function Cartesian(props: AreaChartProps & { kind: "area" | "line" }): JSX.Eleme
               role="group"
               tabIndex={0}
               aria-label={slot.label}
-              style={{ left: slot.left, width: slot.width }}
+              style={{ left: slot.left, width: slot.width, "--chart-x": slot.x }}
             >
               <span class={SLOTS.guide()} style={{ "inset-inline-start": slot.inner }} />
               {slot.dots.map((dot) => (
@@ -311,6 +312,9 @@ function Cartesian(props: AreaChartProps & { kind: "area" | "line" }): JSX.Eleme
     (i) => xOf(i),
   );
 }
+
+/** The side with more room. `--chart-x` tells the styles how much room that is, so the tooltip moves in where it does not fit. */
+export const sideOf = (x: number): "start" | "end" => (x > 50 ? "start" : "end");
 
 // Positional-argument helpers are lower-case (`renderTooltip` / `renderFrame`): a capitalised function returning JSX
 // compiles as a component boundary, and these are not components (called with positional arguments, not props) — as
@@ -493,7 +497,8 @@ const BarChart = (props: BarChartProps): JSX.Element => {
     custom: props.tooltip?.(pointOf(p, r, i)),
     label: tooltipLabel(p, r),
     title: r.label,
-    side: xOf(i) > 60 ? "start" : "end",
+    x: Math.round(xOf(i)),
+    side: sideOf(xOf(i)),
     // A missing value keeps its place in the group as an empty bar (the other bars do not shift).
     bars: r.values.map((v, si) => ({
       height: hasValue(r, si) ? pct(stacked ? (v / (p.max - p.min || 1)) * 100 : base - p.y(v)) : "0%",
@@ -514,6 +519,7 @@ const BarChart = (props: BarChartProps): JSX.Element => {
           role="group"
           tabIndex={props.showTooltip === false ? undefined : 0}
           aria-label={g.label}
+          style={{ "--chart-x": g.x }}
         >
           {stacked ? (
             <div class={SLOTS.barStack()}>
@@ -553,7 +559,8 @@ function horizontalBars(props: BarChartProps): JSX.Element {
       label: tooltipLabel(p, r),
       title: r.label,
       anchor: pct(end),
-      side: end > 60 ? "start" : "end",
+      x: Math.round(end),
+      side: sideOf(end),
       bars: r.values.map((v, si) => ({
         width: hasValue(r, si) ? pct(stacked ? (v / span) * 100 : Math.max(0, xv(v) - base)) : "0%",
         color: p.colors[si]!,
@@ -635,7 +642,7 @@ function horizontalBars(props: BarChartProps): JSX.Element {
                 role="group"
                 tabIndex={showTooltip === false ? undefined : 0}
                 aria-label={g.label}
-                style={base > 0 ? { "padding-inline-start": pct(base) } : undefined}
+                style={{ "--chart-x": g.x, "padding-inline-start": base > 0 ? pct(base) : undefined }}
               >
                 {stacked ? (
                   <div class={SLOTS.barStack()}>

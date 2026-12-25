@@ -22,7 +22,7 @@
 }
 
 .badge__label {
-  @apply px-0.5;
+  @apply px-0.5 tabular-nums;
 }
 
 .badge-anchor {

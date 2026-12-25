@@ -36,6 +36,8 @@ for (const scheme of ["light", "dark"] as const)
     await page.waitForFunction(() => document.querySelector("#ts-cards .slider")?.previousElementSibling?.textContent === "1:23");
     await page.click("[data-testid=ts-preset-rivet]");
     await page.waitForFunction(() => !document.querySelector("#ts-cards .slider__thumb")?.hasAttribute("data-focused"));
+    // The fill goes back to its place by transforms, which are gone once it is there.
+    await page.waitForFunction(() => !document.querySelector<HTMLElement>("#ts-cards .slider__fill")?.style.transform);
     const cards = () => page.$eval("#ts-cards", (e) => e.outerHTML);
     const baseline = await cards();
     const look: Record<string, { radius: string; backdrop: string; fieldBorder: string; shadow: string; background: string }> = {};

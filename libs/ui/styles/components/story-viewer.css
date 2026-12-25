@@ -1,0 +1,190 @@
+/* -------------------------------------------------------------------------------------------------
+ * StoryViewer Component Styles
+ * Block: story-viewer (the faces); elements: __trigger > (__face, __name); above the page: __layer > __veil, __mover > __frame >
+ * (__pages > __page > (__picture, __spinner, __top > (__bars > __bar > __fill, __who > __avatar), __caption), __controls > __button)
+ * State: trigger [data-seen]; layer [data-open]; frame [data-held]; page [data-loading]; picture, fill [data-current]; fill [data-done]
+ * `@rivetjs/cdk/story-viewer` opens the frame out of a face, moves pages and fills bars.
+ * -----------------------------------------------------------------------------------------------*/
+
+.story-viewer {
+  @apply flex gap-5;
+}
+
+.story-viewer__trigger {
+  @apply grid shrink-0 cursor-pointer justify-items-center gap-1.5 rounded-2xl text-xs outline-none select-none no-highlight;
+
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.story-viewer__face {
+  @apply block size-18 rounded-full p-1;
+
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+  transition: box-shadow var(--motion-state-duration) var(--motion-state-ease);
+
+  .story-viewer__trigger[data-seen] & {
+    box-shadow: inset 0 0 0 1.5px var(--border-tertiary);
+  }
+
+  & img {
+    @apply size-full rounded-full object-cover;
+  }
+}
+
+.story-viewer__layer {
+  @apply fixed inset-0 grid place-items-center;
+
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* On a phone the frame is the screen, and what is pulled down uncovers the page. */
+.story-viewer__veil {
+  @apply absolute inset-0 hidden sm:block;
+
+  background: rgb(0 0 0 / 0.8);
+}
+
+.story-viewer__mover {
+  @apply relative size-full sm:h-[min(100%-3rem,50rem)] sm:w-auto sm:aspect-9/16;
+}
+
+/* White on a picture, in both themes. */
+.story-viewer__frame {
+  @apply absolute inset-0 overflow-hidden text-white outline-none select-none no-highlight sm:rounded-3xl;
+
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.story-viewer__pages,
+.story-viewer__page,
+.story-viewer__picture {
+  @apply absolute inset-0;
+}
+
+/* The dark lies on what is cut on the way, not on the frame around it. */
+.story-viewer__pages {
+  @apply overflow-hidden sm:rounded-3xl;
+
+  background: oklch(0.21 0.006 286);
+}
+
+.story-viewer__page {
+  @apply overflow-hidden;
+
+  background: oklch(0.21 0.006 286);
+}
+
+.story-viewer__picture {
+  @apply invisible;
+
+  &[data-current] {
+    @apply visible;
+  }
+
+  & > :is(img, video) {
+    @apply pointer-events-none size-full object-cover;
+  }
+}
+
+.story-viewer__spinner {
+  @apply invisible absolute inset-0 m-auto text-white opacity-0;
+
+  .story-viewer__page:not([data-loading]) > & {
+    animation: none;
+  }
+  .story-viewer__page[data-loading] > & {
+    @apply visible opacity-100;
+
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) 0.4s;
+  }
+}
+
+.story-viewer__top,
+.story-viewer__controls,
+.story-viewer__caption {
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+
+  .story-viewer__frame[data-held] & {
+    @apply opacity-0;
+  }
+
+  @apply motion-reduce:transition-none;
+}
+
+.story-viewer__top {
+  @apply pointer-events-none absolute inset-x-0 top-0 px-3 pb-8;
+
+  padding-block-start: calc(12px + env(safe-area-inset-top));
+  background: linear-gradient(rgb(0 0 0 / 0.6), transparent);
+}
+
+.story-viewer__bars {
+  @apply flex gap-1;
+}
+
+.story-viewer__bar {
+  @apply h-[3px] flex-1 overflow-hidden rounded-full;
+
+  background: rgb(255 255 255 / 0.35);
+}
+
+.story-viewer__fill {
+  @apply block h-full bg-white;
+
+  transform: scaleX(0);
+  transform-origin: left;
+
+  @variant rtl {
+    transform-origin: right;
+  }
+
+  &[data-done] {
+    transform: none;
+  }
+
+  /* Nothing goes on by itself: the bar says where a person is. */
+  &[data-current] {
+    @apply motion-reduce:transform-none;
+  }
+}
+
+.story-viewer__who {
+  @apply mt-1.5 flex h-11 items-center gap-2 pe-24 text-sm font-semibold;
+}
+
+.story-viewer__avatar {
+  @apply size-8 rounded-full object-cover;
+}
+
+.story-viewer__controls {
+  @apply absolute end-1.5 flex;
+
+  inset-block-start: calc(21px + env(safe-area-inset-top));
+}
+
+.story-viewer__button {
+  @apply grid size-11 cursor-pointer place-items-center rounded-full outline-none no-highlight;
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: -4px;
+  }
+
+  & svg {
+    @apply size-5 fill-current;
+  }
+}
+
+.story-viewer__caption {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 px-4 pt-12 font-medium text-pretty;
+
+  padding-block-end: calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.66));
+}

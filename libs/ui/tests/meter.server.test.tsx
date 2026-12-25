@@ -34,7 +34,7 @@ test("meter SSR: meter role, label link, every part's tag / data-slot / class (u
   const fill = tag(html, "meter-fill");
   assert.ok(fill.startsWith("<div"));
   assert.equal(attr(fill, "class"), slots.fill());
-  assert.match(attr(fill, "style") ?? "", /^width: ?60%;?$/);
+  assert.match(attr(fill, "style") ?? "", /^--meter-value: ?60;?$/);
 });
 
 test("meter SSR: color / size BEM modifiers, class + data-* passthrough", async () => {
@@ -64,7 +64,7 @@ test("meter SSR: CustomValue story — formatOptions currency, min / max", async
     </Meter>
   ));
   assert.match(html, /data-slot="meter-output"[^>]*>\$750\.00<\/span>/);
-  assert.match(attr(tag(html, "meter-fill"), "style") ?? "", /^width: ?75%;?$/);
+  assert.match(attr(tag(html, "meter-fill"), "style") ?? "", /^--meter-value: ?75;?$/);
 });
 
 test("meter SSR: Output children replace the value text; class on parts; parts outside a Meter get only `class`", async () => {

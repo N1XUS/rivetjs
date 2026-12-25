@@ -1,0 +1,151 @@
+/* -------------------------------------------------------------------------------------------------
+ * CardDeck Component Styles
+ * Block: card-deck; elements: __stack > __place > __card > __mark (left | right); __empty; __actions > __action (left | right | undo)
+ * State: place [data-top], [data-gone="left" | "right"], `--card-deck-place` 0 to 2; card [data-swiping]
+ * `@rivetjs/cdk/card-deck` moves the card; its place in the pile is a transition here.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* A thrown card leaves through the edge of this element, so give it the width of the screen on a phone. */
+.card-deck {
+  @apply flex w-full flex-col gap-4;
+
+  --card-deck-radius: var(--radius-3xl);
+  --card-deck-width: 18rem;
+
+  overflow-x: clip;
+}
+
+/* Every card is in the same cell: the pile is as large as its largest card. The room below is for the cards underneath. */
+.card-deck__stack {
+  @apply grid justify-items-center px-4 pb-6;
+}
+
+.card-deck__place {
+  @apply relative w-full outline-none;
+
+  grid-area: 1 / 1;
+  max-width: var(--card-deck-width);
+  z-index: calc(3 - var(--card-deck-place));
+  translate: 0 calc(var(--card-deck-place) * 12px);
+  scale: calc(1 - var(--card-deck-place) * 0.05);
+  transform-origin: 50% 100%;
+  transition:
+    translate var(--motion-move-duration) var(--motion-move-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-move-duration) var(--motion-move-ease);
+
+  @apply motion-reduce:transition-none;
+
+  &[data-gone] {
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* A new card at the bottom of the pile. The first pile of the page is there at once. */
+  .card-deck__stack[data-started] > & {
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--card-deck-place) * 12px + 12px);
+    }
+  }
+}
+
+.card-deck__card {
+  @apply relative h-full overflow-hidden bg-surface text-surface-foreground shadow-surface select-none;
+
+  border-radius: var(--card-deck-radius);
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+
+  & :is(img, a) {
+    -webkit-user-drag: none;
+  }
+
+  [data-top] > & {
+    @apply cursor-grab active:cursor-grabbing;
+  }
+
+  &[data-swiping] {
+    will-change: transform, translate, opacity;
+  }
+
+  :focus-visible > & {
+    @apply status-focused;
+  }
+}
+
+.card-deck__mark {
+  @apply pointer-events-none absolute top-4 z-1 grid size-11 place-items-center rounded-full opacity-0;
+
+  & svg {
+    @apply size-5;
+  }
+
+  &[data-deck-mark="right"] {
+    @apply left-4 bg-success-strong text-success-strong-foreground;
+  }
+
+  &[data-deck-mark="left"] {
+    @apply right-4 bg-danger text-danger-foreground;
+  }
+}
+
+.card-deck__empty {
+  @apply grid w-full place-items-center;
+
+  grid-area: 1 / 1;
+  max-width: var(--card-deck-width);
+}
+
+/* Left is left: the buttons sit on the side the card goes to, in every language. */
+.card-deck__actions {
+  @apply flex items-center justify-center gap-3;
+
+  direction: ltr;
+}
+
+.card-deck__action {
+  @apply grid size-11 cursor-pointer place-items-center rounded-full bg-default text-default-foreground outline-none no-highlight;
+
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-5;
+  }
+
+  &[data-action="left"],
+  &[data-action="right"] {
+    @apply size-13;
+  }
+
+  &[data-action="left"] svg {
+    @apply text-danger;
+  }
+
+  &[data-action="right"] svg {
+    @apply text-success;
+  }
+
+  @media (hover: hover) {
+    &:hover:not([aria-disabled="true"]) {
+      @apply bg-default-hover;
+    }
+  }
+
+  &:active:not([aria-disabled="true"]) {
+    scale: 0.94;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &[aria-disabled="true"] {
+    @apply cursor-default opacity-40;
+  }
+}

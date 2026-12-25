@@ -14,6 +14,7 @@
   }
 
   .scheduler:where(.rv-Scheduler) {
+    font-variant-numeric: tabular-nums;
     --scheduler-radius: min(32px, var(--radius-3xl));
     --scheduler-surface: var(--surface);
     background: var(--scheduler-surface);
@@ -166,6 +167,8 @@
     line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
     --tw-font-weight: var(--font-weight-medium, 500);
     font-weight: var(--font-weight-medium, 500);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     color: var(--accent-soft-foreground);
     text-align: start;
     cursor: var(--cursor-interactive);
@@ -597,6 +600,26 @@
   inherits: false
 }
 @property --tw-font-weight {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-fraction {
   syntax: "*";
   inherits: false
 }
