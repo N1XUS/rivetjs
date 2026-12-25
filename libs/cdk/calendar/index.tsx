@@ -16,10 +16,12 @@
 //   `date` render prop is an accessor too (date objects are not serializable).
 // `render` (RAC DOMRenderProps): given, the attributes object (reactive entries are accessors) goes to `render(attrs, renderProps)` instead of the default element. Parts: Calendar, RangeCalendar, CalendarGrid, CalendarGridHeader, CalendarHeaderCell, CalendarGridBody, CalendarCell
 // (the `<td>` stays; `render` replaces its inner `<div>`).
+// - `motion` (Rivet): `attachCalendarMotion` of `@rivetjs/cdk/calendar/motion` moves the months and the day mark. Not given: the rows are
+//   swapped as in RAC, nothing is loaded.
 // Deviations: CalendarCell takes no HoverEvents (`isHovered` render prop only);
 // no `locale` prop (I18nProvider); CalendarContext provides `{ firstDayOfWeek }` only (RAC: all props).
-import { computed, createContext, untrack, useContext, type Signal } from "@rivetjs/reactivity";
-import { clientEffect } from "@rivetjs/runtime/dom";
+import { computed, createContext, createRoot, getOwner, onCleanup, provide, runWithOwner, untrack, useContext, type Signal } from "@rivetjs/reactivity";
+import { clientEffect, ref as elementRef } from "@rivetjs/runtime/dom";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
 import type { CalendarDate, CalendarIdentifier, Calendar as ICalendar, DateDuration, DateValue } from "@rivetjs/cdk/date";
@@ -32,6 +34,7 @@ import { TextContext } from "../text/index.tsx";
 import {
   Provider,
   contextProps,
+  mergeRefValues,
   renderProps,
   renderPropsOf,
   type ClassNameOrFunction,
@@ -45,6 +48,7 @@ import {
   createCalendarState,
   createRangeCalendarState,
   getDatesInWeek,
+  getWeeksInMonth,
   isCalendarDisabled,
   isValueInvalid,
   message,
@@ -93,9 +97,12 @@ import {
 } from "./behaviour.tsx";
 import { liveDateProps } from "../date-field/live-value.tsx";
 import { hasLive, isLive, liveOptions } from "../utils/live.tsx";
+import type { AttachCalendarMotion } from "./motion-types.ts";
+import type { CalendarViews } from "./view-types.ts";
 
 export type { CalendarSelectionMode, DateInput, DateValueString, FirstDayOfWeek, PageBehavior, RangeValue } from "../state/calendar.ts";
 export type { CalendarPickerAria, CalendarPickerItem } from "./behaviour.tsx";
+export type { AttachCalendarMotion, CalendarMotion, MovingGrid } from "./motion-types.ts";
 
 export interface CalendarRenderProps {
   /** Whether the calendar is disabled. @selector [data-disabled] */
@@ -112,10 +119,17 @@ export interface RangeCalendarRenderProps extends Omit<CalendarRenderProps, "sta
 }
 
 interface CalendarRootProps extends SlotProps, AriaCalendarLabelProps {
-  /** The amount of days that will be displayed at once. This affects how pagination works. @default { months: 1 } */
-  visibleDuration?: DateDuration;
+  /** The amount of days that will be displayed at once. This affects how pagination works. Rivet: an accessor stays live. @default { months: 1 } */
+  visibleDuration?: DateDuration | (() => DateDuration);
   /** Creates a Calendar object for a calendar identifier (default: `createCalendar` of `@rivetjs/cdk/date`). */
   createCalendar?: (identifier: CalendarIdentifier) => ICalendar;
+  /**
+   * Rivet: months slide in from the side they are on and follow a finger, the mark of the chosen day glides to the next one:
+   * `attachCalendarMotion` from `@rivetjs/cdk/calendar/motion`. Read once.
+   */
+  motion?: AttachCalendarMotion | undefined;
+  /** Rivet: months and years that can be shown instead of the days: `calendarViews` from `@rivetjs/cdk/calendar/views`. Read once. */
+  views?: CalendarViews | undefined;
   ref?: RefValue<HTMLDivElement>;
 }
 
@@ -380,6 +394,14 @@ function resolveAccessors<P extends object>(props: P, liveInvalid: boolean): P {
   return out as P;
 }
 
+/** Who moves the months lives in the browser, as long as the calendar does. */
+function startMotion(props: { motion?: AttachCalendarMotion | undefined; views?: CalendarViews | undefined }, state: AnyCalendarState): void {
+  if (props.views) state.views = props.views;
+  if (!props.motion || typeof document === "undefined") return;
+  const motion = (state.motion = props.motion(state));
+  onCleanup(() => motion.destroy());
+}
+
 /** Shared state setup: `autoFocus` focuses the focused cell once mounted (RAC useCalendarCell `autoFocus`). */
 function autoFocusCell(props: { autoFocus?: boolean }, state: AnyCalendarState): void {
   if (props.autoFocus) clientEffect(() => focusCell(state, document.querySelector(`[data-rv-calendar="${state.id}"]`)), { when: "load" });
@@ -399,6 +421,7 @@ function calendarPart<T extends DateValue, M extends CalendarSelectionMode>(inPr
   const [ctxProps, ref] = contextProps(inProps, inProps.ref, CalendarContext);
   const props = hasLive(ctxProps) ? liveOptions(ctxProps, CALENDAR_LIVE as never) : ctxProps;
   const state = createCalendarState(resolveAccessors(props, isLive(ctxProps, "isInvalid")) as CalendarStateOptions<T, M>);
+  startMotion(props, state);
   autoFocusCell(props, state);
   return calendarRoot(props as never, ref, state);
 }
@@ -413,6 +436,7 @@ function rangeCalendarPart<T extends DateValue>(inProps: RangeCalendarProps<T>) 
   const [ctxProps, ref] = contextProps(inProps, inProps.ref, RangeCalendarContext);
   const props = hasLive(ctxProps) ? liveOptions(ctxProps, CALENDAR_LIVE as never) : ctxProps;
   const state = createRangeCalendarState(resolveAccessors(props, isLive(ctxProps, "isInvalid")) as RangeCalendarStateOptions<T>);
+  startMotion(props, state);
   autoFocusCell(props, state);
   return calendarRoot(props as never, ref, state);
 }
@@ -477,6 +501,7 @@ interface InternalCalendarGridContextValue {
   /** The grid's first date (key). */
   startDate: () => string;
   weeksInMonth: () => number;
+  offset?: DateDuration | undefined;
 }
 
 const InternalCalendarGridContext = createContext<InternalCalendarGridContextValue | null>(null);
@@ -569,14 +594,16 @@ export function CalendarGrid(props: CalendarGridProps) {
     };
     return (
       <Provider
-        values={[[InternalCalendarGridContext, { headerProps: grid.headerProps, weekDays: grid.weekDays, startDate, weeksInMonth: grid.weeksInMonth }]]}
+        values={[[InternalCalendarGridContext, { headerProps: grid.headerProps, weekDays: grid.weekDays, startDate, weeksInMonth: grid.weeksInMonth, offset }]]}
       >
         {props.render(attrs as never, {} as never)}
       </Provider>
     );
   }
   return (
-    <Provider values={[[InternalCalendarGridContext, { headerProps: grid.headerProps, weekDays: grid.weekDays, startDate, weeksInMonth: grid.weeksInMonth }]]}>
+    <Provider
+      values={[[InternalCalendarGridContext, { headerProps: grid.headerProps, weekDays: grid.weekDays, startDate, weeksInMonth: grid.weeksInMonth, offset }]]}
+    >
       <table
         {...dom}
         {...grid.gridProps}
@@ -706,23 +733,63 @@ function gridRows(state: AnyCalendarState, key: string, weeksInMonth: () => numb
   });
 }
 
+/**
+ * Rivet: the rows of a grid body that the calendar's `motion` can move. `make` renders the rows that start at a date, for the calendar or for
+ * a page beside it. Without `motion` it is `make` and the caller's `ref`.
+ */
+export function movingRows<E extends HTMLElement>(
+  state: AnyCalendarState,
+  key: () => string,
+  make: (view: AnyCalendarState, key: string) => Content,
+  ref: RefValue<E> | undefined,
+  offset?: DateDuration,
+): { ref: RefValue<E> | undefined; rows: () => Content } {
+  const { motion } = state;
+  if (!motion) return { ref, rows: () => (void state.visibleDuration, make(state, key())) };
+  const owner = getOwner();
+  const body = elementRef<HTMLElement>();
+  const token = (state.mode === "range" ? RangeCalendarStateContext : CalendarStateContext) as typeof CalendarStateContext;
+  const inPage = motion.grid({
+    body: () => untrack(body),
+    keyAt: (start) => cellKey(offset ? start.add(offset) : start),
+    build(view, at) {
+      const { value, dispose } = runWithOwner(owner, () => createRoot(() => untrack(() => provide(token, view as CalendarState, () => make(view, at)))));
+      return { rows: value as unknown as HTMLElement[], dispose };
+    },
+  });
+  return {
+    ref: mergeRefValues<E>(body as unknown as RefValue<E>, ref),
+    rows: () => {
+      const at = key();
+      // Live: other rows from the same date on.
+      void state.visibleDuration;
+      return (untrack(() => inPage(at)) as Content) ?? make(state, at);
+    },
+  };
+}
+
 /** A calendar grid body displays a grid of calendar cells within a month. */
 export function CalendarGridBody(props: CalendarGridBodyProps) {
   const state = calendarStateOf();
-  const { startDate, weeksInMonth } = useContext(InternalCalendarGridContext)!;
+  const grid = useContext(InternalCalendarGridContext)!;
+  const { startDate } = grid;
   const dom = globalDOMProps(props, ["style", "render"]);
   const render = props.children;
-  const { ref, style } = props;
+  const { style } = props;
+  const make = (view: AnyCalendarState, key: string): Content =>
+    view === state
+      ? gridRows(state, key, grid.weeksInMonth, render)
+      : provide(InternalCalendarGridContext, { ...grid, startDate: () => key }, () =>
+          gridRows(view, key, () => getWeeksInMonth(view, readDate(view, key)), render),
+        );
+  const { ref, rows } = movingRows(state, startDate, make, props.ref, grid.offset);
   const className = props.class ?? "rv-CalendarGridBody";
   if (props.render) {
-    return props.render(
-      { ...dom, ref: ref as never, style, class: className, children: () => gridRows(state, startDate(), weeksInMonth, render) } as never,
-      undefined as never,
-    );
+    return props.render({ ...dom, ref: ref as never, style, class: className, children: rows } as never, undefined as never);
   }
   return (
     <tbody {...dom} ref={ref as never} style={style} class={className}>
-      {gridRows(state, startDate(), weeksInMonth, render)}
+      {rows()}
     </tbody>
   );
 }
@@ -799,8 +866,8 @@ export function CalendarCell(props: CalendarCellProps) {
 export interface CalendarHeadingProps extends HeadingProps {
   /** An offset from the beginning of the visible date range (multi-month calendars). */
   offset?: DateDuration;
-  /** The format of the heading. */
-  format?: CalendarHeadingFormatOptions;
+  /** The format of the heading. Rivet: `"months"` says the months a range of weeks or days is in, in few words. */
+  format?: CalendarHeadingFormatOptions | "months";
 }
 
 /** The heading of a calendar month (RAC CalendarHeading: the visible month at `offset`). */

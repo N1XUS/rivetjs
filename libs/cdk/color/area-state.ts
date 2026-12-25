@@ -4,6 +4,7 @@
 // `isDragging` / `setDragging` / `getThumbPosition` dispatch on `state.kind` in `./index.ts`). Values that
 // upstream recomputes per render (`value`, `channels`, `xValue`, steps) are accessors. Color stored as a
 // string (`./value.ts`); `valueRef` / `isDraggingRef` → `state.refs`.
+// Rivet addition: `createColorAreaDots` (`values`): one ordinary area state per colour over one list.
 import { signal, untrack, type Signal } from "@rivetjs/reactivity";
 import { clamp, snapValueToStep } from "@rivetjs/cdk/utils";
 import { normalizeColor, parseColor, stringifyColor, type Color, type ColorAxes, type ColorChannel, type ColorSpace } from "./color.ts";
@@ -26,11 +27,34 @@ export interface ColorAreaProps {
   yChannel?: ColorChannel;
   /** Whether the ColorArea is disabled. */
   isDisabled?: boolean;
+  /**
+   * Rivet: several colors on one area, one `<ColorThumb index={…}>` each (controlled): a two-way signal, an accessor or a fixed list.
+   * Used instead of `value`. Read once at mount whether the area has a list; the list itself is live.
+   */
+  values?: ColorAreaValues;
+  /** Rivet: the first list of colors (uncontrolled). */
+  defaultValues?: readonly (string | Color)[];
+  /**
+   * Rivet: only this color of the list is in play: the other thumbs rest on it, out of reach, and keep their colors for later.
+   */
+  soloIndex?: number;
+  /**
+   * Rivet: `"x"` makes the area a scale of one direction: the thumb stays in the middle of the height, the y channel is never
+   * written, and up / down and Page Up / Page Down step the x channel. Live.
+   */
+  axis?: "x";
   /** Handler that is called when the value changes, as the user drags. */
   onChange?: (value: Color) => void;
   /** Handler that is called when the user stops dragging. */
   onChangeEnd?: (value: Color) => void;
+  /** Rivet: a color of the list changes, as the user drags: the whole list, and which one it was. */
+  onValuesChange?: (values: Color[], index: number) => void;
+  /** Rivet: the user let go of a color of the list. */
+  onValuesChangeEnd?: (values: Color[], index: number) => void;
 }
+
+/** Rivet: a controlled list of colors. */
+export type ColorAreaValues = readonly (string | Color)[] | Signal<(string | Color)[]> | Signal<string[]> | (() => readonly (string | Color)[]);
 
 export interface ColorAreaState {
   readonly kind: "area";
@@ -42,6 +66,8 @@ export interface ColorAreaState {
   readonly isDisabled: boolean;
   /** Rivet (live props): the caller's `isDisabled` accessor, when it passed one. */
   readonly disabled?: () => boolean | undefined;
+  /** Rivet: `axis`, or the caller's accessor of it; read `isOneWay(state)`. */
+  readonly axis?: "x" | (() => "x" | undefined);
   /** The default value of the color area (lossless color string). */
   readonly defaultValue: string;
   /** Whether the color area is currently being dragged. */
@@ -77,6 +103,7 @@ export function createColorAreaState(props: ColorAreaProps): ColorAreaState {
     yChannel,
     isDisabled: disabled ? !!untrack(disabled) : (props.isDisabled ?? false),
     ...(disabled ? { disabled } : {}),
+    ...(props.axis ? { axis: props.axis } : {}),
     defaultValue: stringifyColor(value !== undefined ? initialValue : normalizeColor(defaultValue!)),
     dragging: signal(false),
     onChange,
@@ -88,6 +115,9 @@ export function createColorAreaState(props: ColorAreaProps): ColorAreaState {
 
 /** Whether the color area is disabled now (its live `isDisabled` accessor, else the creation value). */
 export const isColorAreaDisabled = (state: ColorAreaState): boolean => (state.disabled ? !!state.disabled() : state.isDisabled);
+
+/** Rivet: whether only the x channel can be changed (`axis`). */
+export const isOneWay = (state: ColorAreaState): boolean => (typeof state.axis === "function" ? state.axis() : state.axis) === "x";
 
 /** The current color value displayed by the color area (in `colorSpace` when given). */
 export function colorAreaValue(state: ColorAreaState): Color {
@@ -169,7 +199,7 @@ export function setColorFromPoint(state: ColorAreaState, x: number, y: number): 
     newXValue = snapValueToStep(newXValue, minValueX, maxValueX, stepX);
     newColor = color.withChannelValue(channels.xChannel, newXValue);
   }
-  if (newYValue !== yValue) {
+  if (newYValue !== yValue && !untrack(() => isOneWay(state))) {
     // Round new value to multiple of step, clamp value between min and max
     newYValue = snapValueToStep(newYValue, minValueY, maxValueY, stepY);
     newColor = (newColor || color).withChannelValue(channels.yChannel, newYValue);
@@ -183,7 +213,7 @@ export function setColorFromPoint(state: ColorAreaState, x: number, y: number): 
 export function getColorAreaThumbPosition(state: ColorAreaState): { x: number; y: number } {
   const { minValueX, maxValueX, minValueY, maxValueY, xValue, yValue } = ranges(state);
   const x = (xValue - minValueX) / (maxValueX - minValueX);
-  const y = 1 - (yValue - minValueY) / (maxValueY - minValueY);
+  const y = isOneWay(state) ? 0.5 : 1 - (yValue - minValueY) / (maxValueY - minValueY);
   return { x, y };
 }
 
@@ -195,6 +225,7 @@ export function incrementX(state: ColorAreaState, stepSize = 1): void {
 
 /** Increments the value of the vertical axis channel by the channel step or page amount. */
 export function incrementY(state: ColorAreaState, stepSize = 1): void {
+  if (untrack(() => isOneWay(state))) return incrementX(state, stepSize);
   const { minValueY, maxValueY, stepY, yValue } = untrack(() => ranges(state));
   setYValue(state, yValue + stepSize > maxValueY ? maxValueY : snapValueToStep(yValue + stepSize, minValueY, maxValueY, stepY));
 }
@@ -207,6 +238,7 @@ export function decrementX(state: ColorAreaState, stepSize = 1): void {
 
 /** Decrements the value of the vertical axis channel by the channel step or page amount. */
 export function decrementY(state: ColorAreaState, stepSize = 1): void {
+  if (untrack(() => isOneWay(state))) return decrementX(state, stepSize);
   const { minValueY, maxValueY, stepY, yValue } = untrack(() => ranges(state));
   setYValue(state, snapValueToStep(yValue - stepSize, minValueY, maxValueY, stepY));
 }
@@ -225,3 +257,42 @@ export function setColorAreaDragging(state: ColorAreaState, isDragging: boolean)
 
 /** Returns the color that should be displayed in the color area thumb instead of `value`. */
 export const getColorAreaDisplayColor = (state: ColorAreaState): Color => colorAreaValue(state).withChannelValue("alpha", 1);
+
+/** Rivet: the colors of an area with several dots. */
+export interface ColorAreaDots {
+  /** The list as it is now. */
+  list(): readonly (string | Color)[];
+  /** An ordinary area state for the color at `index`: reading it reads the list, writing it writes the list. */
+  create(index: number): ColorAreaState;
+}
+
+/** Rivet: `values` / `defaultValues` → one area state per color; `undefined` for an ordinary area. */
+export function createColorAreaDots(props: ColorAreaProps): ColorAreaDots | undefined {
+  const { values, defaultValues, onValuesChange, onValuesChangeEnd } = props;
+  if (values === undefined && defaultValues === undefined) return undefined;
+  const text = (list: readonly (string | Color)[]) => list.map((color) => (typeof color === "string" ? color : stringifyColor(color)));
+  const given = typeof values === "function" ? (values as () => readonly (string | Color)[]) : undefined;
+  const own = given ? undefined : signal<string[]>(text((values as readonly (string | Color)[] | undefined) ?? defaultValues ?? []));
+  const target =
+    given && typeof (given as Signal<(string | Color)[]>).set === "function" ? (given as Signal<(string | Color)[]>) : values === undefined ? own : undefined;
+  const list = (): readonly (string | Color)[] => (given ?? own!)();
+  const withColor = (index: number, color: Color) => untrack(list).map((old, i) => (i === index ? color : old));
+  return {
+    list,
+    create: (index) =>
+      createColorAreaState({
+        colorSpace: props.colorSpace,
+        xChannel: props.xChannel,
+        yChannel: props.yChannel,
+        isDisabled: props.isDisabled,
+        axis: props.axis,
+        value: () => list()[index] ?? DEFAULT_COLOR,
+        onChange: (color) => {
+          const next = withColor(index, color);
+          target?.set(text(next));
+          onValuesChange?.(next.map(normalizeColor), index);
+        },
+        onChangeEnd: (color) => onValuesChangeEnd?.(withColor(index, color).map(normalizeColor), index),
+      }),
+  };
+}

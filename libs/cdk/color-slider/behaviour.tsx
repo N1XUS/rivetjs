@@ -43,12 +43,14 @@ import {
   sliderThumbMove,
   sliderThumbMoveEnd,
   sliderThumbMoveStart,
-  sliderThumbPointerDown,
+  sliderThumbPress,
   sliderThumbProps,
   sliderTrackMove,
   sliderTrackMoveEnd,
   sliderTrackMoveStart,
-  sliderTrackPointerDown,
+  sliderThumbTouchAction,
+  sliderTouchAction,
+  sliderTrackPress,
   type AriaSliderThumbOptions,
 } from "../slider/behaviour.tsx";
 import { moveKeyDown, movePointerDown, type MoveMoveEvent } from "../interactions/move.tsx";
@@ -185,11 +187,19 @@ export function colorSliderTrackBackground(opts: Pick<AriaColorSliderOptions, "o
 
 /** Inline style of the track: useSlider's track style + forced colors off + the gradient. */
 export function colorSliderTrackStyle(opts: Pick<AriaColorSliderOptions, "orientation" | "direction">, state: ColorSliderState): Record<string, string> {
-  return { position: "relative", touchAction: "none", forcedColorAdjust: "none", background: colorSliderTrackBackground(opts, state) };
+  return {
+    position: "relative",
+    touchAction: sliderTouchAction(opts.orientation ?? "horizontal"),
+    forcedColorAdjust: "none",
+    background: colorSliderTrackBackground(opts, state),
+  };
 }
 
 /** Inline style of the thumb: useSliderThumb's position + forced colors off (Rivet: the free / snapping position, `snap`). */
-export function colorSliderThumbStyle(opts: Pick<AriaColorSliderOptions, "orientation" | "direction">, state: ColorSliderState): Record<string, string> {
+export function colorSliderThumbStyle(
+  opts: Pick<AriaColorSliderOptions, "orientation" | "direction" | "isDisabled">,
+  state: ColorSliderState,
+): Record<string, string> {
   const view = sliderView(state);
   const vertical = (opts.orientation ?? view.orientation) === "vertical";
   let thumbPosition = getThumbPositionPercent(view, 0);
@@ -200,7 +210,7 @@ export function colorSliderThumbStyle(opts: Pick<AriaColorSliderOptions, "orient
     position: "absolute",
     [vertical ? "top" : "left"]: `${thumbPosition * 100}%`,
     transform: "translate(-50%, -50%)",
-    touchAction: "none",
+    touchAction: sliderThumbTouchAction(vertical ? "vertical" : "horizontal", opts.isDisabled),
     forcedColorAdjust: "none",
   };
 }
@@ -292,9 +302,8 @@ function thumbMove(opts: AriaColorSliderOptions, state: ColorSliderState) {
 /** Track `pointerdown` (useSlider: the closest thumb jumps to the press, then useMove drags it). */
 export function colorSliderTrackPointerDown(e: PointerEvent, opts: AriaColorSliderOptions, state: ColorSliderState): void {
   if (read(opts.isDisabled)) return;
-  const track = e.currentTarget as Element;
-  sliderTrackPointerDown(e, { orientation: opts.orientation, direction: opts.direction, isDisabled: opts.isDisabled } as never, sliderView(state), track);
-  movePointerDown(trackMove(opts, state), e);
+  const props = { orientation: opts.orientation, direction: opts.direction, isDisabled: opts.isDisabled } as never;
+  sliderTrackPress(e, props, sliderView(state), (down) => movePointerDown(trackMove(opts, state), down));
 }
 
 /** Thumb `keydown` (useSliderThumb: useKeyboard PageUp / PageDown / Home / End, then useMove arrows). */
@@ -307,8 +316,7 @@ export function colorSliderThumbKeyDown(e: KeyboardEvent, opts: AriaColorSliderO
 /** Thumb `pointerdown` (useMove, then useSliderThumb's onPointerDown: focus the input, dragging). */
 export function colorSliderThumbPointerDown(e: PointerEvent, opts: AriaColorSliderOptions, state: ColorSliderState): void {
   if (read(opts.isDisabled)) return;
-  movePointerDown(thumbMove(opts, state), e);
-  sliderThumbPointerDown(e, colorSliderThumbOptions(opts), sliderView(state));
+  sliderThumbPress(e, colorSliderThumbOptions(opts), sliderView(state), (down) => movePointerDown(thumbMove(opts, state), down));
 }
 
 /** Range input `change` / `input`. */

@@ -316,6 +316,14 @@
       "types": "./observers/index.ts",
       "default": "./observers/index.ts"
     },
+    "./effects": {
+      "types": "./effects/index.ts",
+      "default": "./effects/index.ts"
+    },
+    "./voice": {
+      "types": "./voice/index.ts",
+      "default": "./voice/index.ts"
+    },
     "./dom-props": {
       "types": "./utils/dom-props.ts",
       "default": "./utils/dom-props.ts"
@@ -436,6 +444,10 @@
       "types": "./stepper/state.ts",
       "default": "./stepper/state.ts"
     },
+    "./slider/grab": {
+      "types": "./slider/grab.ts",
+      "default": "./slider/grab.ts"
+    },
     "./slider/behaviour": {
       "types": "./slider/behaviour.tsx",
       "default": "./slider/behaviour.tsx"
@@ -451,6 +463,14 @@
     "./i18n-provider": {
       "types": "./i18n/i18n-provider.tsx",
       "default": "./i18n/i18n-provider.tsx"
+    },
+    "./lightbox/motion": {
+      "types": "./lightbox/motion.ts",
+      "default": "./lightbox/motion.ts"
+    },
+    "./modal/motion": {
+      "types": "./modal/motion.ts",
+      "default": "./modal/motion.ts"
     },
     "./modal/provider": {
       "types": "./modal/provider.tsx",
@@ -544,6 +564,26 @@
       "types": "./calendar/behaviour.tsx",
       "default": "./calendar/behaviour.tsx"
     },
+    "./calendar/motion": {
+      "types": "./calendar/motion.ts",
+      "default": "./calendar/motion.ts"
+    },
+    "./calendar/opening": {
+      "types": "./calendar/opening.ts",
+      "default": "./calendar/opening.ts"
+    },
+    "./calendar/view-motion": {
+      "types": "./calendar/view-motion.ts",
+      "default": "./calendar/view-motion.ts"
+    },
+    "./calendar/views": {
+      "types": "./calendar/views.ts",
+      "default": "./calendar/views.ts"
+    },
+    "./range-calendar/motion": {
+      "types": "./range-calendar/motion.ts",
+      "default": "./range-calendar/motion.ts"
+    },
     "./range-calendar/behaviour": {
       "types": "./range-calendar/behaviour.tsx",
       "default": "./range-calendar/behaviour.tsx"
@@ -566,6 +606,38 @@
     "./flip": {
       "types": "./flip/index.ts",
       "default": "./flip/index.ts"
+    },
+    "./list-motion": {
+      "types": "./list-motion/index.ts",
+      "default": "./list-motion/index.ts"
+    },
+    "./list-motion/wrap": {
+      "types": "./list-motion/wrap.ts",
+      "default": "./list-motion/wrap.ts"
+    },
+    "./panel-motion/tooltip": {
+      "types": "./panel-motion/tooltip.ts",
+      "default": "./panel-motion/tooltip.ts"
+    },
+    "./tabs/motion": {
+      "types": "./tabs/motion.ts",
+      "default": "./tabs/motion.ts"
+    },
+    "./selection-mark": {
+      "types": "./selection-mark/index.ts",
+      "default": "./selection-mark/index.ts"
+    },
+    "./panel-motion": {
+      "types": "./panel-motion/index.ts",
+      "default": "./panel-motion/index.ts"
+    },
+    "./row-mark": {
+      "types": "./row-mark/index.ts",
+      "default": "./row-mark/index.ts"
+    },
+    "./value-motion": {
+      "types": "./value-motion/index.ts",
+      "default": "./value-motion/index.ts"
     },
     "./masonry.css": "./masonry/masonry.css",
     "./masonry/behaviour": {

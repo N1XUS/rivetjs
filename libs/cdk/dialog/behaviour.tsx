@@ -11,6 +11,7 @@
 import { resumedId } from "../utils/id.ts";
 import { slotIdRef, type SlotId } from "../slots/index.tsx";
 import { focusSafely } from "../focus/index.ts";
+import { focusWithoutScrolling } from "../utils/transitions.ts";
 import { DEV, getActiveElement, isFocusWithin } from "../utils/dom-core.ts";
 
 export interface AriaDialogProps {
@@ -109,7 +110,8 @@ export function dialogFocus(element: HTMLElement | null | undefined, isEntering?
     if (active === element || active === element.ownerDocument.body) {
       refocusing.add(element);
       element.blur();
-      focusSafely(element);
+      // Rivet: in the same go, not through `focusSafely`: for a screen reader that waits a frame, and for that frame the page had the focus.
+      focusWithoutScrolling(element);
       refocusing.delete(element);
     }
   }, 500);

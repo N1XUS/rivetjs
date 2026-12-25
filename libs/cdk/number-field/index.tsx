@@ -36,6 +36,7 @@ import { GroupContext } from "../group/index.tsx";
 import { InputContext } from "../input/index.tsx";
 import { LabelContext } from "../label/index.tsx";
 import { TextContext } from "../text/index.tsx";
+import { resumedId } from "../utils/id.ts";
 import { dataBool } from "../utils/data-attrs.tsx";
 import { type DOMRenderProps } from "../utils/render.ts";
 import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
@@ -54,7 +55,7 @@ import {
   type RenderProps,
   type SlotProps,
 } from "../slots/index.tsx";
-import { createNumberFieldState, numberValue, type NumberFieldState } from "../number/number-field-state.tsx";
+import { createNumberFieldState, inputValue, numberValue, valueWords, type NumberFieldState } from "../number/number-field-state.tsx";
 import {
   numberFieldBeforeInput,
   numberFieldBlur,
@@ -69,6 +70,7 @@ import {
   numberFieldFocus,
   numberFieldGroupFocusIn,
   numberFieldGroupFocusOut,
+  numberFieldHoldStart,
   numberFieldIncrementPressEnd,
   numberFieldIncrementPressStart,
   numberFieldIncrementPressUp,
@@ -78,11 +80,24 @@ import {
   numberFieldKeyUp,
   numberFieldPaste,
   numberFieldProps,
+  numberFieldPull,
+  numberFieldRefused,
+  numberFieldRefusedPress,
+  numberFieldHoldReady,
+  numberFieldShown,
+  numberFieldStepPressEnd,
+  numberFieldStepPressStart,
+  numberFieldStepPressUp,
+  numberFieldTyped,
   type AriaNumberFieldProps,
 } from "./behaviour.tsx";
 import type { PressEvent } from "../interactions/press.tsx";
+import { clientEffect } from "@rivetjs/runtime/dom";
 
 export * from "./behaviour.tsx";
+export { heldStep, holdNumber, nudgeInput, nudgeNumber, pullNumber, rollInput, settleInput } from "./motion.ts";
+export type { HeldNumber, HoldNumberOptions, NumberChange, NumberFieldMotion, NumberHold, PulledNumber } from "./motion.ts";
+export { canRoll, isInView } from "../number/picture.ts";
 export type { NumberFieldState } from "../number/number-field-state.tsx";
 
 export interface NumberFieldRenderProps {
@@ -205,7 +220,8 @@ function numberField(props: NumberFieldProps) {
   const merged = hasLive(ctxMerged) ? liveOptions(ctxMerged, LIVE_KEYS as never, ["value"] as never) : ctxMerged;
   const validationBehavior = formValidationBehavior(merged.validationBehavior);
   const { locale } = useLocale();
-  const state = createNumberFieldState({ ...merged, locale, validationBehavior, validationErrors: formValidationErrors() });
+  const valueLabelId = merged.valueLabel ? resumedId() : undefined;
+  const state = createNumberFieldState({ ...merged, locale, validationBehavior, validationErrors: formValidationErrors(), valueLabelId });
   const initialLabel = !merged["aria-label"] && !merged["aria-labelledby"];
   const [labelRef, hasLabel] = createSlot(initialLabel);
   // PROPS-CAPTURE: handlers capture `aria`; component-only keys (children / class / style / ref) stay out of it.
@@ -239,22 +255,45 @@ function numberField(props: NumberFieldProps) {
   const extraDescribedBy = merged["aria-describedby"] as MaybeAccessor<string | undefined>;
   const labelledBy = inputProps["aria-labelledby"] as string | undefined;
   const ownLabelledBy = merged["aria-labelledby"];
+  // Rivet: with `motion` the field also tells steps from typing. Read once at mount.
+  const motion = merged.motion;
+  if (motion?.roll) clientEffect(() => numberFieldShown(document, aria, state, field), { when: "interaction" });
+  if (motion?.hold) clientEffect(() => numberFieldHoldReady(document, field), { when: "interaction" });
   const input = {
     ...inputProps,
     // Inline arrow in the literal (R2-wrapped; an arrow inside a conditional expression is not).
     "aria-labelledby": () => (!initialLabel || hasLabel() ? labelledBy : ownLabelledBy),
-    "aria-describedby": () => [slotIdRef(descriptionId, false), slotIdRef(errorId, isInvalid()), read(extraDescribedBy)].filter(Boolean).join(" ") || undefined,
-    onInput: (e: Event) => numberFieldInput(e, aria, state, field),
+    "aria-describedby": () =>
+      [slotIdRef(descriptionId, false), slotIdRef(errorId, isInvalid()), valueWords(state) && valueLabelId, read(extraDescribedBy)].filter(Boolean).join(" ") ||
+      undefined,
+    onInput: (e: Event) => {
+      numberFieldInput(e, aria, state, field);
+      numberFieldTyped(aria, state, field);
+    },
     onChange: (e: Event) => numberFieldChange(e, aria, state, field),
     onInvalid: (e: Event) => numberFieldInvalid(e, aria, state),
     onFocus: (e: FocusEvent) => numberFieldFocus(e, aria, state, field),
-    onBlur: (e: FocusEvent) => numberFieldBlur(e, aria, state, field),
-    onKeyDown: (e: KeyboardEvent) => numberFieldKeyDown(e, aria, state, field),
+    onBlur: (e: FocusEvent) => {
+      numberFieldBlur(e, aria, state, field);
+      numberFieldTyped(aria, state, field);
+    },
+    onKeyDown: (e: KeyboardEvent) => {
+      const before = untrack(() => inputValue(state));
+      numberFieldKeyDown(e, aria, state, field);
+      if (e.key === "Enter") numberFieldTyped(aria, state, field);
+      else numberFieldRefused(e, before, aria, state);
+    },
     onKeyUp: (e: KeyboardEvent) => numberFieldKeyUp(e, aria, state, field),
-    onPaste: (e: ClipboardEvent) => numberFieldPaste(e, aria, state),
+    onPaste: (e: ClipboardEvent) => {
+      numberFieldPaste(e, aria, state);
+      numberFieldTyped(aria, state, field);
+    },
     onBeforeInput: (e: InputEvent) => numberFieldBeforeInput(e, aria, state),
     onCompositionStart: (e: CompositionEvent) => numberFieldCompositionStart(e, aria, state),
-    onCompositionEnd: (e: CompositionEvent) => numberFieldCompositionEnd(e, aria, state),
+    onCompositionEnd: (e: CompositionEvent) => {
+      numberFieldCompositionEnd(e, aria, state);
+      numberFieldTyped(aria, state, field);
+    },
   };
   const group = {
     ...groupProps,
@@ -262,20 +301,25 @@ function numberField(props: NumberFieldProps) {
     "aria-invalid": groupProps["aria-invalid"],
     onFocusIn: (e: FocusEvent) => numberFieldGroupFocusIn(e, aria, state, field),
     onFocusOut: (e: FocusEvent) => numberFieldGroupFocusOut(e, aria, state, field),
+    onPointerDown: motion?.refuse && ((e: PointerEvent) => numberFieldRefusedPress(e, aria, state, field)),
   };
   const increment = {
     ...incrementButtonProps,
-    onPressStart: (e: PressEvent) => numberFieldIncrementPressStart(e, aria, state, field),
-    onPressUp: (e: PressEvent) => numberFieldIncrementPressUp(e, aria, state, field),
-    onPressEnd: (e: PressEvent) => numberFieldIncrementPressEnd(e, aria, state, field),
+    onPointerDown: motion?.hold && ((e: PointerEvent) => numberFieldHoldStart(e, 1, aria, state, field)),
+    onPressStart: (e: PressEvent) =>
+      motion?.hold ? numberFieldStepPressStart(e, 1, aria, state, field) : numberFieldIncrementPressStart(e, aria, state, field),
+    onPressUp: (e: PressEvent) => (motion?.hold ? numberFieldStepPressUp(e, 1, aria, state, field) : numberFieldIncrementPressUp(e, aria, state, field)),
+    onPressEnd: (e: PressEvent) => (motion?.hold ? numberFieldStepPressEnd(e, 1, aria, state, field) : numberFieldIncrementPressEnd(e, aria, state, field)),
     onFocus: (e: FocusEvent) => numberFieldButtonFocus(e, aria, state, field),
     onBlur: (e: FocusEvent) => numberFieldButtonBlur(e, aria, state, field),
   };
   const decrement = {
     ...decrementButtonProps,
-    onPressStart: (e: PressEvent) => numberFieldDecrementPressStart(e, aria, state, field),
-    onPressUp: (e: PressEvent) => numberFieldDecrementPressUp(e, aria, state, field),
-    onPressEnd: (e: PressEvent) => numberFieldDecrementPressEnd(e, aria, state, field),
+    onPointerDown: motion?.hold && ((e: PointerEvent) => numberFieldHoldStart(e, -1, aria, state, field)),
+    onPressStart: (e: PressEvent) =>
+      motion?.hold ? numberFieldStepPressStart(e, -1, aria, state, field) : numberFieldDecrementPressStart(e, aria, state, field),
+    onPressUp: (e: PressEvent) => (motion?.hold ? numberFieldStepPressUp(e, -1, aria, state, field) : numberFieldDecrementPressUp(e, aria, state, field)),
+    onPressEnd: (e: PressEvent) => (motion?.hold ? numberFieldStepPressEnd(e, -1, aria, state, field) : numberFieldDecrementPressEnd(e, aria, state, field)),
     onFocus: (e: FocusEvent) => numberFieldButtonFocus(e, aria, state, field),
     onBlur: (e: FocusEvent) => numberFieldButtonBlur(e, aria, state, field),
   };
@@ -302,9 +346,9 @@ function numberField(props: NumberFieldProps) {
     [NumberFieldStateContext, state],
     [GroupContext, group],
     [InputContext, input],
-    [LabelContext, { ...labelProps, ref: labelRef }],
+    [LabelContext, { ...labelProps, ref: labelRef, onPointerDown: motion?.pull && ((e: PointerEvent) => numberFieldPull(e, aria, state, field)) }],
     [ButtonContext, { slots: { increment, decrement } }],
-    [TextContext, { slots: { description: { id: descriptionId }, errorMessage: { id: errorId } } }],
+    [TextContext, { slots: { description: { id: descriptionId }, errorMessage: { id: errorId }, ...(valueLabelId && { valueLabel: { id: valueLabelId } }) } }],
     [FieldErrorContext, fieldError.validation],
   ];
   // Rivet (server): the input renders before its Description / FieldError: probe which slotted parts render (as Select).

@@ -12,16 +12,23 @@
 //   (`useLocale()`) and passed in.
 // - `useGlobalListeners` → window listeners added / removed by the handlers; `useFormReset` installs on the
 //   first focus of an input; `useFocusWithin` → focusin / focusout handlers on the thumb.
+// - Touch (Rivet): the area pans up and down (`touch-action: pan-y`), so a swipe that starts on it scrolls the page and
+//   changes nothing; a sideways pull fetches the thumb, a tap sends it there when the finger lifts. On the thumb itself
+//   the finger moves it both ways from the first pixel. Mouse: as upstream.
+// - `--rv-color-area-inset` (a length, 0 by default): how far the thumb stays away from the edges. Gradient, thumb position
+//   and pointer math all end there, so the color under the thumb is always the one it stands for.
 // Deviation: `isIOS() || isAndroid()` is read in the browser only (server markup never branches on the
 // user agent), so the server renders the desktop tab order; handlers re-evaluate it.
 import { signal, untrack, type Signal } from "@rivetjs/reactivity";
 import { formatString, getStringsForLocale, type Direction } from "@rivetjs/cdk/i18n";
-import { focusWithoutScrolling, useFormReset, useLabels } from "@rivetjs/cdk/utils";
+import { clamp, focusWithoutScrolling, useFormReset, useLabels } from "@rivetjs/cdk/utils";
 import { isAndroid, isIOS } from "@rivetjs/cdk/platform";
 import { keyboardKeyDown } from "../interactions/keyboard.tsx";
 import { getOwnerWindow, read, type MaybeAccessor } from "../interactions/utils.ts";
 import { moveKeyDown, movePointerDown, type MoveMoveEvent } from "../interactions/move.tsx";
 import { focusWithinBlur, focusWithinFocus } from "../interactions/focus.tsx";
+import { isSideways } from "../gestures/utils.ts";
+import { endLag, startLag, type Lag } from "./lag.ts";
 import {
   colorAreaDefaultValue,
   colorAreaValue,
@@ -33,6 +40,7 @@ import {
   getColorAreaThumbPosition,
   incrementX,
   incrementY,
+  isOneWay,
   setColorAreaDragging,
   setColorAreaValue,
   setColorFromPoint,
@@ -55,6 +63,8 @@ export interface AriaColorAreaProps extends ColorAreaProps {
   xName?: string;
   /** The name of the y channel input element, used when submitting an HTML form. */
   yName?: string;
+  /** Rivet: what a screen reader hears for a color instead of the channels and the color name. */
+  valueText?: (color: Color, axis: "x" | "y") => string;
   /** The `<form>` element to associate the ColorArea with (id of a `<form>` in the same document). */
   form?: string;
 }
@@ -72,6 +82,8 @@ export interface ColorAreaInteraction {
   readonly focusedInput: Signal<"x" | "y" | null>;
   readonly valueChangedViaKeyboard: Signal<boolean>;
   readonly valueChangedViaInputChangeEvent: Signal<boolean>;
+  /** Rivet: how far the thumb is seen from its color while it glides to a press (shares of the area). */
+  readonly lag: Signal<Lag | null>;
   readonly refs: {
     /** `currentPosition` ref. */
     position: { x: number; y: number } | null;
@@ -116,6 +128,9 @@ export interface ColorAreaAria {
   yInputProps: Record<string, unknown>;
 }
 
+/** Pixels a finger may move and still tap. */
+const TAP = 6;
+
 const newMove = (): MoveState => ({ didMove: false, lastPosition: null, id: null });
 
 /** Rivet: the hook-local state of one color area. */
@@ -124,6 +139,7 @@ export function createColorAreaInteraction(): ColorAreaInteraction {
     focusedInput: signal<"x" | "y" | null>(null),
     valueChangedViaKeyboard: signal(false),
     valueChangedViaInputChangeEvent: signal(false),
+    lag: signal<Lag | null>(null),
     refs: {
       position: null,
       pointer: { active: false, id: null },
@@ -139,6 +155,21 @@ export function createColorAreaInteraction(): ColorAreaInteraction {
 
 const strings = (locale: string): Record<ColorAriaMessageKey, string> => getStringsForLocale(colorAriaMessages, locale);
 const isMobile = (): boolean => !!(isIOS() || isAndroid());
+
+/** The part of the area the thumb's middle can reach. */
+function reachOf(area: Element | undefined): { x: number; y: number; width: number; height: number } {
+  if (!area) return { x: 0, y: 0, width: 0, height: 0 };
+  const box = area.getBoundingClientRect();
+  const inset = parseFloat(getOwnerWindow(area).getComputedStyle(area).getPropertyValue("--rv-color-area-inset")) || 0;
+  return { x: box.x + inset, y: box.y + inset, width: box.width - 2 * inset, height: box.height - 2 * inset };
+}
+
+/** Where a pointer is on the area: 0 to 1 from its start, 0 to 1 from the top. */
+function pointOf(props: AriaColorAreaOptions, area: Element, clientX: number, clientY: number): { x: number; y: number } {
+  const reach = reachOf(area);
+  const x = clamp((clientX - reach.x) / reach.width, 0, 1);
+  return { x: props.direction === "rtl" ? 1 - x : x, y: clamp((clientY - reach.y) / reach.height, 0, 1) };
+}
 
 function focusInput(props: AriaColorAreaOptions, inputRef: () => HTMLInputElement | undefined = props.inputXRef): void {
   const input = inputRef();
@@ -156,8 +187,9 @@ function keyboardUpdate(
   props.interaction.valueChangedViaKeyboard.set(true);
   cb();
   setColorAreaDragging(state, false);
-  focusInput(props, inputRef);
-  props.interaction.focusedInput.set(input);
+  const isX = input === "x" || untrack(() => isOneWay(state));
+  focusInput(props, isX ? props.inputXRef : inputRef);
+  props.interaction.focusedInput.set(isX ? "x" : input);
 }
 
 // moveHandler
@@ -173,7 +205,7 @@ function moveMove(props: AriaColorAreaOptions, state: ColorAreaState, { deltaX, 
   if (refs.position == null) {
     refs.position = untrack(() => getColorAreaThumbPosition(state));
   }
-  const { width, height } = props.containerRef()?.getBoundingClientRect() || { width: 0, height: 0 };
+  const { width, height } = reachOf(props.containerRef());
   const valueChanged = deltaX !== 0 || deltaY !== 0;
   if (pointerType === "keyboard") {
     const deltaXValue = shiftKey && xChannelPageStep > xChannelStep ? xChannelPageStep : xChannelStep;
@@ -189,7 +221,7 @@ function moveMove(props: AriaColorAreaOptions, state: ColorAreaState, { deltaX, 
     }
     interaction.valueChangedViaKeyboard.set(valueChanged);
     // set the focused input based on which axis has the greater delta
-    interaction.focusedInput.set(valueChanged && Math.abs(deltaY) > Math.abs(deltaX) ? "y" : "x");
+    interaction.focusedInput.set(valueChanged && Math.abs(deltaY) > Math.abs(deltaX) && !untrack(() => isOneWay(state)) ? "y" : "x");
   } else {
     refs.position.x += ((direction === "rtl" ? -1 : 1) * deltaX) / width;
     refs.position.y += deltaY / height;
@@ -239,11 +271,13 @@ function addUp(props: AriaColorAreaOptions, state: ColorAreaState, kind: "thumb"
   upListeners.set(props.interaction, { listener, win });
   props.interaction.refs.up = kind;
   win.addEventListener("pointerup", listener, false);
+  win.addEventListener("pointercancel", listener, false);
 }
 
 function removeUp(props: AriaColorAreaOptions): void {
   const entry = upListeners.get(props.interaction);
-  if (entry) entry.win.removeEventListener("pointerup", entry.listener, false);
+  entry?.win.removeEventListener("pointerup", entry.listener, false);
+  entry?.win.removeEventListener("pointercancel", entry.listener, false);
   upListeners.delete(props.interaction);
   props.interaction.refs.up = null;
 }
@@ -272,20 +306,29 @@ function onThumbUp(props: AriaColorAreaOptions, state: ColorAreaState, e: Pointe
   }
 }
 
-function onColorAreaDown(props: AriaColorAreaOptions, state: ColorAreaState, colorArea: Element, id: number | null, clientX: number, clientY: number): void {
+function onColorAreaDown(
+  props: AriaColorAreaOptions,
+  state: ColorAreaState,
+  colorArea: Element,
+  id: number | null,
+  clientX: number,
+  clientY: number,
+  isTap = false,
+): void {
   const { interaction } = props;
   const rect = colorArea.getBoundingClientRect();
-  const { width, height } = rect;
-  let x = (clientX - rect.x) / width;
-  const y = (clientY - rect.y) / height;
-  if (props.direction === "rtl") {
-    x = 1 - x;
-  }
-  if (x >= 0 && x <= 1 && y >= 0 && y <= 1 && !untrack(() => state.dragging()) && !interaction.refs.pointer.active) {
+  const isInside = clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+  if (isInside && !untrack(() => state.dragging()) && !interaction.refs.pointer.active) {
+    const { x, y } = pointOf(props, colorArea, clientX, clientY);
     interaction.refs.onArea = true;
     interaction.valueChangedViaKeyboard.set(false);
     interaction.refs.pointer = { active: true, id };
+    const before = untrack(() => getColorAreaThumbPosition(state));
     setColorFromPoint(state, x, y);
+    if (!isTap) {
+      const after = untrack(() => getColorAreaThumbPosition(state));
+      startLag(interaction.lag, colorArea, { x: before.x - after.x, y: before.y - after.y });
+    }
 
     focusInput(props);
     setColorAreaDragging(state, true);
@@ -300,10 +343,48 @@ function onColorAreaUp(props: AriaColorAreaOptions, state: ColorAreaState, e: Po
     interaction.refs.onArea = false;
     interaction.valueChangedViaKeyboard.set(false);
     interaction.refs.pointer = { active: false, id: null };
+    endLag(interaction.lag);
     setColorAreaDragging(state, false);
     focusInput(props);
     removeUp(props);
   }
+}
+
+/**
+ * A finger on the area, away from the thumb: nothing changes before it is clear what it wants. Sideways: the thumb comes to
+ * the finger and follows. Up or down: the page scrolls (the browser takes the pointer away). Lifted: a tap.
+ */
+function onColorAreaTouch(props: AriaColorAreaOptions, state: ColorAreaState, area: Element, down: PointerEvent): void {
+  const { refs } = props.interaction;
+  if (refs.pointer.active || untrack(() => state.dragging())) return;
+  const id = down.pointerId;
+  const win = getOwnerWindow(area);
+  refs.pointer = { active: true, id };
+  const stop = () => {
+    refs.pointer = { active: false, id: null };
+    for (const type of ["pointermove", "pointerup", "pointercancel"]) win.removeEventListener(type, onEvent as EventListener, false);
+  };
+  const onEvent = (e: PointerEvent) => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - down.clientX;
+    const dy = e.clientY - down.clientY;
+    if (e.type === "pointermove") {
+      if (Math.hypot(dx, dy) < TAP) return;
+      stop();
+      if (!isSideways(dx, dy)) return;
+      onColorAreaDown(props, state, area, id, e.clientX, e.clientY);
+      // The move that follows starts here, not where the finger came down.
+      refs.position = pointOf(props, area, e.clientX, e.clientY);
+      refs.moveArea.lastPosition = { pageX: e.pageX, pageY: e.pageY };
+    } else {
+      stop();
+      if (e.type === "pointercancel") return;
+      onColorAreaDown(props, state, area, id, down.clientX, down.clientY, true);
+      onColorAreaUp(props, state, e);
+    }
+  };
+  // Before the listeners of the move itself, so that it sees the thumb already under the finger.
+  for (const type of ["pointermove", "pointerup", "pointercancel"]) win.addEventListener(type, onEvent as EventListener, false);
 }
 
 const ignoredButton = (e: PointerEvent): boolean => e.pointerType === "mouse" && (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey);
@@ -311,7 +392,11 @@ const ignoredButton = (e: PointerEvent): boolean => e.pointerType === "mouse" &&
 /** Color area container `pointerdown` (RA colorAreaInteractions: area down + container useMove). No-op when disabled. */
 export function colorAreaPointerDown(e: PointerEvent, props: AriaColorAreaOptions, state: ColorAreaState): void {
   if (read(props.isDisabled)) return;
-  if (!ignoredButton(e)) onColorAreaDown(props, state, e.currentTarget as Element, e.pointerId, e.clientX, e.clientY);
+  if (!ignoredButton(e)) {
+    const area = e.currentTarget as Element;
+    if (e.pointerType === "touch" || e.pointerType === "pen") onColorAreaTouch(props, state, area, e);
+    else onColorAreaDown(props, state, area, e.pointerId, e.clientX, e.clientY);
+  }
   movePointerDown(areaMove(props, state), e);
 }
 
@@ -320,6 +405,33 @@ export function colorAreaThumbPointerDown(e: PointerEvent, props: AriaColorAreaO
   if (read(props.isDisabled)) return;
   if (!ignoredButton(e)) onThumbDown(props, state, e.pointerId);
   movePointerDown(thumbMove(props, state), e);
+}
+
+/** One dot of an area with several colors. */
+export interface ColorAreaDot {
+  readonly options: AriaColorAreaOptions;
+  readonly state: ColorAreaState;
+  /** Out of play: it rests on another dot, or its color has left the list. */
+  isGone(): boolean;
+}
+
+/** Rivet: the dot closest to a pointer. Dots may overlap, so the one that was hit is not always the one that was meant. */
+export function nearestColorAreaDot(e: PointerEvent, dots: Iterable<ColorAreaDot>): ColorAreaDot | undefined {
+  let best: ColorAreaDot | undefined;
+  let least = Infinity;
+  untrack(() => {
+    for (const dot of dots) {
+      if (dot.isGone()) continue;
+      const reach = reachOf(dot.options.containerRef());
+      const { x, y } = getColorAreaThumbPosition(dot.state);
+      const distance = Math.hypot(reach.x + (dot.options.direction === "rtl" ? 1 - x : x) * reach.width - e.clientX, reach.y + y * reach.height - e.clientY);
+      if (distance < least) {
+        least = distance;
+        best = dot;
+      }
+    }
+  });
+  return best;
 }
 
 /** Keys `colorAreaThumbKeyDown` handles (thumb `data-rk`: held while a cold chunk loads). */
@@ -392,6 +504,7 @@ export function colorAreaInputValueText(props: AriaColorAreaOptions, state: Colo
   const { locale, interaction } = props;
   const s = strings(locale);
   const value = getColorAreaDisplayColor(state);
+  if (props.valueText) return props.valueText(value, axis);
   const { xChannel, yChannel, zChannel } = getChannels(state);
   const channel = axis === "x" ? xChannel : yChannel;
   const isAfterInput = interaction.valueChangedViaInputChangeEvent() || interaction.valueChangedViaKeyboard();
@@ -421,7 +534,11 @@ export function colorAreaInputHidden(props: AriaColorAreaOptions, axis: "x" | "y
 }
 
 /** Labelling props of both inputs (RA `useLabels` with "<label>, Color picker"). */
-export function colorAreaInputLabels(props: AriaColorAreaOptions): { id?: string; "aria-label"?: string; "aria-labelledby"?: string } {
+export function colorAreaInputLabels(props: Pick<AriaColorAreaOptions, "aria-label" | "aria-labelledby" | "locale">): {
+  id?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+} {
   const s = strings(props.locale);
   const ariaLabel = props["aria-label"];
   return useLabels({
@@ -431,7 +548,11 @@ export function colorAreaInputLabels(props: AriaColorAreaOptions): { id?: string
 }
 
 /** Labelling props of the group (RA `useLabels(…, isMobile ? colorPicker : undefined)`). */
-export function colorAreaGroupLabels(props: AriaColorAreaOptions): { id?: string; "aria-label"?: string; "aria-labelledby"?: string } {
+export function colorAreaGroupLabels(props: Pick<AriaColorAreaOptions, "id" | "aria-label" | "aria-labelledby" | "locale">): {
+  id?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+} {
   const s = strings(props.locale);
   const ariaLabel = props["aria-label"];
   return useLabels(
@@ -475,10 +596,15 @@ export const colorAreaInputStyle = {
 } as const;
 
 // useColorAreaGradient
-const hue = (color: Color) => [0, 60, 120, 180, 240, 300, 360].map((h) => color.withChannelValue("hue", h).toString("css")).join(", ");
-const saturation = (color: Color) => `${color.withChannelValue("saturation", 0)}, transparent`;
-const hslChannels: Record<string, (c: Color) => string> = { hue, saturation, lightness: () => "black, transparent, white" };
-const hsbChannels: Record<string, (c: Color) => string> = { hue, saturation, brightness: () => "black, transparent" };
+const hue = (color: Color) => [0, 60, 120, 180, 240, 300, 360].map((h) => color.withChannelValue("hue", h).toString("css"));
+const saturation = (color: Color) => [`${color.withChannelValue("saturation", 0)}`, "transparent"];
+const hslChannels: Record<string, (c: Color) => string[]> = { hue, saturation, lightness: () => ["black", "transparent", "white"] };
+const hsbChannels: Record<string, (c: Color) => string[]> = { hue, saturation, brightness: () => ["black", "transparent"] };
+
+const INSET = "var(--rv-color-area-inset, 0px)";
+/** Rivet: the first and the last color sit where the thumb stops; the browser spreads the rest and carries the ends to the edge. */
+const gradient = (to: string, colors: string[]): string =>
+  `linear-gradient(to ${to}, ${colors.map((c, i) => (i === 0 ? `${c} ${INSET}` : i === colors.length - 1 ? `${c} calc(100% - ${INSET})` : c)).join(", ")})`;
 
 /** RA `useColorAreaGradient` → `colorAreaStyleProps.style` (container: position, touch-action, gradient background). */
 export function colorAreaStyle(props: { direction: Direction }, state: ColorAreaState): Record<string, string> {
@@ -497,8 +623,8 @@ export function colorAreaStyle(props: { direction: Direction }, state: ColorArea
           // The screen blend mode multiplies the inverse of each channel, e.g. 1 - (1 - a) * (1 - b).
           // Create a layer for each channel, with the other channels as 0. After blending, this should
           // result in the gradients being combined channel by channel.
-          `linear-gradient(to ${end}, ${rgb.withChannelValue(xChannel, 0)}, ${rgb.withChannelValue(xChannel, 255)})`,
-          `linear-gradient(to top, ${rgb.withChannelValue(yChannel, 0)}, ${rgb.withChannelValue(yChannel, 255)})`,
+          gradient(end, [`${rgb.withChannelValue(xChannel, 0)}`, `${rgb.withChannelValue(xChannel, 255)}`]),
+          gradient("top", [`${rgb.withChannelValue(yChannel, 0)}`, `${rgb.withChannelValue(yChannel, 255)}`]),
           rgb.withChannelValue(zChannel, zValue),
         ].join(","),
         backgroundBlendMode: "screen",
@@ -513,7 +639,7 @@ export function colorAreaStyle(props: { direction: Direction }, state: ColorArea
       const table = space === "hsl" ? hslChannels : hsbChannels;
       const bg = channels
         .filter((c) => c !== zChannel)
-        .map((c) => `linear-gradient(to ${c === xChannel ? end : "top"}, ${table[c]!(base)})`)
+        .map((c) => gradient(c === xChannel ? end : "top", table[c]!(base)))
         .reverse();
       if (zChannel === "hue") {
         bg.push(base.toString("css"));
@@ -522,16 +648,34 @@ export function colorAreaStyle(props: { direction: Direction }, state: ColorArea
       break;
     }
   }
-  return { position: "relative", touchAction: "none", forcedColorAdjust: "none", ...colorAreaStyles };
+  return { position: "relative", touchAction: "pan-y", forcedColorAdjust: "none", ...colorAreaStyles };
+}
+
+type ThumbPlaceOptions = Pick<AriaColorAreaOptions, "direction"> & Partial<Pick<AriaColorAreaOptions, "interaction">>;
+
+/** Rivet: where the thumb is seen, 0 to 1 from the left and from the top. */
+export function colorAreaThumbPlace(props: ThumbPlaceOptions, state: ColorAreaState): { x: number; y: number } {
+  const { x, y } = getColorAreaThumbPosition(state);
+  const lag = props.interaction?.lag();
+  const seen = x + (lag?.x ?? 0);
+  return { x: props.direction === "rtl" ? 1 - seen : seen, y: y + (lag?.y ?? 0) };
 }
 
 /** RA `useColorAreaGradient` → `thumbStyleProps.style` (absolute position at the value). */
-export function colorAreaThumbStyle(props: { direction: Direction }, state: ColorAreaState): Record<string, string> {
-  let { x, y } = getColorAreaThumbPosition(state);
-  if (props.direction === "rtl") {
-    x = 1 - x;
-  }
-  return { position: "absolute", left: `${x * 100}%`, top: `${y * 100}%`, transform: "translate(-50%, -50%)", touchAction: "none", forcedColorAdjust: "none" };
+export function colorAreaThumbStyle(props: ThumbPlaceOptions, state: ColorAreaState): Record<string, string> {
+  const { x, y } = colorAreaThumbPlace(props, state);
+  const at = (share: number) => `calc(${share * 100}% + ${1 - 2 * share} * ${INSET})`;
+  // Scaled up at an edge, the thumb grows inwards: the origin is the edge it touches (as seen before the translate below).
+  const from = (share: number) => `${share * 100 - 50}%`;
+  return {
+    position: "absolute",
+    left: at(x),
+    top: at(y),
+    transform: "translate(-50%, -50%)",
+    transformOrigin: `${from(x)} ${from(y)}`,
+    touchAction: "none",
+    forcedColorAdjust: "none",
+  };
 }
 
 /**

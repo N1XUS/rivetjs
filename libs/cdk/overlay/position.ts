@@ -7,7 +7,7 @@
 //
 // Ported from @react-aria/overlays (calculatePosition.ts, useOverlayPosition.ts, useCloseOnScroll.ts),
 // Apache-2.0, © Adobe.
-import { signal, type Signal } from "@rivetjs/reactivity";
+import { signal, untrack, type Signal } from "@rivetjs/reactivity";
 import { direction as directionOf, type Direction } from "../bidi/index.ts";
 import { isWebKit } from "../platform/index.ts";
 import { onCloseMap } from "./close-on-scroll.ts";
@@ -88,6 +88,7 @@ export interface PositionOpts {
   scrollNode: Element;
   padding: number;
   shouldFlip: boolean;
+  shouldPush?: boolean | undefined;
   boundaryElement: Element;
   offset: number;
   crossOffset: number;
@@ -295,7 +296,8 @@ function getMaxHeight(
     ),
     bottom: Math.min(
       boundaryDimensions.top + boundaryDimensions.height + boundaryToContainerTransformOffset,
-      (visualViewport?.offsetTop ?? 0) + (visualViewport?.height ?? 0),
+      // Rivet: with the offset, as above. React Aria leaves it out: no height at all in a positioned container on a scrolled page.
+      (visualViewport?.offsetTop ?? 0) + (visualViewport?.height ?? 0) + boundaryToContainerTransformOffset,
     ),
   };
   return heightGrowthDirection !== "top"
@@ -361,6 +363,7 @@ export function calculatePositionInternal(
   arrowBoundaryOffset: number,
   isContainerDescendentOfBoundary: boolean,
   visualViewport: VisualViewport | null,
+  push = false,
 ): PositionResult {
   let placementInfo = parsePlacement(placementInput);
   const { size, crossAxis, crossSize } = placementInfo;
@@ -457,6 +460,11 @@ export function calculatePositionInternal(
     isContainerDescendentOfBoundary,
     visualViewport,
   );
+  // Rivet `shouldPush`: as high as the whole boundary, over the target if it must.
+  if (push) {
+    const room = Math.min(boundaryDimensions.height, visualViewport?.height ?? Infinity);
+    maxHeight = Math.max(maxHeight, room - (margins.top ?? 0) - (margins.bottom ?? 0) - 2 * padding);
+  }
   if (userSetMaxHeight && userSetMaxHeight < maxHeight) maxHeight = userSetMaxHeight;
   overlaySize.height = Math.min(overlaySize.height, maxHeight);
 
@@ -483,6 +491,21 @@ export function calculatePositionInternal(
     containerOffsetWithBoundary,
   );
   put(position, crossAxis, at(position, crossAxis) + delta);
+  if (push) {
+    const { axis } = placementInfo;
+    const end = FLIPPED_DIRECTION[axis]!;
+    const length = at(overlaySize, size);
+    const container = isContainerPositioned ? at(containerDimensions, size) : at(containerDimensions, TOTAL_SIZE[size]!);
+    const isFromEnd = opt(position, end) !== undefined;
+    const start = isFromEnd ? container - at(position, end) - length : at(position, axis);
+    const edge =
+      at(boundaryDimensions, axis) + (isContainerDescendentOfBoundary ? at(containerOffsetWithBoundary, axis) : 0) + at(containerDimensions.scroll, axis);
+    const least = edge + padding;
+    const most = edge + at(boundaryDimensions, size) - padding - length;
+    const shift = Math.max(least, Math.min(start, most)) - start;
+    if (isFromEnd) put(position, end, at(position, end) - shift);
+    else put(position, axis, start + shift);
+  }
 
   const arrowPosition: Position = {};
   // Arrow coordinates: 0 at the overlay's top / left. Prefer the center of the trigger; an arrow
@@ -524,6 +547,7 @@ export function calculatePosition(opts: PositionOpts): PositionResult {
     scrollNode,
     padding,
     shouldFlip,
+    shouldPush,
     boundaryElement,
     offset,
     crossOffset,
@@ -596,6 +620,7 @@ export function calculatePosition(opts: PositionOpts): PositionResult {
     arrowBoundaryOffset,
     isContainerDescendentOfBoundary,
     visualViewport,
+    shouldPush,
   );
 }
 
@@ -636,14 +661,17 @@ function getPosition(node: Element, parent: Element, ignoreScale: boolean, overr
 
 // The element `node` is positioned relative to (its containing block).
 function getContainingBlock(node: HTMLElement): Element {
-  let offsetParent: Element | null = node.offsetParent;
+  // The boxes of a panel motion (`panel-motion/frames.ts`) lie where the container of the panel lies: that one is meant.
+  let box = node;
+  while (box.parentElement?.hasAttribute("data-panel-frame")) box = box.parentElement;
+  let offsetParent: Element | null = box.offsetParent;
   // offsetParent stops at body even when body is not a containing block.
   if (offsetParent && offsetParent === document.body && window.getComputedStyle(offsetParent).position === "static" && !isContainingBlock(offsetParent))
     offsetParent = document.documentElement;
   // Null for position: fixed and a few other cases: walk up (fixed elements still have a
   // containing block, not always the viewport).
   if (offsetParent == null) {
-    offsetParent = node.parentElement;
+    offsetParent = box.parentElement;
     while (offsetParent && !isContainingBlock(offsetParent)) offsetParent = offsetParent.parentElement;
   }
   return offsetParent || document.documentElement;
@@ -677,8 +705,16 @@ export interface PositionProps {
   offset?: number;
   /** Extra offset along the cross axis. @default 0 */
   crossOffset?: number;
-  /** Flip to the opposite side when there is not enough room. @default true */
-  shouldFlip?: boolean;
+  /**
+   * Flip to the opposite side when there is not enough room. The side is chosen when the overlay opens and when the window changes, and
+   * kept while the content of an open overlay grows or shrinks. `"always"`: chosen anew then as well (React Aria). @default true
+   */
+  shouldFlip?: boolean | "always";
+  /**
+   * Rivet: an overlay with no room on either side moves over the target, up to the size of the boundary, instead of getting a smaller
+   * `max-height`. For content that is used as a whole, such as a calendar. @default false
+   */
+  shouldPush?: boolean;
   /** Whether the overlay is rendered (open). @default true */
   isOpen?: boolean;
 }
@@ -761,6 +797,7 @@ export function overlayPosition(props: AriaPositionProps): PositionAria {
     placement = "bottom",
     containerPadding = 12,
     shouldFlip = true,
+    shouldPush = false,
     boundaryElement = document.body,
     offset = 0,
     crossOffset = 0,
@@ -779,6 +816,8 @@ export function overlayPosition(props: AriaPositionProps): PositionAria {
   // Freeze the overlay while pinch zoomed differently from when it opened.
   const lastScale = visualViewport?.scale;
   let disposed = false;
+  /** Seen on its side: what changes in it does not send it to the other one. */
+  let isSettled = false;
 
   const updatePosition = (): void => {
     const overlay = read(props.overlay),
@@ -813,13 +852,16 @@ export function overlayPosition(props: AriaPositionProps): PositionAria {
     }
 
     const rect = getTargetRect?.(target);
+    const asked = translateRTL(placement, props.direction ?? directionOf(target));
+    const side = isSettled && shouldFlip === true ? untrack(placementSignal) : null;
     const position = calculatePosition({
-      placement: translateRTL(placement, props.direction ?? directionOf(target)),
+      placement: side ? (asked.replace(/^\w+/, side) as Placement) : asked,
       overlayNode: overlay,
       targetNode: target,
       scrollNode: scroll || overlay,
       padding: containerPadding,
-      shouldFlip,
+      shouldFlip: !side && !!shouldFlip,
+      shouldPush,
       boundaryElement,
       offset,
       crossOffset,
@@ -879,11 +921,21 @@ export function overlayPosition(props: AriaPositionProps): PositionAria {
     cleanups.push(() => target.removeEventListener(type, fn, options));
   };
 
+  const chooseAgain = (): void => {
+    isSettled = false;
+    updatePosition();
+    isSettled = true;
+  };
+
   updatePosition();
   if (isOpen && shouldUpdatePosition !== false) {
-    listen(window, "resize", updatePosition, false);
+    listen(window, "resize", chooseAgain, false);
     if (typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(() => updatePosition());
+      // It answers for the first time right before the first picture: until then content may still arrive.
+      const observer = new ResizeObserver(() => {
+        updatePosition();
+        isSettled = true;
+      });
       const overlay = read(props.overlay),
         target = read(props.target);
       if (overlay) observer.observe(overlay);
@@ -897,7 +949,7 @@ export function overlayPosition(props: AriaPositionProps): PositionAria {
       isResizing = true;
       clearTimeout(timeout);
       timeout = setTimeout(() => (isResizing = false), 500);
-      updatePosition();
+      chooseAgain();
     };
     // Only a scroll right after a resize (keyboard) repositions; not panning a pinch zoom.
     const onScroll = () => isResizing && onResize();

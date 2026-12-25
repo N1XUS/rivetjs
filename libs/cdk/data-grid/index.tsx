@@ -24,6 +24,7 @@ import { controllable } from "../interactions/controllable.ts";
 import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
 import { loadMoreSentinel } from "../utils/load-more-sentinel.tsx";
 import { useLocale } from "../i18n/index.ts";
+import type { RowsChange } from "../list-motion/index.ts";
 import {
   DRAG_COLUMN,
   SELECT_COLUMN,
@@ -213,6 +214,11 @@ export interface DataGridProps<T> extends GlobalDOMAttributes<HTMLDivElement> {
   /** Content of the drag handle (headless: none). */
   renderDragHandle?: (() => Content) | undefined;
   strings?: Partial<DataGridStrings> | undefined;
+  /**
+   * Rivet: called right before the elements of the rows change, with the order before and after. Hand it to `before` of
+   * `attachListMotion` (`@rivetjs/cdk/list-motion`) and the rows move to their new places.
+   */
+  beforeRowsChange?: ((change: RowsChange) => void) | undefined;
 }
 
 const OWNED = ["style", "onScroll"] as const;
@@ -387,6 +393,21 @@ export function DataGrid<T>(props: DataGridProps<T>): DOMValue {
     return all.slice(Math.min(start, all.length), Math.min(end, all.length));
   });
   const windowKeys = computed(() => windowRows().map((r) => r.key));
+  const body = elementRef<HTMLTableSectionElement>();
+  const beforeRowsChange = props.beforeRowsChange;
+  // The rows rendered last (every window of a virtualized grid has the same ones), and whether they are being dropped somewhere.
+  let rendered: DataGridRow<T>[] | undefined;
+  let isDropping = false;
+  const bodyKeys = (): readonly Key[] => {
+    const keys = windowKeys();
+    if (beforeRowsChange) {
+      const from = rendered;
+      const to = (rendered = rows());
+      const element = untrack(body);
+      if (from && element) untrack(() => beforeRowsChange({ rows: element, from, to, isQuick: isDropping }));
+    }
+    return keys;
+  };
   const rowByKey = computed(() => {
     const map = new Map<Key, DataGridRow<T>>();
     for (const r of windowRows()) map.set(r.key, r);
@@ -451,7 +472,11 @@ export function DataGrid<T>(props: DataGridProps<T>): DOMValue {
     hasAction: () => !!onRowAction,
     onRowAction: (key) => onRowAction?.(key),
     canReorder: () => reorderable,
-    onReorder: (event) => onReorder?.(event),
+    onReorder: (event) => {
+      isDropping = true;
+      setTimeout(() => (isDropping = false));
+      onReorder?.(event);
+    },
     onColumnResize: (map) => onColumnResize?.(map),
     onColumnResizeEnd: (map) => onColumnResizeEnd?.(map),
     rtl: () => typeof document !== "undefined" && getComputedStyle(document.documentElement).direction === "rtl",
@@ -738,13 +763,13 @@ export function DataGrid<T>(props: DataGridProps<T>): DOMValue {
               {columns().map((c, i) => headerCell(c, i))}
             </tr>
           </thead>
-          <tbody class={classes.body}>
+          <tbody ref={body} class={classes.body}>
             <Show when={() => topSpace() > 0}>
               <tr aria-hidden="true" data-rv-spacer="">
                 <td colSpan={colCount()} style={{ height: `${topSpace()}px`, padding: "0", border: "0" }} />
               </tr>
             </Show>
-            <For each={windowKeys} by={(k) => k}>
+            <For each={bodyKeys} by={(k) => k}>
               {(keyOf) => {
                 // Rows are keyed by their (primitive) key: a resumed page adopts every server row on the first change
                 // (item identity = the key), and a sort only moves rows. `row` keeps its last value while the row leaves.

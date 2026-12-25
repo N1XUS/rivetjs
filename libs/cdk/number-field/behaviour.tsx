@@ -37,6 +37,7 @@ import { announce } from "../announcer/live-announcer.ts";
 import { formatMessage } from "../_adapters/intl.ts";
 import { focusBlur, focusFocus, focusWithinBlur, focusWithinFocus } from "../interactions/focus.tsx";
 import { keyboardKeyDown, keyboardKeyUp } from "../interactions/keyboard.tsx";
+import { targetOf } from "../gestures/utils.ts";
 import { getActiveElement, getEventTarget, getOwnerDocument, isAndroid, isIOS, isIPhone, read, type MaybeAccessor } from "../interactions/utils.ts";
 import type { PressEvent } from "../interactions/press.tsx";
 import { scrollWheel } from "../interactions/scroll-wheel.tsx";
@@ -53,8 +54,10 @@ import { NumberFormatter } from "../number/NumberFormatter.ts";
 import {
   canDecrement,
   canIncrement,
+  committedValue,
   commit,
   decrement,
+  decimalSign,
   decrementToMin,
   increment,
   incrementToMax,
@@ -65,6 +68,8 @@ import {
   setInputValue,
   setNumberValue,
   validate,
+  valueAfterSteps,
+  valueWords,
   type NumberFieldProps,
   type NumberFieldState,
 } from "../number/number-field-state.tsx";
@@ -86,6 +91,8 @@ import {
   type SpinButtonState,
 } from "../spinbutton/behaviour.tsx";
 import { strings } from "./intl.ts";
+import type { NumberFieldMotion, NumberHold } from "./motion.ts";
+import { reserveTouch } from "../gestures/touch.ts";
 
 type Bag = Record<string, unknown>;
 
@@ -141,6 +148,8 @@ export interface AriaNumberFieldProps extends NumberFieldProps {
   onSelect?: (e: Event) => void;
   onBeforeInput?: (e: InputEvent) => void;
   onInput?: (e: Event) => void;
+  /** Rivet: how steps look and how a held button counts (`./motion.ts`). Left out, the field does what React Aria does. */
+  motion?: NumberFieldMotion;
 }
 
 export interface NumberFieldAria {
@@ -169,11 +178,27 @@ export interface NumberFieldAria {
   within: { isFocusWithin: boolean; globals: (() => void)[] };
   /** Rivet: a native `change` committed the validation since the input got focus (re-committed after blur's commit). */
   edit: { changed: boolean };
+  /** Rivet: what `motion` has to remember between two events (browser only). */
+  moved: NumberFieldMoved;
+}
+
+/** Rivet: state of the motion of a field. */
+export interface NumberFieldMoved {
+  /** What the input showed last. */
+  shown?: { text: string; value: number };
+  /** The text that typing, or the end of typing, has left in the input: it is not rolled in. */
+  typed?: string;
+  hold?: NumberHold;
+  isCounting?: boolean;
+  /** A touch has ended on the button it began on. */
+  isUp?: boolean;
 }
 
 /** RA `textValue`: the number formatted without `currencySign: 'accounting'` (announced with a minus sign). */
 export function numberFieldTextValue(props: AriaNumberFieldProps, state: NumberFieldState): string {
   const value = numberValue(state);
+  const words = isNaN(value) ? undefined : state.valueLabel?.(value);
+  if (words !== undefined) return words;
   return isNaN(value) ? "" : new NumberFormatter(read(props.locale), { ...read(props.formatOptions), currencySign: undefined }).format(value);
 }
 
@@ -329,6 +354,7 @@ export function numberFieldProps(props: AriaNumberFieldProps, state: NumberField
     spin: createSpinButtonState(),
     within: { isFocusWithin: false, globals: [] },
     edit: { changed: false },
+    moved: {},
   };
 }
 
@@ -650,8 +676,148 @@ export function numberFieldButtonBlur(e: FocusEvent, props: AriaNumberFieldProps
   spinButtonBlur(e, numberFieldSpinProps(props, state), aria.spin);
 }
 
+/* Rivet: the same buttons with `motion.hold`. A press is one step, as in React Aria: at once for a mouse, when it lifts for a finger. */
+
+/** Keyboards and screen readers press too: they keep the way of React Aria. */
+const isPointer = (e: PressEvent): boolean => e.pointerType === "mouse" || e.pointerType === "touch" || e.pointerType === "pen";
+const stepOnce = (state: NumberFieldState, direction: 1 | -1, count = 1): void => (direction > 0 ? increment : decrement)(state, count);
+
+/** `pointerdown` of a stepper button. */
+export function numberFieldHoldStart(
+  event: PointerEvent,
+  direction: 1 | -1,
+  props: AriaNumberFieldProps,
+  state: NumberFieldState,
+  aria: NumberFieldAria,
+): void {
+  const { moved } = aria;
+  const canStep = direction > 0 ? canIncrement : canDecrement;
+  if (event.button !== 0 || !event.isPrimary || (event.ctrlKey && event.pointerType === "mouse") || !untrack(() => canStep(state))) return;
+  const button = targetOf(event)?.closest("button, [role=button]") as HTMLElement | null | undefined;
+  if (!button) return;
+  moved.hold?.end();
+  moved.hold = props.motion?.hold?.(event, button, {
+    direction,
+    value: () => untrack(() => committedValue(state)),
+    text: () => untrack(() => valueWords(state) ?? inputValue(state)),
+    isDisabled: () => untrack(() => !!read(props.isDisabled) || !!read(props.isReadOnly)),
+    step(count, stopBefore) {
+      const next = (steps: number): boolean =>
+        untrack(() => canStep(state)) &&
+        (stopBefore === undefined ||
+          (stopBefore -
+            valueAfterSteps(
+              state,
+              untrack(() => committedValue(state)),
+              direction * steps,
+            )) *
+            direction >
+            0);
+      // The last steps are single ones when a longer one would go too far.
+      const steps = next(count) ? count : 1;
+      if (next(steps)) {
+        moved.isCounting = true;
+        stepOnce(state, direction, steps);
+      }
+      return next(1);
+    },
+  });
+}
+
+export function numberFieldStepPressStart(e: PressEvent, direction: 1 | -1, props: AriaNumberFieldProps, state: NumberFieldState, aria: NumberFieldAria): void {
+  if (!isPointer(e)) return (direction > 0 ? numberFieldIncrementPressStart : numberFieldDecrementPressStart)(e, props, state, aria);
+  aria.moved.isUp = false;
+  aria.moved.isCounting = false;
+  if (e.pointerType !== "touch") stepOnce(state, direction);
+  numberFieldButtonPressStart(e, props, state, aria);
+}
+export function numberFieldStepPressUp(e: PressEvent, direction: 1 | -1, props: AriaNumberFieldProps, state: NumberFieldState, aria: NumberFieldAria): void {
+  if (!isPointer(e)) return (direction > 0 ? numberFieldIncrementPressUp : numberFieldDecrementPressUp)(e, props, state, aria);
+  aria.moved.isUp = true;
+}
+export function numberFieldStepPressEnd(e: PressEvent, direction: 1 | -1, props: AriaNumberFieldProps, state: NumberFieldState, aria: NumberFieldAria): void {
+  if (!isPointer(e)) return (direction > 0 ? numberFieldIncrementPressEnd : numberFieldDecrementPressEnd)(e, props, state, aria);
+  const { moved } = aria;
+  moved.isCounting = false;
+  if (e.pointerType === "touch" && moved.isUp && !moved.hold?.hasCounted) stepOnce(state, direction);
+  moved.isUp = false;
+}
+
+/** A button that counts keeps the page still: it has to be known before the finger lands. */
+export function numberFieldHoldReady(page: Document, aria: NumberFieldAria): void {
+  for (const id of [aria.ids.incrementId, aria.ids.decrementId]) {
+    const button = page.getElementById(id);
+    if (button) reserveTouch(button);
+  }
+}
+
+/** The text of the input was typed, or tidied up after typing. */
+export function numberFieldTyped(props: AriaNumberFieldProps, state: NumberFieldState, aria: NumberFieldAria): void {
+  if (!props.motion?.roll) return;
+  aria.moved.typed = untrack(() => inputValue(state));
+}
+
+/** Runs with every new text of the input: a step rolls, typing does not, and a held button leaves no time for it. */
+export function numberFieldShown(page: Document, props: AriaNumberFieldProps, state: NumberFieldState, aria: NumberFieldAria): void {
+  const text = inputValue(state);
+  const value = committedValue(state);
+  const { moved } = aria;
+  const input = page.getElementById(aria.ids.inputId) as HTMLInputElement | null;
+  const { motion } = props;
+  const isTyped = moved.typed === text;
+  // A page that wakes up because the number has changed: the attribute is what the server wrote.
+  const before = moved.shown ?? { text: (input !== page.activeElement && input?.getAttribute("value")) || text, value: NaN };
+  moved.typed = undefined;
+  moved.shown = { text, value };
+  if (!input || !motion || before.text === text) return;
+  const isCounting = moved.isCounting;
+  moved.isCounting = false;
+  if (isTyped || isCounting) return motion.settle?.(input);
+  motion.roll?.(input, { from: before.text, text, previousValue: isNaN(before.value) ? undefined : before.value, value, decimal: decimalSign(state) });
+}
+
+/** After a key: a step that changed nothing had no room. */
+export function numberFieldRefused(event: KeyboardEvent, before: string, props: AriaNumberFieldProps, state: NumberFieldState): void {
+  const direction = { ArrowUp: 1, PageUp: 1, ArrowDown: -1, PageDown: -1 }[event.key] as 1 | -1 | undefined;
+  if (!direction || !props.motion?.refuse || event.altKey || event.ctrlKey || event.metaKey || read(props.isDisabled) || read(props.isReadOnly)) return;
+  if (untrack(() => inputValue(state) === before && !(direction > 0 ? canIncrement : canDecrement)(state)))
+    props.motion.refuse(event.currentTarget as HTMLInputElement, direction);
+}
+
+/** `pointerdown` in the group: a press on a button that has no room left. */
+export function numberFieldRefusedPress(event: PointerEvent, props: AriaNumberFieldProps, state: NumberFieldState, aria: NumberFieldAria): void {
+  if (!props.motion?.refuse || event.button !== 0 || read(props.isDisabled) || read(props.isReadOnly)) return;
+  const input = inputOf(aria, event.target);
+  // A button without room takes no presses, so the press is the group's: which button it was meant for is a matter of place.
+  for (const button of (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("button:disabled[slot]")) {
+    const at = button.getBoundingClientRect();
+    if (event.clientX < at.left || event.clientX > at.right || event.clientY < at.top || event.clientY > at.bottom) continue;
+    if (input) props.motion.refuse(input, button.slot === "increment" ? 1 : -1);
+    return;
+  }
+}
+
+/** `pointerdown` of the label. */
+export function numberFieldPull(event: PointerEvent, props: AriaNumberFieldProps, state: NumberFieldState, aria: NumberFieldAria): void {
+  if (read(props.isDisabled) || read(props.isReadOnly)) return;
+  const label = targetOf(event)?.closest("label") as HTMLElement | null | undefined;
+  const from = untrack(() => numberValue(state));
+  if (!label) return;
+  props.motion?.pull?.(event, label, {
+    to(count) {
+      aria.moved.isCounting = true;
+      setNumberValue(state, valueAfterSteps(state, from, count * (label.ownerDocument.defaultView!.getComputedStyle(label).direction === "rtl" ? -1 : 1)));
+    },
+    onPull(isPulling) {
+      aria.moved.isCounting = isPulling;
+      label.toggleAttribute("data-pulling", isPulling);
+    },
+  });
+}
+
 /** RA unmount cleanup (spin timers, global listeners, wheel listener). */
 export function numberFieldDispose(aria: NumberFieldAria): void {
+  aria.moved.hold?.end();
   spinButtonDispose(aria.spin);
   for (const remove of aria.within.globals.splice(0)) remove();
 }

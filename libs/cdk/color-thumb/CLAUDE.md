@@ -8,6 +8,7 @@ RAC `ColorThumb`: draggable thumb inside ColorArea / ColorSlider / ColorWheel, f
 
 ## Rules / invariants
 - Default class `rv-ColorThumb`; style = parent thumb style + `backgroundColor` (display color), resolved per binding run; `data-hovered` / `data-dragging` / `data-snapping` (Rivet: ColorSlider release snap; context `isSnapping?`, default false; `isSnapping()` render prop) / `data-focused` / `data-focus-visible` / `data-disabled`.
+- `index` (ColorArea `values`; read once) picks the context through `at(index)`; `isMerged()` / `data-merged` (ColorArea `soloIndex`). Context `place` / `count` feed `ColorAreaLine`.
 - Throws outside a ColorArea / ColorSlider / ColorWheel.
 - Live props (P5): class / style / children via `renderPropsOf(merged, …)` (untracked); `InternalColorThumbContext.isDisabled` may be an accessor (live parent `isDisabled`): `data-disabled` goes into the spread bag (`liveDisabledAttr`, never an explicit attribute after the spread), `isDisabled()` reads it
 

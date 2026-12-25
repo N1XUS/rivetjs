@@ -20,6 +20,8 @@ RAC `Meter`: `<div role="meter">` — a quantity within a known range; same mech
 - RAC renders `role="meter"` only (not `"meter progressbar"`)
 - Live props (P5): body untracked; `liveOptions(merged, [value, minValue, maxValue, valueLabel, isIndeterminate, formatOptions])` turns live value props into accessors (the bag reads them in bindings); class / style / children via `renderPropsOf`
 
+- `motion={progressMotion(…)}`: see `../progress-bar/CLAUDE.md`
+
 ## Gotchas
 - `render` (RAC DOMRenderProps): `if (render) return render(attrs, renderProps)` before the compiled element (default path unchanged); reactive attrs are accessors, handlers inline arrows; the `LabelContext` provider wraps the children accessor; tests `tests/render-date-color.browser.test.tsx`
 

@@ -43,6 +43,7 @@ React Aria overlay primitives (imperative, browser-side): overlay stack, positio
 - Top-layer content (`[data-rv-top-layer]`, toasts) never counts as outside (index.ts `isValidEvent`)
 - `preventScroll` reference counted; standard browsers: `overflow: hidden` + `scrollbar-gutter: stable`; CSP: injected `<style>` uses `getNonce()` (`<meta property="csp-nonce">`)
 - Positioning writes styles through CSSOM only (CSP-safe)
+- `overlayPosition` keeps the side of an open overlay (2026-12-25, deviation from React Aria): settled by the first ResizeObserver answer, which comes before the first picture; window / visual viewport resizes choose anew; `shouldFlip: "always"` = upstream. `shouldPush` (Rivet): over the target instead of a smaller max height; its own edge arithmetic (`getDelta` is wrong for positioned containers off the boundary's origin). `getMaxHeight` adds the container offset to the visual viewport's bottom edge too (React Aria does not: 0 px in a positioned container on a scrolled page). Tests: `tests/popover-side.browser.test.tsx`
 - `registerTrigger` / `onCloseMap` share `state.close` with `overlayPosition` (close on scroll without passing `onClose`)
 - live props (P5): `overlay()` / `modalOverlay()` accept `isDismissable` / `isKeyboardDismissDisabled` as accessors, read at interaction / key time (a non-dismissable-now overlay still records the top-most overlay at pointerdown)
 

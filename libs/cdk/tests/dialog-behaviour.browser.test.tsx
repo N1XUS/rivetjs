@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signal } from "@rivetjs/reactivity";
 import { clientEffect, ref } from "@rivetjs/runtime/dom";
 import { cleanup, flush, render } from "@rivetjs/runtime/testing";
+import { getInteractionModality, setInteractionModality } from "../interactions/focus-visible.tsx";
 import { dialogFocus, dialogProps, dialogTitleWarning, type AriaDialogProps } from "../dialog/behaviour.tsx";
 
 afterEach(cleanup);
@@ -65,6 +66,42 @@ describe("useDialog", function () {
     render(() => <Example aria-label="Test dialog" autoFocusInput />);
     await flush();
     expect(document.activeElement).toBe(byTestId("input"));
+  });
+
+  // Rivet: iOS VoiceOver hears of the dialog half a second later, when it is blurred and focused once more. Both in one go: a frame in which
+  // the page has the focus is a frame in which keys go nowhere and a focus trap sees its focus lost.
+  for (const modality of ["pointer", "keyboard", "virtual"] as const)
+    it(`keeps the focus when it is announced again (${modality})`, async function () {
+      const before = getInteractionModality();
+      setInteractionModality(modality);
+      try {
+        render(() => <Example aria-label="Test dialog" />);
+        const el = byTestId("test");
+        const onFocus = vi.fn();
+        const lost: number[] = [];
+        for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+        expect(document.activeElement).toBe(el);
+        el.addEventListener("focus", onFocus);
+        const start = performance.now();
+        while (performance.now() - start < 700) {
+          await new Promise(requestAnimationFrame);
+          if (document.activeElement !== el) lost.push(Math.round(performance.now() - start));
+        }
+        expect(onFocus).toHaveBeenCalledTimes(1);
+        expect(lost).toEqual([]);
+      } finally {
+        if (before) setInteractionModality(before);
+      }
+    });
+
+  it("leaves the focus alone when something else took it meanwhile", async function () {
+    render(() => <Example aria-label="Test dialog" />);
+    await flush();
+    const other = document.body.appendChild(document.createElement("button"));
+    other.focus();
+    await new Promise((resolve) => setTimeout(resolve, 650));
+    expect(document.activeElement).toBe(other);
+    other.remove();
   });
 
   describe("aria-describedby for alertdialog", function () {

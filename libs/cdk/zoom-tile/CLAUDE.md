@@ -1,0 +1,23 @@
+# libs/cdk/zoom-tile
+
+> **Keep this file current:** ALWAYS update this CLAUDE.md in the same change whenever code in this directory changes (APIs, layout, commands, invariants, gotchas).
+
+`@rivetjs/cdk/zoom-tile`: `attachZoomTile(tile, options)` → `{ isOpen, open, close, click, press, cancel, destroy }`; pure `pinchPose` / `zoomPose` / `bigPose` / `mixPose` (`pose.ts`). ui = `@rivetjs/ui/zoom-tile`. Spec `docs/design/specs/2026-12-24-small-components-design.md`.
+
+## DOM contract
+
+- `[data-zoom-tile data-zoomed]` > `[data-zoom-content data-near]`, `[data-zoom-handle]` (button over it, `touch-action: pan-x pan-y`).
+- Away: the content element itself sits in `[data-zoom-layer data-open]` > `[data-zoom-backdrop]` at the end of the body; the tile keeps its size. Inherited font, color, corners are copied (`INHERITED`); selectors that need the tile as ancestor do not match there; an `<iframe>` reloads.
+
+## Invariants
+
+- One finger scrolls the page; the second one, whenever it comes, lifts the content. `touchmove` is prevented from then on.
+- A pose is relative to where the tile is, top left corner as origin. What is between the fingers stays between them. Below 1 and above `maxScale` it resists.
+- Goes home to where the tile is at that moment (page may scroll meanwhile); caught on its way it goes on from there.
+- Stays big only after double tap / double click (320 ms) / key. Closes on Escape, backdrop, scroll, resize, blur of the handle, pulled down.
+- Taps of a finger are counted from `pointerdown` / `pointerup` (moved ≤ 10 px): Safari sends no `click` for the first of two quick taps. A click within 500 ms after a counted tap is not counted again.
+- Trackpad: Safari `gesture*` events, elsewhere wheel with `ctrlKey`; the end of a wheel pinch = 180 ms without one.
+
+## Tests
+
+- `../tests/zoom-tile.browser.test.tsx`; ui `libs/ui/tests/small-set{,.server}.test.tsx`; examples `zoom-tile-*`. Two real fingers: iOS simulator `touch2_path`.

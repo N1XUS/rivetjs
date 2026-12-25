@@ -106,6 +106,10 @@ function zoomTarget(state: LightboxState): HTMLElement | null {
   return currentSlideBox(state)?.querySelector<HTMLElement>("[data-lightbox-zoomable]") ?? null;
 }
 
+/** The picture in a zoomed element (`LightboxImage` with a small version puts a box around both). */
+const imageOf = (element: HTMLElement | null): HTMLImageElement | null =>
+  element instanceof HTMLImageElement ? element : (element?.querySelector<HTMLImageElement>(":scope > img") ?? null);
+
 /** Content box of the current slide (YARL `slideRect`). */
 function slideRect(state: LightboxState): Rect {
   const box = currentSlideBox(state);
@@ -125,7 +129,7 @@ function imageRect(c: ZoomController): { imageRect: Rect; maxZoom: number } {
   const el = zoomTarget(state);
   if (slide && rect.width > 0 && rect.height > 0) {
     if (isImageSlide(slide)) {
-      const natural = el instanceof HTMLImageElement ? { width: el.naturalWidth, height: el.naturalHeight } : { width: 0, height: 0 };
+      const natural = { width: imageOf(el)?.naturalWidth ?? 0, height: imageOf(el)?.naturalHeight ?? 0 };
       const width = Math.max(...(slide.srcSet?.map((x) => x.width) ?? []), slide.width ?? 0, slide.srcSet || slide.width ? 0 : natural.width);
       const height = Math.max(...(slide.srcSet?.map((x) => x.height) ?? []), slide.height ?? 0, slide.srcSet || slide.height ? 0 : natural.height);
       if (width > 0 && height > 0) {
@@ -237,11 +241,12 @@ function changeZoom(c: ZoomController, targetZoom: number, rapid = false, dx?: n
   const zoom = round(targetZoom + 0.01 < maxZoom ? (targetZoom - 0.01 > minZoom ? targetZoom : minZoom) : maxZoom, 5);
   changeOffsets(c, dx ? dx * (1 / c.zoom - 1 / zoom) : 0, dy ? dy * (1 / c.zoom - 1 / zoom) : 0, zoom);
   setZoomValue(c, zoom);
-  if (zoom > 1 && c.element instanceof HTMLImageElement && c.element.srcset) {
+  const img = imageOf(c.element);
+  if (zoom > 1 && img?.srcset) {
     const wanted = Math.ceil(image.width * zoom);
-    const current = parseInt(c.element.getAttribute("sizes") ?? "") || 0;
-    if (wanted > current && /px$/.test(c.element.getAttribute("sizes") ?? "px")) c.element.setAttribute("sizes", `${wanted}px`);
-    else if (!/px$/.test(c.element.getAttribute("sizes") ?? "")) c.element.setAttribute("sizes", `${wanted}px`);
+    const current = parseInt(img.getAttribute("sizes") ?? "") || 0;
+    if (wanted > current && /px$/.test(img.getAttribute("sizes") ?? "px")) img.setAttribute("sizes", `${wanted}px`);
+    else if (!/px$/.test(img.getAttribute("sizes") ?? "")) img.setAttribute("sizes", `${wanted}px`);
   }
   commit(c, rapid);
 }

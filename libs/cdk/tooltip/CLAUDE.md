@@ -30,6 +30,7 @@
 - Rivet Button renders no `tabindex` (RA useFocusable sets 0) — button lane
 - Trigger `<Button onFocus|onBlur>` chained with the FocusableContext handlers via `chain2` (`utils/data-attrs.tsx` `mergeFocusableContext`, resumable); a module-level curried chain is not serializable (old SSR crash)
 - First open entering: `useAnimation` defers the end a microtask when the attribute is not committed yet (resumed binding order), see `../utils/CLAUDE.md`
+- `motion` (`attachTooltipMotion` of `../panel-motion`): same wiring as `../popover`; skipped with `shouldSkipAnimation` (warm swap). ui does not ask for the skip, so the next tooltip can take the box over.
 
 ## See also
 - [../overlay-arrow/CLAUDE.md](../overlay-arrow/CLAUDE.md), [../overlay/CLAUDE.md](../overlay/CLAUDE.md), [../preview-trigger/CLAUDE.md](../preview-trigger/CLAUDE.md)

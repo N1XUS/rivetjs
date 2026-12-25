@@ -4,9 +4,9 @@
 RAC `DialogTrigger` + `Dialog` (React Aria useDialog / useOverlayTrigger). Composition: `<DialogTrigger><Button/><Modal|ModalOverlay|Popover><Dialog>…</Dialog></…></DialogTrigger>`.
 
 ## Entry points
-- `@rivetjs/cdk/dialog` → `index.tsx`: `DialogTrigger`, `Dialog`, `DialogContext`, `OverlayTriggerStateContext`, types `DialogTriggerProps`, `DialogProps`, `DialogRenderProps` (`{close}`)
+- `@rivetjs/cdk/dialog` → `index.tsx`: `DialogTrigger`, `Dialog`, `DialogContext`, `OverlayTriggerStateContext`, types `DialogTriggerProps`, `DialogProps`, `DialogRenderProps` (`{close}`), `DialogCloseOptions` (`close({ into, isRemoved })`: what a modal with a `motion` closes into; kept in `dialogFolds` by overlay state, dropped at the next open)
 - `@rivetjs/cdk/dialog/behaviour` → `behaviour.tsx` (explicit export): `dialogProps(props, slots)` (useDialog bag), `dialogFocus(element, isEntering?)`, `dialogBlur`, `dialogTitleWarning`, types `AriaDialogProps`, `DialogSlots`, `DialogAria`
-- `contexts.ts`: `DialogContext`, `DialogContextValue` (`aria-labelledby` string | accessor, `idRef` signal)
+- `contexts.ts`: `DialogContext`, `DialogContextValue` (`aria-labelledby` string | accessor, `idRef` signal), `dialogFolds`
 
 ## Layout
 - `DialogTrigger`: renders no element. Provides OverlayTriggerStateContext (state = `createMenuTriggerState`), DialogContext (`id`, `aria-labelledby` = trigger id accessor, `idRef`), PopoverContext (`trigger: "DialogTrigger"`, `triggerRef`), and a `PressResponder` with `aria-expanded` / `aria-controls` accessors for the user's `<Button>`
@@ -34,6 +34,7 @@ RAC `DialogTrigger` + `Dialog` (React Aria useDialog / useOverlayTrigger). Compo
 - `STORIES_DIST=dist-c1a npx vitest run --project cdk-components libs/cdk/tests-components/overlays.test.ts`
 
 ## Gotchas
+- `dialogFocus` announces the dialog again after 500 ms (iOS VoiceOver): blur + focus in one go, never through `focusSafely` (it waits a frame for screen readers: the page had the focus meanwhile). Test "keeps the focus when it is announced again"
 - SSR: an open dialog IS in the server HTML (RAC renders nothing for an overlay on the server) — deliberate, resumable pages
 - Resumed page: focus-on-mount client effect (idle) skips when focus is already outside the dialog and the user moved it (`focusMovedByUser`, `../focus/index.ts`) — inline open dialog must not steal the first cold keystroke (deviation in header); `resumed` = the ref's element is already connected after the body ran (an adopt run hands over the server `<section>`; a client render a detached one) — `typeof document` was always false under derived, so an inline Dialog adopting on a ComboBox's first input pulled focus out of it (REDS-CDK 2026-10-28, `tests-components/dom-events-overlays.test.ts` combobox)
 - Hover mode: pointer leave does not close while focus is inside the dialog (dialog takes focus on open)

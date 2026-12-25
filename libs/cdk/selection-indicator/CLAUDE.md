@@ -26,5 +26,7 @@ RAC `SelectionIndicator`: a `SharedElement` named "SelectionIndicator", visible 
 ## Gotchas
 - Not wired yet (upstream wires them): ListBox, GridList, Table, TagGroup, Menu, Tree
 
+- `@rivetjs/cdk/selection-mark` moves the indicator off the main thread instead of a CSS transition; the indicator then needs `transition: none`
+
 ## See also
 - [../shared-element-transition/CLAUDE.md](../shared-element-transition/CLAUDE.md), [../CLAUDE.md](../CLAUDE.md)

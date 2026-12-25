@@ -19,6 +19,7 @@ import { untrack } from "@rivetjs/reactivity";
 import {
   CalendarDate,
   endOfMonth,
+  getDayOfWeek,
   isSameDay,
   isSameMonth,
   isSameYear,
@@ -81,6 +82,7 @@ import {
   type RangeCalendarState,
 } from "../state/calendar.ts";
 import { cssEscape } from "../utils/dom-core.ts";
+import { disableTextSelection, restoreTextSelection } from "../interactions/utils.ts";
 
 /** Keys the grid handles (`data-rk`: held while the handler chunk loads). */
 export const GRID_KEYS = "ArrowUp ArrowDown ArrowLeft ArrowRight Home End PageUp PageDown Enter Space";
@@ -197,10 +199,14 @@ export function calendarAriaLabel(state: AnyCalendarState, label?: string): stri
   return [label, visibleRangeDescription(state, range.start, range.end, true)].filter(Boolean).join(", ");
 }
 
+/** Months or years are shown: the arrows are theirs. Reads. */
+const farther = (state: AnyCalendarState) => (state.views && state.views.view() !== "days" ? state.views.pages() : undefined);
 /** The previous button is disabled. */
-export const previousDisabled = (state: AnyCalendarState): boolean => isCalendarDisabled(state) || isPreviousVisibleRangeInvalid(state);
+export const previousDisabled = (state: AnyCalendarState): boolean =>
+  isCalendarDisabled(state) || (farther(state)?.isDisabled(-1) ?? isPreviousVisibleRangeInvalid(state));
 /** The next button is disabled. */
-export const nextDisabled = (state: AnyCalendarState): boolean => isCalendarDisabled(state) || isNextVisibleRangeInvalid(state);
+export const nextDisabled = (state: AnyCalendarState): boolean =>
+  isCalendarDisabled(state) || (farther(state)?.isDisabled(1) ?? isNextVisibleRangeInvalid(state));
 
 const rangeText = (state: AnyCalendarState): string =>
   untrack(() => {
@@ -218,6 +224,8 @@ export const calendarNextPress = (event: { target: EventTarget | null } | null |
 /** Previous / next button press: page, announce the new range (focus not in the grid), and move focus into the grid when the button got disabled. */
 function pagePress(state: AnyCalendarState, dir: 1 | -1, button?: Element | null): void {
   if (untrack(() => (dir > 0 ? nextDisabled(state) : previousDisabled(state)))) return;
+  const pages = untrack(() => farther(state));
+  if (pages) return pages.turn(dir);
   const before = rangeText(state);
   if (dir > 0) focusNextPage(state);
   else focusPreviousPage(state);
@@ -285,7 +293,8 @@ export function focusCell(state: AnyCalendarState, from: Element | null | undefi
     else if (cell) {
       stable = 0;
       cell.focus({ preventScroll: true });
-      if (scroll && cell.ownerDocument.activeElement === cell) cell.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      // A month on its way is not where it will be.
+      if (scroll && !state.motion?.isMoving && cell.ownerDocument.activeElement === cell) cell.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     }
     if (stable < 2 && ++frames < 30) requestAnimationFrame(attempt);
   };
@@ -457,6 +466,7 @@ export function calendarGridPointerDown(event: PointerEvent & { currentTarget: E
   virtualClick = event.width === 0 && event.height === 0;
   modality = "pointer";
   const cell = cellOf(event);
+  if (state.motion?.press(event) === false) return;
   if (!cell || event.button !== 0) return;
   // Touch: release the implicit capture so dragging can leave the pressed cell.
   if (cell.hasPointerCapture?.(event.pointerId)) cell.releasePointerCapture(event.pointerId);
@@ -507,11 +517,23 @@ export function calendarGridPointerDown(event: PointerEvent & { currentTarget: E
   doc.addEventListener("pointerup", up, true);
   doc.addEventListener("pointercancel", up, true);
   root.addEventListener("touchmove", move, { passive: false, capture: true });
+  // usePress: iOS takes a tap and a hold right after it for a selection of the number. Elsewhere the prevented mousedown does it.
+  disableTextSelection();
   p.cleanup = () => {
+    restoreTextSelection();
     doc.removeEventListener("pointerup", up, true);
     doc.removeEventListener("pointercancel", up, true);
     root.removeEventListener("touchmove", move, true);
   };
+}
+
+/** Rivet: the press on a day turned out to be something else (a swipe): it selects nothing. */
+export function dropCalendarPress(state: AnyCalendarState): void {
+  if (press?.state !== state) return;
+  clearTimeout(press.timer);
+  press.cleanup();
+  press = null;
+  state.pressedCell.set(null);
 }
 
 function isCellInvalid(state: AnyCalendarState, date: CalendarDate): boolean {
@@ -611,6 +633,8 @@ export function calendarGridPointerOver(event: PointerEvent, state: AnyCalendarS
   if (state.mode !== "range") return;
   if (event.pointerType === "touch" && !untrack(state.dragging)) return;
   const date = dateOfCell(state, cell);
+  // usePress onPressEnd: the pointer has left the pressed day. Back on it, it drags and is no press.
+  if (press?.state === state && !isSameDay(date, press.date)) press.anchorPressed = press.boundaryPressed = false;
   if (!selectable(state, date)) return;
   highlightDate(state, date);
   if (untrack(state.anchor)) focusCell(state, rootOf(cell), false);
@@ -765,8 +789,35 @@ export interface CalendarHeadingFormatOptions {
 export interface CalendarHeadingProps {
   /** Offset from the visible range start (multi-month calendars). */
   offset?: DateDuration;
-  /** Format of the heading. */
-  format?: CalendarHeadingFormatOptions;
+  /** Format of the heading. Rivet: `"months"`: a range of weeks or days in few words, `rangeInMonths`. */
+  format?: CalendarHeadingFormatOptions | "months";
+}
+
+/** `de`, `р.`, `г.`: words between a month and its year. Not the signs of Chinese, Japanese and Korean, which belong to the numbers. */
+const WORDS = /[\p{L}\p{M}][\p{L}\p{M}.]*/gu;
+const SIGNS = /[\p{sc=Han}\p{sc=Hangul}\p{sc=Hira}\p{sc=Kana}]/u;
+/** Rivet: the months a range of days is in, short: "Dec 2026 – Jan 2027", "Sep – Oct 2026", inside one month "December 2026". */
+export function rangeInMonths(state: AnyCalendarState, start: CalendarDate, end: CalendarDate): string {
+  const options = { year: "numeric", era: getEraFormat(start) || getEraFormat(end), calendar: start.calendar.identifier, timeZone: state.timeZone } as const;
+  const from = start.toDate(state.timeZone);
+  if (isSameMonth(start, end)) return getDateFormatter(state.locale, { ...options, month: "long" }).format(from);
+  const parts = getDateFormatter(state.locale, { ...options, month: "short" }).formatRangeToParts(from, end.toDate(state.timeZone));
+  const last = parts.findLastIndex((part) => part.source === "startRange");
+  // The same year is said once, after both months. Not every locale does so by itself.
+  const [year, other] = parts.flatMap(({ type }, i) => (type === "year" ? [i] : []));
+  const isTwice = other !== undefined && year === last && parts[year]!.value === parts[other]!.value;
+  const isWord = (i: number): boolean => parts[i]?.type === "literal" && !SIGNS.test(parts[i]!.value);
+  let text = "";
+  parts.forEach(({ value }, i) => {
+    if (isTwice && (i === year || (i === year! - 1 && isWord(i)))) return;
+    if (!isWord(i)) return void (text += value);
+    const bare = value.replace(WORDS, "");
+    // "thg 12/2026": two numbers would become one.
+    const isNumber = !bare.trim() && /\p{Nd}$/u.test(text) && /^\p{Nd}/u.test(parts[i + 1]?.value ?? "");
+    // What stands between the two months may be a word.
+    text += isNumber ? "/" : i === last + 1 && !bare.trim() ? value : bare.replace(/\s+/gu, " ");
+  });
+  return text.replace(/\s+(?=\s)/gu, "").trim();
 }
 
 /** useCalendarHeading: the heading text of the month at `offset`. Reads the visible range. */
@@ -774,8 +825,10 @@ export function calendarHeadingProps(options: CalendarHeadingProps, state: AnyCa
   const range = visibleRange(state);
   let startDate = range.start;
   if (options.offset) startDate = startDate.add(options.offset);
-  const isDays = state.visibleDuration.days || state.visibleDuration.weeks;
-  const format = options.format;
+  const { days, weeks } = state.visibleDuration;
+  const isDays = days || weeks;
+  if (options.format === "months" && (weeks || (days && days > 1))) return rangeInMonths(state, startDate, range.end);
+  const format = options.format === "months" ? undefined : options.format;
   const formatter = getDateFormatter(state.locale, {
     day: format?.day || (isDays ? "numeric" : undefined),
     month: format?.month || "long",
@@ -993,6 +1046,18 @@ export function calendarCellProps(props: AriaCalendarCellProps, state: AnyCalend
     const range = highlightedRange(state);
     return !!range && isSameDay(date(), range.end);
   };
+  /** Rivet: first and last day are neighbours in one week of one month, and this is one of them. */
+  const isPaired = () => {
+    if (isOutsideMonth || !(isSelectionStart() || isSelectionEnd())) return false;
+    const { start, end } = highlightedRange(state)!;
+    const { days, weeks } = state.visibleDuration;
+    return (
+      isSameDay(start.add({ days: 1 }), end) &&
+      getDayOfWeek(end, state.locale, state.firstDayOfWeek) > 0 &&
+      (!!days || !!weeks || isSameMonth(start, end)) &&
+      [start, end].every((day) => !isCellDisabled(state, day) && !isCellUnavailable(state, day))
+    );
+  };
   const isOutsideVisibleRange = () => {
     const range = visibleRange(state);
     return date().compare(range.start) < 0 || date().compare(range.end) > 0;
@@ -1039,6 +1104,7 @@ export function calendarCellProps(props: AriaCalendarCellProps, state: AnyCalend
       "data-selected": () => flag(isSelected()),
       "data-selection-start": () => flag(isSelectionStart()),
       "data-selection-end": () => flag(isSelectionEnd()),
+      ...(state.mode === "range" ? { "data-selection-pair": () => flag(isPaired()) } : {}),
       "data-invalid": () => flag(isInvalid()),
       "data-today": () => flag(isToday()),
     },
@@ -1141,7 +1207,8 @@ export function calendarGridProps(props: AriaCalendarGridProps, state: AnyCalend
       "aria-multiselectable": flag(multiselectable),
     },
     headerProps: { "aria-hidden": "true" },
-    weekDays: () => weekDays(state, weekdayStyle, startDate()),
+    // The names depend on the first date only where days are shown: a month change leaves the weekdays alone.
+    weekDays: () => weekDays(state, weekdayStyle, state.visibleDuration.days ? startDate() : undefined),
     weeksInMonth: () => getWeeksInMonthOf(state, startDate()),
   };
 }

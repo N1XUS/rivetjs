@@ -13,6 +13,8 @@ export interface MeterAria {
   meterProps: ProgressBarAttrs;
   /** Props for the meter's visual label (if any). */
   labelProps: { id?: string };
+  /** See `ProgressBarAria.textAt`. */
+  textAt: (percentage: number) => string | undefined;
 }
 
 /**
@@ -25,5 +27,6 @@ export function meterProps(props: AriaMeterProps, locale?: string): MeterAria {
   return {
     meterProps: { ...bags.progressBarProps, role: "meter" },
     labelProps,
+    textAt: bags.textAt,
   };
 }

@@ -155,8 +155,17 @@ function VirtualizerView(props: {
 }
 
 /** The keyed `For` of the rendered views below `parent` (the root / a section / a table body). */
-function viewRows(model: VirtualizerModel<unknown, unknown>, parent: unknown, views: () => VirtualView<unknown>[], renderer: CollectionRenderer): unknown {
-  const order = () => rowOrder(model, parent, views());
+function viewRows(
+  model: VirtualizerModel<unknown, unknown>,
+  parent: unknown,
+  views: () => VirtualView<unknown>[],
+  renderer: CollectionRenderer,
+  beforeRows?: () => void,
+): unknown {
+  const order = () => {
+    beforeRows?.();
+    return rowOrder(model, parent, views());
+  };
   return (
     <For each={order} by={(key: Key) => key}>
       {(key: () => Key) => <VirtualizerView model={model} renderer={renderer} viewKey={untrack(key)} views={views} />}
@@ -200,7 +209,7 @@ export function VirtualizerRoot(props: { link: VirtualizerLink<any>; root: Colle
   const rootViews = () => visibleViews(model);
   return (
     <div role="presentation" class="rv-Virtualizer-content" style={contentStyle(model)}>
-      {viewRows(model, ROOT_VIEW, rootViews, renderer) as never}
+      {viewRows(model, ROOT_VIEW, rootViews, renderer, root.beforeRows) as never}
     </div>
   );
 }
@@ -213,7 +222,7 @@ export function VirtualizerBranch(props: { link: VirtualizerLink<any>; branch: C
   // A part rendered outside the window (no root yet): render its children as the default renderer would.
   if (!model) return DefaultCollectionRenderer.CollectionBranch(props.branch);
   const parentKey = props.branch.parent.key;
-  return viewRows(model, parentKey, () => childViews(model, parentKey), renderer);
+  return viewRows(model, parentKey, () => childViews(model, parentKey), renderer, props.branch.beforeRows);
 }
 
 /**

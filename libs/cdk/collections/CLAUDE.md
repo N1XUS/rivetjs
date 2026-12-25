@@ -75,6 +75,7 @@ Collection model: Rivet DOM-as-collection helpers + `createSelection`, React Sta
 - Parity table: `docs/design/specs/2026-10-05-collections-parity.md`
 
 ## Rules / invariants
+- `CollectionBranchProps.beforeRows` (Rivet): called in the `each` accessor right before the rows change (`TableBody` `beforeRowsChange`); custom branches pass it on.
 - Never capture a `ListCollection` / `SelectionManager` instance in a resumable closure; capture the serializable state, rebuild per event (`listSelectionManager(state)`)
 - `SelectionModel` is client-only; resumable component selection = `../selection/state.ts` signals
 - `index.ts` keys compare as strings (`sameKey`): `data-key` is a string, state keys may be numbers
@@ -109,3 +110,4 @@ Collection model: Rivet DOM-as-collection helpers + `createSelection`, React Sta
 - `docs/design/specs/2026-10-05-collections-parity.md`
 - `builder.ts` `capitalize` (@internal) is `""`-safe (the dev type-mismatch message threw a TypeError over the real error; FIX2-CDK 2026-11-01).
 - `grid.ts` `GridCollection`: `size` / iterator / `getFirstKey` / `getLastKey` read `rows` directly (no array copy per call; FIX2-CDK 2026-11-01).
+- Rivet (2026-12-24): `CollectionRootProps.beforeRows` runs right before the rows' elements may change: built mode through `renderNodes`, live mode through `CollectionScope.beforeRows` (rows of the host itself).

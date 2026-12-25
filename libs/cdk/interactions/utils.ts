@@ -153,7 +153,7 @@ export const nonTextInputTypes: ReadonlySet<string> = new Set(["checkbox", "radi
 
 // --- preventFocus guard (preventFocus itself: `./press-core.ts`, its only user) ------------------------
 
-/** Set while `preventFocus` (`./press-core.ts`, usePress `preventFocusOnPress`) swallows the focus events it causes (focus-visible ignores them). */
+/** Set while `preventFocus` (`./press-core.ts`, usePress `preventFocusOnPress`) swallows the focus events it causes, and while a copy (`../clipboard`) borrows focus (focus-visible ignores them). */
 export const focusGuard = { ignore: false };
 
 // --- Events -----------------------------------------------------------------------------------------

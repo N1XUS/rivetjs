@@ -65,11 +65,12 @@ import {
   type StyleOrFunction,
 } from "../slots/index.tsx";
 import { dialogBlur, dialogFocus, dialogProps, dialogTitleWarning, type AriaDialogProps } from "./behaviour.tsx";
-import { DialogContext, type DialogContextValue } from "./contexts.ts";
+import { DialogContext, dialogFolds, type DialogCloseOptions, type DialogContextValue } from "./contexts.ts";
 import { renderPropsOf } from "../slots/index.tsx";
 import { hasLive, liveOptions } from "../utils/live.tsx";
 
 export { DialogContext, OverlayTriggerStateContext };
+export type { DialogCloseOptions };
 
 export interface DialogTriggerProps extends OverlayTriggerProps {
   children?: Content;
@@ -91,8 +92,11 @@ export interface DialogTriggerProps extends OverlayTriggerProps {
 }
 
 export interface DialogRenderProps {
-  /** Closes the dialog (the overlay state of the nearest DialogTrigger / Modal / Popover). */
-  close: () => void;
+  /**
+   * Closes the dialog (the overlay state of the nearest DialogTrigger / Modal / Popover). In a modal with a `motion`, `into` names what
+   * the dialog has changed: it closes into that.
+   */
+  close: { (): void; (options: DialogCloseOptions): void };
 }
 
 export interface DialogProps
@@ -343,8 +347,13 @@ export function Dialog(inProps: DialogProps) {
   const labelledBy = () => (ariaLabel ? undefined : (d["aria-labelledby"]() ?? read(contextLabelledBy)));
 
   // One local arrow (R2: render props capture it), not `state ? f : g`.
-  const close = () => {
-    if (state) closeOverlay(state);
+  const close = (options?: DialogCloseOptions) => {
+    if (!state) return;
+    const { into, isRemoved } = options ?? {};
+    // A row that is deleted is gone when the modal closes: where it was is read now.
+    const element = isRemoved && (typeof into === "function" ? into() : into);
+    if (into) dialogFolds.set(state, { into, isRemoved, box: element ? element.getBoundingClientRect() : undefined });
+    closeOverlay(state);
   };
   const rp = renderPropsOf(props, { defaultClassName: "rv-Dialog", values: { close } });
 

@@ -199,6 +199,137 @@ describe("Lightbox: swipe + pull (house motion)", () => {
     await settled();
   });
 
+  it("settles like the gallery of a phone: half the way in 0.11 s, a soft end", async () => {
+    await open();
+    const el = q("[data-lightbox-slide][data-current]")!;
+    const { left, width, top, height } = container().getBoundingClientRect();
+    const x = left + width / 2,
+      y = top + height / 2;
+    pointer(el, "pointerdown", x, y);
+    for (let i = 1; i <= 6; i++) pointer(el, "pointermove", x - 50 * i, y);
+    // Held still, so it starts without speed.
+    await sleep(120);
+    pointer(el, "pointermove", x - 300, y);
+    pointer(el, "pointerup", x - 300, y);
+    await flush();
+    expect(current()).toBe("image2");
+    const [way] = q("[data-lightbox-carousel]")!.getAnimations();
+    way!.pause();
+    const at = (ms: number) => {
+      way!.currentTime = ms;
+      return new DOMMatrixReadOnly(getComputedStyle(q("[data-lightbox-carousel]")!).transform).e;
+    };
+    const all = at(0);
+    // Measured in the Photos app: 0.56 of the way is left after 100 ms, 0.2 after 200, 0.06 after 300.
+    expect(at(100) / all).toBeCloseTo(0.56, 1);
+    expect(at(200) / all).toBeCloseTo(0.2, 1);
+    expect(at(300) / all).toBeGreaterThan(0.04);
+    // 40 px of black to the next picture; the slides are 16 px away from both sides of the screen.
+    expect(all).toBeCloseTo(width - 32 + 40 - (300 - 8), 0);
+    way!.play();
+    await settled();
+  });
+
+  for (const pause of [0, 60, 130, 220]) {
+    it(`every quick swipe is a page, also when it catches the one before (${pause} ms between them)`, async () => {
+      await open();
+      const seen: (string | undefined)[] = [];
+      for (let i = 0; i < 4; i++) {
+        await drag(-130, 0, 5, 14);
+        seen.push(current());
+        await sleep(pause);
+      }
+      expect(seen).toEqual(["image2", "image3", "image4", "image5"]);
+      await settled();
+      expect(current()).toBe("image5");
+    });
+  }
+
+  it("shows pictures all the way, also when quick swipes leave the track pages behind", async () => {
+    await open();
+    const { left, width } = container().getBoundingClientRect();
+    let isLooking = true;
+    let empty = 0;
+    let far = 0;
+    const look = () => {
+      const boxes = [...document.querySelectorAll("[data-lightbox-slide]")].map((slide) => slide.getBoundingClientRect());
+      // The black between two pictures is 40 px: one of these points is always on a picture.
+      const seen = [-60, 0, 60].some((x) => boxes.some((box) => box.left <= left + width / 2 + x && box.right >= left + width / 2 + x));
+      if (!seen) empty++;
+      far = Math.max(far, Math.abs(Number(/translate3d\((-?[\d.]+)px/.exec(transform())?.[1] ?? 0)) / width);
+      if (isLooking) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+    for (let i = 0; i < 12; i++) await drag(-140, 0, 2, 1);
+    await settled();
+    isLooking = false;
+    expect(far).toBeGreaterThan(2.6);
+    expect(empty).toBe(0);
+    // At rest only the ones close by.
+    expect(document.querySelectorAll("[data-lightbox-slide]").length).toBeLessThanOrEqual(5);
+  });
+
+  it("a page that is caught never steps back: it stops where the next frame would show it", async () => {
+    await open();
+    const { width } = container().getBoundingClientRect();
+    // A clock of its own: Safari shows a running animation ahead of `performance.now()`, Chrome does not.
+    const clock = vi.spyOn(performance, "now").mockReturnValue(1000);
+    try {
+      await drag(-130, 0, 5, 14);
+      const track = q("[data-lightbox-carousel]")!;
+      const way = (track.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes().map((frame) => new DOMMatrixReadOnly(String(frame.transform)).m41);
+      clock.mockReturnValue(1100);
+      const el = q("[data-lightbox-slide][data-current]")!;
+      pointer(el, "pointerdown", width / 2, 200);
+      // 100 ms are six frames.
+      expect(way[6]! - way[7]!).toBeGreaterThan(10);
+      expect(new DOMMatrixReadOnly(transform()).m41).toBeCloseTo(way[7]!, 0);
+      pointer(el, "pointerup", width / 2, 200);
+    } finally {
+      clock.mockRestore();
+    }
+    await settled();
+  });
+
+  it("a quick swipe back catches a page on its way and brings back the one before", async () => {
+    await open();
+    await drag(-130, 0, 5, 14);
+    expect(current()).toBe("image2");
+    await sleep(60);
+    await drag(130, 0, 5, 14);
+    expect(current()).toBe("image1");
+    await settled();
+  });
+
+  for (const pause of [10, 60, 110])
+    it(`a page that was caught and is put down slowly goes where it is nearest (caught after ${pause} ms)`, async () => {
+      await open();
+      const { width } = container().getBoundingClientRect();
+      await drag(-130, 0, 5, 14);
+      await sleep(pause);
+      const el = q("[data-lightbox-slide][data-current]")!;
+      pointer(el, "pointerdown", width / 2, 200);
+      for (let i = 1; i <= 6; i++) {
+        pointer(el, "pointermove", width / 2 - i, 200);
+        await sleep(20);
+      }
+      const x = Number(/translate3d\((-?[\d.]+)px/.exec(transform())![1]);
+      pointer(el, "pointerup", width / 2 - 6, 200);
+      await flush();
+      expect(current()).toBe(x > (width - 32 + 40) / 2 ? "image1" : "image2");
+      await settled();
+    });
+
+  it("the last pixels of a swipe do not take the next gesture", async () => {
+    const isOpen = await open({ controller: { closeOnPullDown: true } });
+    await drag(-300, 0);
+    const left = () => Math.abs(new DOMMatrixReadOnly(getComputedStyle(q("[data-lightbox-carousel]")!).transform).e);
+    await until(() => left() < 7);
+    expect(left()).toBeGreaterThan(0);
+    await drag(0, 200);
+    expect(isOpen()).toBe(false);
+  });
+
   it("a short slow drag cancels and springs back", async () => {
     await open({ animation: { swipe: 50 } });
     await drag(-60, 0, 6, 30);
@@ -222,7 +353,7 @@ describe("Lightbox: swipe + pull (house motion)", () => {
     expect(current()).toBe("image1");
   });
 
-  it("pull down closes past 60 px (closeOnPullDown); a short pull springs back", async () => {
+  it("pull down closes past 110 px, speed included (closeOnPullDown); a short pull springs back", async () => {
     const isOpen = await open({ controller: { closeOnPullDown: true } });
     await drag(0, 40);
     expect(isOpen()).toBe(true);

@@ -37,6 +37,7 @@ import {
   type FormValidationState,
   type MaybeAccessor,
 } from "@rivetjs/cdk/state/form-validation";
+import { cachedIntl } from "../i18n/intl-cache.ts";
 import { NumberFormatter } from "./NumberFormatter.ts";
 import { NumberParser } from "./NumberParser.ts";
 
@@ -74,9 +75,16 @@ export interface NumberFieldProps extends FormValidationOptions<number> {
    * @default 'snap'
    */
   commitBehavior?: "snap" | "validate";
+  /**
+   * Rivet: words for a value, for numbers that mean something else: `(value) => (value === 0 ? "Off" : undefined)`. They are what a
+   * step announces; without them the number is. The input keeps the number, so that it can be typed.
+   */
+  valueLabel?: (value: number) => string | undefined;
 }
 
 export interface NumberFieldStateOptions extends NumberFieldProps {
+  /** Rivet: id of the element that shows `valueLabel`. It describes the input while there are words. */
+  valueLabelId?: string;
   /**
    * The locale that should be used for parsing.
    *
@@ -101,6 +109,8 @@ export interface NumberFieldState {
   readonly isDisabled: MaybeAccessor<boolean | undefined> | undefined;
   readonly isReadOnly: MaybeAccessor<boolean | undefined> | undefined;
   readonly commitBehavior: "snap" | "validate";
+  readonly valueLabel: ((value: number) => string | undefined) | undefined;
+  readonly valueLabelId: string | undefined;
   /** Whether `value` is controlled (upstream `value !== undefined`). */
   readonly controlled: boolean;
   /** A plain or accessor controlled value: `value` is never written (changes only fire `onChange`). */
@@ -144,6 +154,8 @@ export function createNumberFieldState(props: NumberFieldStateOptions): NumberFi
       isDisabled: props.isDisabled,
       isReadOnly: props.isReadOnly,
       commitBehavior,
+      valueLabel: props.valueLabel,
+      valueLabelId: props.valueLabelId,
     } as NumberFieldState;
 
     let defaultValue = props.defaultValue ?? NaN;
@@ -238,6 +250,23 @@ export function inputValue(state: NumberFieldState): string {
  */
 export function formattedValue(state: NumberFieldState): string {
   return format(state, committedValue(state));
+}
+
+/** Rivet (no upstream member): any value as the field writes it. */
+export const formatNumber = (state: NumberFieldState, value: number): string => format(state, value);
+
+/** Rivet (no upstream member): the decimal sign of the field's locale. */
+export const decimalSign = (state: NumberFieldState): string =>
+  cachedIntl(Intl.NumberFormat, read(state.locale), {})
+    .formatToParts(0.5)
+    .find((part) => part.type === "decimal")?.value ?? ".";
+
+/** Rivet (no upstream member): the words for the committed value (`valueLabel`), `undefined` when it is a plain number. */
+export function valueWords(state: NumberFieldState): string | undefined {
+  const { valueLabel } = state;
+  if (!valueLabel) return undefined;
+  const value = committedValue(state);
+  return isNaN(value) ? undefined : valueLabel(value);
 }
 
 /**
@@ -373,7 +402,7 @@ export function commit(state: NumberFieldState, overrideValue?: string): void {
   });
 }
 
-function safeNextStep(state: NumberFieldState, operation: "+" | "-", minMax: number = 0): number {
+function safeNextStep(state: NumberFieldState, operation: "+" | "-", minMax: number = 0, count = 1): number {
   const prev = numberValue(state);
   const step = clampStep(state);
   const min = minValue(state),
@@ -392,15 +421,24 @@ function safeNextStep(state: NumberFieldState, operation: "+" | "-", minMax: num
       return newValue;
     }
 
-    return snapValueToStep(handleDecimalOperation(operation, prev, step), min, max, step);
+    return snapValueToStep(handleDecimalOperation(operation, prev, count === 1 ? step : step * count), min, max, step);
   }
 }
 
-/** Increments the current input value to the next step boundary, and fires `onChange`. */
-export function increment(state: NumberFieldState): void {
+/** Rivet (no upstream member): the value `count` steps away from `from`, inside the bounds and on a step. */
+export function valueAfterSteps(state: NumberFieldState, from: number, count: number): number {
+  return untrack(() => {
+    const step = clampStep(state);
+    const start = isNaN(from) ? (minValue(state) ?? 0) : from;
+    return snapValueToStep(handleDecimalOperation("+", isNaN(start) ? 0 : start, step * count), minValue(state), maxValue(state), step);
+  });
+}
+
+/** Increments the current input value to the next step boundary, and fires `onChange`. Rivet: `count` steps at once (a held button). */
+export function increment(state: NumberFieldState, count = 1): void {
   untrack(() => {
     syncInputValue(state);
-    const newValue = safeNextStep(state, "+", minValue(state));
+    const newValue = safeNextStep(state, "+", minValue(state), count);
 
     // if we've arrived at the same value that was previously in the state, the
     // input value should be updated to match
@@ -415,11 +453,11 @@ export function increment(state: NumberFieldState): void {
   });
 }
 
-/** Decrements the current input value to the next step boundary, and fires `onChange`. */
-export function decrement(state: NumberFieldState): void {
+/** Decrements the current input value to the next step boundary, and fires `onChange`. Rivet: `count` steps at once (a held button). */
+export function decrement(state: NumberFieldState, count = 1): void {
   untrack(() => {
     syncInputValue(state);
-    const newValue = safeNextStep(state, "-", maxValue(state));
+    const newValue = safeNextStep(state, "-", maxValue(state), count);
 
     if (newValue === committedValue(state)) {
       state.input.set(format(state, newValue));

@@ -224,9 +224,11 @@ export function syncModalityFromFocus(target: Element | null): void {
   g.currentPointerType = visible ? "keyboard" : "mouse";
 }
 
-/** Whether keyboard focus is visible (modality is not pointer). */
+/** Whether keyboard focus is visible (modality is not pointer). Nothing tracked yet: the resume loader's record decides. */
 export function isFocusVisible(): boolean {
-  return g.currentModality !== "pointer";
+  if (g.currentModality !== null) return g.currentModality !== "pointer";
+  const last = (globalThis as { __rvIM?: unknown }).__rvIM;
+  return last !== "mouse" && last !== "pen" && last !== "touch";
 }
 
 export function getInteractionModality(): Modality | null {

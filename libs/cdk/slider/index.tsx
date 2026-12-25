@@ -30,7 +30,7 @@
  * governing permissions and limitations under the License.
  */
 import { createContext, signal, untrack, useContext } from "@rivetjs/reactivity";
-import { ref as createRef } from "@rivetjs/runtime/dom";
+import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot, renderSlot } from "@rivetjs/runtime/slot";
 import { useLocale } from "../i18n/index.ts";
@@ -77,6 +77,8 @@ import {
 } from "./state.ts";
 import {
   sliderProps,
+  sliderRemember,
+  sliderShown,
   sliderThumbBlur,
   sliderThumbFocus,
   sliderThumbInputChange,
@@ -87,16 +89,14 @@ import {
   sliderThumbMove,
   sliderThumbMoveEnd,
   sliderThumbMoveStart,
-  sliderThumbPointerDown,
+  sliderThumbPress,
   sliderThumbProps,
   isSliderThumbDisabled,
-  sliderThumbTouchStart,
   sliderTrackMouseDown,
   sliderTrackMove,
   sliderTrackMoveEnd,
   sliderTrackMoveStart,
-  sliderTrackPointerDown,
-  sliderTrackTouchStart,
+  sliderTrackPress,
   type AriaSliderProps,
   type AriaSliderThumbOptions,
   type AriaSliderThumbProps,
@@ -104,6 +104,8 @@ import {
 
 export * from "./state.ts";
 export * from "./behaviour.tsx";
+export { sliderMotion } from "./motion.ts";
+export type { SliderChange, SliderMotion, SliderMotionOptions, SliderStand } from "./motion.ts";
 
 type Bag = Record<string, unknown>;
 
@@ -139,6 +141,8 @@ export interface SliderProps<T = number | number[]>
   class?: RenderProps<SliderRenderProps>["class"];
   /** The display format of the value label. */
   formatOptions?: Intl.NumberFormatOptions;
+  /** Rivet: the words for a value, in the output and for screen readers. Wins over `formatOptions`. */
+  valueLabel?: (value: number) => string;
   ref?: RefValue<HTMLDivElement>;
 }
 
@@ -196,6 +200,10 @@ function slider<T extends number | number[]>(merged: SliderProps<T>, ref: RefVal
   const { children: _children, class: _class, style: _style, ref: _ref, slot: _slot, render: _render, ...hookProps } = merged as SliderProps<T> & Bag;
   const aria: AriaSliderProps<T> = { ...(hookProps as AriaSliderProps<T>), label: initialLabel, direction };
   const { groupProps, trackProps, labelProps, outputProps } = sliderProps(aria, state);
+  if (state.motion) {
+    const first = sliderRemember(state);
+    clientEffect(() => sliderShown(document, state, direction, first), { when: "interaction" });
+  }
 
   // RA re-renders with `label: false` when no Label renders: the group is then labelled by its own props only.
   const labelledBy = groupProps["aria-labelledby"] as string | undefined;
@@ -216,10 +224,9 @@ function slider<T extends number | number[]>(merged: SliderProps<T>, ref: RefVal
     {
       ...trackProps,
       onMouseDown: (e: MouseEvent) => sliderTrackMouseDown(e, aria, state, e.currentTarget as Element),
-      onPointerDown: (e: PointerEvent) => sliderTrackPointerDown(e, aria, state, e.currentTarget as Element),
-      onTouchStart: (e: TouchEvent) => sliderTrackTouchStart(e, aria, state, e.currentTarget as Element),
+      onPointerDown: (e: PointerEvent) => sliderTrackPress(e, aria, state, move.onPointerDown as (e: PointerEvent) => void),
     },
-    move,
+    { onKeyDown: move.onKeyDown },
   );
 
   const values: SliderRenderProps = { orientation: () => sliderOrientation(state), isDisabled: () => isSliderDisabled(state), state };
@@ -513,11 +520,14 @@ function sliderThumb(props: SliderThumbProps) {
   const live = typeof opts.isDisabled === "function" || !!state.disabled;
   const interactions: Bag =
     live || !isDisabled
-      ? mergeProps({ onKeyDown: (e: KeyboardEvent) => sliderThumbKeyDown(e, opts, state) }, move, {
-          onMouseDown: (e: MouseEvent) => sliderThumbMouseDown(e, opts, state),
-          onPointerDown: (e: PointerEvent) => sliderThumbPointerDown(e, opts, state),
-          onTouchStart: (e: TouchEvent) => sliderThumbTouchStart(e, opts, state),
-        })
+      ? mergeProps(
+          { onKeyDown: (e: KeyboardEvent) => sliderThumbKeyDown(e, opts, state) },
+          {
+            onKeyDown: move.onKeyDown,
+            onMouseDown: (e: MouseEvent) => sliderThumbMouseDown(e, opts, state),
+            onPointerDown: (e: PointerEvent) => sliderThumbPress(e, opts, state, move.onPointerDown as (e: PointerEvent) => void),
+          },
+        )
       : {};
 
   const { focusProps, isFocusVisible } = useFocusRing();

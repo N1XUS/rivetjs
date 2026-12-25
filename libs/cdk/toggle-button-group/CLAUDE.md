@@ -29,6 +29,8 @@ RAC `ToggleButtonGroup`: `ToggleButton`s with `id`s in single (`role="radiogroup
 - Live props (P5): class / style / children via `renderPropsOf(merged, …)` (untracked)
 - Live `disallowEmptySelection` (LIVE-SWEEP round 2): a getter on `live` (own prop, else context); `toggleKey` reads `isEmptySelectionDisallowed(state)` (untracked). Read once: `selectionMode` (roles + selection model), `id`, handlers, `defaultSelectedKeys` / `defaultSelectedKey`
 
+- `motion` (Rivet, `../selection-mark`): `attachGroupMotion` = the indicator of a group with one choice glides and can be pulled; `attachToggleMotion` = chosen buttons that paint themselves, one or several (ui ToggleButtonGroup); `startGroupMotion` = effect before the children; no `motion`, no import
+
 ## Gotchas
 - `render` (RAC DOMRenderProps): `if (render) return render(attrs, renderProps)` before the compiled element; reactive attrs are accessors, handlers inline arrows; tests `tests/render-forms.browser.test.tsx`; toolbar handlers bubble (see `../toolbar/behaviour.ts` header), not capture
 

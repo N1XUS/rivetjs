@@ -84,6 +84,8 @@ export interface ListData {
   router?: Router | undefined;
   /** Rivet (RAC SelectableCollectionContext `filter`): live options hide themselves when it rejects them. */
   filter?: ((textValue: string, node: Node<unknown>) => boolean) | undefined;
+  /** Rivet: called right before options of a section or filtered ones change (`beforeRowsChange` of the ListBox). */
+  beforeRows?: (() => void) | undefined;
 }
 
 /** react-aria `getItemId`: the option element id. */

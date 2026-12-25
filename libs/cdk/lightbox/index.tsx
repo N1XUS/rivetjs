@@ -12,18 +12,21 @@
 //   the Thumbnails strip takes its side's area (YARL shrinks the carousel by the thumbnails size); toolbar, navigation and
 //   captions are absolutely positioned (not grid items).
 // - Slides render as absolutely positioned boxes at `inset-inline-start: offset × (100% + spacing)` (RTL mirrors), the
-//   track moves with the house motion (`./behaviour.ts`); 2 × preload + 1 slides in the DOM, keyed by global position.
+//   track moves with springs (`./behaviour.ts`); 2 × preload + 1 slides in the DOM, keyed by global position.
 // - Media sizing is CSS only (no measurement): slides are size containers, media fit with `max-width` / `max-height`
-//   (images) or `cqw` / `cqh` boxes (video, embed, PDF); image `sizes` = `min(100vw, <ratio>vh)` unless given.
+//   (images without a small version and without `motion`) or `cqw` / `cqh` boxes (all others); image `sizes` = `min(100vw, <ratio>vh)` unless given.
+// - `motion` (`./motion.ts`, 0 bytes unless imported): a picture comes out of its small version on the page. Around an image are four boxes
+//   for that, `display: contents` at rest; the server and the browser render the same.
 // - Icons: headless — buttons render their children (the styled layer passes lucide icons); YARL's SVG icons dropped.
 // - Resumable: a closed lightbox renders only the overlay anchor; slides data must serialize (plain objects). Inline
 //   (`./inline`) server-renders the view; its browser-only listeners install on the first pointer / focus.
 import { computed, createContext, onCleanup, signal, untrack, useContext } from "@rivetjs/reactivity";
-import { For, Provider, Show, clientEffect } from "@rivetjs/runtime/dom";
+import { For, Provider, Show, clientEffect, ref } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { StyleObject } from "@rivetjs/runtime/style";
 import { isSlot, renderSlot } from "@rivetjs/runtime/slot";
-import { Modal, ModalOverlay } from "../modal/index.tsx";
+import { reducesMotion } from "../gestures/utils.ts";
+import { Modal, ModalOverlay, type DialogMotion } from "../modal/index.tsx";
 import { OverlayTriggerStateContext } from "../overlay/contexts.ts";
 import { createOverlayTriggerState, type OverlayTriggerProps } from "../state/overlays.ts";
 import { dataBool } from "../utils/data-attrs.tsx";
@@ -54,15 +57,19 @@ import {
   translateLabel,
   translateSlideCounter,
   type LightboxLabel,
+  type LightboxOrigin,
   type LightboxSlide,
   type LightboxSlideImage,
   type LightboxState,
   type LightboxStateProps,
+  smallSource,
 } from "./state.ts";
+import type { LightboxMotion } from "./motion.ts";
 import { liveOptions } from "../utils/live.tsx";
 
 export * from "./state.ts";
 export * from "./behaviour.ts";
+export type { LightboxMotion };
 
 /* ------------------------------------------------------------------------------------------------
  * Contexts
@@ -108,6 +115,13 @@ export interface LightboxProps extends LightboxStateProps, OverlayTriggerProps {
   containerClass?: string;
   /** Accessible name of the dialog. @default labels.Lightbox */
   "aria-label"?: string;
+  /** How it opens and closes: `lightboxMotion` of `@rivetjs/cdk/lightbox/motion`. Without it, CSS on `[data-entering]` / `[data-exiting]`. */
+  motion?: LightboxMotion;
+  /**
+   * With `motion`: what slide `index` comes out of and goes back to, the picture on the page or the element around it. Left out, the `<img>`
+   * of the page with the same address as the slide's `thumbnail`, `src` or `srcSet`; without one the lightbox fades.
+   */
+  origin?: LightboxOrigin;
   /** Parts (a render function: the content is created when the lightbox opens). Default: carousel, close, prev / next. */
   children?: Content | (() => Content);
 }
@@ -124,7 +138,11 @@ export function Lightbox(props: LightboxProps) {
     defaultOpen: props.defaultOpen,
     onOpenChange: props.onOpenChange,
   });
-  const state = createLightboxState(props, id, overlay);
+  const { motion } = props;
+  const state = createLightboxState(props, id, overlay, { motion, origin: props.origin });
+  // Open from the start: what is on the page is loaded like the rest of it.
+  if (untrack(overlay.isOpen)) state.isOrdered = false;
+  const attach = motion ? { motion: ((parts, source) => motion.attach(parts, source, state)) as DialogMotion } : {};
   const children = props.children;
   const cls = props.class ?? "rv-Lightbox",
     style = props.style,
@@ -142,6 +160,7 @@ export function Lightbox(props: LightboxProps) {
         class={overlayCls}
         style={(fade == null ? overlayStyle : { "--rv-lightbox-fade": `${fade}ms`, ...overlayStyle }) as never}
         data-lightbox-overlay=""
+        {...attach}
         onEnter={() => on.onEntering?.()}
         onExit={() => on.onExiting?.()}
       >
@@ -221,7 +240,9 @@ export function LightboxView(props: LightboxViewProps) {
       untrack(() => on.onEntered?.());
     });
     onCleanup(() => {
-      if (typeof document !== "undefined") on.onExited?.();
+      if (typeof document === "undefined") return;
+      state.isOrdered = true;
+      on.onExited?.();
     });
   }
   return (
@@ -398,9 +419,9 @@ export interface LightboxImageProps {
   style?: StyleObject;
   /** Extra `<img>` attributes (YARL `carousel.imageProps`). */
   imageProps?: JSX.IntrinsicElements["img"];
-  /** Content shown while loading (YARL `render.iconLoading`). */
+  /** Content shown while loading (YARL `render.iconLoading`). With a small picture in its place: after half a second, unless the counter shows it. */
   loading?: Content;
-  /** Content shown when the image failed (YARL `render.iconError`). */
+  /** Content shown when the image failed (YARL `render.iconError`). With a small picture: in its corner. */
   error?: Content;
   /** Class of the loading / error placeholder. @default "rv-LightboxPlaceholder" */
   placeholderClass?: string;
@@ -411,7 +432,33 @@ const maxOf = (values: number[]): number => {
   return Number.isFinite(max) ? max : 0;
 };
 
-/** An image slide: `srcset` / `sizes`, `object-fit`, loading / error placeholder, `onClick` (YARL `ImageSlide`). */
+/** The picture that waits and the one that is laid over it. */
+const REVEAL = 200;
+const REVEAL_REDUCED = 100;
+/** Loading for less than this is not worth a word. */
+const SLOW = 500;
+
+/** Four boxes around a picture that cut its opening while it flies (`./motion.ts`); no boxes at all otherwise. */
+function Frames(props: { children: Content }) {
+  const children = props.children;
+  return (
+    <div data-lightbox-frame="" style={{ display: "contents" }}>
+      <div data-lightbox-frame="" style={{ display: "contents" }}>
+        <div data-lightbox-frame="" style={{ display: "contents" }}>
+          <div data-lightbox-frame="" style={{ display: "contents" }}>
+            {renderSlot(children)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * An image slide: `srcset` / `sizes`, `object-fit`, loading / error placeholder, `onClick` (YARL `ImageSlide`). Rivet: the small picture
+ * (`thumbnail`, or what the page shows of it) stands there at once; the large one is loaded when the slide is open, then the ones next to it,
+ * and is laid over the small one when nothing moves.
+ */
 export function LightboxImage(props: LightboxImageProps) {
   const state = useLightbox();
   const ctx = useLightboxSlide();
@@ -424,6 +471,7 @@ export function LightboxImage(props: LightboxImageProps) {
     loading = props.loading,
     error = props.error,
     placeholderCls = props.placeholderClass ?? "rv-LightboxPlaceholder";
+  const { motion } = state;
   // Server-rendered images (inline) may load before the page resumes: assume complete and bind no load / error
   // handlers (a cold `load` would boot the page and replay per image); browser-created ones track their status.
   const browser = typeof document !== "undefined";
@@ -438,59 +486,206 @@ export function LightboxImage(props: LightboxImageProps) {
     .join(", ");
   const sizes =
     image.sizes ?? (srcSet ? (maxWidth && maxHeight && !cover ? `min(100vw, ${Math.round((maxWidth / maxHeight) * 1000) / 10}vh)` : "100vw") : undefined);
-  const boxStyle = cover
+  const on = state.on;
+  const isCurrent = (): boolean => position === undefined || position === state.globalIndex();
+
+  /* The small one. */
+  const shownOnPage = browser && motion ? untrack(() => motion.pictureOf(state, index)) : undefined;
+  const small = signal<string | undefined>(browser ? smallSource(image, shownOnPage) : undefined);
+  /** The shape of the picture, and how wide it is at most. Unknown: the picture gives the box its size. */
+  const shape = signal<{ ratio: number; width?: number } | undefined>(
+    maxWidth && maxHeight ? { ratio: maxWidth / maxHeight, width: maxWidth } : browser ? shapeOf(shownOnPage, !untrack(small) && !srcSet) : undefined,
+  );
+  /** The large one lies over it; then the small one is not needed any more. */
+  const isShown = signal(!untrack(small));
+  const isCovered = signal(!untrack(small));
+
+  /* The large one: the current slide first. */
+  const isStarted = signal(!browser || !state.isOrdered || untrack(isCurrent));
+  const large = ref<HTMLImageElement>();
+  if (browser && position !== undefined) {
+    if (state.isOrdered && untrack(isCurrent)) untrack(() => state.waiting.set(position));
+    // In the page from the start, and drawn again: a picture that was seen already does not wait behind its small one.
+    clientEffect(() => {
+      const element = large();
+      if (state.isOrdered || !element?.complete || !element.naturalWidth) return;
+      untrack(() => {
+        if (!maxWidth) shape.set(shapeOf(element, !srcSet));
+        status.set("complete");
+        isShown.set(true);
+        isCovered.set(true);
+      });
+    });
+    let was = false;
+    clientEffect(() => {
+      const isNow = isCurrent();
+      const now = status();
+      const isBack = isNow && !was;
+      was = isNow;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      untrack(() => {
+        if (!isNow || now === "complete" || (now === "error" && !isBack)) {
+          if (state.waiting() === position) state.waiting.set(undefined);
+          return;
+        }
+        // It failed before and is looked at again: another try.
+        if (now === "error") {
+          isStarted.set(false);
+          queueMicrotask(() => isStarted.set(true));
+          status.set("loading");
+        } else isStarted.set(true);
+        state.waiting.set(position);
+        timer = setTimeout(() => state.isSlow.set(true), SLOW);
+      });
+      return () => {
+        clearTimeout(timer);
+        if (isNow) untrack(() => state.isSlow.set(false));
+      };
+    });
+    clientEffect(() => {
+      if (isStarted() || state.waiting() !== undefined) return;
+      // Far away there is a small one to look at.
+      if (small() && Math.abs(position - state.globalIndex()) > 1) return;
+      let isAlive = true;
+      // The new current slide may not have said yet that it is loading.
+      queueMicrotask(() => {
+        if (isAlive && untrack(state.waiting) === undefined) isStarted.set(true);
+      });
+      return () => {
+        isAlive = false;
+      };
+    });
+    clientEffect(() => {
+      if (isShown() || status() !== "complete" || state.gesture() || state.isFlying()) return;
+      untrack(() => {
+        const element = large();
+        isShown.set(true);
+        if (element?.naturalWidth && !maxWidth) shape.set(shapeOf(element, !srcSet));
+        if (!element?.animate || !isCurrent()) return isCovered.set(true);
+        const reveal = element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reducesMotion() ? REVEAL_REDUCED : REVEAL });
+        reveal.onfinish = () => isCovered.set(true);
+      });
+    });
+    onCleanup(() => {
+      if (untrack(state.waiting) === position) state.waiting.set(undefined);
+    });
+  }
+
+  const isBoxed = !!motion || image.thumbnail !== undefined;
+  const plain = cover
     ? { width: "100%", height: "100%", objectFit: "cover" }
     : maxWidth && maxHeight
       ? { maxWidth: `min(${maxWidth}px, 100%)`, maxHeight: `min(${maxHeight}px, 100%)`, objectFit: "contain" }
       : { maxWidth: "100%", maxHeight: "100%", objectFit: "contain" };
-  const on = state.on;
-  return (
-    <>
-      <img
-        {...imageProps}
-        class={cls}
-        data-lightbox-zoomable=""
-        data-cover={dataBool(cover)}
-        data-status={status()}
-        draggable={false}
-        alt={image.alt ?? ""}
-        width={image.width}
-        height={image.height}
-        sizes={sizes}
-        srcSet={srcSet}
-        src={image.src}
-        style={{ ...boxStyle, minWidth: "0", minHeight: "0", userSelect: "none", ...style } as never}
-        onLoad={
-          browser
-            ? (event: Event) => {
-                const img = event.currentTarget as HTMLImageElement;
-                ("decode" in img ? img.decode() : Promise.resolve())
-                  .catch(() => {})
-                  .then(() => {
-                    if (img.isConnected) status.set("complete");
-                  });
-              }
-            : undefined
-        }
-        onError={browser ? () => status.set("error") : undefined}
-        onClick={() => {
-          if (position === undefined || position === untrack(state.globalIndex)) on.onClick?.({ index });
-        }}
-      />
-      <Show when={() => status() !== "complete" && (status() === "error" ? error !== undefined : loading !== undefined)}>
+  const boxed = (): Record<string, string> =>
+    cover || shape()
+      ? { width: "100%", height: "100%", objectFit: cover ? "cover" : "contain" }
+      : { maxWidth: "100cqw", maxHeight: "100cqh", objectFit: "contain" };
+  const box = (): Record<string, string> => {
+    const known = shape();
+    if (cover) return { width: "100%", height: "100%" };
+    if (!known) return {};
+    const { ratio, width } = known;
+    return { width: `min(100cqw, ${width ? `${width}px, ` : ""}calc(100cqh * ${ratio}))`, aspectRatio: String(ratio) };
+  };
+  const picture = () => (
+    <img
+      {...imageProps}
+      ref={large}
+      class={cls}
+      data-lightbox-zoomable={isBoxed ? undefined : ""}
+      data-cover={dataBool(cover)}
+      data-status={status()}
+      draggable={false}
+      alt={image.alt ?? ""}
+      width={image.width}
+      height={image.height}
+      sizes={sizes}
+      srcSet={isStarted() ? srcSet : undefined}
+      src={isStarted() ? image.src : undefined}
+      style={{ ...(isBoxed ? boxed() : plain), minWidth: "0", minHeight: "0", userSelect: "none", opacity: isShown() ? undefined : "0", ...style } as never}
+      onLoad={
+        browser
+          ? (event: Event) => {
+              const img = event.currentTarget as HTMLImageElement;
+              ("decode" in img ? img.decode() : Promise.resolve())
+                .catch(() => {})
+                .then(() => {
+                  if (img.isConnected) status.set("complete");
+                });
+            }
+          : undefined
+      }
+      onError={browser ? () => status.set("error") : undefined}
+      onClick={() => {
+        if (position === undefined || position === untrack(state.globalIndex)) on.onClick?.({ index });
+      }}
+    />
+  );
+  /** In place of the picture, or a mark in the corner of the small one. */
+  const mark = (isCorner: boolean) => (
+    <div
+      class={placeholderCls}
+      data-status={status()}
+      data-corner={dataBool(isCorner)}
+      aria-hidden="true"
+      style={
+        {
+          position: "absolute",
+          ...(isCorner ? { insetInlineEnd: "0", bottom: "0" } : { inset: "0", display: "flex", alignItems: "center", justifyContent: "center" }),
+          pointerEvents: "none",
+        } as never
+      }
+    >
+      {status() === "error" ? renderSlot(error) : renderSlot(loading)}
+    </div>
+  );
+  const isMarked = (): boolean => status() !== "complete" && (status() === "error" ? error !== undefined : loading !== undefined);
+  if (!isBoxed)
+    return (
+      <>
+        {picture()}
+        <Show when={isMarked}>{() => mark(false)}</Show>
+      </>
+    );
+  const content = () => (
+    <div
+      data-lightbox-picture=""
+      data-lightbox-zoomable=""
+      style={{ position: "relative", isolation: "isolate", flex: "none", minWidth: "0", minHeight: "0", ...box() } as never}
+    >
+      {picture()}
+      <Show when={() => !isCovered()}>
         {() => (
-          <div
-            class={placeholderCls}
-            data-status={status()}
+          <img
+            class={cls}
+            data-lightbox-small=""
             aria-hidden="true"
-            style={{ position: "absolute", inset: "0", display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" } as never}
-          >
-            {status() === "error" ? renderSlot(error) : renderSlot(loading)}
-          </div>
+            alt=""
+            draggable={false}
+            decoding="sync"
+            src={small()}
+            style={{ position: "absolute", inset: "0", zIndex: "-1", width: "100%", height: "100%", objectFit: "cover", ...style } as never}
+            onLoad={(event) => {
+              if (!untrack(shape)) shape.set(shapeOf(event.currentTarget as HTMLImageElement, false));
+            }}
+          />
         )}
       </Show>
+      <Show when={() => !isShown() && isMarked() && (status() === "error" || (state.isSlow() && isCurrent() && !state.hasSlowMark))}>{() => mark(true)}</Show>
+    </div>
+  );
+  return (
+    <>
+      {motion ? <Frames>{content()}</Frames> : content()}
+      <Show when={() => isShown() && isMarked()}>{() => mark(false)}</Show>
     </>
   );
+}
+
+function shapeOf(image: HTMLImageElement | undefined, isWhole: boolean): { ratio: number; width?: number } | undefined {
+  if (!image?.naturalWidth || !image.naturalHeight) return undefined;
+  return { ratio: image.naturalWidth / image.naturalHeight, width: isWhole ? image.naturalWidth : undefined };
 }
 
 /* ------------------------------------------------------------------------------------------------

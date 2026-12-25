@@ -2,7 +2,7 @@
 // Changes: `render` from `@rivetjs/runtime/testing` (Chromium); queries via `@testing-library/dom` `within(container)`;
 // `className` → `class`; default classes `rv-ColorSwatchPicker` / `rv-ColorSwatchPickerItem`;
 // `userEvent.setup({ delay: null, pointerMap })` → `userEvent.setup()`; `onChange` compared with `toEqual` on hex strings.
-// Rivet additions: a two-way Signal value; a ColorPicker keeping a ColorSwatchPicker and a ColorField in sync; item render props.
+// Rivet additions: a two-way Signal value; a ColorPicker keeping a ColorSwatchPicker and a ColorField in sync; item render props; `textValue`.
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import "@rivetjs/testing/jest-dom";
 import { signal } from "@rivetjs/reactivity";
@@ -66,6 +66,31 @@ describe("ColorSwatchPicker", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect((onChange.mock.calls[0]![0] as Color).toString("hexa")).toBe(parseColor("#0f0").toString("hexa"));
     expect(options[1]).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("Rivet: typing finds an item by its textValue, else by the name of its color", async () => {
+    const { getAllByRole } = q(() => (
+      <ColorSwatchPicker>
+        <ColorSwatchPickerItem color="#f00">
+          <ColorSwatch />
+        </ColorSwatchPickerItem>
+        <ColorSwatchPickerItem color="#0f0" textValue="Sunset">
+          <ColorSwatch />
+        </ColorSwatchPickerItem>
+        <ColorSwatchPickerItem color="#00f" textValue="Lagoon">
+          <ColorSwatch />
+        </ColorSwatchPickerItem>
+      </ColorSwatchPicker>
+    ));
+    const options = getAllByRole("option");
+    await user.tab();
+    expect(document.activeElement).toBe(options[0]);
+    await user.keyboard("l");
+    expect(document.activeElement).toBe(options[2]);
+    await user.keyboard("{Escape}");
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    await user.keyboard("vib");
+    expect(document.activeElement).toBe(options[0]);
   });
 
   it("supports custom class", () => {

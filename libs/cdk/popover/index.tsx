@@ -43,6 +43,7 @@ import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts"
 import type { AriaLabelingProps } from "../utils/types.ts";
 import { isFocusWithin } from "../utils/dom-core.ts";
 import { focusSafely } from "../focus/index.ts";
+import { FocusableContext } from "../interactions/focus.tsx";
 import { getInteractionModality } from "../interactions/focus-visible.tsx";
 import { useLocale } from "../i18n/index.ts";
 import { isHidden } from "../collections/hidden.ts";
@@ -53,6 +54,8 @@ import type { Placement, PlacementAxis, PositionProps } from "../overlay/positio
 import { Overlay } from "../portal/index.tsx";
 import { closeOverlay, createOverlayTriggerState, type OverlayTriggerProps, type OverlayTriggerState } from "../state/overlays.ts";
 import { popoverProps, type AriaPopoverProps } from "./use-popover.ts";
+import { releaseFocus } from "../focus/focus-scope.tsx";
+import type { DrillInPlace, PanelMotion, PanelMotionController } from "../panel-motion/types.ts";
 import { isSlot, renderSlot } from "@rivetjs/runtime/slot";
 import { renderPropsOf } from "../slots/index.tsx";
 import { liveOptions } from "../utils/live.tsx";
@@ -107,6 +110,13 @@ export interface PopoverProps
    * components such as PreviewTrigger to skip animations when quickly swapping between overlays.
    */
   shouldSkipAnimation?: boolean | (() => boolean);
+  /**
+   * Moves the popover when it opens and closes, instead of CSS animations: `attachPanelMotion` of `@rivetjs/cdk/panel-motion`. The
+   * element carries `data-motion` then. Read when the popover opens.
+   */
+  motion?: PanelMotion;
+  /** Set by a `SubmenuTrigger` with `drillIn`: where the submenu lies when it opens in the panel of its parent. */
+  drillIn?: () => DrillInPlace | null;
   /** The additional offset applied along the main axis between the element and its anchor element. @default 8 */
   offset?: number;
   /** The element's unique identifier (set while the popover is a dialog). */
@@ -177,12 +187,17 @@ export function Popover(props: PopoverProps) {
   const explicitExiting = p.isExiting,
     skip = p.shouldSkipAnimation;
   const isExiting = () => !!readAccessor(explicitExiting) || (!readBool(skip) && exit.isExiting());
+  // Open from the start (`defaultOpen`, here or on the trigger): it is simply there.
+  const isThere = (state === contextState || p.defaultOpen === true) && untrack(state.isOpen);
+  const first = { isThere };
   const { direction } = useLocale();
   const popoverRef = mergedRef as Ref<HTMLElement>;
   return (
     <span data-rv-overlay-anchor="" style={{ display: "contents" }}>
       <Show when={() => state.isOpen() || isExiting()}>
-        {() => <PopoverInner {...p} state={state} popoverRef={popoverRef} element={element} isExitingNow={isExiting} exit={exit} dir={direction} />}
+        {() => (
+          <PopoverInner {...p} state={state} popoverRef={popoverRef} element={element} isExitingNow={isExiting} exit={exit} first={first} dir={direction} />
+        )}
       </Show>
     </span>
   );
@@ -194,11 +209,28 @@ interface PopoverInnerProps extends PopoverProps, PopoverContextValue {
   element: Ref<HTMLElement>;
   isExitingNow: () => boolean;
   exit: ExitAnimationState;
+  first: { isThere: boolean };
   dir?: "ltr" | "rtl";
 }
 
 /** Global DOM props the popover sets itself. */
 const OWNED = ["style"] as const;
+
+/**
+ * Where the trigger is when nobody presses it. A button that gets smaller under the finger was measured small, and the panel moved by a
+ * pixel with the next measurement.
+ */
+function restRect(target: Element): DOMRect | null {
+  if (!target.isConnected || !target.getClientRects().length) return null;
+  const { left, top, width, height } = target.getBoundingClientRect();
+  const { transform } = getComputedStyle(target);
+  if (!transform || transform === "none") return new DOMRect(left, top, width, height);
+  const { a, b, c, d } = new DOMMatrixReadOnly(transform);
+  if (b || c || a <= 0 || d <= 0) return new DOMRect(left, top, width, height);
+  // In steps of the layout (1/64 px): the placement rounds down, and 68.99999 made it a pixel less.
+  const exact = (value: number): number => Math.round(value * 64) / 64;
+  return new DOMRect(exact(left - (width / a - width) / 2), exact(top - (height / d - height) / 2), exact(width / a), exact(height / d));
+}
 
 function PopoverInner(props: PopoverInnerProps) {
   const { state, popoverRef, element, isExitingNow: isExiting, exit } = props;
@@ -212,7 +244,37 @@ function PopoverInner(props: PopoverInnerProps) {
     const el = element();
     if (el && !el.style.position) el.style.position = "absolute";
   });
-  watchExitAnimation(element, exit);
+  const place = props.drillIn?.() ?? null;
+  const attachMotion = place?.motion ?? props.motion;
+  const move: { panel?: PanelMotionController; takeBack?: () => void; isSeen?: boolean; isClosing?: boolean } = {};
+  // First: whatever positions or shows the popover finds it attached.
+  if (attachMotion)
+    clientEffect(() => {
+      const el = element();
+      if (!el) return;
+      const panel = untrack(() =>
+        attachMotion(el, {
+          anchor: () => untrack(anchorBox),
+          trigger: () => untrack(triggerElement),
+          placement: () => untrack(placement),
+          arrow: () => untrack(arrowRef),
+          isNew: () => !props.first.isThere,
+        }),
+      );
+      move.panel = panel;
+      return () => {
+        move.panel = undefined;
+        panel.destroy();
+      };
+    });
+  watchExitAnimation(element, exit, (el) => {
+    // Closed before it was shown: nothing moves.
+    if (!move.panel || !(move.isSeen || props.first.isThere) || readBool(props.shouldSkipAnimation)) return;
+    move.isClosing = true;
+    // Focus goes back at once, not when the panel is gone.
+    move.takeBack = releaseFocus(el);
+    return move.panel.close();
+  });
   const arrowRef = createRef<HTMLDivElement>();
   const containerRef = createRef<HTMLDivElement>();
   const groupCtx = useContext(PopoverGroupContext);
@@ -225,7 +287,27 @@ function PopoverInner(props: PopoverInnerProps) {
   const isOpen = signal(false);
   // Skip the automatic entry animation when opening instantly (e.g. swapping between previews during
   // warmup). An explicitly provided isEntering prop still takes precedence.
-  const enterAnimation = createEnterAnimation(element, () => !!placement() && isOpen());
+  const enterAnimation = createEnterAnimation(
+    element,
+    () => !!placement() && isOpen(),
+    () => {
+      if (!untrack(state.isOpen)) return;
+      const isThere = props.first.isThere;
+      props.first.isThere = false;
+      move.isSeen = true;
+      if (move.panel && !isThere && !readBool(props.shouldSkipAnimation)) return move.panel.open();
+    },
+  );
+  // Opened again on its way out: it turns round.
+  if (attachMotion)
+    clientEffect(() => {
+      if (!state.isOpen() || !move.isClosing) return;
+      move.isClosing = false;
+      untrack(() => {
+        void move.panel?.open();
+        move.takeBack?.();
+      });
+    });
   const explicitEntering = props.isEntering,
     skip = props.shouldSkipAnimation;
   const isEntering = () => !!readAccessor(explicitEntering) || (!readBool(skip) && enterAnimation());
@@ -247,17 +329,18 @@ function PopoverInner(props: PopoverInnerProps) {
     arrowStyle: false,
     // If this is a submenu/subdialog, use the root popover's container to detect outside interaction and add aria-hidden.
     groupRef: isSubPopover ? groupCtx : containerRef,
-    placement: props.placement ?? "bottom",
-    offset: props.offset ?? 8,
-    crossOffset: props.crossOffset,
-    containerPadding: props.containerPadding,
-    shouldFlip: props.shouldFlip,
-    maxHeight: props.maxHeight,
+    placement: place ? ("bottom start" as const) : (props.placement ?? "bottom"),
+    offset: place ? 0 : (props.offset ?? 8),
+    crossOffset: place ? 0 : props.crossOffset,
+    containerPadding: place ? 0 : props.containerPadding,
+    shouldFlip: place ? false : props.shouldFlip,
+    shouldPush: !place && props.shouldPush,
+    maxHeight: place ? place.maxHeight() : props.maxHeight,
     arrowBoundaryOffset: props.arrowBoundaryOffset,
     boundaryElement: props.boundaryElement,
     scroll: props.scroll,
     shouldUpdatePosition: props.shouldUpdatePosition,
-    getTargetRect: props.getTargetRect,
+    getTargetRect: place ? place.targetRect : (props.getTargetRect ?? (attachMotion && !untrack(() => state.point?.()) ? restRect : undefined)),
     isNonModal,
     isKeyboardDismissDisabled: props.isKeyboardDismissDisabled,
     shouldCloseOnInteractOutside: props.shouldCloseOnInteractOutside,
@@ -272,6 +355,15 @@ function PopoverInner(props: PopoverInnerProps) {
   // undelivered notifications"). RA positions in a layout effect, after the portal rendered.
   const placed = signal(false);
   const triggerSource = options.triggerRef;
+  const triggerElement = () => (typeof triggerSource === "function" ? triggerSource() : triggerSource) as Element | null | undefined;
+  /** What the popover belongs to, now; `null` when it is gone. */
+  const anchorBox = () => {
+    const target = triggerElement();
+    if (options.getTargetRect) return target ? (options.getTargetRect(target) ?? null) : null;
+    const point = state.point?.();
+    if (point) return new DOMRect(point.x, point.y, 0, 0);
+    return target?.isConnected && target.getClientRects().length ? target.getBoundingClientRect() : null;
+  };
   clientEffect(() => {
     const el = element();
     if (!el || !state.isOpen() || !placed()) return;
@@ -286,6 +378,7 @@ function PopoverInner(props: PopoverInnerProps) {
         placement.set(aria.placement());
         const result = aria.position();
         arrowOffset.set(result ? { left: result.arrowOffsetLeft, top: result.arrowOffsetTop } : null);
+        untrack(() => move.panel?.update());
       });
       return () => {
         stop();
@@ -328,6 +421,8 @@ function PopoverInner(props: PopoverInnerProps) {
       values={[
         [OverlayArrowContext, { placement, ref: arrowRef, offset: arrowOffset }],
         [PopoverContext, null],
+        // A Button in the popover of a PreviewTrigger is not its trigger.
+        [FocusableContext, null],
         ...clearContexts.map((context): [Context<unknown>, null] => [context, null]),
       ]}
     >
@@ -352,6 +447,7 @@ function PopoverInner(props: PopoverInnerProps) {
         "data-placement": () => placement() ?? undefined,
         "data-entering": () => dataBool(isEntering()),
         "data-exiting": () => dataBool(isExiting()),
+        "data-motion": attachMotion ? "" : undefined,
         "data-rv-overlay": "",
         children: () => [
           !isNonModal ? <DismissButton onDismiss={() => closeOverlay(state)} /> : null,
@@ -378,6 +474,7 @@ function PopoverInner(props: PopoverInnerProps) {
         data-placement={placement() ?? undefined}
         data-entering={dataBool(isEntering())}
         data-exiting={dataBool(isExiting())}
+        data-motion={attachMotion ? "" : undefined}
         data-rv-overlay=""
       >
         {!isNonModal ? <DismissButton onDismiss={() => closeOverlay(state)} /> : null}

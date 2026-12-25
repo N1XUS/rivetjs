@@ -21,6 +21,9 @@
 //   render-function child (`<TabPanel id="a">{() => …}</TabPanel>`), or use `shouldForceMount`.
 // - Enter / exit animations and the TabPanels size variables (`--tab-panel-width` / `--tab-panel-height`) run for
 //   parts created in the browser; panels the server rendered (resumed pages) switch without them.
+// - `motion` (Rivet): `attachTabsMotion` of `@rivetjs/cdk/tabs/motion` moves the mark and the panels and lets a finger pull them. Not given:
+//   nothing of it is loaded (`motion-seam.ts` tells it of a choice right before the tabs change). `state.beside` (only
+//   with `motion`, on the server too: a resumed panel listens to it) keeps a second panel in the document while it is to be seen.
 // - `items` preset: `<Tabs items={…} tab={…} panel={…} aria-label="…" />` without children renders a TabList of
 //   Tabs and (with `panel`) TabPanels of force-mounted panels (inactive ones `hidden` + `inert`: every panel is
 //   server-rendered, so find-in-page / SEO see them and switching needs no render).
@@ -112,6 +115,10 @@ import {
   tabTabIndex,
 } from "./behaviour.ts";
 
+import { startTabsMotion } from "./motion-seam.ts";
+import type { AttachTabsMotion } from "./motion-types.ts";
+
+export type { AttachTabsMotion, MovingTabs, TabsMotion } from "./motion-types.ts";
 export type { KeyboardActivation, TabListState } from "../state/tabs.ts";
 export type { Key, Orientation } from "../_adapters/collection.ts";
 
@@ -172,6 +179,11 @@ export interface TabsProps
    */
   class?: ClassNameOrFunction<TabsRenderProps>;
   ref?: RefValue<HTMLDivElement>;
+  /**
+   * Rivet: moves the mark and the panels, and lets a finger pull them. `attachTabsMotion` from `@rivetjs/cdk/tabs/motion`, or a function that
+   * calls it with options. Read once.
+   */
+  motion?: AttachTabsMotion | undefined;
   /** `items` preset: the tabs (renders a TabList and, with `panel`, TabPanels; ignored when `children` are given). */
   items?: readonly TabItem[];
   /** `items` preset: tab content (default `label ?? textValue`). */
@@ -194,7 +206,7 @@ class TabItemNode extends CollectionNode<unknown> {
   static override readonly type = "item";
 }
 
-const TABS_OWNED = ["style", "onFocusIn", "onFocusOut"] as const;
+const TABS_OWNED = ["style", "onFocusIn", "onFocusOut", "onPointerDown"] as const;
 
 /** Tabs organize content into multiple sections and allow users to navigate between them (RAC `Tabs`). */
 export function Tabs(inProps: TabsProps) {
@@ -224,7 +236,7 @@ function tabsDisabledAttr(state: TabListState): () => "true" | undefined {
 }
 
 function tabsRoot(inProps: TabsProps) {
-  const [ctxProps, ref] = contextProps(inProps, inProps.ref, TabsContext) as [TabsProps, RefValue<HTMLDivElement> | undefined];
+  const [ctxProps, ownRef] = contextProps(inProps, inProps.ref, TabsContext) as [TabsProps, RefValue<HTMLDivElement> | undefined];
   const live = hasLive(ctxProps);
   // Live by default (LIVE-SWEEP): `orientation` / `keyboardActivation` / `disabledKeys` live in the state.
   const props = live ? liveOptions(ctxProps, ["isDisabled", "orientation", "keyboardActivation", "disabledKeys"] as never, ["selectedKey"]) : ctxProps;
@@ -265,6 +277,8 @@ function tabsRoot(inProps: TabsProps) {
     keyboardActivation: props.keyboardActivation as TabListStateOptions["keyboardActivation"],
     tabs,
   });
+  if (props.motion) state.beside = signal<Key | null>(null);
+  const ref = props.motion && isBrowser ? startTabsMotion(props.motion, state, ownRef) : ownRef;
   // The `items` preset: TabList of Tabs + TabPanels of force-mounted panels (inline arrows: resumable renderers).
   const presetContent = () => (
     <>
@@ -326,6 +340,12 @@ function tabsRoot(inProps: TabsProps) {
     focusRingBlur(ringOf(el, true, "data-focus-visible"), e);
     onFocusOut?.(e);
   };
+  const { onPointerDown } = props as { onPointerDown?: (e: PointerEvent) => void };
+  // With `motion` a page that starts with a finger on the content wakes up; the press is handed on.
+  const pointerDown = (e: PointerEvent) => {
+    state.motion?.press(e);
+    onPointerDown?.(e);
+  };
   if (props.render)
     return props.render(
       {
@@ -338,6 +358,7 @@ function tabsRoot(inProps: TabsProps) {
         "data-orientation": orientationAttr(state),
         onFocusIn: focusIn,
         onFocusOut: focusOut,
+        onPointerDown: state.beside ? pointerDown : onPointerDown,
         children: () => <Provider values={[[TabListStateContext, state]]}>{rp.children()}</Provider>,
       } as never,
       values,
@@ -353,6 +374,7 @@ function tabsRoot(inProps: TabsProps) {
       data-orientation={tabsOrientation(state)}
       onFocusIn={focusIn}
       onFocusOut={focusOut}
+      onPointerDown={state.beside ? pointerDown : (onPointerDown as never)}
     >
       <Provider values={[[TabListStateContext, state]]}>{rp.children()}</Provider>
     </div>
@@ -934,8 +956,11 @@ export function TabPanel(inProps: TabPanelProps) {
   // stays tracked: on the server its `when` read is the branch's resume dependency.
   const shared = untrack(() => panelShared(inProps));
   if (shared.props.shouldForceMount) return <TabPanelInner shared={shared} />;
-  return <Show when={() => shared.isSelected() || shared.isExiting()}>{() => <TabPanelInner shared={shared} />}</Show>;
+  return <Show when={() => shared.isSelected() || shared.isExiting() || isBeside(shared)}>{() => <TabPanelInner shared={shared} />}</Show>;
 }
+
+/** The panel is in the document although its tab is not chosen: it is pulled in, or still leaving. */
+const isBeside = ({ state, key }: PanelShared): boolean => !!state.beside && String(state.beside()) === String(key);
 
 function panelShared(inProps: TabPanelProps): PanelShared {
   // RAC useCachedChildren: a TabPanel rendered for an `items` row gets the row's id.
@@ -949,6 +974,7 @@ function panelShared(inProps: TabPanelProps): PanelShared {
   // Object-literal arrows (resumable symbols): a conditional bare arrow captured by the panel is not serializable.
   const idle = { isExiting: () => false };
   const isExiting = element ? createExitAnimation(element, isSelected) : idle.isExiting;
+  if (element) state.motion?.panel(key, element);
   return { props, key, state, isSelected, isExiting, element, initial: { selected: untrack(isSelected) } };
 }
 

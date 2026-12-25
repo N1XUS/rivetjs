@@ -141,6 +141,7 @@ export function SharedElement(props: SharedElementProps) {
             if (el && prevSnapshot) {
               // Element is transitioning from a previous instance.
               state.set("visible");
+              if (current !== run) return;
               const animations = el.getAnimations();
               const elStyle = styleOf(el);
               // Set properties to animate from.
@@ -169,7 +170,9 @@ export function SharedElement(props: SharedElementProps) {
               delete scope[name];
             } else if (el && !prevSnapshot) {
               // No previous instance exists, apply the entering state.
+              // Writing may deliver updates that waited (the first click of a page does): it can be hidden by now.
               state.set("entering");
+              if (current !== run) return;
               frame = requestAnimationFrame(() => {
                 frame = null;
                 state.set("visible");

@@ -10,7 +10,7 @@
 // `render` (RAC DOMRenderProps): given, the attributes object (reactive entries are accessors) goes to `render(attrs, renderProps)` instead of the default element.
 import { createContext, untrack } from "@rivetjs/reactivity";
 import { hasLive, liveOptions, liveView } from "../utils/live.tsx";
-import { Provider } from "@rivetjs/runtime/dom";
+import { bindRef, Provider } from "@rivetjs/runtime/dom";
 import { type DOMRenderProps } from "../utils/render.ts";
 import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
 import {
@@ -24,8 +24,11 @@ import {
   type SlotProps,
 } from "../slots/index.tsx";
 import { LabelContext } from "../label/index.tsx";
+import type { ProgressMotion } from "../progress-bar/motion.ts";
 import { meterProps, percentageOfProps, type AriaMeterProps } from "./behaviour.tsx";
 
+export { progressMotion } from "../progress-bar/motion.ts";
+export type { ProgressMotion, ProgressMotionOptions } from "../progress-bar/motion.ts";
 export { meterProps, type AriaMeterProps, type MeterAria } from "./behaviour.tsx";
 
 const OWNED = ["style", "render"] as const;
@@ -49,6 +52,11 @@ export interface MeterProps
     SlotProps,
     Omit<GlobalDOMAttributes<HTMLDivElement>, "style"> {
   ref?: RefValue<HTMLDivElement>;
+  /**
+   * Moves the fill and the number to a new value (`progressMotion()`). The value is there at once
+   * either way. Read once at mount.
+   */
+  motion?: ProgressMotion;
   /**
    * The CSS class for the element. A function may be provided to compute the class based on component state.
    *
@@ -78,7 +86,7 @@ function meter(props: MeterProps) {
   const initialLabel = !merged["aria-label"] && !merged["aria-labelledby"];
   const [labelRef, hasLabel] = createSlot(initialLabel);
   // `children` left out: the bag's accessors (`aria-valuetext`, a render prop) must not capture them (resumed pages).
-  const { meterProps: attrs, labelProps } = meterProps({ ...merged, children: undefined, label: initialLabel } as AriaMeterProps);
+  const { meterProps: attrs, labelProps, textAt } = meterProps({ ...merged, children: undefined, label: initialLabel } as AriaMeterProps);
   const labelledBy = attrs["aria-labelledby"];
 
   // Calculate the width of the progress bar as a percentage
@@ -96,14 +104,17 @@ function meter(props: MeterProps) {
   const ariaLabel = attrs["aria-label"];
   const describedBy = attrs["aria-describedby"];
   const details = attrs["aria-details"];
-  const valueNow = attrs["aria-valuenow"];
+  const mover = merged.motion?.();
+  // Told here: right before the value is written, whoever wrote it and also on the first run of a page that wakes up.
+  const valueNow = mover ? () => (mover.to(percentage(), textAt), attrs["aria-valuenow"]()) : attrs["aria-valuenow"];
   const valueMin = attrs["aria-valuemin"];
   const valueMax = attrs["aria-valuemax"];
   const labelValue = { id: labelProps.id, ref: labelRef, elementType: "span" };
+  const own = mover ? (element: HTMLDivElement) => (mover.on(element), bindRef(element, ref as never)) : ref;
   if (merged.render) {
     const attrs = {
       ...dom,
-      ref: ref as never,
+      ref: own as never,
       id,
       role,
       class: () => rp.class(),
@@ -128,7 +139,7 @@ function meter(props: MeterProps) {
   return (
     <div
       {...dom}
-      ref={ref as never}
+      ref={own as never}
       id={id}
       role={role}
       class={rp.class()}
