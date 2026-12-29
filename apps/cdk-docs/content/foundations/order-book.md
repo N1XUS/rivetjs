@@ -21,7 +21,7 @@ related: [foundations/text-transition, foundations/effects, foundations/gestures
       <i data-book-bar class="bar"></i><span data-book-price>101.22</span> <span data-book-amount class="number">30</span>
     </div>
   </div>
-  <input type="range" min="-1" max="1" value="0" aria-label="Depth" />
+  <input type="range" data-book-input min="-1" max="1" value="0" aria-label="Depth" />
 </div>
 ```
 
@@ -112,29 +112,34 @@ export function Book(props: { asks: readonly BookLevel[]; bids: readonly BookLev
 
 Options can be getters, they are read when they are needed.
 
-| Option                              | Default | Behavior                                             |
-| ----------------------------------- | ------- | ---------------------------------------------------- |
-| `asks`, `bids`                      | -       | `{ price, amount }`, best price first.               |
-| `levels`                            | `6`     | Rows on each side.                                   |
-| `row`, `middle`                     | -       | Heights in pixels.                                   |
-| `order`                             | -       | `{ side, amount }` of a form: its levels are marked. |
-| `isPaused`                          | `false` | Nothing is written.                                  |
-| `format`, `formatAmount`, `decimal` | `"."`   | Prices and amounts as text, and the decimal sign.    |
-| `words(order, gap)`                 | -       | Beside the middle price.                             |
-| `onOrder(order)`, `onPick(order)`   | -       | Under the finger; pressed.                           |
-| `isSilent`                          | `false` | No ticks in the hand.                                |
+| Option                              | Default | Behavior                                                               |
+| ----------------------------------- | ------- | ---------------------------------------------------------------------- |
+| `asks`, `bids`                      | -       | `{ price, amount }`, best price first.                                 |
+| `levels`                            | `6`     | Rows on each side.                                                     |
+| `row`, `middle`                     | -       | Heights in pixels.                                                     |
+| `order`                             | -       | `{ side, amount }` of a form: its levels are marked.                   |
+| `isPaused`                          | `false` | Nothing is written.                                                    |
+| `format`, `formatAmount`, `decimal` | `"."`   | Prices and amounts as text, and the decimal sign.                      |
+| `words(order, gap)`                 | -       | Beside the middle price.                                               |
+| `onOrder(order)`, `onPick(order)`   | -       | Under the finger; pressed.                                             |
+| `onView({ order, middle, gap })`    | -       | Something else is shown between the sides, or another order is marked. |
+| `onRows(rows)`                      | -       | You draw the rows, see below.                                          |
+| `isSilent`                          | `false` | No ticks in the hand.                                                  |
 
 ## Controller
 
-| Member                 | Behavior                                                                                            |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `order`                | What is marked now.                                                                                 |
-| `press`, `hover`       | For the ladder.                                                                                     |
-| `key`, `input`, `blur` | For the range input: below zero the bids, above it the asks.                                        |
-| `refresh()`            | Another book. Costs nothing until the next frame, and nothing at all off screen or in a hidden tab. |
-| `destroy()`            | Stops everything.                                                                                   |
+| Member                 | Behavior                                                                                                                                                                         |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`                | What is marked now.                                                                                                                                                              |
+| `press`, `hover`       | For the ladder.                                                                                                                                                                  |
+| `key`, `input`, `blur` | For the range input: below zero the bids, above it the asks.                                                                                                                     |
+| `pick(key)`            | Keeps the order down to a level, `"ask 101.24"`, or lets it go again.                                                                                                            |
+| `refresh(isRewritten)` | Another book. Costs nothing until the next frame, and nothing at all off screen or in a hidden tab. With `true` every number is written again: another language or other digits. |
+| `destroy()`            | Stops everything.                                                                                                                                                                |
 
-New rows are copies of the first one in the markup, so there has to be one.
+## Rows of your own
+
+New rows are copies of the first one in the markup, so there has to be one, and it can be hidden. With `onRows` you draw them instead: put an element with `data-book-level={row.key}` into the ladder for each row before the function returns. A row has `key`, `side`, `index`, `price`, `amount`, `total`, `share` and `isReached`. The highest price comes first, and a level that leaves stays in the list until it is out of sight. The controller places the elements, scales `[data-book-bar]` and writes into `[data-book-price]` and `[data-book-amount]`, if they are there. `bookRows(asks, bids, order)` gives the same rows for the server.
 
 ## Arithmetic
 

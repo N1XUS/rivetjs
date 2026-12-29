@@ -18,11 +18,15 @@ export function Harbours() {
   return (
     <Card class="w-full max-w-xl gap-3 p-5">
       <CandleChart currency="EUR" data={data} height={320} kind={kind() as CandleChartKind} label="Nine Harbours, Lisbon" onRead={(candle) => read.set(candle)}>
-        <Segment aria-label="Show as" selectedKey={kind} size="sm">
-          <Segment.Item id="candles">Candles</Segment.Item>
-          <Segment.Item id="line">Line</Segment.Item>
-          <Segment.Item id="table">Table</Segment.Item>
-        </Segment>
+        <CandleChart.Head>
+          <CandleChart.Now />
+          <Segment aria-label="Show as" selectedKey={kind} size="sm">
+            <Segment.Item id="candles">Candles</Segment.Item>
+            <Segment.Item id="line">Line</Segment.Item>
+            <Segment.Item id="table">Table</Segment.Item>
+          </Segment>
+        </CandleChart.Head>
+        <CandleChart.Body />
       </CandleChart>
       <p class="min-h-5 text-sm text-muted" id="swing">
         {read() ? `€${(read()!.high - read()!.low).toFixed(2)} from low to high` : "Rest a finger on a minute to see how far it went."}

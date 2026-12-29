@@ -57,7 +57,7 @@ Rivet addition: without children, `label`, `description`, `errorMessage` and `pl
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` on Input or TextArea components to apply the lower emphasis variant suitable for surface backgrounds.
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
 
 ::example{id=textfield-on-surface}
 

@@ -112,7 +112,7 @@ export function Shop() {
                 <li class="relative min-w-0 rounded-2xl bg-surface p-2 text-sm">
                   <img src={each().picture} alt="" width={180} height={180} class="mb-2 aspect-square w-full rounded-xl object-cover" />
                   <p class="truncate px-1 font-medium">{each().name}</p>
-                  <p class="px-1 pb-1 text-muted">{euro(each().price)}</p>
+                  <p class="px-1 pb-1 text-muted tabular-nums">{euro(each().price)}</p>
                   <Button
                     isIconOnly
                     aria-label={`Put ${each().name} into the bag`}
@@ -139,7 +139,7 @@ export function Shop() {
                     <img src={product(id()).picture} alt="" width={48} height={48} class="size-12 rounded-xl object-cover" />
                     <div class="min-w-0 flex-1">
                       <p class="truncate font-medium">{product(id()).name}</p>
-                      <p class="text-muted">{euro(product(id()).price)}</p>
+                      <p class="text-muted tabular-nums">{euro(product(id()).price)}</p>
                     </div>
                     <NumberStepper
                       aria-label={product(id()).name}

@@ -1,5 +1,7 @@
 import { Icon } from "@rivetjs/kit/icon";
-import { Ellipsis, Folder, Plus } from "lucide";
+import { Anchor, Ellipsis, Folder, Plus } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: sub menus, actions and badges" };
@@ -7,8 +9,16 @@ export const head = { title: "Sidebar: sub menus, actions and badges" };
 // #region demo
 export default function SidebarSubmenu() {
   return (
-    <Sidebar.Provider>
-      <Sidebar collapsible="none" class="h-svh">
+    <AppLayout>
+      <Navbar>
+        <Sidebar.Trigger />
+        <Navbar.Brand href="#">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Design</AppLayout.Title>
+      </Navbar>
+      <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
             <Sidebar.GroupLabel>Projects</Sidebar.GroupLabel>
@@ -27,7 +37,7 @@ export default function SidebarSubmenu() {
                 </Sidebar.MenuAction>
                 <Sidebar.MenuSub>
                   <Sidebar.MenuSubItem>
-                    <Sidebar.MenuSubButton id="sbs-design" href="#design" isActive>
+                    <Sidebar.MenuSubButton id="sbs-design" href="#design" isCurrent>
                       Design
                     </Sidebar.MenuSubButton>
                   </Sidebar.MenuSubItem>
@@ -43,7 +53,10 @@ export default function SidebarSubmenu() {
           </Sidebar.Group>
         </Sidebar.Content>
       </Sidebar>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <h1 class="text-xl font-semibold">Design</h1>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

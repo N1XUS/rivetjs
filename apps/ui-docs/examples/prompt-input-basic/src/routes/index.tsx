@@ -32,8 +32,8 @@ export function Basic() {
         </PromptInput.Shell>
         <PromptInput.Footer>Answers can be wrong. Check important facts.</PromptInput.Footer>
       </PromptInput>
-      <p class="text-sm text-muted">
-        Last sent: <span id="pi-sent">{sent() || "nothing yet"}</span>
+      <p id="pi-sent" class="min-h-5 text-sm text-muted">
+        {sent() && `Last sent: ${sent()}`}
       </p>
     </div>
   );

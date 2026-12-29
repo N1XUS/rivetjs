@@ -23,6 +23,10 @@ The trigger is in the page. The layer is rendered on top of everything when it i
 </div>
 ```
 
+The trigger may be any element: a button, a link, or a `div` with links, buttons and fields in it. A tap on those is theirs, a hold opens the menu. For such a `div` leave out `click`, and put a button with `data-hold-button` in it: no hold starts there. Pass its click as `click(event, button)` and it gets the focus back.
+
+An action may be a link: `act` closes, then the browser follows it. `data-hold-name` on an action is its name in one word, for the letter keys and for `[data-hold-word]`, when its text is longer.
+
 `data-cm` keeps the menu of the browser away on a page that has run nothing yet. A fan can have two more parts in the layer: `[data-hold-dot]` under the finger and `[data-hold-word]`, which gets the name of the marked action.
 
 ```css
@@ -117,14 +121,14 @@ Options are read when they are needed, so getters stay live.
 
 ## Controller
 
-| Member                                                      | Behavior                                                                                                                                                                          |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isOpen`                                                    | Whether it is open.                                                                                                                                                               |
-| `place(layer)`                                              | The layer is on the page, or gone with `undefined`. Before or after opening.                                                                                                      |
-| `open(point?)`, `close()`                                   | One layer per page is open. `open` puts the focus on the first action.                                                                                                            |
-| `act(item, run, { isDismissing })`                          | Closes, then runs. With `isDismissing` the lifted copy disappears first, `run` removes the item from your data and the others close the gap. If it is still there, it comes back. |
-| `press(event)`, `click(event)`, `key(event)`, `menu(event)` | For the handlers above. Leave out `click` when a press has another meaning.                                                                                                       |
-| `destroy()`                                                 | Closes at once and removes listeners and styles.                                                                                                                                  |
+| Member                                                               | Behavior                                                                                                                                                                          |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isOpen`                                                             | Whether it is open.                                                                                                                                                               |
+| `place(layer)`                                                       | The layer is on the page, or gone with `undefined`. Before or after opening.                                                                                                      |
+| `open(point?, opener?)`, `close()`                                   | One layer per page is open. `open` puts the focus on the first action. `opener` gets it back; left out, what had it inside of the trigger, or the trigger.                        |
+| `act(item, run, { isDismissing })`                                   | Closes, then runs. With `isDismissing` the lifted copy disappears first, `run` removes the item from your data and the others close the gap. If it is still there, it comes back. |
+| `press(event)`, `click(event, opener?)`, `key(event)`, `menu(event)` | For the handlers above. Leave out `click` when a press has another meaning.                                                                                                       |
+| `destroy()`                                                          | Closes at once and removes listeners and styles.                                                                                                                                  |
 
 ## Numbers
 
@@ -136,6 +140,10 @@ Options are read when they are needed, so getters stay live.
 | Marks         | The action under the finger                        | The nearest one within 46 px, it leans towards you |
 
 `fanSpots(point, count, width, height)` gives the middles of the actions of a fan for a layout of your own.
+
+## The lifted copy
+
+The copy is inert and has no ids. Canvases are drawn again, and what looks different on top of the page, because a rule or a variable from around the item is missing there, gets the look of the original (up to 150 elements). A video starts anew.
 
 ## State
 

@@ -46,7 +46,7 @@ export async function startListening() {
 }
 ```
 
-Call `stop` when the call ends, or the browser keeps showing that the microphone is in use. The levels are read once per drawn frame and never pass through a signal, so a loud room costs no updates. [Voice](https://cdk.rivetjs.severyn.pro/foundations/voice/) in the cdk docs has the whole API.
+Call `stop` when the call ends, or the browser keeps showing that the microphone is in use. The levels are read once per drawn frame and never pass through a signal, so a loud room costs no updates. [Voice](site:cdk/foundations/voice/) in the cdk docs has the whole API.
 
 ## Next steps
 

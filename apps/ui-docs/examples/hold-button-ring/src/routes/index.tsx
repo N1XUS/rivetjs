@@ -40,8 +40,7 @@ export function Workout() {
         <HoldButton
           variant="ring"
           aria-label="Finish the run"
-          hintLabel="Hold to finish"
-          doneLabel="Finished"
+          labels={{ hint: "Hold to finish", done: "Finished" }}
           resetAfter={Infinity}
           onHold={() => {
             isRunning.set(false);

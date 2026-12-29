@@ -3,7 +3,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 export default defineExample({
   title: "AppLayout: Complex",
   summary:
-    "A full app shell: a compact sidebar with several menu groups and chips, breadcrumbs that follow the current page, navbar actions and a user dropdown.",
+    "A full app shell: a compact sidebar with several menu groups, counts and a chip, breadcrumbs that follow the current page, navbar actions and a user dropdown.",
   tags: ["app-layout", "layout", "sidebar", "breadcrumbs", "dropdown"],
   status: "experimental",
   frame: { height: 560, width: "full" },
@@ -21,6 +21,6 @@ export default defineExample({
     { key: "Escape" },
     { absent: "[role=menu]" },
     { click: "#alc-trigger" },
-    { attr: ['[data-app-layout="app-layout-complex"] > [data-slot="sidebar"]', "data-collapsible", "icon"] },
+    { matches: "#app-layout-complex[data-collapsible=icon]:not([data-open])" },
   ],
 });

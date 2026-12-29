@@ -1,18 +1,19 @@
-// Rivet-authored demo (Sidebar is a Rivet addition, own content).
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
-import { Archive, Bot, ChevronsUpDown, Headset, LogOut, MessageSquare, Rocket, Search, Settings, SquarePen, User } from "lucide";
+import { Archive, Bot, ChevronsUpDown, Headset, LogOut, MessageSquare, Rocket, Search, Settings, Sparkles, SquarePen, User } from "lucide";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Dropdown } from "@rivetjs/ui/dropdown";
 import { Label } from "@rivetjs/ui/label";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: agent hub" };
 
 const WORKSPACES = [
-  { id: "research", label: "Research", icon: Bot, chip: "4" },
-  { id: "support", label: "Support desk", icon: Headset, chip: "12" },
-  { id: "launch", label: "Launch team", icon: Rocket, chip: "" },
+  { id: "research", label: "Research", icon: Bot, count: 4 },
+  { id: "support", label: "Support desk", icon: Headset, count: 12 },
+  { id: "launch", label: "Launch team", icon: Rocket, count: 0 },
 ];
 
 const CHATS = [
@@ -27,18 +28,28 @@ const CHATS = [
 export default function SidebarAgentHub() {
   const current = signal("Summarise churn interviews");
   return (
-    <Sidebar.Provider collapsible="icon" style={{ "--sidebar-width": "15rem" }}>
+    <AppLayout size="sm" collapsible="icon">
+      <Navbar>
+        <Sidebar.Trigger id="sah-trigger" />
+        <Navbar.Brand href="#">
+          <Icon icon={Sparkles} size={16} />
+          <span>Lumen</span>
+        </Navbar.Brand>
+        <h1 id="sah-title" class="min-w-0 truncate text-sm font-medium">
+          {current}
+        </h1>
+      </Navbar>
       <Sidebar>
         <Sidebar.Header>
           <Sidebar.Menu>
             <Sidebar.MenuItem>
-              <Sidebar.MenuButton id="sah-new" size="sm" tooltip="New chat" onPress={() => current.set("New chat")}>
+              <Sidebar.MenuButton id="sah-new" onPress={() => current.set("New chat")}>
                 <Icon icon={SquarePen} size={16} />
                 <span>New chat</span>
               </Sidebar.MenuButton>
             </Sidebar.MenuItem>
             <Sidebar.MenuItem>
-              <Sidebar.MenuButton size="sm" href="#search" tooltip="Search">
+              <Sidebar.MenuButton href="#search">
                 <Icon icon={Search} size={16} />
                 <span>Search</span>
               </Sidebar.MenuButton>
@@ -51,23 +62,22 @@ export default function SidebarAgentHub() {
             <Sidebar.Menu>
               {WORKSPACES.map((workspace) => (
                 <Sidebar.MenuItem>
-                  <Sidebar.MenuButton size="sm" href={"#" + workspace.id} tooltip={workspace.label}>
+                  <Sidebar.MenuButton href={"#" + workspace.id}>
                     <Icon icon={workspace.icon} size={16} />
                     <span>{workspace.label}</span>
                   </Sidebar.MenuButton>
-                  {workspace.chip ? <Sidebar.MenuChip id={"sah-chip-" + workspace.id}>{workspace.chip}</Sidebar.MenuChip> : null}
+                  {workspace.count ? <Sidebar.MenuBadge id={"sah-count-" + workspace.id}>{workspace.count}</Sidebar.MenuBadge> : null}
                 </Sidebar.MenuItem>
               ))}
             </Sidebar.Menu>
           </Sidebar.Group>
-          <Sidebar.Group class="in-data-[collapsible=icon]:hidden">
+          <Sidebar.Group whenNarrow="hide">
             <Sidebar.GroupLabel>Recent chats</Sidebar.GroupLabel>
             <Sidebar.Menu>
               {CHATS.map((chat) => (
                 <Sidebar.MenuItem>
                   <Sidebar.MenuButton
                     id={"sah-" + chat.id}
-                    size="sm"
                     href={"#" + chat.id}
                     isCurrent={() => current() === chat.title}
                     onPress={() => current.set(chat.title)}
@@ -87,9 +97,9 @@ export default function SidebarAgentHub() {
           <Sidebar.Menu>
             <Sidebar.MenuItem>
               <Dropdown>
-                <Sidebar.MenuButton id="sah-user" aria-label="Account menu" tooltip="Ada Okafor">
-                  <Avatar size="sm" color="accent">
-                    <Avatar.Fallback>AO</Avatar.Fallback>
+                <Sidebar.MenuButton id="sah-user" aria-label="Account menu">
+                  <Avatar size="sm">
+                    <Avatar.Fallback name="Ada Okafor" />
                   </Avatar>
                   <span class="flex flex-col leading-tight">
                     <span class="font-medium">Ada Okafor</span>
@@ -97,7 +107,7 @@ export default function SidebarAgentHub() {
                   </span>
                   <Icon icon={ChevronsUpDown} size={16} class="ms-auto" />
                 </Sidebar.MenuButton>
-                <Dropdown.Popover placement="right bottom">
+                <Dropdown.Popover placement="top start">
                   <Dropdown.Menu aria-label="Account">
                     <Dropdown.Item id="profile" textValue="Profile">
                       <Icon icon={User} size={16} />
@@ -117,15 +127,8 @@ export default function SidebarAgentHub() {
             </Sidebar.MenuItem>
           </Sidebar.Menu>
         </Sidebar.Footer>
-        <Sidebar.Rail />
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 border-b border-separator px-4">
-          <Sidebar.Trigger id="sah-trigger" />
-          <h1 id="sah-title" class="min-w-0 truncate text-sm font-medium">
-            {current}
-          </h1>
-        </header>
+      <AppLayout.Page>
         <div class="flex max-w-prose flex-col gap-3 p-6 text-sm leading-6">
           <p class="self-end rounded-2xl bg-surface-secondary px-4 py-2">Which themes came up most often in last week's interviews?</p>
           <p>
@@ -133,8 +136,8 @@ export default function SidebarAgentHub() {
             downgrades (5).
           </p>
         </div>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

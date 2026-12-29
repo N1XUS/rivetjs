@@ -3,12 +3,12 @@ import { Icon } from "@rivetjs/kit/icon";
 import { Bell } from "lucide";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Badge } from "@rivetjs/ui/badge";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
+import larsPhoto from "../assets/avatar-person-16.jpg?image";
 
 export const head = { title: "Badge: With Content" };
 
 // #region demo
-const AVATAR_URL = avatarGreenImage.src;
+const AVATAR_URL = larsPhoto.src;
 
 export function BadgeWithContent() {
   return (
@@ -16,7 +16,7 @@ export function BadgeWithContent() {
       <Badge.Anchor>
         <Avatar>
           <Avatar.Image src={AVATAR_URL} />
-          <Avatar.Fallback>JD</Avatar.Fallback>
+          <Avatar.Fallback name="Lars Winther" />
         </Avatar>
         <Badge color="danger" size="sm">
           5
@@ -26,7 +26,7 @@ export function BadgeWithContent() {
       <Badge.Anchor>
         <Avatar>
           <Avatar.Image src={AVATAR_URL} />
-          <Avatar.Fallback>JD</Avatar.Fallback>
+          <Avatar.Fallback name="Lars Winther" />
         </Avatar>
         <Badge color="danger" size="sm">
           New
@@ -36,7 +36,7 @@ export function BadgeWithContent() {
       <Badge.Anchor>
         <Avatar>
           <Avatar.Image src={AVATAR_URL} />
-          <Avatar.Fallback>JD</Avatar.Fallback>
+          <Avatar.Fallback name="Lars Winther" />
         </Avatar>
         <Badge color="danger" size="sm">
           99+
@@ -46,7 +46,7 @@ export function BadgeWithContent() {
       <Badge.Anchor>
         <Avatar>
           <Avatar.Image src={AVATAR_URL} />
-          <Avatar.Fallback>JD</Avatar.Fallback>
+          <Avatar.Fallback name="Lars Winther" />
         </Avatar>
         <Badge color="accent" size="sm">
           <Icon icon={Bell} size={16} class="size-2.5" />

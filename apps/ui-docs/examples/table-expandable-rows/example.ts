@@ -12,6 +12,6 @@ export default defineExample({
     { absent: "tbody tr[data-key='3']" },
     { click: "tbody tr[data-key='2'] [slot=chevron]" },
     { matches: "tbody tr[data-key='2'][aria-expanded=true]" },
-    { expect: ["tbody", "Weekly Report"] },
+    { expect: ["tbody", "Weekly report"] },
   ],
 });

@@ -30,6 +30,12 @@
   }
 }
 
+/* The title starts with its capitals, without the empty space of the line above them. */
+.album-title {
+  line-height: 1.2;
+  text-box: trim-start cap alphabetic;
+}
+
 /* The playing track: accent tint; a liked track's heart fills. */
 .music-track[data-current] {
   @apply bg-accent-soft;

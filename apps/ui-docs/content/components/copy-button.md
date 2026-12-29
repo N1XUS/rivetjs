@@ -10,6 +10,10 @@ Use it beside anything people take elsewhere: a key, a command, a link, a code. 
 
 ## Usage
 
+```tsx
+import { CopyButton } from "@rivetjs/ui/copy-button";
+```
+
 ::example{id=copy-button-basic}
 
 ## Anatomy
@@ -44,9 +48,27 @@ It is a [Button](/components/button/), so sizes, variants, `isDisabled` and `ful
 
 ::example{id=copy-button-sizes}
 
-## With other components
+### Custom icon and words
 
-[CodeBlock](/components/code-block/) and [ChatMessageActions](/components/chat-message-actions/) have their own copy buttons with the same behaviour. [TextSwap](/components/text-swap/) changes the label.
+`icon` is the one at rest. The check and the alert stay.
+
+::example{id=copy-button-custom-icon}
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=copy-button-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .copy-button[data-status="copied"] {
+    @apply bg-success text-success-foreground;
+  }
+}
+```
 
 ## Results
 
@@ -78,21 +100,33 @@ See the [full module API](/api/rivetjs/ui/copy-button/) for every named export a
 
 ### CopyButton
 
-| Prop         | Type                              | Default                  | Description                                           |
-| ------------ | --------------------------------- | ------------------------ | ----------------------------------------------------- |
-| `text`       | `string \| () => string`          | the text of `source`     | The text to copy                                      |
-| `source`     | `string \| () => Element \| null` | -                        | The element that shows the text                       |
-| `children`   | `Content`                         | -                        | The label; without it the button shows the icon alone |
-| `aria-label` | `string`                          | `"Copy"` without a label | Accessible name                                       |
-| `labels`     | `CopyButtonLabels`                | -                        | `copied`, `retry`, `refused`, `selected`              |
-| `onCopy`     | `(copied: boolean) => void`       | -                        | Called with the result                                |
-| `copiedFor`  | `number`                          | `1800`                   | How long "copied" shows, in ms                        |
-| `refusedFor` | `number`                          | `3200`                   | How long a refusal shows, in ms                       |
-| `variant`    | as on `Button`                    | `"ghost"`                | Look                                                  |
-| `size`       | `"sm" \| "md" \| "lg"`            | `"md"`                   | Size                                                  |
-| `class`      | `string`                          | -                        | Additional CSS classes                                |
+| Prop             | Type                                       | Default                  | Description                                                |
+| ---------------- | ------------------------------------------ | ------------------------ | ---------------------------------------------------------- |
+| `text`           | `string \| () => string`                   | the text of `source`     | The text to copy                                           |
+| `source`         | `string \| () => Element \| null`          | -                        | The element that shows the text                            |
+| `children`       | `Content`                                  | -                        | The label; without it the button shows the icon alone      |
+| `aria-label`     | `string`                                   | `"Copy"` without a label | Accessible name                                            |
+| `icon`           | `Content \| null`                          | two sheets               | The icon at rest, `null` for none                          |
+| `labels`         | `CopyButtonLabels`                         | English                  | Every word, see below                                      |
+| `onCopy`         | `(copied: boolean) => void`                | -                        | Called with the result                                     |
+| `onStatusChange` | `(status?: "copied" \| "refused") => void` | -                        | The same, and `undefined` when the button is at rest again |
+| `copiedFor`      | `number`                                   | `1800`                   | How long "copied" shows, in ms                             |
+| `refusedFor`     | `number`                                   | `3200`                   | How long a refusal shows, in ms                            |
+| `variant`        | as on `Button`                             | `"ghost"`                | Look                                                       |
+| `size`           | `"sm" \| "md" \| "lg"`                     | `"md"`                   | Size                                                       |
+| `class`          | `string`                                   | -                        | Additional CSS classes                                     |
 
-Also takes the other `Button` props except `onPress` and `isIconOnly`. For your own markup, use [`copyWithStatus`](https://cdk.rivetjs.severyn.pro/foundations/clipboard/).
+Also takes the other `Button` props except `onPress` and `isIconOnly`. For your own markup, use [`copyWithStatus`](site:cdk/foundations/clipboard/).
+
+### Labels
+
+| Label      | Default                          |
+| ---------- | -------------------------------- |
+| `copy`     | "Copy", the name without a label |
+| `copied`   | "Copied"                         |
+| `retry`    | "Try again"                      |
+| `refused`  | "Couldn’t copy"                  |
+| `selected` | "Couldn’t copy, text selected"   |
 
 ## Accessibility
 
@@ -106,4 +140,5 @@ Also takes the other `Button` props except `onPress` and `isIconOnly`. For your 
 
 - [Button](/components/button/): The base.
 - [CodeBlock](/components/code-block/): Code with a copy button.
-- [ChatMessageActions](/components/chat-message-actions/): Copy a message.
+- [ChatMessageActions](/components/chat-message-actions/): Copy a message, with the same behaviour.
+- [TextSwap](/components/text-swap/): Changes the label.

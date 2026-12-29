@@ -10,9 +10,9 @@ export const head = { title: "ComboBox: Disabled" };
 export function Disabled() {
   return (
     <ComboBox isDisabled class="w-[256px]" defaultSelectedKey="cat">
-      <Label>Favorite Animal</Label>
+      <Label>Favorite animal</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

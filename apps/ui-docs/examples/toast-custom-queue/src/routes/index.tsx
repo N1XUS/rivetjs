@@ -59,7 +59,7 @@ export function CustomQueue() {
           onPress={() => {
             successQueue.add({
               description: `Operation ${Date.now()}`,
-              title: "Success!",
+              title: "Saved",
               variant: "success",
             });
           }}

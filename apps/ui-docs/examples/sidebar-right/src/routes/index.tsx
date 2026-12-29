@@ -1,5 +1,7 @@
 import { Icon } from "@rivetjs/kit/icon";
-import { Bell, Users } from "lucide";
+import { Anchor, Bell, Users } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: right side" };
@@ -7,13 +9,17 @@ export const head = { title: "Sidebar: right side" };
 // #region demo
 export default function SidebarRight() {
   return (
-    <Sidebar.Provider side="right" variant="floating">
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center justify-end gap-2 px-4">
-          <span class="text-sm text-muted">Details panel</span>
-          <Sidebar.Trigger id="sr-trigger" />
-        </header>
-      </Sidebar.Inset>
+    <AppLayout side="right" variant="cards">
+      <Navbar>
+        <Navbar.Brand href="#home">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Document</AppLayout.Title>
+        <Navbar.Spacer />
+        <Navbar.Label>Details panel</Navbar.Label>
+        <Sidebar.Trigger id="sr-trigger" />
+      </Navbar>
       <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
@@ -35,7 +41,10 @@ export default function SidebarRight() {
           </Sidebar.Group>
         </Sidebar.Content>
       </Sidebar>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <h1 class="text-xl font-semibold">Document</h1>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

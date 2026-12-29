@@ -67,6 +67,8 @@ The parts are found by attribute.
 
 For right to left pages swap the two transforms.
 
+An action is 68 px wide. For another width set `--swipe-actions-size` on the row or around it, in px, and give the labels the same width.
+
 ## Attach
 
 ```tsx check
@@ -135,4 +137,5 @@ Options are read when they are needed, so getters stay live. `onProgress` is rea
 
 - Actions are real buttons. Focus opens their side, Escape closes it.
 - After a dismissal focus goes to the row that took the place.
+- A dismissed row that is put back into the same list, as an undo does, opens the gap and slides in from the side it left to: attach the new element, and it is recognised by the text in its `[data-swipe-content]`.
 - Name the row in the label of an action: "Delete Nora Berg".

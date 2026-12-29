@@ -17,7 +17,7 @@ export function Ferry() {
   };
   return (
     <section class="grid w-full justify-items-center gap-6">
-      <TicketStub id="ferry" stampLabel="On board" errorLabel="No connection. Your ticket is still good." onTear={board}>
+      <TicketStub id="ferry" labels={{ used: "On board", failed: "No connection. Your ticket is still good." }} onTear={board}>
         <TicketStub.Main class="p-5 pb-7">
           <p class="flex items-center gap-2 text-sm text-muted">
             <Icon icon={Ship} size={16} /> Morning boat

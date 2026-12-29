@@ -12,7 +12,7 @@ export function Variants() {
         <Label>Primary variant</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Search..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>
@@ -20,7 +20,7 @@ export function Variants() {
         <Label>Secondary variant</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Search..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>

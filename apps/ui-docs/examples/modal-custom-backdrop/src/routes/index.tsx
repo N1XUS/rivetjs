@@ -10,7 +10,7 @@ export const head = { title: "Modal: Custom Backdrop" };
 export function CustomBackdrop() {
   return (
     <Modal>
-      <Button variant="secondary">Custom Backdrop</Button>
+      <Button variant="secondary">Custom backdrop</Button>
       <Modal.Backdrop class="bg-linear-to-t from-black/80 via-black/40 to-transparent dark:from-zinc-800/80 dark:via-zinc-800/40" variant="blur">
         <Modal.Container>
           <Modal.Dialog class="sm:max-w-[360px]">
@@ -18,17 +18,14 @@ export function CustomBackdrop() {
               <Modal.Icon class="bg-accent-soft text-accent-soft-foreground">
                 <Icon icon={Sparkles} class="size-5" />
               </Modal.Icon>
-              <Modal.Heading>Premium Backdrop</Modal.Heading>
+              <Modal.Heading>Gradient backdrop</Modal.Heading>
             </Modal.Header>
             <Modal.Body>
-              <p>
-                This backdrop features a sophisticated gradient that transitions from a dark color at the bottom to complete transparency at the top, combined
-                with a smooth blur effect. The gradient automatically adapts its intensity for optimal contrast in both light and dark modes.
-              </p>
+              <p>The backdrop is dark at the bottom, clear at the top, and blurs the page behind it.</p>
             </Modal.Body>
             <Modal.Footer class="flex-col-reverse">
               <Button class="w-full" slot="close">
-                Amazing!
+                Close
               </Button>
               <Button class="w-full" slot="close" variant="secondary">
                 Close

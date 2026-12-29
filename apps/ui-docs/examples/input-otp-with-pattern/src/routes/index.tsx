@@ -9,9 +9,9 @@ export const head = { title: "InputOTP: With Pattern" };
 export function WithPattern() {
   return (
     <div class="flex w-[280px] flex-col gap-2">
-      <Label>Enter code (letters only)</Label>
+      <Label for="code">Enter code (letters only)</Label>
       <Description>Only alphabetic characters are allowed</Description>
-      <InputOTP maxLength={6} pattern={REGEXP_ONLY_CHARS}>
+      <InputOTP id="code" maxLength={6} pattern={REGEXP_ONLY_CHARS}>
         <InputOTP.Group>
           <InputOTP.Slot index={0} />
           <InputOTP.Slot index={1} />

@@ -7,12 +7,9 @@ import { createListData } from "@rivetjs/cdk/data";
 import { Label } from "@rivetjs/ui/label";
 import { Tag } from "@rivetjs/ui/tag";
 import { TagGroup } from "@rivetjs/ui/tag-group";
-import avatarBlackImage from "../assets/avatar-black.jpg?image";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
-import avatarOrangeImage from "../assets/avatar-orange.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
-import avatarRedImage from "../assets/avatar-red.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
+import kenjiPhoto from "../assets/avatar-person-5.jpg?image";
+import larsPhoto from "../assets/avatar-person-16.jpg?image";
 
 export const head = { title: "TagGroup: With List Data" };
 
@@ -21,51 +18,41 @@ export function TagGroupWithListData() {
   type User = {
     id: string;
     name: string;
-    avatar: string;
-    fallback: string;
+    avatar?: string;
   };
 
   const list = createListData<User>({
     getKey: (item) => item.id,
     initialItems: [
       {
-        avatar: avatarBlueImage.src,
-        fallback: "F",
         id: "fred",
         name: "Fred",
       },
       {
-        avatar: avatarGreenImage.src,
-        fallback: "M",
-        id: "michael",
-        name: "Michael",
+        avatar: kenjiPhoto.src,
+        id: "kenji",
+        name: "Kenji",
       },
       {
-        avatar: avatarPurpleImage.src,
-        fallback: "J",
-        id: "jane",
-        name: "Jane",
+        avatar: nadiaPhoto.src,
+        id: "nadia",
+        name: "Nadia",
       },
       {
-        avatar: avatarRedImage.src,
-        fallback: "A",
         id: "alice",
         name: "Alice",
       },
       {
-        avatar: avatarOrangeImage.src,
-        fallback: "B",
+        avatar: larsPhoto.src,
         id: "bob",
         name: "Bob",
       },
       {
-        avatar: avatarBlackImage.src,
-        fallback: "C",
         id: "charlie",
         name: "Charlie",
       },
     ],
-    initialSelectedKeys: new Set(["fred", "michael"]),
+    initialSelectedKeys: new Set(["fred", "kenji"]),
   });
 
   const onRemove = (keys: Set<Key>) => {
@@ -75,13 +62,13 @@ export function TagGroupWithListData() {
   return (
     <div class="w-sm">
       <TagGroup selectedKeys={list.selectedKeys} selectionMode="multiple" onRemove={onRemove}>
-        <Label>Team Members</Label>
+        <Label>Team members</Label>
         <TagGroup.List items={list.items} renderEmptyState={() => <EmptyState class="p-1">No team members</EmptyState>}>
           {(user: User) => (
             <Tag id={user.id} textValue={user.name}>
               <Avatar class="size-4" size="sm">
                 <Avatar.Image src={user.avatar} />
-                <Avatar.Fallback>{user.fallback}</Avatar.Fallback>
+                <Avatar.Fallback name={user.name} />
               </Avatar>
               {user.name}
             </Tag>
@@ -102,7 +89,7 @@ export function TagGroupWithListData() {
                 <div class="flex items-center gap-2 rounded-lg bg-surface-tertiary px-2 py-1">
                   <Avatar class="size-4" size="sm">
                     <Avatar.Image src={user.avatar} />
-                    <Avatar.Fallback>{user.fallback}</Avatar.Fallback>
+                    <Avatar.Fallback name={user.name} />
                   </Avatar>
                   <span class="text-sm">{user.name}</span>
                 </div>

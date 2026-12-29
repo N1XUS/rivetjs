@@ -3,15 +3,16 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 export default defineExample({
   title: "Navbar: Menu Toggle",
   summary:
-    "Three toggles for one menu: the default morph burger (its bars slide together, then turn into an X), the same with size / stroke / duration hooks, and own lucide icons as children.",
+    "Three triggers for one menu: the default burger (its bars slide together, then turn into an X), the same with its size, stroke and duration set, and own lucide icons as children. A window wide enough for the links hides them.",
   tags: ["navbar"],
   status: "experimental",
-  frame: { height: 420, width: "full" },
+  frame: { height: 420, width: "phone" },
   show: ["src/routes/index.tsx"],
   test: [
-    { click: "[data-slot=navbar-menu-toggle]" },
-    { attr: ["[data-slot=navbar-menu-toggle-icon]", "data-open", "true"] },
+    { viewport: [390, 700] },
+    { click: "[data-shell-trigger=menu]" },
+    { attr: ["[data-shell-trigger=menu] .morph-burger", "data-open", "true"] },
     { key: "Escape" },
-    { attr: ["[data-slot=navbar-menu-toggle]", "aria-expanded", "false"] },
+    { attr: ["[data-shell-trigger=menu]", "aria-expanded", "false"] },
   ],
 });

@@ -6,41 +6,47 @@ status: experimental
 related: [components/price-range, components/promo-code, components/order-tracker, components/calendar, components/segment]
 ---
 
-Use it in a checkout when the days cost different amounts. Somebody sees at once which day is cheap, slides along the days, and picks a time or a place.
+Use it in a checkout when the days cost different amounts. Somebody sees at once which day is cheap, slides along the days, and picks a time or a place. The behaviour alone, for your own markup: [`@rivetjs/cdk/delivery-picker`](site:cdk/foundations/delivery-picker/).
 
 ## Usage
 
-::example{id=delivery-picker-goal}
+```tsx
+import { DeliveryPicker } from "@rivetjs/ui/delivery-picker";
+```
+
+::example{id=delivery-picker-basic}
 
 ## Anatomy
 
 ```tsx
-import { DeliveryPicker, type DeliveryWay } from "@rivetjs/ui/delivery-picker";
-
-const ways: DeliveryWay[] = [
-  {
-    id: "door",
-    label: "To the door",
-    days: [
-      { date: "2026-12-28", price: 490, full: ["morning"] },
-      { date: "2026-12-29", price: 290 },
-      { date: "2026-12-30", price: 0, isClosed: true },
-    ],
-    options: [
-      { id: "morning", label: "8 to 12" },
-      { id: "evening", label: "18 to 21", extra: 200 },
-    ],
-  },
-];
-
-export default () => (
-  <DeliveryPicker ways={ways} currency="EUR" goal={12000} spent={10800}>
-    <DeliveryPicker.Goal />
-    <DeliveryPicker.Days />
-    <DeliveryPicker.Options />
-    <DeliveryPicker.Summary />
-  </DeliveryPicker>
-);
+<DeliveryPicker ways={ways} currency="EUR" goal={12000} spent={10800}>
+  <DeliveryPicker.Goal>
+    <DeliveryPicker.GoalText />
+    <DeliveryPicker.GoalBar />
+  </DeliveryPicker.Goal>
+  <DeliveryPicker.Ways />
+  <DeliveryPicker.Days>
+    {(day) => (
+      <DeliveryPicker.Day day={day()}>
+        <DeliveryPicker.DayPrice />
+        <DeliveryPicker.DayWeekday />
+        <DeliveryPicker.DayNumber />
+      </DeliveryPicker.Day>
+    )}
+  </DeliveryPicker.Days>
+  <DeliveryPicker.Options>
+    {(option) => (
+      <DeliveryPicker.Option option={option()}>
+        <DeliveryPicker.OptionName />
+        <DeliveryPicker.OptionDetail />
+      </DeliveryPicker.Option>
+    )}
+  </DeliveryPicker.Options>
+  <DeliveryPicker.Summary>
+    <DeliveryPicker.Chosen />
+    <DeliveryPicker.Cost />
+  </DeliveryPicker.Summary>
+</DeliveryPicker>
 ```
 
 Without children all parts are there: `Goal` when `goal` is given, `Ways` when there is more than one way, `Options` when a way has some.
@@ -57,11 +63,39 @@ A way is an address: to the door, to a shop, to a locker. Each has its own days,
 
 ## Examples
 
+### Until it is free
+
+::example{id=delivery-picker-goal}
+
+### Disabled
+
+::example{id=delivery-picker-disabled}
+
+### Controlled
+
+::example{id=delivery-picker-controlled}
+
 ### More than a week
 
 ::example{id=delivery-picker-weeks}
 
 Up to seven days a finger slides along them. From eight on the list scrolls, and a scroll never chooses a day.
+
+### Custom Day
+
+::example{id=delivery-picker-custom-day}
+
+Keep `DayNumber` at the bottom, because the circle goes there. When no day has it there is no circle, and the chosen day gets a background. `formatDay` writes "Today".
+
+### Custom Option
+
+::example{id=delivery-picker-custom-option}
+
+What you write in an option is also its name for a screen reader. A button or a link in it keeps its press.
+
+### Custom Layout
+
+::example{id=delivery-picker-custom-layout}
 
 ### In a form
 
@@ -75,7 +109,7 @@ Up to seven days a finger slides along them. From eight on the list scrolls, and
 
 Dates and prices follow `locale`, all other words are `labels`. `labels.freeDay` stands on a column, where there is room for about six letters.
 
-## The total
+### The total
 
 `onChange` gives the choice and its price. For a bill that also follows the bag, work it out with the same function the picker uses:
 
@@ -85,6 +119,30 @@ import { deliveryPrice, type DeliveryValue, type DeliveryWay } from "@rivetjs/ui
 export const total = (ways: DeliveryWay[], goods: number, delivery: DeliveryValue) => goods + deliveryPrice({ ways, goal: 12000, spent: goods }, delivery);
 ```
 
+## Customization
+
+### Tailwind CSS
+
+::example{id=delivery-picker-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .delivery-picker {
+    --delivery-color: var(--success);
+    --delivery-height: 72px;
+    --delivery-radius: 8px;
+  }
+
+  .delivery-picker__chosen {
+    @apply font-normal;
+  }
+}
+```
+
+The variables are set on the root, so give them to `.delivery-picker` itself, not to a parent.
+
 ## Decisions
 
 - A wished option is remembered for each way. When the next day has it again, it comes back.
@@ -93,12 +151,7 @@ export const total = (ways: DeliveryWay[], goods: number, delivery: DeliveryValu
 - A free delivery keeps the old prices behind the days, crossed out. The bar reaches the goal first, then the columns sink.
 - The dates are days of a calendar, without a time zone.
 - The options take as many rows as the chosen way needs. When another way needs more or fewer, what is below moves along.
-
-## With other components
-
-- [PromoCode](/components/promo-code/): The bill under it.
-- [OrderTracker](/components/order-tracker/): The same delivery, once it is on its way.
-- [Calendar](/components/calendar/): Any day of any month, without prices.
+- `isSilent` turns off the ticks in the hand, which only a phone has.
 
 ## Styling Reference
 
@@ -123,6 +176,7 @@ export const total = (ways: DeliveryWay[], goods: number, delivery: DeliveryValu
 - `--delivery-height` - The highest column.
 - `--delivery-circle` - Radius of the circle.
 - `--delivery-gap` - Between the options.
+- `--delivery-radius` - Radius of an option and of the ring around the chosen one.
 
 ### Data Attributes
 
@@ -141,22 +195,81 @@ See the [full module API](/api/rivetjs/ui/delivery-picker/) for every named expo
 
 ### DeliveryPicker
 
-| Prop                 | Type                                              | Default           | Description                                                                                                                                      |
-| -------------------- | ------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ways`               | `DeliveryWay[]`                                   | required          | The ways, their days, prices and options                                                                                                         |
-| `value`              | `DeliveryValue \| Signal<DeliveryValue> \| () =>` | -                 | `{ way, date, option }`. A signal is written too                                                                                                 |
-| `defaultValue`       | `Partial<DeliveryValue>`                          | first open day    | The first choice, when nobody holds it                                                                                                           |
-| `onChange`           | `(value, price) => void`                          | -                 | With every day a finger passes, too                                                                                                              |
-| `onChangeEnd`        | `(value, price) => void`                          | -                 | The finger has let go: the moment to ask a server                                                                                                |
-| `goal`, `spent`      | `number`                                          | -                 | Free from this amount on, and what counts towards it                                                                                             |
-| `isFree`             | `boolean`                                         | -                 | The days cost nothing, whatever the goal says                                                                                                    |
-| `currency`, `locale` | `string`                                          | `"USD"`, provider | ISO 4217 code, language of dates and prices                                                                                                      |
-| `name`               | `string`                                          | -                 | Start of the names in a form                                                                                                                     |
-| `isDisabled`         | `boolean`                                         | `false`           | Nothing can be chosen                                                                                                                            |
-| `isSilent`           | `boolean`                                         | `false`           | No ticks in the hand                                                                                                                             |
-| `labels`             | `Partial<DeliveryPickerLabels>`                   | English           | `ways`, `days`, `options`, `included`, `full`, `free`, `freeDay`, `day(date, price)`, `summary(date, option)`, `goalLeft(amount)`, `goalReached` |
+| Prop                 | Type                                              | Default           | Description                                                                                    |
+| -------------------- | ------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `ways`               | `DeliveryWay[]`                                   | required          | The ways, their days, prices and options                                                       |
+| `value`              | `DeliveryValue \| Signal<DeliveryValue> \| () =>` | -                 | `{ way, date, option }`. A signal is written too                                               |
+| `defaultValue`       | `Partial<DeliveryValue>`                          | first open day    | The first choice, when nobody holds it                                                         |
+| `onChange`           | `(value, price) => void`                          | -                 | With every day a finger passes, too                                                            |
+| `onChangeEnd`        | `(value, price) => void`                          | -                 | The finger has let go: the moment to ask a server                                              |
+| `goal`, `spent`      | `number`                                          | -                 | Free from this amount on, and what counts towards it                                           |
+| `isFree`             | `boolean`                                         | -                 | The days cost nothing, whatever the goal says                                                  |
+| `currency`, `locale` | `string`                                          | `"USD"`, provider | ISO 4217 code, language of dates and prices                                                    |
+| `formatDay`          | `(date, part) => string \| undefined`             | -                 | Another way to write a day: `part` is `"weekday"`, `"number"` or `"long"`, `undefined` is ours |
+| `name`               | `string`                                          | -                 | Start of the names in a form                                                                   |
+| `isDisabled`         | `boolean`                                         | `false`           | Nothing can be chosen                                                                          |
+| `isSilent`           | `boolean`                                         | `false`           | No ticks in the hand                                                                           |
+| `labels`             | `Partial<DeliveryPickerLabels>`                   | English           | Every word, see below                                                                          |
+| `children`           | `Content`                                         | the parts         | The layout                                                                                     |
 
-The parts have no props of their own. For your own markup, use [`attachDeliveryPicker`](https://cdk.rivetjs.severyn.pro/foundations/delivery-picker/).
+The other props go to the root `div`.
+
+### Parts
+
+Each takes `class`, `style`, `ref` and the attributes of its element. The small pieces take no children: the picker writes their text.
+
+| Part                     | `children`                                                     | Default                               |
+| ------------------------ | -------------------------------------------------------------- | ------------------------------------- |
+| `DeliveryPicker.Goal`    | `Content`                                                      | `GoalText`, `GoalBar`                 |
+| `DeliveryPicker.Ways`    | `(way) => Content`: what stands on the button of a way         | Its `label`                           |
+| `DeliveryPicker.Days`    | `(day) => Content`: a `Day` for each                           | `Day`                                 |
+| `DeliveryPicker.Day`     | `Content`, or a function of the state below. It needs `day`    | `DayPrice`, `DayWeekday`, `DayNumber` |
+| `DeliveryPicker.Options` | `(option) => Content`: an `Option` for each                    | `Option`                              |
+| `DeliveryPicker.Option`  | `Content`, or a function of the state below. It needs `option` | `OptionName`, `OptionDetail`          |
+| `DeliveryPicker.Summary` | `Content`, or a function of what the hook gives                | `Chosen`, `Cost`                      |
+
+| State of a day                       | Type               | Description                                       |
+| ------------------------------------ | ------------------ | ------------------------------------------------- |
+| `date()`, `index()`                  | `string`, `number` | The ISO date, and its place                       |
+| `weekday()`, `number()`, `label()`   | `string`           | As they are written, and the full name            |
+| `price()`, `old()`                   | `string`           | What stands on its column, and what it would cost |
+| `isOpen()`, `isChosen()`, `isFree()` | `boolean`          |                                                   |
+| `choose()`                           |                    | Does nothing on a closed day                      |
+| `defaultChildren()`                  | `Content`          | Our drawing                                       |
+
+| State of an option       | Type               | Description                       |
+| ------------------------ | ------------------ | --------------------------------- |
+| `id()`, `index()`        | `string`, `number` |                                   |
+| `label()`, `detail()`    | `string`           | Its two lines                     |
+| `isFull()`, `isChosen()` | `boolean`          |                                   |
+| `choose()`               |                    | Does nothing on one that is taken |
+| `defaultChildren()`      | `Content`          | Our drawing                       |
+
+### useDeliveryPicker
+
+For a component of yours inside.
+
+| State or action                                        | Type                                        | Description                                     |
+| ------------------------------------------------------ | ------------------------------------------- | ----------------------------------------------- |
+| `value()`                                              | `DeliveryValue \| null`                     | `null` when nothing can be delivered            |
+| `price()`, `cost()`                                    | `number`, `string`                          | What it costs, in the smallest unit and as text |
+| `summary()`                                            | `string`                                    | The choice in one line                          |
+| `days()`, `options()`                                  | `DeliveryDayView[]`, `DeliveryOptionView[]` | All days, and the options of the chosen way     |
+| `isFree()`                                             | `boolean`                                   | The days cost nothing                           |
+| `chooseWay(id)`, `chooseDay(date)`, `chooseOption(id)` |                                             | As if somebody had pressed it                   |
+
+### Labels
+
+| Label                             | Default                                     |
+| --------------------------------- | ------------------------------------------- |
+| `ways`, `days`, `options`         | "Way of delivery", "Day", "Time or place"   |
+| `included`, `full`                | "Included", "Full"                          |
+| `free`, `freeDay`                 | "Free"                                      |
+| `closed`                          | "–"                                         |
+| `day(date, price)`                | "Tuesday, December 29, €2.90"               |
+| `summary(date, option)`           | "Tuesday, Dec 29, 12 to 17"                 |
+| `said(summary, cost)`             | "Tuesday, Dec 29, 12 to 17, €2.90"          |
+| `goalLeft(amount)`, `goalReached` | "€12 to free delivery", "Delivery is on us" |
 
 ## Accessibility
 
@@ -170,5 +283,6 @@ The parts have no props of their own. For your own markup, use [`attachDeliveryP
 ## Related Components
 
 - [Segment](/components/segment/): The ways are one.
-- [Calendar](/components/calendar/): A date without a price.
-- [OrderTracker](/components/order-tracker/): Where the parcel is.
+- [Calendar](/components/calendar/): Any day of any month, without prices.
+- [OrderTracker](/components/order-tracker/): The same delivery, once it is on its way.
+- [PromoCode](/components/promo-code/): The bill under it.

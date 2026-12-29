@@ -23,7 +23,7 @@ The parts are found by attribute.
     </div>
     <div class="needle"></div>
   </div>
-  <input type="range" min="0" max="100" step="1" value="50" aria-label="Weight" />
+  <input type="range" data-ruler-input min="0" max="100" step="1" value="50" aria-label="Weight" />
 </div>
 ```
 
@@ -82,6 +82,8 @@ Everything on the tape is placed in marks from `data-base`, the mark under the n
 ```
 
 Marks are gradients, and only the part of the ruler that can be seen or passed is on the tape. A ruler with a hundred thousand marks costs as much as one with a hundred.
+
+The number may stand anywhere in the root, and may come later or be replaced. Marks of your own go on the tape at `calc((var(--at) - var(--base, 50)) * var(--gap))`: `--at` counts from the first mark of the ruler, `--base` is on the tape as soon as it has another base than its first, here 50.
 
 ## Attach
 

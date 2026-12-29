@@ -32,7 +32,7 @@ export function Basket() {
       <div class="flex items-center justify-between gap-4">
         <div>
           <p class="font-medium">Mugs to go with the lamp</p>
-          <p class="text-sm text-muted">€18 each</p>
+          <p class="text-sm text-muted tabular-nums">€18 each</p>
         </div>
         <NumberStepper aria-label="Mugs" minValue={0} maxValue={6} value={mugs()} onChange={(count) => mugs.set(count)}>
           <NumberStepper.Group>

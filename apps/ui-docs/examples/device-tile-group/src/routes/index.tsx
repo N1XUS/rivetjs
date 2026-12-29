@@ -40,9 +40,12 @@ export function Devices() {
         }}
       >
         <DeviceTile.History aria-label="Power today" values={[0, 0, 0, 0, 0, 0, 0.2, 1, 0.7, 0, 0, 0.1, 0.5, 0, 0, 0.3]} labels={HOURS} />
-        <DeviceTile.Timer options={TIMES} value={coffeeTimer()} onChange={(next) => coffeeTimer.set(next)}>
-          {coffeeTimer() === null ? "Switch off after" : `Switches off at ${clock(coffeeTimer()!)}`}
-        </DeviceTile.Timer>
+        <DeviceTile.Timer
+          label={coffeeTimer() === null ? "Switch off after" : `Switches off at ${clock(coffeeTimer()!)}`}
+          options={TIMES}
+          value={coffeeTimer()}
+          onChange={(next) => coffeeTimer.set(next)}
+        />
       </DeviceTile>
       <DeviceTile
         id="washing"
@@ -58,9 +61,12 @@ export function Devices() {
         }}
       >
         <DeviceTile.History aria-label="Power today" values={[0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1, 0, 0, 0, 0.5, 0.9, 1]} labels={HOURS} />
-        <DeviceTile.Timer options={TIMES} value={reminder()} onChange={(next) => reminder.set(next)}>
-          {reminder() === null ? "Remind me after the end" : `Reminds you at ${clock(35 + reminder()!)}`}
-        </DeviceTile.Timer>
+        <DeviceTile.Timer
+          label={reminder() === null ? "Remind me after the end" : `Reminds you at ${clock(35 + reminder()!)}`}
+          options={TIMES}
+          value={reminder()}
+          onChange={(next) => reminder.set(next)}
+        />
       </DeviceTile>
       <DeviceTile
         id="tv"
@@ -77,9 +83,12 @@ export function Devices() {
         }}
       >
         <DeviceTile.History aria-label="Power today" values={[0.4, 0.1, 0, 0, 0, 0, 0, 0.2, 0.1, 0, 0, 0, 0.2, 0.1, 0.4, 0.5]} labels={HOURS} />
-        <DeviceTile.Timer options={TIMES} value={tvTimer()} onChange={(next) => tvTimer.set(next)}>
-          {tvTimer() === null ? "Switch off after" : `Switches off at ${clock(tvTimer()!)}`}
-        </DeviceTile.Timer>
+        <DeviceTile.Timer
+          label={tvTimer() === null ? "Switch off after" : `Switches off at ${clock(tvTimer()!)}`}
+          options={TIMES}
+          value={tvTimer()}
+          onChange={(next) => tvTimer.set(next)}
+        />
       </DeviceTile>
       <DeviceTile
         id="fan"

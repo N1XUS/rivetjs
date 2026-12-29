@@ -15,7 +15,7 @@ export function CustomTrigger() {
           <Icon icon={Trash2} class="size-6" />
         </div>
         <div class="flex flex-1 flex-col gap-0.5">
-          <p class="text-sm font-semibold">Delete Item</p>
+          <p class="text-sm font-semibold">Delete item</p>
           <p class="text-xs text-muted">Permanently remove this item</p>
         </div>
       </AlertDialog.Trigger>
@@ -40,7 +40,7 @@ export function CustomTrigger() {
                 Cancel
               </Button>
               <Button slot="close" variant="danger">
-                Delete Item
+                Delete item
               </Button>
             </AlertDialog.Footer>
           </AlertDialog.Dialog>

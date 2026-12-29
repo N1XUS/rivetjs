@@ -71,6 +71,8 @@ export function Page(props: { picture: string; children: Content }) {
 }
 ```
 
+A length that is a formula, `calc(var(--height) - 56px)`, has to be registered with `@property` and `syntax: "<length>"`: the script reads it in pixels.
+
 ## Where the header goes
 
 Make it the first child of what scrolls, sticky and without a height. The margin keeps its open height free. As an overlay above the scroll container it would swallow drags that begin on it, and leave a gap when the list is pulled.
@@ -93,10 +95,10 @@ There the module writes `--collapsible-header-progress` to the header. Stop the 
 
 ## Options
 
-| Option       | Default | Behavior                                                                                    |
-| ------------ | ------- | ------------------------------------------------------------------------------------------- |
+| Option       | Default | Behavior                                                                                                                                                                 |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `isSettling` | `true`  | 110 ms after the scroll the header comes to rest: after a finger at the nearer end, after a wheel or a key at the end it was moving to. It waits while a finger is down. |
-| `onProgress` | -       | `0` open to `1` folded, on every frame of the scroll. Read once.                            |
+| `onProgress` | -       | `0` open to `1` folded, on every frame of the scroll. Read once.                                                                                                         |
 
 ## Controller
 

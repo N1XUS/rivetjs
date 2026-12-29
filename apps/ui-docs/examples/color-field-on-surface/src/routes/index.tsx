@@ -11,7 +11,7 @@ export function OnSurface() {
   return (
     <Surface class="w-[320px] p-4">
       <ColorField defaultValue="#3B82F6" name="color">
-        <Label>Theme Color</Label>
+        <Label>Theme color</Label>
         <ColorField.Group variant="secondary">
           <ColorField.Input />
         </ColorField.Group>

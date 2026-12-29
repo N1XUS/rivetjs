@@ -35,9 +35,15 @@ export function SplitInReceipt() {
       </For>
       <TransactionRow title="Ombra" description="Yesterday, 21:40" amount={-8640} currency="EUR" image={dinner.src} isOpen={isOpen}>
         <SplitBill class="pt-2" label="Split it" people={people} total={8640} currency="EUR" value={parts}>
-          <Button id="ask" onPress={ask}>
-            Ask for it
-          </Button>
+          <SplitBill.Head />
+          <SplitBill.Bar />
+          <SplitBill.People />
+          <SplitBill.Footer>
+            <SplitBill.EvenButton />
+            <Button id="ask" onPress={ask}>
+              Ask for it
+            </Button>
+          </SplitBill.Footer>
         </SplitBill>
       </TransactionRow>
       <TransactionRow title="Green Corner" description="Yesterday, 18:05" amount={-1265} currency="EUR" image={oranges.src}>

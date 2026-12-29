@@ -10,6 +10,10 @@ Use it at the top of a page on a phone. It gives the page a face when it opens a
 
 ## Usage
 
+```tsx
+import { CollapsibleHeader } from "@rivetjs/ui/collapsible-header";
+```
+
 ::example{id=collapsible-header-basic}
 
 ## Anatomy
@@ -41,11 +45,40 @@ export default () => (
 
 `variant="cover"` has a `Cover` with a picture, an optional round `Avatar`, a `Title` and a `Subtitle`. The title makes room for the avatar and for a button at the start. The shade below the picture keeps white text readable, also on a bright picture.
 
-### Large title and search
+### Large Title and Search
 
 ::example{id=collapsible-header-settings}
 
 The search field folds first, then the title moves to the middle of the bar. When the focus goes into the field, the header opens.
+
+### Custom Parts
+
+::example{id=collapsible-header-custom-parts}
+
+Any element can be a part of the header: place it with classes, and with `data-header-progress` it knows how far the header is folded. `render` gives the title another level.
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=collapsible-header-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .collapsible-header--cover {
+    --collapsible-header-height: 220px;
+    --collapsible-header-tint: rgb(0 0 0 / 75%);
+  }
+
+  .collapsible-header__title {
+    font-family: var(--font-serif);
+  }
+}
+```
+
+The header sets these variables on itself, so a value on a parent does not reach it.
 
 ## Settling
 
@@ -62,12 +95,6 @@ The header does not stop halfway. When a finger lets go it goes to the nearer en
 }
 ```
 
-## With other components
-
-- [SearchField](/components/search-field/): In `Search`, with `fullWidth`.
-- [PullToRefresh](/components/pull-to-refresh/): Put it around the list below the header, not around the header.
-- [SwipeActions](/components/swipe-actions/): For the rows.
-
 ## Styling Reference
 
 ### CSS Classes
@@ -83,7 +110,8 @@ The header does not stop halfway. When a finger lets go it goes to the nearer en
 
 - `--collapsible-header-tint` - Colour over the folded picture.
 - `--collapsible-header-background` - Colour behind the large title. Set it when the page is not `--background`.
-- `--collapsible-header-height`, `--collapsible-header-length` - The open height and the scroll until it is folded.
+- `--collapsible-header-height` - The open height: 176px with a cover, 96px with a large title, 144px with search. Everything finds its way from there. Not below 120px with a cover.
+- `--collapsible-header-length` - The scroll until it is folded. It follows from the height.
 - `--collapsible-header-progress` - See above.
 
 ### Data Attributes
@@ -106,7 +134,7 @@ See the [full module API](/api/rivetjs/ui/collapsible-header/) for every named e
 
 ### CollapsibleHeader.Cover, .Avatar, .Title, .Subtitle, .Search
 
-They take `children` and the props of their element. `Title` is an `h1`, `Subtitle` a `p`, the others are a `div`.
+They take `children` and the props of their element. `Title` is an `h1`, or what its `render` returns: `render={(props) => <h2 {...props} />}`. `Subtitle` is a `p`, the others are a `div`. Links and buttons in all of them can be pressed.
 
 ### CollapsibleHeader.Actions
 
@@ -114,11 +142,11 @@ They take `children` and the props of their element. `Title` is an `h1`, `Subtit
 | ------ | ------------------ | ------- | ------------ |
 | `side` | `"start" \| "end"` | `"end"` | Which corner |
 
-All take the props of their element too. For your own markup, use [`attachCollapsibleHeader`](https://cdk.rivetjs.severyn.pro/foundations/collapsible-header/).
+All take the props of their element too. For your own markup, use [`attachCollapsibleHeader`](site:cdk/foundations/collapsible-header/).
 
 ## Accessibility
 
-- The title is the heading of the page. Have only one.
+- The title is the heading of the page. Have only one `h1`; in a part of a page, use `render`.
 - A picture in `Cover` is decoration: give it an empty `alt`.
 - The search field stays in the tab order while it is folded away, and opens the header when it gets the focus.
 - With reduced motion the header still follows the scroll, but the picture does not drift and settling is instant.
@@ -128,4 +156,6 @@ All take the props of their element too. For your own markup, use [`attachCollap
 
 - [Navbar](/components/navbar/): A bar that does not fold.
 - [Header](/components/header/): The heading of a group.
+- [SearchField](/components/search-field/): In `Search`, with `fullWidth`.
+- [PullToRefresh](/components/pull-to-refresh/): Put it around the list below the header, not around the header.
 - [IndexRail](/components/index-rail/): Jump to a section of a long page.

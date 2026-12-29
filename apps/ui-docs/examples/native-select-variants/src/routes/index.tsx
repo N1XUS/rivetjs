@@ -8,7 +8,7 @@ export const head = { title: "NativeSelect: Variants" };
 export function Variants() {
   return (
     <div class="flex flex-wrap items-end gap-4">
-      <NativeSelect class="w-48" defaultValue="asc">
+      <NativeSelect class="w-48" defaultValue="asc" variant="primary">
         <Label>Primary</Label>
         <NativeSelect.Trigger>
           <NativeSelect.Option value="asc">Oldest first</NativeSelect.Option>

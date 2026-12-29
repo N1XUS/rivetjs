@@ -1,11 +1,12 @@
-// Rivet-authored demo (Sidebar is a Rivet addition, own content).
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
-import { ChevronsUpDown, FileText, Hash, Plus, Search, Settings, Trash2, Users } from "lucide";
+import { ChevronsUpDown, FileText, Hash, NotebookPen, Plus, Search, Settings, Trash2, Users } from "lucide";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Command } from "@rivetjs/ui/command";
 import { Dropdown } from "@rivetjs/ui/dropdown";
 import { Label } from "@rivetjs/ui/label";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: meeting notes" };
@@ -29,8 +30,16 @@ export default function SidebarMeetingNotes() {
   const note = signal("Sprint 14 retro");
   const searchOpen = signal(false);
   return (
-    <Sidebar.Provider>
-      <Sidebar collapsible="offcanvas">
+    <AppLayout collapsible="offcanvas">
+      <Navbar>
+        <Sidebar.Trigger id="smn-trigger" />
+        <Navbar.Brand href="#">
+          <Icon icon={NotebookPen} size={16} />
+          <span>Minutes</span>
+        </Navbar.Brand>
+        <AppLayout.Title>{note}</AppLayout.Title>
+      </Navbar>
+      <Sidebar>
         <Sidebar.Header>
           <Sidebar.Menu>
             <Sidebar.MenuItem>
@@ -74,7 +83,7 @@ export default function SidebarMeetingNotes() {
                         <Command.InputGroup.Prefix>
                           <Icon icon={Search} size={16} />
                         </Command.InputGroup.Prefix>
-                        <Command.InputGroup.Input placeholder="Search notes…" />
+                        <Command.InputGroup.Input placeholder="Search" />
                         <Command.InputGroup.ClearButton />
                       </Command.InputGroup>
                       <Command.List
@@ -156,17 +165,13 @@ export default function SidebarMeetingNotes() {
             </Sidebar.MenuItem>
           </Sidebar.Menu>
         </Sidebar.Footer>
-        <Sidebar.Rail />
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 border-b border-separator px-4">
-          <Sidebar.Trigger id="smn-trigger" />
-          <h1 id="smn-title" class="min-w-0 truncate text-sm font-medium">
+      <AppLayout.Page>
+        <article class="flex max-w-prose flex-col gap-4 p-6 text-sm leading-6">
+          <h1 id="smn-title" class="text-xl font-semibold">
             {note}
           </h1>
-        </header>
-        <article class="flex max-w-prose flex-col gap-4 p-6 text-sm leading-6">
-          <p class="text-muted">Thursday, 10:00 · 45 min · Priya Nair, Tomás Ortega, Lena Fischer</p>
+          <p class="text-muted">Thursday, 10:00, 45 minutes, with Priya Nair, Tomás Ortega and Lena Fischer</p>
           <section class="flex flex-col gap-2">
             <h2 class="font-semibold">Decisions</h2>
             <ul class="list-disc ps-5">
@@ -182,8 +187,8 @@ export default function SidebarMeetingNotes() {
             </ul>
           </section>
         </article>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

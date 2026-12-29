@@ -14,7 +14,7 @@ export function Invalid() {
         <TimeField.Group>
           <TimeField.Input>{(segment) => <TimeField.Segment segment={segment} />}</TimeField.Input>
         </TimeField.Group>
-        <FieldError>Please enter a valid time</FieldError>
+        <FieldError>Enter a valid time</FieldError>
       </TimeField>
       <TimeField isInvalid class="w-[256px]" name="invalid-time">
         <Label>Time</Label>

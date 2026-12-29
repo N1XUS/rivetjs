@@ -31,7 +31,7 @@ export function Smoke() {
       <Button
         id="toggle"
         variant="secondary"
-        onPress={() => alarm.set(alarm() ? undefined : { title: "Smoke!", text: "In the hall since 3:10 PM", action: "Silence the siren" })}
+        onPress={() => alarm.set(alarm() ? undefined : { title: "Smoke", text: "In the hall since 3:10 PM", action: "Silence the siren" })}
       >
         {alarm() ? "Back to normal" : "Test the alarm"}
       </Button>

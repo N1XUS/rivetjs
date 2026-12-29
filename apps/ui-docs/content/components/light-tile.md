@@ -34,7 +34,7 @@ The fill is pale where a lamp was asked to go, and full where it is. A lamp with
 - A drag starts where the light is, not where the finger is: touching a tile never makes the light jump.
 - A scroll that starts on a tile changes nothing.
 - Released close to zero, the lamp is off.
-- `tone` is the light of the lamp as [plain data](https://cdk.rivetjs.severyn.pro/foundations/light-tone/), the same as in `LightPad` and `HomePlan`.
+- `tone` is the light of the lamp as [plain data](site:cdk/foundations/light-tone/), the same as in `LightPad` and `HomePlan`.
 
 ## With other components
 

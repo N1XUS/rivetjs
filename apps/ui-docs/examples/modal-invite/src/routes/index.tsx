@@ -82,7 +82,7 @@ export function Invite() {
                   </TextField>
                   <Show when={() => status() === "failed"}>
                     {() => (
-                      <p role="alert" class="pt-2 text-danger">
+                      <p role="alert" class="pt-2 text-danger-soft-foreground">
                         No connection. The invite was not sent.
                       </p>
                     )}

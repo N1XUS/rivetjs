@@ -9,9 +9,11 @@ export const head = { title: "InputOTP: Disabled State" };
 export function Disabled() {
   return (
     <div class="flex w-[280px] flex-col gap-2">
-      <Label isDisabled>Verify account</Label>
+      <Label for="code" isDisabled>
+        Verify account
+      </Label>
       <Description>Code verification is currently disabled</Description>
-      <InputOTP isDisabled maxLength={6}>
+      <InputOTP id="code" isDisabled maxLength={6}>
         <InputOTP.Group>
           <InputOTP.Slot index={0} />
           <InputOTP.Slot index={1} />

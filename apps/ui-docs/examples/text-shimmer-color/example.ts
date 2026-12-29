@@ -7,5 +7,9 @@ export default defineExample({
   status: "experimental",
   frame: { height: 260 },
   show: ["src/routes/index.tsx"],
-  test: [{ matches: ".text-success[data-active=true]" }, { click: "#shimmer-toggle" }, { matches: ".text-success[data-active=false]" }],
+  test: [
+    { matches: ".text-success-soft-foreground[data-active=true]" },
+    { click: "#shimmer-toggle" },
+    { matches: ".text-success-soft-foreground[data-active=false]" },
+  ],
 });

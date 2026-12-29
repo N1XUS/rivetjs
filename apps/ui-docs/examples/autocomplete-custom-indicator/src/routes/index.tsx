@@ -42,7 +42,7 @@ export function CustomIndicator() {
           <SearchField autoFocus aria-label="Search states" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search states..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>

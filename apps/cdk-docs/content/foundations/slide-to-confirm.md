@@ -10,7 +10,7 @@ related: [foundations/gestures, foundations/hold-button, foundations/swipe-actio
 
 ## Markup
 
-The parts are found by attribute.
+The parts are found by attribute. Only the thumb and the two halves have to be there.
 
 ```html
 <div data-slide-to-confirm class="slide">
@@ -60,6 +60,8 @@ The bar is drawn twice, each time behind a window over one half. The halves slid
 }
 ```
 
+Plain words in `data-slide-text` go under the thumb letter by letter. For anything else, such as a price in bold, leave that attribute out: the `data-slide-label` then fades as one piece, and nothing inside of it is touched.
+
 ## Attach
 
 ```tsx check
@@ -92,27 +94,28 @@ The handlers make the first touch count on a page that has run nothing yet. See 
 
 ## Options
 
-| Option                         | Default | Behavior                                                                     |
-| ------------------------------ | ------- | ---------------------------------------------------------------------------- |
-| `isDisabled`                   | `false` | The thumb does not move.                                                     |
-| `isSilent`                     | `false` | No vibration at the end.                                                     |
-| `onConfirm()`                  | -       | Runs inside the event that confirmed. A returned promise is waited for.      |
-| `onStateChange(state, error?)` | -       | `"idle"`, `"waiting"` or `"done"`. After a failure: `"idle"` with the error. |
-| `resetAfter`                   | -       | Milliseconds after which the bar comes back from the answer.                 |
-| `onProgress(progress)`         | -       | `0` to `1` while the thumb moves. Also writes `--slide-progress`.            |
-| `valueText(percent, isReady)`  | `"40%"` | The `aria-valuetext` of the slider.                                          |
+| Option                         | Default | Behavior                                                                      |
+| ------------------------------ | ------- | ----------------------------------------------------------------------------- |
+| `isDisabled`                   | `false` | The thumb does not move.                                                      |
+| `isSilent`                     | `false` | No vibration at the end.                                                      |
+| `onConfirm()`                  | -       | Runs inside the event that confirmed. A returned promise is waited for.       |
+| `onStateChange(state, error?)` | -       | `"idle"`, `"waiting"` or `"done"`. After a failure: `"idle"` with the error.  |
+| `resetAfter`                   | -       | Milliseconds after which the bar comes back from the answer.                  |
+| `onProgress(progress)`         | -       | `0` to `1` while the thumb moves. Also writes `--slide-progress`.             |
+| `valueText(percent, isReady)`  | English | The `aria-valuetext` of the slider: `"40%"`, then `"Press Enter to confirm"`. |
 
 Options are read when they are needed, so getters stay live. `onProgress` is read once.
 
 ## Controller
 
-| Member                                 | Behavior                                 |
-| -------------------------------------- | ---------------------------------------- |
-| `state`                                | Where it is.                             |
-| `confirm()`                            | The same as a slide to the end.          |
-| `reset()`                              | Back to the start, also from the answer. |
-| `press(event)`, `key(event)`, `blur()` | For the handlers above.                  |
-| `destroy()`                            | Removes listeners and styles.            |
+| Member                                 | Behavior                                                             |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `state`                                | Where it is.                                                         |
+| `confirm()`                            | The same as a slide to the end.                                      |
+| `show(state, isInstant?)`              | Goes to a state without `onConfirm`, when something else decides it. |
+| `reset()`                              | Back to the start, also from the answer.                             |
+| `press(event)`, `key(event)`, `blur()` | For the handlers above.                                              |
+| `destroy()`                            | Removes listeners and styles.                                        |
 
 ## State
 

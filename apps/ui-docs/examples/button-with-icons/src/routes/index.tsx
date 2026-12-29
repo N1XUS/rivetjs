@@ -15,7 +15,7 @@ export function WithIcons() {
       </Button>
       <Button variant="secondary">
         <Icon icon={Plus} size={16} />
-        Add Member
+        Add member
       </Button>
       <Button variant="tertiary">
         <Icon icon={Mail} size={16} />

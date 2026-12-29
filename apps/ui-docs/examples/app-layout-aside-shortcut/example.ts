@@ -8,14 +8,8 @@ export default defineExample({
   frame: { height: 516, auto: true, width: "full" },
   show: ["src/routes/index.tsx"],
   test: [
-    {
-      click: '[data-slot="app-layout-main"] h1',
-    },
-    {
-      key: "Control+Shift+KeyE",
-    },
-    {
-      attr: ["#app-layout-aside-shortcut-aside", "data-state", "closed"],
-    },
+    { key: "Control+Shift+KeyE" },
+    { matches: "#app-layout-aside-shortcut:not([data-aside])" },
+    { attr: ["#app-layout-aside-shortcut-aside-trigger", "aria-expanded", "false"] },
   ],
 });

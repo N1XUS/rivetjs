@@ -16,7 +16,7 @@ export function WithAvatar() {
           </Avatar>
         </EmptyState.Media>
         <EmptyState.Title>Mira has no open tasks</EmptyState.Title>
-        <EmptyState.Description>Assign one from the backlog to get started.</EmptyState.Description>
+        <EmptyState.Description>Assign one from the backlog.</EmptyState.Description>
       </EmptyState.Header>
       <EmptyState.Content>
         <Button size="sm" variant="secondary">

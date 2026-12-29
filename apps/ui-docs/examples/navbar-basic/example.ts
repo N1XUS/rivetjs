@@ -7,5 +7,5 @@ export default defineExample({
   status: "experimental",
   frame: { height: 320, width: "full" },
   show: ["src/routes/index.tsx"],
-  test: [{ matches: "nav[data-slot=navbar]" }, { attr: ["[data-slot=navbar-item][href='#pricing']", "aria-current", "page"] }],
+  test: [{ matches: "header[data-slot=navbar]" }, { attr: ["[data-slot=navbar-item][href='#pricing']", "aria-current", "page"] }],
 });

@@ -8,11 +8,11 @@ export default defineExample({
   frame: { height: 620 },
   show: ["src/routes/index.tsx"],
   test: [
-    { expect: ["#m6", "18:04 · Sent"] },
+    { expect: ["#m6", "Sent at 18:04"] },
     { fill: ["#text", "Row 14, by the window"] },
     { press: ["#text", "Enter"] },
     { expect: ["#m7", "Row 14, by the window"] },
-    { expect: ["#m7", "18:04 · Sent"] },
+    { expect: ["#m7", "Sent at 18:04"] },
     { absent: "#m6 [data-slot='chat-message-meta']" },
     { click: "#answer" },
     { expect: ["#m7", "Read"] },

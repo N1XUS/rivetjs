@@ -10,7 +10,7 @@ export const head = { title: "RadioButtonGroup: With Icons" };
 // #region demo
 export function WithIcons() {
   return (
-    <RadioButtonGroup class="w-[30rem] flex-col" defaultValue="cloud">
+    <RadioButtonGroup class="w-[30rem]" defaultValue="cloud" layout="block">
       <Label>Storage</Label>
       <RadioButtonGroup.Item value="cloud">
         <RadioButtonGroup.Indicator />

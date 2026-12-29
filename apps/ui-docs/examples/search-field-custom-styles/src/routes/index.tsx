@@ -11,7 +11,7 @@ export function CustomStyles() {
       <Label class="font-medium text-foreground">Search docs</Label>
       <SearchField.Group class="rounded-xl bg-default">
         <SearchField.SearchIcon class="text-muted" />
-        <SearchField.Input class="placeholder:text-muted" placeholder="Components, guides..." />
+        <SearchField.Input class="placeholder:text-muted" placeholder="Components, guides" />
         <SearchField.ClearButton class="text-muted" />
       </SearchField.Group>
     </SearchField>

@@ -104,8 +104,7 @@ export function Trip(props: { onPaid: () => void }) {
             </p>
             <SlideToConfirm
               label="Slide to pay €86.00"
-              actionLabel="Pay €86.00"
-              doneLabel="Paid"
+              labels={{ action: "Pay €86.00", done: "Paid" }}
               onConfirm={() => wait(700)}
               onStateChange={(state) => {
                 if (state === "done") props.onPaid();

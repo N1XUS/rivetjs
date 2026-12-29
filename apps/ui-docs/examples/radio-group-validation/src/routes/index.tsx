@@ -23,7 +23,7 @@ export function Validation() {
         const formData = new FormData(e.currentTarget as HTMLFormElement);
         const value = formData.get("plan-validation");
 
-        message.set(`Your chosen plan is: ${value}`);
+        message.set(`Plan chosen: ${value}`);
       }}
     >
       <RadioGroup isRequired name="plan-validation">
@@ -58,7 +58,7 @@ export function Validation() {
         <FieldError>Choose a subscription before continuing.</FieldError>
       </RadioGroup>
       <Button class="mt-2 w-fit" type="submit">
-        Submit
+        Continue
       </Button>
       {message() ? <p class="text-sm text-muted">{message()}</p> : null}
     </Form>

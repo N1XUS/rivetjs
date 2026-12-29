@@ -35,8 +35,7 @@ export function DeleteProject() {
             <HoldButton
               isFullWidth
               icon={<Icon icon={Trash2} />}
-              hintLabel="Hold to delete"
-              doneLabel="Deleted"
+              labels={{ hint: "Hold to delete", done: "Deleted" }}
               resetAfter={Infinity}
               onHold={() => {
                 // The answer stays readable for a moment.

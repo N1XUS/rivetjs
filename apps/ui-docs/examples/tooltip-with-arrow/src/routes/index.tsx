@@ -9,7 +9,7 @@ export function TooltipWithArrow() {
   return (
     <div class="flex items-center gap-4">
       <Tooltip delay={0}>
-        <Button variant="secondary">With Arrow</Button>
+        <Button variant="secondary">With arrow</Button>
         <Tooltip.Content showArrow>
           <Tooltip.Arrow />
           <p>Tooltip with arrow indicator</p>
@@ -17,7 +17,7 @@ export function TooltipWithArrow() {
       </Tooltip>
 
       <Tooltip delay={0}>
-        <Button variant="primary">Custom Offset</Button>
+        <Button variant="primary">Custom offset</Button>
         <Tooltip.Content showArrow offset={12}>
           <Tooltip.Arrow />
           <p>Custom offset from trigger</p>

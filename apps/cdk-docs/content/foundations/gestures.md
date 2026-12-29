@@ -61,6 +61,7 @@ The value is known at any moment, so a finger can catch a flying element, and th
 | -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------- |
 | `axis`                                 | -       | Only movement along `"x"` or `"y"` starts the drag. The page keeps the other one.                       |
 | `threshold`                            | `6`     | Pixels before a press becomes a drag.                                                                   |
+| `countsWay`                            | `false` | Counts what the hand covered beyond the threshold, for things that stay under it.                      |
 | `canStart(event)`                      | -       | Return `false` to refuse a press.                                                                       |
 | `canDrag(dx, dy)`                      | -       | Return `false` to refuse a direction, for example up at the top of a list. The page scrolls then.       |
 | `onStart`, `onMove(delta)`             | -       | The distance is counted from where the drag started, so nothing jumps.                                  |
@@ -106,7 +107,7 @@ export function removeRow(row: HTMLElement) {
 
 What comes after the list would still jump. Pass the list itself, `glide(others, change, { list })`, and its bottom margin takes up the difference and runs out. That part is layout, so keep it for one-off changes like this one.
 
-The elements must not have a `transform` of their own. `endGlide(elements)` puts them in place at once.
+An element with a `transform` of its own, such as a button that is held, keeps it: it is moved by `translate` then. `endGlide(elements)` puts them in place at once.
 
 ## reshaper
 
@@ -141,23 +142,27 @@ export function panelOf(root: HTMLElement, tile: HTMLElement) {
 
 Rivet pages run no code before they are used. Two things make the first touch count:
 
-- Attach in a `pointerdown` handler and hand the event over: `gesture.press(event)`. An event is taken once, so calling it from two places is fine.
+- Attach in a `pointerdown` handler and hand the event over: `gesture.press(event)`. An event is taken once, so calling it from two places is fine. When the press has already moved or ended by then, hand those events over too: `drag.follow(event)`.
 - Attach in a client effect with `when: "interaction"` as well. iOS ignores a `touchmove` listener that is added after the touch began, so a hold on a cold page may lose the finger there. Keep what a cancelled hold opened open, and let people tap.
 
 ## Small parts
 
-| Function                      | Behavior                                                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `claimTouch(element, isMine)` | Keeps the page from scrolling while `isMine(dx, dy, event)` is true.                                                     |
-| `holdTouch(press, isMine)`    | The same for one touch, called in its `pointerdown`. In Chrome the element also needs `touch-action`, or `reserveTouch`. |
-| `reserveTouch(element)`       | Call it once on an element that scrolls the page until a gesture begins, such as a button that can be held.              |
-| `swallowClick(element)`       | `arm()` stops the next click; `disarm()` lets it through.                                                                |
-| `resist(distance, limit)`     | Rubber band: moves less and less, never past `limit`.                                                                    |
-| `tick(ms)`                    | A short vibration where the browser has it. Safari on iOS does not.                                                      |
-| `usesPointer(document)`       | The last input was a pointer, not a key.                                                                                 |
-| `reducesMotion()`             | The setting at this moment.                                                                                              |
-| `setText(element, text)`      | Other words in the same text node: cheap on every frame of a drag.                                                       |
-| `directionOf(element)`        | `1` left to right, `-1` right to left.                                                                                   |
+| Function                      | Behavior                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `claimTouch(element, isMine)` | Keeps the page from scrolling while `isMine(dx, dy, event)` is true.                                                            |
+| `controlIn(target, within)`   | The control inside `within` that an event is for, or `null`. Ask it in `canStart`, so a button in your content keeps its press. |
+| `usesArrows(target)`          | True for a text field, a slider, a list. Leave the arrow keys to them when you listen further out.                              |
+| `ownPart(root, kind, part)`   | The first `part` of this component, not of another one of the same `kind` in its content. `ownParts` answers all of them.       |
+| `cloneWithoutIds(element)`    | A copy for the eye while something moves. No id is in the page twice.                                                           |
+| `holdTouch(press, isMine)`    | The same for one touch, called in its `pointerdown`. In Chrome the element also needs `touch-action`, or `reserveTouch`.        |
+| `reserveTouch(element)`       | Call it once on an element that scrolls the page until a gesture begins, such as a button that can be held.                     |
+| `swallowClick(element)`       | `arm()` stops the next click; `disarm()` lets it through.                                                                       |
+| `resist(distance, limit)`     | Rubber band: moves less and less, never past `limit`.                                                                           |
+| `tick(ms)`                    | A short vibration where the browser has it. Safari on iOS does not.                                                             |
+| `usesPointer(document)`       | The last input was a pointer, not a key.                                                                                        |
+| `reducesMotion()`             | The setting at this moment.                                                                                                     |
+| `setText(element, text)`      | Other words in the same text node: cheap on every frame of a drag.                                                              |
+| `directionOf(element)`        | `1` left to right, `-1` right to left.                                                                                          |
 
 ## Accessibility
 

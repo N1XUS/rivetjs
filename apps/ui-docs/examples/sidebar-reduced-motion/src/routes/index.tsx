@@ -1,5 +1,7 @@
 import { Icon } from "@rivetjs/kit/icon";
-import { FileText, Folder } from "lucide";
+import { Anchor, FileText, Folder } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: reduced motion" };
@@ -7,7 +9,15 @@ export const head = { title: "Sidebar: reduced motion" };
 // #region demo
 export default function SidebarReducedMotion() {
   return (
-    <Sidebar.Provider reduceMotion>
+    <AppLayout reduceMotion>
+      <Navbar>
+        <Sidebar.Trigger id="srm-trigger" />
+        <Navbar.Brand href="#">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Files</AppLayout.Title>
+      </Navbar>
       <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
@@ -31,13 +41,11 @@ export default function SidebarReducedMotion() {
           </Sidebar.Group>
         </Sidebar.Content>
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 px-4">
-          <Sidebar.Trigger id="srm-trigger" />
-          <span class="text-sm text-muted">Everything switches instantly.</span>
-        </header>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <h1 class="text-xl font-semibold">Files</h1>
+        <p class="mt-2 text-sm text-muted">Everything switches at once.</p>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

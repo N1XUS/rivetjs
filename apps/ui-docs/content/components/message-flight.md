@@ -62,7 +62,8 @@ The answer comes in after your message. The suggestions fly too.
 
 - It waits for the next `ChatMessage.User` in the closest `ChatConversation`, up to one second, so a message that a server confirms first flies too. The returned function calls it off.
 - One line of text turns into the bubble letter by letter. Text that breaks into lines at other places in the bubble goes over into it.
-- A bubble with more in it than text, such as a file, needs its text in `ChatMessage.Content`. The rest fades in around the letters.
+- A bubble with more in it than text needs its text in `ChatMessage.Content`. The rest fades in around the letters.
+- Files fly on their own: from `PromptInput.Attachments` to the `ChatAttachment` with the same `name` in the message. For things of your own, put `data-flight-piece` with the same name on both ends; a row that scrolls sideways gets `data-flight-row`.
 - The message you answer flies too: from `SwipeReply.Quote` above the field into `ChatMessage.Quote` in the bubble. For lines of your own, put `data-flight-line` with the same name on both ends.
 - A message without the text you typed, such as a recording, rises from the middle of the composer.
 - The conversation goes to its end. Older messages move from where they are, without a jump.
@@ -89,6 +90,6 @@ What flies is a copy that screen readers and the keyboard do not see; the real m
 
 ## Related Components
 
-- [PromptInput](/components/prompt-input/)
-- [ChatConversation](/components/chat-conversation/)
-- [ChatMessage](/components/chat-message/)
+- [PromptInput](/components/prompt-input/): the composer it starts from.
+- [ChatConversation](/components/chat-conversation/): the place it goes to.
+- [ChatAttachment](/components/chat-attachment/): files that fly with the text.

@@ -46,7 +46,7 @@ The parts are found by attribute.
 }
 ```
 
-While the button is held, a copy of the labels stands on the fill. The fill moves in, the copy moves the other way, so the text seems to stand still and only changes its colour. For right to left pages swap the two transforms.
+While the button is held, a copy of the labels stands on the fill. The fill moves in, the copy moves the other way, so the text seems to stand still and only changes its colour. When the labels change meanwhile, the copy follows. For right to left pages swap the two transforms.
 
 Instead of a fill there can be a ring: `[data-hold-ring="first"]` and `[data-hold-ring="second"]` are still windows over the right and the left half, and the arc in each of them is turned. Give the windows `opacity: 0`: a half is shown when its time begins.
 

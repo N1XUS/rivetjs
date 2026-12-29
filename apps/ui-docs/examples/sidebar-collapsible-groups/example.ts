@@ -5,7 +5,7 @@ export default defineExample({
   summary: "Expandable items with a rotating indicator, nested levels and guide lines shown on hover (showGuideLines: hover).",
   tags: ["sidebar", "navigation", "tree", "disclosure"],
   status: "experimental",
-  frame: { height: 48, auto: true, width: "full" },
+  frame: { height: 480, width: "full" },
   show: ["src/routes/index.tsx"],
   test: [
     { attr: ["#scg-guides", "aria-expanded", "true"] },

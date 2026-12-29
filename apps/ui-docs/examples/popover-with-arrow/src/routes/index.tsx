@@ -11,8 +11,8 @@ export function PopoverWithArrow() {
   return (
     <div class="flex items-center gap-4">
       <Popover>
-        <Button variant="secondary">With Arrow</Button>
-        <Popover.Content class="max-w-64" title="Popover with Arrow">
+        <Button variant="secondary">With arrow</Button>
+        <Popover.Content class="max-w-64" title="Popover with an arrow">
           <Popover.Arrow />
           <p class="mt-2 text-sm text-muted">The arrow shows which element triggered the popover.</p>
         </Popover.Content>
@@ -22,7 +22,7 @@ export function PopoverWithArrow() {
         <Button isIconOnly aria-label="More options" variant="tertiary">
           <Icon icon={Ellipsis} />
         </Button>
-        <Popover.Content class="max-w-64" offset={10} title="Popover with Arrow">
+        <Popover.Content class="max-w-64" offset={10} title="Popover with an arrow">
           <Popover.Arrow />
           <p class="mt-2 text-sm text-muted">The arrow shows which element triggered the popover.</p>
         </Popover.Content>

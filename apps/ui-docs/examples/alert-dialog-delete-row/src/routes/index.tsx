@@ -88,7 +88,7 @@ export function DeleteRow() {
                   <p>{asked()?.files} files go with it. Nobody can bring them back.</p>
                   <Show when={() => status() === "failed"}>
                     {() => (
-                      <p role="alert" class="pt-2 text-danger">
+                      <p role="alert" class="pt-2 text-danger-soft-foreground">
                         No connection. Nothing was deleted.
                       </p>
                     )}

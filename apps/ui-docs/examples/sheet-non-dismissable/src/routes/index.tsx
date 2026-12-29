@@ -17,7 +17,7 @@ export function NonDismissable() {
               <Sheet.Heading>Updated terms</Sheet.Heading>
             </Sheet.Header>
             <Sheet.Body>
-              <p class="text-sm text-muted">Please review the changes before you continue.</p>
+              <p class="text-sm text-muted">Review the changes before you continue.</p>
             </Sheet.Body>
             <Sheet.Footer>
               <Button slot="close" variant="secondary">

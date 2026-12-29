@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "Sidebar: groups",
-  summary: "Labelled groups with group actions; the Pinned group keeps the mobile sheet open on a press (closeMobileOnAction false).",
+  summary: "Labelled groups with group actions; the row in Pinned keeps the menu of a phone open after a press (closeMobileOnAction false).",
   tags: ["sidebar", "navigation", "groups"],
   status: "experimental",
   frame: { height: 480, width: "full" },

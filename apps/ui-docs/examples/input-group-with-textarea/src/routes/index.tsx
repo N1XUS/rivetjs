@@ -33,10 +33,10 @@ export function WithTextArea() {
         <InputGroup.Prefix class="px-3 py-0">
           <Button aria-label="Add context" size="sm" variant="outline">
             <Icon icon={AtSign} size={16} />
-            Add Context
+            Add context
           </Button>
         </InputGroup.Prefix>
-        <InputGroup.TextArea class="w-full resize-none px-3.5 py-0" placeholder="Assign tasks or ask anything..." rows={5} />
+        <InputGroup.TextArea class="w-full resize-none px-3.5 py-0" placeholder="Plan the trip to Porto" rows={5} />
         <InputGroup.Suffix class="flex w-full items-center gap-1.5 px-3 py-0">
           <Tooltip delay={0}>
             <Button isIconOnly aria-label="Attach file" size="sm" variant="tertiary">
@@ -47,7 +47,7 @@ export function WithTextArea() {
             </Tooltip.Content>
           </Tooltip>
           <Tooltip delay={0}>
-            <Button isIconOnly aria-label="Connect Apps" size="sm" variant="tertiary">
+            <Button isIconOnly aria-label="Connect apps" size="sm" variant="tertiary">
               <Icon icon={Plug} size={16} />
             </Button>
             <Tooltip.Content>

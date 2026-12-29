@@ -36,24 +36,25 @@ export const rest = planWatering({ ...evening, progress }).steps;
 
 ## Attach
 
-`attachWateringLanes(root, options)` reads these parts. Everything in the lanes is SVG with shares of the width, so the server can draw the same.
+`attachWateringLanes(root, options)` reads these parts. All of them may be missing. Everything in the lanes is SVG with shares of the width, so the server can draw the same.
 
-| Attribute                                                   | What it is                                                              |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `data-watering-track`                                       | As wide as the time axis                                                |
-| `data-watering-row="lawn"`                                  | Pulled sideways for minutes. `touch-action: pan-y`                      |
-| `data-watering-pieces`, `data-watering-grip`                | A group with a `<rect>` for each part, and a handle after the last one  |
-| `data-watering-rests`                                       | A `<rect>` for each rest of the pump                                    |
-| `data-watering-curve`                                       | The path of the pressure, in the box of `PRESSURE_VIEW`                 |
-| `data-watering-line`, `data-watering-band`                  | The two limits, `goAt` and `stopAt`, and what lies between              |
-| `data-watering-knobs` > `data-watering-knob`                | Handles for the limits. `touch-action: none`                            |
-| `data-watering-done`, `data-watering-lost`                  | Clip rects: what has happened, and what went wrong                      |
-| `data-watering-dot`, `data-watering-now`, `data-watering-clock` | Now                                                                 |
-| `data-watering-hours`                                       | A `<text>` for each time                                                |
+| Attribute                                         | What it is                                                             |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `data-watering-track`                             | As wide as the time axis                                               |
+| `data-watering-row="lawn"`                        | Pulled sideways for minutes. `touch-action: pan-y`                     |
+| `data-watering-pieces`, `data-watering-grip`      | A group with a `<rect>` for each part, and a handle after the last one |
+| `data-watering-rests`                             | A `<rect>` for each rest of the pump                                   |
+| `data-watering-curve`                             | The path of the pressure, in the box of `PRESSURE_VIEW`                |
+| `data-watering-line`, `data-watering-band`        | The two limits, `goAt` and `stopAt`, and what lies between             |
+| `data-watering-knobs` > `data-watering-knob`      | Handles for the limits. `touch-action: none`                           |
+| `data-watering-done`, `data-watering-lost`        | Clip rects: what has happened, and what went wrong                     |
+| `data-watering-dot`, `data-watering-now`          | Now, on the pressure and on the axis                                   |
+| `data-watering-now-label` > `data-watering-clock` | In the second one: kept inside of the axis, and the time written in it |
+| `data-watering-hours`                             | A `<text>` for each time                                               |
 
-`onMinutes(zone, minutes, isDone)` and `onPump(pump, isDone)` are called with every step under a finger and once at the end. `refresh()` reads the options again and moves there. Hand events of a page that was cold to `press(event)` and `key(event)`.
+`onMinutes(zone, minutes, isDone)` and `onPump(pump, isDone)` are called with every step under a finger and once at the end. `refresh()` reads the options again and moves there. Call it also when a part has come, gone or been made again: what is drawn moves over to a new row. A link, a button or a field of yours in a row keeps its press. Hand events of a page that was cold to `press(event)` and `key(event)`.
 
-For the first picture `wateringPicture`, `wateringMarks`, `pressureLine`, `pressurePath`, `knobPlaces` and `wateringDot` give the same numbers.
+For the first picture `wateringPicture`, `wateringMarks`, `pressureLine`, `pressurePath`, `knobPlaces` and `wateringDot` give the same numbers. `pressureLimits(pump)` says how far each of the two limits can go.
 
 ## Water on a map
 

@@ -38,6 +38,10 @@ import { RadialChart } from "@rivetjs/ui/radial-chart";
 
 ::example{id=radial-chart-with-legend}
 
+### Behaviour without JavaScript
+
+Everything is static markup, and the tooltips are CSS. `data` and the formatters are read once; to switch data, re-create the chart with `<Show keyed when={period()}>`.
+
 ## Styling Reference
 
 The component’s parts emit these additional `data-slot` values: `chart-plot`, `chart-slot`, `chart-legend`.

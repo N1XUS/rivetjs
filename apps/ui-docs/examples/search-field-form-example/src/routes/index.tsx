@@ -40,7 +40,7 @@ export function FormExample() {
         <Label>Search products</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-full" placeholder="Search products..." />
+          <SearchField.Input class="w-full" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
         {isInvalid() ? (

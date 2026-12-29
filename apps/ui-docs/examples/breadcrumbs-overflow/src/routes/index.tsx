@@ -11,7 +11,7 @@ export const head = { title: "Breadcrumbs: Overflow" };
 
 // #region demo
 export function CollapsingTrail() {
-  const opened = signal("none");
+  const opened = signal("");
   return (
     <div class="grid gap-3">
       {/* Drag the corner: the trail re-measures on every resize. */}
@@ -25,7 +25,7 @@ export function CollapsingTrail() {
                 <Icon icon={Ellipsis} size={16} />
               </Button>
               <Dropdown.Popover placement="bottom start">
-                <Dropdown.Menu items={items} onAction={(key) => opened.set(items.find((i) => i.key === key)?.textValue ?? "none")}>
+                <Dropdown.Menu items={items} onAction={(key) => opened.set(items.find((i) => i.key === key)?.textValue ?? "")}>
                   {(item: BreadcrumbsOverflowItem) => (
                     <Dropdown.Item id={item.key} href={item.href} textValue={item.textValue}>
                       <Label>{item.textValue}</Label>
@@ -51,8 +51,8 @@ export function CollapsingTrail() {
           <Breadcrumbs.Item id="breadcrumbs">Breadcrumbs</Breadcrumbs.Item>
         </Breadcrumbs>
       </div>
-      <p id="opened-page" class="text-sm text-muted">
-        Opened: {opened()}
+      <p id="opened-page" class="min-h-5 text-sm text-muted">
+        {opened() && `Opened: ${opened()}`}
       </p>
     </div>
   );

@@ -1,5 +1,7 @@
 import { Icon } from "@rivetjs/kit/icon";
-import { BookOpen, FileText, Folder } from "lucide";
+import { Anchor, BookOpen, FileText, Folder } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: collapsible groups" };
@@ -7,7 +9,15 @@ export const head = { title: "Sidebar: collapsible groups" };
 // #region demo
 export default function SidebarCollapsibleGroups() {
   return (
-    <Sidebar.Provider>
+    <AppLayout>
+      <Navbar>
+        <Sidebar.Trigger />
+        <Navbar.Brand href="#">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Docs</AppLayout.Title>
+      </Navbar>
       <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
@@ -68,13 +78,11 @@ export default function SidebarCollapsibleGroups() {
           </Sidebar.Group>
         </Sidebar.Content>
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 px-4">
-          <Sidebar.Trigger />
-          <span class="text-sm text-muted">Hover the menu to see the guide lines.</span>
-        </header>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <h1 class="text-xl font-semibold">Getting started</h1>
+        <p class="mt-2 text-sm text-muted">Point at the menu to see the guide lines.</p>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

@@ -77,6 +77,7 @@ A pull starts where the list is at its top. A finger that lands further down, or
 | `isSilent`           | `false` | No vibration at the mark.                                                                                        |
 | `isSelectable`       | `false` | A mouse selects text instead of pulling. Fingers and the wheel still pull.                                       |
 | `onRefreshingChange` | -       | Loading started or ended.                                                                                        |
+| `onArmedChange`      | -       | Letting go loads, or not any more.                                                                               |
 | `onProgress`         | -       | `0` at rest, `1` at the mark, more beyond. Called on every frame while the list moves.                           |
 
 Options are read when they are needed: pass getters to keep them live. A rejected promise ends the wait and stays unhandled, so you see it.

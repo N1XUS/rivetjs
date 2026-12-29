@@ -20,7 +20,7 @@ export function Default() {
               onPress: () => toast.close(id),
               variant: "tertiary",
             },
-            description: "Bob sent you an invitation to join the Acme team",
+            description: "Omar asked you to join the Harbour team",
             indicator: <Icon icon={Users} />,
             variant: "default",
           });

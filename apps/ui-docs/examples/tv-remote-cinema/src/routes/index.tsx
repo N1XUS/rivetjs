@@ -35,7 +35,11 @@ export function Cinema() {
         isPlaying={isPlaying()}
         onPlayPause={(next) => isPlaying.set(next)}
       >
-        <TvRemote.Shelves aria-label="Screen" rows={ROWS} onOpenChange={show} />
+        <TvRemote.Screen>
+          <TvRemote.Shelves aria-label="Screen" rows={ROWS} onOpenChange={show} />
+        </TvRemote.Screen>
+        <TvRemote.Controls />
+        <TvRemote.Keys />
       </TvRemote>
       <LightTile id="lamp" class="w-40" label="Floor lamp" value={lamp()} onChange={(next) => lamp.set(next as number)} />
       <RuleSentence

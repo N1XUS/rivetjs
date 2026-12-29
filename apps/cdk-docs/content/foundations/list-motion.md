@@ -52,6 +52,26 @@ const motion = attachWrapMotion();
 
 `attachWrapMotion({ frame?, isDisabled? })` returns the same controller. An item that leaves shrinks and fades, its neighbours close up one after the other. An item that changes lines goes out at one end and comes in at the other. One that leaves a list and arrives in another in the same change flies across.
 
+## Tags in one line
+
+For a field that must not get higher: tags without room fold into a counter, the newest stay in sight. `ComboBox`, `Select` and `Autocomplete` of `@rivetjs/ui` use it.
+
+```ts
+import { attachFoldMotion } from "@rivetjs/cdk/list-motion/fold";
+
+const motion = attachFoldMotion(row);
+motion.before(); // right before tags come or go
+```
+
+| Attribute | On |
+| --- | --- |
+| `data-fold-item="key"` | the place of a tag; never moves, the script measures it |
+| `data-fold-tag` > `data-fold-body` > `data-fold-words` | the tag: two windows that cut it at both ends, so its corners stay round, and the words |
+| `data-fold-count` > `data-fold-number` | the counter each place brings, and the number that rolls |
+
+- Your styles decide what folds: the line wraps backwards (`flex-flow: row-reverse wrap`, `order: -index`) and is cut below. So the first picture needs no script.
+- An input right after the line is pushed along; typed words turn into the tag where they stand.
+
 ## With your own list
 
 Rows carry their key in `data-key`. Call `before` in the task that changes them:

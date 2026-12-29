@@ -78,7 +78,7 @@ export function Week() {
       >
         {(recipe) => (
           <CardDeck.Card>
-            <img src={recipe.src} alt="" class="aspect-square w-full object-cover" />
+            <img src={recipe().src} alt="" class="aspect-square w-full object-cover" />
             <CardDeck.Mark side="left">
               <Icon icon={X} />
             </CardDeck.Mark>
@@ -86,16 +86,16 @@ export function Week() {
               <Icon icon={Check} />
             </CardDeck.Mark>
             <div class="flex flex-col gap-1 p-4">
-              <h3 class="text-base font-semibold">{recipe.name}</h3>
-              <p class="text-sm text-muted">{recipe.about}</p>
+              <h3 class="text-base font-semibold">{recipe().name}</h3>
+              <p class="text-sm text-muted">{recipe().about}</p>
               <p class="flex gap-4 pt-1 text-sm text-muted tabular-nums">
                 <span class="flex items-center gap-1.5">
                   <Icon icon={Clock} size={16} />
-                  <bdi>{recipe.minutes} min</bdi>
+                  <bdi>{recipe().minutes} min</bdi>
                 </span>
                 <span class="flex items-center gap-1.5">
                   <Icon icon={Flame} size={16} />
-                  <bdi>{recipe.energy} kcal</bdi>
+                  <bdi>{recipe().energy} kcal</bdi>
                 </span>
               </p>
             </div>

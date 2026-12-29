@@ -120,6 +120,8 @@ They are read when they are needed, so a getter keeps them live.
 | `textAnimation`  | How words change: a preset or a recipe of [Text transition](/foundations/text-transition/). By default letters hand over to letters, and three equal ones at the start stay. |
 | `onStatusChange` | The card was pulled back, or Escape was pressed. Call `go("idle")`, now or later, or return `false` and it stays. Without this option the button comes back by itself.       |
 
+`format(percent)` writes the percentage, for example with `Intl.NumberFormat`. By default it is `64%`.
+
 ## Controller
 
 | Member            | Behavior                                                                                                                    |
@@ -136,13 +138,15 @@ They are read when they are needed, so a getter keeps them live.
 
 Every part is `data-morph-<name>`. Those in **bold** have to be there.
 
-- **`press`**: the button, in the flow. It keeps the room of the whole in every status and is never taken out, so it does not lose the focus. **`label`**: its word.
+- **`press`**: the button, in the flow. It keeps the room of the whole in every status and is never taken out, so it does not lose the focus. **`label`**: its word. With elements in it, such as a bold price, it fades as one piece instead of letter by letter.
 - **`place`**: lies over the root and aligns the shape. **`shape`**: the one shape, with colour and `overflow: clip`.
 - **`size="pending"`**, **`size="failed"`**, **`size="done"`**: the words, invisible. They give the shape its width, and the module reads them.
 - **`words`** with one **`word`**: what is drawn. Its place and font size per status are yours.
 - **`card`**: any content. With `data-morph-item` parts in it, these arrive one after the other, without them its children do. An empty place for the photo is `data-morph-room`.
 - The bar has `data-unknown` while nobody knows how much is done. Let a piece of it travel then, with a CSS animation on `fill` under `[data-status="pending"]`; when the answer or a number comes, the module takes it on from where it is.
-- `photo`, `disc` (with a check in it), `bar` with `fill`, `amount`, `retry`, `icon`, `loader`, `error`: optional.
+- An icon of your own when it is done: mark no `data-morph-check` in the disc and it is shown as it is. Without a bar, set `data-morph-loader="wait"`, so the loader only fades, and put the icon in `done`.
+- `photo`, `disc` (with an svg `data-morph-check` in it, which is drawn), `bar` with `fill`, `amount`, `retry`, `icon`, `loader`, `done`, `error`: optional.
+- A morph button in the card of another one keeps its own parts. Write your CSS with child combinators, so the outer one does not reach them.
 
 The module writes `--morph-button-shift` on the root, the way the shape has to go to stay on the screen. Use it as `translate`. Give the shape `touch-action: pan-x` while the card is open: up and down pulls it back into the button.
 

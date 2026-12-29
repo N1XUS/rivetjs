@@ -25,7 +25,7 @@ export function Fallback() {
 
       {/* Fallback with delay */}
       <Avatar>
-        <Avatar.Image alt="Delayed Avatar" src="data:image/png;base64,invalid" />
+        <Avatar.Image alt="Delayed avatar" src="data:image/png;base64,invalid" />
         <Avatar.Fallback delayMs={600}>NA</Avatar.Fallback>
       </Avatar>
 

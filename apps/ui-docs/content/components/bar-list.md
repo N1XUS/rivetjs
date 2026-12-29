@@ -10,6 +10,10 @@ Use it for a ranking of about three to ten things: pages, countries, sources. La
 
 ## Usage
 
+```tsx
+import { BarList } from "@rivetjs/ui/bar-list";
+```
+
 ::example{id=bar-list-basic}
 
 ## Anatomy
@@ -28,7 +32,7 @@ export default () => (
 );
 ```
 
-Rows are sorted by value, largest first. Instead of `items` you can write `BarList.Item` parts; they stay in your order and need a `max`.
+Rows are sorted by value, largest first. Instead of `items` you can write `BarList.Item` parts; they stay in your order and need a `max`, the value of a full bar. A function as the child draws one row of `items`; order and motion stay.
 
 Additional exported parts: `BarList.Root`.
 
@@ -40,15 +44,66 @@ When a filter changes the data, the moving rows show who overtook whom. `renderV
 
 ::example{id=bar-list-period}
 
+### Order
+
+::example{id=bar-list-sort}
+
+### Press a row
+
+::example{id=bar-list-filter}
+
+### Custom row
+
+::example{id=bar-list-custom-row}
+
 ### Links and icons
 
 Rows with an `href` are links to the report behind them.
 
 ::example{id=bar-list-links}
 
-## With other components
+## Customization
 
-See the [dashboard with KpiGroup, Widget and ActivityGrid](/components/animated-number/#with-other-components).
+### Tailwind CSS
+
+::example{id=bar-list-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .bar-list {
+    --bar-list-color: var(--success);
+  }
+
+  .bar-list__bar,
+  .bar-list__row {
+    @apply rounded-sm;
+  }
+}
+```
+
+`--bar-list-color` is set on the list, so give it to `.bar-list` itself, not to a parent.
+
+### Router links
+
+`render` on `BarList.Item` draws the element of the row. Spread what it gets on one element.
+
+```tsx
+import { BarList } from "@rivetjs/ui/bar-list";
+
+export default () => (
+  <BarList aria-label="Reports" max={20}>
+    <BarList.Item label="Orders" value={12} href="/orders" render={(props) => <a {...props} data-prefetch="" />} />
+  </BarList>
+);
+```
+
+## Decisions
+
+- A row with `href` is a link, also when it has `onPress`. For both use `linkProps={{ onClick }}`.
+- Two rows with the same label need an `id`, or they count as one.
+- Without `max` the longest bar belongs to the largest value, so all bars change when it does.
 
 ## Styling Reference
 
@@ -73,28 +128,31 @@ See the [full module API](/api/rivetjs/ui/bar-list/) for every named export and 
 
 ### BarList
 
-| Prop          | Type                                    | Default        | Description                                                                   |
-| ------------- | --------------------------------------- | -------------- | ----------------------------------------------------------------------------- |
-| `items`       | `BarListEntry[]`                        | -              | `label`, `value`, optional `href`, `icon`, and `id` when two labels are equal |
-| `sort`        | `"descending" \| "ascending" \| "none"` | `"descending"` | Order of the rows                                                             |
-| `max`         | `number`                                | largest value  | The value of a full bar                                                       |
-| `format`      | `NumberValue` format props              | -              | Format of the values                                                          |
-| `renderValue` | `(item: () => BarListEntry) => Content` | -              | Draws the value of a row                                                      |
-| `isAnimated`  | `boolean`                               | `true`         | `false`: rows jump to their new place                                         |
-| `children`    | `Content`                               | -              | `BarList.Item` parts, without `items`                                         |
-| `class`       | `string`                                | -              | Additional CSS classes                                                        |
+| Prop          | Type                                     | Default        | Description                                                                                           |
+| ------------- | ---------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
+| `items`       | `BarListEntry[]`                         | -              | `label`, `value`, optional `href`, `linkProps`, `onPress`, `icon`, and `id` when two labels are equal |
+| `sort`        | `"descending" \| "ascending" \| "none"`  | `"descending"` | Order of the rows                                                                                     |
+| `max`         | `number`                                 | largest value  | The value of a full bar                                                                               |
+| `format`      | `NumberValue` format props               | -              | Format of the values                                                                                  |
+| `renderValue` | `(item: () => BarListEntry) => Content`  | -              | Draws the value of a row                                                                              |
+| `isAnimated`  | `boolean`                                | `true`         | `false`: rows jump to their new place                                                                 |
+| `children`    | `Content`, or `(item, index) => Content` | -              | `BarList.Item` parts without `items`, or what draws one row of them                                   |
+| `class`       | `string`                                 | -              | Additional CSS classes                                                                                |
 
 Also takes `ol` props.
 
 ### BarList.Item
 
-| Prop       | Type      | Default               | Description          |
-| ---------- | --------- | --------------------- | -------------------- |
-| `label`    | `Content` | -                     | The label            |
-| `value`    | `number`  | -                     | The value            |
-| `href`     | `string`  | -                     | Makes the row a link |
-| `icon`     | `Content` | -                     | Before the label     |
-| `children` | `Content` | the formatted `value` | Draws the value      |
+| Prop        | Type                     | Default               | Description                         |
+| ----------- | ------------------------ | --------------------- | ----------------------------------- |
+| `label`     | `Content`                | -                     | The label                           |
+| `value`     | `number`                 | -                     | The value                           |
+| `href`      | `string`                 | -                     | Makes the row a link                |
+| `linkProps` | attributes of `a`        | -                     | Of that link: `target`, `rel`, …    |
+| `onPress`   | `() => void`             | -                     | Makes a row without `href` a button |
+| `render`    | `(props) => JSX.Element` | -                     | Draws the element of the row        |
+| `icon`      | `Content`                | -                     | Before the label                    |
+| `children`  | `Content`                | the formatted `value` | Draws the value                     |
 
 Also takes `li` props.
 
@@ -108,4 +166,4 @@ Also takes `li` props.
 
 - [AnimatedNumber](/components/animated-number/): Values that roll.
 - [ActivityGrid](/components/activity-grid/): Activity per day.
-- [Kpi](/components/kpi/): One metric.
+- [Kpi](/components/kpi/): One metric. All of them together: [dashboard](/components/animated-number/#with-other-components).

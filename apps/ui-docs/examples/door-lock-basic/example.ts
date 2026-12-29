@@ -2,10 +2,10 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "DoorLock: Usage",
-  summary: "Hold to unlock. The shackle lifts when the lock has answered, then the ring counts down and the door locks itself.",
+  summary: "Hold to unlock, tap to lock. The shackle lifts when the lock has answered.",
   tags: ["door-lock", "device"],
   status: "experimental",
-  frame: { height: 400 },
+  frame: { height: 320 },
   show: ["src/routes/index.tsx"],
   test: [
     { expect: ["#door [data-slot='door-lock-hint']", "Hold to unlock"] },
@@ -15,7 +15,7 @@ export default defineExample({
     { press: ["#door button", "Enter"] },
     { attr: ["#door", "data-state", "unlocking"] },
     { attr: ["#door", "data-state", "unlocked"] },
-    { expect: ["#door [data-slot='door-lock-hint']", "Locks itself in"] },
+    { expect: ["#door [data-slot='door-lock-hint']", "Tap to lock"] },
     { click: "#door button" },
     { attr: ["#door", "data-state", "locking"] },
     { attr: ["#door", "data-state", "locked"] },

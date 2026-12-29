@@ -10,7 +10,7 @@ related: [foundations/money, foundations/text-transition]
 
 ## Markup
 
-The parts are found by attribute.
+The parts are found by attribute before each action. Any of them may be missing, stand in another order or come later. Text is written only into `[data-promo-note]`, `[data-promo-text]`, `[data-promo-name]`, `[data-promo-off]` and `[data-promo-status]`; leave the attribute out where you draw the text yourself.
 
 ```html
 <div data-promo-code data-state="idle">
@@ -35,6 +35,8 @@ The parts are found by attribute.
 ```
 
 The controller sets `data-state` on the root: `idle`, `editing`, `checking` or `accepted`. How wide the pill is in each of them is CSS, and it plays the way from one width to the next. It cuts `[data-promo-skin]` for that, so the surface needs an element of its own. `data-note` says which reason stands under the field: `refused`, `waiting` or `failed`.
+
+`--promo-code-end` on `[data-promo-pill]` is the width of the button that is on show at its end, measured with every change of the state. Use it as the padding of the field and of the accepted code.
 
 The text field lies over the words of the closed pill. Make it transparent there, and one tap opens the keyboard of a phone.
 
@@ -80,32 +82,38 @@ export function Code(props: { children: Content; check: (code: string) => Promis
 
 ## Options
 
-| Option                                         | Default  | Behavior                                                                                  |
-| ---------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| `onApply(code)`                                | -        | Returns an answer or a promise of one. Called once for each try, never while one is open. |
-| `onRemove(code)`                               | -        | The code was taken away. When its promise is rejected, the code comes back.               |
-| `onAnswer(code, answer)`                       | -        | What is known about the code changed here. `null` when typing made it worthless.          |
-| `onStateChange(state)`                         | -        | With every state.                                                                         |
-| `answer`                                       | -        | What the app says now, for an `onApply` that returns nothing.                             |
-| `normalize(text)`                              | capitals | Makes a code of what is typed or pasted.                                                  |
-| `formatAmount(amount)`                         | -        | The amount of the discount row.                                                           |
-| `decimal`                                      | `"."`    | Decimal sign of the amounts, so digits keep their places.                                 |
-| `checkingText`, `removedText`                  | -        | For the status.                                                                           |
-| `acceptedText(code, amount)`                   | -        | The same, `amount` is formatted.                                                          |
-| `failedText(error)`, `removeFailedText(error)` | -        | Under the field when no answer came.                                                      |
-| `isSilent`                                     | `false`  | No ticks in the hand.                                                                     |
+| Option                                         | Default  | Behavior                                                                                     |
+| ---------------------------------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `onApply(code)`                                | -        | Returns an answer or a promise of one. Called once for each try, never while one is open.    |
+| `onRemove(code)`                               | -        | The code was taken away. When its promise is rejected, the code comes back.                  |
+| `onAnswer(code, answer)`                       | -        | What is known about the code changed here. `null` when typing made it worthless.             |
+| `onStateChange(state)`                         | -        | With every state.                                                                            |
+| `answer`                                       | -        | What the app says now, for an `onApply` that returns nothing.                                |
+| `normalize(text)`                              | capitals | Makes a code of what is typed or pasted.                                                     |
+| `formatAmount(amount)`                         | -        | The amount of the discount row.                                                              |
+| `decimal`                                      | `"."`    | Decimal sign of the amounts, so digits keep their places.                                    |
+| `checkingText`, `removedText`                  | -        | For the status.                                                                              |
+| `acceptedText(code, amount)`                   | -        | The same, `amount` is formatted.                                                             |
+| `failedText(error)`, `removeFailedText(error)` | -        | Under the field when no answer came.                                                         |
+| `onNote(kind, reason)`                         | -        | Why the code does not work: `"refused"`, `"waiting"`, `"failed"`, or `null` when it is gone. |
+| `isDisabled`                                   | `false`  | Nobody can open it, ask or remove. `show` still works.                                       |
+| `isListening`                                  | `true`   | `false`: you hand every event of the pill to `handle`, after your own handlers.              |
+| `isSilent`                                     | `false`  | No ticks in the hand.                                                                        |
 
 ## Controller
 
-| Member                       | Behavior                                                                                             |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `state`                      | `"idle"`, `"editing"`, `"checking"` or `"accepted"`.                                                 |
-| `handle(event)`              | An event that came before this was attached.                                                         |
-| `open()`                     | Opens the pill and moves the focus into it.                                                          |
-| `apply()`, `remove()`        | What the two buttons do.                                                                             |
-| `show(code, answer)`         | The app says something about a code by itself. Ignored while a question is open.                     |
-| `line(element, text, value)` | An amount that follows from the code. All of one moment change from top to bottom, after the answer. |
-| `destroy()`                  | Removes listeners and styles. An answer that comes later is not listened to.                         |
+| Member                       | Behavior                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `state`                      | `"idle"`, `"editing"`, `"checking"` or `"accepted"`.                                                      |
+| `handle(event)`              | An event that came before this was attached.                                                              |
+| `open()`                     | Opens the pill and moves the focus into it.                                                               |
+| `apply()`, `remove()`        | What the two buttons do.                                                                                  |
+| `apply(code)`                | Asks about this code from any state. An accepted one gives way to it, and comes back when no answer came. |
+| `show(code, answer)`         | The app says something about a code by itself. Ignored while a question is open.                          |
+| `line(element, text, value)` | An amount that follows from the code. All of one moment change from top to bottom, after the answer.      |
+| `destroy()`                  | Removes listeners and styles. An answer that comes later is not listened to.                              |
+
+An event whose default was prevented is ignored, so a handler of yours on a part can say no to a click or a key.
 
 ## Accessibility
 

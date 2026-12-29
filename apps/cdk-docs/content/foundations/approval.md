@@ -45,7 +45,10 @@ export function PublishApproval() {
 | `approved`, `rejected`, `changes-requested` | The person decided. |
 | `answered` | Every question is answered and sent. |
 
-An action handler may return a promise. If it rejects, the status goes back to `pending` and `error()` holds the reason, so the same button works again.
+An action handler may return a promise. If it rejects, the status goes back to `pending` and `error()` holds the reason, so the same button works again. `retry()` runs the failed action once more.
+
+- `approve(detail)` takes any value that says which yes it was, such as `"always"`. `actionDetail()` returns it once the card is settled.
+- `undo()` takes a settled card back to `pending` and keeps the answers. If `onUndo` rejects, the decision stands and `error()` holds the reason.
 
 ## Questions
 
@@ -73,7 +76,9 @@ An action handler may return a promise. If it rejects, the status goes back to `
 | `status`, `answers`, `step` | value, accessor or Signal | - | Controlled state. A Signal is written back. |
 | `defaultStatus`, `defaultAnswers`, `defaultStep` | value | `"pending"`, `{}`, `0` | Start values. |
 | `onStatusChange`, `onAnswersChange`, `onStepChange` | function | - | Called with the new value. |
-| `onApprove`, `onReject`, `onRequestChanges` | `() => unknown` | - | May return a promise. |
+| `onApprove` | `(detail?) => unknown` | - | May return a promise. Gets what `approve(detail)` was given. |
+| `onReject`, `onRequestChanges` | `() => unknown` | - | May return a promise. |
+| `onUndo` | `(status) => unknown` | - | Runs in `undo()`. May return a promise. |
 | `onSubmit` | `(answers) => unknown` | - | May return a promise. |
 | `autoAdvanceDelay` | `number` | `240` | Pause before the next question, in ms. |
 | `announceStatus` | `(status) => string` | - | Text spoken once the card is settled. |

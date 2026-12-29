@@ -4,7 +4,7 @@ import { LogOut, Settings, Users } from "lucide";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Dropdown } from "@rivetjs/ui/dropdown";
 import { Label } from "@rivetjs/ui/label";
-import avatarOrangeImage from "../assets/avatar-orange.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
 
 export const head = { title: "Dropdown: Custom Trigger" };
 
@@ -14,20 +14,20 @@ export function CustomTrigger() {
     <Dropdown>
       <Dropdown.Trigger class="rounded-full">
         <Avatar>
-          <Avatar.Image alt="Junior Garcia" src={avatarOrangeImage.src} />
-          <Avatar.Fallback delayMs={600}>JD</Avatar.Fallback>
+          <Avatar.Image alt="Nadia Cole" src={nadiaPhoto.src} />
+          <Avatar.Fallback delayMs={600} name="Nadia Cole" />
         </Avatar>
       </Dropdown.Trigger>
       <Dropdown.Popover>
         <div class="px-3 pt-3 pb-1">
           <div class="flex items-center gap-2">
             <Avatar size="sm">
-              <Avatar.Image alt="Jane" src={avatarOrangeImage.src} />
-              <Avatar.Fallback delayMs={600}>JD</Avatar.Fallback>
+              <Avatar.Image alt="Nadia Cole" src={nadiaPhoto.src} />
+              <Avatar.Fallback delayMs={600} name="Nadia Cole" />
             </Avatar>
             <div class="flex flex-col gap-0">
-              <p class="text-sm leading-5 font-medium">Jane Doe</p>
-              <p class="text-xs leading-none text-muted">jane@example.com</p>
+              <p class="text-sm leading-5 font-medium">Nadia Cole</p>
+              <p class="text-xs leading-none text-muted">nadia@example.com</p>
             </div>
           </div>
         </div>
@@ -42,13 +42,13 @@ export function CustomTrigger() {
           </Dropdown.Item>
           <Dropdown.Item id="new-project" textValue="New project">
             <div class="flex w-full items-center justify-between gap-2">
-              <Label>Create Team</Label>
+              <Label>Create team</Label>
               <Icon icon={Users} size={16} class="size-3.5 text-muted" />
             </div>
           </Dropdown.Item>
           <Dropdown.Item id="logout" textValue="Logout" variant="danger">
             <div class="flex w-full items-center justify-between gap-2">
-              <Label>Log Out</Label>
+              <Label>Log out</Label>
               <Icon icon={LogOut} size={16} class="size-3.5 text-danger" />
             </div>
           </Dropdown.Item>

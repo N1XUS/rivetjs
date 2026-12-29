@@ -66,7 +66,7 @@ export function Controlled() {
       </Calendar>
 
       <Description class="text-center">
-        <TextSwap animation="status">{`Selected date: ${value() ?? "none"}`}</TextSwap>
+        <TextSwap animation="status">{value() ? `Selected date: ${value()}` : "No date selected"}</TextSwap>
       </Description>
 
       <div class="flex gap-2">
@@ -80,7 +80,7 @@ export function Controlled() {
             focusedDate.set(todayDate);
           }}
         >
-          Set Today
+          Set today
         </Button>
         <Button
           size="sm"

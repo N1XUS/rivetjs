@@ -77,7 +77,7 @@ export function Sort() {
       >
         {(shot) => (
           <CardDeck.Card class="aspect-square bg-transparent">
-            <img src={shot.src} alt="" class="size-full object-cover" />
+            <img src={shot().src} alt="" class="size-full object-cover" />
             <CardDeck.Mark side="left">
               <Icon icon={Trash2} />
             </CardDeck.Mark>

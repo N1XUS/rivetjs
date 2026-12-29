@@ -119,18 +119,20 @@ export function Delivery(props: { children: Content; plan: DeliveryPlan; words: 
 
 ## Options
 
-| Option                      | Default | Behavior                                                                    |
-| --------------------------- | ------- | --------------------------------------------------------------------------- |
-| `ways`                      | -       | The ways, their days, prices and options.                                   |
-| `value`                     | -       | The first choice. `null` = the first open day.                              |
-| `words`                     | -       | The words of `deliveryView`.                                                |
-| `currency`, `locale`        | -       | For prices and dates.                                                       |
-| `goal`, `spent`, `isFree`   | -       | Free from an amount on, what counts towards it, or free whatever they say.  |
-| `decimal`                   | `"."`   | Decimal sign of the prices, so digits keep their places.                    |
-| `onChange(value, price)`    | -       | With every day a finger passes, and when a chosen day or option disappears. |
-| `onChangeEnd(value, price)` | -       | The finger has let go, or something was pressed.                            |
-| `isDisabled`                | `false` | Nothing can be chosen.                                                      |
-| `isSilent`                  | `false` | No ticks in the hand.                                                       |
+| Option                      | Default | Behavior                                                                                                                    |
+| --------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `ways`                      | -       | The ways, their days, prices and options.                                                                                   |
+| `value`                     | -       | The first choice. `null` = the first open day.                                                                              |
+| `words`                     | -       | The words of `deliveryView`.                                                                                                |
+| `currency`, `locale`        | -       | For prices and dates.                                                                                                       |
+| `goal`, `spent`, `isFree`   | -       | Free from an amount on, what counts towards it, or free whatever they say.                                                  |
+| `decimal`                   | `"."`   | Decimal sign of the prices, so digits keep their places.                                                                    |
+| `onChange(value, price)`    | -       | With every day a finger passes, and when a chosen day or option disappears.                                                 |
+| `onChangeEnd(value, price)` | -       | The finger has let go, or something was pressed.                                                                            |
+| `onValue(value)`            | -       | The same choice before the words are written, while the options are measured: content of yours is part of their new height. |
+| `formatDay(date, part)`     | -       | Another way to write a day, `undefined` for the usual one. `part`: `"weekday"`, `"number"`, `"long"`.                       |
+| `isDisabled`                | `false` | Nothing can be chosen.                                                                                                      |
+| `isSilent`                  | `false` | No ticks in the hand.                                                                                                       |
 
 Options may be getters. After one of them changes, call `refresh()`.
 

@@ -11,9 +11,9 @@ export const head = { title: "ItemCardGroup: Selection" };
 
 // #region demo
 const PLANS = [
-  { id: "studio", name: "Studio", detail: "1 seat · 10 GB", icon: Rocket },
-  { id: "team", name: "Team", detail: "10 seats · 200 GB", icon: Users },
-  { id: "enterprise", name: "Enterprise", detail: "Unlimited seats · SSO", icon: Building2 },
+  { id: "studio", name: "Studio", detail: "1 seat, 10 GB", icon: Rocket },
+  { id: "team", name: "Team", detail: "10 seats, 200 GB", icon: Users },
+  { id: "enterprise", name: "Enterprise", detail: "Unlimited seats, single sign-on", icon: Building2 },
 ];
 
 const ADDONS = [

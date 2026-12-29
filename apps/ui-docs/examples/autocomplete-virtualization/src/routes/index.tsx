@@ -74,7 +74,7 @@ function generateUsers(n: number): User[] {
     const name = `${firstName} ${lastName}`;
 
     users.push({
-      email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@acme.com`,
+      email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`,
       id: i + 1,
       name,
     });
@@ -110,7 +110,7 @@ export function Virtualization() {
           <SearchField autoFocus aria-label="Search users" class="sticky top-0 z-10" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search users..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>

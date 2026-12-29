@@ -2,6 +2,7 @@
 import { signal } from "@rivetjs/reactivity";
 import { Button } from "@rivetjs/ui/button";
 import { Description } from "@rivetjs/ui/description";
+import { ErrorMessage } from "@rivetjs/ui/error-message";
 import { Form } from "@rivetjs/ui/form";
 import { InputOTP } from "@rivetjs/ui/input-otp";
 import { Label } from "@rivetjs/ui/label";
@@ -21,7 +22,7 @@ export function FormExample() {
     error.set("");
 
     if (value().length !== 6) {
-      error.set("Please enter all 6 digits");
+      error.set("Enter all 6 digits");
 
       return;
     }
@@ -31,10 +32,10 @@ export function FormExample() {
     // Simulate API call
     setTimeout(() => {
       if (value() === "123456") {
-        console.log("Code verified successfully!");
+        console.log("Code accepted");
         value.set("");
       } else {
-        error.set("Invalid code. Please try again.");
+        error.set("Invalid code. Try again.");
       }
       isSubmitting.set(false);
     }, 1500);
@@ -43,9 +44,16 @@ export function FormExample() {
   return (
     <Form class="flex w-[280px] flex-col gap-4" onSubmit={handleSubmit}>
       <div class="flex flex-col gap-2">
-        <Label>Two-factor authentication</Label>
+        <Label for="code">Two-factor authentication</Label>
         <Description>Enter the 6-digit code from your authenticator app</Description>
-        <InputOTP isInvalid={!!error()} maxLength={6} value={value} onChange={() => error.set("")}>
+        <InputOTP
+          id="code"
+          aria-describedby={error() ? "code-error" : undefined}
+          isInvalid={!!error()}
+          maxLength={6}
+          value={value}
+          onChange={() => error.set("")}
+        >
           <InputOTP.Group>
             <InputOTP.Slot index={0} />
             <InputOTP.Slot index={1} />
@@ -58,9 +66,7 @@ export function FormExample() {
             <InputOTP.Slot index={5} />
           </InputOTP.Group>
         </InputOTP>
-        <span class="field-error" data-visible={error() ? "true" : "false"} id="code-error">
-          {error()}
-        </span>
+        <ErrorMessage id="code-error">{error() || null}</ErrorMessage>
       </div>
       <Button class="w-full" isDisabled={() => value().length !== 6} isPending={isSubmitting} type="submit" variant="primary">
         {isSubmitting() ? (

@@ -10,6 +10,10 @@ Use it for a page that lies over the one people came from: a message over the in
 
 ## Usage
 
+```tsx
+import { SwipeBack } from "@rivetjs/ui/swipe-back";
+```
+
 ::example{id=swipe-back-basic}
 
 ## Anatomy
@@ -54,7 +58,17 @@ Use it on `opacity` and `transform` only. For things in the page, `SwipeBack.Lay
 
 `startArea` is a share of the width, counted from the side the page came from. The default is half of it, so the other half is free for things that move sideways themselves. A slider, a row with [SwipeActions](/components/swipe-actions/) and a scroller that is not at its start keep their own gesture everywhere.
 
-## With the router
+### Disabled
+
+::example{id=swipe-back-disabled}
+
+### Custom Button
+
+::example{id=swipe-back-custom-button}
+
+`SwipeBack.Button` takes an icon or words, and `render` makes it a link: a plain click takes the way back, a click with Ctrl or Cmd opens the address. `useSwipeBack()` works in every part of your own inside. To keep somebody on the page, call `event.preventDefault()` in `onClick`.
+
+### With the Router
 
 ::example{id=swipe-back-router}
 
@@ -70,13 +84,46 @@ SwipeBack knows no router. Three files connect the two:
 
 The browser's own back button works too: the route changes, and the page leaves with its content. Turn off [view transitions](https://rivetjs.severyn.pro/guides/routing/transitions/) for these links, or the page moves twice.
 
+### Routes that cross
+
+::example{id=swipe-back-stack}
+
+A small music app with two tabs. An album leads to its artists, an artist to their albums, and so on in circles. The same page can be reached by different ways, from either tab, and even lie in one stack twice. Back always means the page you came from.
+
+- **Pages on pages.** The page of a `SwipeBack` holds the next `SwipeBack`: what the page shows goes into its `Under`, the next page into its `Page`. Every page below stays mounted and keeps its scroll position. A `SwipeBack.Button` or `useSwipeBack()` inside `Under` belongs to the `SwipeBack` around it, because that is the page people see it on.
+- **A stack for each tab.** `stack.ts` holds both and remembers, for every entry of the browser's history, which tab and which stack it stood for. The browser's back and forward buttons bring exactly that back, from one tab into the other too.
+- **Back is not always the history.** After a change of tabs, or for somebody who opened a link to an album, the entry before is not the page below. Then `navigate` puts that page there with `replace`.
+- **Quick fingers.** A link pressed on the page below, while the one above is still leaving, starts from the page below: `onBack` is called at that press.
+
+The routes themselves give an address, a title and a 404. The layout draws the pages.
+
 In a browser tab, iOS keeps the outermost pixels for its own swipe back. It goes back in the history as well, so nothing is lost. An app on the home screen does not have it.
 
-## With other components
+## Customization
 
-- [SwipeActions](/components/swipe-actions/): Rows of the list below.
-- [Carousel](/components/carousel/): Pictures in the page. Set `startArea={0.1}` when it fills the width.
-- [Sheet](/components/sheet/): For something that comes from below and closes downwards.
+### Tailwind CSS
+
+::example{id=swipe-back-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .swipe-back {
+    --swipe-back-dim: var(--color-slate-900);
+  }
+
+  .swipe-back[data-swiping] > .swipe-back__page {
+    border-start-start-radius: 24px;
+  }
+}
+```
+
+## Decisions
+
+- A slider, a row with actions, a scroller that can still go back, and everything with `touch-action: none` or `pan-y` in the page keep their own gesture. Give your own drag surface that style, or the attribute `data-no-drag`.
+- With `isSelectable` a mouse selects text on the page instead of swiping it. Fingers swipe as before.
+- A page that stays open after `onBack` comes back. That is the way to refuse.
 
 ## Styling Reference
 
@@ -105,14 +152,14 @@ See the [full module API](/api/rivetjs/ui/swipe-back/) for every named export an
 
 ### SwipeBack
 
-| Prop           | Type                                            | Default | Description                                                                                                                      |
-| -------------- | ----------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `isOpen`       | `boolean \| Signal<boolean> \| (() => boolean)` | -       | The page is shown. Left out: always there, only its content changes                                                              |
-| `onBack`       | `() => unknown`                                 | -       | The page has left. Set `isOpen` to false here, or return a promise that settles when you have; a page that stays open comes back |
-| `onProgress`   | `(progress: number) => void`                    | -       | Called on every step                                                                                                             |
-| `startArea`    | `number`                                        | `0.5`   | Where a swipe may start, as a share of the width                                                                                 |
-| `isDisabled`   | `boolean`                                       | `false` | No swiping. The button still works                                                                                               |
-| `isSelectable` | `boolean`                                       | `false` | A mouse selects text instead of swiping. It keeps the button                                                                     |
+| Prop           | Type                                            | Default | Description                                                                                                                                                                       |
+| -------------- | ----------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isOpen`       | `boolean \| Signal<boolean> \| (() => boolean)` | -       | The page is shown. Left out: always there, only its content changes                                                                                                               |
+| `onBack`       | `() => unknown`                                 | -       | The page has left, or something below it is pressed on its way out. Set `isOpen` to false here, or return a promise that settles when you have; a page that stays open comes back |
+| `onProgress`   | `(progress: number) => void`                    | -       | Called on every step                                                                                                                                                              |
+| `startArea`    | `number`                                        | `0.5`   | Where a swipe may start, as a share of the width                                                                                                                                  |
+| `isDisabled`   | `boolean`                                       | `false` | No swiping. The button still works                                                                                                                                                |
+| `isSelectable` | `boolean`                                       | `false` | A mouse selects text instead of swiping. It keeps the button                                                                                                                      |
 
 ### SwipeBack.Button
 
@@ -121,6 +168,8 @@ See the [full module API](/api/rivetjs/ui/swipe-back/) for every named export an
 | `variant`    | `"plain" \| "overlay"` | `"plain"` | `overlay` for a place on a picture |
 | `children`   | `Content`              | chevron   | The icon                           |
 | `aria-label` | `string`               | `"Back"`  | Say where to: "Back to all notes"  |
+| `onClick`    | `(event) => void`      | -         | First. `preventDefault()` stays    |
+| `render`     | `(props) => Content`   | -         | Your own element, such as a link   |
 
 ### SwipeBack.Layer
 
@@ -130,7 +179,14 @@ See the [full module API](/api/rivetjs/ui/swipe-back/) for every named export an
 | `grow`  | `number` | `1`     | Its size by then                                           |
 | `fade`  | `number` | `1`     | Its opacity by then                                        |
 
-`Under` and `Page` take the props of a `div`. For your own markup, use [`attachSwipeBack`](https://cdk.rivetjs.severyn.pro/foundations/swipe-back/).
+### useSwipeBack
+
+| Member     | Type      | Description                                               |
+| ---------- | --------- | --------------------------------------------------------- |
+| `isOpen()` | `boolean` | What you say in `isOpen`. `true` when it is left out      |
+| `back()`   | `void`    | What the back button does: the page leaves, then `onBack` |
+
+`Under` and `Page` take the props of a `div`. For your own markup, use [`attachSwipeBack`](site:cdk/foundations/swipe-back/).
 
 ## Accessibility
 
@@ -144,6 +200,7 @@ See the [full module API](/api/rivetjs/ui/swipe-back/) for every named export an
 
 ## Related Components
 
-- [Sheet](/components/sheet/): From below.
+- [SwipeActions](/components/swipe-actions/): Rows of the list below.
+- [Carousel](/components/carousel/): Pictures in the page. Set `startArea={0.1}` when it fills the width.
+- [Sheet](/components/sheet/): For something that comes from below and closes downwards.
 - [Drawer](/components/drawer/): From a side, over the whole app.
-- [SwipeActions](/components/swipe-actions/): Swipe one row.

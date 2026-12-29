@@ -45,7 +45,7 @@ function CustomButton(props: MyButtonProps) {
 }
 
 export function CustomVariants() {
-  return <CustomButton>Custom Button</CustomButton>;
+  return <CustomButton>Custom button</CustomButton>;
 }
 // #endregion
 

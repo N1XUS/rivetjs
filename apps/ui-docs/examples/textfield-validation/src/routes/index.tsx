@@ -21,7 +21,7 @@ export function Validation() {
     <div class="flex w-full max-w-64 flex-col gap-4">
       <TextField isRequired isInvalid={isUsernameInvalid} name="username" value={username}>
         <Label>Username</Label>
-        <Input placeholder="jane_doe" />
+        <Input placeholder="ines_h" />
         {isUsernameInvalid() ? (
           <FieldError>Username must be at least 3 characters.</FieldError>
         ) : (
@@ -31,7 +31,7 @@ export function Validation() {
 
       <TextField isRequired isInvalid={isBioInvalid} name="bio" value={bio}>
         <Label>Bio</Label>
-        <TextArea placeholder="Tell us about yourself..." />
+        <TextArea placeholder="Ceramics, two dogs, Lisbon" />
         {isBioInvalid() ? (
           <FieldError>Bio must contain at least 20 characters.</FieldError>
         ) : (

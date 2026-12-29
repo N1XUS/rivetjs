@@ -50,7 +50,7 @@ export function CustomValue() {
           <SearchField autoFocus aria-label="Search currencies" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search currencies..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>

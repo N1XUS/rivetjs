@@ -21,7 +21,10 @@ export function CreditCard() {
               </div>
               <div class="flex flex-col gap-1">
                 <span class="font-mono text-lg tracking-widest text-white tabular-nums">4242 4242 4242 4242</span>
-                <span class="text-xs text-white/50">ADA BYRON · 12/29</span>
+                <span class="flex gap-4 text-xs text-white/50">
+                  <span>ADA BYRON</span>
+                  <span class="tabular-nums">12/29</span>
+                </span>
               </div>
             </HoloCard.Content>
             <HoloCard.Shine />

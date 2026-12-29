@@ -37,7 +37,7 @@ export function ValidationBehavior() {
         <ComboBox isRequired class="w-full" name="animal" validationBehavior="native">
           <Label>Animal (native)</Label>
           <ComboBox.InputGroup>
-            <Input placeholder="Select an animal..." />
+            <Input placeholder="Pick an animal" />
             <ComboBox.Trigger />
           </ComboBox.InputGroup>
           <ComboBox.Popover>
@@ -54,7 +54,7 @@ export function ValidationBehavior() {
           <FieldError />
         </ComboBox>
         <Button class="w-fit" type="submit">
-          Submit
+          Save
         </Button>
         {nativeMessage() ? <p class="text-sm text-muted">{nativeMessage()}</p> : null}
       </Form>
@@ -68,7 +68,7 @@ export function ValidationBehavior() {
         <ComboBox isRequired class="w-full" name="animal-aria" validationBehavior="aria">
           <Label>Animal (ARIA)</Label>
           <ComboBox.InputGroup>
-            <Input placeholder="Select an animal..." />
+            <Input placeholder="Pick an animal" />
             <ComboBox.Trigger />
           </ComboBox.InputGroup>
           <ComboBox.Popover>
@@ -85,7 +85,7 @@ export function ValidationBehavior() {
           <FieldError />
         </ComboBox>
         <Button class="w-fit" type="submit">
-          Submit
+          Save
         </Button>
         {ariaMessage() ? <p class="text-sm text-muted">{ariaMessage()}</p> : null}
       </Form>

@@ -21,6 +21,8 @@ related: [foundations/device, foundations/hold-button, foundations/gestures]
 
 The ring is dashed once as long as it is (`2 x pi x r`), and pushed out of sight by a little more than that. `touch-action: pan-y` lets a scroll take the finger away, and then nothing happens.
 
+Ring and glyph may be missing or be drawn again. Any element can be the glyph: a garage door in place of the padlock. It nods when the door changes; only a part with `data-lock-bow` lifts.
+
 ## Attach
 
 ```tsx check
@@ -55,24 +57,24 @@ export function Lock(props: { children: Content; onUnlock: () => void; onLock: (
 
 ## Options
 
-| Option                 | Default | Behavior                                                                          |
-| ---------------------- | ------- | --------------------------------------------------------------------------------- |
-| `face`                 | -       | How it stands: `"locked"`, `"unlocking"`, `"locking"`, `"unlocked"`.              |
-| `duration`             | `700`   | How long to hold, in milliseconds. Read once.                                     |
-| `onUnlock()`           | -       | Held long enough, or pressed twice without a pointer.                             |
-| `onLock()`             | -       | Pressed while it is unlocked.                                                     |
-| `onConfirm(isWaiting)` | -       | One press without a pointer: `true`. The time for the second is over: `false`.    |
-| `isDisabled`           | `false` | Nothing can be pressed.                                                           |
-| `isSilent`             | `false` | No ticks in the hand.                                                             |
+| Option                 | Default | Behavior                                                                       |
+| ---------------------- | ------- | ------------------------------------------------------------------------------ |
+| `face`                 | -       | How it stands: `"locked"`, `"unlocking"`, `"locking"`, `"unlocked"`.           |
+| `duration`             | `700`   | How long to hold, in milliseconds. Read once.                                  |
+| `onUnlock()`           | -       | Held long enough, or pressed twice without a pointer.                          |
+| `onLock()`             | -       | Pressed while it is unlocked.                                                  |
+| `onConfirm(isWaiting)` | -       | One press without a pointer: `true`. The time for the second is over: `false`. |
+| `isDisabled`           | `false` | Nothing can be pressed.                                                        |
+| `isSilent`             | `false` | No ticks in the hand.                                                          |
 
 ## Controller
 
-| Member                                    | Behavior                                                                                      |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `show(face, opensFor?)`                   | How it stands now. With `opensFor` the ring runs down in this many milliseconds.              |
-| `press(event)`, `click(event)`, `key(event)` | For the handlers above.                                                                    |
-| `cancel()`                                | Lets go of a hold.                                                                            |
-| `destroy()`                               | Removes listeners and styles.                                                                 |
+| Member                                       | Behavior                                                                         |
+| -------------------------------------------- | -------------------------------------------------------------------------------- |
+| `show(face, opensFor?)`                      | How it stands now. With `opensFor` the ring runs down in this many milliseconds. |
+| `press(event)`, `click(event)`, `key(event)` | For the handlers above.                                                          |
+| `cancel()`                                   | Lets go of a hold.                                                               |
+| `destroy()`                                  | Removes listeners and styles.                                                    |
 
 `data-held` is on the button while somebody holds it.
 

@@ -15,7 +15,7 @@ export function CloseMethods() {
           the dialog.
         </p>
         <AlertDialog>
-          <Button variant="secondary">Open Dialog</Button>
+          <Button variant="secondary">Open dialog</Button>
           <AlertDialog.Backdrop>
             <AlertDialog.Container>
               <AlertDialog.Dialog class="sm:max-w-[400px]">
@@ -47,7 +47,7 @@ export function CloseMethods() {
           to add custom logic before closing.
         </p>
         <AlertDialog>
-          <Button variant="secondary">Open Dialog</Button>
+          <Button variant="secondary">Open dialog</Button>
           <AlertDialog.Backdrop>
             <AlertDialog.Container>
               <AlertDialog.Dialog class="sm:max-w-[400px]">

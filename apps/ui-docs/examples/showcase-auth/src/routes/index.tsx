@@ -89,12 +89,7 @@ export default function AuthShowcase() {
           <Icon icon={Store} size={20} />
           Fieldnote
         </div>
-        <blockquote class="relative flex max-w-md flex-col gap-3">
-          <p class="text-2xl leading-snug font-medium text-balance">
-            “We moved the whole shop over in a weekend. Orders, stock and the newsletter now live in one place.”
-          </p>
-          <footer class="text-sm opacity-80">Ilse Marchetti, Harbourlight</footer>
-        </blockquote>
+        <p class="relative max-w-md text-2xl leading-snug font-medium text-balance">Orders, stock and your newsletter in one place.</p>
       </aside>
 
       <main class="flex items-center justify-center p-4 sm:p-10">
@@ -109,7 +104,7 @@ export default function AuthShowcase() {
             <section class="flex flex-col gap-6">
               <div class="flex flex-col gap-1">
                 <h1 id="auth-title" class="text-2xl font-semibold">
-                  {signUp() ? "Create your shop" : "Welcome back"}
+                  {signUp() ? "Create your shop" : "Sign in to Fieldnote"}
                 </h1>
                 <p class="text-sm text-muted">{signUp() ? "Start selling in a few minutes. No card needed." : "Sign in to manage orders and stock."}</p>
               </div>
@@ -243,8 +238,9 @@ export default function AuthShowcase() {
                 <p class="text-sm text-muted">Enter the 6-digit code we sent to {email() || "your email"}. In this demo, the code is 204318.</p>
               </div>
               <div class="flex flex-col gap-2">
-                <Label>Sign-in code</Label>
+                <Label for="sign-in-code">Sign-in code</Label>
                 <InputOTP
+                  id="sign-in-code"
                   maxLength={6}
                   value={code}
                   isInvalid={!!codeError()}
@@ -265,7 +261,7 @@ export default function AuthShowcase() {
                     <InputOTP.Slot index={5} />
                   </InputOTP.Group>
                 </InputOTP>
-                <Description id="code-hint" class={codeError() ? "text-danger" : ""}>
+                <Description id="code-hint" class={codeError() ? "text-danger-soft-foreground" : ""}>
                   {codeError() || "The code expires in 10 minutes."}
                 </Description>
               </div>

@@ -1,4 +1,3 @@
-// Rivet-authored ChatSource demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { ChatSource, ChatSources } from "@rivetjs/ui/chat-source";
 
 export const head = { title: "ChatSource: Stacked Favicons" };
@@ -13,16 +12,19 @@ const SOURCES = [
 
 export function StackedFavicons() {
   return (
-    <ChatSources class="w-96">
+    <ChatSources class="w-80" sources={SOURCES}>
       <ChatSources.Trigger>
-        <ChatSources.Favicons sources={SOURCES} />
-        {SOURCES.length} sources
+        <ChatSources.Favicons max={2} />
+        Read before the answer
       </ChatSources.Trigger>
       <ChatSources.Content>
         <ChatSources.List>
-          {SOURCES.map((source) => (
-            <ChatSource href={source.href} title={source.title} />
-          ))}
+          {(source, index) => (
+            <span class="flex items-center gap-1 text-xs text-muted">
+              {index + 1}
+              <ChatSource {...source} />
+            </span>
+          )}
         </ChatSources.List>
       </ChatSources.Content>
     </ChatSources>
@@ -32,7 +34,7 @@ export function StackedFavicons() {
 
 export default function Demo() {
   return (
-    <div class="flex min-h-dvh items-center justify-center p-6 [:where(&>*)]:max-w-full">
+    <div class="flex min-h-dvh justify-center p-6 pt-12 [:where(&>*)]:max-w-full">
       <StackedFavicons />
     </div>
   );

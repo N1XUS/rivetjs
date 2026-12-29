@@ -30,6 +30,7 @@ export function Lamps() {
   return (
     <LightPad id="lamp" class="max-w-sm" label={lamp().name} modes={lamp().modes} value={() => lamp().light()} onChange={(light) => lamp().light.set(light)}>
       <LightPad.Header>
+        <LightPad.Title />
         <div role="group" aria-label="Lamp" class="flex">
           {lamps.map((lamp, index) => (
             <ToggleButton isIconOnly variant="ghost" aria-label={lamp.name} isSelected={chosen() === index} onChange={() => chosen.set(index)}>

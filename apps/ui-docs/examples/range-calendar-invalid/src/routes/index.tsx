@@ -34,7 +34,10 @@ export function Invalid() {
           <RangeCalendar.GridBody>{(date) => <RangeCalendar.Cell date={date} />}</RangeCalendar.GridBody>
         </RangeCalendar.Grid>
       </RangeCalendar>
-      <p class={`text-center text-sm transition-colors motion-reduce:transition-none ${isInvalid() ? "text-danger" : "text-muted"}`} role="status">
+      <p
+        class={`text-center text-sm transition-colors motion-reduce:transition-none ${isInvalid() ? "text-danger-soft-foreground" : "text-muted"}`}
+        role="status"
+      >
         <TextSwap animation="status">{isInvalid() ? "Maximum stay is 7 nights" : "Select a stay of up to 7 nights"}</TextSwap>
       </p>
     </div>

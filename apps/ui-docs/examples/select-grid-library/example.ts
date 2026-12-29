@@ -6,7 +6,7 @@ export default defineExample({
   tags: ["select-grid", "action-bar", "toast"],
   status: "experimental",
   frame: { height: 640 },
-  show: ["src/routes/index.tsx"],
+  show: ["src/routes/index.tsx", "src/photos.ts"],
   test: [
     { swipe: ["[data-key='photo-1']", 180, 0] },
     { attr: ["[data-key='photo-2']", "aria-pressed", "true"] },

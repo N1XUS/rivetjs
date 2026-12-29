@@ -38,7 +38,7 @@ export function Granularity() {
             granularity={current()}
             name="granularity-date"
           >
-            <Label>Appointment Date</Label>
+            <Label>Appointment date</Label>
             <DateField.Group>
               <DateField.Input>{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
             </DateField.Group>

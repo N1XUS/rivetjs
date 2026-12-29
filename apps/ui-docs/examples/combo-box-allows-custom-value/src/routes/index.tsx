@@ -11,9 +11,9 @@ export const head = { title: "ComboBox: Allows Custom Value" };
 export function AllowsCustomValue() {
   return (
     <ComboBox allowsCustomValue class="w-[256px]">
-      <Label>Favorite Animal</Label>
+      <Label>Favorite animal</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search or type an animal..." />
+        <Input placeholder="Pick one or type your own" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

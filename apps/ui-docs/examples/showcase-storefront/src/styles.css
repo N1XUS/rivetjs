@@ -35,3 +35,25 @@
     animation: none;
   }
 }
+
+/* Promo card: 240 px at every width. The picture stands on the right and fades into its own wall, on a phone it fills the card. */
+.season-card {
+  @apply relative isolate h-60 overflow-hidden rounded-3xl sm:rounded-[1.75rem];
+  background: var(--season-wall);
+  color: #2a2320; /* the pictures are light in both themes */
+}
+
+.season-card__picture {
+  @apply absolute inset-0 -z-10 size-full max-w-none object-cover object-right-bottom;
+
+  @variant sm {
+    inset: auto 0 -12px auto;
+    width: 580px;
+    height: auto;
+    mask-image: linear-gradient(to right, transparent 2%, #000 34%);
+  }
+}
+
+.season-card__words {
+  @apply absolute top-5 left-5 w-50 sm:left-8 sm:top-1/2 sm:w-[min(46%,420px)] sm:-translate-y-1/2;
+}

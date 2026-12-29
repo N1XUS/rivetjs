@@ -11,6 +11,6 @@ export default defineExample({
     { matches: "#change table, #change [role=grid]" },
     { click: "#change .approval-card__action:nth-child(2)" },
     { matches: "#change[data-status=changes-requested]" },
-    { expect: ["#change .approval-card__result-text", "Changes requested"] },
+    { expect: ["#change .approval-card__title", "Changes requested"] },
   ],
 });

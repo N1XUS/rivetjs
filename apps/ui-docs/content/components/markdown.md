@@ -32,7 +32,7 @@ Additional exported parts: `Markdown.Root`.
 
 Pass accessors as `content` and `isStreaming`. A frame queue reveals incoming chunks character by character, independently of network chunk boundaries. Live text is rendered by the same character component and stylesheet as [StreamingText](/components/streaming-text/): identical keyframes, timing and easing, with no extra paragraph fade. Existing text stays in place and paragraphs, list items and code follow the document flow. Emoji and combining marks stay together. The default rate is 80 visible characters per second, accelerating for large bursts to catch up within 240ms; `streamingSpeed={0}` displays chunks immediately.
 
-Finished blocks keep their DOM nodes. While streaming, open marks in the last block (`**`, `__`, `~~`, a backtick) are closed for display and a thin vertical caret softly fades in and out after the displayed text. The root uses its natural height: arriving letters are immediately in view, with no clipped container or accordion-style height animation. Pending letters finish revealing after `isStreaming` becomes false, then the caret disappears. Character nodes remain in place so their final fade finishes without snapping to full opacity. An open code fence streams as plain characters and is highlighted once it closes. Fenced code renders as a [CodeBlock](/components/code-block/). Reduced motion displays input immediately, with no fades or blinking caret.
+Finished blocks keep their DOM nodes. While streaming, open marks in the last block (`**`, `__`, `~~`, a backtick) are closed for display and a line stands behind the last letter, in the middle of its height, and stays with the letters. The root uses its natural height: arriving letters are immediately in view, with no clipped container or accordion-style height animation. Pending letters finish revealing after `isStreaming` becomes false, then the line goes away. Character nodes remain in place so their final fade finishes without snapping to full opacity. An open code fence streams as plain characters and is highlighted once it closes. Fenced code renders as a [CodeBlock](/components/code-block/). Reduced motion displays input immediately, with no fades and no blinking.
 
 ::example{id=markdown-streaming}
 
@@ -42,17 +42,28 @@ Finished blocks keep their DOM nodes. While streaming, open marks in the last bl
 
 ::example{id=markdown-custom-components}
 
-### With Streamdown
+## Customization
 
-There is no Streamdown adapter: the built-in streaming mode above covers mark repair and the caret.
+### Tailwind CSS
 
-### Resumability
+::example{id=markdown-custom-styles}
 
-Parsed and rendered on the server; a static answer ships no parser. A streaming accessor re-parses only the last block per update; the parser loads with the first change.
+### Global CSS
+
+```css
+@layer components {
+  .markdown__blockquote {
+    border-color: var(--accent);
+  }
+  .markdown__link {
+    text-underline-offset: 3px;
+  }
+}
+```
+
+To change an element itself, use `components`, see [Custom components](#custom-components).
 
 ## Styling Reference
-
-The component’s parts emit these additional `data-slot` values: `markdown-caret`, `code-block-code`.
 
 ### CSS Classes
 
@@ -69,7 +80,7 @@ The component’s parts emit these additional `data-slot` values: `markdown-care
 | `markdown__code-block`                                       | fenced code (a `code-block`)                   |
 | `markdown__inline-code`                                      | inline code                                    |
 | `markdown__strong` / `__del` / `__link` / `__image` / `__hr` | inline marks, links, images, rules             |
-| `markdown__caret`                                            | streaming caret                                |
+| `markdown__caret`                                            | the line behind the last letter (also `streaming-text__caret`) |
 | `markdown__tail`                                             | streaming blocks wrapper (`display: contents`) |
 | `markdown__live`                                             | a block entering while streaming               |
 | `markdown__character`                                        | a streamed visible character (also `streaming-text__character`; shared fade)        |
@@ -116,5 +127,7 @@ headings, lists, tables and quotes are their native elements; images keep their 
 
 ## Related Components
 
-- [CodeBlock](/components/code-block/)
-- [ChatMessage](/components/chat-message/)
+- [StreamingText](/components/streaming-text/): the same letters for plain text.
+- [CodeBlock](/components/code-block/): the code in an answer.
+- [ChatMessage](/components/chat-message/): the message around it.
+- [ChatSource](/components/chat-source/): where a sentence comes from.

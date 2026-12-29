@@ -10,12 +10,12 @@ export const head = { title: "ComboBox: Multiple Selection" };
 export function MultipleSelection() {
   return (
     <ComboBox class="w-[256px]" selectionMode="multiple">
-      <Label>Favorite Animals</Label>
+      <Label>Favorite animals</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <ComboBox.Tags />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
-      <ComboBox.Value placeholder="No animals selected" />
       <ComboBox.Popover>
         <ListBox selectionMode="multiple">
           <ListBox.Item id="aardvark" textValue="Aardvark">

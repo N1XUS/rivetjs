@@ -25,7 +25,7 @@ export function CustomStyles() {
           </div>
           <div class="flex flex-col gap-1">
             <Card.Title>Upgrade to Pro</Card.Title>
-            <Card.Description>Unlock team workflows and insights built for growing products.</Card.Description>
+            <Card.Description>Shared boards, guests and a history of ninety days.</Card.Description>
           </div>
         </div>
       </Card.Header>

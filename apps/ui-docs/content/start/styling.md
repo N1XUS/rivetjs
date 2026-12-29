@@ -300,7 +300,7 @@ Small controls (Checkbox, Radio, Switch without a label, CloseButton, the Tag re
 
 ## Icon Sizes
 
-Icons inside components follow the text next to them: 14 px next to 12 px text (Tag, list and menu check marks; 12 px in a small Tag), 16 px next to 14 px text (Button, menu chevrons, alerts, field buttons) and 20 px next to 16 px text (large Button and ToggleButton). The stroke stays visually even: 2 lucide units at 16 px, 1.75 at 20 px, and a 2 px stroke at 12 and 14 px (lucide `absoluteStrokeWidth`). Icons have no margins, so the gap between icon and label is the component's own `gap`.
+Icons inside components follow the text next to them: 13 px next to 13 px text (Tag; 12 px in a small Tag), 14 px next to 12 px text (list and menu check marks), 16 px next to 14 px text (Button, menu chevrons, alerts, field buttons) and 20 px next to 16 px text (large Button and ToggleButton). The stroke stays visually even: 2 lucide units at 16 px, 1.75 at 20 px, and a 2 px stroke at 12, 13 and 14 px (lucide `absoluteStrokeWidth`). Icons have no margins, so the gap between icon and label is the component's own `gap`.
 
 Components set the size from CSS, so `<Icon icon={Plus} />` inside a Button needs no `size`. In a Chip an icon without `size` takes the chip icon box (14 px, 16 px in `lg`), as does `size={24}` (the kit default, any 24 × 24 direct-child `svg`); any other explicit `size` is kept.
 

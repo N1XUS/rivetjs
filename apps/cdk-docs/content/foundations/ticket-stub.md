@@ -76,24 +76,24 @@ export function Voucher(props: { onUse: () => Promise<unknown> }) {
 
 ## Options
 
-| Option                                           | Default | Behavior                                                                                        |
-| ------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------- |
-| `onTear()`                                       | -       | The last hole went. Return a promise: the stamp waits for it, and a rejected one brings the part back. |
-| `onStateChange(state)`                           | -       | `"whole"`, `"waiting"`, `"used"` or `"failed"`.                                                 |
-| `isDisabled`                                     | `false` | Nothing can be torn.                                                                            |
-| `isSilent`                                       | `false` | No ticks in the hand.                                                                           |
-| `waitingMessage`, `usedMessage`, `errorMessage`  | -       | Written into the status.                                                                        |
+| Option                                          | Default | Behavior                                                                                               |
+| ----------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `onTear()`                                      | -       | The last hole went. Return a promise: the stamp waits for it, and a rejected one brings the part back. |
+| `onStateChange(state, error)`                   | -       | `"whole"`, `"waiting"`, `"used"` or `"failed"`, then with what `onTear` was rejected with.             |
+| `isDisabled`                                    | `false` | Nobody can tear it.                                                                                    |
+| `isSilent`                                      | `false` | No ticks in the hand.                                                                                  |
+| `waitingMessage`, `usedMessage`, `errorMessage` | -       | Written into the status. `errorMessage` can be a function of the error.                                |
 
 ## Controller
 
-| Member                   | Behavior                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| `state`                  | Where the ticket is.                                                              |
-| `press(event)`           | Hands over the `pointerdown` that attached it.                                    |
-| `cancel()`               | Lets go; the part goes back.                                                      |
-| `tear({ isConfirmed })`  | Tears it without a finger. `isConfirmed`: used somewhere else, no `onTear`.       |
-| `reset()`                | A new ticket. What the old one was waiting for does not count any more.           |
-| `destroy()`              | Removes listeners and styles.                                                     |
+| Member                  | Behavior                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `state`                 | Where the ticket is.                                                                                       |
+| `press(event)`          | Hands over the `pointerdown` that attached it.                                                             |
+| `cancel()`              | Lets go; the part goes back.                                                                               |
+| `tear({ isConfirmed })` | Tears it without a finger. `isConfirmed`: used somewhere else: no `onTear`, and also while it is disabled. |
+| `reset()`               | A new ticket. What the old one was waiting for does not count any more.                                    |
+| `destroy()`             | Removes listeners and styles.                                                                              |
 
 ## Where it comes off
 

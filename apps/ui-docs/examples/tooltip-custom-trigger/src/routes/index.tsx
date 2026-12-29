@@ -15,15 +15,15 @@ export function TooltipCustomTrigger() {
       <Tooltip delay={0}>
         <Tooltip.Trigger aria-label="User avatar">
           <Avatar size="sm">
-            <Avatar.Image alt="Jane Doe" src={avatarPerson4Image.src} />
-            <Avatar.Fallback>JD</Avatar.Fallback>
+            <Avatar.Image alt="Nadia Cole" src={avatarPerson4Image.src} />
+            <Avatar.Fallback name="Nadia Cole" />
           </Avatar>
         </Tooltip.Trigger>
         <Tooltip.Content showArrow>
           <Tooltip.Arrow />
           <div class="flex flex-col gap-0 py-1">
-            <p class="font-semibold">Jane Doe</p>
-            <p class="text-xs text-muted">jane@example.com</p>
+            <p class="font-semibold">Nadia Cole</p>
+            <p class="text-xs text-muted">nadia@example.com</p>
           </div>
         </Tooltip.Content>
       </Tooltip>
@@ -40,7 +40,7 @@ export function TooltipCustomTrigger() {
             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
             <span class="relative inline-flex size-2 rounded-full bg-success" />
           </span>
-          <p>Jane is currently online</p>
+          <p>Nadia is currently online</p>
         </Tooltip.Content>
       </Tooltip>
 
@@ -53,8 +53,8 @@ export function TooltipCustomTrigger() {
         <Tooltip.Content showArrow>
           <Tooltip.Arrow />
           <div class="max-w-xs px-1 py-1.5">
-            <p class="mb-1 font-semibold">Help Information</p>
-            <p class="text-sm text-muted">This is a helpful tooltip with more detailed information about this feature.</p>
+            <p class="mb-1 font-semibold">What the badge means</p>
+            <p class="text-sm text-muted">The badge turns green while the person has the app open.</p>
           </div>
         </Tooltip.Content>
       </Tooltip>

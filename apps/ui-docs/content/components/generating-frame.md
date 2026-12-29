@@ -10,6 +10,10 @@ Use it while an image, a video or a chart is being made and the wait is long eno
 
 ## Usage
 
+```tsx
+import { GeneratingFrame } from "@rivetjs/ui/generating-frame";
+```
+
 ::example{id=generating-frame-basic}
 
 The colours run faster and get stronger as the work goes on. Move the pointer over the field: it warms up and bends.
@@ -50,13 +54,39 @@ Leave `progress` out while you do not know it: the status then has no percentage
 
 ::example{id=generating-frame-looks}
 
-## With other components
+### Custom chip
+
+`chip` draws what stands in the corner; `null` leaves it out. `defaultChildren()` holds our text and the progressbar.
+
+::example{id=generating-frame-custom-chip}
 
 ### Keep or try again
 
 In a [Card](/components/card/) with the question below the picture. The question comes when the picture is ready. A second try brings the field back over the old picture; replace the picture while it is covered.
 
 ::example{id=generating-frame-actions}
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=generating-frame-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .generating-frame {
+    --generating-frame-radius: 4px;
+  }
+
+  .generating-frame__chip {
+    @apply rounded-sm;
+  }
+}
+```
+
+The variables are set on the root, so give them to `.generating-frame` itself, not to a parent.
 
 ## Performance
 
@@ -74,7 +104,7 @@ In a [Card](/components/card/) with the question below the picture. The question
 - `.generating-frame__field` - Host of the drawing.
 - `.generating-frame__chip` - The status text on the bottom edge.
 - `.generating-frame__progress` - The progressbar inside the chip.
-- `.generating-frame__error`, `.generating-frame__error-label` - The error line and its text.
+- `.generating-frame__error`, `.generating-frame__error-icon`, `.generating-frame__error-label` - The error line, an icon of yours and its text.
 
 ### Data Attributes
 
@@ -104,14 +134,23 @@ Also takes `div` attributes, `class` and `style`.
 | `status`     | `"active" \| "error"`                                               | `"active"`            | `"error"` stops the field and shows `errorLabel` and `retry`  |
 | `label`      | `string \| (progress?: number) => string`                           | `"Drawing"`           | What is happening                                             |
 | `doneLabel`  | `string`                                                            | `"Done"`              | Shown for a moment and announced when the result is ready     |
+| `chip`       | `null \| (state) => Content`                                        | text and progress     | Draws the inside of the chip, `null` for none                 |
+| `errorIcon`  | `Content \| null`                                                   | an alert              | Before the error text, `null` for none                        |
 | `errorLabel` | `Content`                                                           | `"This did not work"` | Shown and announced on an error                               |
 | `retry`      | `Content`                                                           | -                     | Next to the error text, usually a small Button                |
 | `ratio`      | `number`                                                            | `1.6`                 | Width divided by height                                       |
 | `look`       | `"dither" \| "pixel" \| "glow" \| function`                         | `"dither"`            | How the field is drawn                                        |
 | `palette`    | `"spectrum" \| "brand" \| "ocean" \| "ember" \| "mono" \| string[]` | `"spectrum"`          | Named palette or CSS colours in order                         |
 
+| State of `chip`     | Type                  | Description                                 |
+| ------------------- | --------------------- | ------------------------------------------- |
+| `progress()`        | `number \| undefined` | 0 to 100, `undefined` while it is not known |
+| `isDone()`          | `boolean`             | The result is ready                         |
+| `defaultChildren()` | `Content`             | Our text with the progressbar               |
+
 ## Accessibility
 
+- A `chip` without `defaultChildren()` has no progressbar: say in text how far it is.
 - The status is a `progressbar`, named by `label`. Its value is read on request and not on every step.
 - "Done" and the error text are announced once, when they happen.
 - The content is `inert` until it is ready. Describe the result in its `alt` text; the field itself is hidden from screen readers.
@@ -120,7 +159,7 @@ Also takes `div` attributes, `class` and `style`.
 
 ## Related Components
 
-- [Skeleton](/components/skeleton/)
-- [ProgressBar](/components/progress-bar/)
-- [ApprovalCard](/components/approval-card/)
-- [BorderBeam](/components/border-beam/)
+- [Skeleton](/components/skeleton/): Content that only has to load.
+- [ProgressBar](/components/progress-bar/): Progress without a picture.
+- [ApprovalCard](/components/approval-card/): Asks before the work starts.
+- [BorderBeam](/components/border-beam/): Work on something that is already there.

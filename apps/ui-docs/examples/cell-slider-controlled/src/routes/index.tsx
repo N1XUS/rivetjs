@@ -19,7 +19,7 @@ export function Controlled() {
         <CellSlider.Output>{() => <span>{zoom()}%</span>}</CellSlider.Output>
       </CellSlider>
       <p class="text-sm text-muted">
-        Live: <span id="live">{zoom()}</span> · Committed: <span id="committed">{committed()}</span>
+        Live: <span id="live">{zoom()}</span>, committed: <span id="committed">{committed()}</span>
       </p>
     </div>
   );

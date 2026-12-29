@@ -60,14 +60,16 @@ Rivet addition: without children, InputOTP renders one Group with a Slot per `ma
 
 The InputOTP component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=input-otp-variants}
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=input-otp-on-surface}
 
@@ -109,11 +111,25 @@ Use `isInvalid` together with validation messages to surface errors.
 
 ::example{id=input-otp-with-validation}
 
-### Confirmed
+### Checked and Confirmed
 
-Set `isConfirmed` once the code was right. The code is a result then, no longer a field: the boxes turn green one after the other, the focus leaves so that a phone puts its keyboard away, and a tap on the code does not bring it back. Say it in words too, the color alone is not enough. Without `isConfirmed` the code can be typed again. The example checks in `onChange`: `onComplete` is for the last empty box, it does not fire when somebody corrects one digit of a full code.
+`isPending`: the code is being checked, its digits pale in turn. `isInvalid`: the row is pushed aside once; take the code away a moment later and its digits leave, last first. `isConfirmed`: the boxes become one result with a tick, the focus leaves so that a phone puts its keyboard away, and a tap does not bring it back. Say each of them in words too.
+
+The example checks in `onChange`: `onComplete` is for the last empty box, it does not fire when somebody corrects one digit of a full code.
 
 ::example{id=input-otp-confirmed}
+
+### Own Icon in the Result
+
+`confirmedIcon` stands in place of the tick, `null` leaves it out. The result takes the letters and the corners of the boxes.
+
+::example{id=input-otp-custom-result}
+
+### Pasted with a Dash
+
+`pasteTransformer` cleans what is pasted, `placeholder` is shown one character per box.
+
+::example{id=input-otp-paste}
 
 ## Customization
 
@@ -146,9 +162,16 @@ To customize the InputOTP component classes, you can use the `@layer components`
 }
 ```
 
+## Decisions
+
+- A digit comes from above into its box, the frame glides on to the next one, and a pasted code runs through. `isAnimated={false}` turns all of it off, and so does reduced motion.
+- A code that is there in the first picture stands still, confirmed or not.
+- The boxes run from the left in every language, as the digits are read.
+- `isPending` does not lock the field: a changed digit is a new code.
+
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `input-otp-group`, `input-otp-slot`, `input-otp-slot-value`, `input-otp-caret`, `input-otp-separator`.
+The component’s parts emit these additional `data-slot` values: `input-otp-group`, `input-otp-slot`, `input-otp-slot-value`, `input-otp-caret`, `input-otp-separator`, `input-otp-result`.
 
 Rivet UI follows the [BEM](https://getbem.com/) methodology to ensure component variants and states are reusable and easy to customize.
 
@@ -165,6 +188,10 @@ The InputOTP component uses these CSS classes ([View source styles](https://gith
 - `.input-otp__slot-value` - The character inside a slot
 - `.input-otp__caret` - Blinking caret indicator
 - `.input-otp__separator` - Visual separator between groups
+- `.input-otp__result` - The confirmed code over the boxes
+- `.input-otp__result-plate` - Its background
+- `.input-otp__result-code`, `.input-otp__result-char` - Its digits, each as wide as the widest one
+- `.input-otp__result-icon` - Its tick
 
 #### State Classes
 
@@ -172,7 +199,8 @@ The InputOTP component uses these CSS classes ([View source styles](https://gith
 - `.input-otp__slot[data-filled="true"]` - Slot with a character
 - `.input-otp__slot[data-disabled="true"]` - Disabled slot
 - `.input-otp__slot[data-invalid="true"]` - Invalid slot
-- `.input-otp__slot[data-confirmed="true"]` - Slot of a confirmed code
+- `.input-otp__slot[data-pending="true"]` - Slot of a code that is being checked
+- `.input-otp__slot[data-confirmed="true"]` - Slot of a confirmed code, hidden behind the result
 - `.input-otp__input[data-disabled="true"]` - Disabled input
 
 ### Interactive States
@@ -184,6 +212,7 @@ The component supports both CSS pseudo-classes and data attributes for flexibili
 - **Filled**: `[data-filled="true"]` on slot (contains a character)
 - **Disabled**: `[data-disabled="true"]` on the input and slots
 - **Invalid**: `[data-invalid="true"]` on slots
+- **Pending**: `[data-pending="true"]` on the input and slots
 - **Confirmed**: `[data-confirmed="true"]` on the input and slots
 
 ## API Reference
@@ -196,16 +225,17 @@ InputOTP uses Rivet’s in-tree signals implementation of input-otp, with styled
 
 #### Base Props
 
-| Prop                 | Type                       | Default     | Description                                                                                                                                                        |
-| -------------------- | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `maxLength`          | `number`                   | -           | **Required.** Number of input slots.                                                                                                                               |
-| `value`              | `string`                   | -           | Controlled value (uncontrolled if not provided).                                                                                                                   |
-| `onChange`           | `(value: string) => void`  | -           | Handler called when the value changes.                                                                                                                             |
-| `onComplete`         | `(value: string) => void`  | -           | Handler called when all slots are filled.                                                                                                                          |
-| `class`              | `string`                   | -           | Additional CSS classes for the container.                                                                                                                          |
-| `containerClassName` | `string`                   | -           | CSS classes for the inner container.                                                                                                                               |
-| `variant`            | `"primary" \| "secondary"` | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `children`           | `Content`                  | -           | InputOTP.Group, InputOTP.Slot, and InputOTP.Separator components. Omitted: one Group with a Slot per `maxLength` position.                                         |
+| Prop         | Type                       | Default   | Description                                                                                                                                          |
+| ------------ | -------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxLength`  | `number`                   | -         | **Required.** Number of input slots.                                                                                                                 |
+| `value`      | `string`                   | -         | Controlled value (uncontrolled if not provided).                                                                                                     |
+| `onChange`   | `(value: string) => void`  | -         | Handler called when the value changes.                                                                                                               |
+| `onComplete` | `(value: string) => void`  | -         | Handler called when all slots are filled.                                                                                                            |
+| `class`      | `string`                   | -         | Additional CSS classes for the container.                                                                                                            |
+| `inputClass` | `string`                   | -         | CSS classes for the hidden input.                                                                                                                    |
+| `variant`    | `"primary" \| "secondary"` | by ground | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
+| `children`   | `Content`                  | -         | InputOTP.Group, InputOTP.Slot, and InputOTP.Separator components. Omitted: one Group with a Slot per `maxLength` position.                           |
+| `isAnimated` | `boolean`                  | `true`    | Motion of digits, frame and result. Read once.                                                                                                       |
 
 #### Validation Props
 
@@ -213,7 +243,9 @@ InputOTP uses Rivet’s in-tree signals implementation of input-otp, with styled
 | ------------------- | --------------- | ------- | ----------------------------------------- |
 | `isDisabled`        | `boolean`       | `false` | Whether the input is disabled.            |
 | `isInvalid`         | `boolean`       | `false` | Whether the input is in an invalid state. |
+| `isPending`         | `boolean`       | `false` | The code is being checked.                |
 | `isConfirmed`       | `boolean`       | `false` | The code was right: read-only, no focus.  |
+| `confirmedIcon`     | `Content`       | a tick  | In place of the tick, `null` for none.    |
 | `validationErrors`  | `string[]`      | -       | Server-side or custom validation errors.  |
 | `validationDetails` | `ValidityState` | -       | HTML5 validation details.                 |
 
@@ -275,7 +307,7 @@ import { REGEXP_ONLY_CHARS, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } f
 
 ## Accessibility
 
-A single native `<input>` holds the value (`inputmode="numeric"` by default, `"text"` when the pattern accepts letters, `maxlength`, `pattern`), so screen readers, autofill and paste see one text field; the slots are presentational. Label it with `aria-label` / `aria-labelledby` or a visible `Label`.
+A single native `<input>` holds the value (`inputmode="numeric"` by default, `"text"` when the pattern accepts letters, `maxlength`, `pattern`), so screen readers, autofill and paste see one text field; the slots are presentational. Connect a visible label with an id, `<Label for="code">` and `<InputOTP id="code">`, or name the field with `aria-label` / `aria-labelledby`.
 
 ## Related Components
 

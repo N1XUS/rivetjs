@@ -80,6 +80,7 @@ The functions own the text node from the first call on: do not bind the same tex
 ## Behaviour
 
 - **Rolling rows are locked.** With `roll`, the old and the new letter of a column travel together: no gap, no overlap.
+- **Several numbers.** "1 h 59 min" or "12/20" keeps its words in place: each number in the text has its own places.
 - **One direction.** A number that grows sends all its digits up, one that gets smaller all of them down, whatever the single digit does. `swapText` keeps the rule for a number inside words: "3 / 8" to "2 / 8" comes from above.
 - **Momentum.** Digit wheels are springs. A new value moves only their target; speed and position stay.
 - **Places, not positions.** 999 → 1,000 keeps units, tens and hundreds and adds the thousand on the left. Digits of any script turn.

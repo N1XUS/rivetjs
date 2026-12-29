@@ -34,7 +34,7 @@ export function PlannerDemo() {
           Add event
         </Button>
         <output id="binding">
-          View: {view()} · Events: {events().length} · Date: {String(date())}
+          View: {view()}, events: {events().length}, date: {String(date())}
         </output>
       </div>
       <Scheduler

@@ -9,8 +9,9 @@ export function WithSubmenus() {
   return (
     <div id="cm-submenus" class="flex flex-col items-center gap-3">
       <ContextMenu>
-        <ContextMenu.Trigger class="flex h-40 w-72 items-center justify-center rounded-2xl border border-dashed border-border text-sm text-muted select-none">
-          Right click here
+        <ContextMenu.Trigger class="flex h-40 w-72 flex-col items-center justify-center gap-0.5 rounded-2xl border border-dashed border-border text-sm text-muted select-none">
+          <span class="font-medium text-foreground">Floor plan.pdf</span>
+          <span>Right click or hold</span>
         </ContextMenu.Trigger>
         <ContextMenu.Popover>
           <ContextMenu.Menu aria-label="Actions">

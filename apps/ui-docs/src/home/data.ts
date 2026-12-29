@@ -13,7 +13,7 @@ export const ACCENTS = ["rivet", "classic", "sky", "lavender", "mint", "ocean", 
 export const accentOf = (color: string | null | undefined): string => ACCENTS.find((a) => a.color === color?.toLowerCase())?.id ?? "rivet";
 
 /** Look presets of the Themes section (colours, radii, borders, shadows and backdrop change together). */
-export const LOOKS = ["rivet", "classic", "brutalist", "glass", "mauve"].map((id) => {
+export const LOOKS = ["rivet", "solid", "classic", "brutalist", "glass", "mauve"].map((id) => {
   const p = THEME_PRESETS.find((preset) => preset.id === id)!;
   const edit =
     id === "rivet"

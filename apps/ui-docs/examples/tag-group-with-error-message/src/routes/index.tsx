@@ -26,7 +26,7 @@ export function TagGroupWithErrorMessage() {
         <Tag id="breakfast">Breakfast</Tag>
       </TagGroup.List>
       <Description>{isInvalid() ? "Select at least one category" : "Selected: " + Array.from(selected()).join(", ")}</Description>
-      <ErrorMessage>{isInvalid() ? "Please select at least one category" : null}</ErrorMessage>
+      <ErrorMessage>{isInvalid() ? "Select at least one category" : null}</ErrorMessage>
     </TagGroup>
   );
 }

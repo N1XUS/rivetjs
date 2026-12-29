@@ -86,6 +86,16 @@ For a list that only renders what is visible, leave the sections unmarked and sc
 | `key(event)`                            | Arrow keys, Home and End.                   |
 | `press(event)`, `cancel()`, `destroy()` | See [Gestures](/foundations/gestures/).     |
 
+## Which section is read
+
+`watchSections(document, onChange, target)` calls `onChange(section)` when another section gets to the top of the list, however it was scrolled. It works without the rail.
+
+| Member           | Behavior                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `reach(section)` | The rail went there. At the end of the list this section stays, also when it cannot get to the top. |
+| `refresh()`      | The list has other sections now.                                                                    |
+| `destroy()`      | Removes the listener.                                                                               |
+
 ## State
 
 - `[data-open]` on the rail: a thumb or the keyboard focus is on it.

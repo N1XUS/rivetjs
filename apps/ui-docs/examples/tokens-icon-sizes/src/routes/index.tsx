@@ -37,7 +37,7 @@ export function IconSizes() {
             .map((n) => {
               const style = getComputedStyle((n.dataset.target && n.querySelector(n.dataset.target)) || n);
               const props = (n.dataset.prop ?? "background-color").split(" ");
-              return [n.dataset.token!, props.map((p) => tidy(style.getPropertyValue(p))).join(" · ")];
+              return [n.dataset.token!, props.map((p) => tidy(style.getPropertyValue(p))).join(", ")];
             }),
         ),
       );
@@ -75,7 +75,7 @@ export function IconSizes() {
       {row(
         "tag-md",
         "Tag md",
-        "12 px text",
+        "13 px text",
         <TagGroup aria-label="Tags">
           <TagGroup.List>
             <Tag>

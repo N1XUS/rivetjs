@@ -58,7 +58,7 @@ export function LocationSearch() {
           <SearchField autoFocus aria-label="Search cities" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search cities..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>

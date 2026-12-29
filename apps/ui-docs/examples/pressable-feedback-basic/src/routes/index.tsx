@@ -9,7 +9,7 @@ export function Basic() {
     <PressableFeedback id="pf-basic" class="rounded-xl bg-default px-5 py-2.5 text-sm font-medium text-foreground">
       <PressableFeedback.Highlight />
       <PressableFeedback.Ripple />
-      Press me
+      Add to list
     </PressableFeedback>
   );
 }

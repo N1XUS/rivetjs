@@ -21,7 +21,7 @@ export function Variants() {
                 onPress: () => toast.close(id),
                 variant: "tertiary",
               },
-              description: "Bob sent you an invitation to join the Acme team",
+              description: "Omar asked you to join the Harbour team",
               indicator: <Icon icon={Users} />,
               variant: "default",
             });
@@ -52,7 +52,7 @@ export function Variants() {
                 class: "bg-success text-success-foreground",
                 onPress: () => toast.close(id),
               },
-              description: "You can continue using Acme Chat",
+              description: "You can go on writing",
             });
           }}
         >

@@ -11,9 +11,9 @@ export const head = { title: "ComboBox: With Description" };
 export function WithDescription() {
   return (
     <ComboBox class="w-[256px]">
-      <Label>Favorite Animal</Label>
+      <Label>Favorite animal</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

@@ -101,5 +101,6 @@ export function Rule() {
 | `data-rule-slot`                        | On the button of a slot, with its id. Gets `data-lit` and `data-stopped`; `data-empty` is yours                                                                             |
 | `data-rule-plate`, `data-rule-value`    | The surface of a slot and its words, so letters are not stretched                                                                                                           |
 | `data-rule-rest`                        | What stands below while nothing is open                                                                                                                                     |
-| `data-rule-options`, `data-rule-option` | What is open for a slot. Not only a list: any control                                                                                                                       |
+| `data-rule-options`, `data-rule-option` | What is open for a slot. Not only a list: any control. A list that it opens elsewhere on the page belongs to it                                                             |
+| `data-rule-option-text`                 | The words of an option that has more in it: they fly into the sentence. `data-text` on the option is what typing finds                                                      |
 | `data-rule-layer`                       | Empty, `position: absolute; inset: 0`, with the font of the sentence. What leaves is drawn here as a copy without its `data-rule-*` names: style words and options by class |

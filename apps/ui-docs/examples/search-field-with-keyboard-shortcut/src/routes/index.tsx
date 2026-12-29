@@ -42,7 +42,7 @@ export function WithKeyboardShortcut() {
           <Label>Search</Label>
           <SearchField.Group>
             <SearchField.SearchIcon />
-            <SearchField.Input ref={inputRef} class="w-[280px]" placeholder="Search..." />
+            <SearchField.Input ref={inputRef} class="w-[280px]" placeholder="Search" />
             <SearchField.ClearButton />
           </SearchField.Group>
           <Description>Use keyboard shortcut to quickly focus this field</Description>

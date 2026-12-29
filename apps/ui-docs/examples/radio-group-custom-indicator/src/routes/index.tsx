@@ -18,10 +18,10 @@ export function CustomIndicator() {
         <Radio.Content>
           <Radio.Control>
             <Radio.Indicator>
-              {({ isSelected }) => (isSelected() ? <Icon class="size-3 text-background" icon={Check} stroke-width={3} /> : null)}
+              {({ isSelected }) => (isSelected() ? <Icon class="size-3 text-accent-foreground" icon={Check} stroke-width={3} /> : null)}
             </Radio.Indicator>
           </Radio.Control>
-          Basic Plan
+          Basic plan
         </Radio.Content>
         <Description>Includes 100 messages per month</Description>
       </Radio>
@@ -29,10 +29,10 @@ export function CustomIndicator() {
         <Radio.Content>
           <Radio.Control>
             <Radio.Indicator>
-              {({ isSelected }) => (isSelected() ? <Icon class="size-3 text-background" icon={Check} stroke-width={3} /> : null)}
+              {({ isSelected }) => (isSelected() ? <Icon class="size-3 text-accent-foreground" icon={Check} stroke-width={3} /> : null)}
             </Radio.Indicator>
           </Radio.Control>
-          Premium Plan
+          Premium plan
         </Radio.Content>
         <Description>Includes 200 messages per month</Description>
       </Radio>
@@ -40,10 +40,10 @@ export function CustomIndicator() {
         <Radio.Content>
           <Radio.Control>
             <Radio.Indicator>
-              {({ isSelected }) => (isSelected() ? <Icon class="size-3 text-background" icon={Check} stroke-width={3} /> : null)}
+              {({ isSelected }) => (isSelected() ? <Icon class="size-3 text-accent-foreground" icon={Check} stroke-width={3} /> : null)}
             </Radio.Indicator>
           </Radio.Control>
-          Business Plan
+          Business plan
         </Radio.Content>
         <Description>Unlimited messages</Description>
       </Radio>

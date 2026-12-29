@@ -31,9 +31,8 @@ export function Cards() {
               <UndoBar
                 id={`c${card().digits}`}
                 duration={2500}
-                label="Card removed"
                 announcement={`Card ending in ${card().digits} removed`}
-                errorLabel="It pays for your subscription. Choose another card there first."
+                labels={{ deleted: "Card removed", failed: "It pays for your subscription. Choose another card there first." }}
                 onCommit={async () => {
                   await remove(card());
                   cards.set(cards().filter((each) => each.digits !== card().digits));

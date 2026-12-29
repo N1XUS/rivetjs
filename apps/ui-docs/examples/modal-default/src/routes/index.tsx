@@ -10,20 +10,20 @@ export const head = { title: "Modal: Usage" };
 export function Default() {
   return (
     <Modal>
-      <Button variant="secondary">Open Modal</Button>
+      <Button variant="secondary">Open modal</Button>
       <Modal.Content class="sm:max-w-[360px]">
         <Modal.Header>
           <Modal.Icon class="bg-default text-foreground">
             <Icon icon={Rocket} class="size-5" />
           </Modal.Icon>
-          <Modal.Heading>Welcome to Rivet UI</Modal.Heading>
+          <Modal.Heading>Move the visit to Friday?</Modal.Heading>
         </Modal.Header>
         <Modal.Body>
-          <p>A beautiful, fast, and modern React UI library for building accessible and customizable web applications with ease.</p>
+          <p>The guide has a free hour from 14:00. Your tickets stay the same.</p>
         </Modal.Body>
         <Modal.Footer>
           <Button class="w-full" slot="close">
-            Continue
+            Move to Friday
           </Button>
         </Modal.Footer>
       </Modal.Content>

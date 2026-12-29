@@ -13,7 +13,7 @@ export default defineExample({
     { key: "Escape" },
     { absent: "[role=menu]" },
     { click: "#scu-trigger" },
-    { attr: ['[data-slot="sidebar"]', "data-collapsible", "icon"] },
+    { matches: "[data-slot=app-layout][data-collapsible=icon]:not([data-open])" },
     { hover: "#scu-home" },
     { expect: ["[role=tooltip]", "Home"] },
   ],

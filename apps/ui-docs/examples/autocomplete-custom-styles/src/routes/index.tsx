@@ -4,12 +4,10 @@ import { signal } from "@rivetjs/reactivity";
 import { Autocomplete } from "@rivetjs/ui/autocomplete";
 import { Description } from "@rivetjs/ui/description";
 import { EmptyState } from "@rivetjs/ui/empty-state";
-import { selectedKeys as keysOf, type Key } from "@rivetjs/cdk/select";
+import type { Key } from "@rivetjs/cdk/select";
 import { Label } from "@rivetjs/ui/label";
 import { ListBox } from "@rivetjs/ui/list-box";
 import { SearchField } from "@rivetjs/ui/search-field";
-import { Tag } from "@rivetjs/ui/tag";
-import { TagGroup } from "@rivetjs/ui/tag-group";
 
 export const head = { title: "Autocomplete: Tailwind CSS" };
 
@@ -27,42 +25,16 @@ const TEAMMATES = [
 export function CustomStyles() {
   const selectedKeys = signal<readonly Key[]>([]);
 
-  const onRemoveTags = (keys: Set<Key>) => {
-    selectedKeys.update((prev) => prev.filter((key) => !keys.has(key)));
-  };
-
   return (
     <div class="w-full max-w-sm pt-6">
-      <Autocomplete class="w-full gap-1.5" placeholder="Search teammates..." selectionMode="multiple" value={selectedKeys}>
+      <Autocomplete class="w-full gap-1.5" placeholder="Search" selectionMode="multiple" value={selectedKeys}>
         <Label class="font-medium text-foreground">Assignees</Label>
         <Description>People who will be notified when this task updates.</Description>
         <Autocomplete.Trigger class="rounded-xl border border-border/80 bg-surface shadow-sm ring-1 ring-accent/5 transition-[box-shadow,border-color] focus-within:border-accent/25 focus-within:ring-2 focus-within:ring-accent/15 dark:border-border/90 dark:bg-surface dark:ring-accent/10 dark:focus-within:border-accent/35">
           <Autocomplete.Value>
-            {({ defaultChildren, isPlaceholder, state }) => {
-              if (isPlaceholder() || keysOf(state).length === 0) {
-                return defaultChildren;
-              }
-
-              const selectedItemsKeys = keysOf(state);
-
-              return (
-                <TagGroup size="sm" onRemove={onRemoveTags}>
-                  <TagGroup.List>
-                    {selectedItemsKeys.map((selectedItemKey) => {
-                      const teammate = TEAMMATES.find((member) => member.id === selectedItemKey);
-
-                      if (!teammate) return null;
-
-                      return (
-                        <Tag class="border border-accent/15 bg-accent/8 text-foreground dark:border-accent/25 dark:bg-accent/12" id={teammate.id}>
-                          {teammate.name}
-                        </Tag>
-                      );
-                    })}
-                  </TagGroup.List>
-                </TagGroup>
-              );
-            }}
+            <Autocomplete.Tags>
+              {() => <Autocomplete.Tag class="border border-accent/15 bg-accent/8 text-foreground dark:border-accent/25 dark:bg-accent/12" />}
+            </Autocomplete.Tags>
           </Autocomplete.Value>
           <Autocomplete.ClearButton />
           <Autocomplete.Indicator />
@@ -72,7 +44,7 @@ export function CustomStyles() {
             <SearchField autoFocus aria-label="Search by name or role" name="search" variant="secondary">
               <SearchField.Group class="border-b border-separator bg-surface-secondary/50">
                 <SearchField.SearchIcon class="text-muted" />
-                <SearchField.Input placeholder="Search by name or role..." />
+                <SearchField.Input placeholder="Search" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>

@@ -38,9 +38,9 @@ export function AsynchronousLoading() {
 
   return (
     <ComboBox allowsEmptyCollection class="w-[256px]" onInputChange={(value) => list.setFilterText(value)}>
-      <Label>Pick a Character</Label>
+      <Label>Pick a character</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Star Wars characters..." />
+        <Input placeholder="Luke Skywalker" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

@@ -94,14 +94,14 @@ The handlers make the first touch count on a page that has run nothing yet. See 
 
 | Option                 | Default | Behavior                                                                                                                                               |
 | ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `onBack()`             | -       | The page has left. May return a promise; nothing moves until it settles.                                                                               |
+| `onBack()`             | -       | The page has left, or something below it is pressed on its way out. May return a promise; nothing moves until it settles.                              |
 | `isOpen()`             | -       | Is the page still wanted after `onBack`? `true` brings it back. Without this option the page is put back at once: your app shows something else in it. |
 | `startArea`            | `0.5`   | Where a swipe may start, as a share of the width. `1` is anywhere.                                                                                     |
 | `isDisabled`           | `false` | No swiping. `open()`, `close()` and `back()` still work.                                                                                               |
 | `isSelectable`         | `false` | A mouse selects text instead of swiping. Fingers still swipe.                                                                                          |
 | `onProgress(progress)` | -       | Every step, `0` the page covers all, `1` it is gone.                                                                                                   |
 
-A swipe does not start on a `role="slider"`, in a `[data-swipe-actions]` row, or in a scroller that is not at its start.
+A swipe does not start on a `role="slider"`, in a `[data-swipe-actions]` row, in a scroller that is not at its start, or on anything with `touch-action: none` or `pan-y` of its own. `data-no-drag` keeps it off any other element.
 
 ## Controller
 
@@ -119,6 +119,10 @@ A swipe does not start on a `role="slider"`, in a `[data-swipe-actions]` row, or
 An element with `data-swipe-back-layer` moves inside the page. Its attributes say where it is when the page is gone: `data-shift` (`"24px"`, or `"-38%"` of its own width), `data-grow` and `data-fade`. After the finger lets go, layers run off the main thread with the page.
 
 For everything else there is `--swipe-back-progress` on the root.
+
+## Pages on pages
+
+A page may be a `data-swipe-back` itself: what it shows goes into its `data-swipe-back-under`, the next page into its `data-swipe-back-page`. Attach each of them. A finger moves the uppermost page that is open, and every page moves only its own layers. A back button in the inner `data-swipe-back-under` stands on the outer page, so let it call `back()` of the outer controller.
 
 ## State
 

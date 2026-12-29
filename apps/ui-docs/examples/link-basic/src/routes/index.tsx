@@ -7,7 +7,7 @@ export const head = { title: "Link: Usage" };
 export function LinkBasic() {
   return (
     <Link href="#">
-      Call to action
+      See the opening hours
       <Link.Icon />
     </Link>
   );

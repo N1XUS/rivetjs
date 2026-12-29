@@ -25,7 +25,7 @@ import { InputGroup } from "@rivetjs/ui/input-group";
 ## Anatomy
 
 ```tsx
-import { InputGroup } from "@rivetjs/ui/input-group";
+import { InputGroup, InputGroupPasswordToggle } from "@rivetjs/ui/input-group";
 import { Label } from "@rivetjs/ui/label";
 import { TextField } from "@rivetjs/ui/textfield";
 
@@ -35,7 +35,9 @@ export default () => (
     <InputGroup>
       <InputGroup.Prefix />
       <InputGroup.Input /> {/* Or use InputGroup.TextArea for multiline input */}
-      <InputGroup.Suffix />
+      <InputGroup.Suffix>
+        <InputGroupPasswordToggle /> {/* For a password */}
+      </InputGroup.Suffix>
     </InputGroup>
   </TextField>
 );
@@ -49,14 +51,16 @@ export default () => (
 
 The InputGroup component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=input-group-variants}
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=input-group-on-surface}
 
@@ -114,9 +118,21 @@ Combine an icon prefix with an interactive button suffix.
 
 ### Password Toggle
 
-Use a button in the suffix to toggle password visibility.
+`InputGroupPasswordToggle` has its own import, so that other groups do not load it. It shows and hides the password of its field: an edge runs along the field and uncovers the letters where they are, and a line is drawn through the eye. The field keeps its focus, the caret and the keyboard of a phone.
 
 ::example{id=input-group-password-with-toggle}
+
+### One Eye for Two Passwords
+
+`isVisible` takes a two-way signal, `labels` the words for screen readers.
+
+::example{id=input-group-password-controlled}
+
+### Password with a Word
+
+Children stand in place of the eye, a function gets `isVisible`.
+
+::example{id=input-group-password-custom-toggle}
 
 ### Keyboard Shortcut
 
@@ -273,10 +289,13 @@ Rivet UI follows the [BEM](https://getbem.com/) methodology to ensure component 
 - `.input-group__prefix` – Prefix container with left border radius. Aligns to top when used with textarea.
 - `.input-group__suffix` – Suffix container with right border radius. Aligns to top when used with textarea.
 
+- `.input-group__password-toggle` – Button that shows and hides a password, `[data-visible]` while the letters are seen
+- `.input-group__password-eye` – Its eye. `--input-group-line` runs from 0 to 1 while the line is drawn
+
 #### Variant Classes
 
-- `.input-group--primary` – Primary variant with shadow (default)
-- `.input-group--secondary` – Secondary variant without shadow, suitable for use in surfaces
+- `.input-group--primary` – White with a shadow on every ground
+- `.input-group--secondary` – Grey without a shadow on every ground
 
 **Note**: When using `InputGroup.TextArea`, the container automatically switches from `items-center` to `items-start` alignment and uses `height: auto` instead of a fixed height. Prefix and suffix elements align to the top with additional padding to match the textarea's vertical padding. The textarea uses the same `.input-group__input` base class with textarea-specific styles (minimum height and vertical resize) applied via the `[data-slot="input-group-textarea"]` attribute selector.
 
@@ -309,9 +328,9 @@ InputGroup inherits all props from React Aria's [Group](https://react-spectrum.a
 
 #### Variant Props
 
-| Prop      | Type                       | Default     | Description                                                                                                                                                        |
-| --------- | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| Prop      | Type                       | Default   | Description                                                                                                                                          |
+| --------- | -------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant` | `"primary" \| "secondary"` | by ground | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
 
 #### Accessibility Props
 
@@ -337,31 +356,31 @@ InputGroup works with these subcomponents:
 
 InputGroup.Input inherits all props from React Aria's [Input](https://react-spectrum.adobe.com/react-aria/Input.html) component.
 
-| Prop           | Type                       | Default     | Description                                                                                                                                                    |
-| -------------- | -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `class`        | `string`                   | -           | CSS classes for styling.                                                                                                                                       |
-| `variant`      | `"primary" \| "secondary"` | `"primary"` | Visual variant of the input. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `type`         | `string`                   | `'text'`    | Input type (text, password, email, etc.).                                                                                                                      |
-| `value`        | `string`                   | -           | Current value (controlled).                                                                                                                                    |
-| `defaultValue` | `string`                   | -           | Default value (uncontrolled).                                                                                                                                  |
-| `placeholder`  | `string`                   | -           | Placeholder text.                                                                                                                                              |
-| `disabled`     | `boolean`                  | -           | Whether the input is disabled.                                                                                                                                 |
-| `readOnly`     | `boolean`                  | -           | Whether the input is read-only.                                                                                                                                |
+| Prop           | Type                       | Default   | Description                                                                                                                                      |
+| -------------- | -------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `class`        | `string`                   | -         | CSS classes for styling.                                                                                                                         |
+| `variant`      | `"primary" \| "secondary"` | by ground | Visual variant of the input. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
+| `type`         | `string`                   | `'text'`  | Input type (text, password, email, etc.).                                                                                                        |
+| `value`        | `string`                   | -         | Current value (controlled).                                                                                                                      |
+| `defaultValue` | `string`                   | -         | Default value (uncontrolled).                                                                                                                    |
+| `placeholder`  | `string`                   | -         | Placeholder text.                                                                                                                                |
+| `disabled`     | `boolean`                  | -         | Whether the input is disabled.                                                                                                                   |
+| `readOnly`     | `boolean`                  | -         | Whether the input is read-only.                                                                                                                  |
 
 #### InputGroup.TextArea Props
 
 InputGroup.TextArea inherits all props from React Aria's [TextArea](https://react-spectrum.adobe.com/react-aria/TextArea.html) component.
 
-| Prop           | Type                       | Default     | Description                                                                                                                                                       |
-| -------------- | -------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `class`        | `string`                   | -           | CSS classes for styling.                                                                                                                                          |
-| `variant`      | `"primary" \| "secondary"` | `"primary"` | Visual variant of the textarea. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `value`        | `string`                   | -           | Current value (controlled).                                                                                                                                       |
-| `defaultValue` | `string`                   | -           | Default value (uncontrolled).                                                                                                                                     |
-| `placeholder`  | `string`                   | -           | Placeholder text.                                                                                                                                                 |
-| `rows`         | `number`                   | -           | Number of visible text lines.                                                                                                                                     |
-| `disabled`     | `boolean`                  | -           | Whether the textarea is disabled.                                                                                                                                 |
-| `readOnly`     | `boolean`                  | -           | Whether the textarea is read-only.                                                                                                                                |
+| Prop           | Type                       | Default   | Description                                                                                                                                         |
+| -------------- | -------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `class`        | `string`                   | -         | CSS classes for styling.                                                                                                                            |
+| `variant`      | `"primary" \| "secondary"` | by ground | Visual variant of the textarea. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
+| `value`        | `string`                   | -         | Current value (controlled).                                                                                                                         |
+| `defaultValue` | `string`                   | -         | Default value (uncontrolled).                                                                                                                       |
+| `placeholder`  | `string`                   | -         | Placeholder text.                                                                                                                                   |
+| `rows`         | `number`                   | -         | Number of visible text lines.                                                                                                                       |
+| `disabled`     | `boolean`                  | -         | Whether the textarea is disabled.                                                                                                                   |
+| `readOnly`     | `boolean`                  | -         | Whether the textarea is read-only.                                                                                                                  |
 
 #### InputGroup.Prefix Props
 
@@ -377,11 +396,28 @@ InputGroup.TextArea inherits all props from React Aria's [TextArea](https://reac
 | `children` | `Content` | -       | Content to display in the suffix (icons, buttons, badges, etc.). |
 | `class`    | `string`  | -       | CSS classes for styling.                                         |
 
+#### InputGroupPasswordToggle Props
+
+A [Button](/components/button/), and it takes the props of one.
+
+| Prop              | Type                                                            | Default | Description                                                                       |
+| ----------------- | --------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
+| `isVisible`       | `boolean \| Signal<boolean>`                                    | -       | The letters are seen. Without it the button remembers it itself, hidden at first. |
+| `onVisibleChange` | `(isVisible: boolean) => void`                                  | -       | Called with the new state.                                                        |
+| `isAnimated`      | `boolean`                                                       | `true`  | Motion of the letters and the eye. Read once.                                     |
+| `labels`          | `{ show?: string; hide?: string }`                              | -       | What the button is called.                                                        |
+| `children`        | `Content \| ((state: { isVisible: () => boolean }) => Content)` | eye     | In place of the eye.                                                              |
+
+| Label  | English         |
+| ------ | --------------- |
+| `show` | "Show password" |
+| `hide` | "Hide password" |
+
 ::api{symbol="@rivetjs/ui/input-group#InputGroupRootProps"}
 
 ## Accessibility
 
-The group is `role=group`; the input inside keeps the TextField's label and description; decorative prefix / suffix icons are `aria-hidden`.
+The group is `role=group`; the input inside keeps the TextField's label and description; decorative prefix / suffix icons are `aria-hidden`. The password toggle is named after what it does next. With reduced motion the letters are there at once.
 
 ## Related Components
 

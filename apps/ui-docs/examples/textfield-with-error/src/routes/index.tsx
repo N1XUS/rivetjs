@@ -12,7 +12,7 @@ export function WithError() {
     <TextField isInvalid class="w-full max-w-64" name="email" type="email">
       <Label>Email</Label>
       <Input placeholder="user@example.com" />
-      <FieldError>Please enter a valid email address</FieldError>
+      <FieldError>Enter a valid email address</FieldError>
     </TextField>
   );
 }

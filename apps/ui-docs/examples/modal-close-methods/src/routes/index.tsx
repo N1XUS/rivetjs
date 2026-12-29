@@ -17,7 +17,7 @@ export function CloseMethods() {
           the modal.
         </p>
         <Modal>
-          <Button variant="secondary">Open Modal</Button>
+          <Button variant="secondary">Open modal</Button>
           <Modal.Content class="sm:max-w-[360px]" closeButton={false}>
             <Modal.Header>
               <Modal.Icon class="bg-accent-soft text-accent-soft-foreground">
@@ -47,7 +47,7 @@ export function CloseMethods() {
           add custom logic before closing.
         </p>
         <Modal>
-          <Button variant="secondary">Open Modal</Button>
+          <Button variant="secondary">Open modal</Button>
           <Modal.Content class="sm:max-w-[360px]" closeButton={false}>
             {(renderProps) => (
               <>

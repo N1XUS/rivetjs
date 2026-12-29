@@ -5,7 +5,7 @@ export const head = { title: "TextArea: Usage" };
 
 // #region demo
 export function Basic() {
-  return <TextArea aria-label="Quick project update" class="h-32 w-96" placeholder="Share a quick project update..." />;
+  return <TextArea aria-label="Quick project update" class="h-32 w-96" placeholder="The shelves are up, the paint dries until Friday" />;
 }
 // #endregion
 

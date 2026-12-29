@@ -5,7 +5,7 @@ export const head = { title: "TvRemote: Only the remote" };
 
 // #region demo
 export function Bedroom() {
-  const sent = signal("nothing yet");
+  const sent = signal("");
   return (
     <div class="flex w-full max-w-sm flex-col gap-3">
       <TvRemote
@@ -16,8 +16,8 @@ export function Bedroom() {
         onBack={() => sent.set("back")}
         onHome={() => sent.set("home")}
       />
-      <p id="sent" class="text-sm text-muted">
-        Sent to the TV: {sent()}
+      <p id="sent" class="min-h-5 text-sm text-muted">
+        {sent() && `Sent to the TV: ${sent()}`}
       </p>
     </div>
   );

@@ -129,6 +129,7 @@ The only option is `onOpenChange(isOpen)`. It is also called when a row closes b
 ## How it moves
 
 - The height of the row is animated, so the page below it and a card around it move along. Everything inside the row moves by `transform` and `opacity`.
+- Any part may be missing or come later. An amount of more than one line needs a higher head: while the row is open, `--transaction-row-amount-height` on the row has the height of the amount. If it does not rest 12 px from the top, say where in `--transaction-row-amount-top` and end at `calc(49px - var(--transaction-row-amount-top))`.
 - The amount goes down first and then along, below the name.
 - The children of `[data-transaction-more]` appear one after the other.
 - `[data-open]` stays until the row has closed. `aria-expanded` changes with the press.

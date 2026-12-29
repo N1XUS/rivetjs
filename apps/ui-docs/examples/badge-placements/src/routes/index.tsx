@@ -1,12 +1,12 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/badge/placements.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Badge } from "@rivetjs/ui/badge";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
+import omarPhoto from "../assets/avatar-person-3.jpg?image";
 
 export const head = { title: "Badge: Placements" };
 
 // #region demo
-const AVATAR_URL = avatarGreenImage.src;
+const AVATAR_URL = omarPhoto.src;
 
 export function BadgePlacements() {
   const placements = ["top-right", "top-left", "bottom-right", "bottom-left"] as const;
@@ -18,7 +18,7 @@ export function BadgePlacements() {
           <Badge.Anchor>
             <Avatar>
               <Avatar.Image src={AVATAR_URL} />
-              <Avatar.Fallback>JD</Avatar.Fallback>
+              <Avatar.Fallback name="Omar Haddad" />
             </Avatar>
             <Badge color="accent" placement={placement} size="sm" />
           </Badge.Anchor>

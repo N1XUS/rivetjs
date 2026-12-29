@@ -59,10 +59,13 @@ export function Tile(props: { name: string; status: string }) {
 | `data-device-group`                                         | `position: relative`. An open tile lies over it. Without a group a tile does not open       |
 | `data-device-tile`                                          | Keeps its place in the group. `data-open` makes it `position: static`                       |
 | `data-device-face`                                          | The tile. `position: absolute; inset: 0` in both states, `top: var(--device-tile-top)` open |
-| `data-device-icon`, `data-device-name`, `data-device-power` | Slide to their places                                                                       |
+| `data-device-icon`, `data-device-name`, `data-device-power` | Slide to their places. `data-device-icon-face` in the icon hops when the work is done       |
+| `data-device-extra`                                         | Any number of your own pieces. They slide along                                             |
 | `data-device-status`                                        | Slides and grows. Font size and line height have to change by the same factor               |
 | `data-device-level`                                         | A fill as high as the face                                                                  |
 | `data-device-panel`                                         | The details. Hidden unless `data-open` or `data-closing`                                    |
 | `data-device-expand`, `data-device-close`                   | The buttons. The focus goes from one to the other                                           |
+
+Only the face has to be there. The others may be missing or come later.
 
 `--device-tile-seen` on the details is their opacity when somebody turns the tile round: start your fade from it. `data-opened` is there once a tile was opened by hand: let the details move in only then, not in the first picture. Set `isFinished` and the icon hops once.

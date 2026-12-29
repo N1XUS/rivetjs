@@ -7,5 +7,5 @@ export default defineExample({
   status: "experimental",
   frame: { height: 380 },
   show: ["src/routes/index.tsx"],
-  test: [],
+  test: [{ click: ".combo-box__trigger" }, { click: "[role=option]" }, { expect: ["[data-fold-tag]", "Aardvark"] }, { expect: ["[data-fold-number]", "+1"] }],
 });

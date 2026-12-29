@@ -34,7 +34,7 @@ export const boughtForTheHome = flows.gridHome;
 
 ## Attach
 
-`attachEnergyFlow(root, { moments, from, to, now, words, onScrub })` reads these parts:
+`attachEnergyFlow(root, { moments, from, to, now, at, words, onScrub, onView })` reads these parts. Each may be missing, or come later:
 
 | Attribute                                       | What it is                                                           |
 | ----------------------------------------------- | -------------------------------------------------------------------- |
@@ -43,6 +43,8 @@ export const boughtForTheHome = flows.gridHome;
 | `data-energy-time`, `data-energy-text`          | Words. `data-energy-store` for how full the battery is               |
 | `data-energy-day`                               | What is dragged, `touch-action: pan-y`. The dot fills it             |
 | `data-energy-dot`                               | On the line of the day. `energyDotPlace` is its place for the server |
-| `input[type=range]`                             | Steps of half an hour. Call `input()` from its event                 |
+| `[data-energy-input]`                           | Steps of half an hour. Call `input()` from its event                 |
 
-`words` turns a moment into text. `goNow()` runs back to now through all the time between. Call `refresh()` when data or words have changed: the streams go over to the new values.
+Text is written only into the elements named here, so put them around your default words and not around content of somebody else. `onView({ at, isNow, moment, flows, words })` comes with every picture: draw your own from it.
+
+`words` turns a moment into text. `goNow()` runs back to now through all the time between and takes the focus to the slider, `look(at)` runs to a moment and leaves the focus alone. What `onScrub` has just said may be sent back to `look`. Call `refresh()` when data or words have changed: the streams go over to the new values.

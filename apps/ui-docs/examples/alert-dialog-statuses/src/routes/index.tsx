@@ -9,47 +9,47 @@ export function Statuses() {
   const examples = [
     {
       actions: {
-        cancel: "Stay Signed In",
-        confirm: "Sign Out",
+        cancel: "Stay signed in",
+        confirm: "Sign out",
       },
       body: "You'll need to sign in again to access your account. Any unsaved changes will be lost.",
       classNames: "bg-accent-soft text-accent-soft-foreground",
       header: "Sign out of your account?",
       status: "accent",
-      trigger: "Sign Out",
+      trigger: "Sign out",
     },
     {
       actions: {
-        cancel: "Not Yet",
-        confirm: "Mark Complete",
+        cancel: "Not yet",
+        confirm: "Mark complete",
       },
       body: "This will mark the task as complete and notify all team members. The task will be moved to your completed list.",
       classNames: "bg-success-soft text-success-soft-foreground",
       header: "Complete this task?",
       status: "success",
-      trigger: "Complete Task",
+      trigger: "Complete task",
     },
     {
       actions: {
-        cancel: "Keep Editing",
+        cancel: "Keep editing",
         confirm: "Discard",
       },
       body: "You have unsaved changes that will be permanently lost. Are you sure you want to discard them?",
       classNames: "bg-warning-soft text-warning-soft-foreground",
       header: "Discard unsaved changes?",
       status: "warning",
-      trigger: "Discard Changes",
+      trigger: "Discard changes",
     },
     {
       actions: {
         cancel: "Cancel",
-        confirm: "Delete Account",
+        confirm: "Delete account",
       },
       body: "This will permanently delete your account and remove all your data from our servers. This action is irreversible.",
       classNames: "bg-danger-soft text-danger-soft-foreground",
       header: "Delete your account?",
       status: "danger",
-      trigger: "Delete Account",
+      trigger: "Delete account",
     },
   ] as const;
 

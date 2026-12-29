@@ -1,5 +1,6 @@
+import { startWatering } from "@rivetjs/cdk/watering";
 import { signal } from "@rivetjs/reactivity";
-import { WateringZones, type WateringSettings, type WateringZone, type WateringZonesLabels } from "@rivetjs/ui/watering-zones";
+import { WateringZones, type WateringProgress, type WateringSettings, type WateringZone, type WateringZonesLabels } from "@rivetjs/ui/watering-zones";
 
 export const head = { title: "WateringZones: In your language" };
 
@@ -29,6 +30,7 @@ const LABELS: Partial<WateringZonesLabels> = {
 export function Garden() {
   const zones = signal(ZONES);
   const settings = signal<WateringSettings>({ gap: 1, season: 1 });
+  const progress = signal<WateringProgress | undefined>(undefined);
   return (
     <WateringZones
       id="garden"
@@ -36,11 +38,14 @@ export function Garden() {
       aria-label="Полив"
       labels={LABELS}
       locale="uk-UA"
+      progress={progress()}
       settings={settings()}
       startsAt={Date.UTC(2026, 6, 24, 2)}
       timeZone="Europe/Kyiv"
       zones={zones()}
       onSettingsChange={(next) => settings.set(next)}
+      onStart={() => progress.set(startWatering({ zones: zones(), settings: settings() }))}
+      onStop={() => progress.set(undefined)}
       onZonesChange={(next) => zones.set(next)}
     />
   );

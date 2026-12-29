@@ -23,7 +23,7 @@ export function OutOfThePlusButton() {
   const tea = signal<number | null>(0);
   const total = computed(() => (croissants() ?? 0) * 5.1 + (tea() ?? 0) * 3.9);
   return (
-    <div class="w-72 text-sm">
+    <div class="w-72 text-sm tabular-nums">
       <ul>
         <Dish id="croissants" name="Croissant with almonds" price={5.1} count={croissants} />
         <Dish id="tea" name="Mint tea" price={3.9} count={tea} />

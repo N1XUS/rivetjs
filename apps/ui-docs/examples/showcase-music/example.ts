@@ -5,8 +5,8 @@ const TRACK = (key: string) => `#album-tracks [data-key="${key}"]`;
 export default defineExample({
   title: "Showcase: Music",
   summary:
-    "A music player screen: a contained library Sidebar (icon rail, sheet on phones), an album row in a ScrollShadow of Cards, the album's tracks as an ItemCardGroupCollection (arrow keys, Enter plays, the playing row is current with an ItemCard.Indicator Status dot that pulses while playing) with ToggleButton likes, and a player bar with play / pause, skip, shuffle, repeat, seek and volume sliders. Invented artists; no audio plays.",
-  tags: ["showcase", "sidebar", "item-card-group", "scroll-shadow", "card", "slider", "toggle-button", "button", "image", "status"],
+    "A music player screen: a contained AppLayout with the library as its menu (icons when folded, over the page on phones), an album row in a ScrollShadow of Cards, the album's tracks as an ItemCardGroupCollection (arrow keys, Enter plays, the playing row is current with an ItemCard.Indicator Status dot that pulses while playing) with ToggleButton likes, and a player bar with play / pause, skip, shuffle, repeat, seek and volume sliders. Invented artists; no audio plays.",
+  tags: ["showcase", "app-layout", "sidebar", "item-card-group", "scroll-shadow", "card", "slider", "toggle-button", "button", "image", "status"],
   status: "experimental",
   frame: { height: 760 },
   show: ["src/routes/index.tsx", "src/styles.css"],
@@ -36,6 +36,6 @@ export default defineExample({
     { click: "#album-low-tide" },
     { matches: "#like-low-tide-2[aria-pressed=true]" },
     { click: "#library-toggle" },
-    { attr: ['[data-slot="sidebar"]', "data-state", "collapsed"] },
+    { matches: "#music:not([data-open])" },
   ],
 });

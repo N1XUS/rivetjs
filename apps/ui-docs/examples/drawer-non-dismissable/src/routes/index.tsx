@@ -8,10 +8,10 @@ export const head = { title: "Drawer: Non-Dismissable" };
 export function NonDismissable() {
   return (
     <Drawer>
-      <Button variant="secondary">Important Action</Button>
+      <Button variant="secondary">Important action</Button>
       <Drawer.Content isDismissable={false} closeButton={false}>
         <Drawer.Header>
-          <Drawer.Heading>Confirm Action</Drawer.Heading>
+          <Drawer.Heading>Confirm action</Drawer.Heading>
         </Drawer.Header>
         <Drawer.Body>
           <p>This drawer cannot be dismissed by clicking outside or dragging. You must use one of the buttons below.</p>

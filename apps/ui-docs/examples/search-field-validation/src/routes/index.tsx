@@ -13,7 +13,7 @@ export function Validation() {
         <Label>Search</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Search..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
         <FieldError>Search query must be at least 3 characters</FieldError>
@@ -22,7 +22,7 @@ export function Validation() {
         <Label>Search</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Search..." value="invalid@query" />
+          <SearchField.Input class="w-[280px]" placeholder="Search" value="invalid@query" />
           <SearchField.ClearButton />
         </SearchField.Group>
         <FieldError>Invalid characters in search query</FieldError>

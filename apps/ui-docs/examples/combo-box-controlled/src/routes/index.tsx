@@ -42,7 +42,7 @@ export function Controlled() {
       <ComboBox class="w-[256px]" selectedKey={selectedKey}>
         <Label>Animal (controlled)</Label>
         <ComboBox.InputGroup>
-          <Input placeholder="Search animals..." />
+          <Input placeholder="Search" />
           <ComboBox.Trigger />
         </ComboBox.InputGroup>
         <ComboBox.Popover>

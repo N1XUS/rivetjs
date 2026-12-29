@@ -29,7 +29,7 @@ export function WithDisabledOptions() {
           <SearchField autoFocus aria-label="Search animals" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search animals..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>

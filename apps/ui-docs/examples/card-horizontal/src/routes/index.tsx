@@ -20,16 +20,16 @@ export function Horizontal() {
       </div>
       <div class="flex flex-1 flex-col gap-3">
         <Card.Header class="gap-1">
-          <Card.Title class="pe-8">Become an ACME Creator!</Card.Title>
-          <Card.Description>Lorem ipsum dolor sit amet consectetur. Sed arcu donec id aliquam dolor sed amet faucibus etiam.</Card.Description>
+          <Card.Title class="pe-8">Pick your own cherries</Card.Title>
+          <Card.Description>The orchard on Mill Lane is open on Saturday from 9:00. Baskets are at the gate, you pay by weight.</Card.Description>
           <CloseButton aria-label="Close banner" class="absolute end-3 top-3" />
         </Card.Header>
         <Card.Footer class="mt-auto flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex flex-col">
-            <span class="text-sm font-medium text-foreground">Only 10 spots</span>
-            <span class="text-xs text-muted">Submission ends Oct 10.</span>
+            <span class="text-sm font-medium text-foreground">10 places left</span>
+            <span class="text-xs text-muted">Book until October 10</span>
           </div>
-          <Button class="w-full sm:w-auto">Apply Now</Button>
+          <Button class="w-full sm:w-auto">Book a place</Button>
         </Card.Footer>
       </div>
     </Card>

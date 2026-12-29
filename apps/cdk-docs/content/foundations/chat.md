@@ -76,7 +76,7 @@ The live example adds a composer: `isSubmitKey` decides when Enter sends, and th
 
 ## Message flight
 
-`flyMessage(from, options?)` from `@rivetjs/cdk/chat/message-flight` lets the text you send leave the field and fly to its place in the conversation. Call it right before you add the message. Lines beside the field that are also in the bubble, such as the message you answer, fly with it: give both ends the same name in `data-flight-line`.
+`flyMessage(from, options?)` from `@rivetjs/cdk/chat/message-flight` lets the text you send leave the field and fly to its place in the conversation. Call it right before you add the message. Lines beside the field that are also in the bubble, such as the message you answer, fly with it: give both ends the same name in `data-flight-line`. Things that are sent with the text, such as files, fly to their own places: `data-flight-piece="<name>"` on both ends. If they stand in a row that scrolls sideways, put `data-flight-row` on it: what is out of sight there comes from the side.
 
 ::example{id=chat-message-flight}
 

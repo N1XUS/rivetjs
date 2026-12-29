@@ -465,21 +465,25 @@ export const entries: ApiEntryConfig[] = [
     entry: "@rivetjs/ui/navbar",
     file: "ui/src/components/navbar/index.ts",
     runsOn: "both",
-    summary: "Navbar (Rivet addition): responsive top bar with brand, items, mobile menu, zero-JS hide on scroll and router integration.",
+    summary: "Navbar: the bar at the top of a site or an app: brand, links that move into a panel on phones, stay / hide / float / dock on scroll.",
   },
   {
     entry: "@rivetjs/ui/sidebar",
     file: "ui/src/components/sidebar/index.ts",
     runsOn: "both",
-    summary:
-      "Sidebar (Rivet addition): the shadcn/ui Sidebar parts from @rivetjs/cdk/sidebar with the Rivet UI look; collapsible, cookie-persisted, a swipeable sheet on mobile.",
+    summary: "Sidebar: the menu of an AppLayout: links, trees of pages, badges, actions; folds to icons or away, a panel on phones.",
+  },
+  {
+    entry: "@rivetjs/ui/aside",
+    file: "ui/src/components/aside/index.ts",
+    runsOn: "both",
+    summary: "Aside: the panel on the other side of an AppLayout, a card on tablets, a sheet on phones.",
   },
   {
     entry: "@rivetjs/ui/app-layout",
     file: "ui/src/components/app-layout/index.ts",
     runsOn: "both",
-    summary:
-      "AppLayout (Rivet addition): app shell of sidebar, sticky navbar, main, aside, toolbar and footer; resizable, persisted panels and a mobile aside sheet.",
+    summary: "AppLayout: the frame of an app: bar, menu, page and aside in one root that moves as one piece; looks, widths, cookies, shortcuts.",
   },
   {
     entry: "@rivetjs/ui/masonry",
@@ -654,7 +658,7 @@ export const entries: ApiEntryConfig[] = [
     entry: "@rivetjs/ui/checkbox-button-group",
     file: "ui/src/components/checkbox-button-group/index.ts",
     runsOn: "both",
-    summary: "CheckboxButtonGroup (Rivet addition): checkbox group as selectable cards; Item, Indicator, ItemIcon, ItemContent; flex / grid layout.",
+    summary: "CheckboxButtonGroup (Rivet addition): checkbox group as selectable cards; Item, Indicator, ItemIcon, ItemContent; inline / block layout.",
   },
   {
     entry: "@rivetjs/ui/radio",
@@ -672,7 +676,7 @@ export const entries: ApiEntryConfig[] = [
     entry: "@rivetjs/ui/radio-button-group",
     file: "ui/src/components/radio-button-group/index.ts",
     runsOn: "both",
-    summary: "RadioButtonGroup (Rivet addition): radio group as selectable cards; Item, Indicator, ItemIcon, ItemContent; flex / grid layout.",
+    summary: "RadioButtonGroup (Rivet addition): radio group as selectable cards; Item, Indicator, ItemIcon, ItemContent; inline / block layout.",
   },
   {
     entry: "@rivetjs/ui/switch",
@@ -1038,6 +1042,36 @@ export const entries: ApiEntryConfig[] = [
     summary: "VoiceVisualizer: five bars that show who is speaking in a voice call: idle, connecting, listening, thinking, speaking.",
   },
   {
+    entry: "@rivetjs/ui/artifact-card",
+    file: "ui/src/components/artifact-card/index.ts",
+    runsOn: "both",
+    summary: "ArtifactCard: a document in a conversation: a small card that grows into a page and goes back to its place.",
+  },
+  {
+    entry: "@rivetjs/ui/context-meter",
+    file: "ui/src/components/context-meter/index.ts",
+    runsOn: "both",
+    summary: "ContextMeter: how much of a conversation's memory is used, by what, and how to make room.",
+  },
+  {
+    entry: "@rivetjs/ui/effort-slider",
+    file: "ui/src/components/effort-slider/index.ts",
+    runsOn: "both",
+    summary: "EffortSlider: a slider with named levels, for how much work an answer is worth. The last level lights up.",
+  },
+  {
+    entry: "@rivetjs/ui/model-picker",
+    file: "ui/src/components/model-picker/index.ts",
+    runsOn: "both",
+    summary: "ModelPicker: a button that says which model answers and how hard it thinks, and a panel to change both.",
+  },
+  {
+    entry: "@rivetjs/ui/selection-actions",
+    file: "ui/src/components/selection-actions/index.ts",
+    runsOn: "both",
+    summary: "SelectionActions: press a sentence of a text, or select any words, and choose what to do with them.",
+  },
+  {
     entry: "@rivetjs/ui/mic-selector",
     file: "ui/src/components/mic-selector/index.ts",
     runsOn: "both",
@@ -1066,6 +1100,48 @@ export const entries: ApiEntryConfig[] = [
     file: "ui/src/components/agent-plan/index.ts",
     runsOn: "both",
     summary: "AgentPlan: the steps an agent works through: pending, running, done and failed, with details and retry.",
+  },
+  {
+    entry: "@rivetjs/ui/terminal",
+    file: "ui/src/components/terminal/index.ts",
+    runsOn: "both",
+    summary: "Terminal: output of a command, line by line: it follows the last line, folds when the command passed and stays open when it failed.",
+  },
+  {
+    entry: "@rivetjs/ui/branches",
+    file: "ui/src/components/branches/index.ts",
+    runsOn: "both",
+    summary: "Branches: the history of a repository as lines and dots, with branches to switch, merge and put away.",
+  },
+  {
+    entry: "@rivetjs/ui/diff-review",
+    file: "ui/src/components/diff-review/index.ts",
+    runsOn: "both",
+    summary: "DiffReview: changes of a file to check: keep or undo each one, with the lines around them, long unchanged parts folded.",
+  },
+  {
+    entry: "@rivetjs/ui/subagents",
+    file: "ui/src/components/subagents/index.ts",
+    runsOn: "both",
+    summary: "Subagents: several helpers at work at the same time, each with its own words. The card folds when all of them are done.",
+  },
+  {
+    entry: "@rivetjs/ui/run-notice",
+    file: "ui/src/components/run-notice/index.ts",
+    runsOn: "both",
+    summary: "RunNotice: why an answer broke off, in one line with one button: stopped, offline, at a limit or failed.",
+  },
+  {
+    entry: "@rivetjs/ui/checkpoint",
+    file: "ui/src/components/checkpoint/index.ts",
+    runsOn: "both",
+    summary: "Checkpoint: a point in a conversation one can go back to. Later messages are set aside and can be brought back.",
+  },
+  {
+    entry: "@rivetjs/ui/answer-versions",
+    file: "ui/src/components/answer-versions/index.ts",
+    runsOn: "both",
+    summary: "AnswerVersions: several answers to one question in one place: go back and forth between them, or ask for one more.",
   },
   {
     entry: "@rivetjs/ui/generating-frame",
@@ -1293,7 +1369,7 @@ export const entries: ApiEntryConfig[] = [
     entry: "@rivetjs/ui/home-plan",
     file: "ui/src/components/home-plan/index.ts",
     runsOn: "both",
-    summary: "HomePlan: a home from above or in 3D, with the light its lamps really give; rooms and devices are buttons.",
+    summary: "HomePlan: a home from above or in 3D, with the light its lamps really give; floors, drawings of your own, zoom.",
   },
   {
     entry: "@rivetjs/ui/sensor-tile",

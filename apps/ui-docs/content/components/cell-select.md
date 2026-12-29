@@ -121,11 +121,11 @@ Rivet-authored, in the vendored format (`@rivetjs/ui/styles` includes them):
 
 ### CSS Variables
 
-| Variable                 | Default                               | Description                   |
-| ------------------------ | ------------------------------------- | ----------------------------- |
-| `--cell-select-height`   | `calc(var(--spacing) * 11)`           | Cell height                   |
-| `--cell-select-bg`       | `--default` / `--surface`             | Cell background (per variant) |
-| `--cell-select-bg-hover` | `--default-hover` / `--surface-hover` | Hover background              |
+| Variable                 | Default                                 | Description                   |
+| ------------------------ | --------------------------------------- | ----------------------------- |
+| `--cell-select-height`   | `calc(var(--spacing) * 11)`             | Cell height                   |
+| `--cell-select-bg`       | `--default` / `--surface`               | Cell background (per variant) |
+| `--cell-select-bg-hover` | step of `--default` / `--surface-hover` | Hover background              |
 
 ### Data Attributes
 

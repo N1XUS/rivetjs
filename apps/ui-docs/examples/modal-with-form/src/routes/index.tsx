@@ -14,13 +14,13 @@ export const head = { title: "Modal: With Form" };
 export function WithForm() {
   return (
     <Modal>
-      <Button variant="secondary">Open Contact Form</Button>
+      <Button variant="secondary">Open contact form</Button>
       <Modal.Content placement="auto" class="sm:max-w-md">
         <Modal.Header>
           <Modal.Icon class="bg-accent-soft text-accent-soft-foreground">
             <Icon icon={Mail} class="size-5" />
           </Modal.Icon>
-          <Modal.Heading>Contact Us</Modal.Heading>
+          <Modal.Heading>Contact us</Modal.Heading>
           <p class="mt-1.5 text-sm leading-5 text-muted">
             Fill out the form below and we'll get back to you. The modal adapts automatically when the keyboard appears on mobile.
           </p>
@@ -55,7 +55,7 @@ export function WithForm() {
           <Button slot="close" variant="secondary">
             Cancel
           </Button>
-          <Button slot="close">Send Message</Button>
+          <Button slot="close">Send message</Button>
         </Modal.Footer>
       </Modal.Content>
     </Modal>

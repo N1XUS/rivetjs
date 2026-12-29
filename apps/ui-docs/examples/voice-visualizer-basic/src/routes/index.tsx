@@ -16,15 +16,9 @@ export function Basic() {
     <div class="flex w-full flex-col items-center gap-8">
       <VoiceVisualizer size="lg" state={state()} voice={voice} />
       <div class="max-w-full overflow-x-auto p-1">
-        <Segment
-          aria-label="State"
-          size="sm"
-          class="max-w-full flex-wrap justify-center"
-          selectedKey={state()}
-          onSelectionChange={(key) => state.set(key as VoiceVisualizerState)}
-        >
+        <Segment aria-label="State" size="sm" selectedKey={state()} onSelectionChange={(key) => state.set(key as VoiceVisualizerState)}>
           <Segment.Item id="idle">Idle</Segment.Item>
-          <Segment.Item id="connecting">Connecting</Segment.Item>
+          <Segment.Item id="connecting">Joining</Segment.Item>
           <Segment.Item id="listening">Listening</Segment.Item>
           <Segment.Item id="thinking">Thinking</Segment.Item>
           <Segment.Item id="speaking">Speaking</Segment.Item>

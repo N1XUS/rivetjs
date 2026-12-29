@@ -10,7 +10,7 @@ export const head = { title: "Command: Multiple Search Terms" };
 // #region demo
 export function MultipleSearchTerms() {
   const open = signal(false);
-  const ran = signal("nothing yet");
+  const ran = signal("");
   return (
     <div id="cmd-terms" class="flex flex-col items-center gap-3">
       <Command isOpen={open}>
@@ -47,8 +47,8 @@ export function MultipleSearchTerms() {
           </Command.Container>
         </Command.Backdrop>
       </Command>
-      <p id="cmd-terms-ran" class="text-sm text-muted">
-        Ran: {ran}
+      <p id="cmd-terms-ran" class="min-h-5 text-sm text-muted">
+        {ran() && `Ran: ${ran()}`}
       </p>
     </div>
   );

@@ -56,14 +56,16 @@ Additional exported parts: `ColorField.Root`.
 
 The ColorField.Group component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=color-field-variants}
 
 ### On Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` on ColorField.Group to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=color-field-on-surface}
 
@@ -363,12 +365,12 @@ When using render props with `class`, `style`, or `children`, these values are a
 
 ColorField.Group accepts all props from the cdk `Group` (React Aria `Group`) plus the following:
 
-| Prop        | Type                                                               | Default     | Description                                                                                                                                                        |
-| ----------- | ------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `class`     | `string`                                                           | -           | Tailwind classes merged with the component styles.                                                                                                                 |
-| `fullWidth` | `boolean`                                                          | `false`     | Whether the color input group should take full width of its container                                                                                              |
-| `variant`   | `"primary" \| "secondary"`                                         | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `render`    | `DOMRenderFunction<keyof JSX.IntrinsicElements, GroupRenderProps>` | -           | Overrides the default DOM element with a custom render function.                                                                                                   |
+| Prop        | Type                                                               | Default   | Description                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `class`     | `string`                                                           | -         | Tailwind classes merged with the component styles.                                                                                                   |
+| `fullWidth` | `boolean`                                                          | `false`   | Whether the color input group should take full width of its container                                                                                |
+| `variant`   | `"primary" \| "secondary"`                                         | by ground | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
+| `render`    | `DOMRenderFunction<keyof JSX.IntrinsicElements, GroupRenderProps>` | -         | Overrides the default DOM element with a custom render function.                                                                                     |
 
 ### ColorField.Input
 

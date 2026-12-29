@@ -84,7 +84,7 @@ export function UploadThatGoesOn() {
           </ProgressCircle>
           <div class="grid flex-1">
             <span class="font-medium">Regatta day 2.mov</span>
-            <TextSwap class={state() === "failed" ? "text-danger" : "text-muted"}>{words()}</TextSwap>
+            <TextSwap class={state() === "failed" ? "text-danger-soft-foreground" : "text-muted"}>{words()}</TextSwap>
           </div>
           <Button id="action" class="w-24" size="sm" variant="secondary" onPress={act}>
             <TextSwap>{ACTION[state()]}</TextSwap>

@@ -62,7 +62,7 @@ Add prefix or suffix icons to enhance the time field.
 
 ### On Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` on TimeField.Group to apply the lower emphasis variant suitable for surface backgrounds.
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
 
 ::example{id=time-field-on-surface}
 
@@ -420,19 +420,19 @@ Render functions receive the following values. Call accessor members to read the
 
 TimeField.Group accepts all props from the cdk `Group` (React Aria `Group`) plus the following:
 
-| Prop      | Type                       | Default     | Description                                                                                                                                                        |
-| --------- | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `class`   | `string`                   | -           | Tailwind classes merged with the component styles.                                                                                                                 |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| Prop      | Type                       | Default   | Description                                                                                                                                          |
+| --------- | -------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `class`   | `string`                   | -         | Tailwind classes merged with the component styles.                                                                                                   |
+| `variant` | `"primary" \| "secondary"` | by ground | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
 
 ### TimeField.Input
 
 TimeField.Input accepts all props from the cdk `DateInput` (React Aria `DateInput`) plus the following:
 
-| Prop      | Type                       | Default     | Description                                                                                                                                                    |
-| --------- | -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `class`   | `string`                   | -           | Tailwind classes merged with the component styles.                                                                                                             |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visual variant of the input. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| Prop      | Type                       | Default   | Description                                                                                                                                      |
+| --------- | -------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `class`   | `string`                   | -         | Tailwind classes merged with the component styles.                                                                                               |
+| `variant` | `"primary" \| "secondary"` | by ground | Visual variant of the input. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
 
 The `TimeField.Input` component accepts a render prop function that receives date segments. Each segment represents a part of the time (hour, minute, second, etc.).
 

@@ -12,8 +12,7 @@ export function Basic() {
     <div id="slide-basic" class="flex w-full max-w-sm flex-col gap-3">
       <SlideToConfirm
         label="Slide to unlock"
-        actionLabel="Unlock"
-        doneLabel="Unlocked"
+        labels={{ action: "Unlock", done: "Unlocked" }}
         resetAfter={2000}
         onConfirm={openDoor}
         onStateChange={(state) => isOpen.set(state === "done")}

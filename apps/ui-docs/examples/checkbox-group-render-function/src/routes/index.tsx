@@ -9,35 +9,32 @@ export const head = { title: "CheckboxGroup: Render Function" };
 // #region demo
 export function RenderFunction() {
   return (
-    <CheckboxGroup name="interests" render={(props) => <div {...props} data-custom="foo" />}>
-      <Label>Select your interests</Label>
-      <Description>Choose all that apply</Description>
-      <Checkbox value="coding">
+    <CheckboxGroup name="tell-me-when" render={(props) => <div {...props} data-custom="foo" />}>
+      <Label>Tell me when</Label>
+      <Checkbox value="guest">
         <Checkbox.Content>
           <Checkbox.Control>
             <Checkbox.Indicator />
           </Checkbox.Control>
-          Coding
+          A guest writes
         </Checkbox.Content>
-        <Description>Love building software</Description>
       </Checkbox>
-      <Checkbox value="design">
+      <Checkbox value="payment">
         <Checkbox.Content>
           <Checkbox.Control>
             <Checkbox.Indicator />
           </Checkbox.Control>
-          Design
+          A payment arrives
         </Checkbox.Content>
-        <Description>Enjoy creating beautiful interfaces</Description>
+        <Description>Only above €50</Description>
       </Checkbox>
-      <Checkbox value="writing">
+      <Checkbox value="review">
         <Checkbox.Content>
           <Checkbox.Control>
             <Checkbox.Indicator />
           </Checkbox.Control>
-          Writing
+          A review is posted
         </Checkbox.Content>
-        <Description>Passionate about content creation</Description>
       </Checkbox>
     </CheckboxGroup>
   );

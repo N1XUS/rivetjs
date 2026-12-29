@@ -1,5 +1,5 @@
 // Theme presets on demand: every preset scoped to `[data-ui-preset]` (`@rivetjs/ui/styles/themes/presets.css`, ~170 KB
-// raw, 12 presets × light + dark) is linked on the first swatch / look press, not with the page: the page itself renders
+// raw, 13 presets × light + dark) is linked on the first swatch / look press, not with the page: the page itself renders
 // the Rivet theme from the site stylesheet (`[data-ui-theme="rivet"]`, themes/scoped.css). presets.css sits in the
 // top-level `base` layer, after `theme` (scoped.css), so a preset attribute beats the scoped Rivet tokens.
 import href from "@rivetjs/ui/styles/themes/presets.css?url";

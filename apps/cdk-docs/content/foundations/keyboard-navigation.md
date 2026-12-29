@@ -10,7 +10,7 @@ Composite widgets such as toolbars, lists and tab lists have one tab stop and mo
 
 | Layer | Module | Upstream | Use it for |
 | --- | --- | --- | --- |
-| Pure functions | `@rivetjs/cdk/keys` | APG patterns | Index math over DOM items: `nextIndex`, `typeahead`, `navigationKeys`. |
+| Pure functions | `@rivetjs/cdk/keys` | APG patterns | Index math over DOM items: `nextIndex`, `typeahead`, `navigationKeys`. Big steps: `bigStep`, `pageKey`. |
 | Component | `@rivetjs/cdk/toolbar` | RAC `Toolbar` | A toolbar of any focusable controls, groups and separators. |
 | Key managers | `@rivetjs/cdk/a11y/key-manager` | Angular CDK `ListKeyManager`, `FocusKeyManager`, `ActiveDescendantKeyManager` | A stateful object with builder options, a `change` stream and typeahead. |
 | Keyboard delegates | `@rivetjs/cdk/selection/list-keyboard-delegate`, `…/type-select` | React Aria `ListKeyboardDelegate`, `useTypeSelect` | Key-to-key navigation over a collection, grids measured from the DOM. |
@@ -29,6 +29,21 @@ import { ListKeyboardDelegate, searchCollator } from "@rivetjs/cdk/selection/lis
 import { typeSelectKeyDown } from "@rivetjs/cdk/selection/type-select";
 import { roveFocus } from "@rivetjs/cdk/focus";
 import { direction, logicalKey } from "@rivetjs/cdk/bidi";
+```
+
+## Big steps
+
+Shift with an arrow is a big step on every slider of Rivet, the same one as Page Up and Page Down. Give it to your own:
+
+```tsx
+import { bigStep, pageKey } from "@rivetjs/cdk/keys";
+
+// A native slider moves by a tenth and sends its usual `input` and `change`.
+const Volume = () => <input type="range" aria-label="Volume" onKeyDown={(event) => bigStep(event)} />;
+
+// Your own key table reads Shift + ArrowUp as "PageUp". Pass -1 where ArrowRight means less.
+const steps: Record<string, number> = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 };
+const stepOf = (event: KeyboardEvent) => steps[pageKey(event)] ?? 0;
 ```
 
 ## nextIndex

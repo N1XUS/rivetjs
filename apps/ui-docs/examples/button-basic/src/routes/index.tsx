@@ -5,7 +5,7 @@ export const head = { title: "Button: Usage" };
 
 // #region demo
 export function Basic() {
-  return <Button onPress={() => console.log("Button pressed")}>Click me</Button>;
+  return <Button onPress={() => console.log("Button pressed")}>Save changes</Button>;
 }
 // #endregion
 

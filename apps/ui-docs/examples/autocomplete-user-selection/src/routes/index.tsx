@@ -9,11 +9,10 @@ import { selectedKeys as keysOf, type Key } from "@rivetjs/cdk/select";
 import { Label } from "@rivetjs/ui/label";
 import { ListBox } from "@rivetjs/ui/list-box";
 import { SearchField } from "@rivetjs/ui/search-field";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
-import avatarOrangeImage from "../assets/avatar-orange.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
-import avatarRedImage from "../assets/avatar-red.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
+import omarPhoto from "../assets/avatar-person-3.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
+import larsPhoto from "../assets/avatar-person-16.jpg?image";
 
 export const head = { title: "Autocomplete: User Selection" };
 
@@ -23,39 +22,33 @@ const { contains } = createFilter({ sensitivity: "base" });
 export function UserSelection() {
   const users = [
     {
-      avatarUrl: avatarBlueImage.src,
-      email: "bob@acme.com",
-      fallback: "B",
+      avatarUrl: larsPhoto.src,
+      email: "bob@example.com",
       id: "1",
       name: "Bob",
     },
     {
-      avatarUrl: avatarGreenImage.src,
-      email: "fred@acme.com",
-      fallback: "F",
+      email: "fred@example.com",
       id: "2",
       name: "Fred",
     },
     {
-      avatarUrl: avatarPurpleImage.src,
-      email: "martha@acme.com",
-      fallback: "M",
+      avatarUrl: marthaPhoto.src,
+      email: "martha@example.com",
       id: "3",
       name: "Martha",
     },
     {
-      avatarUrl: avatarRedImage.src,
-      email: "john@acme.com",
-      fallback: "J",
+      avatarUrl: omarPhoto.src,
+      email: "omar@example.com",
       id: "4",
-      name: "John",
+      name: "Omar",
     },
     {
-      avatarUrl: avatarOrangeImage.src,
-      email: "jane@acme.com",
-      fallback: "J",
+      avatarUrl: nadiaPhoto.src,
+      email: "nadia@example.com",
       id: "5",
-      name: "Jane",
+      name: "Nadia",
     },
   ];
 
@@ -87,7 +80,7 @@ export function UserSelection() {
               <div class="flex items-center gap-2">
                 <Avatar class="size-4" size="sm">
                   <Avatar.Image src={selectedItem.avatarUrl} />
-                  <Avatar.Fallback>{selectedItem.fallback}</Avatar.Fallback>
+                  <Avatar.Fallback name={selectedItem.name} />
                 </Avatar>
                 <span>{selectedItem.name}</span>
               </div>
@@ -102,7 +95,7 @@ export function UserSelection() {
           <SearchField autoFocus aria-label="Search users" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search users..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>
@@ -111,7 +104,7 @@ export function UserSelection() {
               <ListBox.Item id={user.id} textValue={user.name}>
                 <Avatar size="sm">
                   <Avatar.Image src={user.avatarUrl} />
-                  <Avatar.Fallback>{user.fallback}</Avatar.Fallback>
+                  <Avatar.Fallback name={user.name} />
                 </Avatar>
                 <div class="flex flex-col">
                   <Label>{user.name}</Label>

@@ -9,8 +9,8 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     { expect: ['[data-slot="sidebar-menu-badge"]', "12"] },
-    { matches: '[data-slot="sidebar-menu-action"][data-show-on-hover="true"]' },
-    { attr: ["#sbs-design", "data-active", "true"] },
+    { matches: "[data-slot=sidebar-menu-action][data-on-hover]" },
+    { attr: ["#sbs-design", "aria-current", "page"] },
     { name: ['[data-slot="sidebar-group-action"]', "Add project"] },
   ],
 });

@@ -1,46 +1,65 @@
 ---
 title: ChatTool
-description: "A tool call in an agent answer: name and status in the trigger, input, result, error or an approval step in the content."
+description: "One line for one tool call: what it does, how it stands, its details, and a question when it needs a yes."
 template: reference
 status: experimental
-related: [components/chain-of-thought, components/code-block, components/disclosure]
+related: [components/approval-card, components/chain-of-thought, components/terminal, components/code-block]
 ---
 
-`ChatTool` shows one tool call. In preset mode (no children) it renders the trigger (status icon, `triggerPrefix`, `toolName`) and the content from `input` / `argsText`, `output`, `errorText` and the approval buttons, by `state`. Children switch to composable mode with the parts. It is a [Disclosure](/components/disclosure/); `ChatToolGroup` folds several calls under one trigger.
+`ChatTool` is one line for one call of a tool: what it does and how it stands. A press shows the details. A call that needs a yes asks in the same place, and the answer turns the question back into a line.
 
 ## Usage
 
 ```tsx
-import { ChatTool, ChatToolGroup } from "@rivetjs/ui/chat-tool";
+import { ChatTool } from "@rivetjs/ui/chat-tool";
 ```
 
 ::example{id=chat-tool-basic}
 
 ## Anatomy
 
+Without children `ChatTool` draws everything from its props: the line, `facts`, input, output, error and the two buttons. With children you place the parts yourself. `ChatToolGroup` puts several calls behind one line.
+
 ```tsx
-<ChatTool toolName="getForecast" state="output-available" input={args} output={result} />
-<ChatTool state="output-error">
-  <ChatTool.Trigger>
-    <ChatTool.StatusIcon />
-    Weather
-  </ChatTool.Trigger>
-  <ChatTool.Content>
-    <ChatTool.Args input={args} />
-    <ChatTool.Error>Timed out</ChatTool.Error>
-  </ChatTool.Content>
-</ChatTool>
+import { ChatTool } from "@rivetjs/ui/chat-tool";
+
+export default () => (
+  <ChatTool state="output-available">
+    <ChatTool.Trigger>
+      <ChatTool.StatusIcon />
+      <ChatTool.Title title="Read the invoice" detail="2 pages" />
+    </ChatTool.Trigger>
+    <ChatTool.Content>
+      <ChatTool.Facts items={[{ label: "Total", value: "$1,284.00" }]} />
+      <ChatTool.Args input={{ file: "invoice.pdf" }} />
+      <ChatTool.Result value={{ pages: 2 }} />
+    </ChatTool.Content>
+  </ChatTool>
+);
 ```
 
-States: `input-streaming`, `input-available` (default), `output-available`, `output-error`, `requires-action`. `ChatTool.Icon` (Rivet extra) is a lucide wrench for custom triggers.
+| State              | Meaning                                  |
+| ------------------ | ---------------------------------------- |
+| `input-streaming`  | The input is still being written         |
+| `input-available`  | It runs                                  |
+| `requires-action`  | It waits for a yes or a no               |
+| `output-available` | Done                                     |
+| `output-error`     | Failed, `errorText` says why             |
+| `output-denied`    | Somebody said no                         |
 
-Additional exported parts: `ChatTool.Root`, `ChatTool.Result`, `ChatTool.Approval`, `ChatToolGroup.Root`, `ChatToolGroup.Trigger`, `ChatToolGroup.Content`.
+`ChatTool.Root` is the same component as `ChatTool`, `ChatToolGroup.Root` the same as `ChatToolGroup`.
 
 ## Examples
 
+### Ask first
+
+`requires-action` opens the call with its question. `title`, `detail` and `facts` say it in plain words; `isDestructive` makes the yes red.
+
+::example{id=chat-tool-approval}
+
 ### Streaming
 
-`input-streaming` shows a spinner and the partial `argsText`; the state is read once, so re-create the tool per state (keyed `Show`).
+`state`, `argsText` and every other prop are live: the same card goes from input to result.
 
 ::example{id=chat-tool-streaming}
 
@@ -48,72 +67,125 @@ Additional exported parts: `ChatTool.Root`, `ChatTool.Result`, `ChatTool.Approva
 
 ::example{id=chat-tool-error}
 
-### Approval
-
-`requires-action` renders Reject / Approve (`onReject` / `onApprove`) and opens the tool.
-
-::example{id=chat-tool-approval}
-
 ### Grouped
 
 ::example{id=chat-tool-grouped}
 
-### Composable
+### Controlled
+
+::example{id=chat-tool-controlled}
+
+### Custom Layout
 
 ::example{id=chat-tool-composable}
 
-### Resumability
+## Customization
 
-Server-rendered with highlighted JSON; the Disclosure resumes on first toggle, approval buttons on first press.
+### Tailwind CSS
+
+::example{id=chat-tool-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .chat-tool {
+    --chat-tool-radius: 12px;
+    --chat-tool-inset: 10px;
+  }
+  .chat-tool__detail {
+    color: var(--foreground);
+  }
+}
+```
+
+## Decisions
+
+- A call opens when it asks and folds with the answer. `isAutoFolding={false}` leaves that to you.
+- When the pressed button goes away with the question, focus moves to the line.
+- In `title` and `detail` only the digits move when only a number has changed.
+- Input and output are shown as JSON unless they are strings.
 
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `chat-tool-trigger`, `chat-tool-status-icon`, `chat-tool-content`, `chat-tool-args`, `chat-tool-result`, `chat-tool-group-trigger`, `chat-tool-group-content`.
-
 ### CSS Classes
 
-| Class                                                      | Applied                           |
-| ---------------------------------------------------------- | --------------------------------- |
-| `chat-tool`                                                | root (`disclosure`); `data-state` |
-| `chat-tool__heading` / `__trigger` / `__indicator`         | trigger                           |
-| `chat-tool__status-icon`                                   | status icon; `data-state`         |
-| `chat-tool__trigger-label` / `__tool-name` / `__tool-icon` | trigger text and icon             |
-| `chat-tool__body`                                          | content body                      |
-| `chat-tool__args` / `__result` / `__code`                  | JSON blocks (`code-block`)        |
-| `chat-tool__error` (+ `-icon`, `-text`)                    | error                             |
-| `chat-tool__approval` (+ `-text`, `-actions`)              | approval                          |
-| `chat-tool-group` / `__trigger` / `__body`                 | `ChatToolGroup`                   |
+- `.chat-tool` - The card; declares the variables.
+- `.chat-tool__heading`, `.chat-tool__trigger`, `.chat-tool__status-icon`, `.chat-tool__indicator` - The line.
+- `.chat-tool__trigger-label`, `.chat-tool__tool-name`, `.chat-tool__tool-icon`, `.chat-tool__title`, `.chat-tool__detail` - The words in it.
+- `.chat-tool__content`, `.chat-tool__body`, `.chat-tool__fold` - Parts that open and close.
+- `.chat-tool__facts`, `.chat-tool__fact` - Names with values.
+- `.chat-tool__args`, `.chat-tool__result`, `.chat-tool__code` - Input and output.
+- `.chat-tool__error`, `.chat-tool__error-icon`, `.chat-tool__error-text` - The error.
+- `.chat-tool__approval`, `.chat-tool__approval-text`, `.chat-tool__approval-actions` - The question.
+- `.chat-tool-group`, `.chat-tool-group__trigger`, `.chat-tool-group__body` - Several calls.
+
+### CSS Variables
+
+| Variable             | Default               | Description             |
+| -------------------- | --------------------- | ----------------------- |
+| `--chat-tool-radius` | theme `--radius-3xl`  | Corner of the card      |
+| `--chat-tool-inset`  | `calc(--spacing * 3)` | Space at the inner edge |
+
+### Data Attributes
+
+- `.chat-tool[data-state]`, `.chat-tool__status-icon[data-state]` - One of the states above.
+- `.chat-tool[data-expanded="true"]` - It is open.
 
 ## API Reference
 
-See the [full module API](/api/rivetjs/ui/chat-tool/) for every named export and part prop type.
+See the [full module API](/api/rivetjs/ui/chat-tool/) for every named export.
 
-| Prop                                        | Type             | Default                       |
-| ------------------------------------------- | ---------------- | ----------------------------- |
-| `toolName`                                  | `string`         | —                             |
-| `state`                                     | `ChatToolState`  | `"input-available"`           |
-| `triggerPrefix`                             | `Content`        | —                             |
-| `input` / `output`                          | `unknown` (JSON) | —                             |
-| `argsText`                                  | `string`         | —                             |
-| `errorText`                                 | `string`         | "The tool call failed."       |
-| `onApprove` / `onReject`                    | `() => void`     | —                             |
-| `defaultExpanded`                           | `boolean`        | `state === "requires-action"` |
-| `label` (`Args` / `Result`)                 | `Content`        | "Input" / "Result"            |
-| `approveLabel` / `rejectLabel` (`Approval`) | `Content`        | "Approve" / "Reject"          |
-| `isPending` / `isDisabled` (`Approval`) | `boolean \| () => boolean` | `false` |
-
-`ChatTool` and `ChatToolGroup` take the Disclosure props.
+### ChatTool
 
 ::api{symbol="@rivetjs/ui/chat-tool#ChatToolRootProps"}
 
+### ChatTool.Approval
+
 ::api{symbol="@rivetjs/ui/chat-tool#ChatToolApprovalProps"}
+
+### Other parts
+
+| Part         | Props                                    | Description                                       |
+| ------------ | ---------------------------------------- | ------------------------------------------------- |
+| `Trigger`    | `children`, `level` (`3`), `class`       | The line that is pressed                          |
+| `StatusIcon` | `state`, `icon`, `class`                 | The mark; `icon` puts a lucide icon in its place  |
+| `Title`      | `title`, `detail`, `class`               | Words that change with motion                     |
+| `Icon`       | `class`                                  | A wrench                                          |
+| `Content`    | `children`, `class`                      | The part that folds                               |
+| `Facts`      | `items`, `dl` attributes                 | Names with values                                 |
+| `Args`       | `input`, `label`, `div` attributes       | The input                                         |
+| `Result`     | `value`, `label`, `div` attributes       | The output                                        |
+| `Error`      | `children`, `div` attributes             | What went wrong                                   |
+
+`ChatToolGroup` takes the props of [Disclosure](/components/disclosure/) and has the parts `Trigger` and `Content`.
+
+### Labels
+
+| Label       | Default                     |
+| ----------- | --------------------------- |
+| `running`   | `"Running"`                 |
+| `completed` | `"Completed"`               |
+| `failed`    | `"Failed"`                  |
+| `denied`    | `"Rejected"`                |
+| `waiting`   | `"Needs approval"`          |
+| `input`     | `"Input"`                   |
+| `result`    | `"Result"`                  |
+| `error`     | `"The tool call failed."`   |
+| `question`  | `"Allow this tool to run?"` |
+| `approve`   | `"Approve"`                 |
+| `reject`    | `"Reject"`                  |
 
 ## Accessibility
 
-the status icon is an image with a text label ("Running", "Completed", "Failed", "Needs approval"); errors are `role="alert"`; a call that `requires-action` opens by default so the buttons are reachable.
+- The mark is an image with a name: "Running", "Completed", "Failed", "Rejected" or "Needs approval".
+- The line is a button inside a heading with `aria-expanded`.
+- An error is an alert.
+- With reduced motion the card opens and the words change at once.
 
 ## Related Components
 
-- [ChainOfThought](/components/chain-of-thought/)
-- [CodeBlock](/components/code-block/)
-- [Disclosure](/components/disclosure/)
+- [ApprovalCard](/components/approval-card/): a bigger question, with a command, several answers or steps.
+- [ChainOfThought](/components/chain-of-thought/): all steps of one answer.
+- [Terminal](/components/terminal/): the output of a command as it comes.
+- [CodeBlock](/components/code-block/): code in an answer.

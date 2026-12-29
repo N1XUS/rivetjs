@@ -23,7 +23,7 @@ The parts are found by attribute.
     </div>
     <div data-scrub-mark="from" class="mark"><span data-scrub-dot class="dot"></span></div>
     <div data-scrub-mark="to" class="mark"><span data-scrub-dot class="dot"></span></div>
-    <input type="range" min="0" max="2" value="2" aria-label="Price" />
+    <input type="range" data-scrub-input min="0" max="2" value="2" aria-label="Price" />
   </div>
 </div>
 ```
@@ -73,6 +73,8 @@ The parts are found by attribute.
   opacity: 0.3;
 }
 ```
+
+Only the plot has to be there. There can be more marks of one kind: words that go with the finger are another `data-scrub-mark="to"`. A press on a button or a link in the plot stays with it.
 
 The svg is stretched to the box, `non-scaling-stroke` keeps the width of the line. While someone reads, a copy of the drawing is put into the inner window, and the two windows are moved so that only the part being read shows.
 

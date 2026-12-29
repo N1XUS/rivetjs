@@ -2,6 +2,7 @@
 import { signal } from "@rivetjs/reactivity";
 import { Button } from "@rivetjs/ui/button";
 import { Description } from "@rivetjs/ui/description";
+import { ErrorMessage } from "@rivetjs/ui/error-message";
 import { Form } from "@rivetjs/ui/form";
 import { InputOTP } from "@rivetjs/ui/input-otp";
 import { Label } from "@rivetjs/ui/label";
@@ -27,15 +28,16 @@ export function WithValidation() {
     isInvalid.set(false);
     value.set("");
 
-    alert("Code verified successfully!");
+    alert("Code accepted");
   };
 
   return (
     <div class="flex w-[280px] flex-col gap-2">
       <Form class="flex flex-col gap-2" onSubmit={onSubmit}>
-        <Label>Verify account</Label>
+        <Label for="code">Verify account</Label>
         <Description>Hint: The code is 123456</Description>
         <InputOTP
+          id="code"
           aria-describedby={isInvalid() ? "code-error" : undefined}
           isInvalid={isInvalid()}
           maxLength={6}
@@ -55,11 +57,9 @@ export function WithValidation() {
             <InputOTP.Slot index={5} />
           </InputOTP.Group>
         </InputOTP>
-        <span class="field-error" data-visible={isInvalid() ? "true" : "false"} id="code-error">
-          Invalid code. Please try again.
-        </span>
+        <ErrorMessage id="code-error">{isInvalid() ? "Invalid code. Try again." : null}</ErrorMessage>
         <Button isDisabled={() => value().length !== 6} type="submit">
-          Submit
+          Verify
         </Button>
       </Form>
     </div>

@@ -3,12 +3,10 @@ import { createFilter } from "@rivetjs/cdk/i18n/filter";
 import { signal } from "@rivetjs/reactivity";
 import { Autocomplete } from "@rivetjs/ui/autocomplete";
 import { EmptyState } from "@rivetjs/ui/empty-state";
-import { selectedKeys as keysOf, type Key } from "@rivetjs/cdk/select";
+import type { Key } from "@rivetjs/cdk/select";
 import { Label } from "@rivetjs/ui/label";
 import { ListBox } from "@rivetjs/ui/list-box";
 import { SearchField } from "@rivetjs/ui/search-field";
-import { Tag } from "@rivetjs/ui/tag";
-import { TagGroup } from "@rivetjs/ui/tag-group";
 
 export const head = { title: "Autocomplete: Tag Group Selection" };
 
@@ -29,37 +27,11 @@ export function TagGroupSelection() {
 
   const selectedKeys = signal<readonly Key[]>([]);
 
-  const onRemoveTags = (keys: Set<Key>) => {
-    selectedKeys.update((prev) => prev.filter((key) => !keys.has(key)));
-  };
-
   return (
     <Autocomplete class="w-[256px]" placeholder="Select tags" selectionMode="multiple" value={selectedKeys}>
       <Label>Tags</Label>
       <Autocomplete.Trigger>
-        <Autocomplete.Value>
-          {({ defaultChildren, isPlaceholder, state }) => {
-            if (isPlaceholder() || keysOf(state).length === 0) {
-              return defaultChildren;
-            }
-
-            const selectedItemsKeys = keysOf(state);
-
-            return (
-              <TagGroup size="sm" onRemove={onRemoveTags}>
-                <TagGroup.List>
-                  {selectedItemsKeys.map((selectedItemKey) => {
-                    const tag = tags.find((t) => t.id === selectedItemKey);
-
-                    if (!tag) return null;
-
-                    return <Tag id={tag.id}>{tag.name}</Tag>;
-                  })}
-                </TagGroup.List>
-              </TagGroup>
-            );
-          }}
-        </Autocomplete.Value>
+        <Autocomplete.Value />
         <Autocomplete.ClearButton />
         <Autocomplete.Indicator />
       </Autocomplete.Trigger>
@@ -68,7 +40,7 @@ export function TagGroupSelection() {
           <SearchField autoFocus aria-label="Search tags" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search tags..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>

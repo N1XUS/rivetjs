@@ -36,7 +36,7 @@ export function WithSectionLevelSelection() {
           </Dropdown.Section>
           <Separator />
           <Dropdown.Section selectedKeys={textStyles} selectionMode="multiple">
-            <Header>Text Style</Header>
+            <Header>Text style</Header>
             <Dropdown.Item id="bold" textValue="Bold">
               <Dropdown.ItemIndicator />
               <Label>Bold</Label>
@@ -64,7 +64,7 @@ export function WithSectionLevelSelection() {
           </Dropdown.Section>
           <Separator />
           <Dropdown.Section selectedKeys={textAlignment} selectionMode="single">
-            <Header>Text Alignment</Header>
+            <Header>Text alignment</Header>
             <Dropdown.Item id="left" textValue="Left">
               <Dropdown.ItemIndicator type="dot" />
               <Label>Left</Label>

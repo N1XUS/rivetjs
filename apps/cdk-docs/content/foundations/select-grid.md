@@ -31,6 +31,8 @@ related: [foundations/gestures, foundations/hold-menu, foundations/swipe-actions
 
 The number of columns is in the `style` of the grid itself, because a change of it is what starts the movement.
 
+A line between the items, such as a month, gets `data-select-heading` and `grid-column: 1 / -1`. It moves together with the items and the arrow keys go over it.
+
 ## Attach
 
 ```tsx check
@@ -73,7 +75,7 @@ export function Photos(props: { photos: { id: string; name: string; src: string 
           data-select-item=""
           data-key={photo.id}
           aria-pressed={selected().has(photo.id) ? "true" : "false"}
-          onClick={(event) => attach().toggle(event.currentTarget)}
+          onClick={(event) => attach().activate(event.currentTarget)}
         >
           <img src={photo.src} alt={photo.name} />
         </button>
@@ -91,6 +93,7 @@ The handlers make the first touch count on a page that has run nothing yet. See 
 | -------------------------- | -------- | --------------------------------------------------------------------------- |
 | `selectedKeys`             | -        | The selected `data-key`s.                                                   |
 | `onSelectionChange(keys)`  | -        | An item joined or left. Also called while the finger is down.               |
+| `onAction(key)`            | -        | Opens an item: a click while nothing is selected, and Enter. Space selects. |
 | `columns`                  | -        | Items in a row.                                                             |
 | `onColumnsChange(columns)` | -        | Write the number to `--select-grid-columns`, or do not: then nothing moves. |
 | `minColumns`, `maxColumns` | `3`, `6` | Where pinching stops.                                                       |
@@ -101,11 +104,13 @@ Options are read when they are needed, so getters stay live.
 
 ## Controller
 
-| Member                                       | Behavior                                         |
-| -------------------------------------------- | ------------------------------------------------ |
-| `toggle(item)`                               | Selects an item, or takes it out. For the click. |
-| `press(event)`, `focus(event)`, `key(event)` | For the handlers above.                          |
-| `destroy()`                                  | Removes listeners and stops movements.           |
+| Member                                       | Behavior                                                  |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `activate(item)`                             | For the click: opens the item (`onAction`) or selects it. |
+| `toggle(item)`                               | Selects an item, or takes it out.                         |
+| `selectAll()`, `clear()`                     | Everything, or nothing.                                   |
+| `press(event)`, `focus(event)`, `key(event)` | For the handlers above.                                   |
+| `destroy()`                                  | Removes listeners and stops movements.                    |
 
 ## How it behaves
 
@@ -120,5 +125,5 @@ Options are read when they are needed, so getters stay live.
 
 ## Accessibility
 
-- Arrow keys, Home and End move the focus; with Shift they select. `+` and `-` change the columns. Control or Command + A selects all, Escape nothing.
+- Arrow keys, Home and End move the focus; with Shift they select. Up and down go to the nearest item in the next row. `+` and `-` change the columns. Control or Command + A selects all, Escape nothing.
 - `focus` makes the grid one stop for the Tab key. Before the first focus every item is one.

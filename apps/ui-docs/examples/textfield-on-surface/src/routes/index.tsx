@@ -14,16 +14,16 @@ export function OnSurface() {
     <Surface class="flex w-full min-w-[340px] flex-col gap-4 rounded-3xl p-6">
       <TextField name="name" variant="secondary">
         <Label>Your name</Label>
-        <Input class="w-full" placeholder="John" />
+        <Input class="w-full" placeholder="Ines" />
         <Description>We'll never share this with anyone else</Description>
       </TextField>
       <TextField name="email" type="email" variant="secondary">
         <Label>Email</Label>
-        <Input class="w-full" placeholder="john@example.com" />
+        <Input class="w-full" placeholder="ines@example.com" />
       </TextField>
       <TextField name="bio" variant="secondary">
         <Label>Bio</Label>
-        <TextArea class="w-full" placeholder="Tell us about yourself..." rows={4} />
+        <TextArea class="w-full" placeholder="Ceramics, two dogs, Lisbon" rows={4} />
         <Description>Minimum 4 rows</Description>
       </TextField>
     </Surface>

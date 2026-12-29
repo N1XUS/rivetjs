@@ -23,9 +23,7 @@ export function AddToCart() {
       side="top"
       icon={<Icon icon={ShoppingBag} />}
       thumbnail={tote.src}
-      pendingLabel="Adding"
-      doneLabel="Added"
-      cardLabel="Canvas tote is in your cart"
+      labels={{ pending: "Adding", done: "Added", card: "Canvas tote is in your cart" }}
       onPress={add}
       card={() => (
         <div class="flex w-50 flex-col gap-3">

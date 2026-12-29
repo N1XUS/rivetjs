@@ -154,7 +154,7 @@ export default function VoiceShowcase() {
         <WaveTransition.Content>
           <WaveTransition.From class="flex min-h-120 flex-col justify-end gap-4 p-4 sm:p-6">
             <div class="flex flex-1 flex-col justify-center gap-2 py-6">
-              <h1 class="text-2xl font-medium tracking-tight">Good evening, Nora</h1>
+              <h1 class="text-2xl font-medium tracking-tight">Book a table or a train</h1>
               <p class="text-muted text-balance">{search() ? say() : "Type, dictate, or start a call."}</p>
             </div>
             <PromptSuggestion>
@@ -229,7 +229,8 @@ export default function VoiceShowcase() {
             description="Casa Rio, Friday at 19:30, four people. Free to cancel until Thursday."
             approveLabel="Book and pay"
             labels={{ reject: "Do not book" }}
-            result={(status) => (status === "approved" ? "You approved the deposit" : "Not booked")}
+            result={(status) => (status === "approved" ? "Deposit approved" : "Not booked")}
+            resultDescription="Casa Rio, $40"
             onApprove={book}
             onReject={decline}
           />

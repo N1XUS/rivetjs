@@ -108,6 +108,8 @@ export function Stage(props: { scene: Signal<string>; first: string; children?: 
 }
 ```
 
+Scenes, parts and items may come and go later, there is nothing to attach again. When `go` names a scene that is not in the page yet, it comes in as soon as it arrives. Render a scene that comes later with `hidden`.
+
 The handler makes the first touch count on a page that has run nothing yet. See [the first touch of a page](/foundations/gestures/#the-first-touch-of-a-page).
 
 ## Options
@@ -122,13 +124,13 @@ The handler makes the first touch count on a page that has run nothing yet. See 
 
 ## Controller
 
-| Member         | Behavior                                                          |
-| -------------- | ----------------------------------------------------------------- |
-| `scene`        | The current scene, or the one it is going to.                     |
-| `isMoving`     | Between two scenes, or under a finger.                            |
-| `go(scene)`    | Goes there from what is on the screen now, with the speed it has. |
-| `press(event)` | For the handler above.                                            |
-| `destroy()`    | Ends the change at once and removes listeners and styles.         |
+| Member         | Behavior                                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| `scene`        | The current scene, or the one it is going to.                                                              |
+| `isMoving`     | Between two scenes, or under a finger.                                                                     |
+| `go(scene)`    | Goes there from what is on the screen now, with the speed it has. Waits for a scene that is not there yet. |
+| `press(event)` | For the handler above.                                                                                     |
+| `destroy()`    | Ends the change at once and removes listeners and styles.                                                  |
 
 ## How it moves
 

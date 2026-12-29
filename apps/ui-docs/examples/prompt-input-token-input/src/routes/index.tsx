@@ -33,7 +33,7 @@ export function TokenInput() {
         <PromptInput.Shell>
           <PromptInputTokens tokens={tokens}>
             <PromptInput.Content>
-              <PromptInputTokenInput id="token-text" placeholder="Mention someone with @…" />
+              <PromptInputTokenInput id="token-text" placeholder="Type @ to mention someone" />
             </PromptInput.Content>
             <PromptInputTokenSuggestions aria-label="People">
               <For each={people} by={(person: (typeof PEOPLE)[number]) => person.id}>

@@ -30,7 +30,7 @@ export function CustomStyles() {
           </Button>
         </Disclosure.Heading>
         <Disclosure.Content>
-          <Disclosure.Body class="text-sm text-muted">Reach us at help@acme.com. Typical response time is under one business day.</Disclosure.Body>
+          <Disclosure.Body class="text-sm text-muted">Reach us at help@example.com. Typical response time is under one business day.</Disclosure.Body>
         </Disclosure.Content>
       </Disclosure>
     </DisclosureGroup>

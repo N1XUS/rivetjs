@@ -12,7 +12,7 @@ export function Controlled() {
   const value = signal<string[]>(["daily"]);
   return (
     <div class="flex w-[30rem] flex-col gap-4">
-      <CheckboxButtonGroup class="flex-col" value={value}>
+      <CheckboxButtonGroup value={value} layout="block">
         <Label>Backups</Label>
         <CheckboxButtonGroup.Item value="hourly">
           <CheckboxButtonGroup.Indicator />

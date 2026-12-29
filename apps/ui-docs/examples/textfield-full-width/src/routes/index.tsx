@@ -12,7 +12,7 @@ export function FullWidth() {
     <div class="w-[400px] space-y-4">
       <TextField fullWidth name="name">
         <Label>Your name</Label>
-        <Input placeholder="John" />
+        <Input placeholder="Ines" />
       </TextField>
       <TextField fullWidth isInvalid isRequired name="password" type="password">
         <Label>Password</Label>

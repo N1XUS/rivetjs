@@ -1,26 +1,32 @@
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
-import { House, Inbox, Settings } from "lucide";
+import { Anchor, House, Inbox, Settings } from "lucide";
 import { Button } from "@rivetjs/ui/button";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: variants and side" };
 
 // #region demo
 export default function SidebarVariants() {
-  const variant = signal<"sidebar" | "floating" | "inset">("sidebar");
+  const variant = signal<"plain" | "cards" | "inset">("plain");
   const side = signal<"left" | "right">("left");
   return (
-    <Sidebar.Provider>
-      <Sidebar variant={variant} side={side}>
-        <Sidebar.Header>
-          <span class="px-2 text-sm font-semibold in-data-[collapsible=icon]:hidden">Acme</span>
-        </Sidebar.Header>
+    <AppLayout variant={variant()} side={side()} scrollMode="content">
+      <Navbar>
+        <Sidebar.Trigger />
+        <Navbar.Brand href="#home">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+      </Navbar>
+      <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
             <Sidebar.Menu>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#home" isActive>
+                <Sidebar.MenuButton href="#home" isCurrent>
                   <Icon icon={House} size={16} />
                   <span>Home</span>
                 </Sidebar.MenuButton>
@@ -41,14 +47,13 @@ export default function SidebarVariants() {
           </Sidebar.Group>
         </Sidebar.Content>
       </Sidebar>
-      <Sidebar.Inset>
-        <div class="flex flex-wrap items-center gap-2 p-4">
-          <Sidebar.Trigger />
-          <Button id="sbv-sidebar" size="sm" variant="secondary" onPress={() => variant.set("sidebar")}>
-            sidebar
+      <AppLayout.Page class="px-4 py-6 md:px-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <Button id="sbv-plain" size="sm" variant="secondary" onPress={() => variant.set("plain")}>
+            plain
           </Button>
-          <Button id="sbv-floating" size="sm" variant="secondary" onPress={() => variant.set("floating")}>
-            floating
+          <Button id="sbv-cards" size="sm" variant="secondary" onPress={() => variant.set("cards")}>
+            cards
           </Button>
           <Button id="sbv-inset" size="sm" variant="secondary" onPress={() => variant.set("inset")}>
             inset
@@ -57,8 +62,8 @@ export default function SidebarVariants() {
             Switch side
           </Button>
         </div>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

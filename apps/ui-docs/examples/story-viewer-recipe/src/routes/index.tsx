@@ -25,12 +25,12 @@ export function Recipe() {
     <StoryViewer
       class="w-full max-w-sm"
       stories={[{ id: "salad", name: "Orange salad", image: cook, items: STEPS }]}
-      storyLabel={(name) => `${name}, step by step`}
+      labels={{ story: (name) => `${name}, step by step` }}
       renderItem={(step) => (
         <div class="flex h-full flex-col justify-end bg-accent p-6 pb-16 text-accent-foreground">
-          <p class="text-sm font-medium">{step.time}</p>
-          <h3 class="pt-2 text-4xl font-semibold text-balance">{step.title}</h3>
-          <p class="pt-3 text-lg">{step.about}</p>
+          <p class="text-sm font-medium">{step().time}</p>
+          <h3 class="pt-2 text-4xl font-semibold text-balance">{step().title}</h3>
+          <p class="pt-3 text-lg">{step().about}</p>
         </div>
       )}
     >

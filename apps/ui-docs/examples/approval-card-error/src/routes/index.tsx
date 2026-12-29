@@ -18,7 +18,9 @@ function PublishApproval() {
       title="Publish version 4.2?"
       description="All 312 tests pass."
       approveLabel="Publish"
-      labels={{ approved: "Published", error: "The registry did not answer. Nothing was published, you can try again." }}
+      labels={{ error: "The registry did not answer. Nothing was published, you can try again." }}
+      result={(status) => (status === "approved" ? "Published" : "Not published")}
+      resultDescription="Version 4.2"
       onApprove={publish}
       onReject={() => {}}
     />

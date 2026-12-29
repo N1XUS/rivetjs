@@ -17,7 +17,7 @@ const OPTIONS = [
 
 export function WithRipple() {
   return (
-    <RadioButtonGroup class="w-[30rem] flex-col" defaultValue="standard">
+    <RadioButtonGroup class="w-[30rem]" defaultValue="standard" layout="block">
       <Label>Shipping speed</Label>
       {OPTIONS.map((option) => (
         <RadioButtonGroup.Item value={option.value}>

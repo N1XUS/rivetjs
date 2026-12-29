@@ -10,13 +10,13 @@ export function Required() {
   return (
     <div class="flex flex-col gap-4">
       <ColorField isRequired class="w-[280px]" name="color">
-        <Label>Brand Color</Label>
+        <Label>Brand color</Label>
         <ColorField.Group>
           <ColorField.Input placeholder="#000000" />
         </ColorField.Group>
       </ColorField>
       <ColorField isRequired class="w-[280px]" name="theme-color">
-        <Label>Theme Color</Label>
+        <Label>Theme color</Label>
         <ColorField.Group>
           <ColorField.Input placeholder="#000000" />
         </ColorField.Group>

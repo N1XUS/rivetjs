@@ -74,7 +74,7 @@ See the [full module API](/api/rivetjs/ui/relative-time/) for every named export
 | `hasTooltip`   | `boolean`                       | `true`                | Shows the exact date on hover and focus  |
 | `class`        | `string`                        | -                     | Additional CSS classes                   |
 
-Also takes `time` props. The words without the component: [`formatRelativeTime`](https://cdk.rivetjs.severyn.pro/foundations/relative-time/).
+Also takes `time` props. The words without the component: [`formatRelativeTime`](site:cdk/foundations/relative-time/).
 
 ## Accessibility
 

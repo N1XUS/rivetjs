@@ -10,6 +10,10 @@ Use it for a list that gets new entries on top: messages, orders, news. For a li
 
 ## Usage
 
+```tsx
+import { PullToRefresh } from "@rivetjs/ui/pull-to-refresh";
+```
+
 ::example{id=pull-to-refresh-basic}
 
 The ring is full exactly where letting go loads. The list stays down until the promise of `onRefresh` settles.
@@ -46,21 +50,47 @@ Pulls go down and [SwipeActions](/components/swipe-actions/) go sideways, so bot
 
 The button in the header loads the same list. Keep the state yourself with `isRefreshing`, and both of them show it.
 
-### Whole page, own indicator
+### Custom Indicator
+
+::example{id=pull-to-refresh-custom-indicator}
+
+As a function `indicator` hears when letting go loads and when it does. `usePullToRefresh()` gives the same to parts of your own in the list.
+
+### Whole Page
 
 ::example{id=pull-to-refresh-page}
 
-`indicator` takes the place of the ring. `--pull-progress` on it goes from `0` to `1`, and beyond while the list is pulled further. For anything outside the indicator use `onProgress`.
+`indicator` takes the place of the ring, `null` leaves it empty. `--pull-progress` on it goes from `0` to `1`, and beyond while the list is pulled further. For anything outside the indicator use `onProgress`.
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=pull-to-refresh-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .pull-to-refresh__indicator {
+    color: var(--color-violet-600);
+  }
+
+  .pull-to-refresh__ring circle {
+    stroke-width: 2;
+  }
+}
+```
 
 ## When loading fails
 
 The list goes back when the promise settles, also when it fails. The component does not know what to say about a failure: catch it in `onRefresh` and show a [Toast](/components/toast/).
 
-## With other components
+## Decisions
 
-- [SwipeActions](/components/swipe-actions/): Actions on the rows.
-- [Toast](/components/toast/): "Nothing new", or what went wrong.
-- [AnimatedNumber](/components/animated-number/): A count that rolls to its new value.
+- `hasButton={false}` takes the hidden button away. Do it only when the page has a refresh button of its own.
+- With `isSelectable` a mouse selects text instead of pulling. It still has the button and the wheel.
+- Where letting go loads the phone ticks. `isSilent` turns it off.
 
 ## Styling Reference
 
@@ -90,19 +120,39 @@ See the [full module API](/api/rivetjs/ui/pull-to-refresh/) for every named expo
 
 ### PullToRefresh
 
-| Prop                 | Type                              | Default | Description                                                                |
-| -------------------- | --------------------------------- | ------- | -------------------------------------------------------------------------- |
-| `onRefresh`          | `() => unknown`                   | -       | Loads. The spinner stays until the promise settles                         |
-| `isRefreshing`       | `boolean`                         | -       | Shows the spinner while true. `onRefresh` then sets it                     |
-| `isDisabled`         | `boolean`                         | `false` | No pull, and the button is off                                             |
-| `isSilent`           | `boolean`                         | `false` | No vibration at the mark                                                   |
-| `isSelectable`       | `boolean`                         | `false` | A mouse selects text instead of pulling. It keeps the button and the wheel |
-| `indicator`          | `Content`                         | -       | Takes the place of the ring                                                |
-| `labels`             | `Partial<PullToRefreshLabels>`    | English | `refresh`, `refreshing`, `updated`                                         |
-| `onRefreshingChange` | `(isRefreshing: boolean) => void` | -       | Loading started or ended                                                   |
-| `onProgress`         | `(progress: number) => void`      | -       | Called while the list moves. `0` at rest, `1` at the mark. Read once       |
+| Prop                 | Type                                    | Default | Description                                                                |
+| -------------------- | --------------------------------------- | ------- | -------------------------------------------------------------------------- |
+| `onRefresh`          | `() => unknown`                         | -       | Loads. The spinner stays until the promise settles                         |
+| `isRefreshing`       | `boolean`                               | -       | Shows the spinner while true. `onRefresh` then sets it                     |
+| `isDisabled`         | `boolean`                               | `false` | No pull, and the button is off                                             |
+| `isSilent`           | `boolean`                               | `false` | No vibration at the mark                                                   |
+| `isSelectable`       | `boolean`                               | `false` | A mouse selects text instead of pulling. It keeps the button and the wheel |
+| `indicator`          | `Content \| null \| (state) => Content` | -       | Takes the place of the ring. `null` for none                               |
+| `indicatorClass`     | `string`                                | -       | Classes of the box around it                                               |
+| `hasButton`          | `boolean`                               | `true`  | The button for keyboards and screen readers                                |
+| `labels`             | `Partial<PullToRefreshLabels>`          | English | The words, see below                                                       |
+| `onRefreshingChange` | `(isRefreshing: boolean) => void`       | -       | Loading started or ended                                                   |
+| `onProgress`         | `(progress: number) => void`            | -       | Called while the list moves. `0` at rest, `1` at the mark. Read once       |
 
-It takes the props of a `div` too. For your own markup, use [`attachPullToRefresh`](https://cdk.rivetjs.severyn.pro/foundations/pull-to-refresh/).
+### usePullToRefresh
+
+The `indicator` function gets the same.
+
+| Member           | Type      | Description              |
+| ---------------- | --------- | ------------------------ |
+| `isArmed()`      | `boolean` | Letting go loads         |
+| `isRefreshing()` | `boolean` | It waits for the promise |
+| `refresh()`      | `void`    | The same as a pull       |
+
+### Labels
+
+| Label        | Default        | Description                                 |
+| ------------ | -------------- | ------------------------------------------- |
+| `refresh`    | `"Refresh"`    | The button for keyboards and screen readers |
+| `refreshing` | `"Refreshing"` | Announced when loading starts               |
+| `updated`    | `"Updated"`    | Announced when it is done                   |
+
+It takes the props of a `div` too. For your own markup, use [`attachPullToRefresh`](site:cdk/foundations/pull-to-refresh/).
 
 ## Accessibility
 
@@ -114,6 +164,8 @@ It takes the props of a `div` too. For your own markup, use [`attachPullToRefres
 
 ## Related Components
 
+- [SwipeActions](/components/swipe-actions/): Actions on the rows.
+- [Toast](/components/toast/): "Nothing new", or what went wrong.
 - [ListView](/components/list-view/): Rows with selection.
 - [Spinner](/components/spinner/): For loading that is not a list.
-- [CollapsibleHeader](/components/collapsible-header/): What a pull does at the top of a page with a header.
+- [CollapsibleHeader](/components/collapsible-header/): Put `PullToRefresh` around the list below the header, not around the header.

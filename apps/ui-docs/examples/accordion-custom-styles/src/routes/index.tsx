@@ -11,22 +11,22 @@ export const head = { title: "Accordion: Tailwind CSS" };
 // #region demo
 const items = [
   {
-    content: "Stay informed about your account activity with real-time notifications.",
+    content: "You get a message for each new device and each password change.",
     iconUrl: iconBellImage.src,
-    subtitle: "Receive account activity updates",
-    title: "Set Up Notifications",
+    subtitle: "Know when somebody signs in",
+    title: "Set up notifications",
   },
   {
-    content: "Enhance your browsing experience by installing our official browser extension",
+    content: "The browser extension adds a button to the toolbar. It works in Chrome, Firefox and Safari.",
     iconUrl: iconCompassImage.src,
-    subtitle: "Connect your browser to your account",
-    title: "Set up Browser Extension",
+    subtitle: "Save pages from any site",
+    title: "Set up the browser extension",
   },
   {
-    content: "Begin your journey into the world of digital collectibles by creating your first NFT. ",
+    content: "Twelve badges to choose from. You can change it at any time.",
     iconUrl: iconCatBadgeImage.src,
-    subtitle: "Create your first collectible",
-    title: "Mint Collectible",
+    subtitle: "Shown next to your name",
+    title: "Pick a badge",
   },
 ];
 
@@ -46,7 +46,7 @@ export function CustomStyles() {
               ) : null}
               <div class="flex flex-col gap-0">
                 <span class="leading-5 font-medium">{item.title}</span>
-                <span class="leading-6 font-normal text-muted/80">{item.subtitle}</span>
+                <span class="leading-6 font-normal text-muted">{item.subtitle}</span>
               </div>
               <Accordion.Indicator class="text-muted/50 [&>svg]:size-4">
                 <Icon icon={ChevronDown} />
@@ -54,7 +54,7 @@ export function CustomStyles() {
             </Accordion.Trigger>
           </Accordion.Heading>
           <Accordion.Panel>
-            <Accordion.Body class="text-muted/80">{item.content}</Accordion.Body>
+            <Accordion.Body class="text-muted">{item.content}</Accordion.Body>
           </Accordion.Panel>
         </Accordion.Item>
       ))}

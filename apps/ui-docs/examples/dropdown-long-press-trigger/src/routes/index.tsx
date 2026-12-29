@@ -9,7 +9,7 @@ export function LongPressTrigger() {
   return (
     <Dropdown trigger="longPress">
       <Button aria-label="Menu" variant="secondary">
-        Long Press
+        Hold to open
       </Button>
       <Dropdown.Menu>
         <Dropdown.Item id="new-file">New file</Dropdown.Item>

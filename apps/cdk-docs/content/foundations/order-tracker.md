@@ -35,6 +35,7 @@ Render the first view as markup, on the server too. Times are always written in 
 
 - `formatWindow(window, { locale, timeZone })`: the window as text. One time for a moment, days for a day or longer.
 - `formatMoment(time, { locale, timeZone })`: `Tue 13:10`.
+- `windowEnds(window, { locale, timeZone })`: its two ends as text.
 - `windowAxis(window, promised, { locale, timeZone })`: where a window stands on its axis, 0 to 1, and the marks under it.
 
 ## Markup
@@ -57,8 +58,8 @@ Render the first view as markup, on the server too. Times are always written in 
     <div data-order-marks><span style="--at: 0.4">14</span></div>
   </div>
   <ul data-order-notes>
-    <li data-order-note><time>Tue 07:10</time> <span data-order-text>Left the warehouse</span></li>
-    <li data-order-note data-none><time></time> <span data-order-text></span></li>
+    <li data-order-note><time data-order-time>Tue 07:10</time> <span data-order-text>Left the warehouse</span></li>
+    <li data-order-note data-none><time data-order-time></time> <span data-order-text></span></li>
   </ul>
   <p role="status" data-order-status></p>
 </div>
@@ -71,6 +72,8 @@ At rest every place is CSS:
 - `data-parcel` on the root: `open`, `packed` or `delivered`. Closing and opening the parcel is a transition of yours.
 
 There are as many notes as there are rows. An empty one has `data-none`.
+
+Every part may be missing. Words are written only into the element that has the attribute of these words, `data-order-title`, `data-order-detail`, `data-order-label`, `data-order-time` or `data-order-text`: leave the attribute out and the element is yours. `formatTime(time, place)` in the state writes the times your way, for `"window"`, `"note"` or `"axis"`.
 
 ## Attach
 
@@ -103,6 +106,12 @@ export function Order(props: { children: Content; state: () => OrderState }) {
 ```
 
 `attachOrderTracker(element)` reads what the page shows from the markup, so news that came before the code are played too. `show(view)` plays the way to another one, several steps further on or back, also while the last change is still running. `destroy()` removes timers and styles.
+
+For what you draw on your own, pass options:
+
+- `first`: the view the page was rendered from. It stands in for the words that are not in the markup.
+- `onReach(reached)`: the parcel has come to another stop. Later than the news.
+- `onNotes(notes)`: the rows get other notes. Change yours here: their motion begins a microtask later, with the new heights.
 
 ## Accessibility
 

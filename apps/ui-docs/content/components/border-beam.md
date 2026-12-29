@@ -1,6 +1,6 @@
 ---
 title: BorderBeam
-description: "Light that travels along the edge of any box: dither, pixel or glow look, rotating, pulsing or driven by a voice."
+description: "Light that travels along the edge of any box: dither, pixel, glow or line look, rotating, pulsing or driven by a voice."
 template: reference
 status: experimental
 related: [components/aurora, components/glow-line, components/prompt-input, components/agent-plan, components/card, showcase/voice]
@@ -41,6 +41,7 @@ The parent needs no extra classes: a box that holds an effect gets its own stack
 - `dither` (default): fine dots that get denser towards the edge.
 - `pixel`: small squares in a few steps of opacity.
 - `glow`: soft light. With `rotate`, `pulse` or `none` it is CSS alone and the component ships no script.
+- `line` is one crisp ring with moving colours, 2 px wide (`--border-beam-line`), CSS alone. It suits a field that stays lit for a while.
 - A function draws your own look: `(strength, x, y, time) => opacity`.
 
 ::example{id=border-beam-glow}
@@ -65,7 +66,7 @@ Make the light narrower for small hosts with `size`. The light sits behind the c
 
 ::example{id=border-beam-voice}
 
-`voice` takes a function that returns the current level. [`@rivetjs/cdk/voice`](https://cdk.rivetjs.severyn.pro/foundations/voice/) has one for a microphone stream, one for an audio element and a made-up voice for demos. The level is read once per drawn frame and never passes through a signal.
+`voice` takes a function that returns the current level. [`@rivetjs/cdk/voice`](site:cdk/foundations/voice/) has one for a microphone stream, one for an audio element and a made-up voice for demos. The level is read once per drawn frame and never passes through a signal.
 
 ### Playground
 
@@ -79,7 +80,7 @@ Pick a host and try every option on it.
 - Dots and pixels draw at most 30 times a second, and only the cells near the edge are computed.
 - All effects on a page share one frame loop.
 - The depth of the light follows the size of the host: it stays at the edge of a chip as well as of a card.
-- The `glow` look without a voice needs no script. The drawing code loads with the first look that needs it.
+- The `line` look, and `glow` without a voice, need no script. The drawing code loads with the first look that needs it.
 
 ## Styling Reference
 
@@ -88,6 +89,7 @@ Pick a host and try every option on it.
 - `.effect` - Shared layer: fills the host behind its content.
 - `.effect-beam` - The beam; declares the variables.
 - `.effect-beam__glow` - The CSS light (`glow` look).
+- `.effect-beam__line`, `.effect-beam__line-light` - The ring and the light behind it (`line` look).
 - `.effect-beam__ring` - One of three copies of the ring: line, near light, far light.
 - `.effect__canvas` - Host of the drawn looks.
 
@@ -122,7 +124,7 @@ A `div` with `aria-hidden`. It also takes `div` attributes, `class` and `style`.
 
 | Prop       | Type                                                                | Default      | Description                           |
 | ---------- | ------------------------------------------------------------------- | ------------ | ------------------------------------- |
-| `look`     | `"dither" \| "pixel" \| "glow" \| function`                         | `"dither"`   | How the light is drawn                |
+| `look`     | `"dither" \| "pixel" \| "glow" \| "line" \| function`               | `"dither"`   | How the light is drawn                |
 | `motion`   | `"rotate" \| "pulse" \| "voice" \| "none"`                          | `"rotate"`   | What moves the light                  |
 | `palette`  | `"spectrum" \| "brand" \| "ocean" \| "ember" \| "mono" \| string[]` | `"spectrum"` | Named palette or CSS colours in order |
 | `status`   | `"active" \| "thinking" \| "success" \| "error"`                    | `"active"`   | Result tint or the thinking sweep     |

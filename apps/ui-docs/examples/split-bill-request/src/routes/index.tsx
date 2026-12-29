@@ -22,14 +22,19 @@ export function Cabin() {
   return (
     <div class="flex w-full max-w-sm flex-col gap-6">
       <SplitBill label="Cabin by the lake" people={people} total={14700} currency="EUR" value={parts} step={50}>
-        <Button id="nights" variant="tertiary" onPress={() => parts.set(byNights)}>
-          By nights
-        </Button>
+        <SplitBill.Head />
+        <SplitBill.Bar />
+        <SplitBill.People />
+        <SplitBill.Footer>
+          <SplitBill.EvenButton />
+          <Button id="nights" variant="tertiary" onPress={() => parts.set(byNights)}>
+            By nights
+          </Button>
+        </SplitBill.Footer>
       </SplitBill>
       <SlideToConfirm
         label={`Slide to ask for ${money.format(owed() / 100)}`}
-        actionLabel="Ask"
-        doneLabel="Asked"
+        labels={{ action: "Ask", done: "Asked" }}
         onConfirm={() => new Promise((resolve) => setTimeout(resolve, 700))}
       />
     </div>

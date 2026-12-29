@@ -39,7 +39,7 @@ export function ControlledOpenState() {
             <SearchField autoFocus aria-label="Search states" name="search" variant="secondary">
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Search states..." />
+                <SearchField.Input placeholder="Search" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -54,7 +54,7 @@ export function ControlledOpenState() {
           </Autocomplete.Filter>
         </Autocomplete.Popover>
       </Autocomplete>
-      <Button onPress={() => isOpen.set(!isOpen())}>{isOpen() ? "Close" : "Open"} Autocomplete</Button>
+      <Button onPress={() => isOpen.set(!isOpen())}>{isOpen() ? "Close" : "Open"} autocomplete</Button>
       <p class="text-sm text-muted">Autocomplete is {isOpen() ? "open" : "closed"}</p>
     </div>
   );

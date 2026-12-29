@@ -10,10 +10,10 @@ const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 900));
 export function Colors() {
   return (
     <div class="flex w-full max-w-sm flex-col gap-3">
-      <SlideToConfirm color="default" label="Slide to start" actionLabel="Start" doneLabel="Started" onConfirm={wait} />
-      <SlideToConfirm icon={<Icon icon={Send} />} label="Slide to send" actionLabel="Send" doneLabel="Sent" onConfirm={wait} />
-      <SlideToConfirm color="success" icon={<Icon icon={Phone} />} label="Slide to answer" actionLabel="Answer" doneLabel="Connected" onConfirm={wait} />
-      <SlideToConfirm color="danger" icon={<Icon icon={Trash2} />} label="Slide to delete" actionLabel="Delete" doneLabel="Deleted" onConfirm={wait} />
+      <SlideToConfirm color="default" label="Slide to start" labels={{ action: "Start", done: "Started" }} onConfirm={wait} />
+      <SlideToConfirm icon={<Icon icon={Send} />} label="Slide to send" labels={{ action: "Send", done: "Sent" }} onConfirm={wait} />
+      <SlideToConfirm color="success" icon={<Icon icon={Phone} />} label="Slide to answer" labels={{ action: "Answer", done: "Connected" }} onConfirm={wait} />
+      <SlideToConfirm color="danger" icon={<Icon icon={Trash2} />} label="Slide to delete" labels={{ action: "Delete", done: "Deleted" }} onConfirm={wait} />
     </div>
   );
 }

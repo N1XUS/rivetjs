@@ -10,6 +10,10 @@ Let people pick a microphone, check that it hears them and mute it. When somethi
 
 ## Usage
 
+```tsx
+import { MicSelector } from "@rivetjs/ui/mic-selector";
+```
+
 ::example{id=mic-selector-basic}
 
 The microphone opens only after "Allow microphone" is pressed, or when the list opens and the visitor allowed it earlier. It is let go when the list closes.
@@ -24,17 +28,23 @@ import { MicSelector } from "@rivetjs/ui/mic-selector";
 export default () => (
   <MicSelector>
     <MicSelector.MuteButton />
-    <MicSelector.Trigger />
+    <MicSelector.Trigger>
+      <MicSelector.Alert />
+      <MicSelector.Value />
+      <MicSelector.Indicator />
+    </MicSelector.Trigger>
     <MicSelector.Popover>
-      <MicSelector.List />
-      <MicSelector.LevelMeter />
-      <MicSelector.Status />
+      <MicSelector.List>{(option) => <MicSelector.Item option={option} />}</MicSelector.List>
+      <MicSelector.Footer>
+        <MicSelector.LevelMeter />
+        <MicSelector.Status />
+      </MicSelector.Footer>
     </MicSelector.Popover>
   </MicSelector>
 );
 ```
 
-`MicSelector.List` takes a function that renders one row; return a `MicSelector.Item` with your own content.
+A function as the child of `Trigger`, `Item` or `Status` gets the state and `defaultChildren()`, what we draw there.
 
 ## Examples
 
@@ -50,6 +60,22 @@ export default () => (
 
 On a settings page there is room for the meter and the advice. Put `LevelMeter` and `Status` next to the trigger and keep only the list in the popover. The meter moves while the list is open; "Allow microphone" beside a closed list only asks and fills in the names. On a card, `variant="tertiary"` on the trigger sets it off from the background.
 
+### Disabled
+
+::example{id=mic-selector-disabled}
+
+### Controlled
+
+::example{id=mic-selector-controlled}
+
+### Custom item
+
+::example{id=mic-selector-custom-item}
+
+### Custom layout
+
+::example{id=mic-selector-custom-layout}
+
 ### Call controls
 
 ::example{id=mic-selector-call-footer}
@@ -62,11 +88,33 @@ At the bottom of a call the list opens upwards. `isMuted` takes a Signal, so the
 
 Each status has its own sentence. Replace any of them with `labels`.
 
-## With other components
+## Customization
 
-Give `deviceId` of a [SpeechInput](/components/speech-input/) the same Signal and both use one microphone. The [example](/components/speech-input/#with-a-microphone-picker) shows it.
+### Tailwind CSS
 
-In a call you have a stream already. Pass it as `stream`: the selector reads its level, opens nothing itself and never stops your stream.
+::example{id=mic-selector-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .mic-selector__popover {
+    @apply rounded-lg;
+  }
+
+  .mic-selector__segment[data-on] {
+    @apply bg-accent;
+  }
+}
+```
+
+## Decisions
+
+- The browser is asked only by "Allow microphone". Opening the list alone never raises its question.
+- In a call you have a stream already. Pass it as `stream`: the selector reads its level, opens nothing itself and never stops your stream. `getStream` opens one your way; that one is stopped for you.
+- `onError` gets the browser's error behind "denied", "empty", "unavailable" and "unsupported"; the status has its own words for each.
+- Mute and picker share an edge only when they stand side by side, in either order.
+- The words of a state are added to the name as you write them. Give `disconnectedState` and `mutedState` the form that fits inside a sentence.
 
 ## Styling Reference
 
@@ -120,7 +168,15 @@ A `div` with `role="group"`. It also takes `div` attributes.
 
 ### MicSelector.MuteButton, MicSelector.Trigger
 
-[Button](/components/button/) props. Children replace the content.
+[Button](/components/button/) props. Children replace the content; the name for a screen reader stays.
+
+| State of `Trigger`                          | Type      | Description                        |
+| ------------------------------------------- | --------- | ---------------------------------- |
+| `name()`                                    | `string`  | Name of the picked microphone      |
+| `isDisconnected()`, `isMuted()`, `isOpen()` | `boolean` | Unplugged, muted, the list is open |
+| `defaultChildren()`                         | `Content` | `Alert`, `Value` and `Indicator`   |
+
+`MicSelector.Alert` is there only while the picked microphone is unplugged, `MicSelector.Value` holds its name, `MicSelector.Indicator` the arrow. They take the attributes of a `span`.
 
 ### MicSelector.Popover
 
@@ -135,11 +191,69 @@ A `div` with `role="group"`. It also takes `div` attributes.
 | ---------- | ---- | ------------------------- | ---------------------------- |
 | `children` | List | `(option) => JSX.Element` | Renders one row              |
 | `option`   | Item | `MicrophoneOption`        | The row's microphone         |
-| `children` | Item | `Content`                 | Replaces icon, name and note |
+| `icon`     | Item | `Content \| null`         | Your icon, `null` for none   |
+| `children` | Item | `Content`, or a function  | Replaces icon, name and note |
 
-### MicSelector.LevelMeter, MicSelector.Status
+| State of `Item`     | Type                                                 | Description                    |
+| ------------------- | ---------------------------------------------------- | ------------------------------ |
+| `name`, `note`      | `string`                                             | The two lines of the row       |
+| `kind`              | `"built-in" \| "headset" \| "external" \| undefined` | What it is, when that is known |
+| `isDisconnected`    | `boolean`                                            | Picked, but unplugged          |
+| `defaultChildren()` | `Content`                                            | What we draw                   |
+
+### MicSelector.Footer, MicSelector.LevelMeter, MicSelector.Status
 
 `div` attributes. The meter hides while there is no level; the status is empty while the microphone works.
+
+| State of `Status`   | Type                            | Description                                                                |
+| ------------------- | ------------------------------- | -------------------------------------------------------------------------- |
+| `status()`          | `MicrophoneStatus \| undefined` | What is wrong; `undefined` when nothing is. `"ready"` with a text is muted |
+| `text()`            | `string`                        | What to say about it                                                       |
+| `action()`          | `string \| undefined`           | Label of the button that helps, when one does                              |
+| `press()`           |                                 | What that button does                                                      |
+| `defaultChildren()` | `Content`                       | Icon, text and button                                                      |
+
+### useMicSelector
+
+For a component of yours inside.
+
+| State or action                             | Type                           | Description                                       |
+| ------------------------------------------- | ------------------------------ | ------------------------------------------------- |
+| `selected()`, `options()`                   | `MicrophoneOption`, and a list | The picked microphone, the rows of the list       |
+| `status()`                                  | `MicrophoneStatus`             | Where the permission stands                       |
+| `isMuted()`, `isOpen()`, `isDisconnected()` | `boolean`                      | Muted, the list is open, unplugged                |
+| `select(id)`                                |                                | Picks a microphone, `null` for the system default |
+| `toggleMuted()`, `setOpen(isOpen)`          |                                | Mute, and the list                                |
+| `request()`                                 |                                | Asks the browser. Call it in a press              |
+
+### Labels
+
+| Label                | Default                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `microphone`         | "Microphone"                                                                                   |
+| `systemDefault`      | "System default"                                                                               |
+| `mute`               | "Mute microphone"                                                                              |
+| `unmute`             | "Unmute microphone"                                                                            |
+| `input`              | "Input"                                                                                        |
+| `inputLevel`         | "Input level"                                                                                  |
+| `tooLoud`            | "Too loud"                                                                                     |
+| `level(percent)`     | "42%"                                                                                          |
+| `builtIn`            | "Built in"                                                                                     |
+| `headset`            | "Headset"                                                                                      |
+| `external`           | "External"                                                                                     |
+| `disconnected`       | "Disconnected"                                                                                 |
+| `disconnectedState`  | "disconnected"                                                                                 |
+| `allow`              | "Allow microphone"                                                                             |
+| `tryAgain`           | "Try again"                                                                                    |
+| `mutedState`         | "muted"                                                                                        |
+| `prompt`             | "Allow the microphone to see your devices and check the level."                                |
+| `requesting`         | "Your browser is asking. Choose Allow to go on."                                               |
+| `muted`              | "You are muted. Unmute to check the level."                                                    |
+| `denied`             | "Microphone access is off. Allow it in the site settings next to the address, then try again." |
+| `empty`              | "No microphone found. Connect one and it shows up here."                                       |
+| `unavailable`        | "The microphone does not start. Another app may be using it."                                  |
+| `unsupported`        | "This page cannot use a microphone. Open it over HTTPS or in another browser."                 |
+| `notConnected(name)` | "Yeti Nano is not connected. Connect it again or pick another microphone."                     |
 
 ## Accessibility
 
@@ -150,7 +264,7 @@ A `div` with `role="group"`. It also takes `div` attributes.
 
 ## Related Components
 
-- [SpeechInput](/components/speech-input/)
-- [Waveform](/components/waveform/)
-- [ListBox](/components/list-box/)
-- [Popover](/components/popover/)
+- [SpeechInput](/components/speech-input/#with-a-microphone-picker): Give both one Signal as `deviceId`, and they use one microphone.
+- [Waveform](/components/waveform/): A larger level.
+- [ListBox](/components/list-box/): Its list, for anything else.
+- [Popover](/components/popover/): The panel.

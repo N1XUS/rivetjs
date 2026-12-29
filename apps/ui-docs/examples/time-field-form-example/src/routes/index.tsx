@@ -51,7 +51,7 @@ export function FormExample() {
         {isInvalid() ? <FieldError>Time must be between 9:00 AM and 5:00 PM</FieldError> : <Description>Enter a time between 9:00 AM and 5:00 PM</Description>}
       </TimeField>
       <Button class="w-full" isDisabled={!value() || isInvalid()} isPending={isSubmitting()} type="submit" variant="primary">
-        {isSubmitting() ? "Submitting..." : "Submit"}
+        {isSubmitting() ? "Booking" : "Book"}
       </Button>
     </Form>
   );

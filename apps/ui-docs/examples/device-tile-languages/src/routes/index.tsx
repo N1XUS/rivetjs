@@ -57,9 +57,13 @@ export function Kitchen() {
         onChange={(next) => coffee.set(next)}
       >
         <DeviceTile.History aria-label="Споживання за добу" values={[0, 0, 0, 0.2, 1, 0.7, 0, 0.1, 0.5, 0, 0, 0.3]} labels={["0", "6", "12", "Зараз"]} />
-        <DeviceTile.Timer locale="uk-UA" options={[15, 30, 60, 120]} value={minutes()} onChange={(next) => minutes.set(next)}>
-          {minutes() === null ? "Вимкнути через" : "Вимкнеться сама"}
-        </DeviceTile.Timer>
+        <DeviceTile.Timer
+          label={minutes() === null ? "Вимкнути через" : "Вимкнеться сама"}
+          locale="uk-UA"
+          options={[15, 30, 60, 120]}
+          value={minutes()}
+          onChange={(next) => minutes.set(next)}
+        />
       </DeviceTile>
       <DeviceTile
         id="washing"

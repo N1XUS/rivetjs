@@ -31,9 +31,7 @@ export function SendPhoto() {
       icon={<Icon icon={ArrowUp} />}
       thumbnail={photo.src}
       progress={progress()}
-      pendingLabel="Sending"
-      doneLabel="Sent"
-      cardLabel="Sent to Maya"
+      labels={{ pending: "Sending", done: "Sent", card: "Sent to Maya" }}
       onPress={send}
       card={() => (
         <>

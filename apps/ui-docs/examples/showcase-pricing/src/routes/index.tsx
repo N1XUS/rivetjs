@@ -11,7 +11,7 @@ import { NumberStepper } from "@rivetjs/ui/number-stepper";
 import { NumberValue } from "@rivetjs/ui/number-value";
 import { Segment } from "@rivetjs/ui/segment";
 import { Table } from "@rivetjs/ui/table";
-import { Check, ChevronDown, Minus, Sparkles, Store } from "lucide";
+import { Check, ChevronDown, Minus, Store } from "lucide";
 
 export const head = { title: "Showcase: Pricing" };
 
@@ -123,15 +123,7 @@ export default function PricingShowcase() {
         {PLANS.map((plan) => (
           <Card id={`plan-${plan.id}`} class={plan.id === "growth" ? "relative gap-5 p-6 ring-2 ring-accent md:-my-3 md:py-9" : "gap-5 p-6"}>
             <Card.Header class="gap-2">
-              <div class="flex items-center justify-between gap-2">
-                <Card.Title class="text-lg">{plan.name}</Card.Title>
-                {plan.id === "growth" ? (
-                  <Chip size="sm" color="accent" variant="primary">
-                    <Icon icon={Sparkles} size={12} />
-                    <Chip.Label>Most popular</Chip.Label>
-                  </Chip>
-                ) : null}
-              </div>
+              <Card.Title class="text-lg">{plan.name}</Card.Title>
               <Card.Description>{plan.blurb}</Card.Description>
             </Card.Header>
             <Card.Content class="gap-5">

@@ -1,6 +1,6 @@
 ---
 title: Storefront
-description: "A small shop: product grid with filters, a product page with gallery and reviews, cart drawer, a bag pill that morphs into the order summary, and checkout."
+description: "A small shop: a promo card with the season, a product grid, a product page, a cart drawer, a bag pill that opens the order summary, and checkout."
 template: guide
 status: experimental
 related: [components/carousel, components/morph, components/drawer, components/number-stepper, components/rating, components/segment, components/navbar, components/badge, components/description-list]
@@ -12,7 +12,7 @@ A fictional shop, Fieldnote Supply, in three screens. Product photos are AI-gene
 
 ::example{id=showcase-storefront}
 
-- The header is a [Navbar](/components/navbar/); the cart button wears a [Badge](/components/badge/) count on a `Badge.Anchor` (the count is `aria-hidden`, the button's `aria-label` says it). The hero is a [Surface](/components/surface/) with a gradient over the accent token, so it follows the theme.
+- The header is a [Navbar](/components/navbar/); the cart button wears a [Badge](/components/badge/) count on a `Badge.Anchor` (the count is `aria-hidden`, the button's `aria-label` says it). The promo card shows the season: the loader takes it out of the date, so only that picture is loaded and nobody swaps a banner. Pass `"south"` to `seasonOf` for a shop in the southern half of the world. On a prerendered page, the season is that of the last build.
 - Category: [Segment](/components/segment/); sort: [NativeSelect](/components/native-select/). The grid is one `For` over a derived list of [Cards](/components/card/), so filtering only moves product cards. The perks are an [ItemCardGroup](/components/item-card-group/) grid.
 - Cart lines are [ItemCards](/components/item-card/) with [NumberSteppers](/components/number-stepper/) (1–10; the changed digit rolls in, none under reduced motion) and a remove button; an empty bag is an [EmptyState](/components/empty-state/). Subtotal and totals are a [DescriptionList](/components/description-list/) (the total row emphasized).
 - Cart and checkout share one [Drawer](/components/drawer/): Check out switches its content to the checkout step (heading, back button, a short slide of the body and footer; instant under reduced motion), so the overlay never closes and reopens between them.

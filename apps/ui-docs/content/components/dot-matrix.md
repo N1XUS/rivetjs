@@ -54,7 +54,7 @@ Use `pulse` or `rotate` when there is no voice to follow. A change of motion ble
 
 ## Voice
 
-`voice` takes a function that returns the current level. [`@rivetjs/cdk/voice`](https://cdk.rivetjs.severyn.pro/foundations/voice/) has one for a microphone stream, one for an audio element and a made-up voice for demos. The level is read once per drawn frame and never passes through a signal. Without `voice` the light breathes quietly.
+`voice` takes a function that returns the current level. [`@rivetjs/cdk/voice`](site:cdk/foundations/voice/) has one for a microphone stream, one for an audio element and a made-up voice for demos. The level is read once per drawn frame and never passes through a signal. Without `voice` the light breathes quietly.
 
 ## Text over the dots
 

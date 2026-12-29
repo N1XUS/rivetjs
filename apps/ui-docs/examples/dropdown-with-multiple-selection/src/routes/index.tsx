@@ -15,7 +15,7 @@ export function WithMultipleSelection() {
   return (
     <Dropdown>
       <Button aria-label="Menu" variant="secondary">
-        Preferred Fruits
+        Preferred fruits
       </Button>
       <Dropdown.Popover class="min-w-[256px]">
         <Dropdown.Menu selectedKeys={selected} selectionMode="multiple">

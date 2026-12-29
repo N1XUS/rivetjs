@@ -12,7 +12,7 @@ export default defineExample({
       contextmenu: "#cm-sections [data-slot=context-menu-trigger]",
     },
     {
-      expect: ["[role=menu]", "Danger zone"],
+      expect: ["[role=menu]", "Remove"],
     },
     {
       matches: "[role=menu] [role=separator]",

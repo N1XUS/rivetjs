@@ -19,8 +19,7 @@ export function SaveNote() {
         class="self-start"
         align="start"
         errorSide="end"
-        pendingLabel="Saving"
-        doneLabel="Saved"
+        labels={{ pending: "Saving", done: "Saved" }}
         error={(error) => ((error as Error).message === "offline" ? "No connection. Your text is still here." : "That did not work.")}
         onPress={save}
       >

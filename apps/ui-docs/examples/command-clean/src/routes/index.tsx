@@ -10,7 +10,7 @@ export const head = { title: "Command: Clean" };
 // #region demo
 export function Clean() {
   const open = signal(false);
-  const ran = signal("nothing yet");
+  const ran = signal("");
   return (
     <div id="cmd-clean" class="flex flex-col items-center gap-3">
       <Command isOpen={open}>
@@ -51,8 +51,8 @@ export function Clean() {
           </Command.Container>
         </Command.Backdrop>
       </Command>
-      <p id="cmd-clean-ran" class="text-sm text-muted">
-        Ran: {ran}
+      <p id="cmd-clean-ran" class="min-h-5 text-sm text-muted">
+        {ran() && `Ran: ${ran()}`}
       </p>
     </div>
   );

@@ -13,7 +13,10 @@ related: [foundations/text-transition, foundations/effects, foundations/gestures
 ```html
 <ul data-price-ticker class="list">
   <li data-price-row="fern" class="row">
-    Fern <span data-price-line><svg viewBox="0 0 96 44" width="96" height="44"><path fill="none" stroke="currentColor" /></svg></span>
+    Fern
+    <span data-price-line
+      ><svg viewBox="0 0 96 44" width="96" height="44"><path fill="none" stroke="currentColor" /></svg
+    ></span>
     <span data-price-value class="value">48.12</span> <span data-price-change>+1.8%</span>
   </li>
 </ul>
@@ -37,6 +40,8 @@ related: [foundations/text-transition, foundations/effects, foundations/gestures
   font-variant-numeric: tabular-nums;
 }
 ```
+
+Any part of a row may be missing, come later or be drawn anew: it gets what the row shows with the next `refresh()`. Write nothing yourself into `[data-price-value]` and `[data-price-change]`.
 
 ## Attach
 
@@ -68,10 +73,7 @@ export function Prices(props: { items: readonly TickerPrice[]; children: Content
   );
   onCleanup(() => controller?.destroy());
   return (
-    <div
-      ref={root}
-      data-price-ticker=""
-    >
+    <div ref={root} data-price-ticker="">
       {props.children}
     </div>
   );
@@ -86,11 +88,12 @@ Options can be getters, they are read when they are needed.
 | ------------------------------ | --------- | --------------------------------------------------------------------------------------- |
 | `items`                        | -         | `{ id, name, price, open }`.                                                            |
 | `history(id)`                  | -         | Prices from before, oldest first.                                                       |
-| `sort`                         | `"given"` | Also `"name"` and `"move"`.                                                             |
+| `sort`                         | `"given"` | Also `"name"` and `"move"`. With `"move"` a row leaves 180 ms after its number changed. |
 | `isPaused`                     | `false`   | Nothing is written.                                                                     |
 | `every`                        | `1000`    | Milliseconds between two points of the small line.                                      |
 | `format(price, id)`, `decimal` | `"."`     | A price as text, and its decimal sign.                                                  |
 | `formatChange(share)`          | -         | `0.018` is 1.8 %.                                                                       |
+| `onPrices(ids)`                | -         | These rows have other prices now. Once per frame at most, for what you draw yourself.   |
 | `onOrder(ids)`                 | -         | Rows stand in another order and have stopped moving. Reorder the page now, or leave it. |
 
 ## Controller

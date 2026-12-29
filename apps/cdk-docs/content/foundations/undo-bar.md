@@ -66,6 +66,8 @@ The controller sets `data-state` and plays the way between two states. What a st
 }
 ```
 
+The words in the bar may change while it waits: the surface follows its width. `data-undo-ring` and `data-undo-button` are optional.
+
 ## Attach
 
 ```tsx check
@@ -95,24 +97,25 @@ export function Row(props: { children: Content; onDelete: () => Promise<unknown>
 
 ## Options
 
-| Option                         | Default | Behavior                                                                                          |
-| ------------------------------ | ------- | ------------------------------------------------------------------------------------------------- |
-| `duration`                     | `5000`  | How long the bar waits, in ms. `Infinity` has no clock.                                           |
-| `onCommit()`                   | -       | Delete it for real. Return a promise: when it is rejected, the row comes back as `"failed"`.      |
-| `onUndo()`                     | -       | Taken back with the button in the bar.                                                            |
-| `onStateChange(state, error?)` | -       | `"idle"`, `"pending"`, `"gone"` or `"failed"`.                                                    |
-| `announcement`                 | -       | Written into the status when the row folds.                                                       |
-| `errorMessage`                 | -       | Written into the status when `onCommit` failed.                                                   |
+| Option                         | Default | Behavior                                                                                     |
+| ------------------------------ | ------- | -------------------------------------------------------------------------------------------- |
+| `duration`                     | `5000`  | How long the bar waits, in ms. `Infinity` has no clock.                                      |
+| `onCommit()`                   | -       | Delete it for real. Return a promise: when it is rejected, the row comes back as `"failed"`. |
+| `onUndo()`                     | -       | Taken back with the button in the bar.                                                       |
+| `onStateChange(state, error?)` | -       | `"idle"`, `"pending"`, `"gone"` or `"failed"`.                                               |
+| `announcement`                 | -       | Written into the status when the row folds.                                                  |
+| `errorMessage`                 | -       | Written into the status when `onCommit` failed. A text, or a function that gets the reason.  |
 
 ## Controller
 
-| Member      | Behavior                                                                       |
-| ----------- | ------------------------------------------------------------------------------ |
-| `state`     | Where the row is.                                                              |
-| `remove()`  | Folds the row and starts the clock.                                            |
-| `undo()`    | Unfolds it. A row that is gone already is shown again.                         |
-| `commit()`  | Does not wait any longer.                                                      |
-| `destroy()` | Removes listeners and styles. A deletion that still waits is committed.        |
+| Member      | Behavior                                                                  |
+| ----------- | ------------------------------------------------------------------------- |
+| `state`     | Where the row is.                                                         |
+| `remove()`  | Folds the row and starts the clock.                                       |
+| `undo()`    | Unfolds it. A row that is gone already is shown again.                    |
+| `commit()`  | Does not wait any longer.                                                 |
+| `dismiss()` | Takes the message of a failed deletion away: `"failed"` becomes `"idle"`. |
+| `destroy()` | Removes listeners and styles. A deletion that still waits is committed.   |
 
 ## Exactly once
 
@@ -122,5 +125,5 @@ The clock stands still while the pointer is over the bar, while the keyboard foc
 
 ## Accessibility
 
-- Deleted with the keyboard, the focus moves to Undo, back to the trigger after Undo, and to the next row when this one is gone.
+- Deleted with the keyboard, the focus moves to Undo, back to `data-undo-trigger` after Undo (without one, to the control that had it, else to the first in the row), and to the next row when this one is gone.
 - With reduced motion the states change without folding. The clock still runs.

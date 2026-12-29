@@ -23,6 +23,7 @@ export default defineExample({
     { click: "#saw-repo-web" },
     { attr: ["#saw-repo-web", "aria-expanded", "false"] },
     { click: "#saw-trigger" },
-    { attr: ['[data-slot="sidebar"]', "data-state", "collapsed"] },
+    { matches: "[data-slot=app-layout]:not([data-open])" },
+    { attr: ["#saw-trigger", "aria-expanded", "false"] },
   ],
 });

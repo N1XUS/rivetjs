@@ -31,6 +31,13 @@ function Looks() {
           <Card.Description>Soft light, CSS alone.</Card.Description>
         </Card.Header>
       </Card>
+      <Card id="line">
+        <BorderBeam look="line" />
+        <Card.Header>
+          <Card.Title>Line</Card.Title>
+          <Card.Description>One crisp ring that turns.</Card.Description>
+        </Card.Header>
+      </Card>
       <Card id="own">
         <BorderBeam look={stripes} />
         <Card.Header>

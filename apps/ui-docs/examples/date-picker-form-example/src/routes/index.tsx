@@ -70,7 +70,7 @@ export function FormExample() {
         </DatePicker.Popover>
       </DatePicker>
       <Button class="w-full" isDisabled={!value() || isInvalid()} isPending={isSubmitting()} type="submit">
-        {isSubmitting() ? "Submitting..." : "Submit"}
+        {isSubmitting() ? "Booking" : "Book"}
       </Button>
     </Form>
   );

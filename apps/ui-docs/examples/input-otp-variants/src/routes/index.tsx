@@ -9,8 +9,8 @@ export function Variants() {
   return (
     <div class="flex flex-col gap-6">
       <div class="flex flex-col gap-2">
-        <Label>Primary variant</Label>
-        <InputOTP maxLength={6} variant="primary">
+        <Label for="primary-code">Primary variant</Label>
+        <InputOTP id="primary-code" maxLength={6} variant="primary">
           <InputOTP.Group>
             <InputOTP.Slot index={0} />
             <InputOTP.Slot index={1} />
@@ -25,8 +25,8 @@ export function Variants() {
         </InputOTP>
       </div>
       <div class="flex flex-col gap-2">
-        <Label>Secondary variant</Label>
-        <InputOTP maxLength={6} variant="secondary">
+        <Label for="secondary-code">Secondary variant</Label>
+        <InputOTP id="secondary-code" maxLength={6} variant="secondary">
           <InputOTP.Group>
             <InputOTP.Slot index={0} />
             <InputOTP.Slot index={1} />

@@ -11,7 +11,7 @@ export function RippleEffect() {
   return (
     <Button variant="secondary">
       <PressableFeedback.Ripple />
-      Click me
+      Add to list
     </Button>
   );
 }

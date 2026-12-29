@@ -32,7 +32,7 @@ export const Picture = () => (
 
 ## Markup
 
-The parts are found by attribute. All but the graph are optional.
+The parts are found by attribute. All are optional. The graph with what is in it has to be there from the start, the others may come later.
 
 ```html
 <div data-price-range style="--price-from: 0; --price-to: 1">
@@ -49,8 +49,8 @@ The parts are found by attribute. All but the graph are optional.
       </svg>
     </div>
     <div data-price-fill></div>
-    <div data-price-handle="from"><input type="range" min="0" max="15000" step="1" value="0" /></div>
-    <div data-price-handle="to"><input type="range" min="0" max="15000" step="1" value="15000" /></div>
+    <div data-price-handle="from"><input type="range" data-price-input min="0" max="15000" step="1" value="0" /></div>
+    <div data-price-handle="to"><input type="range" data-price-input min="0" max="15000" step="1" value="15000" /></div>
   </div>
   <button type="button" data-price-show>Show 40 products</button>
   <p role="status" data-price-status></p>
@@ -121,6 +121,8 @@ export function Filter(props: { prices: number[]; children: Content }) {
 | `valueText(end, price)` | -         | What a screen reader hears on a handle. `price` is `null` for an open end.           |
 | `onChange(value)`       | -         | With every step.                                                                     |
 | `onChangeEnd(value)`    | -         | Once, when it is known where the handles go.                                         |
+| `onCountChange(count)`  | -         | Another number of products in the range.                                             |
+| `onHold(ends)`          | -         | `"from"`, `"to"` or `"both"` under a finger, `null` when it lets go.                 |
 | `isDisabled`            | `false`   | Nothing can be moved or typed.                                                       |
 | `isSilent`              | `false`   | No ticks in the hand.                                                                |
 
@@ -140,6 +142,6 @@ export function Filter(props: { prices: number[]; children: Content }) {
 
 ## Accessibility
 
-- The handles are range inputs, so they need a name. Arrows, Page Up, Page Down, Home and End move them.
+- The handles are range inputs, so they need a name. Arrows, Page Up, Page Down, Home and End move them. Shift makes an arrow a page key.
 - Enter takes a typed price, Escape brings both prices back, Arrow Up and Arrow Down go to the next step.
 - With reduced motion the handles jump.

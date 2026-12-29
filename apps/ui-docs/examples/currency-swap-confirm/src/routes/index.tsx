@@ -37,8 +37,7 @@ export function ExchangeNow() {
         />
         <SlideToConfirm
           label={`Slide to get ${formatMoney(received(), { currency: value().to, trimZeros: true })}`}
-          actionLabel="Exchange"
-          doneLabel="Exchanged"
+          labels={{ action: "Exchange", done: "Exchanged" }}
           onConfirm={() => new Promise((resolve) => setTimeout(resolve, 900))}
         />
       </Card.Content>

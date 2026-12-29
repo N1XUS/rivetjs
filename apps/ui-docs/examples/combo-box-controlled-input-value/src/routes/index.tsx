@@ -16,7 +16,7 @@ export function ControlledInputValue() {
       <ComboBox class="w-[256px]" inputValue={inputValue}>
         <Label>Search (controlled input)</Label>
         <ComboBox.InputGroup>
-          <Input placeholder="Type to search..." />
+          <Input placeholder="Search" />
           <ComboBox.Trigger />
         </ComboBox.InputGroup>
         <ComboBox.Popover>

@@ -18,10 +18,10 @@ export default defineExample({
       matches: "[role=menu] [role=menuitem]",
     },
     {
-      click: "[role=menuitem][data-key=reload]",
+      click: "[role=menuitem][data-key=rename]",
     },
     {
-      expect: ["#cm-basic-last", "Last action: reload"],
+      expect: ["#cm-basic-last", "Last action: rename"],
     },
     {
       absent: "[role=menu]",

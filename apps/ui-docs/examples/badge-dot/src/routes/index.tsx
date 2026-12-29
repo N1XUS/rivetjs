@@ -1,12 +1,12 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/badge/dot.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Badge } from "@rivetjs/ui/badge";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
 
 export const head = { title: "Badge: Dot Badge" };
 
 // #region demo
-const AVATAR_URL = avatarGreenImage.src;
+const AVATAR_URL = marthaPhoto.src;
 
 export function BadgeDot() {
   const colors = ["accent", "success", "warning", "danger"] as const;
@@ -17,7 +17,7 @@ export function BadgeDot() {
         <Badge.Anchor>
           <Avatar>
             <Avatar.Image src={AVATAR_URL} />
-            <Avatar.Fallback>JD</Avatar.Fallback>
+            <Avatar.Fallback name="Martha Kelly" />
           </Avatar>
           <Badge color={color} placement="bottom-right" size="sm" />
         </Badge.Anchor>

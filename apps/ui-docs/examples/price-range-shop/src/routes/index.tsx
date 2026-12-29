@@ -51,7 +51,7 @@ export function Shop() {
             <li class="min-w-0 text-sm">
               <img src={product().picture} alt="" width={120} height={120} class="mb-2 aspect-square w-full rounded-xl object-cover" />
               <p class="truncate font-medium">{product().name}</p>
-              <p class="text-muted">{formatMoney(product().price, { currency: "EUR", trimZeros: true })}</p>
+              <p class="text-muted tabular-nums">{formatMoney(product().price, { currency: "EUR", trimZeros: true })}</p>
             </li>
           )}
         </For>

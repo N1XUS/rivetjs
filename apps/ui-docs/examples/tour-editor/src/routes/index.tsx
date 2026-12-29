@@ -47,7 +47,7 @@ export function Letter() {
           Send <Icon icon={SendHorizontal} />
         </Button>
       </footer>
-      <Tour steps={STEPS} isOpen={isTouring} step={step} doneLabel="Got it" closeLabel="Close help" />
+      <Tour steps={STEPS} isOpen={isTouring} step={step} labels={{ done: "Got it", close: "Close help" }} />
     </section>
   );
 }

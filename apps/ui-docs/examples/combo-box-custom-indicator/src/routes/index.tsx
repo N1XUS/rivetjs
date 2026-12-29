@@ -12,9 +12,9 @@ export const head = { title: "ComboBox: Custom Indicator" };
 export function CustomIndicator() {
   return (
     <ComboBox class="w-[256px]">
-      <Label>Favorite Animal</Label>
+      <Label>Favorite animal</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger>
           <Icon icon={ChevronsUpDown} size={16} class="size-3" />
         </ComboBox.Trigger>

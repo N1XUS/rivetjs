@@ -5,7 +5,7 @@ export const head = { title: "SearchField: Shorthand" };
 
 // #region demo
 export function Shorthand() {
-  return <SearchField class="w-full max-w-72" name="shorthand-search" label="Search" placeholder="Search..." description="Titles and authors" />;
+  return <SearchField class="w-full max-w-72" name="shorthand-search" label="Search" placeholder="Search" description="Titles and authors" />;
 }
 // #endregion
 

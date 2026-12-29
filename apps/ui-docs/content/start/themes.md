@@ -1,6 +1,6 @@
 ---
 title: Themes
-description: The Rivet brand theme is the theme of @rivetjs/ui; other looks (Classic, Brutalist, Glass, Mauve, …) are presets. Build your own from one OKLCH accent.
+description: The Rivet brand theme is the theme of @rivetjs/ui; other looks (Solid, Classic, Brutalist, Glass, Mauve, …) are presets. Build your own from one OKLCH accent.
 template: guide
 status: experimental
 related: [start/theming, start/colors, start/dark-mode]
@@ -17,12 +17,24 @@ Pick a preset: the four cards below re-skin at once (colours, radii, border widt
 | Preset    | Character                                                                                                                                         |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rivet     | The default theme: logo-blue accent, tinted neutrals and shadows, dark hairlines.                                                                 |
+| Solid     | Every part is a thin plate lit from the upper left: buttons, tracks and knobs stand up, a pressed button goes down. Rivet's colours and radii.    |
 | Classic   | The upstream stylesheet's original default theme (`CLASSIC_PRESET`, `oklch(0.6204 0.195 253.83)`).                                                |
 | Brutalist | Square corners (radius `none`), 2 px ink borders (`--border-width`, `--field-border-width`), hard offset shadows, cream paper.                    |
 | Glass     | Translucent surfaces and fields, a blurred backdrop on cards (`--surface-backdrop`), white hairlines, large radii. Needs colour behind the cards. |
 | Mauve     | Dusty rose accent, rose-tinted neutrals and shadows, large soft radii.                                                                            |
 
-Every preset of the theme builder (these five plus Sky, Lavender, Mint, Ocean, Iris, Ember, Mono) is also available scoped to an attribute: import `@rivetjs/ui/styles/themes/presets.css` once, then any element with `data-ui-preset="<id>"` shows that preset, in light and dark (generated from `THEME_PRESETS`, every variable declared again on the element).
+Every preset of the theme builder (these six plus Sky, Lavender, Mint, Ocean, Iris, Ember, Mono) is also available scoped to an attribute: import `@rivetjs/ui/styles/themes/presets.css` once, then any element with `data-ui-preset="<id>"` shows that preset, in light and dark (generated from `THEME_PRESETS`, every variable declared again on the element).
+
+### Raised controls
+
+Solid sets four variables that no other theme sets. Use them in a theme of your own:
+
+| Variable         | What it does                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `--button-depth` | How far a button stands up from the page (`3px`). Its side and shadow follow from its own colour.           |
+| `--button-press` | The `transform` of a pressed button (`translate(1px, 2px)`). Unset, a pressed button gets a little smaller. |
+| `--track-shadow` | Shadow of the grey tracks: Segment, Tabs, Slider, Switch, NumberStepper.                                    |
+| `--knob-shadow`  | Shadow of what moves on a track, and of the NumberStepper buttons.                                          |
 
 Limitation: a preset's light blocks in `presets.css` (`[data-ui-preset]`) do not win over a `.dark` ancestor, so a subtree forced to a light preset inside a dark page is not possible; for a light island in a dark page, scope the default theme with `data-theme="light"` instead.
 
@@ -105,7 +117,7 @@ export function Hero() {
 
 ## Theme builder
 
-The [theme builder](/themes/) derives a full theme from one accent: OKLCH lightness, chroma and hue sliders, gray chroma for the neutrals, radius, presets (Rivet, Classic, the Brutalist / Glass / Mauve looks and the colour presets Sky, Lavender, Mint, Ocean, Iris, Ember, Mono), a light / dark preview of the real components composed into small app screens (sign-up form, settings, invoices table, booking calendar, plan and billing, project tabs, assistant chat; its menus, popovers, date picker, modal and toasts open inside the preview, on the edited theme), a contrast check, and the CSS to copy or download. The URL keeps the values (`/themes/?lightness=0.6204&chroma=0.195&hue=253.83`), so a link shares a theme.
+The [theme builder](/themes/) derives a full theme from one accent: OKLCH lightness, chroma and hue sliders, gray chroma for the neutrals, radius, presets (Rivet, Classic, the Solid / Brutalist / Glass / Mauve looks and the colour presets Sky, Lavender, Mint, Ocean, Iris, Ember, Mono), a light / dark preview of the real components composed into small app screens (sign-up form, settings, invoices table, booking calendar, plan and billing, project tabs, assistant chat; its menus, popovers, date picker, modal and toasts open inside the preview, on the edited theme), a contrast check, and the CSS to copy or download. The URL keeps the values (`/themes/?lightness=0.6204&chroma=0.195&hue=253.83`), so a link shares a theme.
 
 Paste the exported CSS after the `@rivetjs/ui/styles` import. It sets only the authored tokens; the stylesheet derives the rest.
 

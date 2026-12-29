@@ -13,7 +13,7 @@ export function WithDescription() {
         <Label>Search products</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Search products..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
         <Description>Enter keywords to search for products</Description>
@@ -22,7 +22,7 @@ export function WithDescription() {
         <Label>Search users</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Search users..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
         <Description>Search by name, email, or username</Description>

@@ -34,7 +34,7 @@ export function Goods() {
               <div class="min-w-0 flex-1 text-sm">
                 <h3 class="truncate font-semibold">{item().name}</h3>
                 <p class="truncate text-muted">{item().about}</p>
-                <p class="pt-1">{item().price}</p>
+                <p class="pt-1 tabular-nums">{item().price}</p>
               </div>
               <Button variant={picked().includes(item().id) ? "secondary" : "tertiary"} onPress={() => toggle(item().id)}>
                 {picked().includes(item().id) ? "Added" : "Add"}

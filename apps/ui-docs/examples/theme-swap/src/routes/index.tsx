@@ -24,7 +24,7 @@ export const head = { title: "Theme swap" };
 // #region demo
 // The look presets shown here; every value lives in `@rivetjs/ui/theme` (THEME_PRESETS) and its generated stylesheet
 // `@rivetjs/ui/styles/themes/presets.css` (one `[data-ui-preset="<id>"]` block per preset, light + dark).
-const LOOKS = ["rivet", "classic", "brutalist", "glass", "mauve"] as const;
+const LOOKS = ["rivet", "solid", "classic", "brutalist", "glass", "mauve"] as const;
 const LABELS = Object.fromEntries(THEME_PRESETS.map((p) => [p.id, p.label]));
 // Theme builder links (`/themes/` query names); the Rivet preset is the builder's default.
 const EDIT = Object.fromEntries(
@@ -69,7 +69,7 @@ export function ThemeSwap() {
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="max-w-full overflow-x-auto">
+        <div class="-m-2 max-w-[calc(100%+1rem)] overflow-x-auto p-2">
           <Segment aria-label="Theme preset" selectedKey={preset}>
             {LOOKS.map((id) => (
               <Segment.Item id={id} data-testid={`ts-preset-${id}`}>
@@ -89,7 +89,7 @@ export function ThemeSwap() {
           <Picture image={tideCover} alt="" sizes="16rem" class="aspect-[4/3] w-full rounded-2xl object-cover" />
           <Card.Header>
             <Card.Title>Harbour Lights</Card.Title>
-            <Card.Description>Marisol Vey · Low Tide Hours</Card.Description>
+            <Card.Description>Low Tide Hours by Marisol Vey</Card.Description>
           </Card.Header>
           <div class="flex items-center gap-2 text-xs text-muted tabular-nums">
             <span class="w-8 text-right">{clock(position())}</span>

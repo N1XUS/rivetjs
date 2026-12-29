@@ -10,7 +10,7 @@ related: [foundations/money, foundations/gestures, foundations/text-transition]
 
 ## Markup
 
-The parts are found by attribute. What is paid stands first.
+The parts are found by attribute, and all are optional. What is paid stands first. With `data-currency-face` on `[data-currency-coin]` the coin turns over, and what is on it is yours.
 
 ```html
 <div data-currency-swap>
@@ -111,28 +111,32 @@ export function Exchange(props: { children: Content; rate: (from: string, to: st
 
 ## Options
 
-| Option                       | Default | Behavior                                                                                    |
-| ---------------------------- | ------- | ------------------------------------------------------------------------------------------- |
-| `rate(from, to)`             | -       | How much of `to` one `from` is. Asked again with every change.                              |
-| `trend(from, to)`            | -       | Values for `svg[data-currency-line]`, which has a `path` and a `circle`.                    |
-| `fieldLabel(currency, role)` | -       | The `aria-label` of a field; `role` is `"pay"` or `"get"`.                                  |
-| `onChange(value, received)`  | -       | `value` is `{ from, to, amount }`. Both amounts are in the smallest unit of their currency. |
-| `locale`, `maxLength`        | `9`     | Language of the numbers; digits before the decimal sign.                                    |
-| `isDisabled`, `isSilent`     | `false` | Nothing can be changed; no ticks in the hand.                                               |
+| Option                                  | Default | Behavior                                                                                            |
+| --------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| `rate(from, to)`                        | -       | How much of `to` one `from` is. Asked again with every change.                                      |
+| `trend(from, to)`                       | -       | Values for `svg[data-currency-line]`, which has a `path` and a `circle`.                            |
+| `fieldLabel(currency, role)`            | -       | The `aria-label` of a field; `role` is `"pay"` or `"get"`.                                          |
+| `value`                                 | -       | The first `{ from, to, amount }`. Without it the fields are read.                                   |
+| `onFace(side, currency)`                | -       | A coin with `data-currency-face` stands on its edge: change your picture now.                       |
+| `onView({ value, received, isTurned })` | -       | Something else is shown, whoever changed it. `isTurned`: the side that stood first is received now. |
+| `onChange(value, received)`             | -       | `value` is `{ from, to, amount }`. Both amounts are in the smallest unit of their currency.         |
+| `locale`, `maxLength`                   | `9`     | Language of the numbers; digits before the decimal sign.                                            |
+| `isDisabled`, `isSilent`                | `false` | Nothing can be changed; no ticks in the hand.                                                       |
 
 ## Controller
 
-| Member                        | Behavior                                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------------------- |
-| `value`, `received`           | What there is now.                                                                          |
-| `press(event)`, `edit(event)` | For the handlers above.                                                                     |
-| `swap()`                      | Turns the two around. Half way, they come back from where they are.                         |
-| `pick(currency)`              | Another currency to receive; the one that is paid turns the two around.                     |
-| `show(value)`                 | Shows another value without a report. When only the places differ, the sides change places. |
-| `refresh()`                   | The rate or the language changed.                                                           |
-| `destroy()`                   | Stops everything and removes its styles.                                                    |
+| Member                        | Behavior                                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `value`, `received`           | What there is now.                                                                                                           |
+| `press(event)`, `edit(event)` | For the handlers above.                                                                                                      |
+| `swap()`                      | Turns the two around. Half way, they come back from where they are.                                                          |
+| `pick(currency, role)`        | Another currency to receive, or to pay with `"pay"`. The other side keeps its amount; its own currency turns the two around. |
+| `setAmount(amount, role)`     | Like typing it, `"pay"` if nothing is said.                                                                                  |
+| `show(value)`                 | Shows another value without a report. When only the places differ, the sides change places.                                  |
+| `refresh()`                   | The rate or the language changed.                                                                                            |
+| `destroy()`                   | Stops everything and removes its styles.                                                                                     |
 
-At rest there is no transform on a side: the page itself gets the new order. A field that has focus stays where it is, and the order follows with the next swap.
+At rest there is no transform on a side: the page itself gets the new order, and what stands between the sides stays there. A field that has focus stays where it is, and the order follows with the next swap.
 
 ## A rate that is held
 

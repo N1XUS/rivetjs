@@ -8,7 +8,7 @@ export const head = { title: "AlertDialog: Usage" };
 export function Default() {
   return (
     <AlertDialog>
-      <Button variant="danger">Delete Project</Button>
+      <Button variant="danger">Delete project</Button>
       <AlertDialog.Backdrop>
         <AlertDialog.Container>
           <AlertDialog.Dialog class="sm:max-w-[400px]">
@@ -19,7 +19,7 @@ export function Default() {
             </AlertDialog.Header>
             <AlertDialog.Body>
               <p>
-                This will permanently delete <strong>My Awesome Project</strong> and all of its data. This action cannot be undone.
+                This will permanently delete <strong>Harbour</strong> and all of its data. This action cannot be undone.
               </p>
             </AlertDialog.Body>
             <AlertDialog.Footer>
@@ -27,7 +27,7 @@ export function Default() {
                 Cancel
               </Button>
               <Button slot="close" variant="danger">
-                Delete Project
+                Delete project
               </Button>
             </AlertDialog.Footer>
           </AlertDialog.Dialog>

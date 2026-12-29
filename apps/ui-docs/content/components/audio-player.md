@@ -10,6 +10,10 @@ Use it for one recording at a time: a voice note, a call, a podcast preview. The
 
 ## Usage
 
+```tsx
+import { AudioPlayer } from "@rivetjs/ui/audio-player";
+```
+
 ::example{id=audio-player-basic}
 
 ## Anatomy
@@ -38,9 +42,41 @@ export default () => (
 );
 ```
 
-`AudioPlayer.Controls` without children shows what the variant needs. Keep `AudioPlayer.Error` when you write the parts yourself: it holds the retry button.
+`AudioPlayer.Controls` without children shows what the variant needs. Keep `AudioPlayer.Error` when you write the parts yourself: it holds the retry button. Buttons of your own stand in an `AudioPlayer.Extra` among the controls.
+
+A function as the child of `PlayButton`, `SpeedButton`, `VolumeButton`, `Time` or `Error` gets the player and `defaultChildren()`, what we draw.
 
 ## Examples
+
+### Disabled
+
+::example{id=audio-player-disabled}
+
+### Colours, bars and time
+
+::example{id=audio-player-looks}
+
+### Controlled
+
+::example{id=audio-player-controlled}
+
+### Custom layout
+
+::example{id=audio-player-skip}
+
+`useAudioPlayer()` reads and moves the player from anywhere inside.
+
+### Custom icons and time
+
+::example{id=audio-player-custom-icons}
+
+### Custom error
+
+::example{id=audio-player-custom-error}
+
+### Languages
+
+::example{id=audio-player-languages}
 
 ### Podcast card
 
@@ -65,6 +101,39 @@ The message takes the place of the controls. If the focus was in the player it m
 ::example{id=transcript-basic}
 
 A [Transcript](/components/transcript/) inside the player follows it without any wiring.
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=audio-player-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .audio-player {
+    --audio-player-radius: 12px;
+    --audio-player-play-size: 40px;
+  }
+
+  .audio-player__time {
+    @apply font-mono;
+  }
+}
+```
+
+The variables are set on the root, so give them to `.audio-player` itself, not to a parent.
+
+## Decisions
+
+- A player that starts pauses the others on the page, unless it has `isExclusive={false}`.
+- `Extra` stands at the end by default: before the speed in a card, after the time in a pill. `placement="start"` puts it before the time or before the bars. Under 320 px it gets a row of its own in a card.
+- When the file fails, the focus goes to `RetryButton`, without one to the first link or button in the error, else to the message.
+- `onTimeChange` runs once a second, also while somebody drags. It costs nothing when it is not there.
+- `crossOrigin` is needed only to read the sound of a file from another origin, for a visualizer that follows it.
+- Its buttons are [Button](/components/button/) and take its props, `radius` for the corners too.
+- Parts throw outside an `AudioPlayer`.
 
 ## Peaks and length
 
@@ -100,6 +169,7 @@ The waveform is one slider.
 | ------------------------------- | -------------------------------------------------- |
 | `Left` / `Right`, `Down` / `Up` | 5 seconds; 1 second in recordings under 30 seconds |
 | `Page Up` / `Page Down`         | 10 % of the length                                 |
+| `Shift` + arrow                 | The same as a page key, the way of the arrow       |
 | `Home` / `End`                  | Start / end                                        |
 | `Space` or `K`                  | Play or pause                                      |
 | `M`                             | Mute or unmute                                     |
@@ -110,7 +180,7 @@ The waveform is one slider.
 
 - `.audio-player`, `.audio-player--card`, `.audio-player--compact`
 - `.audio-player__meta`, `__title`, `__description`, `__actions`
-- `.audio-player__controls`, `__play-button`, `__waveform`, `__time`, `__speed-button`, `__volume-button`
+- `.audio-player__controls`, `__play-button`, `__waveform`, `__time`, `__extra`, `__speed-button`, `__volume-button`
 - `.audio-player__error`, `__error-icon`, `__error-text`, `__error-title`, `__error-description`, `__retry-button`
 
 ### Data Attributes
@@ -122,6 +192,7 @@ On the root:
 - `[data-short="true"]` under 10 seconds; the speed button is hidden then
 - `[data-variant]`: `card`, `compact`
 - `[data-color]`: `accent`, `default`, `current`
+- `[data-placement]` on `Extra`: `start`, `end`
 
 ### CSS Variables
 
@@ -153,9 +224,30 @@ See the [full module API](/api/rivetjs/ui/audio-player/) for every named export 
 
 ::api{symbol="@rivetjs/ui/audio-player#AudioPlayerSpeedButtonProps"}
 
+### AudioPlayer.Extra
+
+::api{symbol="@rivetjs/ui/audio-player#AudioPlayerExtraProps"}
+
+It also takes `div` attributes.
+
 ### AudioPlayer.Error
 
 ::api{symbol="@rivetjs/ui/audio-player#AudioPlayerErrorProps"}
+
+### useAudioPlayer
+
+For a component of yours inside. The function children get the same, with `defaultChildren()`; the one of `Time` also `text()`, the time in its `format`.
+
+| State or action                                            | Type          | Description                                                    |
+| ---------------------------------------------------------- | ------------- | -------------------------------------------------------------- |
+| `status()`                                                 | `AudioStatus` | `"idle"`, `"playing"`, `"paused"`, `"ended"` or `"error"`      |
+| `seconds()`, `duration()`                                  | `number`      | The time in whole seconds, and the length                      |
+| `isBuffering()`, `isMuted()`, `isDisabled()`               | `boolean`     | What it does now                                               |
+| `playbackRate()`, `failures()`                             | `number`      | The speed, and how often loading failed                        |
+| `position()`                                               | `number`      | The exact time at this moment. Nothing updates with it         |
+| `watch(fn)`                                                | `() => void`  | Calls `fn` with the time on every frame. Returns the end of it |
+| `play()`, `pause()`, `toggle()`, `retry()`                 |               | What our buttons do                                            |
+| `seek(time)`, `setMuted(isMuted)`, `setPlaybackRate(rate)` |               | Go to a time in seconds, sound, speed                          |
 
 ### AudioPlayerLabels
 
@@ -163,9 +255,9 @@ The words of the player, for `labels`. Give only the ones you change.
 
 ::api{symbol="@rivetjs/ui/audio-player#AudioPlayerLabels"}
 
-`PlayButton`, `SpeedButton` and `VolumeButton` also take [Button](/components/button/) props. `Meta`, `Title`, `Description`, `Actions` and `Controls` take the attributes of their element.
+`PlayButton`, `SpeedButton`, `VolumeButton` and `RetryButton` also take [Button](/components/button/) props. `Meta`, `Title`, `Description`, `Actions` and `Controls` take the attributes of their element.
 
-For your own markup use `createAudioPlayer` from [`@rivetjs/cdk/audio-player`](https://cdk.rivetjs.severyn.pro/foundations/audio-player/).
+For your own markup use `createAudioPlayer` from [`@rivetjs/cdk/audio-player`](site:cdk/foundations/audio-player/).
 
 ## Accessibility
 
@@ -177,6 +269,7 @@ For your own markup use `createAudioPlayer` from [`@rivetjs/cdk/audio-player`](h
 
 ## Related Components
 
-- [Waveform](/components/waveform/)
-- [Transcript](/components/transcript/)
-- [ChatMessage](/components/chat-message/)
+- [Waveform](/components/waveform/): The bars alone, or a live voice.
+- [Transcript](/components/transcript/): The spoken words, in step with the player.
+- [ChatMessage](/components/chat-message/#voice-messages): Voice messages in a conversation.
+- [SpeechInput](/components/speech-input/#send-the-recording): Records one.

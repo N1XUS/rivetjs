@@ -15,7 +15,7 @@ const goBack = () =>
     });
     // Someone who opened a link to a walk has no list to go back to.
     if (cameFromList) history.back();
-    else void navigate("/demo/walks/", { replace: true });
+    else void navigate("/demo/walks/", { replace: true, focus: false });
     cameFromList = false;
   });
 

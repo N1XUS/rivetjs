@@ -54,9 +54,9 @@ const CHANGES: Entry[] = [
 ];
 
 const CHANGE = {
-  added: { label: "Added", letter: "A", color: "success", text: "text-success", icon: FilePlus },
-  modified: { label: "Modified", letter: "M", color: "warning", text: "text-warning", icon: FilePen },
-  deleted: { label: "Deleted", letter: "D", color: "danger", text: "text-danger", icon: FileMinus },
+  added: { label: "Added", letter: "A", color: "success", text: "text-success-soft-foreground", icon: FilePlus },
+  modified: { label: "Modified", letter: "M", color: "warning", text: "text-warning-soft-foreground", icon: FilePen },
+  deleted: { label: "Deleted", letter: "D", color: "danger", text: "text-danger-soft-foreground", icon: FileMinus },
   renamed: { label: "Renamed", letter: "R", color: "accent", text: "text-accent", icon: FileSymlink },
 } as const;
 
@@ -113,8 +113,8 @@ function ReviewRow(props: { entry: Entry; viewed: () => ReadonlySet<string> }) {
             ) : null}
             {entry.change ? (
               <>
-                <span class="text-success">+{entry.added}</span>
-                <span class="text-danger">−{entry.removed}</span>
+                <span class="text-success-soft-foreground">+{entry.added}</span>
+                <span class="text-danger-soft-foreground">−{entry.removed}</span>
                 <Chip size="sm" variant="soft" color={CHANGE[entry.change].color}>
                   <Chip.Label>
                     <span aria-hidden="true">{CHANGE[entry.change].letter}</span>
@@ -124,7 +124,7 @@ function ReviewRow(props: { entry: Entry; viewed: () => ReadonlySet<string> }) {
               </>
             ) : null}
             {done() ? (
-              <span class="grid text-success" data-viewed="true">
+              <span class="grid text-success-soft-foreground" data-viewed="true">
                 <Icon icon={CircleCheck} size={14} />
                 <span class="sr-only">Viewed</span>
               </span>
@@ -167,7 +167,7 @@ export function PrFileReview() {
         <Card.Title class="text-sm">Files changed</Card.Title>
         <Chip size="sm">{ALL.length}</Chip>
         <span class="text-xs tabular-nums">
-          <span class="text-success">+{sum(ALL, "added")}</span> <span class="text-danger">−{sum(ALL, "removed")}</span>
+          <span class="text-success-soft-foreground">+{sum(ALL, "added")}</span> <span class="text-danger-soft-foreground">−{sum(ALL, "removed")}</span>
         </span>
         <span id="ft-review-progress" class="ml-auto text-xs text-muted tabular-nums">
           {viewedCount()} of {ALL.length} viewed
@@ -211,7 +211,7 @@ export function PrFileReview() {
           </div>
           <div class="flex items-center gap-3 text-sm tabular-nums">
             <span id="ft-review-stat">
-              <span class="text-success">+{plus()}</span> <span class="text-danger">−{minus()}</span>
+              <span class="text-success-soft-foreground">+{plus()}</span> <span class="text-danger-soft-foreground">−{minus()}</span>
             </span>
             <span class="flex gap-0.5" aria-hidden="true">
               <span class={block(0, plus(), minus())} />

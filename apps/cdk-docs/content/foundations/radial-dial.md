@@ -10,7 +10,7 @@ related: [foundations/gestures, foundations/ruler-slider, foundations/text-trans
 
 ## Markup
 
-The parts are found by attribute.
+The parts are found by attribute. Only the wheel is needed: without a number, a knob or an input the dial turns too, and one that is drawn later is found.
 
 ```html
 <div data-radial-dial class="dial">
@@ -22,7 +22,7 @@ The parts are found by attribute.
     <div data-dial-knob class="knob" style="transform: rotate(0deg)"></div>
     <div data-dial-middle class="middle"></div>
     <div data-dial-number class="number"><span data-dial-place>3</span><span data-dial-place>0</span></div>
-    <input type="range" min="0" max="60" step="1" value="30" aria-label="Timer" />
+    <input type="range" data-dial-input min="0" max="60" step="1" value="30" aria-label="Timer" />
   </div>
 </div>
 ```
@@ -103,19 +103,20 @@ The handlers make the first touch count on a page that has run nothing yet. See 
 | `valueText(value)`   | `formatValue` | The `aria-valuetext` of the range input.     |
 | `onChange(value)`    | -             | With every step that passes.                 |
 | `onChangeEnd(value)` | -             | The dial has stopped.                        |
+| `onHold(isHeld)`     | -             | A finger took the dial, or let it go.        |
 | `isDisabled`         | `false`       | The dial does not turn.                      |
 | `isSilent`           | `false`       | No ticks in the hand.                        |
 
 ## Controller
 
-| Member                         | Behavior                                                                            |
-| ------------------------------ | ----------------------------------------------------------------------------------- |
-| `value`                        | The value at the pointer.                                                           |
-| `show(value)`                  | Turns the dial without a report. Ignored while a finger, a flick or a key turns it. |
-| `wave()`                       | One wave around the marks, for "time is up".                                        |
-| `refresh()`                    | The range, the marks or a format changed.                                           |
-| `press(event)`, `input(event)` | For the handlers above.                                                             |
-| `destroy()`                    | Removes listeners and styles.                                                       |
+| Member                         | Behavior                                                                                           |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `value`                        | The value at the pointer.                                                                          |
+| `show(value)`                  | Turns the dial without a report. Ignored while a finger, a flick or a key turns it.                |
+| `wave()`                       | One wave around the marks, for "time is up". `data-dial-readout` around your number grows with it. |
+| `refresh()`                    | The range, the marks or a format changed.                                                          |
+| `press(event)`, `input(event)` | For the handlers above.                                                                            |
+| `destroy()`                    | Removes listeners and styles.                                                                      |
 
 `data-active` is on the root while the dial turns, `data-held` while a finger is on it.
 

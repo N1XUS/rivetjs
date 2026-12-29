@@ -219,7 +219,7 @@ export function Bank() {
               return { number: "4000 0012 3456 2841", code: "318" };
             }}
           />
-          <Card class="p-2">
+          <Card class="p-2 [--transaction-row-radius:calc(var(--radius)*2)]">
             <TransactionRow.List aria-label="Payments" id="payments">
               <For each={payments()} by={(payment) => payment.id}>
                 {(payment) => (
@@ -238,9 +238,15 @@ export function Bank() {
               </For>
               <TransactionRow amount={-8640} currency="EUR" description="Yesterday, 21:40" id="dinner" image={cherries.src} isOpen={dinner} title="Ombra">
                 <SplitBill class="pt-2" currency="EUR" label="Split it" people={PEOPLE} total={8640} value={parts}>
-                  <Button id="ask" onPress={askForIt}>
-                    Ask for it
-                  </Button>
+                  <SplitBill.Head />
+                  <SplitBill.Bar />
+                  <SplitBill.People />
+                  <SplitBill.Footer>
+                    <SplitBill.EvenButton />
+                    <Button id="ask" onPress={askForIt}>
+                      Ask for it
+                    </Button>
+                  </SplitBill.Footer>
                 </SplitBill>
               </TransactionRow>
               <TransactionRow amount={-1265} currency="EUR" description="Yesterday, 18:05" image={oranges.src} title="Green Corner">

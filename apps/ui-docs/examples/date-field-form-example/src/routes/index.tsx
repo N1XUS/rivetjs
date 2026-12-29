@@ -51,7 +51,7 @@ export function FormExample() {
         {isInvalid() ? <FieldError>Date must be today or in the future</FieldError> : <Description>Enter a date from today onwards</Description>}
       </DateField>
       <Button class="w-full" isDisabled={!value() || isInvalid()} isPending={isSubmitting()} type="submit" variant="primary">
-        {isSubmitting() ? "Submitting..." : "Submit"}
+        {isSubmitting() ? "Booking" : "Book"}
       </Button>
     </Form>
   );

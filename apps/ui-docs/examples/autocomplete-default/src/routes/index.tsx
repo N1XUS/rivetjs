@@ -3,12 +3,10 @@ import { createFilter } from "@rivetjs/cdk/i18n/filter";
 import { signal } from "@rivetjs/reactivity";
 import { Autocomplete } from "@rivetjs/ui/autocomplete";
 import { EmptyState } from "@rivetjs/ui/empty-state";
-import { selectedKeys as keysOf, type Key } from "@rivetjs/cdk/select";
+import type { Key } from "@rivetjs/cdk/select";
 import { Label } from "@rivetjs/ui/label";
 import { ListBox } from "@rivetjs/ui/list-box";
 import { SearchField } from "@rivetjs/ui/search-field";
-import { Tag } from "@rivetjs/ui/tag";
-import { TagGroup } from "@rivetjs/ui/tag-group";
 
 export const head = { title: "Autocomplete: Usage" };
 
@@ -27,37 +25,11 @@ export function Default() {
     { id: "washington", name: "Washington" },
   ];
 
-  const onRemoveTags = (keys: Set<Key>) => {
-    selectedKeys.update((prev) => prev.filter((key) => !keys.has(key)));
-  };
-
   return (
     <Autocomplete class="w-[256px]" placeholder="Select states" selectionMode="multiple" value={selectedKeys}>
-      <Label>States to Visit</Label>
+      <Label>States to visit</Label>
       <Autocomplete.Trigger>
-        <Autocomplete.Value>
-          {({ defaultChildren, isPlaceholder, state }) => {
-            if (isPlaceholder() || keysOf(state).length === 0) {
-              return defaultChildren;
-            }
-
-            const selectedItemsKeys = keysOf(state);
-
-            return (
-              <TagGroup size="sm" onRemove={onRemoveTags}>
-                <TagGroup.List>
-                  {selectedItemsKeys.map((selectedItemKey) => {
-                    const item = items.find((s) => s.id === selectedItemKey);
-
-                    if (!item) return null;
-
-                    return <Tag id={item.id}>{item.name}</Tag>;
-                  })}
-                </TagGroup.List>
-              </TagGroup>
-            );
-          }}
-        </Autocomplete.Value>
+        <Autocomplete.Value />
         <Autocomplete.Indicator />
       </Autocomplete.Trigger>
       <Autocomplete.Popover>
@@ -65,7 +37,7 @@ export function Default() {
           <SearchField autoFocus aria-label="Search options" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>

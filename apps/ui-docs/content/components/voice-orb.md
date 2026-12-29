@@ -10,6 +10,10 @@ related: [components/voice-visualizer, components/aurora, components/transcript,
 
 ## Usage
 
+```tsx
+import { VoiceOrb } from "@rivetjs/ui/voice-orb";
+```
+
 ::example{id=voice-orb-basic}
 
 ## Anatomy
@@ -114,6 +118,26 @@ export default () => <VoiceOrb shape={KITE} />;
 - Simple drawings with thick gaps read best. At most 12 features are drawn.
 - `move(time, since)` returns `x`, `y` (shares of the size), `rotate` (radians) and `scale`. Both times are in seconds; `since` starts with the shape.
 
+### Pause, speed and names
+
+::example{id=voice-orb-paused}
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=voice-orb-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .voice-orb {
+    --voice-orb-size: 200px;
+  }
+}
+```
+
 ## Performance
 
 - The shapes are a module of about 7 KB that is loaded with the first `shape`. An orb without one does not load it. Until it is there the orb is a circle, and the shape grows out of it.
@@ -163,12 +187,13 @@ A `div` with `role="img"`. It also takes `div` attributes, `class` and `style`.
 | `speed`    | `number`                                                                               | `1`          | Speed factor                                               |
 | `isPaused` | `boolean`                                                                              | `false`      | Holds the motion where it is                               |
 | `label`    | `string`                                                                               | from `state` | Accessible name                                            |
+| `labels`   | `Partial<Record<OrbState, string>>`                                                    | English      | The names of the states in another language                |
 
 ::api{symbol="@rivetjs/ui/voice-orb#VoiceOrbRootProps"}
 
 ## Accessibility
 
-- The orb is an image whose name follows the state. Pass `label` to name your own assistant or to translate it: `label={state() === "speaking" ? "Mila is speaking" : "Mila is listening"}`.
+- The orb is an image whose name follows the state. Pass `label` to name your own assistant and `labels` to name each state: `labels={{ speaking: "Mila is speaking" }}`.
 - The name says the state, not the shape. If the shape carries a meaning, put it in the text or in `label`.
 - A changed name is not read out. Put the state in a `role="status"` line next to the orb, as the call example does.
 - Show the spoken words as text too, for people who cannot hear them. [Transcript](/components/transcript/) does this.
@@ -177,8 +202,8 @@ A `div` with `role="img"`. It also takes `div` attributes, `class` and `style`.
 
 ## Related Components
 
-- [VoiceVisualizer](/components/voice-visualizer/)
-- [Aurora](/components/aurora/)
-- [Transcript](/components/transcript/)
-- [MicSelector](/components/mic-selector/)
-- [SpeechInput](/components/speech-input/)
+- [VoiceVisualizer](/components/voice-visualizer/): The same states in a few bars.
+- [Aurora](/components/aurora/): Light behind a whole page.
+- [Transcript](/components/transcript/): What was said.
+- [MicSelector](/components/mic-selector/): Picks the microphone of the call.
+- [SpeechInput](/components/speech-input/): Dictation in place of a call.

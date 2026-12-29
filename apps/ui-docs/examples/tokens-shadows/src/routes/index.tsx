@@ -53,7 +53,7 @@ export function Shadows() {
               (n.dataset.prop ?? "")
                 .split(" ")
                 .map((p) => tidy(style.getPropertyValue(p)))
-                .join(" · "),
+                .join(", "),
             ];
           }),
         ),
@@ -114,7 +114,7 @@ export function Shadows() {
           {LADDER.map((step) => (
             <li class={`grid gap-3 ${step.lift}`}>
               <div data-token={"ladder" + step.level} data-prop={step.token} class={`flex h-24 items-center justify-center text-sm font-medium ${step.class}`}>
-                {step.level} · {step.name}
+                {step.level}, {step.name}
               </div>
               <span class="grid gap-1 text-xs">
                 <code class="font-mono font-medium text-foreground">{step.token || "no shadow"}</code>

@@ -10,7 +10,7 @@ An invented flat with seven lamps, three blinds, four rooms with heating and one
 
 ::example{id=showcase-home}
 
-- Every device is a `createDevice` of [`@rivetjs/cdk/device`](https://cdk.rivetjs.severyn.pro/foundations/device/). The plan, the tiles and the scenes read the same device, so a tile that is dragged lights the room above it.
+- Every device is a `createDevice` of [`@rivetjs/cdk/device`](site:cdk/foundations/device/). The plan, the tiles and the scenes read the same device, so a tile that is dragged lights the room above it.
 - Press a room on the [HomePlan](/components/home-plan/) to go in. Its [LightTiles](/components/light-tile/), its [ClimateDial](/components/climate-dial/) and its [BlindControl](/components/blind-control/) come up below. Escape or Back goes out again.
 - The palette on the floor lamp opens a [Sheet](/components/sheet/) with a [LightPad](/components/light-pad/). The tile and the room take the new color.
 - [SceneButton](/components/scene-button/) asks several devices, one after another. The reading lamp loses its first request: the line below says so and "Try again" asks only that one.

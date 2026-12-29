@@ -105,11 +105,11 @@ See the [full module API](/api/rivetjs/ui/kbd/) for every named export and part 
 
 ### Kbd
 
-| Prop       | Type       | Default  | Description        |
-| ---------- | ---------- | -------- | ------------------ |
-| `children` | `Content`  | -        | Content of the key |
-| `variant`  | `"default" | "light"` | `default`          | Variant of the keyboard key |
-| `class`    | `string`   | -        | Custom CSS classes |
+| Prop       | Type                   | Default | Description                           |
+| ---------- | ---------------------- | ------- | ------------------------------------- |
+| `children` | `Content`              | -       | Content of the key                    |
+| `variant`  | `'default' \| 'light'` | -       | With a ground, or `light` without one |
+| `class`    | `string`               | -       | Custom CSS classes                    |
 
 ### Kbd.Abbr
 

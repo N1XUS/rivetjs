@@ -3,9 +3,8 @@ import { Avatar } from "@rivetjs/ui/avatar";
 import { Description } from "@rivetjs/ui/description";
 import { Label } from "@rivetjs/ui/label";
 import { ListBox } from "@rivetjs/ui/list-box";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
+import larsPhoto from "../assets/avatar-person-16.jpg?image";
 
 export const head = { title: "ListBox: Usage" };
 
@@ -15,34 +14,33 @@ export function Default() {
     <ListBox aria-label="Users" class="w-[220px]" selectionMode="single">
       <ListBox.Item id="1" textValue="Bob">
         <Avatar size="sm">
-          <Avatar.Image alt="Bob" src={avatarBlueImage.src} />
-          <Avatar.Fallback>B</Avatar.Fallback>
+          <Avatar.Image alt="Bob" src={larsPhoto.src} />
+          <Avatar.Fallback name="Bob" />
         </Avatar>
         <div class="flex flex-col">
           <Label>Bob</Label>
-          <Description>bob@acme.com</Description>
+          <Description>bob@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
       <ListBox.Item id="2" textValue="Fred">
         <Avatar size="sm">
-          <Avatar.Image alt="Fred" src={avatarGreenImage.src} />
-          <Avatar.Fallback>F</Avatar.Fallback>
+          <Avatar.Fallback name="Fred" />
         </Avatar>
         <div class="flex flex-col">
           <Label>Fred</Label>
-          <Description>fred@acme.com</Description>
+          <Description>fred@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
       <ListBox.Item id="3" textValue="Martha">
         <Avatar size="sm">
-          <Avatar.Image alt="Martha" src={avatarPurpleImage.src} />
-          <Avatar.Fallback>M</Avatar.Fallback>
+          <Avatar.Image alt="Martha" src={marthaPhoto.src} />
+          <Avatar.Fallback name="Martha" />
         </Avatar>
         <div class="flex flex-col">
           <Label>Martha</Label>
-          <Description>martha@acme.com</Description>
+          <Description>martha@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>

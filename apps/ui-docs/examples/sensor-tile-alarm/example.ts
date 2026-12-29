@@ -9,7 +9,7 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     { click: "#toggle" },
-    { expect: ["#smoke", "Smoke!"] },
+    { expect: ["#smoke", "Smoke"] },
     { click: "#smoke button" },
     { expect: ["#smoke", "Asked, no answer yet"] },
     { expect: ["#smoke", "Try again"] },

@@ -9,7 +9,7 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     { click: "button:nth-of-type(2)" },
-    { expect: ["[data-slot=modal-heading]", "Fluid Slide Animation"] },
+    { expect: ["[data-slot=modal-heading]", "Fluid slide animation"] },
     { key: "Escape" },
     { absent: "[role=dialog]" },
   ],

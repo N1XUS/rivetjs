@@ -18,7 +18,7 @@ export function WithValidation() {
         <Label>Search</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Search..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
         {isInvalid() ? <FieldError>Search query must be at least 3 characters</FieldError> : <Description>Enter at least 3 characters to search</Description>}

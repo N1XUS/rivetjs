@@ -21,8 +21,8 @@ export function Basic() {
           ))}
         </PromptSuggestion.Items>
       </PromptSuggestion>
-      <p class="text-sm text-muted">
-        Picked: <span id="picked">{picked() || "nothing yet"}</span>
+      <p id="picked" class="min-h-5 text-sm text-muted">
+        {picked() && `Picked: ${picked()}`}
       </p>
     </div>
   );

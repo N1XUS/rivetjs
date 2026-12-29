@@ -27,8 +27,8 @@ export function PlannerDemo() {
             <span class="min-w-0 truncate">
               <strong>{event.title}</strong>
               <span class="block text-[10px]">
-                {event.data?.owner} · {event.data?.room}
-                {state.allDay ? " · all day" : ""}
+                {event.data?.owner}, {event.data?.room}
+                {state.allDay ? ", all day" : ""}
               </span>
             </span>
           </span>

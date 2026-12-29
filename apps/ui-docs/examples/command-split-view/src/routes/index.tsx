@@ -16,7 +16,7 @@ const DOCS = [
 
 export function SplitView() {
   const open = signal(false);
-  const ran = signal("nothing yet");
+  const ran = signal("");
   const preview = signal(DOCS[0]!.id);
   return (
     <div id="cmd-split" class="flex flex-col items-center gap-3">
@@ -31,7 +31,7 @@ export function SplitView() {
                 <Command.InputGroup.Prefix>
                   <Icon icon={Search} size={16} />
                 </Command.InputGroup.Prefix>
-                <Command.InputGroup.Input placeholder="Search the docs..." />
+                <Command.InputGroup.Input placeholder="Search" />
               </Command.InputGroup>
               <div class="grid min-h-0 flex-1 grid-cols-2">
                 <Command.List
@@ -62,8 +62,8 @@ export function SplitView() {
           </Command.Container>
         </Command.Backdrop>
       </Command>
-      <p id="cmd-split-ran" class="text-sm text-muted">
-        Opened: {ran}
+      <p id="cmd-split-ran" class="min-h-5 text-sm text-muted">
+        {ran() && `Opened: ${ran()}`}
       </p>
     </div>
   );

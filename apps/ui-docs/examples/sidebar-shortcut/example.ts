@@ -8,10 +8,12 @@ export default defineExample({
   frame: { height: 360, width: "full" },
   show: ["src/routes/index.tsx"],
   test: [
+    { key: "Control+Shift+KeyS" },
+    { matches: "[data-slot=app-layout]:not([data-open])" },
     { click: "#ssc-home" },
     { key: "Control+b" },
-    { attr: ['[data-slot="sidebar"]', "data-state", "expanded"] },
-    { key: "Control+Shift+S" },
-    { attr: ['[data-slot="sidebar"]', "data-state", "collapsed"] },
+    { matches: "[data-slot=app-layout]:not([data-open])" },
+    { key: "Control+Shift+KeyS" },
+    { matches: "[data-slot=app-layout][data-open]" },
   ],
 });

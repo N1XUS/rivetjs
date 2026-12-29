@@ -17,7 +17,7 @@ related: [foundations/scrub-chart, foundations/money, foundations/gestures]
     <div data-scrub-plot class="plot">
       <span data-scrub-mark="from"><i data-scrub-dot></i></span>
       <span data-scrub-mark="to"><i data-scrub-dot></i></span>
-      <input type="range" aria-label="Balance by day" />
+      <input type="range" data-scrub-input aria-label="Balance by day" />
     </div>
     <span data-cashflow-item="rent" class="item" role="slider" tabindex="0" aria-label="Rent">R</span>
     <span data-cashflow-tip class="tip"><b data-cashflow-tip-title></b> <span data-cashflow-tip-text></span></span>
@@ -54,7 +54,7 @@ related: [foundations/scrub-chart, foundations/money, foundations/gestures]
   height: 44px;
   touch-action: pan-y;
 }
-/* A fixed width keeps it inside the field without being measured. */
+/* It ends above the point it is about and is kept inside the field, whatever its size. */
 .tip {
   position: absolute;
   top: 0;
@@ -93,39 +93,37 @@ export function Month(props: { children: Content }) {
     }));
   onCleanup(() => controller?.destroy());
   return (
-    <div
-      ref={root}
-      data-cashflow-line=""
-      onPointerDown={(event) => attach().press(event)}
-      onKeyDown={(event) => attach().key(event)}
-    >
+    <div ref={root} data-cashflow-line="" onPointerDown={(event) => attach().press(event)} onKeyDown={(event) => attach().key(event)}>
       {props.children}
     </div>
   );
 }
 ```
 
+Only `[data-cashflow-field]` and the plot have to be there. A bill without an element still counts. The texts of the bubble are written into `[data-cashflow-tip-title]` and `[data-cashflow-tip-text]`, so without them the bubble is yours: `onRead` says which day it is about.
+
 ## Options
 
 Options can be getters, they are read when they are needed.
 
-| Option                            | Default | Behavior                                                                   |
-| --------------------------------- | ------- | -------------------------------------------------------------------------- |
-| `first`, `count`, `today`         | -       | Days as whole numbers: `dayOf("2026-12-01")`, and back with `dateOf(day)`. |
-| `balance`, `daily`                | `0`     | What is there before the first day, and what an ordinary day costs.        |
-| `items`                           | -       | `{ id, amount, day, isFixed? }`. Up to today they only count.              |
-| `format`, `formatDay`, `describe` | -       | The words of the bubble and of a bill.                                     |
-| `onPlan(plan)`                    | -       | With every day a bill passes: `{ balances, lowest, outOn }`.               |
-| `onMove(id, day)`                 | -       | The finger let go, or a key was pressed.                                   |
-| `isDisabled`, `isSilent`          | `false` | Bills stay; no ticks in the hand.                                          |
+| Option                            | Default | Behavior                                                                         |
+| --------------------------------- | ------- | -------------------------------------------------------------------------------- |
+| `first`, `count`, `today`         | -       | Days as whole numbers: `dayOf("2026-12-01")`, and back with `dateOf(day)`.       |
+| `balance`, `daily`                | `0`     | What is there before the first day, and what an ordinary day costs.              |
+| `items`                           | -       | `{ id, amount, day, isFixed? }`. Up to today they only count.                    |
+| `format`, `formatDay`, `describe` | -       | The words of the bubble and of a bill.                                           |
+| `onPlan(plan)`                    | -       | With every day a bill passes: `{ balances, lowest, outOn }`.                     |
+| `onRead(reading)`                 | -       | The bubble: `{ day, id? }`, `id` of the bill in the hand, `null` when it leaves. |
+| `onMove(id, day)`                 | -       | The finger let go, or a key was pressed.                                         |
+| `isDisabled`, `isSilent`          | `false` | Bills stay; no ticks in the hand.                                                |
 
 ## Controller
 
-| Member                                   | Behavior                                       |
-| ---------------------------------------- | ---------------------------------------------- |
-| `plan`, `days`                           | The arithmetic now, and the day of every item. |
-| `press`, `hover`, `key`, `input`, `blur` | For the field, the plot and the range input.   |
-| `refresh()`, `destroy()`                 | Other items or amounts; stops everything.      |
+| Member                                   | Behavior                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
+| `plan`, `days`                           | The arithmetic now, and the day of every item.                             |
+| `press`, `hover`, `key`, `input`, `blur` | For the field, the plot and the range input.                               |
+| `refresh()`, `destroy()`                 | Other items or amounts, with their elements in the page; stops everything. |
 
 ## On the server
 

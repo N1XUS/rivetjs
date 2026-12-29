@@ -44,7 +44,7 @@ export function Disabled() {
             <SearchField autoFocus aria-label="Search states" name="search" variant="secondary">
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Search states..." />
+                <SearchField.Input placeholder="Search" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -60,7 +60,7 @@ export function Disabled() {
         </Autocomplete.Popover>
       </Autocomplete>
       <Autocomplete isDisabled class="w-[256px]" defaultValue={["argentina", "japan", "france"]} placeholder="Select countries" selectionMode="multiple">
-        <Label>Countries to Visit</Label>
+        <Label>Countries to visit</Label>
         <Autocomplete.Trigger>
           <Autocomplete.Value />
           <Autocomplete.ClearButton />
@@ -71,7 +71,7 @@ export function Disabled() {
             <SearchField autoFocus aria-label="Search countries" name="search" variant="secondary">
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Search countries..." />
+                <SearchField.Input placeholder="Search" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>

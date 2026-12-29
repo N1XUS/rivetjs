@@ -8,32 +8,58 @@ related: [components/slide-to-confirm, components/hold-button, components/qr-cod
 
 For something that is used up once: a concert ticket, a voucher, a coffee on the house. The stub follows the finger, gives way at one hole after another and falls. Let go early and it goes back, so nobody uses a ticket by accident.
 
+The behaviour alone, for your own markup: [`@rivetjs/cdk/ticket-stub`](site:cdk/foundations/ticket-stub/).
+
 ## Usage
+
+```tsx
+import { TicketStub } from "@rivetjs/ui/ticket-stub";
+```
 
 ::example{id=ticket-stub-gate}
 
 ## Anatomy
 
 ```tsx
-import { TicketStub } from "@rivetjs/ui/ticket-stub";
-
-export default () => (
-  <TicketStub onTear={() => fetch("/tickets/42/use", { method: "POST" })}>
-    <TicketStub.Main>Low Tide, live</TicketStub.Main>
-    <TicketStub.Stub>Tear to enter</TicketStub.Stub>
-  </TicketStub>
-);
+<TicketStub onTear={use}>
+  <TicketStub.Main>
+    Low Tide, live
+    <TicketStub.Spinner />
+    <TicketStub.Stamp />
+  </TicketStub.Main>
+  <TicketStub.Stub>Tear to enter</TicketStub.Stub>
+</TicketStub>
 ```
 
-`TicketStub.Stub` is one button, so it holds text and pictures only. Leave the lower corner of `TicketStub.Main` free: the stamp lands there.
+`Main` draws `Spinner` and `Stamp` itself, so write them only to change them. `Stub` is one button, so it holds text and pictures only. Leave the lower corner of `Main` free: the stamp lands there.
 
 ## Examples
+
+### Disabled
+
+::example{id=ticket-stub-disabled}
+
+### Controlled
+
+::example{id=ticket-stub-controlled}
+
+`isTorn` takes a signal, which the ticket writes too. Set it to `true` and the ticket tears by itself, without `onTear`: it was used somewhere else.
+
+### Custom Stamp
+
+::example{id=ticket-stub-custom-stamp}
 
 ### Ask before the stamp
 
 ::example{id=ticket-stub-ferry}
 
-Return a promise from `onTear`. The stub is off at once, the stamp waits for the answer. When the promise is rejected the stub comes back and `errorLabel` says why.
+Return a promise from `onTear`. The stub is off at once, the stamp waits for the answer. When the promise is rejected the stub comes back and `labels.failed` says why. As a function it gets the error.
+
+### The state outside
+
+::example{id=ticket-stub-custom-state}
+
+`onStateChange` tells the app, `useTicketStub` a component of yours in the ticket.
 
 ### Several in a row
 
@@ -41,16 +67,36 @@ Return a promise from `onTear`. The stub is off at once, the stamp waits for the
 
 A ticket that was used before is drawn that way by the server: set `isTorn`.
 
+## Customization
+
+### Tailwind CSS
+
+::example{id=ticket-stub-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .ticket-stub {
+    --ticket-stub-background: var(--surface-secondary);
+    --ticket-stub-radius: 12px;
+  }
+
+  .ticket-stub__stamp {
+    @apply text-danger-soft-foreground;
+  }
+}
+```
+
+The variables are set on the root, so give them to `.ticket-stub` itself, not to a parent.
+
 ## Decisions
 
-- `onTear` runs once, when the last hole has gone. Setting `isTorn` to `true` from outside tears the ticket too, without calling `onTear`: it was used somewhere else.
+- `onTear` runs once, when the last hole has gone.
+- `isDisabled` stops whoever holds the ticket, not `isTorn`: what was used somewhere else is used.
 - The stub takes every touch that begins on it, so a page does not scroll from there. Keep it out of the middle of a long list.
 - `isTorn={false}` gives a new ticket.
-
-## With other components
-
-- [SlideToConfirm](/components/slide-to-confirm/): Confirms something that can be done again.
-- [QRCode](/components/qr-code/): Put it in `TicketStub.Main`, where it stays.
+- `isSilent` turns off the ticks in the hand, which only a phone has.
 
 ## Styling Reference
 
@@ -79,28 +125,46 @@ A ticket that was used before is drawn that way by the server: set `isTorn`.
 
 See the [full module API](/api/rivetjs/ui/ticket-stub/) for every named export and prop type.
 
-### TicketStub
+| Prop            | Type                                          | Default | Description                                                   |
+| --------------- | --------------------------------------------- | ------- | ------------------------------------------------------------- |
+| `isTorn`        | `boolean \| Signal<boolean> \| () => boolean` | -       | It has been used. A signal is written too                     |
+| `onTornChange`  | `(isTorn: boolean) => void`                   | -       | The stamp lands, or `reset()` gave a new ticket               |
+| `onTear`        | `() => unknown`                               | -       | The stub is off. A rejected promise brings it back            |
+| `onStateChange` | `(state, error?) => void`                     | -       | `"whole"`, `"waiting"`, `"used"` or `"failed"` with its error |
+| `isDisabled`    | `boolean`                                     | `false` | Nobody can tear the stub off                                  |
+| `isSilent`      | `boolean`                                     | `false` | No ticks in the hand                                          |
+| `labels`        | `Partial<TicketStubLabels>`                   | English | Every word, see below                                         |
 
-| Prop           | Type                                          | Default                                      | Description                                                     |
-| -------------- | --------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------- |
-| `isTorn`       | `boolean \| Signal<boolean> \| () => boolean` | -                                            | It has been used. A signal is written too                       |
-| `onTornChange` | `(isTorn: boolean) => void`                   | -                                            | The stamp lands                                                 |
-| `onTear`       | `() => unknown`                               | -                                            | The stub is off. A rejected promise brings it back              |
-| `isDisabled`   | `boolean`                                     | `false`                                      | The stub stays on                                               |
-| `isSilent`     | `boolean`                                     | `false`                                      | No ticks in the hand                                            |
-| `stampLabel`   | `string`                                      | `"Used"`                                     | Text of the stamp, also said                                    |
-| `waitingLabel` | `string`                                      | `"Checking the ticket"`                      | Said while `onTear` is on its way                               |
-| `errorLabel`   | `string`                                      | `"That did not go through. Tear it again."`  | Shown under the ticket and said when `onTear` failed            |
+The other props go to the root `div`.
 
-### TicketStub.Main
+### Parts
 
-What stays. It takes `div` attributes.
+Each takes `class`, `style`, `ref` and the attributes of its element. `event.preventDefault()` in a click handler of `Stub` keeps a key from tearing it.
 
-### TicketStub.Stub
+| Part                 | `children`                 | Default       |
+| -------------------- | -------------------------- | ------------- |
+| `TicketStub.Main`    | What stays                 | -             |
+| `TicketStub.Stamp`   | `Content`, in `Main`       | `labels.used` |
+| `TicketStub.Spinner` | `Content`, in `Main`       | A spinner     |
+| `TicketStub.Stub`    | What comes off, a `button` | -             |
 
-What comes off. It takes `button` attributes.
+### useTicketStub
 
-For your own markup, use [`attachTicketStub`](https://cdk.rivetjs.severyn.pro/foundations/ticket-stub/).
+For a component of yours inside.
+
+| State or action         | Type              | Description                                                                  |
+| ----------------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `state()`               | `TicketStubState` | As in `onStateChange`                                                        |
+| `tear({ isConfirmed })` |                   | Tears it as a key does. `isConfirmed`: used somewhere else, without `onTear` |
+| `reset()`               |                   | A new ticket                                                                 |
+
+### Labels
+
+| Label     | Default                                   |
+| --------- | ----------------------------------------- |
+| `used`    | "Used"                                    |
+| `waiting` | "Checking the ticket"                     |
+| `failed`  | "That did not go through. Tear it again." |
 
 ## Accessibility
 

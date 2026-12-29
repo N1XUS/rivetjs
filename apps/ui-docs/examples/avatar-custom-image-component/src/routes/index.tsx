@@ -2,7 +2,7 @@
 import type { ImageDescriptor } from "@rivetjs/runtime/image";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 import { Avatar } from "@rivetjs/ui/avatar";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
+import kenjiPhoto from "../assets/avatar-person-5.jpg?image";
 
 export const head = { title: "Avatar: Custom Image Component" };
 
@@ -20,8 +20,8 @@ function OptimizedImage(props: JSX.IntrinsicElements["img"] & { image: ImageDesc
 export function CustomImageComponent() {
   return (
     <Avatar>
-      <Avatar.Image alt="John Doe" height={40} render={(props) => <OptimizedImage {...props} image={avatarBlueImage} />} src={avatarBlueImage.src} width={40} />
-      <Avatar.Fallback>JD</Avatar.Fallback>
+      <Avatar.Image alt="Kenji Mori" height={40} render={(props) => <OptimizedImage {...props} image={kenjiPhoto} />} src={kenjiPhoto.src} width={40} />
+      <Avatar.Fallback name="Kenji Mori" />
     </Avatar>
   );
 }

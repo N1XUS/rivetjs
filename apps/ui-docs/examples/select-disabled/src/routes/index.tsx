@@ -45,7 +45,7 @@ export function Disabled() {
         </Select.Popover>
       </Select>
       <Select isDisabled class="w-[256px]" defaultValue={["argentina", "japan", "france"]} placeholder="Select countries" selectionMode="multiple">
-        <Label>Countries to Visit</Label>
+        <Label>Countries to visit</Label>
         <Select.Trigger>
           <Select.Value />
           <Select.Indicator />

@@ -1,7 +1,8 @@
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
-import { Archive, Calendar, Folder, FolderKanban, House, Inbox, Pencil, Plus, Settings, Trash2 } from "lucide";
-import { Avatar } from "@rivetjs/ui/avatar";
+import { Archive, Calendar, Folder, FolderKanban, Hexagon, House, Inbox, Pencil, Plus, Search, Settings, Trash2 } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: complex app shell" };
@@ -15,19 +16,22 @@ const projects = [
 export default function SidebarAppShell() {
   const current = signal("Overview");
   return (
-    <Sidebar.Provider>
-      <Sidebar collapsible="icon">
+    <AppLayout>
+      <Navbar>
+        <Sidebar.Trigger id="sas-trigger" />
+        <Navbar.Brand href="#">
+          <Icon icon={Hexagon} size={16} />
+          <span>Northwind Studio</span>
+        </Navbar.Brand>
+        <AppLayout.Title>{current()}</AppLayout.Title>
+      </Navbar>
+      <Sidebar>
         <Sidebar.Header>
           <Sidebar.Menu>
             <Sidebar.MenuItem>
-              <Sidebar.MenuButton size="lg" tooltip="Northwind Studio">
-                <Avatar size="sm" color="accent">
-                  <Avatar.Fallback>NS</Avatar.Fallback>
-                </Avatar>
-                <span class="flex flex-col leading-tight">
-                  <span class="font-medium">Northwind Studio</span>
-                  <span class="text-xs text-muted">Team plan</span>
-                </span>
+              <Sidebar.MenuButton href="#search">
+                <Icon icon={Search} size={16} />
+                <span>Search</span>
               </Sidebar.MenuButton>
             </Sidebar.MenuItem>
           </Sidebar.Menu>
@@ -37,20 +41,20 @@ export default function SidebarAppShell() {
             <Sidebar.GroupLabel>Workspace</Sidebar.GroupLabel>
             <Sidebar.Menu>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#overview" tooltip="Overview" isCurrent={() => current() === "Overview"} onPress={() => current.set("Overview")}>
+                <Sidebar.MenuButton href="#overview" isCurrent={() => current() === "Overview"} onPress={() => current.set("Overview")}>
                   <Icon icon={House} size={16} />
                   <span>Overview</span>
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#inbox" tooltip="Inbox" isCurrent={() => current() === "Inbox"} onPress={() => current.set("Inbox")}>
+                <Sidebar.MenuButton href="#inbox" isCurrent={() => current() === "Inbox"} onPress={() => current.set("Inbox")}>
                   <Icon icon={Inbox} size={16} />
                   <span>Inbox</span>
                 </Sidebar.MenuButton>
-                <Sidebar.MenuChip id="sas-inbox-chip">12</Sidebar.MenuChip>
+                <Sidebar.MenuBadge id="sas-inbox-count">12</Sidebar.MenuBadge>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#calendar" tooltip="Calendar" isCurrent={() => current() === "Calendar"} onPress={() => current.set("Calendar")}>
+                <Sidebar.MenuButton href="#calendar" isCurrent={() => current() === "Calendar"} onPress={() => current.set("Calendar")}>
                   <Icon icon={Calendar} size={16} />
                   <span>Calendar</span>
                 </Sidebar.MenuButton>
@@ -64,7 +68,7 @@ export default function SidebarAppShell() {
             </Sidebar.GroupAction>
             <Sidebar.Menu>
               <Sidebar.MenuItem defaultExpanded>
-                <Sidebar.MenuTrigger id="sas-projects-trigger" tooltip="Projects">
+                <Sidebar.MenuTrigger id="sas-projects-trigger">
                   <Icon icon={FolderKanban} size={16} />
                   <span>Active projects</span>
                   <Sidebar.MenuIndicator />
@@ -96,15 +100,15 @@ export default function SidebarAppShell() {
                 </Sidebar.MenuSub>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#archive" tooltip="Archive" isCurrent={() => current() === "Archive"} onPress={() => current.set("Archive")}>
+                <Sidebar.MenuButton href="#archive" isCurrent={() => current() === "Archive"} onPress={() => current.set("Archive")}>
                   <Icon icon={Archive} size={16} />
                   <span>Archive</span>
                 </Sidebar.MenuButton>
-                <Sidebar.MenuActions showOnHover aria-label="Archive actions">
-                  <Sidebar.MenuAction aria-label="Rename archive">
+                <Sidebar.MenuActions aria-label="Archive actions">
+                  <Sidebar.MenuAction showOnHover aria-label="Rename archive">
                     <Icon icon={Pencil} size={14} />
                   </Sidebar.MenuAction>
-                  <Sidebar.MenuAction aria-label="Empty archive">
+                  <Sidebar.MenuAction showOnHover aria-label="Empty archive">
                     <Icon icon={Trash2} size={14} />
                   </Sidebar.MenuAction>
                 </Sidebar.MenuActions>
@@ -115,25 +119,21 @@ export default function SidebarAppShell() {
         <Sidebar.Footer>
           <Sidebar.Menu>
             <Sidebar.MenuItem>
-              <Sidebar.MenuButton href="#settings" tooltip="Settings" isCurrent={() => current() === "Settings"} onPress={() => current.set("Settings")}>
+              <Sidebar.MenuButton href="#settings" isCurrent={() => current() === "Settings"} onPress={() => current.set("Settings")}>
                 <Icon icon={Settings} size={16} />
                 <span>Settings</span>
               </Sidebar.MenuButton>
             </Sidebar.MenuItem>
           </Sidebar.Menu>
         </Sidebar.Footer>
-        <Sidebar.Rail />
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 border-b border-separator px-4">
-          <Sidebar.Trigger id="sas-trigger" />
-          <h1 id="sas-title" class="text-sm font-medium">
-            {current()}
-          </h1>
-        </header>
-        <div class="p-4 text-sm text-muted">Expand a project, open a page, hover Archive for its actions.</div>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <h1 id="sas-title" class="text-xl font-semibold">
+          {current()}
+        </h1>
+        <p class="mt-2 text-sm text-muted">Expand a project, open a page, hover Archive for its actions.</p>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

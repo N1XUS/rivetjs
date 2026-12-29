@@ -11,8 +11,8 @@ const slotClass = "rounded-lg border-border/80 bg-default data-[active=true]:bor
 export function CustomStyles() {
   return (
     <div class="flex w-72 flex-col gap-2">
-      <Label>Verify account</Label>
-      <InputOTP maxLength={6}>
+      <Label for="code">Verify account</Label>
+      <InputOTP id="code" maxLength={6}>
         <InputOTP.Group>
           <InputOTP.Slot class={slotClass} index={0} />
           <InputOTP.Slot class={slotClass} index={1} />

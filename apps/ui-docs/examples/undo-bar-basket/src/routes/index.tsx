@@ -33,7 +33,7 @@ export function Basket() {
             <li>
               <UndoBar
                 id={item().id}
-                label="Removed"
+                labels={{ deleted: "Removed" }}
                 announcement={`${item().name} removed from the basket`}
                 onDeletedChange={(isGone) => removed.set(isGone ? [...removed(), item().id] : removed().filter((id) => id !== item().id))}
               >
@@ -41,7 +41,7 @@ export function Basket() {
                   <img src={item().picture} alt="" width={72} height={72} class="size-18 shrink-0 rounded-[10px] object-cover" />
                   <div class="min-w-0 flex-1">
                     <p class="truncate font-medium">{item().name}</p>
-                    <p class="mb-1 text-sm text-muted">
+                    <p class="mb-1 text-sm text-muted tabular-nums">
                       {item().about}, €{item().price}
                     </p>
                     <NumberStepper
@@ -67,7 +67,10 @@ export function Basket() {
         </For>
       </ul>
       <Button fullWidth isDisabled={!total()}>
-        Pay <span id="total">€{total()}</span>
+        Pay{" "}
+        <span id="total" class="tabular-nums">
+          €{total()}
+        </span>
       </Button>
     </Card>
   );

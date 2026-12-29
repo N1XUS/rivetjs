@@ -22,7 +22,7 @@ export function Stay() {
                 return (
                   <span class="flex flex-col items-center leading-none">
                     {formattedDate}
-                    <span class={`mt-0.5 text-[9px] font-normal ${isSelected() ? "opacity-90" : "opacity-60"}`}>{note()}</span>
+                    <span class={`mt-0.5 text-[11px] font-normal ${isSelected() ? "opacity-90" : "opacity-60"}`}>{note()}</span>
                   </span>
                 );
               }}

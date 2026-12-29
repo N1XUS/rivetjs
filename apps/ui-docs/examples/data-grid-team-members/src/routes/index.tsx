@@ -67,7 +67,7 @@ export function DataGridTeamMembers() {
         >
           <SearchField.Group>
             <SearchField.SearchIcon />
-            <SearchField.Input class="w-48" placeholder="Search…" />
+            <SearchField.Input class="w-48" placeholder="Search" />
             <SearchField.ClearButton />
           </SearchField.Group>
         </SearchField>

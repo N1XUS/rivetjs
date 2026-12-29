@@ -7,5 +7,5 @@ export default defineExample({
   status: "experimental",
   frame: { height: 320, width: "full" },
   show: ["src/routes/index.tsx"],
-  test: [{ matches: "nav[aria-label=Documentation]" }, { matches: "[data-slot=navbar-separator], .navbar__separator" }],
+  test: [{ matches: "nav[aria-label=Documentation]" }, { matches: "[data-slot=navbar-separator]" }],
 });

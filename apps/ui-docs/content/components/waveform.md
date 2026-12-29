@@ -10,6 +10,10 @@ Two jobs, one look: a recording with a position, or a voice that is live now. Fo
 
 ## Usage
 
+```tsx
+import { Waveform } from "@rivetjs/ui/waveform";
+```
+
 ::example{id=waveform-basic}
 
 ## Anatomy
@@ -29,11 +33,31 @@ Without children the bars alone are shown. The playhead belongs to recordings.
 
 ## Examples
 
+### Disabled
+
+::example{id=waveform-disabled}
+
+### Events and languages
+
+::example{id=waveform-events}
+
+Save the position in `onChangeEnd`.
+
+### Markers
+
+::example{id=waveform-markers}
+
+Children stand on the track. A button or a link among them keeps its press; everywhere else the track is the slider.
+
+### Custom tooltip
+
+::example{id=waveform-custom-tip}
+
 ### Live voice
 
 ::example{id=waveform-live}
 
-`variant="live"` follows `stream` (a microphone or a call) or `voice`, any source from [`@rivetjs/cdk/voice`](https://cdk.rivetjs.severyn.pro/foundations/voice/). More than eight bars show the last seconds with the newest at the end; up to eight show the tone now. A change of `state` blends into the next one.
+`variant="live"` follows `stream` (a microphone or a call) or `voice`, any source from [`@rivetjs/cdk/voice`](site:cdk/foundations/voice/). More than eight bars show the last seconds with the newest at the end; up to eight show the tone now. A change of `state` blends into the next one.
 
 The stream is read, never stopped: whoever opened the microphone closes it.
 
@@ -47,13 +71,36 @@ With `src`, an address or a `File`, the waveform finds its bars itself. The line
 - A file from another origin needs CORS headers.
 - The same address is read once per page, two files at a time.
 
-When the file is yours, pass `peaks` and `duration` instead: the bars are in the first HTML and nothing has to run. For a recording in your project, [`import peaks, { duration } from "./note.mp3?peaks"`](https://rivetjs.severyn.pro/guides/assets/audio/) reads them in the build. For an upload, compute them once with [`getAudioShape`](https://cdk.rivetjs.severyn.pro/foundations/voice/#peaks-and-time) and store them. `peaks` wins over `src`.
+When the file is yours, pass `peaks` and `duration` instead: the bars are in the first HTML and nothing has to run. For a recording in your project, [`import peaks, { duration } from "./note.mp3?peaks"`](https://rivetjs.severyn.pro/guides/assets/audio/) reads them in the build. For an upload, compute them once with [`getAudioShape`](site:cdk/foundations/voice/#peaks-and-time) and store them. `peaks` wins over `src`.
 
 ### Sizes, colours and spacing
 
 ::example{id=waveform-sizes}
 
 `color="current"` takes the text colour around it. `spacing="tight"` puts thin bars close together and takes more of them, so give it more peaks too (96).
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=waveform-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .waveform {
+    --waveform-bar-width: 2px;
+    --waveform-track: var(--separator);
+  }
+
+  .waveform__tip {
+    @apply rounded-sm;
+  }
+}
+```
+
+The variables are set on the root, so give them to `.waveform` itself, not to a parent.
 
 ## Bars and width
 
@@ -102,12 +149,12 @@ See the [full module API](/api/rivetjs/ui/waveform/) for every named export.
 
 ## Accessibility
 
-- A recording is a slider with the time as its value, "0:42 of 2:18". `valueText` writes it in your language. Arrow keys move 5 seconds, or 1 second under 30 seconds; Page Up and Page Down 10 %; Home and End to the ends.
+- A recording is a slider with the time as its value, "0:42 of 2:18". `valueText` writes it in your language. Arrow keys move 5 seconds, or 1 second under 30 seconds; Shift with an arrow, Page Up and Page Down 10 %; Home and End to the ends.
 - A live waveform is an image named after its state. Say important changes, such as a muted microphone, in text too.
 - With reduced motion a live waveform shows one still picture for each state.
 
 ## Related Components
 
-- [AudioPlayer](/components/audio-player/)
-- [VoiceVisualizer](/components/voice-visualizer/)
-- [Slider](/components/slider/)
+- [AudioPlayer](/components/audio-player/): A complete player around it.
+- [VoiceVisualizer](/components/voice-visualizer/): Who speaks, in a few bars.
+- [Slider](/components/slider/): Any other value on a track.

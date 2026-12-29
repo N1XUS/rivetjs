@@ -8,7 +8,7 @@ export default defineExample({
   frame: { height: 160 },
   show: ["src/routes/index.tsx"],
   test: [
-    { expect: ["[data-slot=error-message]", "Please select at least one category"] },
+    { expect: ["[data-slot=error-message]", "Select at least one category"] },
     { click: "[data-key=news]" },
     { absent: "[data-slot=error-message]:not(:empty)" },
   ],

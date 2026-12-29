@@ -1,11 +1,12 @@
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
-import { ArrowLeft, Bell, ChevronRight, CreditCard, House, Inbox, Lock, Palette, Settings } from "lucide";
+import { Anchor, ArrowLeft, Bell, ChevronRight, CreditCard, House, Inbox, Lock, Palette, Settings } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar, useSidebarPages } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: pages" };
 
-/** A menu button that shows another page (drill in / back). */
 function PageLink(props: { id: string; to: string; label: string; icon: typeof House; back?: boolean }) {
   const pages = useSidebarPages();
   const to = props.to;
@@ -24,7 +25,15 @@ function PageLink(props: { id: string; to: string; label: string; icon: typeof H
 export default function SidebarPagesDemo() {
   const active = signal("main");
   return (
-    <Sidebar.Provider>
+    <AppLayout>
+      <Navbar>
+        <Sidebar.Trigger />
+        <Navbar.Brand href="#">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Home</AppLayout.Title>
+      </Navbar>
       <Sidebar>
         <Sidebar.Content>
           <Sidebar.Pages value={active}>
@@ -87,15 +96,12 @@ export default function SidebarPagesDemo() {
           </Sidebar.Pages>
         </Sidebar.Content>
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 px-4">
-          <Sidebar.Trigger />
-          <span class="text-sm text-muted">
-            Page: <span id="sp-active">{active()}</span>
-          </span>
-        </header>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <p class="text-sm text-muted">
+          Page of the menu: <span id="sp-active">{active()}</span>
+        </p>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

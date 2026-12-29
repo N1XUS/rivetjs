@@ -189,6 +189,36 @@ export const entries: ApiEntryConfig[] = [
     summary: "Microphone list, permission states, mute and a preview level.",
   },
   {
+    entry: "@rivetjs/cdk/effects/sparks",
+    file: "cdk/effects/sparks/index.tsx",
+    runsOn: "both",
+    summary: "Small parts with weight that are thrown, bounce and fall, and dust that drifts down, as browser animations.",
+  },
+  {
+    entry: "@rivetjs/cdk/effort-slider",
+    file: "cdk/effort-slider/index.tsx",
+    runsOn: "both",
+    summary: "The light, sparks and dust of the last level of a slider.",
+  },
+  {
+    entry: "@rivetjs/cdk/artifact-card",
+    file: "cdk/artifact-card/index.tsx",
+    runsOn: "both",
+    summary: "A card that grows into a page of its frame and goes back, one element all the way.",
+  },
+  {
+    entry: "@rivetjs/cdk/selection-actions",
+    file: "cdk/selection-actions/index.tsx",
+    runsOn: "both",
+    summary: "Pick a sentence with one press, or any selected text, and place a bar of actions under it.",
+  },
+  {
+    entry: "@rivetjs/cdk/streamed-data",
+    file: "cdk/streamed-data/index.tsx",
+    runsOn: "both",
+    summary: "A structured answer while it is being written: every field a value of its own that says when it is finished.",
+  },
+  {
     entry: "@rivetjs/cdk/speech-input",
     file: "cdk/speech-input/index.tsx",
     runsOn: "both",
@@ -315,6 +345,12 @@ export const entries: ApiEntryConfig[] = [
     summary: "A page that follows the finger back, with its progress.",
   },
   {
+    entry: "@rivetjs/cdk/app-shell",
+    file: "cdk/app-shell/index.ts",
+    runsOn: "browser",
+    summary: "Moves the frame of an app (menu, bar, page, side panel) between the layouts of your stylesheet.",
+  },
+  {
     entry: "@rivetjs/cdk/collapsible-header",
     file: "cdk/collapsible-header/index.tsx",
     runsOn: "browser",
@@ -339,10 +375,58 @@ export const entries: ApiEntryConfig[] = [
     summary: "Typing dots whose bubble grows into the message that follows.",
   },
   {
+    entry: "@rivetjs/cdk/field-message",
+    file: "cdk/field-message/index.ts",
+    runsOn: "browser",
+    summary: "The error of a field comes out from behind it and the form makes room.",
+  },
+  {
+    entry: "@rivetjs/cdk/password-reveal",
+    file: "cdk/password-reveal/index.ts",
+    runsOn: "browser",
+    summary: "An edge that uncovers the letters of a password in its field.",
+  },
+  {
+    entry: "@rivetjs/cdk/search-field/motion",
+    file: "cdk/search-field/motion.ts",
+    runsOn: "browser",
+    summary: "The words of a search leave when it is cleared.",
+  },
+  {
+    entry: "@rivetjs/cdk/code-motion",
+    file: "cdk/code-motion/index.ts",
+    runsOn: "browser",
+    summary: "Digits, frame and result of a code in boxes.",
+  },
+  {
     entry: "@rivetjs/cdk/undo-bar",
     file: "cdk/undo-bar/index.tsx",
     runsOn: "browser",
     summary: "A deleted row folds into a bar with Undo and a clock, and commits exactly once.",
+  },
+  {
+    entry: "@rivetjs/cdk/terminal",
+    file: "cdk/terminal/index.tsx",
+    runsOn: "both",
+    summary: "Output of a command as lines: colour codes, a bound, a stream, and a window that follows its end.",
+  },
+  {
+    entry: "@rivetjs/cdk/branches",
+    file: "cdk/branches/index.tsx",
+    runsOn: "both",
+    summary: "The history of a repository as lines and dots: where everything stands, how it moves, and merging by drag or keys.",
+  },
+  {
+    entry: "@rivetjs/cdk/diff-review",
+    file: "cdk/diff-review/index.tsx",
+    runsOn: "both",
+    summary: "Differences between two texts or in a patch, an answer for each change, and the text that is left.",
+  },
+  {
+    entry: "@rivetjs/cdk/answer-versions",
+    file: "cdk/answer-versions/index.tsx",
+    runsOn: "browser",
+    summary: "One of several texts in the same place: the old one leaves to one side, the next one comes from the other.",
   },
   {
     entry: "@rivetjs/cdk/story-viewer",
@@ -403,6 +487,12 @@ export const entries: ApiEntryConfig[] = [
     file: "cdk/home-plan/index.tsx",
     runsOn: "both",
     summary: "A home from above or in 3D on a canvas: light that walls stop, a finger that turns it, rooms to go into.",
+  },
+  {
+    entry: "@rivetjs/cdk/home-plan/house",
+    file: "cdk/home-plan/house.ts",
+    runsOn: "browser",
+    summary: "The same for a house: floors that slide, all of them at once, stairs, drawings of your own and zoom.",
   },
   {
     entry: "@rivetjs/cdk/watering",
@@ -800,6 +890,12 @@ export const entries: ApiEntryConfig[] = [
     file: "cdk/sidebar/index.tsx",
     runsOn: "both",
     summary: "SidebarProvider, Sidebar and parts, useSidebar (shadcn/ui Sidebar port).",
+  },
+  {
+    entry: "@rivetjs/cdk/sidebar/pages",
+    file: "cdk/sidebar/pages.tsx",
+    runsOn: "both",
+    summary: "SidebarPages, SidebarPage and useSidebarPages alone, without the rest of the sidebar.",
   },
   {
     entry: "@rivetjs/cdk/sidebar/state",

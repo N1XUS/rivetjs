@@ -6,31 +6,32 @@ export const head = { title: "ContextMenu: Usage" };
 
 // #region demo
 export function Basic() {
-  const last = signal("none");
+  const last = signal("");
   return (
     <div id="cm-basic" class="flex flex-col items-center gap-3">
       <ContextMenu>
-        <ContextMenu.Trigger class="flex h-40 w-72 items-center justify-center rounded-2xl border border-dashed border-border text-sm text-muted select-none">
-          Right click here
+        <ContextMenu.Trigger class="flex h-40 w-72 flex-col items-center justify-center gap-0.5 rounded-2xl border border-dashed border-border text-sm text-muted select-none">
+          <span class="font-medium text-foreground">Floor plan.pdf</span>
+          <span>Right click or hold</span>
         </ContextMenu.Trigger>
         <ContextMenu.Popover>
-          <ContextMenu.Menu aria-label="Actions" onAction={(key) => last.set(String(key))}>
-            <ContextMenu.Item id="back" shortcut="command+[">
-              Back
+          <ContextMenu.Menu aria-label="Floor plan.pdf" onAction={(key) => last.set(String(key))}>
+            <ContextMenu.Item id="open" shortcut="command+O">
+              Open
             </ContextMenu.Item>
-            <ContextMenu.Item id="forward" shortcut="command+]">
-              Forward
+            <ContextMenu.Item id="copy" shortcut="command+C">
+              Copy
             </ContextMenu.Item>
-            <ContextMenu.Item id="reload" shortcut="command+R">
-              Reload
+            <ContextMenu.Item id="rename" shortcut="command+E">
+              Rename
             </ContextMenu.Item>
             <ContextMenu.Separator />
-            <ContextMenu.Item id="inspect">Inspect</ContextMenu.Item>
+            <ContextMenu.Item id="remove">Remove</ContextMenu.Item>
           </ContextMenu.Menu>
         </ContextMenu.Popover>
       </ContextMenu>
-      <p id="cm-basic-last" class="text-sm text-muted">
-        Last action: {last}
+      <p id="cm-basic-last" class="min-h-5 text-sm text-muted">
+        {last() && `Last action: ${last()}`}
       </p>
     </div>
   );

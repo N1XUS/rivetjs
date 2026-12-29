@@ -22,7 +22,7 @@ export function LoadingState() {
       {({ isPending }) => (
         <>
           {isPending() ? <Spinner color="current" size="sm" /> : <Icon icon={Paperclip} size={16} />}
-          {isPending() ? "Uploading..." : "Upload File"}
+          {isPending() ? "Uploading..." : "Upload file"}
         </>
       )}
     </Button>

@@ -1,12 +1,12 @@
-// Rivet-authored demo (AppLayout is a Rivet addition, own content).
 import { Icon } from "@rivetjs/kit/icon";
-import { ChartColumn, ChevronsUpDown, CreditCard, House, LogOut, Settings, User, Users } from "lucide";
+import { ChartColumn, ChevronsUpDown, CreditCard, Hexagon, House, LogOut, Settings, User, Users } from "lucide";
 import { AppLayout } from "@rivetjs/ui/app-layout";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Dropdown } from "@rivetjs/ui/dropdown";
 import { Kpi } from "@rivetjs/ui/kpi";
 import { KpiGroup } from "@rivetjs/ui/kpi-group";
 import { Label } from "@rivetjs/ui/label";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "AppLayout: Inset dashboard" };
@@ -30,8 +30,8 @@ function UserMenu() {
       <Sidebar.MenuItem>
         <Dropdown>
           <Sidebar.MenuButton id="aid-user" size="lg" aria-label="Account menu">
-            <Avatar size="sm" color="accent">
-              <Avatar.Fallback>JR</Avatar.Fallback>
+            <Avatar size="sm">
+              <Avatar.Fallback name="Jonah Reyes" />
             </Avatar>
             <span class="flex flex-col leading-tight">
               <span class="font-medium">Jonah Reyes</span>
@@ -64,16 +64,13 @@ function UserMenu() {
 function AppSidebar() {
   return (
     <Sidebar>
-      <Sidebar.Header>
-        <span class="px-2 text-sm font-semibold in-data-[collapsible=icon]:hidden">Northwind</span>
-      </Sidebar.Header>
       <Sidebar.Content>
         <Sidebar.Group>
           <Sidebar.GroupLabel>Overview</Sidebar.GroupLabel>
           <Sidebar.Menu>
             {LINKS.map((link, i) => (
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#" isCurrent={i === 0} tooltip={link.label}>
+                <Sidebar.MenuButton href="#" isCurrent={i === 0}>
                   <Icon icon={link.icon} size={16} />
                   <span>{link.label}</span>
                 </Sidebar.MenuButton>
@@ -89,9 +86,37 @@ function AppSidebar() {
   );
 }
 
+const CUSTOMERS = [
+  ["Halden Logistics", "$9,400"],
+  ["Pine & Partners", "$7,150"],
+  ["Studio Marel", "$5,900"],
+];
+
+const INVOICES = [
+  ["1048, Studio Marel", "$1,900"],
+  ["1047, Halden Logistics", "$2,350"],
+  ["1046, Pine & Partners", "$780"],
+];
+
+function Figures(props: { title: string; rows: string[][] }) {
+  return (
+    <section>
+      <h2 class="text-sm font-semibold">{props.title}</h2>
+      <ul class="mt-1 divide-y divide-separator text-sm">
+        {props.rows.map(([name, amount]) => (
+          <li class="flex justify-between gap-4 py-3">
+            <span class="min-w-0 truncate">{name}</span>
+            <span class="text-muted tabular-nums">{amount}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Dashboard() {
   return (
-    <div class="flex flex-col gap-6 p-6">
+    <div class="flex flex-col gap-6 px-4 py-6 md:px-6">
       <h1 class="text-xl font-semibold">Dashboard</h1>
       <KpiGroup id="aid-kpis">
         {METRICS.map((metric, i) => (
@@ -110,8 +135,8 @@ function Dashboard() {
         ))}
       </KpiGroup>
       <div class="grid gap-4 md:grid-cols-2">
-        <div class="h-40 rounded-xl bg-surface-secondary" />
-        <div class="h-40 rounded-xl bg-surface-secondary" />
+        <Figures title="Top customers" rows={CUSTOMERS} />
+        <Figures title="Newest invoices" rows={INVOICES} />
       </div>
     </div>
   );
@@ -120,20 +145,19 @@ function Dashboard() {
 // #region demo
 export function AppLayoutInsetDashboard() {
   return (
-    <AppLayout
-      id="app-layout-inset-dashboard"
-      sidebarVariant="inset"
-      sidebarCollapsible="offcanvas"
-      sidebar={() => <AppSidebar />}
-      navbar={() => (
-        <>
-          <AppLayout.MenuToggle />
-          <Sidebar.Trigger id="aid-trigger" />
-          <span class="flex-1 text-sm font-medium">Dashboard</span>
-        </>
-      )}
-    >
-      <Dashboard />
+    <AppLayout id="app-layout-inset-dashboard" variant="inset" collapsible="offcanvas">
+      <Navbar>
+        <Sidebar.Trigger id="aid-trigger" />
+        <Navbar.Brand>
+          <Icon icon={Hexagon} size={16} />
+          <span>Northwind</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Dashboard</AppLayout.Title>
+      </Navbar>
+      <AppSidebar />
+      <AppLayout.Page>
+        <Dashboard />
+      </AppLayout.Page>
     </AppLayout>
   );
 }

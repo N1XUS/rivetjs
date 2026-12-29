@@ -5,7 +5,7 @@ export const head = { title: "Button: Render Function" };
 
 // #region demo
 export function RenderFunction() {
-  return <Button render={(props, { isPressed }) => <button {...props} data-custom={isPressed() ? "pressed" : "bar"} />}>Press me</Button>;
+  return <Button render={(props, { isPressed }) => <button {...props} data-custom={isPressed() ? "pressed" : "bar"} />}>Save changes</Button>;
 }
 // #endregion
 

@@ -62,14 +62,16 @@ Rivet addition: without children, `label`, `description`, `errorMessage` and `pl
 
 The NumberField component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=number-field-variants}
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=number-field-on-surface}
 
@@ -215,8 +217,8 @@ Rivet UI follows the [BEM](https://getbem.com/) methodology to ensure component 
 
 #### Variant Classes
 
-- `.number-field--primary` – Primary variant with shadow (default)
-- `.number-field--secondary` – Secondary variant without shadow, suitable for use in surfaces
+- `.number-field--primary` – White with a shadow on every ground
+- `.number-field--secondary` – Grey without a shadow on every ground
 
 > **Note:** Child components ([Label](/components/label/), [Description](/components/description/), [FieldError](/components/field-error/)) have their own CSS classes and styling. See their respective documentation for customization options.
 
@@ -243,22 +245,22 @@ NumberField inherits all props from React Aria's [NumberField](https://react-spe
 
 #### Base Props
 
-| Prop           | Type                                                                     | Default     | Description                                                                                                                                                        |
-| -------------- | ------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `children`     | `Content \| (values: NumberFieldRenderProps) => Content`                 | -           | Child components (Label, Group, Input, etc.) or render function.                                                                                                   |
-| `label`        | `Content`                                                                | -           | Shorthand (no children): the Label content.                                                                                                                        |
-| `description`  | `Content`                                                                | -           | Shorthand (no children): a Description under the group.                                                                                                            |
-| `errorMessage` | `Content \| (values: FieldErrorRenderProps) => Content`                  | -           | Shorthand (no children): the FieldError content, shown while invalid.                                                                                              |
-| `placeholder`  | `string`                                                                 | -           | Shorthand (no children): the input's placeholder.                                                                                                                  |
-| `class`        | `string \| (values: NumberFieldRenderProps) => string`                   | -           | CSS classes for styling, supports render props.                                                                                                                    |
-| `style`        | `StyleObject \| (values: NumberFieldRenderProps) => StyleObject`         | -           | Inline styles, supports render props.                                                                                                                              |
-| `fullWidth`    | `boolean`                                                                | `false`     | Whether the number field should take full width of its container                                                                                                   |
-| `id`           | `string`                                                                 | -           | The element's unique identifier.                                                                                                                                   |
-| `variant`      | `"primary" \| "secondary"`                                               | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `isAnimated`   | `boolean`                                                                | `true`      | Rivet: digits roll on a step, a held button counts faster and faster. `false`: plain steps. Read once at mount.                                                    |
-| `isScrubbable` | `boolean`                                                                | `false`     | Rivet: the label can be pulled sideways. Read once at mount.                                                                                                       |
-| `valueLabel`   | `(value: number) => string \| undefined`                                 | -           | Rivet: words for a value, announced on a step.                                                                                                                     |
-| `render`       | `DOMRenderFunction<keyof JSX.IntrinsicElements, NumberFieldRenderProps>` | -           | Overrides the default DOM element with a custom render function.                                                                                                   |
+| Prop           | Type                                                                     | Default   | Description                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`     | `Content \| (values: NumberFieldRenderProps) => Content`                 | -         | Child components (Label, Group, Input, etc.) or render function.                                                                                     |
+| `label`        | `Content`                                                                | -         | Shorthand (no children): the Label content.                                                                                                          |
+| `description`  | `Content`                                                                | -         | Shorthand (no children): a Description under the group.                                                                                              |
+| `errorMessage` | `Content \| (values: FieldErrorRenderProps) => Content`                  | -         | Shorthand (no children): the FieldError content, shown while invalid.                                                                                |
+| `placeholder`  | `string`                                                                 | -         | Shorthand (no children): the input's placeholder.                                                                                                    |
+| `class`        | `string \| (values: NumberFieldRenderProps) => string`                   | -         | CSS classes for styling, supports render props.                                                                                                      |
+| `style`        | `StyleObject \| (values: NumberFieldRenderProps) => StyleObject`         | -         | Inline styles, supports render props.                                                                                                                |
+| `fullWidth`    | `boolean`                                                                | `false`   | Whether the number field should take full width of its container                                                                                     |
+| `id`           | `string`                                                                 | -         | The element's unique identifier.                                                                                                                     |
+| `variant`      | `"primary" \| "secondary"`                                               | by ground | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
+| `isAnimated`   | `boolean`                                                                | `true`    | Rivet: digits roll on a step, a held button counts faster and faster. `false`: plain steps. Read once at mount.                                      |
+| `isScrubbable` | `boolean`                                                                | `false`   | Rivet: the label can be pulled sideways. Read once at mount.                                                                                         |
+| `valueLabel`   | `(value: number) => string \| undefined`                                 | -         | Rivet: words for a value, announced on a step.                                                                                                       |
+| `render`       | `DOMRenderFunction<keyof JSX.IntrinsicElements, NumberFieldRenderProps>` | -         | Overrides the default DOM element with a custom render function.                                                                                     |
 
 #### Value Props
 
@@ -356,10 +358,10 @@ NumberField.Group inherits props from React Aria's [Group](https://react-spectru
 
 NumberField.Input inherits props from React Aria's [Input](https://react-spectrum.adobe.com/react-aria/Input.html) component.
 
-| Prop      | Type                       | Default     | Description                                                                                                                                                    |
-| --------- | -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `class`   | `string`                   | -           | CSS classes for styling.                                                                                                                                       |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visual variant of the input. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| Prop      | Type                       | Default   | Description                                                                                                                                      |
+| --------- | -------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `class`   | `string`                   | -         | CSS classes for styling.                                                                                                                         |
+| `variant` | `"primary" \| "secondary"` | by ground | Visual variant of the input. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
 
 #### NumberField.IncrementButton Props
 

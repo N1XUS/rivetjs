@@ -17,7 +17,7 @@ export function ThisWeek() {
         <Card.Title>This week</Card.Title>
       </Card.Header>
       <Card.Content>
-        <TransactionRow.List class="-mx-2.5">
+        <TransactionRow.List class="-mx-2.5 -mb-2.5">
           <TransactionRow title="Green Corner" description="Today, 09:12" amount={-1265} currency="EUR" image={oranges.src}>
             <TransactionRow.Detail label="Oranges, 2 kg">€5.80</TransactionRow.Detail>
             <TransactionRow.Detail label="Bread, eggs">€6.85</TransactionRow.Detail>

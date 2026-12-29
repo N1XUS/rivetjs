@@ -63,7 +63,7 @@ export function Controlled() {
       </RangeCalendar>
 
       <Description class="text-center">
-        <TextSwap animation="status">{`Selected range: ${value() ? `${value()!.start} to ${value()!.end}` : "none"}`}</TextSwap>
+        <TextSwap animation="status">{value() ? `Selected range: ${value()!.start} to ${value()!.end}` : "No dates selected"}</TextSwap>
       </Description>
 
       <div class="flex gap-2">
@@ -87,7 +87,7 @@ export function Controlled() {
             focusedDate.set("2025-12-20");
           }}
         >
-          Set Holidays
+          Set holidays
         </Button>
         <Button size="sm" variant="tertiary" onPress={() => value.set(null)}>
           Clear

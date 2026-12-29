@@ -29,10 +29,10 @@ export function Controlled() {
       </ColorField>
       <div class="flex gap-2">
         <Button variant="tertiary" onPress={() => value.set("#EF4444")}>
-          Set Red
+          Set red
         </Button>
         <Button variant="tertiary" onPress={() => value.set("#10B981")}>
-          Set Green
+          Set green
         </Button>
         <Button variant="tertiary" onPress={() => value.set(null)}>
           Clear

@@ -48,7 +48,7 @@ You render the state, the deck moves what changed:
 | `data-gone="left \| right"` | Set it in `onSwipe`. Keep the card on the page until `onLeft`.                                           |
 | `data-gone` taken away      | The card comes back from where it is. A card that is rendered again comes back from the side it went to. |
 
-The deck sets `data-swiping` on a face under the finger or in flight. Put `will-change` there.
+The deck sets `data-swiping` on a face under the finger or in flight. Put `will-change` there. Without a `data-deck-face` the first child of the card is moved. You may render what is in a card again at any time.
 
 ## Attach
 
@@ -96,12 +96,13 @@ Keep the cards in the order of your data. A card that moves within the page woul
 
 ## Options
 
-| Option                    | Default | Behavior                                      |
-| ------------------------- | ------- | --------------------------------------------- |
-| `onSwipe(key, direction)` | -       | A card was thrown, by a finger or by `swipe`. |
-| `onLeft(key)`             | -       | It is out of sight. Take it off the page.     |
-| `isDisabled`              | `false` | Cards stay where they are.                    |
-| `isSilent`                | `false` | No vibration at the mark.                     |
+| Option                      | Default | Behavior                                                                                                             |
+| --------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| `onSwipe(key, direction)`   | -       | A card was thrown, by a finger or by `swipe`.                                                                        |
+| `onLeft(key)`               | -       | It is out of sight. Take it off the page.                                                                            |
+| `onProgress(progress, key)` | -       | How far a card is, on every frame: `-1` goes to the left, `1` to the right. Also `--card-deck-progress` on the card. |
+| `isDisabled`                | `false` | Cards stay where they are.                                                                                           |
+| `isSilent`                  | `false` | No vibration at the mark.                                                                                            |
 
 Options are read when they are needed, so getters stay live.
 

@@ -9,16 +9,7 @@ import { Archive, MailOpen, Trash2 } from "lucide";
 export const head = { title: "SwipeActions: Inbox with undo" };
 
 // #region demo
-interface Mail {
-  id: string;
-  from: string;
-  initials: string;
-  subject: string;
-  time: string;
-  isUnread: boolean;
-}
-
-const MAILS: Mail[] = [
+const MAILS = [
   { id: "nora", from: "Nora Berg", initials: "NB", subject: "Photos from the workshop", time: "09:41", isUnread: true },
   { id: "tom", from: "Tom Hale", initials: "TH", subject: "Can we move Thursday to ten?", time: "08:15", isUnread: true },
   { id: "print", from: "Print shop", initials: "PS", subject: "Your posters are ready", time: "Tue", isUnread: false },
@@ -31,7 +22,7 @@ export function Inbox() {
   const mails = signal(MAILS);
 
   // The row has left the screen by the time this runs: take it out of the data, and offer the way back.
-  const remove = (mail: Mail, title: string) => {
+  const remove = (mail: (typeof MAILS)[number], title: string) => {
     const before = mails();
     mails.set(before.filter((m) => m.id !== mail.id));
     const key = queue.add({
@@ -46,7 +37,7 @@ export function Inbox() {
       },
     });
   };
-  const toggleRead = (mail: Mail) => mails.set(mails().map((m) => (m.id === mail.id ? { ...m, isUnread: !m.isUnread } : m)));
+  const toggleRead = (mail: (typeof MAILS)[number]) => mails.set(mails().map((m) => (m.id === mail.id ? { ...m, isUnread: !m.isUnread } : m)));
 
   return (
     <section class="w-full max-w-sm">

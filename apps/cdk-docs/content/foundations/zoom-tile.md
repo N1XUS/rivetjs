@@ -37,6 +37,8 @@ The parts are found by attribute. The handle lies over the content and takes the
 }
 ```
 
+Optional: `<div data-zoom-overlay hidden>` in the tile. It lies over the window while the content stays big. Give it `position: absolute; inset: 0; pointer-events: none`, and `pointer-events: auto` to its buttons and links: only they take a press.
+
 While it is away, the content is in a layer at the end of the body: `[data-zoom-layer] > [data-zoom-backdrop]`. Style them with `layerClass` and `backdropClass`.
 
 ## Attach
@@ -101,5 +103,5 @@ The content is moved, not copied: a canvas keeps its drawing and a chart its sta
 ## Accessibility
 
 - The handle is a button; Enter and Space are a `click` without a pointer and open at once.
-- While it is big, Escape, a press on the backdrop, scrolling and leaving the handle with Tab bring it back.
+- While it is big, Escape, a press on the backdrop, scrolling and leaving the handle with Tab bring it back. With an overlay, Tab goes round between the handle and its controls.
 - With reduced motion it is there or back without flying.

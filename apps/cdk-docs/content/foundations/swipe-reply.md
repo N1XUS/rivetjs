@@ -42,7 +42,7 @@ export function Message(props: { text: string; onReply: () => void }) {
         <Show when={reaction()}>
           {(id) => (
             <span data-reaction-badge={id()} class="message__reaction">
-              <Icon icon={Heart} size={16} aria-label="Heart" />
+              <Icon icon={Heart} size={16} aria-label="Heart" data-reaction-icon="" />
             </span>
           )}
         </Show>
@@ -56,7 +56,7 @@ export function Message(props: { text: string; onReply: () => void }) {
       <Show when={isOpen()}>
         <div data-reaction-bar="" class="message__bar" role="toolbar" aria-label="Reactions">
           <button type="button" data-reaction="heart" aria-label="Heart" onClick={(event) => attach()?.pick(event.currentTarget)}>
-            <Icon icon={Heart} />
+            <Icon icon={Heart} data-reaction-icon="" />
           </button>
         </div>
       </Show>
@@ -101,6 +101,30 @@ The message follows the finger for 72 px, then less and less. From 56 px on lett
 - Slide to a reaction and let go, or let go first and tap.
 - The picked icon jumps from the bar to `[data-reaction-badge]` and lands with two hops.
 - Picking the reaction that is there already calls `onReact(null)`.
+
+| Attribute                    | On                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| `data-reaction="<id>"`       | A button of the bar. `aria-pressed="true"` when it is the one on the message.  |
+| `data-reaction-icon`         | What flies: an icon, an emoji, a picture. In the button and in the badge.      |
+| `data-reaction-more`         | Another button in the bar. Letting go on it clicks it.                         |
+| `data-reaction-badge="<id>"` | The reaction on the message.                                                   |
+| `data-reaction-count="<id>"` | One reaction with its number, when several people react. The icon lands on it. |
+| `data-reaction-plate`        | In a count: the shape behind the one that is yours. Optional.                  |
+| `data-reaction-pill`         | In the row of counts: the shape around all of them. Optional.                  |
+
+The buttons may have any width and any order. The finger takes the nearest one.
+
+A row of counts moves with `reactionCounts`: the shape behind yours glides to the next one, the row grows and shrinks. Call `note()` before you write the change and `go()` after it.
+
+```ts
+import { reactionCounts } from "@rivetjs/cdk/swipe-reply";
+
+const motion = reactionCounts(() => document.querySelector<HTMLElement>("#counts"));
+
+motion.note();
+render(counts);
+motion.go();
+```
 
 ## Options
 

@@ -11,7 +11,7 @@ export const head = { title: "Command: Usage" };
 // #region demo
 export function Basic() {
   const open = signal(false);
-  const ran = signal("nothing yet");
+  const ran = signal("");
   return (
     <div id="cmd-basic" class="flex flex-col items-center gap-3">
       <Command isOpen={open}>
@@ -85,8 +85,8 @@ export function Basic() {
           </Command.Container>
         </Command.Backdrop>
       </Command>
-      <p id="cmd-basic-ran" class="text-sm text-muted">
-        Ran: {ran}
+      <p id="cmd-basic-ran" class="min-h-5 text-sm text-muted">
+        {ran() && `Ran: ${ran()}`}
       </p>
     </div>
   );

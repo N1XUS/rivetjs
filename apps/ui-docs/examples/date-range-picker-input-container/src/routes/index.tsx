@@ -22,10 +22,10 @@ function PopoverTimes(props: { state: DateRangePickerState }) {
   return (
     <div class="flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <Label>Start Time</Label>
+        <Label>Start time</Label>
         <TimeField
           shouldForceLeadingZeros
-          aria-label="Start Time"
+          aria-label="Start time"
           granularity="second"
           hourCycle={12}
           value={start}
@@ -37,10 +37,10 @@ function PopoverTimes(props: { state: DateRangePickerState }) {
         </TimeField>
       </div>
       <div class="flex items-center justify-between">
-        <Label>End Time</Label>
+        <Label>End time</Label>
         <TimeField
           shouldForceLeadingZeros
-          aria-label="End Time"
+          aria-label="End time"
           granularity="second"
           hourCycle={12}
           value={end}

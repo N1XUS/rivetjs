@@ -38,7 +38,7 @@ export function CustomAnimations() {
       description:
         "Physics-based elastic scaling. Simulates a high-damping spring system with fast transient response and prolonged settling time. Ideal for Modals and Popovers.",
       icon: "gravity-ui:sparkles" as const,
-      name: "Kinematic Scale",
+      name: "Kinematic scale",
     },
     {
       classNames: {
@@ -64,7 +64,7 @@ export function CustomAnimations() {
       description:
         "Simulates movement through a medium with fluid resistance. Eliminates mechanical linearity for a natural, grounded feel. Perfect for Bottom Sheets or Toasts.",
       icon: "gravity-ui:arrow-up-from-line" as const,
-      name: "Fluid Slide",
+      name: "Fluid slide",
     },
   ];
 
@@ -81,7 +81,7 @@ export function CustomAnimations() {
                   <Modal.Icon class="bg-default text-foreground">
                     <Icon icon={iconMap[icon]} class="size-5" />
                   </Modal.Icon>
-                  <Modal.Heading>{name} Animation</Modal.Heading>
+                  <Modal.Heading>{name} animation</Modal.Heading>
                 </Modal.Header>
                 <Modal.Body>
                   <p class="mt-1">{description}</p>
@@ -90,7 +90,7 @@ export function CustomAnimations() {
                   <Button slot="close" variant="tertiary">
                     Close
                   </Button>
-                  <Button slot="close">Try Again</Button>
+                  <Button slot="close">Try again</Button>
                 </Modal.Footer>
               </Modal.Dialog>
             </Modal.Container>

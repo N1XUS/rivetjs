@@ -1,4 +1,3 @@
-// Rivet-authored ChatTool demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { ChatTool, ChatToolGroup } from "@rivetjs/ui/chat-tool";
 
 export const head = { title: "ChatTool: Grouped" };

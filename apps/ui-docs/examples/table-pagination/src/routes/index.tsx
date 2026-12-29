@@ -15,27 +15,27 @@ const columns = [
 ];
 
 const users = [
-  { email: "kate@acme.com", id: 1, name: "Kate Moore", role: "CEO", status: "Active" },
-  { email: "john@acme.com", id: 2, name: "John Smith", role: "CTO", status: "Active" },
-  { email: "sara@acme.com", id: 3, name: "Sara Johnson", role: "CMO", status: "On Leave" },
-  { email: "michael@acme.com", id: 4, name: "Michael Brown", role: "CFO", status: "Active" },
+  { email: "kate@example.com", id: 1, name: "Kate Moore", role: "CEO", status: "Active" },
+  { email: "john@example.com", id: 2, name: "John Smith", role: "CTO", status: "Active" },
+  { email: "sara@example.com", id: 3, name: "Sara Johnson", role: "CMO", status: "On Leave" },
+  { email: "michael@example.com", id: 4, name: "Michael Brown", role: "CFO", status: "Active" },
   {
-    email: "emily@acme.com",
+    email: "emily@example.com",
     id: 5,
     name: "Emily Davis",
     role: "Product Manager",
     status: "Inactive",
   },
-  { email: "davis@acme.com", id: 6, name: "Davis Wilson", role: "Lead Designer", status: "Active" },
+  { email: "davis@example.com", id: 6, name: "Davis Wilson", role: "Lead Designer", status: "Active" },
   {
-    email: "olivia@acme.com",
+    email: "olivia@example.com",
     id: 7,
     name: "Olivia Martinez",
     role: "Frontend Engineer",
     status: "Active",
   },
   {
-    email: "james@acme.com",
+    email: "james@example.com",
     id: 8,
     name: "James Taylor",
     role: "Backend Engineer",

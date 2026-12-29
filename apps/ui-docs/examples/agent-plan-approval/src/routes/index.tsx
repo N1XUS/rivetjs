@@ -43,7 +43,8 @@ function ReleasePlan() {
         title="Publish version 4.2?"
         description="312 tests pass. 6 packages will be public."
         approveLabel="Publish"
-        result={(status) => (status === "approved" ? "Approved: publish version 4.2" : "Not published")}
+        result={(status) => (status === "approved" ? "Approved" : "Not published")}
+        resultDescription="Version 4.2, 6 packages"
         onApprove={approve}
         onReject={() => publish.set("failed")}
       />

@@ -13,7 +13,7 @@ const uploadFile = (): Promise<{ filename: string; size: number }> => {
 
 const createEvent = (): Promise<never> => {
   return new Promise<never>((_, reject) => {
-    setTimeout(() => reject(new Error("Network error. Please try again.")), 2000);
+    setTimeout(() => reject(new Error("Network error. Try again.")), 2000);
   });
 };
 
@@ -31,7 +31,7 @@ const saveData = (): Promise<{ count: number }> => {
 
 const fetchUser = (): Promise<{ name: string; email: string }> => {
   return new Promise<{ name: string; email: string }>((resolve) => {
-    setTimeout(() => resolve({ email: "john@example.com", name: "John Doe" }), 2000);
+    setTimeout(() => resolve({ email: "ines@example.com", name: "Ines Halloran" }), 2000);
   });
 };
 
@@ -103,7 +103,7 @@ export function PromiseDemo() {
       {/* Manual Loading Section */}
       <div class="w-full space-y-3">
         <div class="text-center">
-          <h3 class="text-sm font-medium">Manual Loading State</h3>
+          <h3 class="text-sm font-medium">Manual loading state</h3>
           <p class="text-xs text-muted">Manually control loading state with isLoading prop</p>
         </div>
         <div class="flex w-full flex-wrap items-center justify-center gap-4">
@@ -112,7 +112,7 @@ export function PromiseDemo() {
             variant="secondary"
             onPress={() => {
               const loadingId = toast("Uploading file...", {
-                description: "Please wait while we upload your file",
+                description: "Wait while we upload your file",
                 isLoading: true,
                 timeout: 0,
               });
@@ -157,7 +157,7 @@ export function PromiseDemo() {
 
               setTimeout(() => {
                 toast.update(loadingId, "Failed to save", {
-                  description: "Please try again",
+                  description: "Try again",
                   variant: "danger",
                 });
               }, 2000);

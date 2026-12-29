@@ -14,17 +14,16 @@ export function Colours() {
   return (
     <div class="flex flex-col items-center gap-4">
       <div id="holds" class="flex max-w-md flex-wrap justify-center gap-3">
-        <HoldButton color="default" icon={<Icon icon={Archive} />} hintLabel="Hold to archive" doneLabel="Archived" onHold={() => last.set("Archived")}>
+        <HoldButton color="default" icon={<Icon icon={Archive} />} labels={{ hint: "Hold to archive", done: "Archived" }} onHold={() => last.set("Archived")}>
           Archive all
         </HoldButton>
-        <HoldButton color="accent" icon={<Icon icon={Send} />} hintLabel="Hold to send" doneLabel="Sent" onHold={() => last.set("Sent to 240 people")}>
+        <HoldButton color="accent" icon={<Icon icon={Send} />} labels={{ hint: "Hold to send", done: "Sent" }} onHold={() => last.set("Sent to 240 people")}>
           Send to everyone
         </HoldButton>
         <HoldButton
           color="success"
           icon={<Icon icon={Rocket} />}
-          hintLabel="Hold to publish"
-          doneLabel="Live"
+          labels={{ hint: "Hold to publish", done: "Live" }}
           onHold={async () => {
             await wait(900);
             last.set("The new version is live");
@@ -32,10 +31,10 @@ export function Colours() {
         >
           Publish
         </HoldButton>
-        <HoldButton color="warning" icon={<Icon icon={Power} />} hintLabel="Hold to restart" doneLabel="Restarted" onHold={() => last.set("Restarted")}>
+        <HoldButton color="warning" icon={<Icon icon={Power} />} labels={{ hint: "Hold to restart", done: "Restarted" }} onHold={() => last.set("Restarted")}>
           Restart server
         </HoldButton>
-        <HoldButton color="danger" icon={<Icon icon={Trash2} />} hintLabel="Hold to delete" doneLabel="Deleted" onHold={() => last.set("Deleted")}>
+        <HoldButton color="danger" icon={<Icon icon={Trash2} />} labels={{ hint: "Hold to delete", done: "Deleted" }} onHold={() => last.set("Deleted")}>
           Delete all
         </HoldButton>
       </div>

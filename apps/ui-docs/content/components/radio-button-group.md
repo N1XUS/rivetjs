@@ -6,7 +6,7 @@ status: experimental
 related: [components/radio-group, components/checkbox-button-group, components/segment]
 ---
 
-`RadioButtonGroup` shows one option out of a few (plan, delivery speed, payment method) as cards: the whole card is the click target, the selected card gets an accent border, and an optional indicator marks the state in the corner. Behaviour is the [cdk RadioGroup](site:cdk/components/radio-group/) with native inputs, so it works before any JavaScript loads and submits with plain forms.
+`RadioButtonGroup` shows one option out of a few (plan, delivery speed, payment method) as cards: the whole card is the click target, the selected card gets an accent border that glides over from the last choice, and an optional indicator marks the state in the corner. Behaviour is the [cdk RadioGroup](site:cdk/components/radio-group/) with native inputs, so it works before any JavaScript loads and submits with plain forms.
 
 ## Usage
 
@@ -74,9 +74,9 @@ Pass a two-way `Signal<string | null>` as `value`: the group writes the new sele
 
 ::example{id=radio-button-group-disabled}
 
-### Grid Layout
+### Layout
 
-`layout="grid"` lays the cards out in equal columns (auto-fill, 12rem minimum); set your own `grid-cols-*` on `class` for a fixed count.
+`layout="inline"` (the default) puts short choices side by side in equal columns. Set `grid-cols-*` on `class` for a fixed count, or `--radio-button-group-column` for another narrowest column. `layout="block"` puts longer choices one under another over the full width, with the mark on the middle line.
 
 ::example{id=radio-button-group-grid}
 
@@ -114,7 +114,7 @@ Put a [`PressableFeedback.Ripple`](pressable-feedback.md#standalone-ripple) firs
 
 Rivet-authored, in the vendored format (`@rivetjs/ui/styles` includes them):
 
-- `.radio-button-group` - The group. Modifiers `.radio-button-group--flex` (wrapping row) / `.radio-button-group--grid` (equal columns). The group `Label`, `Description` and `FieldError` span the full row.
+- `.radio-button-group` - The group. Modifiers `.radio-button-group--inline` (equal columns) / `.radio-button-group--block` (full-width rows). The group `Label`, `Description` and `FieldError` span the full row.
 - `.radio-button-group__field` - The item wrapper (stretches the card in its cell).
 - `.radio-button-group__item` - The card (`label`): surface, border, hover tint, accent border + ring when selected, focus ring on keyboard focus, disabled.
 - `.radio-button-group__indicator` - Corner mark (a radio dot); with custom children only positioned and tinted.
@@ -132,17 +132,17 @@ See the [full module API](/api/rivetjs/ui/radio-button-group/) for every named e
 
 ### RadioButtonGroup
 
-| Prop           | Type                                       | Default  | Description                                 |
-| -------------- | ------------------------------------------ | -------- | ------------------------------------------- |
-| `layout`       | `"flex"` \| `"grid"`                       | `"flex"` | Card layout                                 |
-| `value`        | `string \| null \| Signal<string \| null>` | -        | Selection (controlled; a Signal is two-way) |
-| `defaultValue` | `string`                                   | -        | Initial selection (uncontrolled)            |
-| `onChange`     | `(value: string) => void`                  | -        | Called with the new selection               |
-| `name`         | `string`                                   | -        | Form field name                             |
-| `isDisabled`   | `boolean`                                  | `false`  | Disables every card                         |
-| `isRequired`   | `boolean`                                  | `false`  | Required (native validation)                |
-| `isInvalid`    | `boolean \| (() => boolean)`               | `false`  | Invalid state                               |
-| `class`        | `string` \| render-prop function           | -        | Additional CSS classes                      |
+| Prop           | Type                                       | Default    | Description                                             |
+| -------------- | ------------------------------------------ | ---------- | ------------------------------------------------------- |
+| `layout`       | `"inline"` \| `"block"`                    | `"inline"` | Equal columns side by side, or rows over the full width |
+| `value`        | `string \| null \| Signal<string \| null>` | -          | Selection (controlled; a Signal is two-way)             |
+| `defaultValue` | `string`                                   | -          | Initial selection (uncontrolled)                        |
+| `onChange`     | `(value: string) => void`                  | -          | Called with the new selection                           |
+| `name`         | `string`                                   | -          | Form field name                                         |
+| `isDisabled`   | `boolean`                                  | `false`    | Disables every card                                     |
+| `isRequired`   | `boolean`                                  | `false`    | Required (native validation)                            |
+| `isInvalid`    | `boolean \| (() => boolean)`               | `false`    | Invalid state                                           |
+| `class`        | `string` \| render-prop function           | -          | Additional CSS classes                                  |
 
 ### RadioButtonGroup.Item
 

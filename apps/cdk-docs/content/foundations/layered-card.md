@@ -40,7 +40,7 @@ export function Trip(props: { picture: string; children: Content }) {
         </div>
         <div data-layer-card="" class="layers__card">
           <h2 data-layer-title="">
-            <button type="button" aria-expanded="false" onClick={() => layer?.toggle()}>
+            <button type="button" data-layer-trigger="" aria-expanded="false" onClick={() => layer?.toggle()}>
               Your days
             </button>
           </h2>
@@ -106,10 +106,12 @@ They are read when they are needed, so a getter keeps them live.
 ## Parts
 
 - `[data-layer-view]` scrolls. `[data-layer-back]` is sticky and as high as the view. `[data-layer-card]` comes after it, pulled up by what shows at rest.
-- `[data-layer-title]` holds the button. With `data-away="fold"` on the root it stays in sight when the card goes away.
+- `[data-layer-title]` is the row that sticks. `[data-layer-trigger]` in it is the button that opens and closes: the module keeps its `aria-expanded` and gives it the focus back. Other buttons can stand beside it. With `data-away="fold"` on the root it stays in sight when the card goes away.
 - `[data-layer-ring]` lies above the edge of the card and appears with the pull. Optional.
 - `[data-layer-bar]` lies over the top edge when the card is full. Its height is where full ends. Optional.
-- `[data-layer-close]` gets the focus when the layer comes to the front. Optional.
+- `[data-layer-close]` gets the focus when the layer comes to the front. One in the bar does not. Optional.
+
+While the layer is in front, the children of the card are `inert`. What you made inert yourself stays so afterwards.
 
 On the back layer the module writes `--layered-card-pull` and `--layered-card-reveal`. On the root it sets `data-position`, `data-front`, `data-full`, `data-armed`, `data-refreshing` and `data-moving`. The progress of the scroll is best taken from a CSS scroll timeline; where there is none, the module writes `--layered-card-progress` to the root.
 

@@ -1,4 +1,3 @@
-// Rivet-authored ChainOfThought demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { ChainOfThought } from "@rivetjs/ui/chain-of-thought";
 import { FileText, Globe, Search } from "lucide";
 

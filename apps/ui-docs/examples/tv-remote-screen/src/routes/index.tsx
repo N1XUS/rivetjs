@@ -27,13 +27,18 @@ export function LivingRoom() {
       isPlaying={isPlaying()}
       onPlayPause={(next) => isPlaying.set(next)}
     >
-      <TvRemote.Shelves
-        aria-label="Screen"
-        rows={ROWS}
-        defaultFocused={{ row: 0, column: 1 }}
-        progress={0.38}
-        onOpenChange={(isOpen) => isPlaying.set(isOpen)}
-      />
+      <TvRemote.Screen>
+        <TvRemote.Shelves
+          aria-label="Screen"
+          rows={ROWS}
+          defaultFocused={{ row: 0, column: 1 }}
+          progress={0.38}
+          onOpenChange={(isOpen) => isPlaying.set(isOpen)}
+        />
+      </TvRemote.Screen>
+      <TvRemote.Controls />
+      <TvRemote.Keys />
+      <TvRemote.Status />
     </TvRemote>
   );
 }

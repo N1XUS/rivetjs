@@ -20,7 +20,7 @@ const REACTIONS = [
 ];
 
 export function ReactionPicker() {
-  const picked = signal("none");
+  const picked = signal("");
   return (
     <div class="flex flex-col items-center gap-3">
       <Sheet>
@@ -43,8 +43,8 @@ export function ReactionPicker() {
           </Sheet.Content>
         </Sheet.Backdrop>
       </Sheet>
-      <p class="text-sm text-muted">
-        Reaction: <span id="sheet-emoji-picked">{picked()}</span>
+      <p id="sheet-emoji-picked" class="min-h-5 text-sm text-muted">
+        {picked() && `Reaction: ${picked()}`}
       </p>
     </div>
   );

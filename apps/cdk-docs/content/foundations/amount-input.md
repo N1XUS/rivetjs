@@ -10,7 +10,7 @@ related: [foundations/money, foundations/text-transition, foundations/gestures]
 
 ## Markup
 
-The parts are found by attribute. The value, the number and the field are needed, the others can be left out.
+The parts are found by attribute, in any order and in wrappers of yours. Any of them can be left out, or come later.
 
 ```html
 <div data-amount-input class="amount">
@@ -40,6 +40,8 @@ The parts are found by attribute. The value, the number and the field are needed
   </div>
 </div>
 ```
+
+Put `data-amount-aside` on something of yours that cannot be used while the amount is on its way: it gets `inert` like the keypad.
 
 ```css
 .amount {
@@ -145,7 +147,7 @@ Pass them as getters when they change, and call `refresh()` after it.
 | ------------------------- | -------------------------------------------------------------------- |
 | `amount`, `text`, `state` | What there is now.                                                   |
 | `press(event)`, `input()` | For the handlers above.                                              |
-| `type(key)`               | One key: `"0"` to `"9"`, `"."`, `"back"`.                            |
+| `type(key)`               | One key: `"0"` to `"9"`, `"."`, `"back"`, or several digits: `"00"`. |
 | `take(amount)`            | A whole amount as if it had been typed: a preset, the whole balance. |
 | `show(amount)`            | Shows another amount without a report.                               |
 | `send()`, `close()`       | Sends the amount; closes the result.                                 |

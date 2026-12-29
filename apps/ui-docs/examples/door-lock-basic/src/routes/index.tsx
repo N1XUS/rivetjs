@@ -14,11 +14,11 @@ export function FrontDoor() {
     <DoorLock
       id="door"
       label="Front door"
-      relockAfter={12}
       value={door.value}
       asked={door.asked}
       isUnanswered={door.isUnanswered}
       onChange={(isLocked) => void door.ask(isLocked)}
+      onRetry={() => void door.retry()}
     />
   );
 }

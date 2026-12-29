@@ -17,18 +17,18 @@ export function Variants() {
               <Radio.Control>
                 <Radio.Indicator />
               </Radio.Control>
-              Option 1
+              Pick up in the shop
             </Radio.Content>
-            <Description>Standard styling with default background</Description>
+            <Description>Ready in two hours</Description>
           </Radio>
           <Radio value="option2">
             <Radio.Content>
               <Radio.Control>
                 <Radio.Indicator />
               </Radio.Control>
-              Option 2
+              Send it by post
             </Radio.Content>
-            <Description>Another option with primary styling</Description>
+            <Description>Two to four days</Description>
           </Radio>
         </RadioGroup>
       </div>
@@ -40,18 +40,18 @@ export function Variants() {
               <Radio.Control>
                 <Radio.Indicator />
               </Radio.Control>
-              Option 1
+              Pick up in the shop
             </Radio.Content>
-            <Description>Lower emphasis variant for use in surfaces</Description>
+            <Description>Ready in two hours</Description>
           </Radio>
           <Radio value="option2">
             <Radio.Content>
               <Radio.Control>
                 <Radio.Indicator />
               </Radio.Control>
-              Option 2
+              Send it by post
             </Radio.Content>
-            <Description>Another option with secondary styling</Description>
+            <Description>Two to four days</Description>
           </Radio>
         </RadioGroup>
       </div>

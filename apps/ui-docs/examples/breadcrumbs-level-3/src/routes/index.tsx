@@ -9,7 +9,7 @@ export function BreadcrumbsLevel3() {
     <Breadcrumbs>
       <Breadcrumbs.Item href="#">Home</Breadcrumbs.Item>
       <Breadcrumbs.Item href="#">Category</Breadcrumbs.Item>
-      <Breadcrumbs.Item>Current Page</Breadcrumbs.Item>
+      <Breadcrumbs.Item>Current page</Breadcrumbs.Item>
     </Breadcrumbs>
   );
 }

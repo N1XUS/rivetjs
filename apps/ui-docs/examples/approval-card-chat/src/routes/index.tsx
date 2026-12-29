@@ -34,6 +34,7 @@ function InvoiceChat() {
           approveLabel="Send"
           labels={{ reject: "Do not send", approved: "Sent", rejected: "Not sent" }}
           result={(status) => (status === "approved" ? "38 emails sent" : "No emails sent")}
+          resultDescription="Your November invoice"
           status={status()}
           onApprove={() => status.set("approved")}
           onReject={() => status.set("rejected")}

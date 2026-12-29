@@ -11,9 +11,9 @@ export function FullWidth() {
   return (
     <div class="w-[400px] space-y-4">
       <ComboBox fullWidth>
-        <Label>Favorite Animal</Label>
+        <Label>Favorite animal</Label>
         <ComboBox.InputGroup>
-          <Input placeholder="Search animals..." />
+          <Input placeholder="Search" />
           <ComboBox.Trigger />
         </ComboBox.InputGroup>
         <ComboBox.Popover>

@@ -1,7 +1,7 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/badge/custom-styles.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Badge } from "@rivetjs/ui/badge";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
 
 export const head = { title: "Badge: Tailwind CSS" };
 
@@ -10,8 +10,8 @@ export function CustomStyles() {
   return (
     <Badge.Anchor>
       <Avatar>
-        <Avatar.Image alt="Kate Wilson" src={avatarBlueImage.src} />
-        <Avatar.Fallback>KW</Avatar.Fallback>
+        <Avatar.Image alt="Martha Kelly" src={marthaPhoto.src} />
+        <Avatar.Fallback name="Martha Kelly" />
       </Avatar>
       <Badge class="min-w-5 font-semibold tabular-nums" color="accent" size="sm" variant="soft">
         5

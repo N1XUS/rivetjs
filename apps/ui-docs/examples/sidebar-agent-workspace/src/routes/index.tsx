@@ -1,8 +1,9 @@
-// Rivet-authored demo (Sidebar is a Rivet addition, own content).
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
-import { Archive, FolderGit2, GitBranch, Plus, Settings, SquarePen } from "lucide";
+import { Archive, FolderGit2, GitBranch, Plus, Settings, SquarePen, SquareTerminal } from "lucide";
 import { Chip } from "@rivetjs/ui/chip";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 import { Status } from "@rivetjs/ui/status";
 
@@ -57,8 +58,16 @@ export default function SidebarAgentWorkspace() {
   const currentId = signal("upload-test");
   const task = () => ALL_TASKS.find((t) => t.id === currentId()) ?? ALL_TASKS[0];
   return (
-    <Sidebar.Provider>
-      <Sidebar collapsible="offcanvas">
+    <AppLayout collapsible="offcanvas">
+      <Navbar>
+        <Sidebar.Trigger id="saw-trigger" />
+        <Navbar.Brand href="#">
+          <Icon icon={SquareTerminal} size={16} />
+          <span>Workbench</span>
+        </Navbar.Brand>
+        <AppLayout.Title>{() => task().title}</AppLayout.Title>
+      </Navbar>
+      <Sidebar>
         <Sidebar.Header>
           <Sidebar.Menu>
             <Sidebar.MenuItem>
@@ -115,16 +124,12 @@ export default function SidebarAgentWorkspace() {
             </Sidebar.MenuItem>
           </Sidebar.Menu>
         </Sidebar.Footer>
-        <Sidebar.Rail />
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 border-b border-separator px-4">
-          <Sidebar.Trigger id="saw-trigger" />
-          <h1 id="saw-title" class="min-w-0 truncate text-sm font-medium">
+      <AppLayout.Page>
+        <div class="flex flex-col gap-4 p-6 text-sm">
+          <h1 id="saw-title" class="text-xl font-semibold">
             {() => task().title}
           </h1>
-        </header>
-        <div class="flex flex-col gap-4 p-6 text-sm">
           <div class="flex flex-wrap items-center gap-3 text-muted">
             <span id="saw-repo">{() => task().repo}</span>
             <span class="flex items-center gap-1">
@@ -141,8 +146,8 @@ export default function SidebarAgentWorkspace() {
             to keep long task lists short.
           </p>
         </div>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

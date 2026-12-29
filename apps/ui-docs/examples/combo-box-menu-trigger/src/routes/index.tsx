@@ -14,9 +14,9 @@ export function MenuTrigger() {
       <div class="flex flex-col gap-2">
         <p class="text-sm font-medium text-muted">Focus (default)</p>
         <ComboBox class="w-[256px]" menuTrigger="focus">
-          <Label>Favorite Animal</Label>
+          <Label>Favorite animal</Label>
           <ComboBox.InputGroup>
-            <Input placeholder="Search animals..." />
+            <Input placeholder="Search" />
             <ComboBox.Trigger />
           </ComboBox.InputGroup>
           <ComboBox.Popover>
@@ -54,9 +54,9 @@ export function MenuTrigger() {
       <div class="flex flex-col gap-2">
         <p class="text-sm font-medium text-muted">Input</p>
         <ComboBox class="w-[256px]" menuTrigger="input">
-          <Label>Favorite Animal</Label>
+          <Label>Favorite animal</Label>
           <ComboBox.InputGroup>
-            <Input placeholder="Search animals..." />
+            <Input placeholder="Search" />
             <ComboBox.Trigger />
           </ComboBox.InputGroup>
           <ComboBox.Popover>
@@ -94,9 +94,9 @@ export function MenuTrigger() {
       <div class="flex flex-col gap-2">
         <p class="text-sm font-medium text-muted">Manual</p>
         <ComboBox class="w-[256px]" menuTrigger="manual">
-          <Label>Favorite Animal</Label>
+          <Label>Favorite animal</Label>
           <ComboBox.InputGroup>
-            <Input placeholder="Search animals..." />
+            <Input placeholder="Search" />
             <ComboBox.Trigger />
           </ComboBox.InputGroup>
           <ComboBox.Popover>

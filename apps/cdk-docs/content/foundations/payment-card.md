@@ -85,22 +85,24 @@ export function Card(props: { children: Content; onOpen: () => void; onClosed: (
 
 ## Options
 
-| Option           | Behavior                                                                                                  |
-| ---------------- | --------------------------------------------------------------------------------------------------------- |
-| `onAim(isBack)`  | It is on its way to this side, or a finger took it over the edge. Ask for the details now.                |
-| `onTurn(isBack)` | The other side can be seen.                                                                               |
-| `onRest(isBack)` | It lies still. When it is the front, take the details out of the page.                                    |
-| `isSilent`       | No ticks in the hand.                                                                                     |
+| Option           | Behavior                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `onAim(isBack)`  | It is on its way to this side, or a finger took it over the edge. Ask for the details now. |
+| `onTurn(isBack)` | The other side can be seen.                                                                |
+| `onRest(isBack)` | It lies still. When it is the front, take the details out of the page.                     |
+| `isSilent`       | No ticks in the hand.                                                                      |
 
 ## Controller
 
-| Member                         | Behavior                                                                                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| `isBack`, `angle`              | What is seen, and the degrees.                                                              |
-| `press(event)`                 | For the handlers above. A click on a button inside the card belongs to the button.          |
-| `turn(isBack?)`                | To a side, or to the other one. Half way, it goes on from where it is.                      |
-| `freeze(isFrozen, isInstant?)` | Frost grows from the edges, or melts. `isInstant` for a card that was frozen before.        |
-| `destroy()`                    | Stops everything and removes the frost.                                                     |
+| Member                         | Behavior                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `isBack`, `angle`              | What is seen, and the degrees.                                                                  |
+| `press(event)`                 | For the handlers above. A click on a button, a link or a field inside the card belongs to that. |
+| `turn(isBack?)`                | To a side, or to the other one. Half way, it goes on from where it is.                          |
+| `freeze(isFrozen, isInstant?)` | Frost grows from the edges, or melts. `isInstant` for a card that was frozen before.            |
+| `destroy()`                    | Stops everything and removes the frost.                                                         |
+
+Every element may be missing, or come later: it is looked for when the card turns, freezes or is pressed.
 
 The sides change by `visibility` while the card stands on its edge: Safari shows parts of a side that looks away. The frost is a canvas that exists only while the card is frozen, and the same card freezes the same way every time.
 

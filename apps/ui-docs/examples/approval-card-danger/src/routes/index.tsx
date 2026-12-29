@@ -22,7 +22,8 @@ function DeleteFiles() {
       description="There is no backup. This cannot be undone."
       approveLabel="Delete 214 files"
       labels={{ reject: "Keep the files", approved: "Deleted", rejected: "Kept" }}
-      result={(status) => (status === "approved" ? "214 files deleted." : "The files were kept.")}
+      result={(status) => (status === "approved" ? "214 files deleted" : "The files were kept")}
+      resultDescription="exports/2025, 3.8 GB"
       onApprove={() => {}}
       onReject={() => {}}
     >

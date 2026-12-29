@@ -24,7 +24,7 @@ export function CustomStyles() {
         <Tag id="docs">Docs</Tag>
       </TagGroup.List>
       <Description>Pick at least one topic</Description>
-      <ErrorMessage class="font-medium text-danger">{isInvalid() ? "Choose at least one topic" : null}</ErrorMessage>
+      <ErrorMessage class="font-medium text-danger-soft-foreground">{isInvalid() ? "Choose at least one topic" : null}</ErrorMessage>
     </TagGroup>
   );
 }

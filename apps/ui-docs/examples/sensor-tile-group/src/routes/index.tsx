@@ -1,3 +1,4 @@
+import { timeText } from "@rivetjs/cdk/day-axis";
 import { signal } from "@rivetjs/reactivity";
 import { Button } from "@rivetjs/ui/button";
 import { SensorTile, type SensorAlarm } from "@rivetjs/ui/sensor-tile";
@@ -14,7 +15,8 @@ const later = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 export function Home() {
   const alarm = signal<SensorAlarm | undefined>(undefined);
   const checked = signal("Checked 3:00 PM");
-  const spill = () => alarm.set({ kind: "water", title: "Water!", text: "On the floor since 3:10 PM", action: "Close the valve" });
+  const moment = signal<number | null>(null);
+  const spill = () => alarm.set({ kind: "water", title: "Water", text: "On the floor since 3:10 PM", action: "Close the valve" });
   const close = async () => {
     await closeValve();
     alarm.set({ kind: "water", title: "Valve closed", text: "No water in the kitchen tap", isOver: true });
@@ -24,7 +26,10 @@ export function Home() {
   };
   return (
     <div class="flex w-full max-w-sm flex-col gap-3">
-      <SensorTile.Group aria-label="Sensors" now={NOW} timeZone={ZONE}>
+      <span id="moment" class="px-4 font-medium tabular-nums">
+        {moment() === null ? "Now" : timeText(moment()!, "en-US", ZONE)}
+      </span>
+      <SensorTile.Group aria-label="Sensors" now={NOW} timeZone={ZONE} onScrub={(at) => moment.set(at)}>
         <SensorTile
           id="bedroom"
           name="Bedroom"

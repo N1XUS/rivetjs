@@ -10,6 +10,10 @@ Use it in a chat between people: someone types, then the message is there. The b
 
 ## Usage
 
+```tsx
+import { TypingPresence } from "@rivetjs/ui/typing-presence";
+```
+
 ::example{id=typing-presence-trip}
 
 ## Anatomy
@@ -33,6 +37,12 @@ Put the message in the list when somebody starts to type, with an empty text. Wh
 
 ## Examples
 
+### Custom row
+
+::example{id=typing-presence-custom-row}
+
+In a `ChatMessage` the whole message and its avatar are found for you. In a row of your own say which ones they are.
+
 ### In a chat you can write in
 
 ::example{id=typing-presence-reply}
@@ -45,6 +55,25 @@ Your message flies from the composer to its bubble, then the other side starts t
 
 Anything can be the message. Plain text arrives word by word, richer content rises as one piece.
 
+## Customization
+
+### Tailwind CSS
+
+::example{id=typing-presence-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .typing-presence {
+    --typing-presence-background: var(--accent-soft);
+    --typing-presence-radius: 12px;
+  }
+}
+```
+
+The variables are set on the bubble, so give them to `.typing-presence` itself, not to a parent.
+
 ## Decisions
 
 - When `isTyping` ends without a message, the row leaves and the messages below close the gap. `onLeft` runs after that: take the item out of your list there.
@@ -52,12 +81,6 @@ Anything can be the message. Plain text arrives word by word, richer content ris
 - The words of a long message come closer together, so the last one starts after 0.4 s at most.
 - Rows from the server stand still. A row that is added in the browser comes in out of its corner.
 - In a list, start with dots only for rows that are added in the browser. A row that the server sent with dots, and that changes before anybody has touched the list, is drawn anew with its message and has nothing to grow from.
-
-## With other components
-
-- [ChatMessage](/components/chat-message/): In it the avatar comes, grows and leaves with the bubble.
-- [ChatConversation](/components/chat-conversation/): Keeps the newest message in view while the bubble grows.
-- [PromptInput](/components/prompt-input/): The composer of your own messages.
 
 ## Styling Reference
 
@@ -84,15 +107,17 @@ Anything can be the message. Plain text arrives word by word, richer content ris
 
 See the [full module API](/api/rivetjs/ui/typing-presence/) for every named export and prop type.
 
-| Prop       | Type         | Default              | Description                                             |
-| ---------- | ------------ | -------------------- | ------------------------------------------------------- |
-| `isTyping` | `boolean`    | `false`              | The dots show. Turning `false` they become the message  |
-| `children` | `Content`    | -                    | The message; empty while the person types               |
-| `name`     | `string`     | -                    | Who types                                               |
-| `label`    | `string`     | `"{name} is typing"` | What a screen reader hears                              |
-| `onLeft`   | `() => void` | -                    | Stopped without a message, and the row has left         |
+| Prop       | Type                        | Default                            | Description                                            |
+| ---------- | --------------------------- | ---------------------------------- | ------------------------------------------------------ |
+| `isTyping` | `boolean`                   | `false`                            | The dots show. Turning `false` they become the message |
+| `children` | `Content`                   | -                                  | The message; empty while the person types              |
+| `name`     | `string`                    | -                                  | Who types                                              |
+| `label`    | `string`                    | `"{name} is typing"`               | What a screen reader hears                             |
+| `row`      | `() => HTMLElement \| null` | the `ChatMessage`, else the bubble | What comes and leaves with it                          |
+| `avatar`   | `() => HTMLElement \| null` | the avatar of the `ChatMessage`    | The picture that moves along                           |
+| `onLeft`   | `() => void`                | -                                  | Stopped without a message, and the row has left        |
 
-The other props go to the bubble. For your own markup, use [`attachTypingPresence`](https://cdk.rivetjs.severyn.pro/foundations/typing-presence/).
+The other props go to the bubble. For your own markup, use [`attachTypingPresence`](site:cdk/foundations/typing-presence/).
 
 ## Accessibility
 
@@ -103,6 +128,8 @@ The other props go to the bubble. For your own markup, use [`attachTypingPresenc
 
 ## Related Components
 
-- [ChatMessage](/components/chat-message/): The row around it.
+- [ChatMessage](/components/chat-message/): The row around it. Its avatar comes, grows and leaves with the bubble.
+- [ChatConversation](/components/chat-conversation/): Keeps the newest message in view while the bubble grows.
+- [PromptInput](/components/prompt-input/): The composer of your own messages.
 - [StreamingText](/components/streaming-text/): Text that is still being written.
 - [Skeleton](/components/skeleton/): Content that is loading.

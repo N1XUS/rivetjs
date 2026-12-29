@@ -2,6 +2,7 @@ import { signal } from "@rivetjs/reactivity";
 import { For } from "@rivetjs/runtime/dom";
 import { Chip } from "@rivetjs/ui/chip";
 import { StoryViewer } from "@rivetjs/ui/story-viewer";
+import type { Story, StoryItem } from "@rivetjs/ui/story-viewer";
 
 import lena from "../../../_assets/avatar-person-1.jpg";
 import omar from "../../../_assets/avatar-person-16.jpg";
@@ -15,7 +16,10 @@ import clip from "../../../_assets/tide-clip.mp4";
 export const head = { title: "StoryViewer: Faces in a list" };
 
 // #region demo
-const STORIES = [
+interface Moment extends StoryItem {
+  video?: string;
+}
+const STORIES: (Story<Moment> & { place: string })[] = [
   {
     id: "omar",
     name: "Omar",
@@ -44,10 +48,10 @@ export function Places() {
         class="flex-col gap-2"
         onSeen={(id) => seen.set([...new Set([...seen(), id])])}
         renderItem={(item) =>
-          "video" in item ? (
-            <video src={item.video as string} poster={item.src} muted playsInline preload="metadata" />
+          item().video ? (
+            <video src={item().video} poster={item().src} muted playsInline preload="metadata" />
           ) : (
-            <img src={item.src} alt={item.text} draggable={false} />
+            <img src={item().src} alt={item().text} draggable={false} />
           )
         }
       >

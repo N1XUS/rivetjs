@@ -10,6 +10,10 @@ Use it for the one or two things people do to a row again and again: archive, ma
 
 ## Usage
 
+```tsx
+import { SwipeActions } from "@rivetjs/ui/swipe-actions";
+```
+
 ::example{id=swipe-actions-basic}
 
 ## Anatomy
@@ -36,21 +40,52 @@ Leave out `Start` or `End` when a side has nothing to offer: the row does not mo
 
 ## Examples
 
-### Inbox with undo
+### Disabled
+
+::example{id=swipe-actions-disabled}
+
+`isDisabled` on the root keeps the row in its place, on an action it turns off that one.
+
+### Custom Action
+
+::example{id=swipe-actions-custom-action}
+
+`render` makes an action a link; a long swipe follows it too. `useSwipeActions()` opens and closes the row from a part of your own.
+
+### Inbox with Undo
 
 ::example{id=swipe-actions-inbox}
 
-An action with `isDismissing` takes the row away: it slides out, the rows below close the gap, and `onAction` runs. Remove the row from your data there. A row that is still in the list afterwards comes back, so a failed request needs no extra code. There is no question before a delete, so offer the way back in a toast.
+An action with `isDismissing` takes the row away: it slides out, the rows below close the gap, and `onAction` runs. Remove the row from your data there. A row that is still in the list afterwards comes back, so a failed request needs no extra code. There is no question before a delete, so offer the way back in a toast: a message put back into the data opens the gap again and slides in from where it left.
 
-### The outer action
+## Decisions
 
-A long swipe past the mark runs the outer action: the first one of `Start`, the last one of `End`. Put the action people want most there, and nothing that cannot be undone. Turn it off with `allowsFullSwipe={false}`.
+- A long swipe past the mark runs the outer action: the first one of `Start`, the last one of `End`. Put the action people want most there, and nothing that cannot be undone. Turn it off with `allowsFullSwipe={false}`.
+- At the mark of the long swipe the phone ticks. `isSilent` turns it off.
+- `preventDefault()` in `onClick` of an action keeps `onAction` from running.
+- Rows below that are placed by `transform`, as in a virtual list, keep their place while the gap closes.
 
-## With other components
+## Customization
 
-- [Toast](/components/toast/): Undo after a dismissal.
-- [SwipeReply](/components/swipe-reply/): The gesture for chat messages.
-- [HoldMenu](/components/hold-menu/): More than three actions.
+### Tailwind CSS
+
+::example{id=swipe-actions-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  :root {
+    --swipe-actions-size: 84px;
+  }
+
+  .swipe-actions__action--danger {
+    --swipe-actions-action-background: var(--color-rose-700);
+  }
+}
+```
+
+`--swipe-actions-background` is set on the row itself, so a value on a parent does not reach it.
 
 ## Styling Reference
 
@@ -59,11 +94,12 @@ A long swipe past the mark runs the outer action: the first one of `Start`, the 
 - `.swipe-actions` - The row. Clips its actions.
 - `.swipe-actions__side` - Around the actions of one side.
 - `.swipe-actions__action` - One action, as wide as the row. Colours: `--default`, `--accent`, `--success`, `--warning`, `--danger`.
-- `.swipe-actions__action-label` - Icon and word, 68 px wide.
+- `.swipe-actions__action-label` - Icon and word.
 - `.swipe-actions__content` - What is on the row.
 
 ### CSS Variables
 
+- `--swipe-actions-size` - Width of one action, 68px. The way of the row follows from it. It may come from a parent.
 - `--swipe-actions-background` - Background of the row and its content. Must be opaque: it covers the actions.
 - `--swipe-actions-action-background`, `--swipe-actions-action-foreground` - Colours of one action.
 - `--swipe-progress` - `0` closed, `1` the start side open, `-1` the end side open. Set while the row moves when `onProgress` is given.
@@ -99,8 +135,18 @@ See the [full module API](/api/rivetjs/ui/swipe-actions/) for every named export
 | `isDismissing` | `boolean`                                                     | `false`     | The row leaves before `onAction` runs             |
 | `isDisabled`   | `boolean`                                                     | `false`     | The action does nothing, also not on a long swipe |
 | `onAction`     | `() => void`                                                  | -           | Press, or a long swipe on the outer action        |
+| `onClick`      | `(event) => void`                                             | -           | First. `preventDefault()` refuses the action      |
+| `render`       | `(props) => Content`                                          | -           | Your own element, such as a link                  |
 
-`Start`, `End` and `Content` take the props of a `div`. For your own markup, use [`attachSwipeActions`](https://cdk.rivetjs.severyn.pro/foundations/swipe-actions/).
+### useSwipeActions
+
+| Member       | Type                       | Description           |
+| ------------ | -------------------------- | --------------------- |
+| `side()`     | `"start" \| "end" \| null` | The side that is open |
+| `open(side)` | `void`                     | Shows its actions     |
+| `close()`    | `void`                     | Closes the row        |
+
+`Start`, `End` and `Content` take the props of a `div`. For your own markup, use [`attachSwipeActions`](site:cdk/foundations/swipe-actions/).
 
 ## Accessibility
 
@@ -113,6 +159,9 @@ See the [full module API](/api/rivetjs/ui/swipe-actions/) for every named export
 
 ## Related Components
 
+- [Toast](/components/toast/): Undo after a dismissal.
+- [UndoBar](/components/undo-bar/): Undo right where the row was.
+- [SwipeReply](/components/swipe-reply/): The gesture for chat messages.
+- [HoldMenu](/components/hold-menu/): More than three actions.
 - [ListView](/components/list-view/): Rows with selection.
 - [PullToRefresh](/components/pull-to-refresh/): Load the list again.
-- [Toast](/components/toast/): Undo.

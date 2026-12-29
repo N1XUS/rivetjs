@@ -72,6 +72,8 @@ When used inside a [Surface](/components/surface/) component, use `variant="seco
 
 ### Indeterminate
 
+When your `value` changes several boxes at once, they follow one after the other from the top. A box pressed by hand does not wait.
+
 ::example{id=checkbox-group-indeterminate}
 
 ### Controlled
@@ -133,22 +135,22 @@ See the [full module API](/api/rivetjs/ui/checkbox-group/) for every named expor
 
 Inherits from [React Aria CheckboxGroup](https://react-spectrum.adobe.com/react-aria/CheckboxGroup.html).
 
-| Prop           | Type                                                                               | Default | Description                                                               |
-| -------------- | ---------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
-| `value`        | `string[]`                                                                         | -       | The current selected values (controlled)                                  |
-| `defaultValue` | `string[]`                                                                         | -       | The default selected values (uncontrolled)                                |
-| `onChange`     | `(value: string[]) => void`                                                        | -       | Handler called when the selected values change                            |
-| `isDisabled`   | `boolean \| (() => boolean)`                                                       | `false` | Whether the checkbox group is disabled                                    |
-| `isRequired`   | `boolean \| (() => boolean)`                                                       | `false` | Whether the checkbox group is required                                    |
-| `isReadOnly`   | `boolean \| (() => boolean)`                                                       | `false` | Whether the checkbox group is read only                                   |
-| `isInvalid`    | `boolean \| (() => boolean)`                                                       | `false` | Whether the checkbox group is in an invalid state                         |
-| `name`         | `string`                                                                           | -       | The name of the checkbox group, used when submitting an HTML form         |
-| `children`     | `Content \| (values: CheckboxGroupRenderProps) => Content`                         | -       | Checkbox group content or render prop                                     |
-| `label`        | `Content`                                                                          | -       | Shorthand: the group Label (before the children).                         |
-| `description`  | `Content`                                                                          | -       | Shorthand: the group Description (after the Label).                       |
-| `errorMessage` | `Content \| (values: FieldErrorRenderProps) => Content`                            | -       | Shorthand: a FieldError after the options, shown while invalid.           |
-| `items`        | `{ value: string; label: Content; description?: Content; isDisabled?: boolean }[]` | -       | Shorthand: one Checkbox per item instead of children. Read once at mount. |
-| `render`       | `DOMRenderFunction<keyof JSX.IntrinsicElements, CheckboxGroupRenderProps>`         | -       | Overrides the default DOM element with a custom render function.          |
+| Prop           | Type                                                                               | Default | Description                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `value`        | `string[]`                                                                         | -       | The current selected values (controlled)                                                           |
+| `defaultValue` | `string[]`                                                                         | -       | The default selected values (uncontrolled)                                                         |
+| `onChange`     | `(value: string[]) => void`                                                        | -       | Handler called when the selected values change                                                     |
+| `isDisabled`   | `boolean \| (() => boolean)`                                                       | `false` | Whether the checkbox group is disabled                                                             |
+| `isRequired`   | `boolean \| (() => boolean)`                                                       | `false` | Whether the checkbox group is required                                                             |
+| `isReadOnly`   | `boolean \| (() => boolean)`                                                       | `false` | Whether the checkbox group is read only                                                            |
+| `isInvalid`    | `boolean \| (() => boolean)`                                                       | `false` | Whether the checkbox group is in an invalid state                                                  |
+| `name`         | `string`                                                                           | -       | The name of the checkbox group, used when submitting an HTML form                                  |
+| `children`     | `Content \| (values: CheckboxGroupRenderProps) => Content`                         | -       | Checkbox group content or render prop                                                              |
+| `label`        | `Content`                                                                          | -       | Shorthand: the group Label (before the children).                                                  |
+| `description`  | `Content`                                                                          | -       | Shorthand: the group Description (after the Label).                                                |
+| `errorMessage` | `Content \| (values: FieldErrorRenderProps) => Content`                            | -       | Shorthand: a FieldError after the options, shown while invalid.                                    |
+| `items`        | `{ value: string; label: Content; description?: Content; isDisabled?: boolean }[]` | -       | Shorthand: one Checkbox per item instead of children. They follow the data, told apart by `value`. |
+| `render`       | `DOMRenderFunction<keyof JSX.IntrinsicElements, CheckboxGroupRenderProps>`         | -       | Overrides the default DOM element with a custom render function.                                   |
 
 ### Render Props
 

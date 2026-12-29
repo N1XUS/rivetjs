@@ -12,7 +12,7 @@ export const head = { title: "Command: Launcher" };
 // #region demo
 export function Launcher() {
   const open = signal(false);
-  const ran = signal("nothing yet");
+  const ran = signal("");
   return (
     <div id="cmd-launcher" class="flex flex-col items-center gap-3">
       <Command isOpen={open}>
@@ -58,10 +58,10 @@ export function Launcher() {
                   </Command.Item>
                 </Command.Group>
                 <Command.Group heading="Recent files">
-                  <Command.Item id="q3" icon={FileText} description="Documents · edited 2 h ago">
+                  <Command.Item id="q3" icon={FileText} description="Documents, edited 2 h ago">
                     Q3 planning.md
                   </Command.Item>
-                  <Command.Item id="notes" icon={FileText} description="Desktop · edited yesterday">
+                  <Command.Item id="notes" icon={FileText} description="Desktop, edited yesterday">
                     Meeting notes.md
                   </Command.Item>
                 </Command.Group>
@@ -93,8 +93,8 @@ export function Launcher() {
           </Command.Container>
         </Command.Backdrop>
       </Command>
-      <p id="cmd-launcher-ran" class="text-sm text-muted">
-        Ran: {ran}
+      <p id="cmd-launcher-ran" class="min-h-5 text-sm text-muted">
+        {ran() && `Ran: ${ran()}`}
       </p>
     </div>
   );

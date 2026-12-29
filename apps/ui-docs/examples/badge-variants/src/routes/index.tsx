@@ -2,12 +2,12 @@
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Badge } from "@rivetjs/ui/badge";
 import { Separator } from "@rivetjs/ui/separator";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
+import priyaPhoto from "../assets/avatar-person-8.jpg?image";
 
 export const head = { title: "Badge: Variants" };
 
 // #region demo
-const AVATAR_URL = avatarGreenImage.src;
+const AVATAR_URL = priyaPhoto.src;
 
 export function BadgeVariants() {
   const variants = ["primary", "secondary", "soft"] as const;
@@ -24,7 +24,7 @@ export function BadgeVariants() {
                 <Badge.Anchor>
                   <Avatar>
                     <Avatar.Image src={AVATAR_URL} />
-                    <Avatar.Fallback>JD</Avatar.Fallback>
+                    <Avatar.Fallback name="Priya Nair" />
                   </Avatar>
                   <Badge color={color} size="sm" variant={variant}>
                     5

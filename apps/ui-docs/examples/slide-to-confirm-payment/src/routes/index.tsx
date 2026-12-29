@@ -36,7 +36,7 @@ export function Bill() {
         See the bill
       </Button>
       <p id="bill-status" class="text-sm text-muted" role="status">
-        {paid() > 0 ? `Paid ${money(paid())}. Thank you!` : "Table 12, not paid yet"}
+        {paid() > 0 ? `Paid ${money(paid())}. Thank you.` : "Table 12, not paid yet"}
       </p>
       <Sheet isOpen={isOpen}>
         <Sheet.Backdrop>
@@ -81,9 +81,7 @@ export function Bill() {
               <Sheet.Footer>
                 <SlideToConfirm
                   label={`Slide to pay ${money(total())}`}
-                  actionLabel={`Pay ${money(total())}`}
-                  doneLabel="Paid"
-                  errorLabel="No connection. Retry"
+                  labels={{ action: `Pay ${money(total())}`, done: "Paid", error: "No connection. Retry" }}
                   onConfirm={pay}
                   onStateChange={(state) => {
                     if (state !== "done") return;

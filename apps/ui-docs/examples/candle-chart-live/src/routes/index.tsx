@@ -67,22 +67,26 @@ export function Coffee() {
   return (
     <Card class="w-full max-w-2xl p-5">
       <CandleChart currency="EUR" data={data} kind={kind() as CandleChartKind} label="Coffee, a kilo in Trieste" last={last()} size={Number(size())}>
-        <Segment aria-label="One candle is" selectedKey={size}>
-          <Segment.Item id="1">1m</Segment.Item>
-          <Segment.Item id="5">5m</Segment.Item>
-          <Segment.Item id="15">15m</Segment.Item>
-        </Segment>
-        <Segment aria-label="Shown as" selectedKey={kind}>
-          <Segment.Item aria-label="Candles" id="candles">
-            <Icon icon={ChartCandlestick} />
-          </Segment.Item>
-          <Segment.Item aria-label="Line" id="line">
-            <Icon icon={ChartLine} />
-          </Segment.Item>
-          <Segment.Item aria-label="Table" id="table">
-            <Icon icon={Table} />
-          </Segment.Item>
-        </Segment>
+        <CandleChart.Head>
+          <CandleChart.Now />
+          <Segment aria-label="One candle is" selectedKey={size}>
+            <Segment.Item id="1">1m</Segment.Item>
+            <Segment.Item id="5">5m</Segment.Item>
+            <Segment.Item id="15">15m</Segment.Item>
+          </Segment>
+          <Segment aria-label="Shown as" selectedKey={kind}>
+            <Segment.Item aria-label="Candles" id="candles">
+              <Icon icon={ChartCandlestick} />
+            </Segment.Item>
+            <Segment.Item aria-label="Line" id="line">
+              <Icon icon={ChartLine} />
+            </Segment.Item>
+            <Segment.Item aria-label="Table" id="table">
+              <Icon icon={Table} />
+            </Segment.Item>
+          </Segment>
+        </CandleChart.Head>
+        <CandleChart.Body />
       </CandleChart>
     </Card>
   );

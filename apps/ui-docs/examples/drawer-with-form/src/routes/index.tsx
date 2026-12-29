@@ -11,10 +11,10 @@ export const head = { title: "Drawer: With Form" };
 export function WithForm() {
   return (
     <Drawer placement="right">
-      <Button variant="secondary">Edit Profile</Button>
+      <Button variant="secondary">Edit profile</Button>
       <Drawer.Content>
         <Drawer.Header>
-          <Drawer.Heading>Edit Profile</Drawer.Heading>
+          <Drawer.Heading>Edit profile</Drawer.Heading>
         </Drawer.Header>
         <Drawer.Body>
           <form class="flex flex-col gap-4">
@@ -36,7 +36,7 @@ export function WithForm() {
           <Button slot="close" variant="secondary">
             Cancel
           </Button>
-          <Button slot="close">Save Changes</Button>
+          <Button slot="close">Save changes</Button>
         </Drawer.Footer>
       </Drawer.Content>
     </Drawer>

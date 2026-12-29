@@ -35,7 +35,7 @@ export function Pad(props: { send: (key: TvDirection | "ok" | "back", times: num
       onPointerDown={(event) => attach().press(event)}
     >
       <span data-tv-knob="">
-        <i />
+        <i data-tv-knob-face="" />
       </span>
     </div>
   );
@@ -44,11 +44,11 @@ export function Pad(props: { send: (key: TvDirection | "ok" | "back", times: num
 
 ## The pad
 
-One step for every 54 px across and 46 px down. Letting go faster than 420 px a second is a step of its own, up to three across. `onLean` says how far the finger is on its way to the next step, from -1 to 1. Buttons inside the pad stay buttons.
+One step for every 54 px across and 46 px down. Letting go faster than 420 px a second is a step of its own, up to three across. `onLean` says how far the finger is on its way to the next step, from -1 to 1. Buttons inside the pad stay buttons. `data-tv-knob` follows the finger a little and `data-tv-knob-face` inside it gives way; both may be left out.
 
 ## The volume
 
-`attachTvVolume(root, { volume, onChange })` moves `data-tv-level` by a transform: a finger moves the level from where it is, a tap on the upper or lower half is one step of 5. An `input type="range"` from 0 to 100 inside is for keys. Call `refresh()` when `volume` changed elsewhere. `tvLevelPlace(volume)` is the same transform for the server.
+`attachTvVolume(root, { volume, onChange })` moves `data-tv-level` by a transform: a finger moves the level from where it is, a tap on the upper or lower half is one step of 5. An `<input type="range" data-tv-input>` from 0 to 100 inside is for keys. Call `refresh()` when `volume` changed elsewhere. `tvLevelPlace(volume)` is the same transform for the server.
 
 ## The shelves
 
@@ -56,4 +56,4 @@ One step for every 54 px across and 46 px down. Letting go faster than 420 px a 
 
 - `next(direction, steps)` says where a step leads. Up and down go to the picture that is seen there, not to the one with the same number. Left is left also where rows are read from the right.
 - `lean(x, y)` writes `--tv-lean-x` and `--tv-lean-y` on the focused picture, and `data-leaning`.
-- `refresh()` after `place` or `isOpen` changed: write them as getters.
+- `refresh()` after `place`, `isOpen` or the pictures themselves changed: write the first two as getters.

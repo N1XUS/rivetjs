@@ -17,7 +17,7 @@ export function SplitBill() {
     <Card id="split" class="w-full max-w-sm gap-6">
       <Card.Header>
         <Card.Title>Dinner at Aster</Card.Title>
-        <Card.Description>$84.00 without a tip</Card.Description>
+        <Card.Description class="tabular-nums">$84.00 without a tip</Card.Description>
       </Card.Header>
       <Card.Content class="gap-6">
         <RulerSlider size="sm" aria-label="Tip" max={30} unit="% tip" value={tip} />

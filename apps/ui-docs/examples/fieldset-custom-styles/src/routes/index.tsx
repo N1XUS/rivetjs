@@ -1,5 +1,4 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/fieldset/custom-styles.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
-import { Icon } from "@rivetjs/kit/icon";
 import { Save } from "lucide";
 import { Button } from "@rivetjs/ui/button";
 import { Description } from "@rivetjs/ui/description";
@@ -23,18 +22,18 @@ const field =
 export function CustomStyles() {
   const onSubmit = (e: SubmitEvent) => {
     e.preventDefault();
-    alert("Form submitted successfully!");
+    alert("Profile saved");
   };
 
   return (
     <Form class="w-full max-w-96" onSubmit={onSubmit}>
       <Fieldset class={shell}>
-        <Fieldset.Legend class="font-medium text-neutral-800 dark:text-neutral-100">Profile Settings</Fieldset.Legend>
-        <Description class="text-neutral-600 dark:text-neutral-400">Update your profile information.</Description>
+        <Fieldset.Legend class="font-medium text-neutral-800 dark:text-neutral-100">Profile</Fieldset.Legend>
         <FieldGroup>
           <TextField
             isRequired
             name="name"
+            defaultValue="Ines Halloran"
             validate={(value) => {
               if (value.length < 3) {
                 return "Name must be at least 3 characters";
@@ -44,12 +43,12 @@ export function CustomStyles() {
             }}
           >
             <Label>Name</Label>
-            <Input class={field} placeholder="John Doe" />
+            <Input class={field} />
             <FieldError />
           </TextField>
-          <TextField isRequired name="email" type="email">
+          <TextField isRequired name="email" type="email" defaultValue="ines@example.com">
             <Label>Email</Label>
-            <Input class={field} placeholder="john@example.com" />
+            <Input class={field} />
             <FieldError />
           </TextField>
           <TextField
@@ -57,23 +56,20 @@ export function CustomStyles() {
             name="bio"
             validate={(value) => {
               if (value.length < 10) {
-                return "Bio must be at least 10 characters";
+                return "Write at least 10 characters";
               }
 
               return null;
             }}
           >
-            <Label>Bio</Label>
-            <TextArea class={field} placeholder="Tell us about yourself..." />
-            <Description>Minimum 10 characters</Description>
+            <Label>About you</Label>
+            <TextArea class={field} placeholder="Ceramics, two dogs, Lisbon" />
+            <Description>Guests see this on your page</Description>
             <FieldError />
           </TextField>
         </FieldGroup>
         <Fieldset.Actions>
-          <Button type="submit">
-            <Icon icon={Save} size={16} />
-            Save changes
-          </Button>
+          <Button type="submit">Save changes</Button>
           <Button type="reset" variant="secondary">
             Cancel
           </Button>

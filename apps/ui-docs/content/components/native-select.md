@@ -139,20 +139,20 @@ See the [full module API](/api/rivetjs/ui/native-select/) for every named export
 
 ### NativeSelect
 
-| Prop                 | Type                                            | Default     | Description                                      |
-| -------------------- | ----------------------------------------------- | ----------- | ------------------------------------------------ |
-| `variant`            | `"primary"` \| `"secondary"`                    | `"primary"` | Field style                                      |
-| `fullWidth`          | `boolean`                                       | `false`     | Stretch to the container                         |
-| `value`              | `string` \| `Signal<string>`                    | -           | Selected value (controlled; a Signal is two-way) |
-| `defaultValue`       | `string`                                        | -           | Initially selected value (uncontrolled)          |
-| `onChange`           | `(value: string) => void`                       | -           | Called with the picked value                     |
-| `name`               | `string`                                        | -           | Form field name                                  |
-| `isRequired`         | `boolean \| (() => boolean)`                    | `false`     | Required (native validation)                     |
-| `isInvalid`          | `boolean \| (() => boolean)`                    | `false`     | Invalid state                                    |
-| `isDisabled`         | `boolean`                                       | `false`     | Disables the select                              |
-| `validate`           | `(value: string) => string \| string[] \| null` | -           | Custom validation                                |
-| `validationBehavior` | `"native"` \| `"aria"`                          | `"native"`  | Native constraint validation or ARIA-only        |
-| `class`              | `string` \| render-prop function                | -           | Additional CSS classes                           |
+| Prop                 | Type                                            | Default    | Description                                      |
+| -------------------- | ----------------------------------------------- | ---------- | ------------------------------------------------ |
+| `variant`            | `"primary"` \| `"secondary"`                    | by ground  | Field style                                      |
+| `fullWidth`          | `boolean`                                       | `false`    | Stretch to the container                         |
+| `value`              | `string` \| `Signal<string>`                    | -          | Selected value (controlled; a Signal is two-way) |
+| `defaultValue`       | `string`                                        | -          | Initially selected value (uncontrolled)          |
+| `onChange`           | `(value: string) => void`                       | -          | Called with the picked value                     |
+| `name`               | `string`                                        | -          | Form field name                                  |
+| `isRequired`         | `boolean \| (() => boolean)`                    | `false`    | Required (native validation)                     |
+| `isInvalid`          | `boolean \| (() => boolean)`                    | `false`    | Invalid state                                    |
+| `isDisabled`         | `boolean`                                       | `false`    | Disables the select                              |
+| `validate`           | `(value: string) => string \| string[] \| null` | -          | Custom validation                                |
+| `validationBehavior` | `"native"` \| `"aria"`                          | `"native"` | Native constraint validation or ARIA-only        |
+| `class`              | `string` \| render-prop function                | -          | Additional CSS classes                           |
 
 ### NativeSelect.Trigger
 

@@ -81,6 +81,8 @@ related: [foundations/money, foundations/gestures, foundations/text-transition]
 }
 ```
 
+Every part but the pots may be missing, and may come later. A pot without a tank takes and gives drops at its middle; without `data-pots-drop` the money moves at once; without `data-pot-amount` no text is written. A pot whose button is `disabled` is left alone.
+
 ## Attach
 
 ```tsx check
@@ -130,16 +132,18 @@ Options can be getters, they are read when they are needed.
 | `describe(id, amount)`      | -       | `aria-label` of a pot.                                         |
 | `onMove(from, to, amount)`  | -       | May return a promise. When it fails the drop flies back.       |
 | `onEvent(event)`            | -       | `lift`, `move`, `return`, `refuse`, `fail`: for a live region. |
+| `onState(state)`            | -       | `{ amounts, held, waiting }` with every change of them.        |
 | `isDisabled`, `isSilent`    | `false` | Nothing can be moved; no ticks in the hand.                    |
 
 ## Controller
 
-| Member                       | Behavior                                                               |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| `amounts`, `held`            | What is in the pots, and the pot a drop was taken from.                |
-| `press(event)`, `key(event)` | For the handlers above.                                                |
-| `choose(id)`                 | Takes a drop out of this pot, or lets the one in the air fall into it. |
-| `refresh()`, `destroy()`     | Other pots; stops everything.                                          |
+| Member                       | Behavior                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `amounts`, `held`            | What is in the pots, and the pot a drop was taken from.                                    |
+| `press(event)`, `key(event)` | For the handlers above.                                                                    |
+| `choose(id)`                 | Takes a drop out of this pot, or lets the one in the air fall into it.                     |
+| `move(from, to, amount?)`    | Moves money the way two presses do. A promise: `true` when it arrived and `onMove` agreed. |
+| `refresh()`, `destroy()`     | Other `pots`, or their elements were drawn anew; stops everything.                         |
 
 ## On the server
 

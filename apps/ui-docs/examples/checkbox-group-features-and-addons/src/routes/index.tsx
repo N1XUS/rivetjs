@@ -12,21 +12,21 @@ export const head = { title: "CheckboxGroup: Features and Add-ons Example" };
 export function FeaturesAndAddOns() {
   const addOns = [
     {
-      description: "Receive updates via email",
+      description: "At most one a day",
       icon: Mail,
-      title: "Email Notifications",
+      title: "Email notifications",
       value: "email",
     },
     {
-      description: "Get instant SMS notifications",
+      description: "For arrivals and payments",
       icon: MessageCircle,
-      title: "SMS Alerts",
+      title: "SMS alerts",
       value: "sms",
     },
     {
-      description: "Browser and mobile push alerts",
+      description: "On this device",
       icon: Bell,
-      title: "Push Notifications",
+      title: "Push notifications",
       value: "push",
     },
   ];
@@ -40,7 +40,7 @@ export function FeaturesAndAddOns() {
           <div class="flex flex-col gap-2">
             {addOns.map((addon) => (
               <Checkbox value={addon.value} variant="secondary">
-                <Checkbox.Content class="group relative flex w-full flex-row items-start justify-start gap-4 rounded-3xl bg-surface px-5 py-4 transition-all data-[selected=true]:bg-accent/10">
+                <Checkbox.Content class="group relative flex w-full flex-row items-start justify-start gap-4 rounded-3xl bg-surface px-5 py-4 transition-colors data-[selected=true]:bg-accent/10">
                   <Checkbox.Control class="absolute end-4 top-3 size-5 rounded-full before:rounded-full">
                     <Checkbox.Indicator />
                   </Checkbox.Control>

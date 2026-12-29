@@ -8,7 +8,7 @@ export const head = { title: "Slider: Range" };
 export function Range() {
   return (
     <Slider class="w-full max-w-xs" defaultValue={[100, 500]} formatOptions={{ currency: "USD", style: "currency" }} maxValue={1000} minValue={0} step={50}>
-      <Label>Price Range</Label>
+      <Label>Price range</Label>
       <Slider.Output />
       <Slider.Track>
         {({ state }) => (

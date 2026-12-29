@@ -50,9 +50,9 @@ function PopoverTimes(props: { state: DateRangePickerState; formats: Formats }) 
   return (
     <div class="flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <Label>Start Time</Label>
+        <Label>Start time</Label>
         <TimeField
-          aria-label="Start Time"
+          aria-label="Start time"
           granularity={granularity}
           hideTimeZone={formats.hideTimeZone}
           hourCycle={formats.hourCycle}
@@ -67,9 +67,9 @@ function PopoverTimes(props: { state: DateRangePickerState; formats: Formats }) 
         </TimeField>
       </div>
       <div class="flex items-center justify-between">
-        <Label>End Time</Label>
+        <Label>End time</Label>
         <TimeField
-          aria-label="End Time"
+          aria-label="End time"
           granularity={granularity}
           hideTimeZone={formats.hideTimeZone}
           hourCycle={formats.hourCycle}
@@ -172,7 +172,7 @@ export function FormatOptions() {
 
       <Separator class="my-5" />
 
-      <Label class="text-xs font-medium text-muted">Format Options</Label>
+      <Label class="text-xs font-medium text-muted">Format options</Label>
 
       {/* Rivet: uncontrolled Selects (`defaultValue` + `onChange`) feed the format signal (upstream: useState values). */}
       <div class="flex flex-wrap gap-4">

@@ -20,7 +20,7 @@ export function Placements() {
                 <AlertDialog.Header>
                   <AlertDialog.Icon status="accent" />
                   <AlertDialog.Heading>
-                    {placement === "auto" ? "Auto Placement" : `${placement.charAt(0).toUpperCase() + placement.slice(1)} Position`}
+                    {placement === "auto" ? "Auto placement" : `${placement.charAt(0).toUpperCase() + placement.slice(1)} position`}
                   </AlertDialog.Heading>
                 </AlertDialog.Header>
                 <AlertDialog.Body>

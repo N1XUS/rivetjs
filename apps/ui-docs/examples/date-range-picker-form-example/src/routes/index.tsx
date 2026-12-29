@@ -57,11 +57,7 @@ export function FormExample() {
             </DateRangePicker.Trigger>
           </DateField.Suffix>
         </DateField.Group>
-        {isInvalid() ? (
-          <FieldError>Please choose a valid range in the future.</FieldError>
-        ) : (
-          <Description>Select your check-in and check-out dates.</Description>
-        )}
+        {isInvalid() ? <FieldError>Choose a valid range in the future.</FieldError> : <Description>Select your check-in and check-out dates.</Description>}
         <DateRangePicker.Popover>
           <RangeCalendar aria-label="Trip dates">
             <RangeCalendar.Header>
@@ -83,7 +79,7 @@ export function FormExample() {
         </DateRangePicker.Popover>
       </DateRangePicker>
       <Button class="w-full" isDisabled={!value() || isInvalid()} isPending={isSubmitting()} type="submit">
-        {isSubmitting() ? "Submitting..." : "Submit"}
+        {isSubmitting() ? "Booking" : "Book"}
       </Button>
     </Form>
   );

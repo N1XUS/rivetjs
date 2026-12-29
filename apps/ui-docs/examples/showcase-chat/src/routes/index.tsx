@@ -6,6 +6,7 @@ import { signal } from "@rivetjs/reactivity";
 import { For, Show } from "@rivetjs/runtime/dom";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Aside } from "@rivetjs/ui/aside";
 import { AudioPlayer } from "@rivetjs/ui/audio-player";
 import { Card } from "@rivetjs/ui/card";
 import { Disclosure } from "@rivetjs/ui/disclosure";
@@ -19,10 +20,10 @@ import { ChatMessage } from "@rivetjs/ui/chat-message";
 import { ChatMessageActions } from "@rivetjs/ui/chat-message-actions";
 import { ChatSource } from "@rivetjs/ui/chat-source";
 import { ChatTool } from "@rivetjs/ui/chat-tool";
-import type { ChatToolState } from "@rivetjs/ui/chat-tool";
 import { Chip } from "@rivetjs/ui/chip";
 import { Markdown } from "@rivetjs/ui/markdown";
 import { flyMessage } from "@rivetjs/ui/message-flight";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { PromptInput } from "@rivetjs/ui/prompt-input";
 import type { PromptInputStatus } from "@rivetjs/ui/prompt-input";
 import { PromptSuggestion } from "@rivetjs/ui/prompt-suggestion";
@@ -46,8 +47,6 @@ import {
   Sparkles,
   Square,
   Terminal,
-  ThumbsDown,
-  ThumbsUp,
 } from "lucide";
 import { ARRIVAL, REMINDER, TRAIN } from "../voices.ts";
 import type { Voice } from "../voices.ts";
@@ -182,13 +181,8 @@ function ChatDetails() {
   const inventoryRunning = signal(true);
   const sourcesRunning = signal(true);
   return (
-    <div class="flex flex-col gap-3 lg:p-3">
-      <AppLayout.MobileAside>
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold">Chat details</h2>
-          <AppLayout.AsideTrigger aria-label="Close chat details" />
-        </div>
-      </AppLayout.MobileAside>
+    <div class="flex flex-col gap-3">
+      <h2 class="font-semibold @5xl:hidden">Chat details</h2>
       <DetailCard title="Environment" section="environment">
         <div class="flex items-center gap-2">
           <Icon icon={Bot} size={16} class="shrink-0 text-muted" />
@@ -205,7 +199,7 @@ function ChatDetails() {
           </Button>
         </div>
         <Show when={settings}>
-          <p class="text-xs text-muted">Balanced model · Sample responses</p>
+          <p class="text-xs text-muted">Balanced model, sample responses</p>
         </Show>
         <div class="flex min-w-0 items-center gap-2">
           <Icon icon={Folder} size={16} class="shrink-0 text-muted" />
@@ -276,7 +270,7 @@ function ChatDetails() {
         <div class="flex items-center gap-2">
           <Icon icon={GitPullRequest} size={16} class="shrink-0 text-muted" />
           <span class="flex-1 whitespace-nowrap text-xs tabular-nums">
-            <span class="text-success">+24</span> <span class="text-danger">−8</span>
+            <span class="text-success-soft-foreground">+24</span> <span class="text-danger-soft-foreground">−8</span>
           </span>
           <Button size="sm" variant="secondary" isDisabled={draft} onPress={() => draft.set(true)}>
             {draft() ? "Draft ready" : "Create PR"}
@@ -355,9 +349,9 @@ export default function ChatShowcase() {
   ]);
   const live = signal("");
   const status = signal<PromptInputStatus>("ready");
+  const isChecking = (turn: Turn) => turn.live === true && status() === "submitted";
   const controller = signal<AbortController | undefined>(undefined);
   const files = signal<Attached[]>([]);
-  const liked = signal<Record<number, "up" | "down">>({});
   const active = signal("c3");
 
   let recorded: Voice | undefined;
@@ -394,267 +388,240 @@ export default function ChatShowcase() {
   };
 
   return (
-    // One provider: the history stays contained and resizable; AppLayout owns the right column and mobile drawer.
+    // `contained` keeps both panels inside the box; below 1024 px the details lie over the page.
     <AppLayout
       id="chat-workspace"
       contained
-      scrollMode="content"
-      sidebarCollapsible="offcanvas"
-      asideMobile="sheet"
-      asideLabel="Chat details"
-      class="mx-auto h-[820px] max-h-none max-w-[1440px] rounded-2xl border border-separator bg-surface text-sm"
-      style={{ "--sidebar-width": "15rem", "--app-layout-aside-width": "20rem" }}
-      sidebar={() => (
-        <Sidebar id="chat-history" role="navigation" aria-label="Conversations" resizable minWidth="13rem" maxWidth="24rem">
-          <Sidebar.Header class="p-3 pb-0">
-            <Button
-              id="new-chat"
-              variant="secondary"
-              class="self-start"
-              onPress={() => {
-                controller()?.abort();
-                for (const turn of turns()) {
-                  if (turn.voice?.src.startsWith("blob:")) URL.revokeObjectURL(turn.voice.src);
-                  for (const file of turn.files ?? []) if (file.src) URL.revokeObjectURL(file.src);
-                }
-                turns.set([]);
-                active.set("");
-              }}
-            >
-              <Icon icon={Plus} size={16} />
-              New chat
-            </Button>
-          </Sidebar.Header>
-          <Sidebar.Content class="p-3">
-            <ChatListView aria-label="Recent chats" variant="compact">
-              {HISTORY.map((section) => [
-                <ChatListView.Section>{section.group}</ChatListView.Section>,
-                section.items.map((c) => (
-                  <ChatListView.Item isCurrent={() => active() === c.id} onPress={() => active.set(c.id)}>
-                    <ChatListView.Icon>
-                      <Icon icon={MessageSquare} size={16} />
-                    </ChatListView.Icon>
-                    <ChatListView.ItemContent>
-                      <ChatListView.Title>{c.title}</ChatListView.Title>
-                    </ChatListView.ItemContent>
-                    <ChatListView.Meta>{c.when}</ChatListView.Meta>
-                  </ChatListView.Item>
-                )),
-              ])}
-            </ChatListView>
-          </Sidebar.Content>
-        </Sidebar>
-      )}
-      navbar={() => (
-        <>
-          <Sidebar.Trigger id="history-toggle" aria-label="Toggle conversations" />
-          <span class="hidden size-8 shrink-0 sm:flex items-center justify-center rounded-full bg-accent text-accent-foreground">
-            <Icon icon={Sparkles} size={16} />
-          </span>
-          <div class="min-w-0 flex-1">
-            <h2 class="truncate font-semibold">Shop assistant</h2>
-            <p class="truncate text-xs text-muted">Answers from your orders, stock and suppliers</p>
-          </div>
-          <Chip id="assistant-online" size="sm" variant="soft" color="success" class="hidden sm:flex">
-            <Status color="success" size="sm" pulse />
-            Online
-          </Chip>
-          <AppLayout.AsideTrigger id="details-toggle" aria-label="Toggle chat details" />
-        </>
-      )}
-      aside={() => <ChatDetails />}
+      collapsible="offcanvas"
+      asideWidth="20rem"
+      labels={{ menu: "Conversations", aside: "Chat details" }}
+      class="mx-auto h-[820px] max-w-[1440px] rounded-2xl border border-separator bg-surface text-sm"
     >
-      <section aria-label="Chat" class="flex h-full min-w-0 flex-col">
-        <ChatConversation id="chat-log" class="min-h-0 flex-1" scrollButton isStreaming={() => status() !== "ready"}>
-          <ChatConversation.Content class="px-4 py-6">
-            {turns().length === 0 ? (
-              <div class="m-auto flex max-w-sm flex-col items-center gap-2 py-24 text-center text-muted">
-                <Icon icon={Sparkles} size={28} />
-                <p class="text-base font-medium text-foreground">What would you like to know?</p>
-                <p>Ask about sales, stock, suppliers or customers.</p>
-              </div>
-            ) : null}
-            <For each={turns} by={(turn: Turn) => turn.id}>
-              {(turn: () => Turn) =>
-                turn().role === "user" ? (
-                  <ChatMessage.User>
-                    {turn().files ? (
-                      <ChatAttachmentGroup class="justify-end">
-                        {turn().files!.map((file) => (
-                          <ChatAttachment name={file.name} size={file.size} mimeType={file.type} src={file.src} />
-                        ))}
-                      </ChatAttachmentGroup>
-                    ) : null}
-                    {turn().voice ? (
-                      <VoiceMessage
-                        id={turn().id}
-                        label="Your voice message"
-                        voice={turn().voice!}
-                        text={turn().text}
-                        color="current"
-                        class="bg-accent text-accent-foreground"
-                      />
-                    ) : (
-                      <ChatMessage.Bubble class="bg-accent text-accent-foreground">{turn().text}</ChatMessage.Bubble>
-                    )}
-                  </ChatMessage.User>
-                ) : (
-                  <ChatMessage.Assistant isStreaming={() => turn().live === true}>
-                    <ChatMessage.Avatar fallback={<Icon icon={Sparkles} size={14} />} />
-                    <ChatMessage.Body>
-                      {/* The tool call runs while the answer is pending, then completes (state read once: keyed Show). */}
-                      <Show
-                        keyed
-                        when={turn().tool ? ((turn().live && status() === "submitted" ? "input-available" : "output-available") as ChatToolState) : undefined}
-                      >
-                        {(state) => (
+      <Navbar>
+        <Sidebar.Trigger id="history-toggle" aria-label="Toggle conversations" />
+        <span class="me-2 hidden size-8 shrink-0 sm:flex items-center justify-center rounded-full bg-accent text-accent-foreground">
+          <Icon icon={Sparkles} size={16} />
+        </span>
+        <div class="min-w-0 flex-1">
+          <h2 class="truncate font-semibold">Shop assistant</h2>
+          <p class="truncate text-xs text-muted">Answers from your orders, stock and suppliers</p>
+        </div>
+        <Chip id="assistant-online" size="sm" variant="soft" color="success" class="hidden sm:flex">
+          <Status color="success" size="sm" pulse />
+          Online
+        </Chip>
+        <Aside.Trigger id="details-toggle" aria-label="Toggle chat details" />
+      </Navbar>
+      <Sidebar id="chat-history" resizable minWidth="13rem" maxWidth="24rem">
+        <Sidebar.Header class="p-3 pb-0">
+          <Button
+            id="new-chat"
+            variant="secondary"
+            class="self-start"
+            onPress={() => {
+              controller()?.abort();
+              for (const turn of turns()) {
+                if (turn.voice?.src.startsWith("blob:")) URL.revokeObjectURL(turn.voice.src);
+                for (const file of turn.files ?? []) if (file.src) URL.revokeObjectURL(file.src);
+              }
+              turns.set([]);
+              active.set("");
+            }}
+          >
+            <Icon icon={Plus} size={16} />
+            New chat
+          </Button>
+        </Sidebar.Header>
+        <Sidebar.Content class="p-3">
+          <ChatListView aria-label="Recent chats" variant="compact">
+            {HISTORY.map((section) => [
+              <ChatListView.Section>{section.group}</ChatListView.Section>,
+              section.items.map((c) => (
+                <ChatListView.Item isCurrent={() => active() === c.id} onPress={() => active.set(c.id)}>
+                  <ChatListView.Icon>
+                    <Icon icon={MessageSquare} size={16} />
+                  </ChatListView.Icon>
+                  <ChatListView.ItemContent>
+                    <ChatListView.Title>{c.title}</ChatListView.Title>
+                  </ChatListView.ItemContent>
+                  <ChatListView.Meta>{c.when}</ChatListView.Meta>
+                </ChatListView.Item>
+              )),
+            ])}
+          </ChatListView>
+        </Sidebar.Content>
+      </Sidebar>
+      <AppLayout.Page>
+        <section aria-label="Chat" class="flex h-full min-w-0 flex-col">
+          <ChatConversation id="chat-log" class="min-h-0 flex-1" scrollButton isStreaming={() => status() !== "ready"}>
+            <ChatConversation.Content class="px-4 py-6">
+              {turns().length === 0 ? (
+                <div class="m-auto flex max-w-sm flex-col items-center gap-2 py-24 text-center text-muted">
+                  <Icon icon={Sparkles} size={28} />
+                  <p class="text-base font-medium text-foreground">What would you like to know?</p>
+                  <p>Ask about sales, stock, suppliers or customers.</p>
+                </div>
+              ) : null}
+              <For each={turns} by={(turn: Turn) => turn.id}>
+                {(turn: () => Turn) =>
+                  turn().role === "user" ? (
+                    <ChatMessage.User>
+                      {turn().files ? (
+                        <ChatAttachmentGroup items={turn().files}>
+                          {(file) => <ChatAttachment name={file.name} mimeType={file.type} src={file.src} />}
+                        </ChatAttachmentGroup>
+                      ) : null}
+                      {turn().voice ? (
+                        <VoiceMessage
+                          id={turn().id}
+                          label="Your voice message"
+                          voice={turn().voice!}
+                          text={turn().text}
+                          color="current"
+                          class="bg-accent text-accent-foreground"
+                        />
+                      ) : (
+                        <ChatMessage.Bubble class="bg-accent text-accent-foreground">{turn().text}</ChatMessage.Bubble>
+                      )}
+                    </ChatMessage.User>
+                  ) : (
+                    <ChatMessage.Assistant isStreaming={() => turn().live === true}>
+                      <ChatMessage.Avatar fallback={<Icon icon={Sparkles} size={14} />} />
+                      <ChatMessage.Body>
+                        <Show when={turn().tool}>
                           <ChatTool
                             toolName={turn().tool!.name}
-                            triggerPrefix={state() === "input-available" ? "Checking " : "Checked "}
-                            state={state()}
+                            triggerPrefix={isChecking(turn()) ? "Checking " : "Checked "}
+                            state={isChecking(turn()) ? "input-available" : "output-available"}
                             input={turn().tool!.input}
                             output={turn().tool!.output}
                           />
+                        </Show>
+                        <Show when={() => turn().live === true && status() === "submitted"}>
+                          <TextShimmer class="text-muted">Looking at your shop data…</TextShimmer>
+                        </Show>
+                        {turn().voice ? (
+                          <VoiceMessage id={turn().id} label="Voice answer" voice={turn().voice!} text={turn().text} />
+                        ) : (
+                          <Markdown content={() => (turn().live ? live() : turn().text)} isStreaming={() => turn().live === true} />
                         )}
-                      </Show>
-                      <Show when={() => turn().live === true && status() === "submitted"}>
-                        <TextShimmer class="text-muted">Looking at your shop data…</TextShimmer>
-                      </Show>
-                      {turn().voice ? (
-                        <VoiceMessage id={turn().id} label="Voice answer" voice={turn().voice!} text={turn().text} />
-                      ) : (
-                        <Markdown content={() => (turn().live ? live() : turn().text)} isStreaming={() => turn().live === true} />
-                      )}
-                      <ChatMessage.Actions>
-                        <ChatMessageActions aria-label="Answer actions">
-                          <ChatMessageActions.Copy aria-label="Copy answer" text={() => turn().text} />
-                          <ChatMessageActions.Action
-                            aria-label="Good answer"
-                            aria-pressed={() => (liked()[turn().id] === "up" ? "true" : "false")}
-                            onPress={() => liked.set({ ...liked(), [turn().id]: "up" })}
-                          >
-                            <Icon icon={ThumbsUp} size={16} class={liked()[turn().id] === "up" ? "text-accent" : ""} />
-                          </ChatMessageActions.Action>
-                          <ChatMessageActions.Action
-                            aria-label="Bad answer"
-                            aria-pressed={() => (liked()[turn().id] === "down" ? "true" : "false")}
-                            onPress={() => liked.set({ ...liked(), [turn().id]: "down" })}
-                          >
-                            <Icon icon={ThumbsDown} size={16} class={liked()[turn().id] === "down" ? "text-danger" : ""} />
-                          </ChatMessageActions.Action>
-                        </ChatMessageActions>
-                        {turn().sources ? (
-                          <span class="ms-auto flex flex-wrap items-center gap-1.5">
-                            {turn().sources!.map((source) => (
-                              <ChatSource title={source.title} description={source.description} />
-                            ))}
-                          </span>
-                        ) : null}
-                      </ChatMessage.Actions>
-                    </ChatMessage.Body>
-                  </ChatMessage.Assistant>
-                )
-              }
-            </For>
-          </ChatConversation.Content>
-          <ChatConversation.ScrollButton />
-        </ChatConversation>
+                        <ChatMessage.Actions>
+                          <ChatMessageActions aria-label="Answer actions">
+                            <ChatMessageActions.Copy aria-label="Copy answer" text={() => turn().text} />
+                            <ChatMessageActions.Feedback />
+                          </ChatMessageActions>
+                          {turn().sources ? (
+                            <span class="ms-auto flex flex-wrap items-center gap-1.5">
+                              {turn().sources!.map((source) => (
+                                <ChatSource title={source.title} description={source.description} />
+                              ))}
+                            </span>
+                          ) : null}
+                        </ChatMessage.Actions>
+                      </ChatMessage.Body>
+                    </ChatMessage.Assistant>
+                  )
+                }
+              </For>
+            </ChatConversation.Content>
+            <ChatConversation.ScrollButton />
+          </ChatConversation>
 
-        <div class="flex flex-col gap-3 border-t border-separator p-3">
-          <PromptSuggestion>
-            {/* One scrolling row; padding cancelled by negative margin so the pills' focus ring is not clipped by the scroller. */}
-            <PromptSuggestion.Items class="-m-1 flex-nowrap scroll-px-1 overflow-x-auto p-1">
-              {SUGGESTIONS.map((s, i) => (
-                <PromptSuggestion.Item
-                  id={`suggest-${i}`}
-                  class="shrink-0"
-                  onPress={(event) => {
-                    flyMessage(event.target);
-                    void send(s);
-                  }}
-                >
-                  {s}
-                </PromptSuggestion.Item>
-              ))}
-            </PromptSuggestion.Items>
-          </PromptSuggestion>
-          <PromptInput status={() => status()} flight={flyMessage} onSubmit={(value) => void send(value)} onStop={() => controller()?.abort()}>
-            <ChatAttachmentInput
-              onFilesSelected={(picked) =>
-                files.set([
-                  ...files(),
-                  ...picked.map((file, index) => ({
-                    id: Date.now() + index,
-                    name: file.name,
-                    size: file.size,
-                    type: file.type,
-                    src: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
-                  })),
-                ])
-              }
-            >
-              <ChatAttachmentInput.Dropzone
-                render={(attrs) => (
-                  <PromptInput.Shell {...attrs}>
-                    <PromptInput.Attachments>
-                      <For each={files} by={(file: Attached) => file.id}>
-                        {(file: () => Attached) => (
+          <div class="flex flex-col gap-3 border-t border-separator p-3">
+            <PromptSuggestion>
+              {/* One scrolling row; padding cancelled by negative margin so the pills' focus ring is not clipped by the scroller. */}
+              <PromptSuggestion.Items class="-m-1 flex-nowrap scroll-px-1 overflow-x-auto p-1">
+                {SUGGESTIONS.map((s, i) => (
+                  <PromptSuggestion.Item
+                    id={`suggest-${i}`}
+                    class="shrink-0"
+                    onPress={(event) => {
+                      flyMessage(event.target);
+                      void send(s);
+                    }}
+                  >
+                    {s}
+                  </PromptSuggestion.Item>
+                ))}
+              </PromptSuggestion.Items>
+            </PromptSuggestion>
+            <PromptInput status={() => status()} flight={flyMessage} onSubmit={(value) => void send(value)} onStop={() => controller()?.abort()}>
+              <ChatAttachmentInput
+                onFilesSelected={(picked) =>
+                  files.set([
+                    ...files(),
+                    ...picked.map((file, index) => ({
+                      id: Date.now() + index,
+                      name: file.name,
+                      size: file.size,
+                      type: file.type,
+                      src: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
+                    })),
+                  ])
+                }
+              >
+                <ChatAttachmentInput.Dropzone
+                  render={(attrs) => (
+                    <PromptInput.Shell {...attrs}>
+                      <PromptInput.Attachments items={files()}>
+                        {(file) => (
                           <ChatAttachment
-                            name={file().name}
-                            size={file().size}
-                            mimeType={file().type}
-                            src={file().src}
+                            name={file.name}
+                            mimeType={file.type}
+                            src={file.src}
                             onRemove={() => {
-                              const src = file().src;
-                              if (src) URL.revokeObjectURL(src);
-                              files.set(files().filter((f) => f.id !== file().id));
+                              if (file.src) URL.revokeObjectURL(file.src);
+                              files.set(files().filter(({ id }) => id !== file.id));
                             }}
                           />
                         )}
-                      </For>
-                    </PromptInput.Attachments>
-                    <PromptInput.Content>
-                      <PromptInput.TextArea id="chat-input" aria-label="Message" placeholder="Ask about your shop" />
-                    </PromptInput.Content>
-                    <PromptInput.Toolbar>
-                      <PromptInput.ToolbarStart>
-                        <ChatAttachmentInput.Trigger />
-                      </PromptInput.ToolbarStart>
-                      <PromptInput.ToolbarEnd>
-                        {/* The real microphone. Done sends the recording as a message; nothing leaves the page. */}
-                        <SpeechInput
-                          id="chat-voice"
-                          variant="composer"
-                          waveformSpacing="tight"
-                          maxDuration={60_000}
-                          isDisabled={status() !== "ready"}
-                          labels={{
-                            dictate: "Record a voice message",
-                            cancel: "Discard the recording",
-                            transcribing: "Sending…",
-                            failed: "Could not send the message",
-                          }}
-                          onTranscribe={async ({ audio, duration, signal }) => {
-                            const peaks = await getAudioPeaks(audio, 96, signal);
-                            // A suggestion pressed while you spoke is answered first.
-                            while (status() !== "ready") await answering;
-                            signal.throwIfAborted();
-                            recorded = { src: URL.createObjectURL(audio), duration, peaks };
-                            return "Voice message sent";
-                          }}
-                          onText={() => send("", recorded)}
-                        />
-                        <PromptInput.Send id="chat-send" />
-                      </PromptInput.ToolbarEnd>
-                    </PromptInput.Toolbar>
-                  </PromptInput.Shell>
-                )}
-              />
-            </ChatAttachmentInput>
-            <PromptInput.Footer>Sample answers from an invented shop. Check numbers before you act on them.</PromptInput.Footer>
-          </PromptInput>
-        </div>
-      </section>
+                      </PromptInput.Attachments>
+                      <PromptInput.Content>
+                        <PromptInput.TextArea id="chat-input" aria-label="Message" placeholder="Ask about your shop" />
+                      </PromptInput.Content>
+                      <PromptInput.Toolbar>
+                        <PromptInput.ToolbarStart>
+                          <ChatAttachmentInput.Trigger />
+                        </PromptInput.ToolbarStart>
+                        <PromptInput.ToolbarEnd>
+                          {/* The real microphone. Done sends the recording as a message; nothing leaves the page. */}
+                          <SpeechInput
+                            id="chat-voice"
+                            variant="composer"
+                            waveformSpacing="tight"
+                            maxDuration={60_000}
+                            isDisabled={status() !== "ready"}
+                            labels={{
+                              dictate: "Record a voice message",
+                              cancel: "Discard the recording",
+                              transcribing: "Sending…",
+                              failed: "Could not send the message",
+                            }}
+                            onTranscribe={async ({ audio, duration, signal }) => {
+                              const peaks = await getAudioPeaks(audio, 96, signal);
+                              // A suggestion pressed while you spoke is answered first.
+                              while (status() !== "ready") await answering;
+                              signal.throwIfAborted();
+                              recorded = { src: URL.createObjectURL(audio), duration, peaks };
+                              return "Voice message sent";
+                            }}
+                            onText={() => send("", recorded)}
+                          />
+                          <PromptInput.Send id="chat-send" />
+                        </PromptInput.ToolbarEnd>
+                      </PromptInput.Toolbar>
+                    </PromptInput.Shell>
+                  )}
+                />
+              </ChatAttachmentInput>
+              <PromptInput.Footer>Sample answers from an invented shop. Check numbers before you act on them.</PromptInput.Footer>
+            </PromptInput>
+          </div>
+        </section>
+      </AppLayout.Page>
+      <Aside id="chat-details">
+        <ChatDetails />
+      </Aside>
     </AppLayout>
   );
 }

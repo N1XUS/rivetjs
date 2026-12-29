@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "Navbar: navigate Callback",
-  summary: "Option 2: the Navbar's own navigate callback routes its item links client-side.",
+  summary: "Option 2: the Navbar's own navigate callback follows its links client-side.",
   tags: ["navbar"],
   status: "experimental",
   frame: { height: 320, width: "full" },

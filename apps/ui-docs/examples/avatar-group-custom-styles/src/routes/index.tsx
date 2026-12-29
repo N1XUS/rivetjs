@@ -3,9 +3,8 @@ import { Icon } from "@rivetjs/kit/icon";
 import { User } from "lucide";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { AvatarGroup } from "@rivetjs/ui/avatar-group";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
+import omarPhoto from "../assets/avatar-person-3.jpg?image";
 
 export const head = { title: "AvatarGroup: Tailwind CSS" };
 
@@ -13,20 +12,19 @@ export const head = { title: "AvatarGroup: Tailwind CSS" };
 const assignees = [
   {
     id: 1,
-    image: avatarBlueImage.src,
-    name: "John Doe",
+    image: omarPhoto.src,
+    name: "Omar Haddad",
   },
   {
     id: 2,
-    image: avatarGreenImage.src,
-    name: "Kate Wilson",
+    image: marthaPhoto.src,
+    name: "Martha Kelly",
   },
   {
     id: 3,
-    image: avatarPurpleImage.src,
-    name: "Emily Chen",
+    name: "Ines Halloran",
   },
-] as const;
+];
 
 export function CustomStyles() {
   return (
@@ -35,12 +33,7 @@ export function CustomStyles() {
         {assignees.map((user) => (
           <Avatar>
             <Avatar.Image alt={user.name} src={user.image} />
-            <Avatar.Fallback>
-              {user.name
-                .split(" ")
-                .map((part) => part[0])
-                .join("")}
-            </Avatar.Fallback>
+            <Avatar.Fallback name={user.name} />
           </Avatar>
         ))}
         <Avatar>

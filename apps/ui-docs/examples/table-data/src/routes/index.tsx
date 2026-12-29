@@ -15,11 +15,11 @@ interface User {
 }
 
 const users: User[] = [
-  { email: "kate@acme.com", id: 1, name: "Kate Moore", role: "CEO", status: "Active" },
-  { email: "john@acme.com", id: 2, name: "John Smith", role: "CTO", status: "Active" },
-  { email: "sara@acme.com", id: 3, name: "Sara Johnson", role: "CMO", status: "On Leave" },
-  { email: "michael@acme.com", id: 4, name: "Michael Brown", role: "CFO", status: "Active" },
-  { email: "emily@acme.com", id: 5, name: "Emily Davis", role: "Product Manager", status: "Inactive" },
+  { email: "kate@example.com", id: 1, name: "Kate Moore", role: "CEO", status: "Active" },
+  { email: "john@example.com", id: 2, name: "John Smith", role: "CTO", status: "Active" },
+  { email: "sara@example.com", id: 3, name: "Sara Johnson", role: "CMO", status: "On Leave" },
+  { email: "michael@example.com", id: 4, name: "Michael Brown", role: "CFO", status: "Active" },
+  { email: "emily@example.com", id: 5, name: "Emily Davis", role: "Product Manager", status: "Inactive" },
 ];
 
 const columns = [

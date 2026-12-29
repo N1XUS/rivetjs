@@ -8,9 +8,9 @@ export const head = { title: "ListView: Usage" };
 
 // #region demo
 const FILES = [
-  { id: "report", name: "Q3 report.pdf", meta: "1.2 MB · Edited today", icon: FileText },
-  { id: "budget", name: "Budget 2027.xlsx", meta: "380 KB · Edited yesterday", icon: Sheet },
-  { id: "photo", name: "Team photo.jpg", meta: "4.8 MB · Edited last week", icon: Image },
+  { id: "report", name: "Q3 report.pdf", meta: "1.2 MB, edited today", icon: FileText },
+  { id: "budget", name: "Budget 2027.xlsx", meta: "380 KB, edited yesterday", icon: Sheet },
+  { id: "photo", name: "Team photo.jpg", meta: "4.8 MB, edited last week", icon: Image },
 ];
 
 export function Basic() {

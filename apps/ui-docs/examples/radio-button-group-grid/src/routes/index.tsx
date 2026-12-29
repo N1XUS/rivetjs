@@ -10,7 +10,7 @@ export const head = { title: "RadioButtonGroup: Grid Layout" };
 // #region demo
 export function GridLayout() {
   return (
-    <RadioButtonGroup class="w-[28rem]" defaultValue="laptop" layout="grid">
+    <RadioButtonGroup class="w-[28rem]" defaultValue="laptop">
       <Label>Primary device</Label>
       <RadioButtonGroup.Item value="phone">
         <RadioButtonGroup.Indicator />

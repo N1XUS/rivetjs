@@ -1,7 +1,8 @@
 import type { HomePlanShape } from "@rivetjs/cdk/home-plan";
+import { startWatering } from "@rivetjs/cdk/watering";
 import { signal } from "@rivetjs/reactivity";
 import { Button } from "@rivetjs/ui/button";
-import { WateringZones, type WateringZone } from "@rivetjs/ui/watering-zones";
+import { WateringZones, type WateringProgress, type WateringZone } from "@rivetjs/ui/watering-zones";
 
 export const head = { title: "WateringZones: Rain comes" };
 
@@ -31,25 +32,38 @@ const ZONES: readonly WateringZone[] = [
 
 export function Garden() {
   const isRain = signal(false);
+  const progress = signal<WateringProgress | undefined>(undefined);
+  const settings = { gap: 2, season: 0.8 };
   const zones = signal(ZONES);
   return (
     <div class="flex w-full max-w-md flex-col gap-3">
       <WateringZones
         id="garden"
         aria-label="Watering"
-        colors={{ grass: "#cfe6b8" }}
         plan={HOUSE}
-        settings={{ gap: 2, season: 0.8 }}
+        progress={progress()}
+        settings={settings}
         skip={isRain() ? { text: "8 mm of rain by noon, nothing to water", isRain: true } : undefined}
         startsAt={Date.UTC(2026, 6, 24, 3)}
         timeZone="Europe/Kyiv"
         zones={zones()}
+        onStart={() => progress.set(startWatering({ zones: zones(), settings }))}
+        onStop={() => progress.set(undefined)}
         onWaterAnyway={() => {
           isRain.set(false);
         }}
         onZonesChange={(next) => zones.set(next)}
       />
-      <Button id="rain" class="self-start" size="sm" variant="secondary" onPress={() => isRain.set(true)}>
+      <Button
+        id="rain"
+        class="self-start"
+        size="sm"
+        variant="secondary"
+        onPress={() => {
+          progress.set(undefined);
+          isRain.set(true);
+        }}
+      >
         Rain is coming
       </Button>
     </div>

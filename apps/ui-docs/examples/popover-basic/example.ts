@@ -9,7 +9,7 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     { click: "[data-slot=button]" },
-    { expect: ["[data-slot=popover-dialog]", "Popover Title"] },
+    { expect: ["[data-slot=popover-dialog]", "Opening hours"] },
     { key: "Escape" },
     { absent: "[data-slot=popover-dialog]" },
   ],

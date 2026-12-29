@@ -9,8 +9,16 @@ export const head = { title: "AgentPlan: From parts" };
 function TripPlan() {
   const isBooked = signal(false);
   return (
-    <AgentPlan id="trip" class="max-w-md" isCollapsible={false} status={isBooked() ? "running" : "waiting"} completed={isBooked() ? 2 : 1} total={3}>
-      <AgentPlan.Header>Plan the trip to Lisbon</AgentPlan.Header>
+    <AgentPlan.Root
+      id="trip"
+      class="max-w-md"
+      title="Plan the trip to Lisbon"
+      isCollapsible={false}
+      status={isBooked() ? "running" : "waiting"}
+      completed={isBooked() ? 2 : 1}
+      total={3}
+    >
+      <AgentPlan.Header />
       <AgentPlan.Progress />
       <AgentPlan.Content>
         <AgentPlan.List>
@@ -29,7 +37,7 @@ function TripPlan() {
           <AgentPlan.Item title="Find a hotel near the river" status={isBooked() ? "running" : "pending"} />
         </AgentPlan.List>
       </AgentPlan.Content>
-    </AgentPlan>
+    </AgentPlan.Root>
   );
 }
 // #endregion

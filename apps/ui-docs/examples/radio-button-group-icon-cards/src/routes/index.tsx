@@ -10,7 +10,7 @@ export const head = { title: "RadioButtonGroup: Icon Cards" };
 // #region demo
 export function IconCards() {
   return (
-    <RadioButtonGroup class="w-[26rem] grid-cols-3" defaultValue="light" layout="grid">
+    <RadioButtonGroup class="w-[26rem] grid-cols-3" defaultValue="light">
       <Label>Theme</Label>
       <RadioButtonGroup.Item value="light" class="flex-col items-center gap-2 px-3 py-5 text-center">
         <RadioButtonGroup.Indicator />

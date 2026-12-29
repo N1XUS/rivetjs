@@ -98,4 +98,4 @@ export function MicrophonePicker() {
 
 ## Accessibility
 
-Give the meter `role="meter"` with a name and a 0 to 100 range. `drawMicMeter` writes the value and says "Too loud" in `aria-valuetext`; pass `clippingText` in your language and show the same words next to the bar, so red is not the only sign. Put the explanation of a status into one polite live region.
+Give the meter `role="meter"` with a name and a 0 to 100 range. `drawMicMeter` writes the value and says "Too loud" in `aria-valuetext`; pass `clippingText` and `valueText` in your language and show the same words next to the bar, so red is not the only sign. Put the explanation of a status into one polite live region.

@@ -1,28 +1,25 @@
 import { ApprovalCard } from "@rivetjs/ui/approval-card";
-import { CodeBlock } from "@rivetjs/ui/code-block";
+import { Terminal } from "lucide";
 
 export const head = { title: "ApprovalCard: Usage" };
 
 // #region demo
-const COMMAND = "npm run db:migrate -- --env production";
-
-/** Stands in for the request that starts the command. */
-const start = () => new Promise((resolve) => setTimeout(resolve, 1200));
-
 function CommandApproval() {
   return (
     <ApprovalCard
       id="approval"
-      class="max-w-md"
-      title="Run this command?"
-      description="It changes the production database."
-      result={(status) => (status === "approved" ? "Approved. The migration is running." : "Rejected. Nothing was run.")}
-      onApprove={start}
+      class="max-w-sm"
+      icon={Terminal}
+      title="Run this on production?"
+      description="It changes the live database."
+      approveLabel="Allow once"
+      result={(status) => (status === "approved" ? "Allowed once" : "Not allowed")}
+      resultDescription="db:migrate"
+      onApprove={() => {}}
       onReject={() => {}}
+      onUndo={() => {}}
     >
-      <CodeBlock>
-        <CodeBlock.Code code={COMMAND} language="bash" />
-      </CodeBlock>
+      <ApprovalCard.Command command="npm run db:migrate -- --env production --force" risks={["--env production", "--force"]} />
     </ApprovalCard>
   );
 }

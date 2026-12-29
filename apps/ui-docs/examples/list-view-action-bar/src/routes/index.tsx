@@ -51,7 +51,7 @@ export function WithActionBar() {
             <Icon icon={Archive} size={16} />
             <span class="action-bar__label">Archive</span>
           </Button>
-          <Button variant="ghost" size="sm" class="text-danger">
+          <Button variant="ghost" size="sm" class="text-danger-soft-foreground">
             <Icon icon={Trash2} size={16} />
             <span class="action-bar__label">Remove</span>
           </Button>

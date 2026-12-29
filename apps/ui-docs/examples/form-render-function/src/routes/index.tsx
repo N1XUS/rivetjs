@@ -34,14 +34,14 @@ export function RenderFunction() {
         type="email"
         validate={(value) => {
           if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)) {
-            return "Please enter a valid email address";
+            return "Write the whole address, like ines@example.com";
           }
 
           return null;
         }}
       >
         <Label>Email</Label>
-        <Input placeholder="john@example.com" />
+        <Input placeholder="ines@example.com" />
         <FieldError />
       </TextField>
 
@@ -65,15 +65,15 @@ export function RenderFunction() {
         }}
       >
         <Label>Password</Label>
-        <Input placeholder="Enter your password" />
-        <Description>Must be at least 8 characters with 1 uppercase and 1 number</Description>
+        <Input />
+        <Description>At least 8 characters, one capital letter and one number</Description>
         <FieldError />
       </TextField>
 
       <div class="flex gap-2">
         <Button type="submit">
           <Icon icon={Check} size={16} />
-          Submit
+          Create account
         </Button>
         <Button type="reset" variant="secondary">
           Reset

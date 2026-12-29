@@ -17,7 +17,7 @@ export function RenderFunction() {
           <Radio.Control>
             <Radio.Indicator />
           </Radio.Control>
-          Basic Plan
+          Basic plan
         </Radio.Content>
         <Description>Includes 100 messages per month</Description>
       </Radio>
@@ -26,7 +26,7 @@ export function RenderFunction() {
           <Radio.Control>
             <Radio.Indicator />
           </Radio.Control>
-          Premium Plan
+          Premium plan
         </Radio.Content>
         <Description>Includes 200 messages per month</Description>
       </Radio>
@@ -35,7 +35,7 @@ export function RenderFunction() {
           <Radio.Control>
             <Radio.Indicator />
           </Radio.Control>
-          Business Plan
+          Business plan
         </Radio.Content>
         <Description>Unlimited messages</Description>
       </Radio>

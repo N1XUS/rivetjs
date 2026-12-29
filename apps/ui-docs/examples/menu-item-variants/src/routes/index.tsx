@@ -13,7 +13,7 @@ export const head = { title: "MenuItem: Variants and States" };
 
 // #region demo
 export function Variants() {
-  const last = signal("none");
+  const last = signal("");
 
   return (
     <div class="flex flex-col items-center gap-3">
@@ -44,8 +44,8 @@ export function Variants() {
           </MenuItem>
         </Menu>
       </Surface>
-      <p id="menu-account-last" class="text-sm text-muted">
-        Last action: {last()}
+      <p id="menu-account-last" class="min-h-5 text-sm text-muted">
+        {last() && `Last action: ${last()}`}
       </p>
     </div>
   );

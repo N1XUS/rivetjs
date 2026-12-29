@@ -14,8 +14,8 @@ export function Basic() {
       <Alert>
         <Alert.Indicator />
         <Alert.Content>
-          <Alert.Title>New features available</Alert.Title>
-          <Alert.Description>Check out our latest updates including dark mode support and improved accessibility features.</Alert.Description>
+          <Alert.Title>The trial ends on Friday</Alert.Title>
+          <Alert.Description>Your data stays for 30 days after that.</Alert.Description>
         </Alert.Content>
       </Alert>
 
@@ -23,36 +23,29 @@ export function Basic() {
       <Alert status="accent">
         <Alert.Indicator />
         <Alert.Content>
-          <Alert.Title>Update available</Alert.Title>
-          <Alert.Description>A new version of the application is available. Please refresh to get the latest features and bug fixes.</Alert.Description>
-          <Button class="mt-2 sm:hidden" size="sm" variant="primary">
-            Refresh
+          <Alert.Title>Version 4.2 is ready</Alert.Title>
+          <Alert.Description>The page reloads once. Drafts are saved.</Alert.Description>
+          <Button class="mt-2 sm:hidden" size="sm" variant="secondary">
+            Reload
           </Button>
         </Alert.Content>
-        <Button class="hidden sm:block" size="sm" variant="primary">
-          Refresh
+        <Button class="hidden sm:block" size="sm" variant="secondary">
+          Reload
         </Button>
       </Alert>
 
-      {/* Danger - Error with detailed steps */}
+      {/* Danger - Error with a way out */}
       <Alert status="danger">
         <Alert.Indicator />
         <Alert.Content>
-          <Alert.Title>Unable to connect to server</Alert.Title>
-          <Alert.Description>
-            We're experiencing connection issues. Please try the following:
-            <ul class="mt-2 list-inside list-disc space-y-1 text-sm">
-              <li>Check your internet connection</li>
-              <li>Refresh the page</li>
-              <li>Clear your browser cache</li>
-            </ul>
-          </Alert.Description>
-          <Button class="mt-2 sm:hidden" size="sm" variant="danger">
-            Retry
+          <Alert.Title>The printer does not answer</Alert.Title>
+          <Alert.Description>Check that it is on and in the same network.</Alert.Description>
+          <Button class="mt-2 sm:hidden" size="sm" variant="secondary">
+            Try again
           </Button>
         </Alert.Content>
-        <Button class="hidden sm:block" size="sm" variant="danger">
-          Retry
+        <Button class="hidden sm:block" size="sm" variant="secondary">
+          Try again
         </Button>
       </Alert>
 
@@ -60,7 +53,7 @@ export function Basic() {
       <Alert status="success">
         <Alert.Indicator />
         <Alert.Content>
-          <Alert.Title>Profile updated successfully</Alert.Title>
+          <Alert.Title>Profile saved</Alert.Title>
         </Alert.Content>
         <CloseButton />
       </Alert>
@@ -72,7 +65,7 @@ export function Basic() {
         </Alert.Indicator>
         <Alert.Content>
           <Alert.Title>Processing your request</Alert.Title>
-          <Alert.Description>Please wait while we sync your data. This may take a few moments.</Alert.Description>
+          <Alert.Description>Keep this page open. It takes about a minute.</Alert.Description>
         </Alert.Content>
       </Alert>
 

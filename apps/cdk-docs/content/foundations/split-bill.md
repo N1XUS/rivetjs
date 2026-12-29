@@ -10,15 +10,15 @@ related: [foundations/money, foundations/gestures, foundations/text-transition]
 
 ## Markup
 
-The parts are found by attribute and by the id of the person. A handle belongs to the person after it, so the first one has none.
+The parts are found by attribute and by the id of the person. A handle belongs to the person after it, so the first one has none. Every element may be missing: a bar without a list, a list without a bar.
 
 ```html
 <div data-split-bill>
   <b data-split-total>$60.00</b>
   <div data-split-bar class="bar">
-    <span data-split-part="you" class="part"><i class="fill"></i></span>
+    <span data-split-part="you" class="part"><i data-split-fill class="fill"></i></span>
     <span data-split-photo="you" class="photo">Y</span>
-    <span data-split-part="mia" class="part"><i class="fill"></i></span>
+    <span data-split-part="mia" class="part"><i data-split-fill class="fill"></i></span>
     <span data-split-photo="mia" class="photo">M</span>
     <span data-split-handle="mia" class="handle" role="slider" tabindex="0"></span>
   </div>
@@ -113,7 +113,7 @@ Options can be getters, they are read when they are needed.
 | Option                                      | Default | Behavior                                                        |
 | ------------------------------------------- | ------- | --------------------------------------------------------------- |
 | `total`                                     | -       | A whole number, in the smallest unit.                           |
-| `people`                                    | -       | Ids in the order of the bar.                                    |
+| `people`                                    | -       | Ids in the order of the bar. Call `refresh()` after a change.   |
 | `step`                                      | `10`    | Smallest step of a line. A key moves ten.                       |
 | `format(amount)`, `decimal`                 | `"."`   | An amount as text, and its decimal sign for the rolling digits. |
 | `handleLabel(before, after)`                | -       | Name of a line.                                                 |
@@ -126,15 +126,16 @@ A third argument of `attachSplitBill` is the first value. Without it everybody p
 
 ## Controller
 
-| Member                       | Behavior                                                              |
-| ---------------------------- | --------------------------------------------------------------------- |
-| `value`                      | Amounts by id. Who does not take part is not in it.                   |
-| `press(event)`, `key(event)` | For the handlers above.                                               |
-| `toggle(id)`                 | Somebody joins or leaves.                                             |
-| `even()`                     | The same for everybody who takes part.                                |
-| `show(value)`                | Shows another value without a report.                                 |
-| `refresh()`                  | The total or the language changed. Reports when amounts change by it. |
-| `destroy()`                  | Stops everything.                                                     |
+| Member                       | Behavior                                                                                                                         |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                      | Amounts by id. Who does not take part is not in it.                                                                              |
+| `press(event)`, `key(event)` | For the handlers above.                                                                                                          |
+| `toggle(id)`                 | Somebody joins or leaves.                                                                                                        |
+| `setAmount(id, amount)`      | One person pays this much, the others share the rest as before.                                                                  |
+| `even()`                     | The same for everybody who takes part.                                                                                           |
+| `show(value)`                | Shows another value without a report.                                                                                            |
+| `refresh()`                  | The total, the language or the people changed. Reports when amounts change by it. Somebody new does not take part until a press. |
+| `destroy()`                  | Stops everything.                                                                                                                |
 
 ## On the server
 

@@ -123,17 +123,17 @@ See the [full module API](/api/rivetjs/ui/segment/) for every named export and p
 
 ### Segment
 
-| Prop                   | Type                                     | Default     | Description                                           |
-| ---------------------- | ---------------------------------------- | ----------- | ----------------------------------------------------- |
-| `variant`              | `"default"` \| `"ghost"`                 | `"default"` | Track style                                           |
-| `size`                 | `"sm"` \| `"md"` \| `"lg"`               | `"md"`      | Item size                                             |
-| `selectedKey`          | `Key` \| `null` \| `Signal<Key \| null>` | -           | Selected key (controlled; a Signal is two-way)        |
-| `defaultSelectedKey`   | `Key`                                    | -           | Initially selected key (uncontrolled)                 |
-| `onSelectionChange`    | `(key: Key) => void`                     | -           | Called with the newly selected key                    |
-| `allowsEmptySelection` | `boolean`                                | `false`     | Pressing the selected item again clears the selection |
-| `isAnimated`           | `boolean`                                | `true`      | The mark glides and can be pulled. `false`: it jumps  |
-| `isDisabled`           | `boolean`                                | `false`     | Disables every item                                   |
-| `class`                | `string` \| render-prop function         | -           | Additional CSS classes                                |
+| Prop                   | Type                                     | Default     | Description                                                                  |
+| ---------------------- | ---------------------------------------- | ----------- | ---------------------------------------------------------------------------- |
+| `variant`              | `"default"` \| `"ghost"`                 | `"default"` | Track style                                                                  |
+| `size`                 | `"sm"` \| `"md"` \| `"lg"`               | `"md"`      | Item size                                                                    |
+| `selectedKey`          | `Key` \| `null` \| `Signal<Key \| null>` | -           | Selected key (controlled; a Signal is two-way)                               |
+| `defaultSelectedKey`   | `Key`                                    | -           | Initially selected key (uncontrolled)                                        |
+| `onSelectionChange`    | `(key: Key \| null) => void`             | -           | Called with the newly selected key, or `null` when the selection was cleared |
+| `allowsEmptySelection` | `boolean`                                | `false`     | Pressing the selected item again clears the selection                        |
+| `isAnimated`           | `boolean`                                | `true`      | The mark glides and can be pulled. `false`: it jumps                         |
+| `isDisabled`           | `boolean`                                | `false`     | Disables every item                                                          |
+| `class`                | `string` \| render-prop function         | -           | Additional CSS classes                                                       |
 
 ### Segment.Item
 

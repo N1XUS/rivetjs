@@ -12,6 +12,6 @@ export default defineExample({
     { click: "[data-slot=disclosure]:nth-of-type(2) [slot=trigger]" },
     { matches: "[data-slot=disclosure]:nth-of-type(2) [slot=trigger][aria-expanded=true]" },
     { matches: "[data-slot=disclosure]:nth-of-type(1) [slot=trigger][aria-expanded=false]" },
-    { expect: ["[data-slot=disclosure]:nth-of-type(2) [data-slot=disclosure-body]", "Available on iOS and Android devices."] },
+    { expect: ["[data-slot=disclosure]:nth-of-type(2) [data-slot=disclosure-body]", "On market days"] },
   ],
 });

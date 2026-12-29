@@ -11,13 +11,13 @@ export function Words() {
     <dl class="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-5">
       <dt class="text-sm text-muted">Letter by letter</dt>
       <dd class="m-0">
-        <MorphButton id="load" align="start" pendingLabel="Loading" doneLabel="Done" onPress={request}>
+        <MorphButton id="load" align="start" labels={{ pending: "Loading", done: "Done" }} onPress={request}>
           Save
         </MorphButton>
       </dd>
       <dt class="text-sm text-muted">Shared letters</dt>
       <dd class="m-0">
-        <MorphButton id="shared" align="start" textAnimation={sharedLetters} pendingLabel="Loading" doneLabel="Done" onPress={request}>
+        <MorphButton id="shared" align="start" textAnimation={sharedLetters} labels={{ pending: "Loading", done: "Done" }} onPress={request}>
           Save
         </MorphButton>
       </dd>
@@ -25,7 +25,7 @@ export function Words() {
         Українською
       </dt>
       <dd class="m-0" lang="uk">
-        <MorphButton id="uk" align="start" textAnimation={sharedLetters} pendingLabel="Завантаження" doneLabel="Готово" onPress={request}>
+        <MorphButton id="uk" align="start" textAnimation={sharedLetters} labels={{ pending: "Завантаження", done: "Готово" }} onPress={request}>
           Зберегти
         </MorphButton>
       </dd>

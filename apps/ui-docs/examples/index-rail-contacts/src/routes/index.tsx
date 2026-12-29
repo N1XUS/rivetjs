@@ -10,13 +10,7 @@ import { Star, Trash2 } from "lucide";
 export const head = { title: "IndexRail: Contacts" };
 
 // #region demo
-interface Contact {
-  name: string;
-  role: string;
-  isStarred?: boolean;
-}
-
-const CONTACTS: Contact[] = (
+const CONTACTS: { name: string; role: string; isStarred?: boolean }[] = (
   "Ada Holm:Printer,Amir Said:Sound,Anna Vik:Stage,Bea Lund:Light,Boris Hale:Driver,Carl Moen:Kitchen,Cleo Park:Tickets,Dana Fox:Press," +
   "Emil Aas:Stage,Eva Stone:Costume,Finn Dahl:Sound,Grace Oda:Front desk,Hugo Lie:Light,Ida Berg:Kitchen,Ines Ruiz:Set,Jonas Ek:Driver," +
   "Kira Volk:Press,Lars Bye:Set,Lena Roth:Costume,Maya Lind:Tickets,Milo Hart:Sound,Nora Berg:Stage,Oskar Ness:Light,Petra Hall:Set," +
@@ -24,8 +18,6 @@ const CONTACTS: Contact[] = (
 )
   .split(",")
   .map((entry) => ({ name: entry.split(":")[0]!, role: entry.split(":")[1]! }));
-
-const initials = (name: string) => name.replace(/[^A-Z]/g, "");
 
 export function Contacts() {
   const contacts = signal(CONTACTS);
@@ -87,7 +79,7 @@ export function Contacts() {
                           </SwipeActions.End>
                           <SwipeActions.Content class="flex items-center gap-3 bg-background px-4 py-2">
                             <Avatar size="sm">
-                              <Avatar.Fallback>{initials(contact().name)}</Avatar.Fallback>
+                              <Avatar.Fallback>{contact().name.replace(/[^A-Z]/g, "")}</Avatar.Fallback>
                             </Avatar>
                             <div class="min-w-0 flex-1">
                               <p class="truncate text-sm font-medium">{contact().name}</p>

@@ -80,7 +80,7 @@ export function Evening() {
                     {bubble(message)}
                     <Show when={message().id === lastOwn()}>
                       <ChatMessage.Meta>
-                        {clock(message().at)} · {isRead() ? "Read" : "Sent"}
+                        {isRead() ? "Read" : "Sent"} at {clock(message().at)}
                       </ChatMessage.Meta>
                     </Show>
                   </ChatMessage.User>

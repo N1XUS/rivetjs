@@ -5,6 +5,7 @@ import { Icon } from "@rivetjs/kit/icon";
 import { onCleanup, signal } from "@rivetjs/reactivity";
 import { For } from "@rivetjs/runtime/dom";
 import { Picture } from "@rivetjs/runtime/image";
+import { load, type PageProps } from "@rivetjs/router";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Badge } from "@rivetjs/ui/badge";
 import { Button } from "@rivetjs/ui/button";
@@ -32,6 +33,8 @@ import { Surface } from "@rivetjs/ui/surface";
 import { TextField } from "@rivetjs/ui/textfield";
 import { ChevronLeft, CircleCheck, Footprints, Plus, RotateCcw, ShieldCheck, ShoppingBag, Trash, Truck, Zap } from "lucide";
 
+import { SeasonCard } from "../components/season-card.tsx";
+import { seasonOf, type Season } from "../season.ts";
 import runnerImage from "../assets/shop-runner.jpg?image";
 import toteImage from "../assets/shop-tote.jpg?image";
 import shirtImage from "../assets/shop-shirt.jpg?image";
@@ -55,7 +58,11 @@ const PRODUCTS = [
 const amount = new Intl.NumberFormat("en-US");
 const money = (n: number) => `$${amount.format(n)}`;
 
-export function Storefront() {
+// The server takes the season out of the date, so its markup and the browser agree.
+// A shop in the southern half of the world passes "south".
+export const loader = load(() => ({ season: seasonOf(new Date(), "north") }));
+
+export function Storefront(props: { season: Season }) {
   const category = signal<string | null>("all");
   const sort = signal("featured");
   const bag = signal([{ id: "linen-shirt", qty: 1 }]);
@@ -109,46 +116,37 @@ export function Storefront() {
   return (
     <div class="flex w-full flex-col pb-28">
       <Navbar aria-label="Shop" maxWidth="xl">
-        <Navbar.Header>
-          <Navbar.Brand>
-            <Avatar size="sm" color="accent" aria-hidden="true">
-              <Avatar.Fallback>
-                <Icon icon={Footprints} size={18} />
-              </Avatar.Fallback>
-            </Avatar>
-            <span class="flex flex-col">
-              <span class="leading-tight font-semibold">Fieldnote Supply</span>
-              <span class="text-xs text-muted">Everyday goods, made to last</span>
-            </span>
-          </Navbar.Brand>
-          <Navbar.Spacer />
-          <Navbar.Content>
-            <Badge.Anchor>
-              <Button
-                id="cart-open"
-                variant="secondary"
-                size="sm"
-                aria-label={count() === 1 ? "Cart, 1 item" : `Cart, ${count()} items`}
-                onPress={() => openAt("cart")}
-              >
-                <Icon icon={ShoppingBag} size={16} />
-                Cart
-              </Button>
-              <Badge id="cart-count" color="accent" size="sm" aria-hidden="true">
-                <Badge.Label>{count()}</Badge.Label>
-              </Badge>
-            </Badge.Anchor>
-          </Navbar.Content>
-        </Navbar.Header>
+        <Navbar.Brand>
+          <Avatar size="sm" color="accent" aria-hidden="true">
+            <Avatar.Fallback>
+              <Icon icon={Footprints} size={18} />
+            </Avatar.Fallback>
+          </Avatar>
+          <span class="flex min-w-0 flex-col">
+            <span class="truncate leading-tight font-semibold">Fieldnote Supply</span>
+            <span class="truncate text-xs text-muted">Everyday goods, made to last</span>
+          </span>
+        </Navbar.Brand>
+        <Navbar.Spacer />
+        <Badge.Anchor>
+          <Button
+            id="cart-open"
+            variant="secondary"
+            size="sm"
+            aria-label={count() === 1 ? "Cart, 1 item" : `Cart, ${count()} items`}
+            onPress={() => openAt("cart")}
+          >
+            <Icon icon={ShoppingBag} size={16} />
+            Cart
+          </Button>
+          <Badge id="cart-count" color="accent" size="sm" aria-hidden="true">
+            <Badge.Label>{count()}</Badge.Label>
+          </Badge>
+        </Badge.Anchor>
       </Navbar>
 
       <main class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-2 sm:px-6">
-        {/* Theme tokens only: the hero follows the accent of any theme preset. */}
-        <Surface class="flex flex-col gap-1 rounded-3xl bg-linear-to-br from-accent/15 via-accent/5 to-accent/20 p-5 sm:p-8">
-          <p class="text-xs font-medium tracking-wide text-muted uppercase">Autumn edit</p>
-          <h1 class="text-2xl font-semibold text-balance sm:text-3xl">Layers for the walk to work</h1>
-          <p class="max-w-md text-sm text-muted">Knit runners, linen and wool, and a mug for when you get there. Free shipping over $100.</p>
-        </Surface>
+        <SeasonCard season={props.season} />
 
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div class="max-w-full overflow-x-auto">
@@ -387,7 +385,7 @@ export function Storefront() {
                         <FieldError />
                       </TextField>
                     </div>
-                    <RadioButtonGroup class="flex-col" value={delivery} name="delivery">
+                    <RadioButtonGroup value={delivery} name="delivery" layout="block">
                       <Label>Delivery</Label>
                       <RadioButtonGroup.Item value="standard">
                         <RadioButtonGroup.Indicator />
@@ -482,6 +480,6 @@ function Perks() {
   ));
 }
 
-export default function Demo() {
-  return <Storefront />;
+export default function Demo({ data }: PageProps<typeof loader>) {
+  return <Storefront season={data.season} />;
 }

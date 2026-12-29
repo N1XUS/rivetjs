@@ -10,7 +10,7 @@ export const head = { title: "AlertDialog: Custom Icon" };
 export function CustomIcon() {
   return (
     <AlertDialog>
-      <Button variant="secondary">Reset Password</Button>
+      <Button variant="secondary">Reset password</Button>
       <AlertDialog.Backdrop>
         <AlertDialog.Container>
           <AlertDialog.Dialog class="sm:max-w-[400px]">
@@ -22,13 +22,13 @@ export function CustomIcon() {
               <AlertDialog.Heading>Reset your password?</AlertDialog.Heading>
             </AlertDialog.Header>
             <AlertDialog.Body>
-              <p>We'll send a password reset link to your email address. You'll need to create a new password to regain access to your account.</p>
+              <p>We send a link to your email. The old password works until you choose a new one.</p>
             </AlertDialog.Body>
             <AlertDialog.Footer>
               <Button slot="close" variant="tertiary">
                 Cancel
               </Button>
-              <Button slot="close">Send Reset Link</Button>
+              <Button slot="close">Send reset link</Button>
             </AlertDialog.Footer>
           </AlertDialog.Dialog>
         </AlertDialog.Container>

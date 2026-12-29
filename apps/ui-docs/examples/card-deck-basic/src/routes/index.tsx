@@ -49,14 +49,16 @@ export function Basic() {
       >
         {(plan) => (
           <CardDeck.Card class="aspect-4/5 bg-transparent">
-            <img src={plan.src} alt="" class="size-full object-cover" />
+            <img src={plan().src} alt="" class="size-full object-cover" />
             <CardDeck.Mark side="left">
               <Icon icon={X} />
             </CardDeck.Mark>
             <CardDeck.Mark side="right">
               <Icon icon={Heart} />
             </CardDeck.Mark>
-            <p class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent px-4 pt-12 pb-4 text-lg font-semibold text-white">{plan.name}</p>
+            <p class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent px-4 pt-12 pb-4 text-lg font-semibold text-white">
+              {plan().name}
+            </p>
           </CardDeck.Card>
         )}
       </CardDeck>

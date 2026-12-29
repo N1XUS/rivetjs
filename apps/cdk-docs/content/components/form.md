@@ -90,6 +90,7 @@ Also exported: `FormContext`, `FormValidationContext`, `FieldErrorContext`, `for
 | `style` | `object \| (rp) => object` | none | |
 | `id` | `string` | the field's error id | |
 | `ref` | `RefValue<HTMLElement>` | none | |
+| `motion` | `FieldMessageMotion` | none | `moveFieldMessage`: the message comes out from behind its field; see [Field motion](/foundations/field-motion/). |
 | global DOM props | `GlobalDOMAttributes` | none | |
 
 | Render prop | Type |

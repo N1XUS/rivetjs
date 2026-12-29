@@ -12,7 +12,7 @@ export function FullWidth() {
         <Label>Search</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input placeholder="Search..." />
+          <SearchField.Input placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>

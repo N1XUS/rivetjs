@@ -6,9 +6,8 @@ import { Description } from "@rivetjs/ui/description";
 import { Label } from "@rivetjs/ui/label";
 import { Tag } from "@rivetjs/ui/tag";
 import { TagGroup } from "@rivetjs/ui/tag-group";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
+import kenjiPhoto from "../assets/avatar-person-5.jpg?image";
 
 export const head = { title: "TagGroup: With Prefix" };
 
@@ -17,7 +16,7 @@ export function TagGroupWithPrefix() {
   return (
     <div class="flex flex-col gap-8">
       <TagGroup selectionMode="single">
-        <Label>With Icons</Label>
+        <Label>With icons</Label>
         <TagGroup.List>
           <Tag textValue="News">
             <Icon icon={Newspaper} size={16} />
@@ -40,28 +39,27 @@ export function TagGroupWithPrefix() {
       </TagGroup>
 
       <TagGroup selectionMode="single">
-        <Label>With Avatars</Label>
+        <Label>With avatars</Label>
         <TagGroup.List>
           <Tag textValue="F Fred">
             <Avatar class="size-4">
-              <Avatar.Image src={avatarBlueImage.src} />
-              <Avatar.Fallback>F</Avatar.Fallback>
+              <Avatar.Fallback name="Fred" />
             </Avatar>
             Fred
           </Tag>
-          <Tag textValue="M Michael">
+          <Tag textValue="K Kenji">
             <Avatar class="size-4">
-              <Avatar.Image src={avatarGreenImage.src} />
-              <Avatar.Fallback>M</Avatar.Fallback>
+              <Avatar.Image src={kenjiPhoto.src} />
+              <Avatar.Fallback name="Kenji" />
             </Avatar>
-            Michael
+            Kenji
           </Tag>
-          <Tag textValue="J Jane">
+          <Tag textValue="N Nadia">
             <Avatar class="size-4">
-              <Avatar.Image src={avatarPurpleImage.src} />
-              <Avatar.Fallback>J</Avatar.Fallback>
+              <Avatar.Image src={nadiaPhoto.src} />
+              <Avatar.Fallback name="Nadia" />
             </Avatar>
-            Jane
+            Nadia
           </Tag>
         </TagGroup.List>
         <Description>Tags with avatars</Description>

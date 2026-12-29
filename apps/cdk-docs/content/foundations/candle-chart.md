@@ -22,7 +22,7 @@ related: [foundations/effects, foundations/gestures, foundations/scrub-chart]
     <i data-candle-color="down" style="color: firebrick"></i>
     <i data-candle-color="accent" style="color: royalblue"></i>
     <i data-candle-color="surface" style="color: white"></i>
-    <input type="range" min="0" aria-label="Prices, candle by candle" />
+    <input type="range" data-candle-input min="0" aria-label="Prices, candle by candle" />
   </div>
 </div>
 ```
@@ -79,12 +79,7 @@ export function Prices(props: { data: readonly Candle[]; last?: Candle; children
   );
   onCleanup(() => controller?.destroy());
   return (
-    <div
-      ref={root}
-      data-candle-chart=""
-      onInput={() => attach().input()}
-      onKeyDown={(event) => attach().key(event)}
-    >
+    <div ref={root} data-candle-chart="" onInput={() => attach().input()} onKeyDown={(event) => attach().key(event)}>
       {props.children}
     </div>
   );
@@ -106,7 +101,12 @@ Options can be getters, they are read when they are needed.
 | `formatAxis(price, step)`, `formatTime(time, step)` | -         | The labels, with the distance to the next one.                                            |
 | `note(candle)`, `describe(candle)`                  | -         | The words above, and one candle for a screen reader.                                      |
 | `onRead(candle)`                                    | -         | `null` when nothing is read.                                                              |
+| `onAway(isAway)`                                    | -         | The newest candle went off to the right, or is back.                                      |
 | `isSilent`                                          | `false`   | No ticks in the hand.                                                                     |
+
+## Marks
+
+An element in the plot with `data-candle-mark` and `data-price`, `data-time` or both stays at that price and that candle: its `transform` is written with every frame, and it is `hidden` while out of sight. Give it `position: absolute` and `left: 0; top: 0`. Call `refresh()` when one is new or has another place. A press on a button in the plot belongs to the button.
 
 ## Controller
 

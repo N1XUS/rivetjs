@@ -16,7 +16,7 @@ export function WithSwatches() {
     <ColorPicker defaultValue="#F43F5E">
       <ColorPicker.Trigger>
         <ColorSwatch size="lg" />
-        <Label>Brand Color</Label>
+        <Label>Brand color</Label>
       </ColorPicker.Trigger>
       <ColorPicker.Popover>
         <ColorArea aria-label="Color area" class="max-w-full" colorSpace="hsb" xChannel="saturation" yChannel="brightness">

@@ -78,7 +78,8 @@ A browser that refuses to start sound without a press is not an error: the playe
 `createScrubber` turns a track into a seek bar. Spread its handlers on the track and put a native `<input type="range">` inside for the keyboard and assistive technology.
 
 - Pointer: `hovered()` is the time under the pointer, `onScrub` runs while dragging, `onCommit` on release, `onCancel` when a touch turns into scrolling. The track gets `--scrub-hover`, `data-hovering` and `data-dragging`.
-- Keyboard: arrows 5 seconds (1 second when the recording is under 30 seconds), Page Up and Page Down 10 %, Home, End, Space or K for `onTogglePlay`, M for `onToggleMute`.
+- Keyboard: arrows 5 seconds (1 second when the recording is under 30 seconds), Page Up, Page Down or Shift with an arrow 10 %, Home, End, Space or K for `onTogglePlay`, M for `onToggleMute`.
+- A button or a link inside the track keeps its press: a marker on it can be pressed.
 - `timeForKey(key, time, duration, rtl?)` and `timeAtPoint` are the same maths without the element.
 
 ## Transcript timing
@@ -88,8 +89,8 @@ Words are elements with `data-word` and `data-start`.
 | Export | Signature | Behavior |
 | --- | --- | --- |
 | `activeWordAt` | `(words: { start }[], time) => number` | Index of the word said at this time, -1 before the first. |
-| `followWords` | `(box, { autoScroll? }?) => WordFollower` | `show(time)` marks words with `data-spoken` and `data-active` and scrolls the box, not the page. It waits while the reader looks elsewhere; `resume()` ends the wait. |
-| `createTranscript` | `({ onSeek?, autoScroll?, describe? }) => TranscriptController` | `followWords` plus one tab stop, arrow keys, Enter and presses. |
+| `followWords` | `(box, { autoScroll? }?) => WordFollower` | Words may come, go and change their time. `show(time)` marks words with `data-spoken` and `data-active` and scrolls the box, not the page. It waits while the reader looks elsewhere; `resume()` ends the wait. |
+| `createTranscript` | `({ onSeek?, autoScroll?, describe? }) => TranscriptController` | `followWords` plus one tab stop, arrow keys, Enter and presses. A button, link or field inside a word keeps its press and its keys. |
 
 ## Styled components
 

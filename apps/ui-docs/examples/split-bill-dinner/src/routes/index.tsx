@@ -23,8 +23,14 @@ export function Dinner() {
   return (
     <Card class="w-full max-w-sm">
       <Card.Content>
-        <SplitBill label="Dinner at Ombra" people={people} total={hasTip() ? 9504 : 8640} currency="EUR">
-          <ToggleButton isSelected={hasTip}>Add 10% tip</ToggleButton>
+        <SplitBill label="Dinner at Ombra" people={people} total={hasTip() ? 9504 : 8640} currency="EUR" locale="en-IE">
+          <SplitBill.Head />
+          <SplitBill.Bar />
+          <SplitBill.People />
+          <SplitBill.Footer>
+            <SplitBill.EvenButton />
+            <ToggleButton isSelected={hasTip}>Add 10% tip</ToggleButton>
+          </SplitBill.Footer>
         </SplitBill>
       </Card.Content>
     </Card>
