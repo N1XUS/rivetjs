@@ -1,4 +1,5 @@
 import { createContext, useContext } from "@rivetjs/reactivity";
+import { inside } from "../../utils/inside.ts";
 
 /** The message that is being answered. */
 export interface QuotedMessage {
@@ -21,8 +22,5 @@ export interface QuoteContextValue {
 export const QuoteContext = createContext<QuoteContextValue | undefined>(undefined);
 
 /** Gives a part the box around it, and names the part when there is none. */
-export const useQuote = (part: string): QuoteContextValue => {
-  const quote = useContext(QuoteContext);
-  if (!quote) throw new Error(`${part} outside SwipeReply.Quote`);
-  return quote;
-};
+export const useQuote = (part: string): QuoteContextValue =>
+  inside(useContext(QuoteContext), part, "SwipeReply.Quote");

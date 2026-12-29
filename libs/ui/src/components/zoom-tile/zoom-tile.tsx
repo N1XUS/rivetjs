@@ -9,6 +9,7 @@ import { zoomTileVariants } from "../../../styles/src/components/zoom-tile/index
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { renderChildren, splitLive } from "../../utils/live.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = zoomTileVariants();
 
@@ -32,11 +33,7 @@ const ZoomTileContext = createContext<ZoomTileState | undefined>(undefined);
 /**
  * Whether the content is big, and the ways there and back, for your own parts in the content or the overlay.
  */
-const useZoomTile = (): ZoomTileState => {
-  const context = useContext(ZoomTileContext);
-  if (!context) throw new Error("useZoomTile() outside ZoomTile");
-  return context;
-};
+const useZoomTile = (): ZoomTileState => inside(useContext(ZoomTileContext), "useZoomTile()", "ZoomTile");
 
 /** Props of the tile whose content can be looked at from close by. */
 interface ZoomTileRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children"> {

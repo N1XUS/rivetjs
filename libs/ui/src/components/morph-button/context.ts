@@ -1,5 +1,6 @@
 import type { MorphButtonStatus } from "@rivetjs/cdk/morph-button";
 import { createContext, useContext } from "@rivetjs/reactivity";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useMorphButton()`, `card` and `renderError` get. */
 export interface MorphButtonState {
@@ -18,11 +19,8 @@ export interface MorphButtonState {
 export const MorphButtonContext = createContext<MorphButtonState | undefined>(undefined);
 
 /** Gives a part the button around it, and names the part when there is none. */
-export const useButtonAround = (part: string): MorphButtonState => {
-  const button = useContext(MorphButtonContext);
-  if (!button) throw new Error(`${part} outside MorphButton`);
-  return button;
-};
+export const useButtonAround = (part: string): MorphButtonState =>
+  inside(useContext(MorphButtonContext), part, "MorphButton");
 
 /** The button around: what it shows, and the way to press it again or to bring it back. For anything in the card, the label or the icon. */
 export const useMorphButton = (): MorphButtonState => useButtonAround("useMorphButton");

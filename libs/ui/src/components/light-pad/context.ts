@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { LightPadLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What a component of yours inside `LightPad` can read and do. */
 export interface LightPadState {
@@ -63,11 +64,8 @@ export interface LightPadContextValue {
 export const LightPadContext = createContext<LightPadContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const usePadContext = (part: string): LightPadContextValue => {
-  const context = useContext(LightPadContext);
-  if (!context) throw new Error(`${part} outside LightPad`);
-  return context;
-};
+export const usePadContext = (part: string): LightPadContextValue =>
+  inside(useContext(LightPadContext), part, "LightPad");
 
 /** The light and what can be done with it, for a component of yours inside `LightPad`. */
 export const useLightPad = (): LightPadState => usePadContext("useLightPad").state;

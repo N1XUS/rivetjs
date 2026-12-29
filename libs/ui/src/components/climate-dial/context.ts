@@ -7,6 +7,7 @@ import type { ClimateDialLabels } from "./labels.ts";
 import type { LightState } from "./light-state.ts";
 import type { RingHand } from "./ring-hand.ts";
 import type { ClimateDialRootProps } from "./root-props.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What it does: the room is colder than asked, warmer, or right. */
 export type ClimateMode = "heat" | "cool" | "hold";
@@ -96,11 +97,8 @@ export interface ClimateDialContextValue {
 export const ClimateDialContext = createContext<ClimateDialContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useClimate = (part: string): ClimateDialContextValue => {
-  const context = useContext(ClimateDialContext);
-  if (!context) throw new Error(`${part} outside ClimateDial`);
-  return context;
-};
+export const useClimate = (part: string): ClimateDialContextValue =>
+  inside(useContext(ClimateDialContext), part, "ClimateDial");
 
 /** The thermostat and what can be done with it, for a component of yours inside. */
 export const useClimateDial = (): ClimateDialState => useClimate("useClimateDial").climate;

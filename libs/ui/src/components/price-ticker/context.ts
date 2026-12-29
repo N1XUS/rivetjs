@@ -5,6 +5,7 @@ import type { ShownPrice } from "./behavior.ts";
 import type { FirstRow } from "./first-row.ts";
 import type { PriceTickerItem } from "./root-props.ts";
 import type { TickerWords } from "./words.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `usePriceTicker()` gives a component of yours inside. */
 export interface PriceTickerControls {
@@ -62,18 +63,12 @@ export const TickerContext = createContext<TickerContextValue | null>(null);
 export const RowContext = createContext<RowContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useTicker = (part: string): TickerContextValue => {
-  const context = useContext(TickerContext);
-  if (!context) throw new Error(`${part} outside PriceTicker`);
-  return context;
-};
+export const useTicker = (part: string): TickerContextValue =>
+  inside(useContext(TickerContext), part, "PriceTicker");
 
 /** Gives a piece what its row shares, and names the piece when there is no row. */
-export const useRow = (part: string): RowContextValue => {
-  const row = useContext(RowContext);
-  if (!row) throw new Error(`${part} outside PriceTicker.Row`);
-  return row;
-};
+export const useRow = (part: string): RowContextValue =>
+  inside(useContext(RowContext), part, "PriceTicker.Row");
 
 /** The order and the pause of the list, for a component of yours inside. */
 export const usePriceTicker = (): PriceTickerControls => useTicker("usePriceTicker");

@@ -16,6 +16,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import { micSelectorVariants } from "../../../styles/src/components/mic-selector/index.ts";
 import type { MicSelectorLabels } from "./labels.ts";
 import type { MicSelectorControls, MicSelectorVariant } from "./types.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What the root shares with its parts, more than an app gets. */
 export interface MicSelectorContextValue {
@@ -32,11 +33,8 @@ export interface MicSelectorContextValue {
 export const MicSelectorContext = createContext<MicSelectorContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useMic = (part: string): MicSelectorContextValue => {
-  const context = useContext(MicSelectorContext);
-  if (!context) throw new Error(`${part} outside MicSelector`);
-  return context;
-};
+export const useMic = (part: string): MicSelectorContextValue =>
+  inside(useContext(MicSelectorContext), part, "MicSelector");
 
 /** The selector around a component of yours: what is picked, and the actions of our buttons. */
 export const useMicSelector = (): MicSelectorControls => {

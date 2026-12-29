@@ -14,6 +14,7 @@ import { placesOf } from "./places.ts";
 import { SLOTS } from "./slots.ts";
 import { DeviceTileTimerContext } from "./timer-context.ts";
 import type { DeviceTileTimerContextValue, DeviceTileTimerOptionState } from "./timer-context.ts";
+import { inside } from "../../utils/inside.ts";
 
 // Tells the build that `SLOTS` holds only our own classes. Without it tailwind-merge comes along, 9 KB.
 // @rivet-class-resolvers SLOTS
@@ -96,8 +97,7 @@ export interface DeviceTileTimerOptionProps extends ElementProps<"button"> {
 /** The button of one time. A press on the chosen one takes the choice back. */
 export const DeviceTileTimerOption = (props: DeviceTileTimerOptionProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "disabled", "minutes", "onClick"]);
-  const timer = useContext(DeviceTileTimerContext);
-  if (!timer) throw new Error("DeviceTile.TimerOption outside DeviceTile.Timer");
+  const timer = inside(useContext(DeviceTileTimerContext), "DeviceTile.TimerOption", "DeviceTile.Timer");
   const state: DeviceTileTimerOptionState = {
     minutes: () => local.minutes,
     text: () => timer.text(local.minutes),

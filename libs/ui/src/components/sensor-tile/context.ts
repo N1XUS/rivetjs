@@ -4,6 +4,7 @@ import type { Content, Ref } from "@rivetjs/runtime/jsx-runtime";
 
 import type { SensorAlarm } from "./root-props.ts";
 import type { HourLabel } from "./timeline.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** The sensor at the moment that is shown: now, or the one somebody reads. */
 export interface SensorTileState {
@@ -76,11 +77,8 @@ export interface SensorTileContextValue {
 export const SensorTileContext = createContext<SensorTileContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useTile = (part: string): SensorTileContextValue => {
-  const context = useContext(SensorTileContext);
-  if (!context) throw new Error(`${part} outside SensorTile`);
-  return context;
-};
+export const useTile = (part: string): SensorTileContextValue =>
+  inside(useContext(SensorTileContext), part, "SensorTile");
 
 /** The sensor and what can be done with it, for a component of yours in the tile. */
 export const useSensorTile = (): SensorTileState => useTile("useSensorTile").tile;

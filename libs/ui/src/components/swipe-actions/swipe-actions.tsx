@@ -11,6 +11,7 @@ import { appFirst } from "../../utils/app-first.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { splitLive } from "../../utils/live.tsx";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = swipeActionsVariants();
 
@@ -43,8 +44,7 @@ interface SwipeActionsContextValue {
 const SwipeActionsContext = createContext<SwipeActionsContextValue | undefined>(undefined);
 /** Which side is open, and the ways to open and close it, for your own parts inside a row. */
 const useSwipeActions = (): SwipeActionsState => {
-  const context = useContext(SwipeActionsContext);
-  if (!context) throw new Error("useSwipeActions() outside SwipeActions");
+  const context = inside(useContext(SwipeActionsContext), "useSwipeActions()", "SwipeActions");
   return context.state();
 };
 

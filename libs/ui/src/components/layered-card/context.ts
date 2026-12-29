@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { LayeredCardLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useLayeredCard()` returns, and what the functions for `bar` and `LayeredCard.Title` get. */
 export interface LayeredCardState {
@@ -35,11 +36,8 @@ interface LayeredCardContextValue {
 export const LayeredCardContext = createContext<LayeredCardContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useLayer = (part: string): LayeredCardContextValue => {
-  const context = useContext(LayeredCardContext);
-  if (!context) throw new Error(`${part} outside LayeredCard`);
-  return context;
-};
+export const useLayer = (part: string): LayeredCardContextValue =>
+  inside(useContext(LayeredCardContext), part, "LayeredCard");
 
 /** Position and actions of the card, for your own parts inside a `LayeredCard`. */
 export const useLayeredCard = (): LayeredCardState => useLayer("useLayeredCard()").state;

@@ -11,6 +11,7 @@ import { renderChildren, splitLive } from "../../utils/live.tsx";
 import { SelectGridItemContext, useGrid } from "./context.ts";
 import type { SelectGridItemState } from "./context.ts";
 import { SLOTS } from "./slots.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** Props of one item that can be selected. */
 export interface SelectGridItemProps extends Omit<
@@ -107,8 +108,7 @@ export interface SelectGridCheckProps extends Omit<JSX.IntrinsicElements["span"]
 /** The mark in the corner, seen while the item is selected. */
 export const SelectGridCheck = (props: SelectGridCheckProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "ref"]);
-  const state = useContext(SelectGridItemContext);
-  if (!state) throw new Error("SelectGrid.Check outside SelectGrid.Item");
+  const state = inside(useContext(SelectGridItemContext), "SelectGrid.Check", "SelectGrid.Item");
   return (
     <span
       data-slot="select-grid-check"

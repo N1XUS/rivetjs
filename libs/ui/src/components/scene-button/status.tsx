@@ -10,6 +10,7 @@ import { composeSlotClassName } from "../../utils/compose.tsx";
 import { renderChildren, splitLive } from "../../utils/live.tsx";
 import { TextSwapRoot } from "../text-swap/text-swap.tsx";
 import { SLOTS } from "./slots.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** The words of the line below the scenes, to write them in another language. */
 export interface SceneButtonLabels {
@@ -153,8 +154,7 @@ export interface SceneButtonRetryButtonProps extends Omit<ButtonProps, "class" |
 /** Asks the devices again that did not answer. In a `Status`, and there only while one is missing. */
 export const SceneButtonRetryButton = (props: SceneButtonRetryButtonProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(SceneStatusContext);
-  if (!context) throw new Error("SceneButton.RetryButton outside SceneButton.Status");
+  const context = inside(useContext(SceneStatusContext), "SceneButton.RetryButton", "SceneButton.Status");
   const { retry, status } = context;
   return (
     <>

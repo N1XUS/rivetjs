@@ -1,6 +1,7 @@
 import type { CardDeckController, SwipeDirection } from "@rivetjs/cdk/card-deck";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
+import { inside } from "../../utils/inside.ts";
 
 /** A card that is gone, and the side it went to. */
 export interface SwipedCard {
@@ -65,11 +66,8 @@ interface CardDeckContextValue {
 export const CardDeckContext = createContext<CardDeckContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useDeck = (part: string): CardDeckContextValue => {
-  const deck = useContext(CardDeckContext);
-  if (!deck) throw new Error(`${part} outside CardDeck`);
-  return deck;
-};
+export const useDeck = (part: string): CardDeckContextValue =>
+  inside(useContext(CardDeckContext), part, "CardDeck");
 
 /** The deck around: its buttons, and which card is on top. */
 export const useCardDeck = (): CardDeckState => useDeck("useCardDeck").state;

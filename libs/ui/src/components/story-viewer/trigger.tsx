@@ -10,6 +10,7 @@ import { useViewerContext } from "./context.ts";
 import { Letter } from "./letter.tsx";
 import type { WithDefault } from "./props.ts";
 import type { Story } from "./types.ts";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = storyViewerVariants();
 
@@ -95,8 +96,7 @@ export interface StoryViewerFaceProps extends ElementProps<"span"> {
 /** The round face in its ring, blue until the story was seen. The viewer opens out of it. */
 export const StoryViewerFace = (props: StoryViewerFaceProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
-  const trigger = useContext(StoryViewerTriggerContext);
-  if (!trigger) throw new Error("StoryViewer.Face outside StoryViewer.Trigger");
+  const trigger = inside(useContext(StoryViewerTriggerContext), "StoryViewer.Face", "StoryViewer.Trigger");
   const { story } = trigger;
   return (
     <span

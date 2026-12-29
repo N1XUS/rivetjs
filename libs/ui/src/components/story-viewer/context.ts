@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { StoryViewerLabels } from "./labels.ts";
 import type { Story, StoryItem } from "./types.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useStoryViewer()` and `renderControls` get. */
 export interface StoryViewerState<T extends StoryItem = StoryItem> {
@@ -54,11 +55,8 @@ export const StoryViewerContext = createContext<StoryViewerContextValue | undefi
 export const StoryPageContext = createContext<StoryPageState | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useViewerContext = (part: string): StoryViewerContextValue => {
-  const viewer = useContext(StoryViewerContext);
-  if (!viewer) throw new Error(`${part} outside StoryViewer`);
-  return viewer;
-};
+export const useViewerContext = (part: string): StoryViewerContextValue =>
+  inside(useContext(StoryViewerContext), part, "StoryViewer");
 
 /** Gives a part the state of its page, or of the whole viewer outside of a page. */
 export const useNearestState = (part: string): StoryViewerState =>

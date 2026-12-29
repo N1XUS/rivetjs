@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { PaymentCardDetails, PaymentCardField, PaymentCardReveal } from "./card-props.ts";
 import type { PaymentCardWords } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What a function child of a part gets, and `usePaymentCard()`. */
 export interface PaymentCardState {
@@ -79,11 +80,8 @@ export interface PaymentCardContextValue {
 export const PaymentCardContext = createContext<PaymentCardContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useCard = (part: string): PaymentCardContextValue => {
-  const context = useContext(PaymentCardContext);
-  if (!context) throw new Error(`${part} outside PaymentCard`);
-  return context;
-};
+export const useCard = (part: string): PaymentCardContextValue =>
+  inside(useContext(PaymentCardContext), part, "PaymentCard");
 
 /** The state of the card and what can be done with it, for a component of yours inside. */
 export const usePaymentCard = (): PaymentCardState => useCard("usePaymentCard").card;

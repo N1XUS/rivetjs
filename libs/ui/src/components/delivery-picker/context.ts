@@ -9,6 +9,7 @@ import type {
 import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { DeliveryPickerLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useDeliveryPicker()` gives a component of yours inside, and `DeliveryPicker.Summary` its function child. */
 export interface DeliveryPickerState {
@@ -66,25 +67,16 @@ export const DayContext = createContext<(() => DeliveryDayView) | null>(null);
 export const OptionContext = createContext<(() => DeliveryOptionView) | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useDelivery = (part: string): DeliveryPickerContextValue => {
-  const context = useContext(DeliveryPickerContext);
-  if (!context) throw new Error(`${part} outside DeliveryPicker`);
-  return context;
-};
+export const useDelivery = (part: string): DeliveryPickerContextValue =>
+  inside(useContext(DeliveryPickerContext), part, "DeliveryPicker");
 
 /** Gives a part the day it stands in, and names the part when there is none. */
-export const useDay = (part: string): (() => DeliveryDayView) => {
-  const day = useContext(DayContext);
-  if (!day) throw new Error(`${part} outside DeliveryPicker.Day`);
-  return day;
-};
+export const useDay = (part: string): (() => DeliveryDayView) =>
+  inside(useContext(DayContext), part, "DeliveryPicker.Day");
 
 /** Gives a part the option it stands in, and names the part when there is none. */
-export const useOption = (part: string): (() => DeliveryOptionView) => {
-  const option = useContext(OptionContext);
-  if (!option) throw new Error(`${part} outside DeliveryPicker.Option`);
-  return option;
-};
+export const useOption = (part: string): (() => DeliveryOptionView) =>
+  inside(useContext(OptionContext), part, "DeliveryPicker.Option");
 
 /** What is chosen, what it costs, and the ways to choose, for a component of yours inside. */
 export const useDeliveryPicker = (): DeliveryPickerState => useDelivery("useDeliveryPicker").picker;

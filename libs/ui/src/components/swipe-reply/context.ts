@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { SwipeReplyLabels } from "./labels.ts";
 import type { SwipeReplyReaction } from "./reactions.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useSwipeReply()` gives, and what the `render…` functions get. */
 export interface SwipeReplyState {
@@ -45,11 +46,8 @@ export interface SwipeReplyContextValue {
 export const SwipeReplyContext = createContext<SwipeReplyContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useMessage = (part: string): SwipeReplyContextValue => {
-  const message = useContext(SwipeReplyContext);
-  if (!message) throw new Error(`${part} outside SwipeReply`);
-  return message;
-};
+export const useMessage = (part: string): SwipeReplyContextValue =>
+  inside(useContext(SwipeReplyContext), part, "SwipeReply");
 
 /** The message around: its reaction, the bar, and the way to use both. */
 export const useSwipeReply = (): SwipeReplyState => useMessage("useSwipeReply").state;

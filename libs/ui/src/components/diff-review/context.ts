@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { DiffReviewState } from "./answers.ts";
 import type { DiffReviewLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What the root shares with its parts, more than an app gets. */
 export interface DiffReviewContextValue {
@@ -25,11 +26,8 @@ export interface DiffReviewContextValue {
 export const DiffReviewContext = createContext<DiffReviewContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useReview = (part: string): DiffReviewContextValue => {
-  const context = useContext(DiffReviewContext);
-  if (!context) throw new Error(`${part} outside DiffReview`);
-  return context;
-};
+export const useReview = (part: string): DiffReviewContextValue =>
+  inside(useContext(DiffReviewContext), part, "DiffReview");
 
 /** The changes, their answers and the ways to answer, for a component of yours inside `DiffReview`. */
 export const useDiffReview = (): DiffReviewState => useReview("useDiffReview()").state;

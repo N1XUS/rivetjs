@@ -1,6 +1,7 @@
 import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { EffortLevel } from "./levels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What a component of yours inside `EffortSlider` can read and do. */
 export interface EffortSliderState {
@@ -15,11 +16,8 @@ export interface EffortSliderState {
 export const EffortSliderContext = createContext<EffortSliderState | null>(null);
 
 /** Gives a part the level, and names the part when there is no root. */
-export const useEffort = (part: string): EffortSliderState => {
-  const context = useContext(EffortSliderContext);
-  if (!context) throw new Error(`${part} outside EffortSlider`);
-  return context;
-};
+export const useEffort = (part: string): EffortSliderState =>
+  inside(useContext(EffortSliderContext), part, "EffortSlider");
 
 /** The level and what changes it, for a component of yours inside. */
 export const useEffortSlider = (): EffortSliderState => useEffort("useEffortSlider");

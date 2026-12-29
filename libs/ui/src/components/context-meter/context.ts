@@ -3,6 +3,7 @@ import type { Signal } from "@rivetjs/reactivity";
 
 import type { ContextMeterLabels } from "./labels.ts";
 import type { ContextItem, ContextMeterState, ContextPart } from "./types.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** Stands for the room that is left, where the other parts have their id. */
 export const FREE = "free";
@@ -34,11 +35,8 @@ export interface ContextMeterContextValue {
 export const ContextMeterContext = createContext<ContextMeterContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useMeter = (part: string): ContextMeterContextValue => {
-  const context = useContext(ContextMeterContext);
-  if (!context) throw new Error(`${part} outside ContextMeter`);
-  return context;
-};
+export const useMeter = (part: string): ContextMeterContextValue =>
+  inside(useContext(ContextMeterContext), part, "ContextMeter");
 
 /** The numbers and the cleanup, for a component of yours inside `ContextMeter`. */
 export const useContextMeter = (): ContextMeterState => useMeter("useContextMeter").meter;

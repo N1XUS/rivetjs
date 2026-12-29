@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { AmountState } from "./amount-state.ts";
 import type { AmountInputLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useAmountInput()` gives a component of yours inside `AmountInput`. */
 export interface AmountInputControls {
@@ -73,11 +74,8 @@ export interface AmountInputContextValue extends AmountInputControls, AmountStat
 export const AmountInputContext = createContext<AmountInputContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useAmount = (part: string): AmountInputContextValue => {
-  const context = useContext(AmountInputContext);
-  if (!context) throw new Error(`${part} outside AmountInput`);
-  return context;
-};
+export const useAmount = (part: string): AmountInputContextValue =>
+  inside(useContext(AmountInputContext), part, "AmountInput");
 
 /** The same for a part that makes the children a layout of their own. */
 export const useLayoutPart = (part: string): AmountInputContextValue => {

@@ -5,6 +5,7 @@ import type { CandleData } from "./candles.ts";
 import type { FirstPicture, MarkPlace } from "./first-picture.ts";
 import type { CandleChartKind } from "./root-props.ts";
 import type { CandleWords } from "./words.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useCandleChart()` gives a component of yours inside. */
 export interface CandleChartState {
@@ -47,11 +48,8 @@ export interface CandleChartContextValue {
 export const CandleContext = createContext<CandleChartContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useCandles = (part: string): CandleChartContextValue => {
-  const context = useContext(CandleContext);
-  if (!context) throw new Error(`${part} outside CandleChart`);
-  return context;
-};
+export const useCandles = (part: string): CandleChartContextValue =>
+  inside(useContext(CandleContext), part, "CandleChart");
 
 /** What is read, and what can be done with the chart, for a component of yours inside. */
 export const useCandleChart = (): CandleChartState => useCandles("useCandleChart").chart;

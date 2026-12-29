@@ -2,6 +2,7 @@ import type { ScrubChartController, ScrubReading } from "@rivetjs/cdk/scrub-char
 import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { ChartShape } from "./shape.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** One value of the line and what it stands for. */
 export interface ScrubPoint {
@@ -50,11 +51,8 @@ export interface ScrubChartContextValue extends ChartShape {
 export const ScrubChartContext = createContext<ScrubChartContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useChart = (part: string): ScrubChartContextValue => {
-  const context = useContext(ScrubChartContext);
-  if (!context) throw new Error(`${part} outside ScrubChart`);
-  return context;
-};
+export const useChart = (part: string): ScrubChartContextValue =>
+  inside(useContext(ScrubChartContext), part, "ScrubChart");
 
 /** What is being read, for a component of yours inside. */
 export const useScrubChart = (): ScrubChartState => useChart("useScrubChart").chart;

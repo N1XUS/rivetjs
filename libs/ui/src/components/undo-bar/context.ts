@@ -2,6 +2,7 @@ import type { UndoBarState } from "@rivetjs/cdk/undo-bar";
 import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { UndoBarWord } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useUndoBar()` returns, and what the `bar` function gets. */
 export interface UndoBarControls {
@@ -34,11 +35,8 @@ export interface UndoBarContextValue {
 export const UndoBarContext = createContext<UndoBarContextValue | undefined>(undefined);
 
 /** The row a part belongs to. `part` names it in the error when there is none. */
-export const useBar = (part: string): UndoBarContextValue => {
-  const context = useContext(UndoBarContext);
-  if (!context) throw new Error(`${part} outside UndoBar`);
-  return context;
-};
+export const useBar = (part: string): UndoBarContextValue =>
+  inside(useContext(UndoBarContext), part, "UndoBar");
 
 /** State and actions of the row, for your own parts inside an `UndoBar`. */
 export const useUndoBar = (): UndoBarControls => useBar("useUndoBar()").controls;

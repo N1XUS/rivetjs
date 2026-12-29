@@ -1,4 +1,5 @@
 import { createContext, useContext } from "@rivetjs/reactivity";
+import { inside } from "../../utils/inside.ts";
 
 /** What a component of yours inside `Checkpoint` can read and do. */
 export interface CheckpointState {
@@ -21,11 +22,8 @@ export interface CheckpointContextValue extends CheckpointState {
 export const CheckpointContext = createContext<CheckpointContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useCheckpointContext = (part: string): CheckpointContextValue => {
-  const context = useContext(CheckpointContext);
-  if (!context) throw new Error(`${part} outside Checkpoint`);
-  return context;
-};
+export const useCheckpointContext = (part: string): CheckpointContextValue =>
+  inside(useContext(CheckpointContext), part, "Checkpoint");
 
 /** State and actions of the checkpoint, for your own parts inside a `Checkpoint`. */
 export const useCheckpoint = (): CheckpointState => useCheckpointContext("useCheckpoint()");

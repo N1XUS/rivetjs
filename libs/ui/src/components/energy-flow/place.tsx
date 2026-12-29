@@ -11,6 +11,7 @@ import { styleOf } from "../../utils/given-style.ts";
 import { renderChildren, splitLive } from "../../utils/live.tsx";
 import type { ElementProps, PartChildren } from "../../utils/part-props.ts";
 import { useEnergy } from "./context.ts";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = energyFlowVariants();
 const ICONS = { sun: Sun, battery: BatteryMedium, grid: UtilityPole, home: House, car: Car } as const;
@@ -36,11 +37,8 @@ export interface EnergyFlowPlaceState {
 const PlaceContext = createContext<EnergyFlowPlaceState | null>(null);
 
 /** Gives a piece the place it stands in, and names the piece when there is none. */
-const usePlace = (part: string): EnergyFlowPlaceState => {
-  const place = useContext(PlaceContext);
-  if (!place) throw new Error(`${part} outside EnergyFlow.Place`);
-  return place;
-};
+const usePlace = (part: string): EnergyFlowPlaceState =>
+  inside(useContext(PlaceContext), part, "EnergyFlow.Place");
 
 /** Props of `EnergyFlow.Place`, one circle of the picture. */
 export interface EnergyFlowPlaceProps extends ElementProps<"div"> {

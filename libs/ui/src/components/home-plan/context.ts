@@ -11,6 +11,7 @@ import type { Ref } from "@rivetjs/runtime/jsx-runtime";
 
 import type { HomePlanLabels } from "./labels.ts";
 import type { HomePlanLayer } from "./layer-types.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** How the home is seen: from above, or standing up. */
 export type HomePlanView = "flat" | "3d";
@@ -92,11 +93,8 @@ export interface HomePlanContextValue {
 export const HomePlanContext = createContext<HomePlanContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useHomeContext = (part: string): HomePlanContextValue => {
-  const context = useContext(HomePlanContext);
-  if (!context) throw new Error(`${part} outside HomePlan`);
-  return context;
-};
+export const useHomeContext = (part: string): HomePlanContextValue =>
+  inside(useContext(HomePlanContext), part, "HomePlan");
 
 /** The home and what can be done with it, for a component of yours inside `HomePlan`. */
 export const useHomePlan = (): HomePlanState => useHomeContext("useHomePlan").home;

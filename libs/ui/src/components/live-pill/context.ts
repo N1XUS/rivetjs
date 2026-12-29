@@ -1,4 +1,5 @@
 import { createContext, useContext } from "@rivetjs/reactivity";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useLivePill()` gives, for content anywhere inside of the pill. */
 export interface LivePillState {
@@ -11,11 +12,7 @@ export interface LivePillState {
 export const LivePillContext = createContext<LivePillState | undefined>(undefined);
 
 /** Gives a part the state of its pill, and names the part when there is no pill. */
-export const pillOf = (part: string): LivePillState => {
-  const pill = useContext(LivePillContext);
-  if (!pill) throw new Error(`${part} outside LivePill`);
-  return pill;
-};
+export const pillOf = (part: string): LivePillState => inside(useContext(LivePillContext), part, "LivePill");
 
 /** The pill around: which scene shows, and the way to another one. */
 export const useLivePill = (): LivePillState => pillOf("useLivePill");

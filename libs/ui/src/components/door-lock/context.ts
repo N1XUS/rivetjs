@@ -2,6 +2,7 @@ import type { DoorLockController, DoorLockFace } from "@rivetjs/cdk/door-lock";
 import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { DoorLockLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /**
  * What a component of yours inside `DoorLock` can read and do. There is no `unlock` on purpose: a door opens only when its button is
@@ -55,11 +56,8 @@ export interface DoorLockContextValue {
 export const DoorLockContext = createContext<DoorLockContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useLockContext = (part: string): DoorLockContextValue => {
-  const context = useContext(DoorLockContext);
-  if (!context) throw new Error(`${part} outside DoorLock`);
-  return context;
-};
+export const useLockContext = (part: string): DoorLockContextValue =>
+  inside(useContext(DoorLockContext), part, "DoorLock");
 
 /** The lock and what can be done with it, for a component of yours inside `DoorLock`. */
 export const useDoorLock = (): DoorLockState => useLockContext("useDoorLock").door;

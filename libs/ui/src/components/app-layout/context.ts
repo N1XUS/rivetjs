@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { AppLayoutLabels } from "./labels.ts";
 import type { LayoutState, PanelName } from "./state.ts";
+import { inside } from "../../utils/inside.ts";
 
 /**
  * What a component of yours inside `AppLayout` can read and do. A change right after the first touch of the page waits a moment, 200 ms at
@@ -49,9 +50,7 @@ export const AppLayoutContext = createContext<AppLayoutContextValue | null>(null
 
 /** Reads the layout around a part, and names the part when there is none. */
 export function useLayoutContext(part: string): AppLayoutContextValue {
-  const context = useContext(AppLayoutContext);
-  if (!context) throw new Error(`${part} outside AppLayout`);
-  return context;
+  return inside(useContext(AppLayoutContext), part, "AppLayout");
 }
 
 /** Reads and changes the layout around your component. */

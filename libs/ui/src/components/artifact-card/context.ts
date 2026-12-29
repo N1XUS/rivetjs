@@ -1,5 +1,6 @@
 import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
+import { inside } from "../../utils/inside.ts";
 
 /** The words that screen readers say for the two buttons, for another language or another tone. */
 export interface ArtifactCardLabels {
@@ -46,11 +47,8 @@ export interface ArtifactCardContextValue {
 export const ArtifactCardContext = createContext<ArtifactCardContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useCard = (part: string): ArtifactCardContextValue => {
-  const context = useContext(ArtifactCardContext);
-  if (!context) throw new Error(`${part} outside ArtifactCard`);
-  return context;
-};
+export const useCard = (part: string): ArtifactCardContextValue =>
+  inside(useContext(ArtifactCardContext), part, "ArtifactCard");
 
 /** Opens and closes the page, for a component of yours inside. */
 export const useArtifactCard = (): ArtifactCardState => useCard("useArtifactCard").card;

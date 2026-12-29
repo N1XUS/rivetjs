@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { TourLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useTour()` gives, and what functions in the note get. */
 export interface TourState {
@@ -54,11 +55,7 @@ export interface TourContextValue {
 export const TourContext = createContext<TourContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const tourOf = (part: string): TourContextValue => {
-  const tour = useContext(TourContext);
-  if (!tour) throw new Error(`${part} outside Tour`);
-  return tour;
-};
+export const tourOf = (part: string): TourContextValue => inside(useContext(TourContext), part, "Tour");
 
 /** The tour, for anything in the note: which step it is, and the ways on. */
 export const useTour = (): TourState => tourOf("useTour").state;

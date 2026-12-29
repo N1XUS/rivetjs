@@ -5,6 +5,7 @@ import type { HomeMapColors } from "../home-plan/home-map.tsx";
 import type { RoverLabel } from "./labels.ts";
 import type { RoverMapPart } from "./plan-parts.ts";
 import type { RoverRobot } from "./root-props.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What a robot can be asked to do by a button. */
 export type RoverAction = "start" | "pause" | "dock";
@@ -66,11 +67,8 @@ export interface RoverMapContextValue {
 export const RoverMapContext = createContext<RoverMapContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useRover = (part: string): RoverMapContextValue => {
-  const context = useContext(RoverMapContext);
-  if (!context) throw new Error(`${part} outside RoverMap`);
-  return context;
-};
+export const useRover = (part: string): RoverMapContextValue =>
+  inside(useContext(RoverMapContext), part, "RoverMap");
 
 /** The robots and what can be done with them, for a component of yours inside. */
 export const useRoverMap = (): RoverMapState => useRover("useRoverMap").map;
