@@ -12,7 +12,7 @@ import { colorInputGroupVariants } from "../../../styles/src/components/color-in
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** What the frame shares with the parts inside. */
 type ColorInputGroupContext = {
@@ -66,10 +66,7 @@ const ColorInputGroupRoot = (props: ColorInputGroupRootProps): JSX.Element => {
   /** The class of the frame, ours and the app's together. */
   const classOf = (): string | ((values: GroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, local.variant).base());
-  const cls =
-    isLive || hasLiveProp(local, ["class"])
-      ? (values: GroupRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<GroupRenderProps>(isLive || hasLiveProp(local, ["class"]), classOf);
   /** A function, as JSX makes its elements at once and they have to be made inside the provider. */
   const content = () => (
     <GroupPrimitive class={cls as never} data-slot="color-input-group" {...(rest as object)}>
@@ -129,10 +126,10 @@ const ColorInputGroupInput = (props: ColorInputGroupInputProps): JSX.Element => 
   /** The class of the input, ours and the app's together. */
   const classOf = (): string | ((values: InputRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.input());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"])
-      ? (values: InputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<InputRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"]),
+    classOf,
+  );
 
   return <InputPrimitive class={cls as never} data-slot="color-input-group-input" {...(rest as object)} />;
 };

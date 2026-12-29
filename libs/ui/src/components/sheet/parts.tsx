@@ -7,7 +7,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CloseButton } from "../close-button/index.ts";
 import { stateClass } from "../../utils/state-class.tsx";
 import { SheetContext, slotsOf } from "./context.ts";
@@ -140,6 +140,6 @@ export const SheetCloseTrigger = (props: SheetCloseTriggerProps): JSX.Element =>
   const slots = () => slotsOf(context);
   /** Our class and the one of the app, which may depend on the state of the button. */
   const classOf = () => composeTwRenderProps(local.class as never, slots()?.closeTrigger()) as string;
-  const cls = hasLiveProp(local, ["class"]) ? (state: unknown) => renderClass(classOf(), state) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
   return <CloseButton class={cls as never} data-slot="sheet-close-trigger" slot="close" {...rest} />;
 };

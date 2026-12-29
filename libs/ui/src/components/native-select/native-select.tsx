@@ -22,7 +22,7 @@ import type { NativeSelectVariants } from "../../../styles/src/components/native
 import { nativeSelectVariants } from "../../../styles/src/components/native-select/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { LabelRoot } from "../label/label.tsx";
@@ -122,9 +122,7 @@ const NativeSelectRoot = (props: NativeSelectRootProps): JSX.Element => {
   /** The class of the field, ours and the app's together. */
   const classOf = (): string | ((values: TextFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.variant, local.fullWidth).base());
-  const cls = hasLiveProp(local, ["class", ...CONTEXT_PROPS])
-    ? (values: TextFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<TextFieldRenderProps>(hasLiveProp(local, ["class", ...CONTEXT_PROPS]), classOf);
   // Without it the browser would draw an empty field where the server had shown the first option. Read once.
   const defaultValue = untrack(() =>
     rest.defaultValue !== undefined || rest.value !== undefined || local.children !== undefined
@@ -187,10 +185,10 @@ const NativeSelectTrigger = (props: NativeSelectTriggerProps): JSX.Element => {
   /** The class of the `select`, ours and the app's together. */
   const classOf = (): string | ((values: InputRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context).select());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_PROPS)
-      ? (values: InputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<InputRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_PROPS),
+    classOf,
+  );
   const indicator = local.indicator === undefined ? <NativeSelectIndicator /> : local.indicator;
 
   return (

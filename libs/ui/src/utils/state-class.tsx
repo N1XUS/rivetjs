@@ -1,5 +1,5 @@
 import { composeTwRenderProps } from "./compose.tsx";
-import { hasLiveProp, renderClass } from "./live.tsx";
+import { hasLiveProp, liveClass } from "./live.tsx";
 
 /** The props of a part that takes a class of the app. */
 interface WithClass {
@@ -14,6 +14,5 @@ interface WithClass {
 export const stateClass = <Props extends WithClass>(local: Props, ours: () => string | undefined, live: readonly (keyof Props)[] = ["class"]): never => {
   /** Both classes in one text, ours first. */
   const joined = () => composeTwRenderProps(local.class as never, ours()) as string;
-  if (!hasLiveProp(local, live)) return joined() as never;
-  return ((state: unknown) => renderClass(joined(), state)) as never;
+  return liveClass(hasLiveProp(local, live), joined) as never;
 };

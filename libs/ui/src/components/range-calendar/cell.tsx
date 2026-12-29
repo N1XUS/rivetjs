@@ -10,7 +10,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { contentOf } from "../calendar-year-picker/content-of.ts";
 import { RangeCalendarContext, slotsOf } from "./context.ts";
 
@@ -23,9 +23,7 @@ export const RangeCalendarCell = (props: RangeCalendarCellProps): JSX.Element =>
   const context = useContext(RangeCalendarContext);
   /** Our class and the one of the app, which may depend on the state of the day. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.cell());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: CalendarCellRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<CalendarCellRenderProps>(hasLiveProp(local, ["class"]), classOf);
   const children = local.children as Content | ((values: CalendarCellRenderProps) => Content);
   return (
     <CalendarCellPrimitive

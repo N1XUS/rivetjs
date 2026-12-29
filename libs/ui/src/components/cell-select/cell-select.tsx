@@ -26,7 +26,7 @@ import { cellSelectVariants } from "../../../styles/src/components/cell-select/i
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { accessorIfLive, hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { accessorIfLive, hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ListBoxRoot } from "../list-box/list-box.tsx";
 import { ListBoxItemWithIndicator, type ListBoxItemRootProps } from "../list-box-item/list-box-item.tsx";
 import { SurfaceContext } from "../surface/index.ts";
@@ -123,9 +123,7 @@ function CellSelectRoot<M extends "single" | "multiple" = "single", T extends ob
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsFor(local.variant).base()) as
       string | ((v: SelectPartsRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: SelectPartsRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SelectPartsRenderProps>(hasLiveProp(local, ["class"]), classOf);
   // Parts of the app next to `items` win, and the developer is warned. Decided once.
   const compound = local.items !== undefined && isSlot(local.children);
   if (DEV && compound) DEV.itemsIgnored("CellSelect");
@@ -172,10 +170,10 @@ const CellSelectTrigger = (props: CellSelectTriggerProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
       string | ((v: ButtonRenderProps) => string);
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"])
-      ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ButtonRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]),
+    classOf,
+  );
   return <Button class={cls as never} data-slot="cell-select-trigger" {...(rest as ButtonProps)} />;
 };
 
@@ -210,9 +208,7 @@ const CellSelectValue = (props: CellSelectValueProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as
       string | ((v: SelectValueRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: SelectValueRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SelectValueRenderProps>(hasLiveProp(local, ["class"]), classOf);
   return (
     <SelectValuePrimitive
       class={cls as never}
@@ -289,9 +285,7 @@ const CellSelectPopover = (props: CellSelectPopoverProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as
       string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** A function, as JSX makes its elements at once and they have to be made inside the provider. */
   const content = () => (
     <PopoverPrimitive

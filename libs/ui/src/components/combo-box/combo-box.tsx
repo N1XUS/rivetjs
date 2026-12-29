@@ -22,7 +22,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { ComboBoxVariants } from "../../../styles/src/components/combo-box/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ListMotionContext, motionOf } from "../../utils/motion-context.ts";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
@@ -124,9 +124,7 @@ function ComboBoxRoot<T extends object = object, M extends SelectionMode = "sing
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(contextValue)?.base()) as
       string | ((v: ComboBoxRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "fullWidth"])
-    ? (values: ComboBoxRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ComboBoxRenderProps>(hasLiveProp(local, ["class", "fullWidth"]), classOf);
   // Parts as children win over the short form; the `ListBox` in them shows `items`. Decided once.
   const compound =
     (
@@ -198,9 +196,7 @@ const ComboBoxInputGroup = (props: ComboBoxInputGroupProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.inputGroup()) as
       string | ((v: GroupRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: GroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<GroupRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <GroupPrimitive
@@ -228,9 +224,7 @@ const ComboBoxValue = <T extends object = object>(props: ComboBoxValueProps<T>):
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as
       string | ((v: ComboBoxValueRenderProps<T>) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ComboBoxValueRenderProps<T>) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ComboBoxValueRenderProps<T>>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <ComboBoxValuePrimitive
@@ -260,9 +254,7 @@ const ComboBoxTrigger = (props: ComboBoxTriggerProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
       string | ((v: ButtonRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <Button

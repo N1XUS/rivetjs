@@ -24,7 +24,7 @@ import { dateProps } from "../../utils/date-value.ts";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { openFromField } from "../../utils/field-motion.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { SurfaceContext } from "../surface/index.ts";
 import { useReturnFocus } from "./return-focus.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
@@ -82,9 +82,7 @@ function DatePickerRoot<T extends DateValue = DateValue>(props: DatePickerRootPr
   const base = rootSlots().base();
   /** The class of the picker, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, base);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: DatePickerRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DatePickerRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The picker with its parts, made inside the provider because JSX makes its elements at once. */
   const content = () => (
     <DatePickerPrimitive
@@ -119,9 +117,7 @@ const DatePickerTrigger = (props: DatePickerTriggerProps): JSX.Element => {
   const trigger = slotsOf(context)?.trigger();
   /** The class of the button, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, trigger);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <ButtonPrimitive data-slot="date-picker-trigger" {...(rest as object)} class={cls as never}>
@@ -184,9 +180,7 @@ const DatePickerPopover = (props: DatePickerPopoverProps): JSX.Element => {
   /** The class of the panel, ours and the app's together. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The panel, made inside the provider: a `Card` or an `Accordion` in it knows it is on a surface. */
   const content = () => (
     <PopoverPrimitive

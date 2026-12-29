@@ -11,7 +11,7 @@ import { meterVariants } from "../../../styles/src/components/meter/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** What the meter shares with its parts. Empty for parts that stand outside of a `Meter`. */
 interface MeterContext {
@@ -73,9 +73,7 @@ const MeterRoot = (props: MeterRootProps): JSX.Element => {
   /** Our class and the one of the app, which may depend on the value. */
   const classOf = (): string | ((values: never) => string) =>
     composeTwRenderProps(local.class, slotsFor(local.color, local.size).base());
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: unknown) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass(hasLiveProp(local, STYLE_PROPS), classOf);
 
   return (
     <MeterPrimitive

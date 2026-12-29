@@ -13,7 +13,7 @@ import type { InputGroupVariants } from "../../../styles/src/components/input-gr
 import { inputGroupVariants } from "../../../styles/src/components/input-group/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { TextFieldContext } from "../textfield/textfield-context.ts";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
 
@@ -77,10 +77,7 @@ const InputGroupRoot = (props: InputGroupRootProps): JSX.Element => {
   /** The class of the field, ours and the app's together. */
   const classOf = (): string | ((values: GroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, resolvedVariant()).base());
-  const cls =
-    isLive || hasLiveProp(local, ["class"])
-      ? (values: GroupRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<GroupRenderProps>(isLive || hasLiveProp(local, ["class"]), classOf);
 
   /** Puts the focus into the field when the click was beside it, then calls `onClick` of the app. */
   const handleClick = (e: MouseEvent) => {
@@ -121,10 +118,10 @@ const InputGroupInput = (props: InputGroupInputProps): JSX.Element => {
   /** The class of the input, ours and the app's together. */
   const classOf = (): string | ((values: InputRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.input());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"])
-      ? (values: InputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<InputRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"]),
+    classOf,
+  );
 
   return <InputPrimitive class={cls as never} data-slot="input-group-input" {...(rest as object)} />;
 };
@@ -163,10 +160,10 @@ const InputGroupTextArea = (props: InputGroupTextAreaProps): JSX.Element => {
   /** The class of the text area, ours and the app's together. */
   const classOf = (): string | ((values: InputRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.input());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"])
-      ? (values: InputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<InputRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"]),
+    classOf,
+  );
 
   return <TextAreaPrimitive class={cls as never} data-slot="input-group-textarea" {...(rest as object)} />;
 };

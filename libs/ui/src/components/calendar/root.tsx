@@ -14,7 +14,7 @@ import type { CalendarVariants } from "../../../styles/src/components/calendar/i
 import { cx } from "../../../styles/src/utils/tv.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { dateProps } from "../../utils/date-value.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { expansionOf, viewsOf } from "../calendar-view/use-views.ts";
 import type { CalendarExpandProps } from "../calendar-view/use-views.ts";
 import { YearPickerContext } from "../calendar-year-picker/year-picker-context.ts";
@@ -99,9 +99,7 @@ export function CalendarRoot<T extends DateValue = DateValue, M extends Calendar
         days != null && "calendar--day-view",
       ),
     );
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: CalendarRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<CalendarRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The calendar, in a function: JSX makes its elements at once, and the parts need both providers around them. */
   const content = () => (
     <CalendarPrimitive

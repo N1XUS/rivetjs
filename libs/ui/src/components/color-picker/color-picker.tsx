@@ -16,7 +16,7 @@ import { colorPickerVariants } from "../../../styles/src/components/color-picker
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { colorProps } from "../../utils/color-value.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { SurfaceContext } from "../surface/index.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
 
@@ -81,9 +81,7 @@ const ColorPickerTrigger = (props: ColorPickerTriggerProps): JSX.Element => {
   const trigger = slotsOf(context)?.trigger();
   /** The class of the trigger, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, trigger);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <ButtonPrimitive class={cls as never} data-slot="color-picker-trigger" {...(rest as object)}>
@@ -115,9 +113,7 @@ const ColorPickerPopover = (props: ColorPickerPopoverProps): JSX.Element => {
   /** The class of the panel, ours and the app's together. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** A function, as JSX makes its elements at once and they have to be made inside the provider. */
   const content = () => (
     <PopoverPrimitive

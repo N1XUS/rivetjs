@@ -21,7 +21,7 @@ import type { ColorAreaVariants } from "../../../styles/src/components/color-are
 import { colorAreaVariants } from "../../../styles/src/components/color-area/index.ts";
 import { colorProps } from "../../utils/color-value.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** A style as an object, the way our parts write it. */
 type StyleObject = Record<string, string | number | undefined>;
@@ -66,10 +66,7 @@ const ColorAreaRoot = (props: ColorAreaRootProps): JSX.Element => {
     : { inArea: true, showDots: local.showDots };
   /** The class of the area, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsFor(local.showDots).base());
-  const cls =
-    isLive || hasLiveProp(local, ["class"])
-      ? (values: ColorAreaRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ColorAreaRenderProps>(isLive || hasLiveProp(local, ["class"]), classOf);
   const style = local.style;
   /** A function, as JSX makes its elements at once and they have to be made inside the provider. */
   const content = () => (
@@ -119,10 +116,10 @@ const ColorAreaThumb = (props: ColorAreaThumbProps): JSX.Element => {
       local.class as never,
       context.inArea ? slotsFor(context.showDots).thumb() : undefined,
     );
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["showDots"])
-      ? (values: ColorThumbRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ColorThumbRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["showDots"]),
+    classOf,
+  );
   const style = local.style;
 
   return (

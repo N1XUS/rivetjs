@@ -16,7 +16,7 @@ import { progressCircleVariants } from "../../../styles/src/components/progress-
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { renderClass, hasLiveProp, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 
 const STROKE_WIDTH = 4;
 const CENTER = 18;
@@ -99,9 +99,7 @@ const ProgressCircleRoot = (props: ProgressCircleRootProps): JSX.Element => {
   /** Our class and the one of the app, which may depend on the value. */
   const classOf = (): string | ((values: never) => string) =>
     composeTwRenderProps(local.class, slotsFor(local.color, local.size).base());
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: unknown) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass(hasLiveProp(local, STYLE_PROPS), classOf);
 
   return (
     <ProgressBarPrimitive

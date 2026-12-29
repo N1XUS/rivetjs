@@ -10,7 +10,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CalendarContext, slotsOf } from "./context.ts";
 
 /** Props of one day in the grid. */
@@ -22,9 +22,7 @@ export const CalendarCell = (props: CalendarCellProps): JSX.Element => {
   const context = useContext(CalendarContext);
   /** Our class and the one of the app, which may depend on the state of the day. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.cell());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: CalendarCellRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<CalendarCellRenderProps>(hasLiveProp(local, ["class"]), classOf);
   return (
     <CalendarCellPrimitive
       data-slot="calendar-cell"

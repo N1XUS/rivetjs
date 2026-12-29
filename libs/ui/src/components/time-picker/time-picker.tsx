@@ -23,7 +23,7 @@ import { timePickerVariants } from "../../../styles/src/components/time-picker/i
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { SurfaceContext } from "../surface/index.ts";
 import { TimeFieldRoot } from "../time-field/time-field.tsx";
 import type { TimeFieldRootProps } from "../time-field/time-field.tsx";
@@ -80,9 +80,7 @@ function TimePickerRoot<T extends TimeValue = TimeValue>(props: TimePickerRootPr
   const base = allSlots().base();
   /** The class of the picker, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, base);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: DateFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DateFieldRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The picker with its parts, made inside the provider because JSX makes its elements at once. */
   const content = () => (
     <TimeFieldRoot data-slot="time-picker" {...(rest as object)} class={cls as never}>
@@ -116,9 +114,7 @@ const TimePickerTrigger = (props: TimePickerTriggerProps): JSX.Element => {
   const trigger = slotsOf(context)?.trigger();
   /** The class of the button, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, trigger);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <ButtonPrimitive
@@ -215,9 +211,7 @@ const TimePickerPopover = (props: TimePickerPopoverProps): JSX.Element => {
   /** The class of the panel, ours and the app's together. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   const children = local.children ?? (() => <TimePickerWheels />);
   /** The panel, made inside the provider: a `Card` or an `Accordion` in it knows it is on a surface. */
   const content = () => (

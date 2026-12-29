@@ -10,7 +10,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ListMotionContext } from "../../utils/motion-context.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import { ListBoxItemWithIndicator, type ListBoxItemRootProps } from "../list-box-item/list-box-item.tsx";
@@ -53,9 +53,7 @@ export const SelectPopover = (props: SelectPopoverProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as
       string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The panel, made inside the provider: a `Card` or an `Accordion` in it knows it is on a surface. */
   const content = () =>
     only ? (

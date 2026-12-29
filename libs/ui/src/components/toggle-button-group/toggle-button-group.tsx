@@ -18,7 +18,7 @@ import { toggleButtonGroupVariants } from "../../../styles/src/components/toggle
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 import { TOGGLE_BUTTON_GROUP_CHILD, ToggleButtonGroupContext } from "./toggle-button-group-context.ts";
 import { moveToggles } from "./toggle-button-group-motion.ts";
@@ -133,9 +133,7 @@ const ToggleButtonGroupRoot = (props: ToggleButtonGroupRootProps): JSX.Element =
   /** The class of the group, ours and the app's together. */
   const classOf = (): string | ((values: ToggleButtonGroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, isDetached(), orientation()).base());
-  const cls = hasLiveProp(props, STYLE_PROPS)
-    ? (values: ToggleButtonGroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ToggleButtonGroupRenderProps>(hasLiveProp(props, STYLE_PROPS), classOf);
 
   /** Whether what is chosen moves to its new button. */
   const isAnimated = () => local.isAnimated !== false;

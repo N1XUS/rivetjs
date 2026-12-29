@@ -21,7 +21,7 @@ import type { SurfaceVariants } from "../../../styles/src/components/surface/ind
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { SurfaceContext } from "../surface/index.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
 
@@ -105,9 +105,7 @@ const PopoverContent = (props: PopoverContentProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.base()) as
       string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   const children = local.children;
   const title = local.title;
   /** What stands in the dialog that we make: the heading of `title`, then your children. */

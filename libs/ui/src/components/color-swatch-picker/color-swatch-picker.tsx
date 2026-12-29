@@ -28,7 +28,7 @@ import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { styleOf } from "../../utils/given-style.ts";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 
 /** What the root shares with the parts inside. Empty for parts that stand outside of a `ColorSwatchPicker`. */
 interface ColorSwatchPickerContext {
@@ -107,10 +107,7 @@ const ColorSwatchPickerRoot = (props: ColorSwatchPickerRootProps): JSX.Element =
   /** The class of the picker, ours and the app's together. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsFor(local.layout, local.size, local.variant).base());
-  const cls =
-    isLive || hasLiveProp(local, ["class"])
-      ? (values: ColorSwatchPickerRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ColorSwatchPickerRenderProps>(isLive || hasLiveProp(local, ["class"]), classOf);
   /** The picker with its swatches, made inside the provider because JSX makes its elements at once. */
   const content = () => (
     <ColorSwatchPickerPrimitive
@@ -139,10 +136,10 @@ const ColorSwatchPickerItem = (props: ColorSwatchPickerItemProps): JSX.Element =
   const context = useContext(ColorSwatchPickerContext);
   /** The class of this part, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.item());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout", "size", "variant"])
-      ? (values: ColorSwatchPickerItemRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ColorSwatchPickerItemRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout", "size", "variant"]),
+    classOf,
+  );
 
   return (
     <ColorSwatchPickerItemPrimitive
@@ -173,10 +170,10 @@ const ColorSwatchPickerSwatch = (props: ColorSwatchPickerSwatchProps): JSX.Eleme
   const context = useContext(ColorSwatchPickerContext);
   /** The class of this part, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.swatch());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout", "size", "variant"])
-      ? (values: ColorSwatchRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ColorSwatchRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout", "size", "variant"]),
+    classOf,
+  );
 
   return (
     <ColorSwatchPrimitive

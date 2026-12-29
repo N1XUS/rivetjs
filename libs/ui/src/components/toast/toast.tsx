@@ -12,7 +12,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { ToastVariants } from "../../../styles/src/components/toast/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { renderClass, splitLive } from "../../utils/live.tsx";
+import { liveClass, splitLive } from "../../utils/live.tsx";
 import { DEFAULT_SCALE_FACTOR } from "./constants.ts";
 import { slotsOf, ToastContext } from "./context.ts";
 import { createMeasuredHeight } from "./measured-height.ts";
@@ -100,7 +100,7 @@ export const Toast = <T extends object = ToastContentValue>(props: ToastProps<T>
   return (
     <ToastPrimitive
       {...(rest as object)}
-      class={((values: ToastRenderProps<T>) => renderClass(classOf(), values)) as never}
+      class={liveClass(true, classOf) as never}
       style={style as never}
       toast={toast}
       render={(attrs, renderProps) => {

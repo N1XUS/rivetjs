@@ -11,7 +11,7 @@ import type { ColorFieldVariants } from "../../../styles/src/components/color-fi
 import { colorFieldVariants } from "../../../styles/src/components/color-field/index.ts";
 import { colorProps } from "../../utils/color-value.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** Props of the field in which a color is typed. */
 interface ColorFieldRootProps extends ColorFieldPrimitiveProps, ColorFieldVariants {}
@@ -25,9 +25,7 @@ function ColorFieldRoot(props: ColorFieldRootProps): JSX.Element {
   /** The class of the field, ours and the app's together. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, colorFieldVariants({ fullWidth: local.fullWidth }));
-  const cls = hasLiveProp(local, ["class", "fullWidth"])
-    ? (values: ColorFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ColorFieldRenderProps>(hasLiveProp(local, ["class", "fullWidth"]), classOf);
 
   return (
     <ColorFieldPrimitive

@@ -7,7 +7,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { TextAreaVariants } from "../../../styles/src/components/textarea/index.ts";
 import { textAreaVariants } from "../../../styles/src/components/textarea/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { TextFieldContext } from "../textfield/textfield-context.ts";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
 
@@ -33,10 +33,10 @@ const TextAreaRoot = (props: TextAreaRootProps): JSX.Element => {
       local.class as never,
       textAreaVariants({ fullWidth: local.fullWidth, variant: resolvedVariant() }),
     );
-  const cls =
-    hasLiveProp(local, STYLE_PROPS) || hasLiveProp(textFieldContext, ["variant"])
-      ? (values: InputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<InputRenderProps>(
+    hasLiveProp(local, STYLE_PROPS) || hasLiveProp(textFieldContext, ["variant"]),
+    classOf,
+  );
 
   // `object`: the cdk types refuse `r:slot`, an attribute that only the build writes.
   return <TextAreaPrimitive data-slot="textarea" class={cls as never} {...(rest as object)} />;

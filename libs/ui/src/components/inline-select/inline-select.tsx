@@ -25,7 +25,7 @@ import { inlineSelectVariants } from "../../../styles/src/components/inline-sele
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { accessorIfLive, hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { accessorIfLive, hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ListBoxRoot } from "../list-box/list-box.tsx";
 import { ListBoxItemWithIndicator, type ListBoxItemRootProps } from "../list-box-item/list-box-item.tsx";
 import { SurfaceContext } from "../surface/index.ts";
@@ -107,9 +107,7 @@ function InlineSelectRoot<M extends "single" | "multiple" = "single", T extends 
   const classOf = () =>
     composeTwRenderProps(local.class as never, slots().base()) as
       string | ((v: SelectPartsRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: SelectPartsRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SelectPartsRenderProps>(hasLiveProp(local, ["class"]), classOf);
   // Parts as children win over `items`. Decided once: a later change of either does not switch the form.
   const compound = local.items !== undefined && isSlot(local.children);
   if (DEV && compound) DEV.itemsIgnored("InlineSelect");
@@ -164,9 +162,7 @@ const InlineSelectTrigger = (props: InlineSelectTriggerProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
       string | ((v: ButtonRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
   return <Button class={cls as never} data-slot="inline-select-trigger" {...(rest as ButtonProps)} />;
 };
 
@@ -185,9 +181,7 @@ const InlineSelectValue = (props: InlineSelectValueProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as
       string | ((v: SelectValueRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: SelectValueRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SelectValueRenderProps>(hasLiveProp(local, ["class"]), classOf);
   return (
     <SelectValuePrimitive
       class={cls as never}
@@ -268,9 +262,7 @@ const InlineSelectPopover = (props: InlineSelectPopoverProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as
       string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The panel, made inside the provider: a `Card` or an `Accordion` in it knows it is on a surface. */
   const content = () => (
     <PopoverPrimitive

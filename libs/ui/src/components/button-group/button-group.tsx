@@ -13,7 +13,7 @@ import { buttonGroupVariants } from "../../../styles/src/components/button-group
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 import { BUTTON_GROUP_CHILD, ButtonGroupContext } from "./button-group-context.ts";
 
@@ -116,9 +116,7 @@ const ButtonGroupRoot = (props: ButtonGroupRootProps): JSX.Element => {
   /** The class of the group, ours and the app's together. */
   const classOf = (): string | ((values: GroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, orientation()).base());
-  const cls = hasLiveProp(props, STYLE_PROPS)
-    ? (values: GroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<GroupRenderProps>(hasLiveProp(props, STYLE_PROPS), classOf);
 
   /** The group with its buttons, made inside the provider because JSX makes its elements at once. */
   const content = () => (

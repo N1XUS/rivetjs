@@ -17,7 +17,7 @@ import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-e
 import { InputRoot } from "../input/input.tsx";
 import { LabelRoot } from "../label/label.tsx";
 import { FormFieldsContext } from "../../utils/form-fields.ts";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 import { DEV } from "#dev";
 import { TextFieldContext, type TextFieldContextValue } from "./textfield-context.ts";
 
@@ -65,9 +65,7 @@ const TextFieldRoot = (props: TextFieldRootProps): JSX.Element => {
   /** The class of the field, ours and the app's together. */
   const classOf = (): string | ((values: TextFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, textFieldVariants({ fullWidth: local.fullWidth }));
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: TextFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<TextFieldRenderProps>(hasLiveProp(local, STYLE_PROPS), classOf);
   const fields = useContext(FormFieldsContext);
   const name = fields && rest.value === undefined && rest.defaultValue === undefined ? rest.name : undefined;
   const echo = name !== undefined ? { defaultValue: fields!.defaultValue(name) } : undefined;

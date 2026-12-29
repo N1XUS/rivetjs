@@ -19,7 +19,7 @@ import type { CheckboxButtonGroupVariants } from "../../../styles/src/components
 import { checkboxButtonGroupVariants } from "../../../styles/src/components/checkbox-button-group/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 import { CheckMark } from "../checkbox/check-mark.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
@@ -120,9 +120,7 @@ const CheckboxButtonGroupRoot = (props: CheckboxButtonGroupRootProps): JSX.Eleme
   /** The class of the group, ours and the app's together. */
   const classOf = (): string | ((values: CheckboxGroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.layout).base());
-  const cls = hasLiveProp(local, ["class", "layout"])
-    ? (values: CheckboxGroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<CheckboxGroupRenderProps>(hasLiveProp(local, ["class", "layout"]), classOf);
 
   const shorthand = local.children === undefined;
   // A function: JSX makes its elements at once, and the cards need the provider around them.
@@ -194,10 +192,10 @@ const CheckboxButtonGroupItem = (props: CheckboxButtonGroupItemProps): JSX.Eleme
   /** The class of the card, ours and the app's together. */
   const classOf = (): string | ((values: CheckboxButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context).item());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout"])
-      ? (values: CheckboxButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<CheckboxButtonRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout"]),
+    classOf,
+  );
   const children = local.children;
 
   return (

@@ -11,7 +11,7 @@ import { isSlot } from "@rivetjs/runtime/slot";
 import type { TagVariants } from "../../../styles/src/components/tag/index.ts";
 import { tagVariants } from "../../../styles/src/components/tag/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CloseButtonRoot as CloseButton } from "../close-button/close-button.tsx";
 import { TagGroupContext } from "../tag-group/tag-group.tsx";
 
@@ -48,10 +48,10 @@ const TagRoot = (props: TagRootProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsFor(group.size, group.variant).base()) as
       string | ((v: TagRenderProps) => string);
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(group, ["size", "variant"])
-      ? (values: TagRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<TagRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(group, ["size", "variant"]),
+    classOf,
+  );
   const textValue = typeof local.children === "string" ? local.children : undefined;
 
   return (

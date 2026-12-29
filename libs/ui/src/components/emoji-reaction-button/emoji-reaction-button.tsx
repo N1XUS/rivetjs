@@ -11,7 +11,7 @@ import type { EmojiReactionButtonVariants } from "../../../styles/src/components
 import { emojiReactionButtonVariants } from "../../../styles/src/components/emoji-reaction-button/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { hop } from "../../utils/hop.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { rolledText } from "../../utils/rolled-text.ts";
 
 const SLOTS = emojiReactionButtonVariants();
@@ -71,9 +71,7 @@ const EmojiReactionButtonRoot = (props: EmojiReactionButtonRootProps): JSX.Eleme
   const classOf = (): string | ((values: ToggleButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, emojiReactionButtonVariants({ size: local.size }).base());
   /** The class, worked out again for every state of the button when a part of it can change. */
-  const cls = hasLiveProp(props, ["class", "size"])
-    ? (values: ToggleButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ToggleButtonRenderProps>(hasLiveProp(props, ["class", "size"]), classOf);
   if (local.isReadOnly) {
     const fixed = local.isSelected as boolean | Signal<boolean> | undefined;
     /** Whether the pill is shown as chosen, which only the app can change here. */

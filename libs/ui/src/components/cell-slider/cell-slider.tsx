@@ -9,7 +9,7 @@ import type { CellSliderVariants } from "../../../styles/src/components/cell-sli
 import { cellSliderVariants } from "../../../styles/src/components/cell-slider/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { readGiven, storeGiven, type Given } from "../../utils/given.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CellSliderContext } from "./context.ts";
 import type { Cell } from "./context.ts";
 import {
@@ -90,9 +90,7 @@ const CellSliderRoot = (props: CellSliderRootProps): JSX.Element => {
       local.class as never,
       cellSliderVariants({ shape: local.shape, variant: local.variant }).base(),
     );
-  const cls = hasLiveProp(local, ["class", "shape", "variant"])
-    ? (values: SliderRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SliderRenderProps>(hasLiveProp(local, ["class", "shape", "variant"]), classOf);
   const deviceProps = device
     ? { value: device.wanted, defaultValue: undefined, onChange: device.change }
     : undefined;

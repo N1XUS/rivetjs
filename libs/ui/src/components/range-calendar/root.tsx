@@ -13,7 +13,7 @@ import type { RangeCalendarVariants } from "../../../styles/src/components/range
 import { cx } from "../../../styles/src/utils/tv.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { dateProps } from "../../utils/date-value.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { boundsOf, DATE_KEYS, motionOptions } from "../calendar/shared-root.ts";
 import type { SharedRootProps } from "../calendar/shared-root.ts";
 import { viewsOf } from "../calendar-view/use-views.ts";
@@ -89,9 +89,7 @@ export function RangeCalendarRoot<T extends DateValue = DateValue>(
         days != null && "range-calendar--day-view",
       ),
     );
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: RangeCalendarRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<RangeCalendarRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The calendar, in a function: JSX makes its elements at once, and the parts need both providers around them. */
   const content = () => (
     <RangeCalendarPrimitive

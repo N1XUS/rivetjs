@@ -8,7 +8,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
 
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { NumberStepperContext, slotsOf } from "./context.ts";
 import { editByInput, editByKey, editByPointer, endEditing, startEditing } from "./editing.ts";
 import { createMovingText } from "./moving-text.ts";
@@ -50,7 +50,7 @@ export const NumberStepperValue = (props: NumberStepperValueProps): JSX.Element 
     composeTwRenderProps(local.class as never, slotsOf(context).input()) as
       string | ((values: InputRenderProps) => string);
   const isLive = hasLiveProp(local, ["class"]) || hasLiveProp(context, ["size"]);
-  const cls = isLive ? (values: InputRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass<InputRenderProps>(isLive, classOf);
   const children = local.children;
   const isPlain = children == null;
   const display = createRef<HTMLSpanElement>();

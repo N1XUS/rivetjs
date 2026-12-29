@@ -19,7 +19,7 @@ import { X } from "lucide";
 
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ListMotionContext } from "../../utils/motion-context.ts";
 import { moveValue } from "../../utils/value-motion.ts";
 import { SelectTags } from "./tags.tsx";
@@ -54,9 +54,7 @@ export const SelectTrigger = (props: SelectTriggerProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
       string | ((v: ButtonRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <Button
@@ -103,9 +101,7 @@ export const SelectValue = (props: SelectValueProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as
       string | ((v: SelectValueRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: SelectValueRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SelectValueRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   if (isMultiple && local.children === undefined)
     return (

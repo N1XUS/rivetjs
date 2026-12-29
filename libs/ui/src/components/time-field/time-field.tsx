@@ -11,7 +11,7 @@ import type { TimeFieldVariants } from "../../../styles/src/components/time-fiel
 import { timeFieldVariants } from "../../../styles/src/components/time-field/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { dateProps } from "../../utils/date-value.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /**
  * The props that hold times. They go on as text, since a time object cannot be sent with a page from the
@@ -36,9 +36,7 @@ function TimeFieldRoot<T extends TimeValue = TimeValue>(props: TimeFieldRootProp
   /** The class of the field, ours and the app's together. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, timeFieldVariants({ fullWidth: local.fullWidth }));
-  const cls = hasLiveProp(local, ["class", "fullWidth"])
-    ? (values: DateFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DateFieldRenderProps>(hasLiveProp(local, ["class", "fullWidth"]), classOf);
 
   return (
     <TimeFieldPrimitive

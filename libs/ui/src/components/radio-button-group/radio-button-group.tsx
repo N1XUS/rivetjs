@@ -19,7 +19,7 @@ import type { RadioButtonGroupVariants } from "../../../styles/src/components/ra
 import { radioButtonGroupVariants } from "../../../styles/src/components/radio-button-group/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { LabelRoot } from "../label/label.tsx";
@@ -118,9 +118,7 @@ const RadioButtonGroupRoot = (props: RadioButtonGroupRootProps): JSX.Element => 
   /** The class of the group, ours and the app's together. */
   const classOf = (): string | ((values: RadioGroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.layout).base());
-  const cls = hasLiveProp(local, ["class", "layout"])
-    ? (values: RadioGroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<RadioGroupRenderProps>(hasLiveProp(local, ["class", "layout"]), classOf);
 
   const shorthand = local.children === undefined;
   const motion = radioMotion(local, { ring: "radio-button-group__ring" });
@@ -188,10 +186,10 @@ const RadioButtonGroupItem = (props: RadioButtonGroupItemProps): JSX.Element => 
   /** The class of the card, ours and the app's together. */
   const classOf = (): string | ((values: RadioButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context).item());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout"])
-      ? (values: RadioButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<RadioButtonRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout"]),
+    classOf,
+  );
   const children = local.children;
 
   return (

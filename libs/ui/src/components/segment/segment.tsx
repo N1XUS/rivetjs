@@ -24,7 +24,7 @@ import { segmentVariants } from "../../../styles/src/components/segment/index.ts
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { moveSegment } from "./segment-motion.ts";
 
 /** What the segment shares with the parts inside. */
@@ -124,9 +124,10 @@ const SegmentRoot = (props: SegmentRootProps): JSX.Element => {
   /** The class of the segment, ours and the app's together. */
   const classOf = (): string | ((values: ToggleButtonGroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.size, local.variant).base());
-  const cls = hasLiveProp(local, ["class", "size", "variant"])
-    ? (values: ToggleButtonGroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ToggleButtonGroupRenderProps>(
+    hasLiveProp(local, ["class", "size", "variant"]),
+    classOf,
+  );
 
   /** Whether the mark glides, as the app says now. */
   const isAnimated = () => local.isAnimated !== false;
@@ -180,10 +181,10 @@ const SegmentItem = (props: SegmentItemProps): JSX.Element => {
   /** The class of the item, ours and the app's together. */
   const classOf = (): string | ((values: ToggleButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.item());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_PROPS)
-      ? (values: ToggleButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ToggleButtonRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_PROPS),
+    classOf,
+  );
   const children = local.children;
   const group = useContext(ToggleGroupStateContext);
   const key = props.id;

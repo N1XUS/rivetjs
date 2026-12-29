@@ -1,14 +1,14 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/pagination/pagination.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { Button } from "@rivetjs/cdk/button";
-import type { ButtonProps, ButtonRenderProps } from "@rivetjs/cdk/button";
+import type { ButtonProps } from "@rivetjs/cdk/button";
 import { Icon } from "@rivetjs/kit/icon";
 import { useContext } from "@rivetjs/reactivity";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 import { ChevronLeft, ChevronRight } from "lucide";
 
-import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { stateClass } from "../../utils/state-class.tsx";
 import { PaginationContext, slotsOf } from "./context.ts";
 import type { PaginationContextValue } from "./context.ts";
 import type {
@@ -28,14 +28,6 @@ import type {
  * can change. What can change goes in as a function, which the Button calls again.
  */
 
-/** Our class and the one of the app, as a function of the state while the class of the app can change. */
-const classFor = (local: Pick<ButtonProps, "class">, ours: () => string | undefined): never => {
-  /** Both classes in one text, ours first. */
-  const joined = () => composeTwRenderProps(local.class as never, ours());
-  if (!hasLiveProp(local, ["class"])) return joined() as never;
-  return ((state: ButtonRenderProps) => renderClass(joined(), state)) as never;
-};
-
 /** `isDisabled` of the app, as a function while it can change. */
 const disabledFor = (local: Pick<ButtonProps, "isDisabled">): never =>
   (hasLiveProp(local, ["isDisabled"]) ? () => !!local.isDisabled : local.isDisabled) as never;
@@ -48,7 +40,7 @@ const navClass = (context: PaginationContextValue): string =>
 export const PaginationLink = (props: PaginationLinkProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "isActive", "isDisabled"]);
   const context = useContext(PaginationContext);
-  const cls = classFor(local, () => slotsOf(context)?.link());
+  const cls = stateClass(local, () => slotsOf(context)?.link());
   const isDisabled = disabledFor(local);
   const isLive = hasLiveProp(local, ["isActive"]);
   /** Says to screen readers that this is the current page. */
@@ -75,7 +67,7 @@ export const PaginationLink = (props: PaginationLinkProps): JSX.Element => {
 export const PaginationPrevious = (props: PaginationPreviousProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "isDisabled"]);
   const context = useContext(PaginationContext);
-  const cls = classFor(local, () => navClass(context));
+  const cls = stateClass(local, () => navClass(context));
   const isDisabled = disabledFor(local);
   return (
     <Button class={cls} data-slot="pagination-previous" isDisabled={isDisabled} {...rest}>
@@ -88,7 +80,7 @@ export const PaginationPrevious = (props: PaginationPreviousProps): JSX.Element 
 export const PaginationNext = (props: PaginationNextProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "isDisabled"]);
   const context = useContext(PaginationContext);
-  const cls = classFor(local, () => navClass(context));
+  const cls = stateClass(local, () => navClass(context));
   const isDisabled = disabledFor(local);
   return (
     <Button class={cls} data-slot="pagination-next" isDisabled={isDisabled} {...rest}>

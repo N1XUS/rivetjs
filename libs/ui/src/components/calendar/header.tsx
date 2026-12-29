@@ -11,7 +11,7 @@ import { ChevronLeft, ChevronRight } from "lucide";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CalendarContext, slotsOf } from "./context.ts";
 
 /** Props of the row over the days. */
@@ -76,9 +76,7 @@ export const CalendarNavButton = (props: CalendarNavButtonProps): JSX.Element =>
   const arrow = slot === "previous" ? ChevronLeft : ChevronRight;
   /** Our class and the one of the app, which may depend on the state of the button. */
   const classOf = () => composeTwRenderProps(local.class as never, slots?.navButton());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
   return (
     <ButtonPrimitive data-slot="calendar-nav-button" slot={slot} {...(rest as object)} class={cls as never}>
       {local.children === undefined ? (

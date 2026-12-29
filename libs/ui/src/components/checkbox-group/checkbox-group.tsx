@@ -10,7 +10,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { CheckboxGroupVariants } from "../../../styles/src/components/checkbox-group/index.ts";
 import { checkboxGroupVariants } from "../../../styles/src/components/checkbox-group/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CheckboxRoot } from "../checkbox/checkbox.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
@@ -74,9 +74,7 @@ const CheckboxGroup = (props: CheckboxGroupProps): JSX.Element => {
   /** The class of the group, ours and the app's together. */
   const classOf = (): string | ((values: CheckboxGroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, checkboxGroupVariants({ variant: local.variant }));
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (values: CheckboxGroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<CheckboxGroupRenderProps>(hasLiveProp(local, ["class", "variant"]), classOf);
 
   const shorthand = local.children === undefined;
   let group: HTMLDivElement | null = null;

@@ -31,13 +31,21 @@ export function accessorIfLive<T extends object, K extends keyof T>(props: T, ke
   return () => props[key];
 }
 
-/** Resolves a cdk class value for the render-prop values (`string` as is, a render-prop function called). A plain helper, not a
- *  closure factory: the component body builds the render-prop function inline (`(values) => renderClass(classOf(), values)`),
- *  which the compiler registers with the body's captures; a closure returned from here would capture the caller's
- *  unregistered `compute` argument (`cdkClass(live, () => …)`, removed: "function is not serializable" on resumed pages). */
-// @rivet-class-join renderClass(0)
+/** Resolves a cdk class value for the render-prop values (`string` as is, a render-prop function called). */
+// @rivet-class-join renderClass(0) liveClass(1)
 export function renderClass(c: string | ((values: never) => string), values: unknown): string {
   return typeof c === "function" ? c(values as never) : c;
+}
+
+/** The `class` for a cdk part. Live (`isLive`, from `hasLiveProp`): a function of the part's state that works `classOf` out anew each
+ *  time. Else the class worked out once, so that the static path stays plain data. */
+export function liveClass<V = never>(isLive: boolean, classOf: () => string | ((values: V) => string)): string | ((values: V) => string) {
+  if (!isLive) return classOf();
+  // Written out, not through `renderClass`: most pages then ship this one helper only.
+  return (values: V) => {
+    const c = classOf();
+    return typeof c === "function" ? c(values) : c;
+  };
 }
 
 /** A render-function child (a function that is not a compiler slot) as an accessor that calls it with `values`; other children

@@ -11,7 +11,7 @@ import type { DateFieldVariants } from "../../../styles/src/components/date-fiel
 import { dateFieldVariants } from "../../../styles/src/components/date-field/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { dateProps } from "../../utils/date-value.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /**
  * The props that hold dates. They go on as text, since a date object cannot be sent with a page from the
@@ -37,9 +37,7 @@ function DateFieldRoot<T extends DateValue = DateValue>(props: DateFieldRootProp
   /** The class of the field, ours and the app's together. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, dateFieldVariants({ fullWidth: local.fullWidth }));
-  const cls = hasLiveProp(local, ["class", "fullWidth"])
-    ? (values: DateFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DateFieldRenderProps>(hasLiveProp(local, ["class", "fullWidth"]), classOf);
 
   return (
     <DateFieldPrimitive

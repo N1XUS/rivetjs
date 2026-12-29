@@ -14,7 +14,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { contextMenuVariants } from "../../../styles/src/components/context-menu/index.ts";
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import { DropdownContext, DropdownMenu, popoverContextOf } from "../dropdown/dropdown.tsx";
 import type { DropdownMenuProps } from "../dropdown/dropdown.tsx";
@@ -147,9 +147,7 @@ const ContextMenuPopover = (props: ContextMenuPopoverProps): JSX.Element | null 
   const classOf = () =>
     composeTwRenderProps(local.class as never, SLOTS.popover()) as
       string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The panel itself, made inside of the provider so that its parts find the context. */
   const content = () => (
     <PopoverPrimitive

@@ -9,7 +9,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { ToolbarVariants } from "../../../styles/src/components/toolbar/index.ts";
 import { toolbarVariants } from "../../../styles/src/components/toolbar/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /**
  * Props of the toolbar: its direction (read once), whether it has a ground of its own, and its name for
@@ -30,9 +30,7 @@ const ToolbarRoot = (props: ToolbarRootProps): JSX.Element => {
       local.class as never,
       toolbarVariants({ isAttached: local.isAttached, orientation }),
     ) as string | ((v: ToolbarRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "isAttached"])
-    ? (values: ToolbarRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ToolbarRenderProps>(hasLiveProp(local, ["class", "isAttached"]), classOf);
   const toggleContext = { orientation };
   const separatorContext = {
     orientation: orientation === "horizontal" ? ("vertical" as const) : ("horizontal" as const),

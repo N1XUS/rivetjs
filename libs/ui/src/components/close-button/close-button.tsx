@@ -13,7 +13,7 @@ import { X } from "lucide";
 import type { CloseButtonVariants } from "../../../styles/src/components/close-button/index.ts";
 import { closeButtonVariants } from "../../../styles/src/components/close-button/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** Props of the button: its icon, whether it can be used, and what happens on a press. */
 interface CloseButtonRootProps extends ButtonPrimitiveProps, CloseButtonVariants {}
@@ -74,9 +74,7 @@ const CloseButtonRoot = (props: CloseButtonRootProps): JSX.Element => {
   /** The class of the button, ours and the app's together. */
   const classOf = (): string | ((values: never) => string) =>
     composeTwRenderProps(local.class as never, closeButtonVariants({ variant: local.variant }));
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (values: unknown) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class", "variant"]), classOf);
   if (inertButton(props)) {
     const attrs = inertAttrs(props, "close-button", cls as string);
     // Two returns: a fixed cross needs no marker in the page for a child that may change.

@@ -10,7 +10,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { RadioGroupVariants } from "../../../styles/src/components/radio-group/index.ts";
 import { radioGroupVariants } from "../../../styles/src/components/radio-group/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { LabelRoot } from "../label/label.tsx";
@@ -63,9 +63,7 @@ const RadioGroupRoot = (props: RadioGroupRootProps): JSX.Element => {
   /** The class of the group, ours and the app's together. */
   const classOf = (): string | ((values: RadioGroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, radioGroupVariants({ variant: local.variant }));
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (values: RadioGroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<RadioGroupRenderProps>(hasLiveProp(local, ["class", "variant"]), classOf);
 
   const shorthand = local.children === undefined;
   const motion = radioMotion(local);

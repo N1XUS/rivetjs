@@ -8,7 +8,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { Minus, Plus, Trash2 } from "lucide";
 
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { NumberStepperContext, slotsOf } from "./context.ts";
 import { endEditingByButton } from "./editing.ts";
 import { isLowest } from "./lowest.ts";
@@ -30,7 +30,7 @@ export const NumberStepperDecrementButton = (props: NumberStepperButtonProps): J
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context).decrementButton()) as ButtonClass;
   const isLive = hasLiveProp(local, ["class"]) || hasLiveProp(context, ["size"]);
-  const cls = isLive ? (values: ButtonRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass<ButtonRenderProps>(isLive, classOf);
   /** Shows the display again, then tells the app. */
   const startPress = (event: PressEvent) => {
     endEditingByButton(event.target);
@@ -63,7 +63,7 @@ export const NumberStepperIncrementButton = (props: NumberStepperButtonProps): J
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context).incrementButton()) as ButtonClass;
   const isLive = hasLiveProp(local, ["class"]) || hasLiveProp(context, ["size"]);
-  const cls = isLive ? (values: ButtonRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass<ButtonRenderProps>(isLive, classOf);
   /** Shows the display again, then tells the app. */
   const startPress = (event: PressEvent) => {
     endEditingByButton(event.target);

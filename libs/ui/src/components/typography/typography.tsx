@@ -8,7 +8,7 @@ import { typographyVariants } from "../../../styles/src/components/typography/in
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** The steps of the scale: six headings, three sizes of body text, and code. */
 type TypographyType = NonNullable<TypographyVariants["type"]>;
@@ -74,9 +74,7 @@ const TypographyRoot = (props: TypographyRootProps): JSX.Element => {
       local.class,
     ) as string;
   /** The class, as a function when a prop that decides it can change. */
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: unknown) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass(hasLiveProp(local, STYLE_PROPS), classOf);
 
   return (
     <TextPrimitive

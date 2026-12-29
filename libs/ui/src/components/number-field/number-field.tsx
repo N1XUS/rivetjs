@@ -28,7 +28,7 @@ import { ChevronsLeftRight, Minus, Plus } from "lucide";
 import type { NumberFieldVariants } from "../../../styles/src/components/number-field/index.ts";
 import { numberFieldVariants } from "../../../styles/src/components/number-field/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
@@ -144,9 +144,10 @@ const NumberFieldRoot = (props: NumberFieldRootProps): JSX.Element => {
   /** The class of the field, ours and the app's together. */
   const classOf = (): string | ((values: NumberFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, local.variant).base());
-  const cls = hasLiveProp(local, ["class", "fullWidth", "variant"])
-    ? (values: NumberFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<NumberFieldRenderProps>(
+    hasLiveProp(local, ["class", "fullWidth", "variant"]),
+    classOf,
+  );
 
   /** The field with its parts, made inside the provider because JSX makes its elements at once. */
   const content = () => (
@@ -198,10 +199,10 @@ const NumberFieldGroup = (props: NumberFieldGroupProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: GroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.group());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS)
-      ? (values: GroupRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<GroupRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS),
+    classOf,
+  );
 
   return (
     <GroupPrimitive class={cls as never} data-slot="number-field-group" {...(rest as object)}>
@@ -220,10 +221,10 @@ const NumberFieldInput = (props: NumberFieldInputProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: InputRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.input());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS)
-      ? (values: InputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<InputRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS),
+    classOf,
+  );
 
   return <InputPrimitive class={cls as never} data-slot="number-field-input" {...(rest as object)} />;
 };
@@ -238,10 +239,10 @@ const NumberFieldIncrementButton = (props: NumberFieldIncrementButtonProps): JSX
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: ButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.incrementButton());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS)
-      ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ButtonRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS),
+    classOf,
+  );
 
   return (
     <ButtonPrimitive
@@ -267,10 +268,10 @@ const NumberFieldDecrementButton = (props: NumberFieldDecrementButtonProps): JSX
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: ButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.decrementButton());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS)
-      ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ButtonRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS),
+    classOf,
+  );
 
   return (
     <ButtonPrimitive

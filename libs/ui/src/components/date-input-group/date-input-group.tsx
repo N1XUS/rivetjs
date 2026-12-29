@@ -20,7 +20,7 @@ import { dateInputGroupVariants } from "../../../styles/src/components/date-inpu
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** What the root shares with the parts inside. Empty for parts that stand outside of a `DateInputGroup`. */
 type DateInputGroupContext = {
@@ -74,10 +74,7 @@ const DateInputGroupRoot = (props: DateInputGroupRootProps): JSX.Element => {
   /** The class of the field, ours and the app's together. */
   const classOf = (): string | ((values: GroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, local.variant).base());
-  const cls =
-    isLive || hasLiveProp(local, ["class"])
-      ? (values: GroupRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<GroupRenderProps>(isLive || hasLiveProp(local, ["class"]), classOf);
   // A function: JSX makes its elements at once, and the parts need the provider around them.
   /** The box with its parts, made inside the provider. */
   const content = () => (
@@ -135,10 +132,10 @@ const DateInputGroupInput = (props: DateInputGroupInputProps): JSX.Element => {
   /** The class of the row, ours and the app's together. */
   const classOf = (): string | ((values: DateInputRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.input());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"])
-      ? (values: DateInputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<DateInputRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"]),
+    classOf,
+  );
 
   // The same input for dates and times: it takes the state of the field around it.
   return (
@@ -160,9 +157,7 @@ const DateInputGroupSegment = (props: DateInputGroupSegmentProps): JSX.Element =
   /** The class of the place, ours and the app's together. */
   const classOf = (): string | ((values: DateSegmentRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.segment());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: DateSegmentRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DateSegmentRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <DateSegmentPrimitive

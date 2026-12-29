@@ -12,7 +12,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { TagVariants } from "../../../styles/src/components/tag/index.ts";
 import { tagGroupVariants } from "../../../styles/src/components/tag-group/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { accessorIfLive, hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { accessorIfLive, hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { moveTags } from "../../utils/wrap-motion.ts";
 import { DescriptionRoot } from "../description/description.tsx";
 import { ErrorMessageRoot } from "../error-message/error-message.tsx";
@@ -158,9 +158,7 @@ const TagGroupList = <T extends object = object>(props: TagGroupListProps<T>): J
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.list()) as
       string | ((v: TagListRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: TagListRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<TagListRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   // The mark is the same on the server, where nothing says whether `items` will ever change.
   const isMoving = props.items !== undefined && context.isAnimated !== false;

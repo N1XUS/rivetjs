@@ -10,7 +10,7 @@ import { useContext } from "@rivetjs/reactivity";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CarouselContext, slotsOf } from "./context.ts";
 import type { ClassValue } from "./context.ts";
 
@@ -25,7 +25,7 @@ export const CarouselDot = (props: CarouselDotProps): JSX.Element => {
   const context = useContext(CarouselContext);
   /** Our class and the one of the app. */
   const classOf = () => composeTwRenderProps(local.class as ClassValue<never>, slotsOf(context).dot());
-  const cls = hasLiveProp(local, ["class"]) ? (values: never) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
   return (
     <CarouselDotPrimitive data-slot="carousel-dot" {...rest} class={cls as never}>
       {local.children}
@@ -42,7 +42,7 @@ export const CarouselDots = (props: CarouselDotsProps): JSX.Element => {
   const context = useContext(CarouselContext);
   /** Our class and the one of the app. */
   const classOf = () => composeTwRenderProps(local.class as ClassValue<never>, slotsOf(context).dots());
-  const cls = hasLiveProp(local, ["class"]) ? (values: never) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
   const children = local.children;
   return (
     <CarouselDotsPrimitive data-slot="carousel-dots" {...rest} class={cls as never}>
@@ -60,7 +60,7 @@ export const CarouselThumbnail = (props: CarouselThumbnailProps): JSX.Element =>
   const context = useContext(CarouselContext);
   /** Our class and the one of the app. */
   const classOf = () => composeTwRenderProps(local.class as ClassValue<never>, slotsOf(context).thumbnail());
-  const cls = hasLiveProp(local, ["class"]) ? (values: never) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
   return (
     <CarouselDotPrimitive data-slot="carousel-thumbnail" {...rest} class={cls as never}>
       {local.children}
@@ -82,7 +82,7 @@ export const CarouselThumbnails = (props: CarouselThumbnailsProps): JSX.Element 
   const context = useContext(CarouselContext);
   /** Our class and the one of the app. */
   const classOf = () => composeTwRenderProps(local.class as ClassValue<never>, slotsOf(context).thumbnails());
-  const cls = hasLiveProp(local, ["class"]) ? (values: never) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
   const children = local.children;
   const custom = !!local.custom;
   return (

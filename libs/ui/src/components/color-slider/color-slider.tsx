@@ -30,7 +30,7 @@ import type { ColorSliderVariants } from "../../../styles/src/components/color-s
 import { colorSliderVariants } from "../../../styles/src/components/color-slider/index.ts";
 import { colorProps } from "../../utils/color-value.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** A style as an object, the way our parts write it. */
 type StyleObject = Record<string, string | number | undefined>;
@@ -172,9 +172,7 @@ const ColorSliderRoot = (props: ColorSliderRootProps): JSX.Element => {
   const validColorSpace = getValidColorSpace(local.channel, local.colorSpace);
   /** The class of the slider, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsFor().base());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ColorSliderRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ColorSliderRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <ColorSliderPrimitive
@@ -199,9 +197,7 @@ const ColorSliderOutput = (props: ColorSliderOutputProps): JSX.Element => {
   const state = useContext(ColorSliderStateContext);
   /** The class of the value, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(state)?.output());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: SliderRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SliderRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   // `children` as a prop: a function JSX child would be a slot accessor, not the cdk render-prop child.
   const children =
@@ -225,9 +221,7 @@ const ColorSliderTrack = (props: ColorSliderTrackProps): JSX.Element => {
   const state = useContext(ColorSliderStateContext);
   /** The class of the track, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(state)?.track());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: SliderTrackRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SliderTrackRenderProps>(hasLiveProp(local, ["class"]), classOf);
   const style = local.style;
 
   return (
@@ -272,9 +266,7 @@ const ColorSliderThumb = (props: ColorSliderThumbProps): JSX.Element => {
   const state = useContext(ColorSliderStateContext);
   /** The class of the thumb, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsOf(state)?.thumb());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ColorThumbRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ColorThumbRenderProps>(hasLiveProp(local, ["class"]), classOf);
   const style = local.style;
 
   return (
