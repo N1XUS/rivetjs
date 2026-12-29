@@ -1053,7 +1053,7 @@ describe("ListBox", () => {
     expect(document.activeElement?.textContent).toBe("Dog");
     await user.keyboard("{Escape}");
     expect(onKeyDown).toHaveBeenLastCalledWith("Escape");
-    expect(within(container).getAllByRole("option")[1]).toHaveAttribute("aria-selected", "true");
+    expect(within(container as HTMLElement).getAllByRole("option")[1]).toHaveAttribute("aria-selected", "true");
   });
 
   it('should treat items with onAction as actions only with UNSTABLE_itemBehavior="action"', async () => {
