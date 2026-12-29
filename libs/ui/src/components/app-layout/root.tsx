@@ -1,7 +1,14 @@
 import { createRouter, RouterContext } from "@rivetjs/cdk/links";
 import { onCleanup } from "@rivetjs/reactivity";
 import type { Signal } from "@rivetjs/reactivity";
-import { _windowKeys, bindRef, clientEvent, Provider, ref as createRef } from "@rivetjs/runtime/dom";
+import {
+  _windowKeys,
+  bindRef,
+  clientEffect,
+  clientEvent,
+  Provider,
+  ref as createRef,
+} from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { appLayoutVariants } from "../../../styles/src/components/app-layout/index.ts";
@@ -143,6 +150,12 @@ export const AppLayoutRoot = (props: AppLayoutRootProps): JSX.Element => {
     preload: "interaction",
     standalone: false,
   });
+
+  /** A panel the app opens over the page moves, shuts and names itself like one a person has opened. */
+  const wakeWhenOpened = (): void => {
+    if (state.menu.isOpenOver() || state.aside.isOpenOver()) void engine.wake();
+  };
+  clientEffect(wakeWhenOpened, { when: "interaction" });
 
   return (
     <div

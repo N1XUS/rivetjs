@@ -178,6 +178,8 @@ test("navbar: menuOpen follows and is written, useNavbar reads and moves it, and
   await flush();
   assert.equal(isOpen(), true);
   assert.equal(controls.isMenuOpen(), true);
+  // Nobody has touched the bar yet: the button says so all the same.
+  assert.equal(q("#trigger")!.getAttribute("aria-expanded"), "true");
   controls.setMenuOpen(false);
   await flush();
   assert.deepEqual([open(), isOpen()], [false, false]);

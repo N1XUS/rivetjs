@@ -68,3 +68,31 @@ for (const [name, [label, text]] of Object.entries(LABELS))
       assert.equal(await page.textContent("#closed"), text);
     });
   });
+
+const FIELD = `
+import { signal } from "@rivetjs/reactivity";
+export function App() {
+  const text = signal("first words");
+  return <main><textarea id="text" onFocus={() => {}} model:value={text} /><pre id="says">{text()}</pre></main>;
+}`;
+compiled("browser: what is chosen in a textarea stays chosen while the page wakes up, and typing replaces it", async () => {
+  await withPage(await files(FIELD), async (page) => {
+    await page.goto("http://rivet.test/");
+    await page.evaluate(() => {
+      const area = document.querySelector<HTMLTextAreaElement>("#text")!;
+      const seen = ((window as unknown as { gone: number }).gone = 0);
+      new MutationObserver((records) => ((window as unknown as { gone: number }).gone += records.length)).observe(area, { childList: true });
+      area.select();
+      area.focus();
+      return seen;
+    });
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => (window as unknown as { gone: number }).gone), 0);
+    assert.deepEqual(
+      await page.evaluate(() => [(document.activeElement as HTMLTextAreaElement).selectionStart, (document.activeElement as HTMLTextAreaElement).selectionEnd]),
+      [0, 11],
+    );
+    await page.keyboard.insertText("new");
+    await page.waitForFunction(() => document.querySelector("#says")!.textContent === "new", undefined, { timeout: 3000 });
+  });
+});

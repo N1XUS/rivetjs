@@ -37,7 +37,22 @@ import { _adoption, _delegateBelow, _for, _insert, _on } from "./dom-v2.ts";
 import { _delegated } from "./dom-events.ts";
 import type { AdoptedList, ForRow, InsertSlot } from "./dom-v2.ts";
 import { same } from "./dom-adopt.ts";
-import { _adoptRow, adopt, between, captureClasses, describe, dirtyOf, gone, kids, mappedClasses, probeRow, save, takeRun, textOf } from "./dom-adopt-run.ts";
+import {
+  _adoptRow,
+  adopt,
+  between,
+  captureClasses,
+  describe,
+  dirtyOf,
+  gone,
+  isFirstValue,
+  kids,
+  mappedClasses,
+  probeRow,
+  save,
+  takeRun,
+  textOf,
+} from "./dom-adopt-run.ts";
 import type { Align, Answers, Current, Probe, RowPlanCache } from "./dom-adopt-run.ts";
 import { _setUnrecorded, _tableDecoder } from "./resume-hooks.ts";
 import type { BoundaryTail, DerivedAsync, DerivedDom } from "./resume-format.ts";
@@ -1101,7 +1116,7 @@ function runs(a: UnitAlign, fr: Node[], lr: Node[], at: Node, before: Node | nul
   let equal = fr.length === lr.length;
   for (let i = 0; equal && i < fr.length; i++)
     equal = fr[i]!.nodeType === lr[i]!.nodeType && (fr[i]!.nodeType === 8 || (fr[i] as CharacterData).data === (lr[i] as CharacterData).data);
-  if (equal) {
+  if (equal || isFirstValue(at, fr)) {
     for (let i = 0; i < fr.length; i++) a.map.set(fr[i]!, lr[i]!);
     return;
   }
@@ -2798,7 +2813,8 @@ function replay([event, path, again, state]: HeldEvent): Promise<void> | void {
     if (key && moved !== before) keyed = moved && moved !== doc!.body && moved !== sent ? [sent, moved] : undefined;
     // What the handlers made of the typed text stays (a code in capitals), and is what the next replays put back; later
     // typing brings its own events.
-    if (put && (target.value !== put[0] || target.checked !== put[1])) typed.set(target, [target.value, target.checked]);
+    if (put && canceled && key && target.type === "range") (answered(target), typed.set(target, [target.value, target.checked]));
+    else if (put && (target.value !== put[0] || target.checked !== put[1])) typed.set(target, [target.value, target.checked]);
     else if (wrote && (target.value !== now![0] || target.checked !== now![1])) ((target.value = now![0] as string), (target.checked = now![1] as boolean));
   }
   const kept = canceled;
@@ -2821,6 +2837,19 @@ function replay([event, path, again, state]: HeldEvent): Promise<void> | void {
       replaying = false;
     }
   });
+}
+// A replayed key a handler answered itself (`preventDefault`) on a slider: nobody stopped the browser's own step while the
+// page slept. The `input` / `change` that step sent are dropped, and later held keys start from where the slider stands now.
+function answered(slider: HTMLInputElement): void {
+  for (let i = 1, own = true; i < pending.length; i++) {
+    const [{ type, target }, , , state] = pending[i]!;
+    if (target !== slider) continue;
+    if (/^(input|change)$/.test(type)) own && pending.splice(i--, 1);
+    else {
+      if (/down$/.test(type)) own = false;
+      state[0] = slider.value;
+    }
+  }
 }
 // A held event's default (the loader's `requestSubmit()`, a link's re-dispatched click): native listeners and the browser
 // see it, the handlers that just ran on the held event do not run again (RESUME-FIX A1: a cold `onSubmit` without

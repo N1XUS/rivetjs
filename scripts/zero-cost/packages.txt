@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 4188c6353b81 1440342 css bc5081514816 2311196
-@rivetjs/ui [server] 8d68b354673e 1257543 css bc5081514816 2311196
+@rivetjs/ui [dom] 1e2d3f0a619c 1440426 css bc5081514816 2311196
+@rivetjs/ui [server] 36c214954dcd 1257627 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -125,8 +125,8 @@
 @rivetjs/ui/popover [server] 11bfdf6ffc2e 6864 css e03256f9b041 2292085
 @rivetjs/ui/sidebar [dom] babe751cc8bd 20830 css e03256f9b041 2292085
 @rivetjs/ui/sidebar [server] ea3316c033dd 18387 css e03256f9b041 2292085
-@rivetjs/ui/app-layout [dom] 74faad452446 12419 css e03256f9b041 2292085
-@rivetjs/ui/app-layout [server] d611166a8d99 11185 css e03256f9b041 2292085
+@rivetjs/ui/app-layout [dom] 96c21ff03556 12524 css e03256f9b041 2292085
+@rivetjs/ui/app-layout [server] bc7aeee22a30 11289 css e03256f9b041 2292085
 @rivetjs/ui/stepper [dom] 3a73ac0490e8 9094 css e03256f9b041 2292085
 @rivetjs/ui/stepper [server] 816ccbd63039 8193 css e03256f9b041 2292085
 @rivetjs/ui/tooltip [dom] 41c66f119340 8230 css e03256f9b041 2292085
@@ -173,8 +173,8 @@
 @rivetjs/ui/calendar-view [server] 9de2b0c1de3a 12491 css e03256f9b041 2292085
 @rivetjs/ui/drawer [dom] 16622cc55beb 14515 css e03256f9b041 2292085
 @rivetjs/ui/drawer [server] f4130f304360 13659 css e03256f9b041 2292085
-@rivetjs/ui/navbar [dom] 30a6eb1cc5e9 19712 css e03256f9b041 2292085
-@rivetjs/ui/navbar [server] f64030ef4a0e 17283 css e03256f9b041 2292085
+@rivetjs/ui/navbar [dom] efe4c323ff10 19796 css e03256f9b041 2292085
+@rivetjs/ui/navbar [server] 9de9b91d610e 17367 css e03256f9b041 2292085
 @rivetjs/ui/action-bar [dom] 6d20ec1b02fe 7549 css e03256f9b041 2292085
 @rivetjs/ui/action-bar [server] b025042cfff8 7127 css e03256f9b041 2292085
 @rivetjs/ui/sheet [dom] f68aeabd60c3 18458 css e03256f9b041 2292085
