@@ -262,6 +262,9 @@ async function tap(page: import("playwright").Page, selector: string): Promise<v
   }
 }
 
+/** Before a finger that swiped can tap again, in ms. */
+const AFTER_SWIPE = 150;
+
 /**
  * One finger from the centre of `selector` by (dx, dy), in 16 ms steps, then lifted (CDP touch events, like `tap`). `hold`: rest
  * that many ms before moving.
@@ -284,6 +287,8 @@ async function swipe(page: import("playwright").Page, [selector, dx, dy, options
       await page.waitForTimeout(16);
     }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // Chromium takes a tap right after a swipe for the finger that stops the scrolling, and sends no click.
+    await page.waitForTimeout(AFTER_SWIPE);
   } finally {
     await cdp.detach();
   }

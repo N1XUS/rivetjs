@@ -281,6 +281,19 @@ describe("zoom tile", () => {
     expect(content.getBoundingClientRect().top).toBeCloseTo(tile.getBoundingClientRect().top, 3);
   });
 
+  it("stays big when the page tells late about a scroll that ended before it opened", async () => {
+    mount();
+    scrollTo(0, 50);
+    zoom!.open();
+    dispatchEvent(new Event("scroll"));
+    document.dispatchEvent(new Event("scroll"));
+    await sleep(300);
+    expect(zoom!.isOpen).toBe(true);
+    scrollTo(0, 90);
+    await sleep(60);
+    expect(zoom!.isOpen).toBe(false);
+  });
+
   it("a trackpad pinch zooms around the pointer and goes back by itself", async () => {
     const { handle, content, layer } = mount();
     const box = content.getBoundingClientRect();

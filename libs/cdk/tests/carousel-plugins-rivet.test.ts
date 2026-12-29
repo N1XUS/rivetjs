@@ -15,7 +15,7 @@ import { FIXTURE_PLUGINS } from "./carousel/fixtures/plugins.fixture.ts";
 const win = window as unknown as Record<string, unknown>;
 const original = { setTimeout: win.setTimeout, clearTimeout: win.clearTimeout };
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   win.setTimeout = (fn: () => void, ms?: number) => globalThis.setTimeout(fn, ms);
   win.clearTimeout = (id: number) => globalThis.clearTimeout(id);
 });

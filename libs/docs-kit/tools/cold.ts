@@ -118,6 +118,17 @@ export function knownRed(reds: readonly KnownRed[], id: string, cell: Cell): Kno
   return reds.find((red) => red.id === id && cellMatches(red.cells, cell));
 }
 
+/**
+ * Clipboard init script: a copy stays inside the page. The WebKit of Playwright on Linux crashes the page after a real one, and on a
+ * developer's machine it would overwrite what they copied last. A refusal still works: an example takes `navigator.clipboard` away.
+ */
+function clipboardInit(): void {
+  if (typeof Clipboard === "undefined") return;
+  let copied = "";
+  Clipboard.prototype.writeText = async (text) => void (copied = text);
+  Clipboard.prototype.readText = async () => copied;
+}
+
 /** Storage init script (`page.addInitScript`; self-contained). */
 export function storageInit(mode: Storage): void {
   if (mode === "normal") return;
@@ -262,6 +273,7 @@ async function one(
   try {
     await context.exposeFunction("__rvCold", (text: string) => errors.push(text));
     await context.addInitScript(storageInit, cell.storage);
+    await context.addInitScript(clipboardInit);
     await context.addInitScript(errorInit);
     await context.addInitScript(trailInit);
     await context.addInitScript(() => performance.setResourceTimingBufferSize(100_000));

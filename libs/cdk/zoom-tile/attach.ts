@@ -257,14 +257,23 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
     flyTo(bigPose(place, { width: page.documentElement.clientWidth, height: view.innerHeight }, BIGGEST), { stiffness: 240, damping: 26 });
   };
 
+  /** How far the tile is now from the place it was taken from. */
+  function driftOf(): { x: number; y: number } {
+    const box = tile.getBoundingClientRect();
+    return { x: place.left - (box.left - offset.x), y: place.top - (box.top - offset.y) };
+  }
+  /** Tells a page that scrolled from one that only says so. */
+  function hasMoved(): boolean {
+    const { x, y } = driftOf();
+    return Math.abs(x) >= 1 || Math.abs(y) >= 1;
+  }
+
   /**
    * The page scrolled under the layer: the way home leads to where the tile is now. What flies home already scrolls along, what is in
    * the hand or big stays where it is in the window.
    */
   function follow(isHeld: boolean): void {
-    const box = tile.getBoundingClientRect();
-    const x = place.left - (box.left - offset.x);
-    const y = place.top - (box.top - offset.y);
+    const { x, y } = driftOf();
     if (!x && !y) return;
     place = new DOMRect(place.left - x, place.top - y, place.width, place.height);
     Object.assign(content.style, { left: `${place.left}px`, top: `${place.top}px` });
@@ -378,8 +387,10 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
   };
   const onScroll = (event: Event): void => {
     if (event.target !== page && !(event.target as Element).contains?.(tile)) return;
-    if (isOpen && !start) goHome();
-    else if (!start) follow(false);
+    if (start) return;
+    if (!isOpen) follow(false);
+    // The event of a scroll that ended before it opened comes late: the tile is still where it was.
+    else if (hasMoved()) goHome();
   };
   const onLeave = (event: Event): void => {
     if (isOpen && !(event.type === "blur" && isOverlay((event as FocusEvent).relatedTarget))) goHome();

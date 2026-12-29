@@ -22,7 +22,7 @@
 - Starts when the list is seen (`clientEffect` `visible`), not with the first touch: prices are live.
 - After it is attached the cdk writes prices, lines and places. RowPrice, RowChange and RowLine keep their first text and path.
 - What an app draws reads `shown`: prices the cdk has written, once per frame at most. It is written once before the cdk is attached: rows of a resumed page are ours before their digits are cut up.
-- `order` = rows in the page, `seen` = rows as people see them. `order` waits while the focus is in the list.
+- `order` = rows in the page, `seen` = rows as people see them. `order` waits while the focus is in the list, and catches up when it leaves (`watchFocus`).
 - The list goes by id, never by item: a new price is a new object (`itemOf`).
 - Row height is `--price-ticker-row`; the `transform` of a row is the cdk's (`keptStyle`).
 

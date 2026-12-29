@@ -16,7 +16,7 @@
 - A pose is relative to where the tile is, top left corner as origin. What is between the fingers stays between them. Below 1 and above `maxScale` it resists.
 - `land()` also runs on `destroy()` while big: the tile may be empty already, so the place is looked up among its children.
 - Goes home to where the tile is at that moment (page may scroll meanwhile); caught on its way it goes on from there.
-- Stays big only after double tap / double click (320 ms) / key. Closes on Escape, backdrop, scroll, resize, blur of the handle, pulled down.
+- Stays big only after double tap / double click (320 ms) / key. Closes on Escape, backdrop, a scroll that moved the tile (a late event of an earlier one does not count), resize, blur of the handle, pulled down.
 - Taps of a finger are counted from `pointerdown` / `pointerup` (moved ≤ 10 px): Safari sends no `click` for the first of two quick taps. A click within 500 ms after a counted tap is not counted again.
 - Trackpad: Safari `gesture*` events, elsewhere wheel with `ctrlKey`; the end of a wheel pinch = 180 ms without one.
 

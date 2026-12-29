@@ -43,7 +43,23 @@ export function createBehavior(props: OwnProps, source: BehaviorSource): TickerB
   const { words, isPaused, order, seen, shown } = source;
   let list: HTMLElement | undefined;
   let ticker: PriceTickerController | undefined;
+  /** Stops hearing the focus that leaves the list. */
+  let stopWatching: (() => void) | undefined;
 
+  /** Puts the rows of the page in the order they are seen, unless the focus is among them: moving a row would take it away. */
+  const settleOrder = (element: HTMLElement): void => {
+    const ids = untrack(seen);
+    if (ids === untrack(order) || element.contains(element.ownerDocument.activeElement)) return;
+    order.set(ids);
+  };
+  /** Catches up with the order once the focus has left the list. */
+  const watchFocus = (element: HTMLElement): (() => void) => {
+    const onLeave = ({ relatedTarget }: FocusEvent): void => {
+      if (!element.contains(relatedTarget as Node | null)) settleOrder(element);
+    };
+    element.addEventListener("focusout", onLeave);
+    return () => element.removeEventListener("focusout", onLeave);
+  };
   /** Creates the options for one list. */
   const optionsFor = (element: HTMLElement): PriceTickerOptions => {
     const options: PriceTickerOptions = {
@@ -71,8 +87,7 @@ export function createBehavior(props: OwnProps, source: BehaviorSource): TickerB
       },
       onOrder(ids) {
         seen.set([...ids]);
-        // Moving a row in the page would take the focus away from it.
-        if (!element.contains(element.ownerDocument.activeElement)) order.set([...ids]);
+        settleOrder(element);
       },
     };
     return options;
@@ -81,6 +96,7 @@ export function createBehavior(props: OwnProps, source: BehaviorSource): TickerB
   const attach = (): PriceTickerController | undefined =>
     untrack(() => {
       if (!list) return undefined;
+      stopWatching ??= watchFocus(list);
       return (ticker ??= attachPriceTicker(list, optionsFor(list)));
     });
   const behavior: TickerBehavior = {
@@ -92,7 +108,10 @@ export function createBehavior(props: OwnProps, source: BehaviorSource): TickerB
       if (!ticker) shown.set({ ...untrack(shown) });
       attach()?.refresh();
     },
-    destroy: () => ticker?.destroy(),
+    destroy() {
+      stopWatching?.();
+      ticker?.destroy();
+    },
   };
   return behavior;
 }
