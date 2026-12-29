@@ -1,4 +1,4 @@
-import { drawEffect, dotsField, stopEffect } from "@rivetjs/cdk/effects";
+import { drawEffect, dotsField, stopEffect, type EffectMotion } from "@rivetjs/cdk/effects";
 import { onCleanup } from "@rivetjs/reactivity";
 import { bindRef, clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -19,7 +19,7 @@ interface DotMatrixRootProps extends EffectProps {
    *
    * @default "voice"
    */
-  motion?: EffectProps["motion"];
+  motion?: EffectMotion;
   /** How high the mound reaches: `2` is twice as high. @default 1 */
   size?: number;
 }

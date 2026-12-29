@@ -1,4 +1,4 @@
-import { beamField, drawEffect, stopEffect } from "@rivetjs/cdk/effects";
+import { beamField, drawEffect, stopEffect, type EffectMotion } from "@rivetjs/cdk/effects";
 import { onCleanup } from "@rivetjs/reactivity";
 import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -26,7 +26,7 @@ interface BorderBeamRootProps extends Omit<EffectProps, "look"> {
    *
    * @default "rotate"
    */
-  motion?: EffectProps["motion"];
+  motion?: EffectMotion;
 }
 
 /** Whether the canvas draws this combination. Styles alone make everything else. */

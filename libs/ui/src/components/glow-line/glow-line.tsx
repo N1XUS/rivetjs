@@ -1,4 +1,4 @@
-import { drawEffect, lineField, stopEffect } from "@rivetjs/cdk/effects";
+import { drawEffect, lineField, stopEffect, type EffectMotion } from "@rivetjs/cdk/effects";
 import { onCleanup } from "@rivetjs/reactivity";
 import { bindRef, clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -18,7 +18,7 @@ interface GlowLineRootProps extends EffectProps {
    *
    * @default "rotate"
    */
-  motion?: EffectProps["motion"];
+  motion?: EffectMotion;
   /** How high the halo reaches: `2` is twice as high. @default 1 */
   size?: number;
 }

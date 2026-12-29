@@ -384,7 +384,9 @@ test("contact (JS, resumed): the first submit of an empty form with native `requ
   await page.fill("#contact-email", "ada@example.com");
   await page.fill("#contact-message", "Hello");
   await page.click("#contact-send");
-  await page.waitForFunction(() => document.querySelector("#contact [role=status]")?.textContent, undefined, { timeout: 5000 });
+  // "Sending…" stands there before the request has left: what comes after it is the answer.
+  const isAnswered = () => !["", "Sending…"].includes(document.querySelector("#contact [role=status]")!.textContent);
+  await page.waitForFunction(isAnswered, undefined, { timeout: 5000 });
   assert.equal(external.length, 1);
   assert.equal(seen.documents, 1);
   assert.deepEqual(seen.errors, []);

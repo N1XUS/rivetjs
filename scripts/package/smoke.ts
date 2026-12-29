@@ -159,12 +159,12 @@ export function smoke(names: string[], { build = true, keep = false, dist: distR
       (code.some((target) => target.endsWith(".jsx")) ? jsx : runtime).push(specifier);
     }
   }
-  // A plain-Node import that reaches a `.jsx` module (`router/client` → `link.jsx`) needs the Rivet compiler:
-  // it moves to the compiled runs instead of failing.
+  // A plain-Node import that reaches a `.jsx` module (`router/client` → `link.jsx`) or a style sheet
+  // (`ui/chart`) needs the Rivet compiler: it moves to the compiled runs instead of failing.
   const importAll = (specifiers: string[], plain: boolean) =>
     `const failed = [], compiled = [];\nfor (const s of ${JSON.stringify(specifiers)}) {\n` +
     `  try { await import(s); } catch (e) {\n` +
-    (plain ? `    if (e?.code === "ERR_UNKNOWN_FILE_EXTENSION" && e.message.includes(".jsx")) { compiled.push(s); continue; }\n` : "") +
+    (plain ? `    if (e?.code === "ERR_UNKNOWN_FILE_EXTENSION" && /extension "\\.(jsx|css)"/.test(e.message)) { compiled.push(s); continue; }\n` : "") +
     `    failed.push(s + ": " + String(e?.stack ?? e).split("\\n").slice(0, 3).join(" | "));\n  }\n}\n` +
     `if (failed.length) { console.error(failed.join("\\n")); process.exit(1); }\nconsole.log(JSON.stringify({ ok: ${specifiers.length} - compiled.length, compiled }));\n`;
   writeFileSync(join(app, "imports.mjs"), importAll(runtime, true));
