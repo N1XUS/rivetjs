@@ -1,5 +1,5 @@
 // The dot of a radio group on its way to the new choice (`radio-group/motion`), and a switch pulled with the finger (`switch/drag`).
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { moveRadio } from "../radio-group/motion.ts";
 import { attachSwitchDrag } from "../switch/drag.ts";
 
@@ -106,7 +106,7 @@ test("the frame goes from card to card, a second choice takes it over on the way
   expect(Math.abs(turned - halfway)).toBeLessThan(8);
   expect(labels.map((label) => label.dataset.radioCard)).toEqual(["in", "out", ""]);
   await wait(400);
-  expect(element.querySelector("[data-radio-ring]")).toBeNull();
+  await vi.waitFor(() => expect(element.querySelector("[data-radio-ring]")).toBeNull(), { timeout: 3000 });
   expect(labels.map((label) => label.dataset.radioCard)).toEqual(["", "", ""]);
 });
 

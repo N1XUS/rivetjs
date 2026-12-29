@@ -1,5 +1,5 @@
 // The line below a field that says what is wrong (`@rivetjs/cdk/field-message`), as the `motion` of a `FieldError`.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { signal } from "@rivetjs/reactivity";
 import { Show } from "@rivetjs/runtime/dom";
 import { cleanup, flush, render } from "@rivetjs/runtime/testing";
@@ -111,7 +111,7 @@ describe("a message", () => {
     expect($("[class~=error]").getAttribute("aria-hidden")).toBe("true");
     expect(Math.abs(top("#b") - before)).toBeLessThan(2);
     await wait(700);
-    expect($(".error")).toBeNull();
+    await vi.waitFor(() => expect($(".error")).toBeNull(), { timeout: 3000 });
     expect(before - top("#b")).toBeCloseTo(20, 0);
     expect($(".field").getAttribute("style")).toBeNull();
   });

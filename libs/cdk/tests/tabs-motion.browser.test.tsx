@@ -260,11 +260,12 @@ describe("the mark", () => {
   it("turns round from where it is", async () => {
     await mount();
     tab("three").click();
-    await wait(90);
+    await begin();
+    at(90);
     const before = mark();
     tab("one").click();
-    await settle();
-    expect(Math.abs(mark().left - before.left)).toBeLessThan(25);
+    await begin();
+    expect(Math.abs(mark().left - before.left)).toBeLessThan(2);
     expect(before.left).toBeGreaterThan(rect(tab("one")).left + 10);
     await rested();
     expect(tab("one").querySelector(".rv-SelectionIndicator")).not.toBeNull();

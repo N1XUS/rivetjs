@@ -1,5 +1,6 @@
 // `@rivetjs/cdk/home-plan` in Chromium: what is drawn, light that walls stop, turning, rooms, and nothing at rest.
 import { afterEach, expect, test, vi } from "vitest";
+import { canvasRest } from "./canvas-rest.ts";
 import {
   attachHomePlan,
   createHomePainter,
@@ -69,14 +70,6 @@ async function mount(given: Given = {}, style = "") {
   };
   return { root, options, home, canvas, pixel, picture: () => canvas.toDataURL() };
 }
-const rest = async (canvas: HTMLCanvasElement): Promise<void> => {
-  for (let last = "", same = 0; same < 4;) {
-    await sleep(40);
-    const now = canvas.toDataURL();
-    same = now === last ? same + 1 : 0;
-    last = now;
-  }
-};
 
 test("a lamp lights its own room and not the one behind the wall", async () => {
   const { pixel, options, home, canvas } = await mount();
@@ -84,7 +77,7 @@ test("a lamp lights its own room and not the one behind the wall", async () => {
   expect(a).toEqual(b);
   options.states = { one: { value: 1 } };
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect(pixel(70, 40)[0]).toBeGreaterThan(a[0]! + 10);
   expect(pixel(115, 40)).toEqual(b);
 });
@@ -95,7 +88,7 @@ test("a lamp has its own color, and changes to the next one", async () => {
   expect(red[0]).toBeGreaterThan(red[2]! + 20);
   options.states = { one: { value: { tone: { kind: "color", color: "hsb(240, 100%, 100%)" } } } };
   home.update();
-  await rest(canvas);
+  await canvasRest();
   const blue = pixel(58, 40);
   expect(blue[2]).toBeGreaterThan(blue[0]! + 20);
 });
@@ -110,12 +103,12 @@ test("a door that did not answer gets a red dot, for as long as it has not", asy
   expect(pixel(55, 100)).not.toEqual(wall);
   options.states = { door: { value: 0, isUnanswered: true } };
   home.update();
-  await rest(canvas);
+  await canvasRest();
   const [r, g] = pixel(55, 100);
   expect(r).toBeGreaterThan(g! + 100);
   options.states = { door: { value: 0 } };
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect(pixel(55, 100)).toEqual(wall);
 });
 
@@ -125,14 +118,14 @@ test("the flat plan leaves room at the top", async () => {
   const before = tag.getBoundingClientRect().top;
   options.top = 30;
   home.update();
-  await rest(canvas);
+  await canvasRest();
   // The width decides the size here: the plan only moves down, by half of it.
   expect(tag.getBoundingClientRect().top - before).toBeCloseTo(15, 0);
 });
 
 test("nothing is drawn at rest, and it pulses only while a device is asked", async () => {
   const { canvas, options, home } = await mount({ is3d: true, states: { one: { value: 0.5 } } });
-  await rest(canvas);
+  await canvasRest();
   const drawn = vi.spyOn(CanvasRenderingContext2D.prototype, "clearRect");
   await sleep(300);
   expect(drawn).toHaveBeenCalledTimes(0);
@@ -142,7 +135,7 @@ test("nothing is drawn at rest, and it pulses only while a device is asked", asy
   expect(drawn.mock.calls.length).toBeGreaterThan(5);
   options.states = { one: { value: 0.5, isUnanswered: true } };
   home.update();
-  await rest(canvas);
+  await canvasRest();
   drawn.mockClear();
   await sleep(200);
   expect(drawn).toHaveBeenCalledTimes(0);
@@ -154,11 +147,11 @@ test("stands up after it was seen, and lies down again", async () => {
   expect(root.dataset.view).toBe("flat");
   await sleep(350);
   expect(root.dataset.view).toBe("3d");
-  await rest(canvas);
+  await canvasRest();
   expect(picture()).not.toBe(flat);
   options.is3d = false;
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect(root.dataset.view).toBe("flat");
   expect(picture()).toBe(flat);
 });
@@ -171,7 +164,7 @@ const send = (target: EventTarget, type: string, x: number, y = 150) =>
 test("a finger turns it, buttons and arrow keys do the same, a swipe up does nothing", async () => {
   const turned: number[] = [];
   const { root, canvas, home, picture } = await mount({ is3d: true, onTurnEnd: (degrees) => void turned.push(Math.round(degrees)) });
-  await rest(canvas);
+  await canvasRest();
   const before = picture();
   send(root, "pointerdown", 100);
   send(root, "pointermove", 103, 190);
@@ -192,11 +185,11 @@ test("a finger turns it, buttons and arrow keys do the same, a swipe up does not
   await sleep(150);
   send(root, "pointermove", 210);
   send(root, "pointerup", 210);
-  await rest(canvas);
+  await canvasRest();
   expect(turned).toEqual([-68]);
   home.turnBy(-90);
   home.turnBy(-90);
-  await rest(canvas);
+  await canvasRest();
   await vi.waitFor(() => expect(turned.at(-1)).toBe(-248));
   root.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
   await vi.waitFor(() => expect(turned.at(-1)).toBe(-218), { timeout: 3000 });
@@ -205,7 +198,7 @@ test("a finger turns it, buttons and arrow keys do the same, a swipe up does not
 test("a flat plan does not turn", async () => {
   const turned = vi.fn();
   const { root, canvas, picture } = await mount({ onTurnEnd: turned });
-  await rest(canvas);
+  await canvasRest();
   const before = picture();
   send(root, "pointerdown", 100);
   send(root, "pointermove", 110);
@@ -222,7 +215,7 @@ test("a flat plan does not turn", async () => {
 
 test("rooms are pressed where they are seen, and an open room fills the view", async () => {
   const { root, canvas, options, home } = await mount({ is3d: true });
-  await rest(canvas);
+  await canvasRest();
   const [a, b] = [...root.querySelectorAll<HTMLElement>("[data-home-plan-room]")];
   expect(a!.style.clipPath).toMatch(/^polygon\(/);
   expect(a!.style.clipPath).not.toBe(b!.style.clipPath);
@@ -236,17 +229,17 @@ test("rooms are pressed where they are seen, and an open room fills the view", a
   const outline = a!.style.clipPath;
   options.room = "a";
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect(a!.style.clipPath).not.toBe(outline);
   options.room = null;
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect(a!.style.clipPath).toBe(outline);
 });
 
 test("from one room to the next the camera glides, and turns round half way", async () => {
   const { root, canvas, options, home, picture } = await mount({ room: "a" });
-  await rest(canvas);
+  await canvasRest();
   const tag = root.querySelector<HTMLElement>("[data-home-plan-tag]")!;
   const left = () => Number(/translate\(([-\d.]+)px/.exec(tag.style.transform)![1]);
   const [atA, pictureA] = [left(), picture()];
@@ -261,7 +254,7 @@ test("from one room to the next the camera glides, and turns round half way", as
     return seen;
   };
   const way = await go("b", 60);
-  await rest(canvas);
+  await canvasRest();
   const atB = left();
   const whole = Math.abs(atB - atA);
   expect(whole).toBeGreaterThan(100);
@@ -275,7 +268,7 @@ test("from one room to the next the camera glides, and turns round half way", as
   const again = await go("b", 40);
   expect(Math.abs(again[0]! - back.at(-1)!)).toBeLessThan(whole * 0.5);
   await go("a", 1);
-  await rest(canvas);
+  await canvasRest();
   expect(picture()).toBe(pictureA);
 });
 
@@ -289,7 +282,7 @@ test("colors in any form of CSS, words follow the card", async () => {
   root.style.setProperty("--home-plan-card", "#fff");
   root.style.setProperty("--home-plan-floor", "#102030");
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect(root.dataset.tone).toBe("light");
   expect(root.dataset.floorTone).toBe("dark");
   expect(pixel(75, 20)).toEqual([16, 32, 48]);
@@ -297,7 +290,7 @@ test("colors in any form of CSS, words follow the card", async () => {
 
 test("after destroy nothing is drawn and no key is heard", async () => {
   const { root, canvas, home } = await mount({ is3d: true });
-  await rest(canvas);
+  await canvasRest();
   home.destroy();
   const drawn = vi.spyOn(CanvasRenderingContext2D.prototype, "clearRect");
   const key = new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true });
@@ -370,10 +363,10 @@ test("another plan is drawn by the same home: turn, view and the light stay", as
     states: { one: { value: 1 }, three: { value: 1 } },
     onTurnEnd: (degrees) => void turned.push(Math.round(degrees)),
   });
-  await rest(canvas);
+  await canvasRest();
   home.turnBy(-90);
   await vi.waitFor(() => expect(turned).toEqual([-116]), { timeout: 3000 });
-  await rest(canvas);
+  await canvasRest();
   const before = picture();
   root.insertAdjacentHTML("beforeend", `<div data-home-plan-tag="c" style="position:absolute;left:0;top:0">C</div>`);
   home.setPlan(WIDER);
@@ -383,17 +376,17 @@ test("another plan is drawn by the same home: turn, view and the light stay", as
   const first = picture();
   expect(first).not.toBe(before);
   expect(root.dataset.view).toBe("3d");
-  await rest(canvas);
+  await canvasRest();
   expect(picture()).toBe(first);
   expect(root.querySelector<HTMLElement>("[data-home-plan-tag=c]")!.style.transform).toMatch(/^translate\(/);
   // Another home that starts there shows the same.
   const again = await mount({ is3d: true, turn: -116, plan: WIDER, states: { one: { value: 1 }, three: { value: 1 } } });
-  await rest(again.canvas);
+  await canvasRest();
   expect(again.picture()).toBe(first);
   again.root.parentElement!.remove();
   again.home.destroy();
   home.setPlan(HOME);
-  await rest(canvas);
+  await canvasRest();
   expect(picture()).toBe(before);
   home.destroy();
   root.parentElement!.remove();
@@ -401,19 +394,19 @@ test("another plan is drawn by the same home: turn, view and the light stay", as
 
 test("a plan without the open room shows the whole home, a new one can be opened with it", async () => {
   const { canvas, options, home, picture } = await mount({ plan: WIDER, room: "c" });
-  await rest(canvas);
+  await canvasRest();
   options.room = null;
   home.setPlan(HOME);
-  await rest(canvas);
+  await canvasRest();
   const whole = picture();
   const other = await mount();
-  await rest(other.canvas);
+  await canvasRest();
   expect(whole).toBe(other.picture());
   other.home.destroy();
   other.root.parentElement!.remove();
   options.room = "c";
   home.setPlan(WIDER);
-  await rest(canvas);
+  await canvasRest();
   expect(picture()).not.toBe(whole);
   home.destroy();
   canvas.closest("div")!.parentElement!.remove();
@@ -421,7 +414,7 @@ test("a plan without the open room shows the whole home, a new one can be opened
 
 test("a marker of the app is held at its place, comes later, moves without a new picture and goes with its room", async () => {
   const { root, canvas, options, home } = await mount({ is3d: true });
-  await rest(canvas);
+  await canvasRest();
   const drawn = vi.spyOn(CanvasRenderingContext2D.prototype, "clearRect");
   root.insertAdjacentHTML(
     "beforeend",
@@ -447,18 +440,18 @@ test("a marker of the app is held at its place, comes later, moves without a new
   expect(drawn).toHaveBeenCalledTimes(0);
   options.room = "a";
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect([marker.style.opacity, getComputedStyle(marker.firstElementChild!).visibility]).toEqual(["0", "hidden"]);
   options.room = "b";
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect([marker.style.opacity, getComputedStyle(marker.firstElementChild!).visibility]).toEqual(["1", "visible"]);
 });
 
 test("the layer of the app keeps its keys and presses", async () => {
   const turned = vi.fn();
   const { root, canvas, picture } = await mount({ is3d: true, onTurnEnd: turned });
-  await rest(canvas);
+  await canvasRest();
   root.insertAdjacentHTML("beforeend", `<div data-home-plan-overlay><div id="own" tabindex="0">Scenes</div></div><p id="free">Free</p>`);
   const press = (target: Element) => {
     const key = new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true });
@@ -483,7 +476,7 @@ test("the layer of the app keeps its keys and presses", async () => {
   await sleep(200);
   expect(picture()).toBe(before);
   expect(press(free)).toBe(true);
-  await rest(canvas);
+  await canvasRest();
   expect(picture()).not.toBe(before);
 });
 

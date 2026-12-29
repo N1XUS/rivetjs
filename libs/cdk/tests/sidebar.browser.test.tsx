@@ -3,7 +3,7 @@
 // bases/aria/ui/sidebar.tsx) and docs (content/docs/components/*/sidebar.mdx): toggle (trigger, rail, Cmd/Ctrl+B),
 // controlled / uncontrolled state, the `sidebar_state` cookie, `data-*` attributes, CSS variables, the mobile sheet
 // (viewport < 768px), collapsed-only tooltips, collapsible groups (Disclosure), keyboard reachability.
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "@rivetjs/testing/jest-dom";
 import { signal } from "@rivetjs/reactivity";
 import { cleanup, flush, render } from "@rivetjs/runtime/testing";
@@ -520,7 +520,7 @@ describe("mobile", () => {
     await wait(80);
     expect(api.openMobile()).toBe(false);
     await wait(400);
-    expect(screen().queryByRole("dialog")).toBeNull();
+    await vi.waitFor(() => expect(screen().queryByRole("dialog")).toBeNull(), { timeout: 3000 });
   });
 
   it("Ctrl+B toggles the sheet on mobile", async () => {

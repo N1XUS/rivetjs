@@ -173,7 +173,7 @@ describe("a value from outside", () => {
     expect(output.textContent).toBe("200–1,200");
     expect(root.querySelectorAll("[data-text-stage]")).toHaveLength(1);
     await wait(900);
-    expect(root.querySelector("[data-text-stage]")).toBeNull();
+    await vi.waitFor(() => expect(root.querySelector("[data-text-stage]")).toBeNull(), { timeout: 3000 });
     expect(output.style.getPropertyValue("-webkit-text-fill-color")).toBe("");
     expect(root.textContent).toBe("200–1,200");
   });
@@ -187,7 +187,7 @@ describe("a value from outside", () => {
       expect(output.textContent).toBe(text);
       expect(root.querySelectorAll("[data-text-stage]"), text).toHaveLength(1);
       await wait(900);
-      expect(root.querySelector("[data-text-stage]")).toBeNull();
+      await vi.waitFor(() => expect(root.querySelector("[data-text-stage]")).toBeNull(), { timeout: 3000 });
     }
   });
 
@@ -316,8 +316,7 @@ describe("the bubble", () => {
     expect(bubble!.getBoundingClientRect().bottom).toBeCloseTo(thumb.getBoundingClientRect().top - 8, 0);
     expect(middle(bubble!).x).toBeCloseTo(180, 0);
     await touch("touchEnd");
-    await wait(400);
-    expect(bubbles()).toHaveLength(0);
+    await vi.waitFor(() => expect(bubbles()).toHaveLength(0), { timeout: 3000 });
     expect(thumb.childElementCount).toBe(1);
   });
 

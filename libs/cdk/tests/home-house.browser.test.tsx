@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { attachHomeHouse, type HomeHouseOptions } from "../home-plan/house.ts";
 import type { HomeLayer } from "../home-plan/index.tsx";
 import { HOUSE } from "./house-fixture.ts";
+import { canvasRest } from "./canvas-rest.ts";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -63,15 +64,6 @@ async function mount(given: Given = {}, more = "") {
   };
   return { root, options, home, calls, get, set, canvas: root.querySelector("canvas")!, rail: root.querySelector<HTMLElement>("[data-home-plan-rail]")! };
 }
-const rest = async (canvas: HTMLCanvasElement): Promise<void> => {
-  for (let last = "", same = 0; same < 4;) {
-    await sleep(40);
-    // The last way of a spring is less than a pixel: the picture alone would rest too early.
-    const now = canvas.toDataURL() + canvas.parentElement!.querySelector<HTMLElement>("[data-home-plan-rail]")!.style.cssText;
-    same = now === last ? same + 1 : 0;
-    last = now;
-  }
-};
 const floorOf = (rail: HTMLElement) => Number(rail.style.getPropertyValue("--floor"));
 const send = (target: Element, type: string, x: number, y: number, more: PointerEventInit = {}) =>
   target.dispatchEvent(
@@ -91,16 +83,16 @@ const isHit = (element: HTMLElement) => element.style.clipPath.startsWith("polyg
 
 test("another floor comes, and only its names are seen", async () => {
   const { get, set, canvas, rail } = await mount();
-  await rest(canvas);
+  await canvasRest();
   expect([get("tag", "a"), get("tag", "c")].map((tag) => tag.style.visibility)).toEqual(["", "hidden"]);
   const before = canvas.toDataURL();
   set({ floor: "up" });
-  await rest(canvas);
+  await canvasRest();
   expect(floorOf(rail)).toBe(1);
   expect([get("tag", "a"), get("tag", "c")].map((tag) => tag.style.visibility)).toEqual(["hidden", ""]);
   expect(canvas.toDataURL()).not.toBe(before);
   set({ floor: "down" });
-  await rest(canvas);
+  await canvasRest();
   expect(canvas.toDataURL()).toBe(before);
 });
 
@@ -119,7 +111,7 @@ test("a floor that is turned round halfway goes on from where it is", async () =
 
 test("the rail is pulled: the house follows 1:1, resists past the end, and lands with the speed of the release", async () => {
   const { rail, calls, canvas } = await mount();
-  await rest(canvas);
+  await canvasRest();
   const { x, bottom } = rail.getBoundingClientRect();
   const [px, py] = [x + 20, bottom - 20];
   const pick = rail.lastElementChild!;
@@ -144,14 +136,14 @@ test("the rail is pulled: the house follows 1:1, resists past the end, and lands
   await sleep(150);
   send(pick, "pointermove", px, py - 5 - 88);
   send(pick, "pointerup", px, py - 5 - 88);
-  await rest(canvas);
+  await canvasRest();
   expect(floorOf(rail)).toBe(1);
   expect(calls).toEqual(["floor up"]);
 });
 
 test("an app that keeps its floor is followed after the rail is let go", async () => {
   const { rail, canvas } = await mount({ onFloor() {} });
-  await rest(canvas);
+  await canvasRest();
   const { x, bottom } = rail.getBoundingClientRect();
   const pick = rail.lastElementChild!;
   send(pick, "pointerdown", x + 20, bottom - 20);
@@ -159,16 +151,16 @@ test("an app that keeps its floor is followed after the rail is let go", async (
   await sleep(120);
   send(pick, "pointerup", x + 20, bottom - 69);
   await sleep(50);
-  await rest(canvas);
+  await canvasRest();
   expect(floorOf(rail)).toBe(0);
 });
 
 test("the whole house: floors apart, their names, and every floor is pressed where it is", async () => {
   const { get, set, canvas, rail, root } = await mount();
-  await rest(canvas);
+  await canvasRest();
   expect(get("floor-tag", "up").style.visibility).toBe("hidden");
   set({ isWhole: true });
-  await rest(canvas);
+  await canvasRest();
   expect(rail.style.getPropertyValue("--apart")).toBe("1.0000");
   expect(root.dataset.view).toBe("3d");
   expect(["down", "up"].map((id) => get("floor-tag", id).style.visibility)).toEqual(["", ""]);
@@ -192,7 +184,7 @@ test("the name of a floor slides to the corner in front while the house stands u
   note();
   const watch = new MutationObserver(note);
   watch.observe(name, { attributes: true, attributeFilter: ["style"] });
-  await rest(canvas);
+  await canvasRest();
   watch.disconnect();
   const steps = places.slice(1).map((place, i) => Math.abs(place - places[i]!));
   expect(Math.abs(places.at(-1)! - places[0]!)).toBeGreaterThan(40);
@@ -202,7 +194,7 @@ test("the name of a floor slides to the corner in front while the house stands u
 test("the name of a floor that gets longer at rest stays inside the card", async () => {
   const { get, set, canvas, root } = await mount();
   set({ isWhole: true });
-  await rest(canvas);
+  await canvasRest();
   const name = get("floor-tag", "down");
   // As a text on its way to other words does it: no node comes or goes.
   name.style.width = "300px";
@@ -215,25 +207,25 @@ test("the name of a floor that gets longer at rest stays inside the card", async
 
 test("nothing can be pressed while the camera moves", async () => {
   const { get, set, canvas } = await mount();
-  await rest(canvas);
+  await canvasRest();
   expect(isHit(get("room", "a"))).toBe(true);
   set({ floor: "up" });
   await frame();
   await frame();
   expect(isHit(get("room", "a"))).toBe(false);
-  await rest(canvas);
+  await canvasRest();
   expect(isHit(get("room", "c"))).toBe(true);
 });
 
 test("stairs are shown in the room they stand in, and a room brings its floor", async () => {
   const { get, set, canvas, rail } = await mount();
-  await rest(canvas);
+  await canvasRest();
   expect(get("stairs", "b d").style.visibility).toBe("hidden");
   set({ room: "b" });
-  await rest(canvas);
+  await canvasRest();
   expect(get("stairs", "b d").style.visibility).toBe("");
   set({ room: "d" });
-  await rest(canvas);
+  await canvasRest();
   expect(floorOf(rail)).toBe(1);
   expect(get("stairs", "b d").style.visibility).toBe("hidden");
   expect(get("stairs", "d b").style.visibility).toBe("");
@@ -257,7 +249,7 @@ test("keys in a layer of the app over the plan belong to the app", async () => {
 
 test("another house keeps the floor, also when a cellar is dug below it", async () => {
   const { home, set, canvas, rail, options } = await mount({ floor: "up" });
-  await rest(canvas);
+  await canvasRest();
   const cellar = { id: "cellar", name: "Cellar", rooms: [{ id: "x", name: "X", box: [0, 0, 200, 100] as const }], walls: [] };
   home.setPlan({ ...HOUSE, floors: [cellar, ...HOUSE.floors] });
   await frame();
@@ -265,7 +257,7 @@ test("another house keeps the floor, also when a cellar is dug below it", async 
   expect(floorOf(rail)).toBe(2);
   expect(options.floor).toBe("up");
   set({ floor: "cellar" });
-  await rest(canvas);
+  await canvasRest();
   expect(floorOf(rail)).toBe(0);
 });
 
@@ -302,7 +294,7 @@ test("a layer draws on its floor and among the furniture, and its motion leaves 
   expect(isHit(get("thing", "0:0"))).toBe(true);
   expect(seen.floors).toContain("down");
   isRunning = false;
-  await rest(canvas);
+  await canvasRest();
   const last = seen.things;
   await sleep(200);
   expect(seen.things).toBe(last);
@@ -313,18 +305,18 @@ test("a layer comes and goes, and alone it makes the lamps step back", async () 
   const shares: number[] = [];
   const layer: HomeLayer = { floor: ({ share }) => shares.push(share), isShown: () => isShown, isAlone: true };
   const { home, canvas } = await mount({ layers: [layer], states: { one: { value: 1 } } });
-  await rest(canvas);
+  await canvasRest();
   expect(shares).toEqual([]);
   const bright = canvas.toDataURL();
   isShown = true;
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect(shares.at(-1)).toBe(1);
   expect(shares.some((share) => share > 0.1 && share < 0.9)).toBe(true);
   expect(canvas.toDataURL()).not.toBe(bright);
   isShown = false;
   home.update();
-  await rest(canvas);
+  await canvasRest();
   expect(canvas.toDataURL()).toBe(bright);
 });
 
@@ -332,31 +324,31 @@ test("a thing is lit under the mouse and with the focus of the keyboard", async 
   const active: boolean[] = [];
   const layer: HomeLayer = { things: [{ box: [20, 20, 40, 40], room: "a", draw: ({ isActive }) => void active.push(isActive) }] };
   const { get, canvas } = await mount({ layers: [layer] }, `<button data-home-plan-thing="0:0" style="position:absolute;inset:0"></button>`);
-  await rest(canvas);
+  await canvasRest();
   expect(active.at(-1)).toBe(false);
   send(get("thing", "0:0"), "pointerover", 10, 10, { pointerType: "mouse" });
-  await rest(canvas);
+  await canvasRest();
   expect(active.at(-1)).toBe(true);
   send(get("room", "a"), "pointerover", 10, 10, { pointerType: "mouse" });
-  await rest(canvas);
+  await canvasRest();
   expect(active.at(-1)).toBe(false);
 });
 
 test("a pin stays inside the card, with its floor and its layer", async () => {
   const pin = `<span data-home-plan-marker data-floor="down" data-layer="0" data-inside data-at="0 50" style="position:absolute;left:0;top:0;width:300px">pin</span>`;
   const { root, set, canvas } = await mount({ layers: [{}] }, pin);
-  await rest(canvas);
+  await canvasRest();
   const element = root.querySelector<HTMLElement>("[data-home-plan-marker]")!;
   expect(element.getBoundingClientRect().left - root.getBoundingClientRect().left).toBeCloseTo(8, 0);
   set({ floor: "up" });
-  await rest(canvas);
+  await canvasRest();
   expect(element.style.visibility).toBe("hidden");
 });
 
 test("zoom: keys, the wheel with Ctrl, Escape first leaves the zoom; a plain wheel belongs to the page", async () => {
   const zooms: number[] = [];
   const { root, canvas } = await mount({ isZoomable: true, onZoom: (scale) => zooms.push(scale) });
-  await rest(canvas);
+  await canvasRest();
   const key = (key: string) => {
     const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
     root.dispatchEvent(event);
@@ -370,13 +362,13 @@ test("zoom: keys, the wheel with Ctrl, Escape first leaves the zoom; a plain whe
   expect(wheel({ deltaY: 30 })).toBe(false);
   expect(key("Escape")).toBe(false);
   expect(key("+")).toBe(true);
-  await rest(canvas);
+  await canvasRest();
   expect(zooms.at(-1)).toBeCloseTo(1.5);
   expect(root.dataset.zoomed).toBe("");
   expect(wheel({ deltaY: -20, ctrlKey: true })).toBe(true);
   expect(zooms.at(-1)).toBeGreaterThan(1.8);
   expect(key("Escape")).toBe(true);
-  await rest(canvas);
+  await canvasRest();
   expect(zooms.at(-1)).toBe(1);
   expect(root.dataset.zoomed).toBeUndefined();
 });
@@ -392,7 +384,7 @@ const touch = (target: Element, type: string, points: readonly (readonly [number
 
 test("two fingers zoom around the point between them, one finger scrolls the page", async () => {
   const { root, canvas, get } = await mount({ isZoomable: true });
-  await rest(canvas);
+  await canvasRest();
   expect(touch(root, "touchstart", [[200, 200]])).toBe(false);
   expect(touch(root, "touchmove", [[200, 150]])).toBe(false);
   touch(root, "touchend", []);
@@ -416,33 +408,33 @@ test("two fingers zoom around the point between them, one finger scrolls the pag
 
 test("an open room that is pinched smaller is left", async () => {
   const { root, canvas, calls } = await mount({ isZoomable: true, room: "a" });
-  await rest(canvas);
+  await canvasRest();
   touch(root, "touchstart", [[100, 200], [300, 200]]); // prettier-ignore
   touch(root, "touchmove", [[190, 200], [210, 200]]); // prettier-ignore
   touch(root, "touchend", []);
   expect(calls).toEqual(["room null"]);
-  await rest(canvas);
+  await canvasRest();
   expect(root.dataset.zoomed).toBeUndefined();
 });
 
 test("two taps beside the house bring it closer, and back", async () => {
   const zooms: number[] = [];
   const { root, canvas } = await mount({ isZoomable: true, onZoom: (scale) => zooms.push(scale) });
-  await rest(canvas);
+  await canvasRest();
   const { x, y } = root.getBoundingClientRect();
   const taps = () => {
     for (let i = 0; i < 2; i++) for (const type of ["pointerdown", "pointerup"]) send(root, type, x + 20, y + 340);
   };
   taps();
   expect(zooms.at(-1)).toBeCloseTo(2.2);
-  await rest(canvas);
+  await canvasRest();
   taps();
   expect(zooms.at(-1)).toBe(1);
 });
 
 test("nothing is drawn at rest, and nothing after destroy", async () => {
   const { home, canvas, set } = await mount({ is3d: true, layers: [{ floor() {} }], isZoomable: true });
-  await rest(canvas);
+  await canvasRest();
   const drawn = vi.spyOn(CanvasRenderingContext2D.prototype, "clearRect");
   await sleep(300);
   expect(drawn).toHaveBeenCalledTimes(0);

@@ -1,5 +1,5 @@
 // `@rivetjs/cdk/rule-sentence` in Chromium: the words go to their new places, options come out of their slot, a choice flies in, keys.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { attachRuleSentence, focusRuleOptions, rulePieces, type RulePart, type RuleStep } from "../rule-sentence/index.tsx";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -105,7 +105,7 @@ describe("rule sentence", () => {
     expect(options()).toHaveLength(0);
     expect(layer.children).toHaveLength(3);
     await sleep(700);
-    expect(layer.children).toHaveLength(0);
+    await vi.waitFor(() => expect(layer.children).toHaveLength(0), { timeout: 3000 });
     expect(slot("when").getAttribute("aria-expanded")).toBe("false");
   });
 

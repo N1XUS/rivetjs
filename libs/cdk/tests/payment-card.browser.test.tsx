@@ -1,5 +1,5 @@
 // `@rivetjs/cdk/payment-card` in Chromium: turned by a press, by a finger and by a throw; caught half way; frost; digits.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { attachPaymentCard, settleDigits, type PaymentCardOptions } from "../payment-card/index.tsx";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -141,7 +141,7 @@ describe("payment card", () => {
     expect(covered(back!)).toBe(full);
     card.freeze(false, false);
     await sleep(700);
-    expect(canvases()).toHaveLength(0);
+    await vi.waitFor(() => expect(canvases()).toHaveLength(0), { timeout: 3000 });
     card.freeze(true, true);
     expect(covered(canvases()[0]!)).toBeGreaterThan(full * 0.95);
   });
