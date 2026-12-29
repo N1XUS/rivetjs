@@ -82,10 +82,15 @@ export const pins: FuzzPin[] = [
     COLD_HOVER + " (menu button tooltip; CI 2/2 runs, local 0/3)",
     true,
   ),
-  pin("/pro-forms", "load", 'data-roll="true"', "ui", "number roll entrance: " + MOUNT_EFFECT, true),
-  pin("/reanimate", "load", 'data-roll="true"', "ui", "number roll entrance: " + MOUNT_EFFECT, true),
-  pin("/forms", "load", 'csr only [data-roll="true"]', "ui", "NumberStepper roll entrance (libs/ui/CLAUDE.md reanimate): " + MOUNT_EFFECT, true),
-  pin("/field-text", "load", 'csr only [data-roll="true"]', "ui", "NumberStepper roll entrance (libs/ui/CLAUDE.md reanimate): " + MOUNT_EFFECT, true),
+  // A description with a link in it: the element is read twice ("is there one?", then to show it), so the browser's own takes
+  // the server's place. The press and the focus go to the new one (runtime `derived-data-icon-browser.test.ts`).
+  pin("/toggles", "recreated", /^a$/, "runtime", "a link in a description is made anew on the first press; press and focus follow", true),
+  // The code field (input-otp) measures itself and notes the selection when it mounts.
+  ...["/forms", "/reanimate"].flatMap((route) =>
+    (["load", "mismatch"] as const).map((kind) =>
+      pin(route, kind, /--root-height:|data-input-otp-ms[se]=/, "cdk", "InputOTP measures itself at mount: " + MOUNT_EFFECT, true),
+    ),
+  ),
   // ScrollArea deviation (cdk/CLAUDE.md, scroll-area/CLAUDE.md): a resumed area stays native (no scroll-area code) until
   // pointerenter / wheel / focusin / scroll.
   pin("/scroll-area", "load", "overflow-x:scroll", "cdk", "ScrollArea viewport overflow: " + MOUNT_EFFECT, true),

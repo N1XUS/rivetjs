@@ -1,5 +1,5 @@
-// Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no number stepper). Feature set inspired by HeroUI Pro's
-// public docs (NumberStepper `size` sm / md / lg); independent implementation on HeroUI tokens.
+// Rivet-authored: a compact pill stepper (`size` sm / md / lg).
+import "../../../out/value-bubble.css";
 import "../../../out/number-stepper.css";
 import type {VariantProps} from "tailwind-variants";
 
@@ -11,12 +11,13 @@ export const numberStepperVariants = tv({
   },
   slots: {
     base: "number-stepper",
-    char: "number-stepper__char",
     decrementButton: "number-stepper__button number-stepper__decrement-button",
     display: "number-stepper__display",
     group: "number-stepper__group",
     incrementButton: "number-stepper__button number-stepper__increment-button",
     input: "number-stepper__input",
+    sizer: "number-stepper__sizer",
+    track: "number-stepper__track",
     value: "number-stepper__value",
   },
   variants: {

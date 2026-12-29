@@ -1,0 +1,115 @@
+/* -------------------------------------------------------------------------------------------------
+ * WaveTransition Component Styles
+ * Block: wave-transition; elements: __content > __view × 2 (one is `inert` = hidden), __light (canvas + filter), __trigger,
+ * __cover (the button of `trigger="content"`)
+ * States: [data-waving] while a wave runs, [data-active="true"], [data-disabled="true"]
+ * Variables: --wave-transition-radius, --wave-transition-surface (background of both views), --wave-transition-inset (trigger
+ * to edge), --wave-transition-reserve (space the views keep free for the trigger), --wave-transition-bleed (content past the edge)
+ * -----------------------------------------------------------------------------------------------*/
+
+.wave-transition {
+  --wave-transition-radius: var(--radius-3xl);
+  --wave-transition-surface: var(--surface);
+  --wave-transition-inset: calc(var(--spacing) * 4);
+  --wave-transition-reserve: 0px;
+  /* The filter bends up to about this many px: past the edge there is still content, never a gap. */
+  --wave-transition-bleed: 28px;
+
+  @apply relative isolate grid text-foreground;
+
+  /* `clip`, not `hidden`: focus inside must never scroll the larger content. */
+  overflow: clip;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--wave-transition-radius);
+  background-color: var(--wave-transition-surface);
+  box-shadow: var(--surface-shadow);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wave-transition:has(> .wave-transition__trigger) {
+  --wave-transition-reserve: calc(var(--spacing) * 9 + var(--wave-transition-inset));
+}
+
+/* Both views share one cell: the box is as large as the larger one and stays that way. */
+.wave-transition__content {
+  @apply grid;
+
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr);
+  margin: calc(var(--wave-transition-bleed) * -1);
+
+  /* Always its own layer: one made for the wave alone starts on a whole pixel, and text on half a pixel would hop sideways. */
+  will-change: transform;
+}
+
+/* The bleed is a transparent border: backgrounds run under it, padding stays yours. */
+.wave-transition__view {
+  @apply relative isolate min-w-0 outline-none;
+
+  grid-area: 1 / 1;
+  border: var(--wave-transition-bleed) solid transparent;
+  border-block-end-width: calc(var(--wave-transition-bleed) + var(--wave-transition-reserve));
+  background-color: var(--wave-transition-surface);
+  background-origin: border-box;
+}
+
+/* A picture right inside a view is its background: it fills the view up to and past the edge. */
+.wave-transition__view > :is(img, picture, video, canvas) {
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--wave-transition-bleed) * -1);
+  width: calc(100% + var(--wave-transition-bleed) * 2);
+  height: calc(100% + var(--wave-transition-bleed) * 2 + var(--wave-transition-reserve));
+  max-width: none;
+  object-fit: cover;
+}
+
+.wave-transition__view > picture > img {
+  @apply size-full object-cover;
+}
+
+.wave-transition__view:not([inert]) {
+  z-index: 1;
+}
+
+.wave-transition__view[inert] {
+  visibility: hidden;
+}
+
+.wave-transition[data-waving] .wave-transition__view {
+  visibility: visible;
+}
+
+.wave-transition__light {
+  @apply pointer-events-none absolute inset-0;
+
+  z-index: 2;
+}
+
+.wave-transition .wave-transition__trigger {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: stretch;
+  width: auto;
+  margin: var(--wave-transition-inset);
+  z-index: 3;
+}
+
+.wave-transition__cover {
+  @apply absolute inset-0 touch-manipulation outline-none select-none;
+
+  z-index: 3;
+  border-radius: inherit;
+  cursor: var(--cursor-interactive);
+}
+
+.wave-transition__cover:is(:disabled, [aria-disabled="true"]) {
+  cursor: var(--cursor-disabled);
+}
+
+/* Two rings: the views may be photos, one colour alone could vanish on them. */
+.wave-transition__cover[data-focus-visible="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--focus),
+    inset 0 0 0 4px var(--background);
+}

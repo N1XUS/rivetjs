@@ -179,6 +179,7 @@ Inherits from [cdk ColorSwatchPicker](site:cdk/components/color-swatch-picker/).
 | ------------ | ---------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------- |
 | `color`      | `string \| Color`                                                                  | **Required** | The color of the swatch                                          |
 | `isDisabled` | `boolean`                                                                          | `false`      | Whether the item is disabled                                     |
+| `textValue`  | `string`                                                                           | color name   | What typing on the keyboard finds                                |
 | `class`      | `string`                                                                           | -            | Additional CSS classes                                           |
 | `children`   | `Content`                                                                          | -            | ColorSwatchPicker.Swatch element                                 |
 | `render`     | `DOMRenderFunction<keyof JSX.IntrinsicElements, ColorSwatchPickerItemRenderProps>` | -            | Overrides the default DOM element with a custom render function. |

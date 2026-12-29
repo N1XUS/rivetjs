@@ -12,7 +12,7 @@
 // `render` (RAC DOMRenderProps): given, the attributes object (reactive entries are accessors) goes to `render(attrs, renderProps)` instead of the default element.
 import { ColorSliderContext, ColorSliderStateContext } from "./contexts.ts";
 import { untrack } from "@rivetjs/reactivity";
-import { ref as createRef } from "@rivetjs/runtime/dom";
+import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import { colorSliderValue, createColorSliderState, getColorSliderDisplayColor, sliderView, type ColorSliderState } from "../color/slider-state.tsx";
 import { isThumbSnapping, type Orientation } from "../slider/state.ts";
 import { isColorSliderDragging } from "../color/slider-state.tsx";
@@ -20,7 +20,7 @@ import { useLocale } from "@rivetjs/cdk/i18n";
 import { type DOMRenderProps } from "../utils/render.ts";
 import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
 import { LabelContext } from "../label/index.tsx";
-import { sliderProps, sliderThumbProps } from "../slider/behaviour.tsx";
+import { sliderProps, sliderRemember, sliderShown, sliderThumbProps } from "../slider/behaviour.tsx";
 import { SliderOutputContext, SliderStateContext, SliderTrackContext } from "../slider/index.tsx";
 import { Provider, contextProps, createSlot, renderPropsOf, type ProviderValue, type RefValue, type RenderProps, type SlotProps } from "../slots/index.tsx";
 import { InternalColorThumbContext } from "../color-thumb/index.tsx";
@@ -134,6 +134,10 @@ function colorSlider(merged: ColorSliderProps, ref: RefValue<HTMLDivElement> | u
     view,
   );
   const thumb = sliderThumbProps(colorSliderThumbOptions(opts), view);
+  if (view.motion) {
+    const first = sliderRemember(view);
+    clientEffect(() => sliderShown(document, sliderView(state), direction, first), { when: "interaction" });
+  }
 
   // RA re-renders with `label: false` when no Label renders: the group then gets the channel name as aria-label.
   const labelledBy = groupProps["aria-labelledby"] as string | undefined;

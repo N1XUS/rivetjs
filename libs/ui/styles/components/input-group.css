@@ -2,7 +2,7 @@
 /* Rivet: modified, see TWEAKS.md */
 /* Input group styles */
 .input-group {
-  @apply inline-flex min-h-9 items-center rounded-field border bg-field text-sm text-field-foreground shadow-field outline-none;
+  @apply inline-flex min-h-9 items-center rounded-field border field-ground field-ground-parts text-sm text-field-foreground outline-none;
   border-width: var(--border-width-field);
   border-color: var(--field-border);
 
@@ -26,7 +26,7 @@
   @media (hover: hover) {
     &:hover:not(:focus-within),
     &[data-hovered="true"]:not([data-focus-within="true"]) {
-      @apply bg-field-hover;
+      @apply bg-field-fill-hover;
       border-color: var(--field-border-hover);
     }
   }
@@ -36,13 +36,13 @@
   &:has([data-slot="input-group-textarea"]:focus) {
     @apply status-focused-field;
     border-color: var(--field-border-focus);
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
   }
 
   /* Invalid state */
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     border-color: var(--color-field-border-invalid);
   }
 
@@ -63,7 +63,7 @@
    */
   &:has([data-slot="input-group-input"]:-webkit-autofill),
   &:has([data-slot="input-group-input"]:autofill) {
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     border-color: var(--field-border-focus);
   }
 }
@@ -221,7 +221,7 @@
 
   /* focus ring inside the shell (no offset) */
   &:is(:focus-visible, [data-focus-visible="true"]) {
-    --tw-ring-offset-width: 0px;
+    outline-offset: 0px;
   }
 
   & + .button {
@@ -237,7 +237,7 @@
   &:is(.button--ghost, .button--tertiary) {
     --button-bg: transparent;
     --button-bg-hover: var(--default);
-    --button-bg-pressed: var(--default-hover);
+    --button-bg-pressed: --theme(--color-default-hover);
     --button-fg: var(--field-placeholder, var(--muted));
   }
 
@@ -258,40 +258,13 @@
 
 /* Variant property definitions */
 .input-group--primary {
-  /* Default styles */
+  /* An own `variant` wins over the ground: always white */
+  --ground-white: initial;
 }
 
 .input-group--secondary {
-  @apply shadow-none;
-  background-color: var(--input-group-bg);
-
-  --input-group-bg: var(--default);
-  --input-group-bg-hover: var(--default-hover);
-  --input-group-bg-focus: var(--default);
-
-  @media (hover: hover) {
-    &:hover:not(:focus-within),
-    &[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--input-group-bg-hover);
-    }
-  }
-
-  &:has([data-slot="input-group-input"]:focus),
-  &:has([data-slot="input-group-textarea"]:focus) {
-    background-color: var(--input-group-bg-focus);
-  }
-
-  /* Invalid state */
-  &[data-invalid="true"] {
-    @apply status-invalid-field;
-    border-color: var(--color-field-border-invalid);
-    background-color: var(--input-group-bg-focus);
-  }
-
-  [data-slot="input-group-input"],
-  [data-slot="input-group-textarea"] {
-    @apply bg-transparent;
-  }
+  /* Always the grey of the ground, without shadow */
+  --ground-white: ;
 }
 
 /* Full width modifier */
@@ -303,4 +276,40 @@
    padding one scale step; a `data-density="comfortable"` ancestor restores the default. */
 .input-group:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
   @apply min-h-8;
+}
+
+/* Rivet: the eye of a password (TW-282). 1 = the line is there, the password is hidden. */
+@property --input-group-line {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.input-group__password-eye {
+  @apply relative inline-flex size-4;
+  --input-group-line: 1;
+  transition: --input-group-line var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  .input-group__password-toggle[data-visible="true"] & {
+    --input-group-line: 0;
+  }
+
+  & > svg {
+    @apply size-full;
+  }
+
+  /* The eye is cut along the line as far as the line is drawn. */
+  & > svg:first-child {
+    mask-image:
+      linear-gradient(to top right, #000 40.5%, transparent 41.5% 58.5%, #000 59.5%),
+      linear-gradient(to bottom right, transparent calc(var(--input-group-line) * 100% - 1%), #000 calc(var(--input-group-line) * 100%));
+  }
+
+  & > svg:last-child {
+    @apply absolute inset-0;
+    stroke-dasharray: 28.3 60;
+    stroke-dashoffset: calc(28.3 * (1 - var(--input-group-line)));
+    opacity: min(1, var(--input-group-line) * 30);
+  }
 }

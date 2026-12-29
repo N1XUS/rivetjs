@@ -8,19 +8,19 @@ export const head = { title: "Drawer: Usage" };
 export function Basic() {
   return (
     <Drawer placement="right">
-      <Button variant="secondary">Open Drawer</Button>
+      <Button variant="secondary">Open drawer</Button>
       <Drawer.Content closeButton={false}>
         <Drawer.Header>
-          <Drawer.Heading>Drawer Title</Drawer.Heading>
+          <Drawer.Heading>Add to the shopping list</Drawer.Heading>
         </Drawer.Header>
         <Drawer.Body>
-          <p>This is a bottom drawer built with React Aria's Modal component. It slides up from the bottom of the screen with a smooth CSS transition.</p>
+          <p>Oat milk, two lemons and rye bread go to the list that you share with Omar.</p>
         </Drawer.Body>
         <Drawer.Footer>
           <Button slot="close" variant="secondary">
             Cancel
           </Button>
-          <Button slot="close">Confirm</Button>
+          <Button slot="close">Add</Button>
         </Drawer.Footer>
       </Drawer.Content>
     </Drawer>

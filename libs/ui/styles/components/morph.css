@@ -7,19 +7,26 @@
  * motion while morphing), --morph-z (stacking while open).
  * -----------------------------------------------------------------------------------------------*/
 
+/* Not inherited: `@rivetjs/cdk/morph` writes it on every element that reads it, so a frame restyles those few and not the
+   whole panel. */
+@property --morph-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 /**
  * Block: morph - in-flow footprint = the collapsed content's box (the surface overflows it, siblings never move)
  */
 .morph {
   --morph-collapsed-radius: 9999px;
   --morph-expanded-radius: min(28px, var(--radius-3xl));
-  --morph-progress: 0;
   --morph-z: 30;
   @apply relative inline-flex align-middle;
   -webkit-tap-highlight-color: transparent;
 
-  &[data-open] {
-    --morph-progress: 1;
+  &:not([data-open]) :is(.morph__collapsed, .morph__expanded, .morph__expanded > *) {
+    --morph-progress: 0;
   }
 
   &[data-open],

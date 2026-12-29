@@ -22,6 +22,11 @@ export type Step =
   | { wheel: [selector: string, deltaY: number] }
   /** Press the mouse on the first element, move to the second, release (pointer drags and HTML drag and drop). */
   | { drag: [from: string, to: string] }
+  /**
+   * Put a finger on the element's centre, move it by `dx`, `dy` and lift (real touch input: the page scrolls when nothing claims
+   * the touch). `hold`: rest that many ms before moving (long press, then slide).
+   */
+  | { swipe: [selector: string, dx: number, dy: number, options?: { hold?: number }] }
   /** Touch the element's centre and lift (fires `touchstart`/`touchend`, `pointerdown`/`pointerup` with `pointerType: "touch"`, then `click`). */
   | { tap: string }
   | { fill: [selector: string, value: string] }
@@ -62,12 +67,14 @@ export interface ExampleConfig {
    * not counted), starting from `height` — for examples whose content grows or shrinks (accordions, disclosures,
    * lists, forms showing errors); set `height` near the initial content height. Optional phone width. `theme`
    * (default true): the frame follows the docs site's light / dark theme (`dark` / `light` class + `data-theme` on the
-   * example's `<html>`); `false` for an example that manages its own theme (a theme toggle).
+   * example's `<html>`); `false` for an example that manages its own theme (a theme toggle). `page`: the frame shows a
+   * route of the docs site itself (`/demo/walks/`), for examples that need the client router, params or nested layouts;
+   * the paths in `show` then start at the app (`src/routes/demo/walks/_layout.tsx`).
    */
-  frame?: { height?: "xs" | "sm" | "md" | "lg" | "xl" | number; auto?: boolean; width?: "full" | "phone"; theme?: boolean };
+  frame?: { height?: "xs" | "sm" | "md" | "lg" | "xl" | number; auto?: boolean; width?: "full" | "phone"; theme?: boolean; page?: string };
   /** Files shown as code tabs, in order (paths inside the example). */
   show: string[];
-  /** Steps the build runs in Chromium; the first input step (click, fill, press, key, dblclick, rightclick, contextmenu, longpress, hover, wheel, drag, tap) counts as the first interaction. */
+  /** Steps the build runs in Chromium; the first input step (click, fill, press, key, dblclick, rightclick, contextmenu, longpress, hover, wheel, drag, swipe, tap) counts as the first interaction. */
   test?: Step[];
 }
 

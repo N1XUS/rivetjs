@@ -10,7 +10,7 @@ export function FullWidth() {
   return (
     <div class="w-[400px] space-y-4">
       <Select fullWidth placeholder="Select one">
-        <Label>Favorite Animal</Label>
+        <Label>Favorite animal</Label>
         <Select.Trigger>
           <Select.Value />
           <Select.Indicator />

@@ -1,4 +1,3 @@
-// Rivet-authored Scheduler presentation on @rivetjs/cdk/scheduler.
 export { Scheduler } from "./scheduler.tsx";
 export type { SchedulerProps, SchedulerClassNames } from "./scheduler.tsx";
 export type {

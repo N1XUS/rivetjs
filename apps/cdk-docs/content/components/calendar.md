@@ -125,6 +125,7 @@ Date objects and string helpers (`CalendarDate`, `parseDate`, `today`, calendar 
 | `firstDayOfWeek` | `"sun" \| "mon" \| … \| "sat"` | the locale's | First column of the week. |
 | `weeksInMonth` | `number` | the month's | Fixed number of rows per month (6 keeps the height constant). |
 | `createCalendar` | `(identifier: CalendarIdentifier) => Calendar` | `createCalendar` of `@rivetjs/cdk/date` | Builds the display calendar system: return only the systems you use, or a custom one. |
+| `motion` | `AttachCalendarMotion` | none | `attachCalendarMotion`: months slide and follow a finger, the day mark glides; see [Motion](#motion). |
 | `aria-label` | `string` | none | Accessible name; the visible range is appended (`"Event date, October 2026"`). |
 | `aria-labelledby` | `string` | none | Id of a visible label (on the root and the grids). |
 | `aria-describedby`, `aria-details` | `string` | none | On the root. |
@@ -177,7 +178,7 @@ Date objects and string helpers (`CalendarDate`, `parseDate`, `today`, calendar 
 | Part | Prop | Type | Description |
 | --- | --- | --- | --- |
 | `CalendarHeading` | `offset` | `DateDuration` | The month at this offset from the visible start (multi-month calendars). |
-| | `format` | `{ day?, month?, year?, era? }` (Intl options) | Format of the heading (default: long month, numeric year). |
+| | `format` | `{ day?, month?, year?, era? }` (Intl options) or `"months"` (several weeks or days as "Sep – Oct 2026") | Format of the heading (default: long month, numeric year). |
 | | `level`, `class` (`rv-CalendarHeading`), `style`, `ref`, HTML props | | Like [Heading](heading.md). |
 | `CalendarMonthPicker` | `children` | `(picker: CalendarPickerAria) => content` | Renders a month picker from `{ "aria-label", value(), onChange, items() }`. |
 | | `format` | `"numeric" \| "2-digit" \| "long" \| "short" \| "narrow"` | Month names (default `"short"`). |
@@ -249,6 +250,56 @@ Set `visibleDuration` and render one `CalendarGrid` per month, each with an `off
 `firstDayOfWeek` and `weeksInMonth` override the locale's week start and the month's row count; `weekdayStyle` on `CalendarGrid` picks the weekday names.
 
 ::example{id=calendar-layout}
+
+## Motion
+
+`motion` takes `attachCalendarMotion` from `@rivetjs/cdk/calendar/motion`. Without it a page change swaps the rows and nothing is loaded.
+
+```tsx
+import { Calendar } from "@rivetjs/cdk/calendar";
+import { attachCalendarMotion } from "@rivetjs/cdk/calendar/motion";
+
+<Calendar aria-label="Date" motion={attachCalendarMotion} />;
+<Calendar aria-label="Date" motion={(state) => attachCalendarMotion(state, { isSwipeable: false })} />;
+```
+
+- Months lie side by side on one strip. Buttons, keys, a finger and `focusedValue` move it, always from where it is and with the speed it has.
+- The visible month is the real one all the time. A month that leaves is an `inert` picture without dates or ids; at rest it is gone.
+- The page turns once, when the finger lets go. A swipe selects nothing.
+- Several grids side by side move as one strip.
+- Sizes, places, fonts and looks are read from your elements at every move: nothing to keep in step with your CSS.
+- While the mark travels, the day it goes to carries `data-mark-away` instead of `data-selected`, so it looks like your unselected day. `aria-selected` changes at once.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `isDisabled` | `boolean` | `false` | Pages change at once. A getter is read every time. |
+| `isSwipeable` | `boolean` | `true` | Months follow a finger. |
+| `titles` | `string` | `"h1, h2, h3, h4, h5, h6"` | Selector of the titles that change with the month. They hold text alone. |
+
+Two more modules move larger steps, each loaded only by who imports it:
+
+- `@rivetjs/cdk/calendar/view-motion`: the days shrink into the tile of their month or year. `@rivetjs/cdk/calendar/views` holds what is shown, the tiles and their keys.
+- `@rivetjs/cdk/calendar/opening`: a week that opens to its month, with `visibleDuration` as an accessor.
+
+Styled parts for both are in the [ui Calendar](site:ui/components/calendar/).
+
+The CSS is yours. A `<table>` layout can neither be cut nor moved, so the grid and its body have to be boxes, and the days need the sideways finger:
+
+```css
+.rv-CalendarGrid {
+  display: flex;
+  flex-direction: column;
+  touch-action: pan-y pinch-zoom;
+}
+.rv-CalendarGridHeader,
+.rv-CalendarGridBody {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.rv-CalendarGrid tr {
+  display: contents;
+}
+```
 
 ## Slots
 

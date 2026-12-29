@@ -9,6 +9,7 @@ import { isSlot, renderSlot } from "@rivetjs/runtime/slot";
 import { DEV } from "#dev";
 
 import type { DOMProps } from "./dom.tsx";
+import { splitLive } from "./live.tsx";
 
 /** The props as the element's JSX props: accessor attributes are bound by the runtime spread, JSX spread typing does not know them. */
 const intrinsic = <E extends keyof JSX.IntrinsicElements>(props: DOMProps<E>): JSX.IntrinsicElements[E] => props as unknown as JSX.IntrinsicElements[E];
@@ -16,14 +17,22 @@ const intrinsic = <E extends keyof JSX.IntrinsicElements>(props: DOMProps<E>): J
 /** Upstream `dom.tsx` wording (React Aria / HeroUI). */
 const REF_MESSAGE = "Ref was not connected to DOM element returned by custom `render` function. Did you forget to pass through or merge the `ref`?";
 
+/** The props of a part with a custom element: the two that are read here, and the attributes. */
+interface RenderedProps extends Record<string, unknown> {
+  /** Draws the element of the app from the attributes of the part. */
+  render: (props: unknown, renderProps: undefined) => JSX.Element;
+  /** The content of the part, handed over with the attributes. */
+  children?: unknown;
+}
+
 /**
  * The `render` path shared by every tag: `render(props without render, undefined)` (upstream passes `undefined` render props).
  * Lazy JSX `children` resolve once; a user function stays an accessor as is (a wrapper arrow is not serializable: resume would lose the spread site). Development: a `ref()` signal passed in that is still
  * empty a microtask after the render function returned was dropped by it (browser only: no elements on the server).
  */
 function rendered(props: object): JSX.Element {
-  const { render, children, ...attrs } = props as { render: (props: unknown, renderProps: undefined) => JSX.Element; children?: unknown };
-  const out: Record<string, unknown> = attrs;
+  // `splitLive` and not `...rest`: a prop that changes later stays live on the element of the app.
+  const [{ render, children }, out] = splitLive(props as RenderedProps, ["render", "children"]);
   if (children !== undefined) out.children = typeof children === "function" && !isSlot(children) ? children : renderSlot(children);
   const element = render(out, undefined);
   if (DEV && typeof document !== "undefined") {

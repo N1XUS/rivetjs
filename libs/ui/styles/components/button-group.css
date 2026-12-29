@@ -26,6 +26,17 @@
   @apply rounded-none;
 }
 
+/* Rivet (TW-305): raised, they are one piece. None throws a shadow on the next. */
+.button-group .button {
+  --button-slant: 0;
+  --button-cast: transparent;
+}
+
+/* One below the other: the lit edge is that of the first. */
+.button-group--vertical .button:not(:nth-child(1 of .button)) {
+  --button-light: transparent;
+}
+
 /* Apply border radius to first button (start edge) */
 .button-group--horizontal .button:nth-child(1 of .button) {
   @apply rounded-s-3xl;

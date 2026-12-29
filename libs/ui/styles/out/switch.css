@@ -3,27 +3,66 @@
 /* Rivet: modified, see TWEAKS.md */
 @layer properties, theme, base, components, utilities;
 @layer components {
+  @property --switch-at {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @property --switch-fill {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+
+  @property --switch-track-off {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #0000;
+  }
+
+  @property --switch-track-on {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #0000;
+  }
+
+  @property --switch-grow {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0;
+  }
+
   .switch {
     align-items: flex-start;
     gap: var(--spacing, .25rem);
     -webkit-tap-highlight-color: transparent;
     cursor: var(--cursor-interactive);
-    --switch-control-bg: var(--default);
-    --switch-control-bg-hover: var(--switch-control-bg);
+    --switch-width: 2.5rem;
+    --switch-height: 1.25rem;
+    --switch-radius: var(--radius-xl);
+    --switch-thumb: 1.375rem;
+    --switch-thumb-height: 1rem;
+    --switch-thumb-radius: var(--radius-lg);
     flex-direction: column;
     display: flex;
+    position: relative;
   }
 
-  @supports (color: color-mix(in lab, red, red)) {
+  @media (pointer: coarse) {
     .switch {
-      --switch-control-bg-hover: color-mix(in oklab, var(--switch-control-bg), transparent 20%);
+      --switch-width: 3.25rem;
+      --switch-height: 1.75rem;
+      --switch-radius: calc(var(--radius-xl) * 1.4);
+      --switch-thumb: 1.75rem;
+      --switch-thumb-height: 1.5rem;
+      --switch-thumb-radius: calc(var(--radius-lg) * 1.5);
     }
   }
 
   .switch {
-    --switch-control-bg-pressed: var(--switch-control-bg-hover);
+    --switch-control-bg: var(--default);
     --switch-control-bg-checked: var(--accent);
-    --switch-control-bg-checked-hover: var(--accent-hover);
   }
 
   .switch[data-disabled="true"], .switch[data-disabled="true"] [data-slot="description"], .switch[data-disabled="true"] [data-slot="field-error"] {
@@ -45,7 +84,7 @@
   .switch > [data-slot="description"] {
     width: 100%;
     min-width: 0;
-    padding-inline-start: 3.25rem;
+    padding-inline-start: calc(var(--switch-width) + .75rem);
   }
 
   .switch > [data-slot="field-error"] {
@@ -54,32 +93,99 @@
     font-size: var(--text-xs, .75rem);
     line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
     color: var(--muted);
-    padding-inline-start: 3.25rem;
-  }
-
-  .switch.switch--sm > [data-slot="description"], .switch.switch--sm > [data-slot="field-error"] {
-    padding-inline-start: 2.75rem;
-  }
-
-  .switch.switch--lg > [data-slot="description"], .switch.switch--lg > [data-slot="field-error"] {
-    padding-inline-start: 3.75rem;
+    padding-inline-start: calc(var(--switch-width) + .75rem);
   }
 
   :is(.switch:disabled[aria-checked="true"], .switch:disabled[data-selected="true"], .switch[data-disabled="true"][aria-checked="true"], .switch[data-disabled="true"][data-selected="true"], .switch[aria-disabled="true"][aria-checked="true"], .switch[aria-disabled="true"][data-selected="true"], .switch[data-disabled="true"][data-native]:has(input:checked)) .switch__thumb {
     opacity: .4;
   }
 
+  .switch--sm {
+    --switch-width: 2rem;
+    --switch-height: 1rem;
+    --switch-radius: var(--radius-lg);
+    --switch-thumb: 1.03125rem;
+    --switch-thumb-height: .75rem;
+    --switch-thumb-radius: var(--radius-md);
+  }
+
+  @media (pointer: coarse) {
+    .switch--sm {
+      --switch-width: 2.625rem;
+      --switch-height: 1.375rem;
+      --switch-radius: calc(var(--radius-lg) * 1.4);
+      --switch-thumb: 1.375rem;
+      --switch-thumb-height: 1.125rem;
+      --switch-thumb-radius: calc(var(--radius-md) * 1.5);
+    }
+  }
+
+  .switch--lg {
+    --switch-width: 3rem;
+    --switch-height: 1.5rem;
+    --switch-thumb: 1.71875rem;
+    --switch-thumb-height: 1.25rem;
+    --switch-thumb-radius: var(--radius-xl);
+  }
+
+  @media (pointer: coarse) {
+    .switch--lg {
+      --switch-width: 3.75rem;
+      --switch-height: 2rem;
+      --switch-radius: calc(var(--radius-xl) * 1.4);
+      --switch-thumb: 2rem;
+      --switch-thumb-height: 1.75rem;
+      --switch-thumb-radius: calc(var(--radius-xl) * 1.2);
+    }
+  }
+
   .switch__control {
-    border-radius: calc(var(--radius) * 1.5);
-    background-color: var(--switch-control-bg);
-    width: 2.5rem;
-    height: 1.25rem;
-    transition: background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
+    height: var(--switch-height);
+    width: var(--switch-width);
+    border-radius: var(--switch-radius);
+    --tw-shadow: var(--track-shadow, 0 0 #0000);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --switch-shade-off: var(--switch-control-bg-hover, var(--switch-control-bg));
     flex-shrink: 0;
     align-items: center;
     display: flex;
     position: relative;
     overflow: hidden;
+    container-type: inline-size;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .switch__control {
+      --switch-shade-off: var(--switch-control-bg-hover, color-mix(in oklab, var(--switch-control-bg), transparent 20%));
+    }
+  }
+
+  .switch__control {
+    --switch-shade-on: var(--switch-control-bg-checked-hover, var(--switch-control-bg-checked));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .switch__control {
+      --switch-shade-on: var(--switch-control-bg-checked-hover, color-mix(in oklab, var(--switch-control-bg-checked) 90%, var(--accent-foreground) 10%));
+    }
+  }
+
+  .switch__control {
+    --switch-track-off: var(--switch-control-bg);
+    --switch-track-on: var(--switch-control-bg-checked);
+    --switch-at: 0;
+    background-color: var(--switch-track-on);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .switch__control {
+      background-color: color-mix(in oklab, var(--switch-track-on) calc(var(--switch-at) * var(--switch-fill) * 100%), var(--switch-track-off));
+    }
+  }
+
+  .switch__control {
+    --switch-on: 0;
+    transition: --switch-at var(--motion-indicator-duration) var(--motion-indicator-ease), --switch-fill var(--motion-state-duration) var(--motion-state-ease), --switch-track-off var(--motion-state-duration) var(--motion-state-ease), --switch-track-on var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
   }
 
   .switch__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .switch__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .switch__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -93,40 +199,54 @@
   }
 
   .switch:focus-visible .switch__control, .switch:has([data-slot="switch-content"][data-focus-visible="true"]) .switch__control, .switch [data-slot="switch-content"][data-focus-visible="true"] .switch__control, .switch[data-native]:has(input:focus-visible) .switch__control {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
-  .switch:hover .switch__control, .switch:has([data-slot="switch-content"][data-hovered="true"]) .switch__control, .switch [data-slot="switch-content"][data-hovered="true"] .switch__control {
-    background-color: var(--switch-control-bg-hover);
-  }
+  @media (hover: hover) {
+    .switch:hover .switch__control, .switch [data-slot="switch-content"][data-hovered="true"] .switch__control {
+      --switch-track-off: var(--switch-shade-off);
+      --switch-track-on: var(--switch-shade-on);
+    }
 
-  .switch:active .switch__control, .switch:has([data-slot="switch-content"][data-pressed="true"]) .switch__control, .switch [data-slot="switch-content"][data-pressed="true"] .switch__control {
-    background-color: var(--switch-control-bg-pressed);
-  }
-
-  :is(.switch:active .switch__control, .switch:has([data-slot="switch-content"][data-pressed="true"]) .switch__control, .switch [data-slot="switch-content"][data-pressed="true"] .switch__control):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.switch:active .switch__control, .switch:has([data-slot="switch-content"][data-pressed="true"]) .switch__control, .switch [data-slot="switch-content"][data-pressed="true"] .switch__control):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.switch:active .switch__control, .switch:has([data-slot="switch-content"][data-pressed="true"]) .switch__control, .switch [data-slot="switch-content"][data-pressed="true"] .switch__control):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
-    transform: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :is(.switch:active .switch__control, .switch:has([data-slot="switch-content"][data-pressed="true"]) .switch__control, .switch [data-slot="switch-content"][data-pressed="true"] .switch__control):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.switch:active .switch__control, .switch:has([data-slot="switch-content"][data-pressed="true"]) .switch__control, .switch [data-slot="switch-content"][data-pressed="true"] .switch__control):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.switch:active .switch__control, .switch:has([data-slot="switch-content"][data-pressed="true"]) .switch__control, .switch [data-slot="switch-content"][data-pressed="true"] .switch__control):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
-      transform: none;
+    .switch:active .switch__control, .switch [data-slot="switch-content"][data-pressed="true"] .switch__control {
+      --switch-track-off: var(--switch-control-bg-pressed, var(--switch-shade-off));
+      --switch-track-on: var(--switch-shade-on);
     }
   }
 
   .switch[aria-checked="true"] .switch__control, .switch[data-selected="true"] .switch__control, .switch[data-native]:has(input:checked) .switch__control {
-    background-color: var(--switch-control-bg-checked);
+    --switch-at: 1;
+    --switch-on: 1;
   }
 
-  .switch[aria-checked="true"]:hover .switch__control, .switch[data-selected="true"]:hover .switch__control, .switch[aria-checked="true"][data-hovered="true"] .switch__control, .switch[data-selected="true"][data-hovered="true"] .switch__control, .switch:has([data-slot="switch-content"][data-hovered="true"])[data-selected="true"] .switch__control, .switch[data-native]:has(input:checked):hover .switch__control, .switch[aria-checked="true"]:active .switch__control, .switch[data-selected="true"]:active .switch__control, .switch[aria-checked="true"][data-pressed="true"] .switch__control, .switch[data-selected="true"][data-pressed="true"] .switch__control, .switch:has([data-slot="switch-content"][data-pressed="true"])[data-selected="true"] .switch__control, .switch[data-native]:has(input:checked):active .switch__control {
-    background-color: var(--switch-control-bg-checked-hover);
+  .switch[data-pending="true"] .switch__control {
+    --switch-fill: .45;
+  }
+
+  .switch .switch__control:is([data-dragging], [data-released]) {
+    transition-property: --switch-fill, --switch-track-off, --switch-track-on, box-shadow;
+  }
+
+  .switch.switch.switch .switch__control[data-dragging][data-at="on"] {
+    --switch-on: 1;
+  }
+
+  .switch.switch.switch .switch__control[data-dragging][data-at="off"] {
+    --switch-on: 0;
+  }
+
+  .switch__content:has( ~ [data-slot="description"]) {
+    position: static;
+  }
+
+  .switch__content:has( ~ [data-slot="description"]):after {
+    inset: 0;
+  }
+
+  .switch__content:has( ~ [data-slot="description"]) ~ * :where(a, button, input, select, textarea, [tabindex]) {
+    z-index: 1;
+    position: relative;
   }
 
   .switch__content {
@@ -164,29 +284,32 @@
     position: relative;
   }
 
-  .switch--sm .switch__control {
-    border-radius: calc(var(--radius) * 1);
-    width: 2rem;
-    height: 1rem;
-  }
-
-  .switch--lg .switch__control {
-    width: 3rem;
-    height: 1.5rem;
+  .switch__content:not([data-nc]) {
+    touch-action: pan-y;
   }
 
   .switch__thumb {
+    --switch-thumb-dir: 1;
     transform-origin: center;
-    border-radius: calc(var(--radius) * 1);
     background-color: var(--color-white, #fff);
     color: var(--color-black, #000);
-    --tw-shadow: var(--field-shadow);
+    --tw-shadow: var(--knob-shadow, var(--field-shadow));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    width: 1.375rem;
-    height: 1rem;
-    transition: margin var(--motion-indicator-duration) var(--motion-indicator-ease), background-color var(--motion-state-duration) var(--motion-state-ease), color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
-    margin-inline-start: calc(var(--spacing, .25rem) * .5);
+    height: var(--switch-thumb-height);
+    width: calc(var(--switch-thumb) + var(--switch-grow));
+    translate: calc((100cqi - var(--switch-thumb) - var(--spacing)) * var(--switch-at) * var(--switch-thumb-dir));
+    border-radius: var(--switch-thumb-radius);
+    margin-inline-start: calc(.125rem - var(--switch-grow) * var(--switch-at));
     display: flex;
+    position: relative;
+  }
+
+  .switch__thumb:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    --switch-thumb-dir: -1;
+  }
+
+  .switch__thumb {
+    transition: --switch-grow var(--motion-indicator-duration) var(--motion-indicator-ease), background-color var(--motion-state-duration) var(--motion-state-ease), color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
   }
 
   .switch__thumb:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .switch__thumb:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .switch__thumb:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -201,29 +324,52 @@
 
   .switch[aria-checked="true"] .switch__thumb, .switch[data-selected="true"] .switch__thumb, .switch[data-native]:has(input:checked) .switch__thumb {
     background-color: var(--accent-foreground);
-    color: var(--accent);
-    margin-inline-start: calc(100% - 1.5rem);
-    box-shadow: 0 0 5px #00000005, 0 2px 10px #0000000f, 0 0 1px #0000004d;
+    color: var(--switch-control-bg-checked);
+    box-shadow: var(--knob-shadow, 0px 0px 5px 0px #00000005, 0px 2px 10px 0px #0000000f, 0px 0px 1px 0px #0000004d);
   }
 
-  .switch--sm .switch__thumb {
-    border-radius: calc(var(--radius) * .75);
-    width: 1.03125rem;
-    height: .75rem;
+  .switch .switch__content[data-pressed="true"] .switch__thumb, .switch .switch__control[data-dragging] .switch__thumb {
+    --switch-grow: calc(var(--switch-height) * .24);
   }
 
-  .switch[aria-checked="true"] :is(.switch--sm .switch__thumb), .switch[data-selected="true"] :is(.switch--sm .switch__thumb), .switch[data-native]:has(input:checked) :is(.switch--sm .switch__thumb) {
-    margin-inline-start: calc(100% - 1.15625rem);
+  @media (hover: hover) {
+    .switch .switch__content:active .switch__thumb {
+      --switch-grow: calc(var(--switch-height) * .24);
+    }
   }
 
-  .switch--lg .switch__thumb {
-    border-radius: calc(var(--radius) * 1.5);
-    width: 1.71875rem;
-    height: 1.25rem;
+  .switch.switch.switch .switch__control[data-at="off"] .switch__thumb {
+    --tw-shadow: var(--knob-shadow, var(--field-shadow));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
-  .switch[aria-checked="true"] :is(.switch--lg .switch__thumb), .switch[data-selected="true"] :is(.switch--lg .switch__thumb), .switch[data-native]:has(input:checked) :is(.switch--lg .switch__thumb) {
-    margin-inline-start: calc(100% - 1.84375rem);
+  .switch__thumb:after {
+    content: "";
+    width: calc(var(--switch-thumb-height) * .62);
+    height: calc(var(--switch-thumb-height) * .62);
+    border-color: var(--muted);
+    opacity: 0;
+    border-width: calc(var(--switch-thumb-height) * .1);
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease), scale var(--motion-move-duration) var(--motion-move-ease), border-color var(--motion-state-duration) var(--motion-state-ease);
+    border-radius: 3.40282e38px;
+    margin: auto;
+    position: absolute;
+    inset: 0;
+    scale: .6;
+  }
+
+  .switch[data-pending="true"] .switch__thumb:after {
+    opacity: 1;
+    transition-delay: var(--motion-state-duration);
+    border-top-color: #0000;
+    animation: .8s linear infinite switch-ring;
+    scale: 1;
+  }
+
+  @keyframes switch-ring {
+    to {
+      rotate: 360deg;
+    }
   }
 
   .switch__thumb > * {
@@ -232,6 +378,36 @@
     width: 100%;
     height: 100%;
     display: flex;
+  }
+
+  .switch__icon[data-when] {
+    --icon-in: var(--switch-on);
+    opacity: var(--icon-in);
+    scale: calc(.4 + .6 * var(--icon-in));
+    rotate: calc((1 - var(--icon-in)) * 90deg);
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease) calc(var(--motion-state-duration) * .33 * var(--icon-in)), scale var(--motion-move-duration) var(--motion-move-ease) calc(var(--motion-state-duration) * .33 * var(--icon-in)), rotate var(--motion-move-duration) var(--motion-move-ease) calc(var(--motion-state-duration) * .33 * var(--icon-in));
+    position: absolute;
+    inset: 0;
+  }
+
+  .switch__icon[data-when]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .switch__icon[data-when]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .switch__icon[data-when]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch__icon[data-when]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .switch__icon[data-when]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .switch__icon[data-when]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
+  .switch__icon[data-when][data-when="off"] {
+    --icon-in: calc(1 - var(--switch-on));
+    rotate: calc((1 - var(--icon-in)) * -90deg);
+  }
+
+  .switch[data-pending="true"] .switch__icon {
+    opacity: 0;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease) var(--motion-state-duration);
   }
 
   .switch [data-slot="label"] {
@@ -244,32 +420,24 @@
   }
 
   .switch [data-slot="description"] {
-    cursor: default;
+    cursor: inherit;
     -webkit-user-select: none;
     user-select: none;
   }
 }
+@keyframes switch-ring {
+    to {
+      rotate: 360deg;
+    }
+  }
 @property --tw-leading {
   syntax: "*";
   inherits: false
 }
-@property --tw-ring-shadow {
+@property --tw-shadow {
   syntax: "*";
   inherits: false;
   initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
 }
 @property --tw-inset-shadow {
   syntax: "*";
@@ -286,22 +454,17 @@
   inherits: false;
   initial-value: 0 0 #0000;
 }
-@property --tw-shadow {
+@property --tw-ring-shadow {
   syntax: "*";
   inherits: false;
   initial-value: 0 0 #0000;
 }
-@property --tw-ring-offset-color {
+@property --tw-font-weight {
   syntax: "*";
-  inherits: false;
-  initial-value: #fff;
+  inherits: false
 }
 @property --tw-outline-style {
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-font-weight {
-  syntax: "*";
-  inherits: false
 }

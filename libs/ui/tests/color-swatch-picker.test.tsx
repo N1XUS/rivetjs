@@ -145,3 +145,40 @@ test("color-swatch-picker: controlled value Signal is two-way", async () => {
   assert.equal(options()[1]!.getAttribute("aria-selected"), "true");
   unmount();
 });
+
+test("color-swatch-picker: a mark of the app replaces the check mark; outside of an item it stands alone", () => {
+  const { unmount } = render(() => (
+    <div>
+      <ColorSwatchPicker aria-label="Presets">
+        <ColorSwatchPicker.Item color="#ffffff">
+          <ColorSwatchPicker.Indicator class="mine">
+            <b>own</b>
+          </ColorSwatchPicker.Indicator>
+        </ColorSwatchPicker.Item>
+      </ColorSwatchPicker>
+      <ColorSwatchPicker.Indicator class="alone">{(state) => ("color" in state ? "state" : "none")}</ColorSwatchPicker.Indicator>
+    </div>
+  ));
+  const [own, alone] = [...document.querySelectorAll<HTMLElement>('[data-slot="color-swatch-picker-indicator"]')];
+  assert.equal(own!.textContent, "own");
+  assert.equal(own!.querySelector("svg"), null);
+  assert.match(own!.className, /color-swatch-picker__indicator.* mine/);
+  assert.deepEqual([alone!.textContent, alone!.className, alone!.getAttribute("data-light-color")], ["none", "alone", null]);
+  unmount();
+});
+
+test("color-swatch-picker: the mark turns dark by how bright a colour looks, not by its channels", () => {
+  const seen = ["#00ff00", "#ff0000", "#0000ff", "#808080", "#7f7f7f"];
+  const { unmount } = render(() => (
+    <ColorSwatchPicker aria-label="Presets">
+      {seen.map((color) => (
+        <ColorSwatchPicker.Item color={color}>
+          <ColorSwatchPicker.Indicator />
+        </ColorSwatchPicker.Item>
+      ))}
+    </ColorSwatchPicker>
+  ));
+  const light = [...document.querySelectorAll('[data-slot="color-swatch-picker-indicator"]')].map((e) => e.getAttribute("data-light-color"));
+  assert.deepEqual(light, ["true", null, null, "true", null]);
+  unmount();
+});

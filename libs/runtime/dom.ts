@@ -342,6 +342,8 @@ export { _model, _select, _rcdata, _resumeSelect } from "./dom-v2-controls.ts";
  * server-rendered element). Forward it as a prop like any value.
  */
 export const ref = <T extends Element = HTMLElement>(): Ref<T> => signal<T | undefined>(undefined) as unknown as Ref<T>;
+/** @internal Nothing in the browser: the window listener of the component is there (its twin writes the attribute). */
+export const _windowKeys = (..._shortcuts: (string | null | undefined | false)[]): string | undefined => undefined;
 /** Hand the native element to its ref callback, or set a `ref()` signal, during setup. */
 export function bindRef(target: Element, fn: ((element: Element) => void) | null | undefined): void {
   if (fn == null) return;

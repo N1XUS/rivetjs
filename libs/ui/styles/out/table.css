@@ -23,6 +23,9 @@
     background-color: var(--surface-secondary);
     padding-inline: var(--spacing, .25rem);
     padding-bottom: var(--spacing, .25rem);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
     border-radius: min(32px, calc(var(--radius) * 2.5));
   }
 
@@ -34,6 +37,9 @@
 
   .table-root--secondary .table__column {
     background-color: var(--surface-secondary);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
   }
 
   .table-root--secondary :is(th.table__column:first-child, [role="row"] > [role="presentation"]:first-of-type > .table__column) {
@@ -116,6 +122,9 @@
 
   .table__header {
     background-color: var(--surface-secondary);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
   }
 
   .table__column {
@@ -311,6 +320,11 @@
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     color: var(--foreground);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
     border-color: var(--separator-tertiary);
@@ -341,6 +355,16 @@
     --tw-outline-style: none;
     box-shadow: inset 0 0 0 2px var(--focus);
     outline-style: none;
+  }
+
+  .table__row[data-list-new] .table__cell {
+    animation: table-row-new 1.4s var(--motion-state-ease);
+  }
+
+  @keyframes table-row-new {
+    0%, 35% {
+      background-color: color-mix(in oklab, var(--accent) 12%, var(--surface));
+    }
   }
 
   :where(th.table__cell) {
@@ -393,6 +417,8 @@
   .table__footer {
     padding-inline: calc(var(--spacing, .25rem) * 4);
     padding-block: calc(var(--spacing, .25rem) * 2.5);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     align-items: center;
     display: flex;
   }
@@ -428,7 +454,15 @@
     top: 50%;
   }
 
-  .table__column-resizer[data-hovered="true"], .table__column-resizer:hover, .table__column-resizer[data-resizing="true"] {
+  @media (hover: hover) {
+    .table__column-resizer[data-hovered="true"], .table__column-resizer:hover {
+      height: 100%;
+      width: calc(var(--spacing, .25rem) * .5);
+      background-color: var(--accent);
+    }
+  }
+
+  .table__column-resizer[data-resizing="true"] {
     height: 100%;
     width: calc(var(--spacing, .25rem) * .5);
     background-color: var(--accent);
@@ -461,6 +495,11 @@
     display: flex;
   }
 }
+@keyframes table-row-new {
+    0%, 35% {
+      background-color: color-mix(in oklab, var(--accent) 12%, var(--surface));
+    }
+  }
 @property --tw-border-style {
   syntax: "*";
   inherits: false;
@@ -549,6 +588,26 @@
   inherits: false
 }
 @property --tw-duration {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-fraction {
   syntax: "*";
   inherits: false
 }

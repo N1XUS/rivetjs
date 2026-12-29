@@ -72,7 +72,7 @@ test("display pro: no boot, no component scripts, layout from CSS", async () => 
   await page.focus("#icg a.item-card");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
-  assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement!).boxShadow), "none");
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle), "none");
   assert.deepEqual(seen.errors, []);
   await page.close();
 });
@@ -83,5 +83,23 @@ test("display pro: 375 px no horizontal scroll, grid falls back to one column", 
   await page.waitForLoadState("networkidle");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#icg-grid")!).gridTemplateColumns.split(" ").length), 1);
+  // Two cards of 12rem wrap in 300 px: the line that ended the first row lies outside the group (cut off), one lies between the rows.
+  const wrapped = await page.evaluate(() => {
+    const group = document.querySelector<HTMLElement>("#kg")!;
+    group.style.width = "300px";
+    const [first, second] = [...group.querySelectorAll(":scope > .kpi")].map((el) => el.getBoundingClientRect());
+    const box = group.getBoundingClientRect();
+    const line = group.querySelector(".kpi-group__separator")!.getBoundingClientRect();
+    // Placed in the group, so its insets count from there.
+    const under = getComputedStyle(group.querySelector(".kpi-group__separator")!, "::after");
+    return {
+      wraps: second!.top >= first!.bottom,
+      outside: line.left >= box.right,
+      cut: getComputedStyle(group).overflowX,
+      between: Math.abs(box.top + parseFloat(under.top) - second!.top) < 0.5,
+      ends: [under.left, under.right, under.width],
+    };
+  });
+  assert.deepEqual(wrapped, { wraps: true, outside: true, cut: "clip", between: true, ends: ["16px", "16px", "268px"] });
   await page.close();
 });

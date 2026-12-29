@@ -7,9 +7,11 @@
   .breadcrumbs__link {
     @apply relative text-sm leading-5 font-medium text-muted no-underline opacity-100;
 
-    &:hover,
-    &[data-hovered="true"] {
-      @apply underline;
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        @apply underline;
+      }
     }
 
     &[data-current="true"] {

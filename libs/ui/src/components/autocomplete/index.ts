@@ -1,33 +1,39 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/autocomplete/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the part prop types; `@heroui/styles` → vendored `styles/`.
+import { AutocompleteRoot } from "./autocomplete.tsx";
+import type { AutocompleteRootProps } from "./autocomplete.tsx";
 import {
   AutocompleteClearButton,
-  AutocompleteFilter,
   AutocompleteIndicator,
-  AutocompleteItem,
-  AutocompletePopover,
-  AutocompleteRoot,
   AutocompleteTrigger,
   AutocompleteValue,
-} from "./autocomplete.tsx";
+} from "./field.tsx";
 import type {
   AutocompleteClearButtonButtonProps,
-  AutocompleteFilterProps,
   AutocompleteIndicatorSpanProps,
-  AutocompleteItemProps,
-  AutocompletePopoverProps,
-  AutocompleteRootProps,
   AutocompleteTriggerProps,
   AutocompleteValueProps,
-} from "./autocomplete.tsx";
+} from "./field.tsx";
+import { AutocompleteFilter, AutocompleteItem, AutocompletePopover } from "./panel.tsx";
+import type { AutocompleteFilterProps, AutocompleteItemProps, AutocompletePopoverProps } from "./panel.tsx";
+import { AutocompleteTags } from "./tags.tsx";
+import type { AutocompleteTagsProps } from "./tags.tsx";
+import {
+  SelectedTag,
+  SelectedTagRemove,
+  SelectedTagText,
+  SelectedTagsCount,
+} from "../../utils/selected-tags/index.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A field that opens a panel with a search field and a list, for a choice out of many. */
 export const Autocomplete = Object.assign(AutocompleteRoot, {
   Root: AutocompleteRoot,
   Trigger: AutocompleteTrigger,
   Value: AutocompleteValue,
+  Tags: AutocompleteTags,
+  Tag: SelectedTag,
+  TagText: SelectedTagText,
+  TagRemove: SelectedTagRemove,
+  TagsCount: SelectedTagsCount,
   Indicator: AutocompleteIndicator,
   Popover: AutocompletePopover,
   Filter: AutocompleteFilter,
@@ -35,11 +41,13 @@ export const Autocomplete = Object.assign(AutocompleteRoot, {
   Item: AutocompleteItem,
 });
 
+/** The props of all parts by name, such as `Autocomplete["TriggerProps"]`. */
 export type Autocomplete<M extends "single" | "multiple" = "single", T extends object = object> = {
   Props: AutocompleteRootProps<M, T>;
   RootProps: AutocompleteRootProps<M, T>;
   TriggerProps: AutocompleteTriggerProps;
   ValueProps: AutocompleteValueProps;
+  TagsProps: AutocompleteTagsProps;
   IndicatorProps: AutocompleteIndicatorSpanProps;
   PopoverProps: AutocompletePopoverProps;
   FilterProps: AutocompleteFilterProps;
@@ -47,9 +55,6 @@ export type Autocomplete<M extends "single" | "multiple" = "single", T extends o
   ItemProps: AutocompleteItemProps<T>;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   AutocompleteClearButton,
   AutocompleteFilter,
@@ -58,26 +63,29 @@ export {
   AutocompleteItem,
   AutocompletePopover,
   AutocompleteRoot,
+  AutocompleteTags,
   AutocompleteValue,
 };
 
+export type { AutocompleteRootProps, AutocompleteRootProps as AutocompleteProps } from "./autocomplete.tsx";
 export type {
-  AutocompleteRootProps,
-  AutocompleteRootProps as AutocompleteProps,
   AutocompleteTriggerProps,
   AutocompleteValueProps,
   AutocompleteIndicatorProps,
   AutocompleteIndicatorSpanProps,
-  AutocompletePopoverProps,
-  AutocompleteFilterProps,
   AutocompleteClearButtonProps,
   AutocompleteClearButtonButtonProps,
-  AutocompleteItemProps,
-} from "./autocomplete.tsx";
+} from "./field.tsx";
+export type { AutocompletePopoverProps, AutocompleteFilterProps, AutocompleteItemProps } from "./panel.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
+export type { AutocompleteTagsProps } from "./tags.tsx";
+export { useSelectedTag, useSelectedTagsCount } from "../../utils/selected-tags/index.ts";
+export type {
+  SelectedTagsCountState,
+  SelectedTagsLabels,
+  SelectedTagState,
+} from "../../utils/selected-tags/index.ts";
+
 export { autocompleteVariants } from "../../../styles/src/components/autocomplete/index.ts";
 
 export type { AutocompleteVariants } from "../../../styles/src/components/autocomplete/index.ts";

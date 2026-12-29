@@ -1,19 +1,10 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no code block). Feature set inspired by commercial UI kits' public CodeBlock
-// docs (parts `Header` / `Code` (`code`, `language` default "plaintext") / `CopyButton` (`code`, aria-label "Copy code",
-// check icon after copying)); independent implementation, Rivet-authored styles on HeroUI tokens.
-// - Highlighting = `@rivetjs/cdk/highlight` (Rivet regex tokenizer, synchronous, identical on the server and in the
-//   browser) instead of Shiki: no grammar / WASM download, no async flash. the commercial kit's `theme` prop is dropped: token
-//   colours are CSS variables on HeroUI tokens, so light / dark follow the page theme.
-// - `Code` takes `code` as a value or an accessor (streaming): the token spans re-render when it changes.
-// - Rivet extra `CodeBlock.Language` (the header label, `languageLabel(language)` unless children are given).
-// - `CopyButton` = ui Button (ghost, sm, icon-only), behaviour `../../utils/copy-feedback.tsx` (nothing before the press).
 import { highlight, languageLabel } from "@rivetjs/cdk/highlight";
 import { Icon } from "@rivetjs/kit/icon";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { Check, Copy } from "lucide";
 
 import { codeBlockVariants } from "../../../styles/src/components/code-block/index.ts";
-import { composeSlotClassName } from "../../utils/compose.tsx";
+import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { copyWithFeedback } from "../../utils/copy-feedback.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import { ButtonRoot } from "../button/button.tsx";
@@ -21,8 +12,15 @@ import type { ButtonRootProps } from "../button/button.tsx";
 
 const SLOTS = codeBlockVariants();
 
-type DivProps = Omit<JSX.IntrinsicElements["div"], "class" | "children"> & { class?: string; children?: Content };
+/** Props of a part that is a `div`: its attributes, a class and what stands in it. */
+type DivProps = Omit<JSX.IntrinsicElements["div"], "class" | "children"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+  /** What stands in this part, in your order. */
+  children?: Content;
+};
 
+/** Code in a frame of its own, with a header above it when you give one. */
 const CodeBlockRoot = (props: DivProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children"]);
   return (
@@ -32,6 +30,7 @@ const CodeBlockRoot = (props: DivProps): JSX.Element => {
   );
 };
 
+/** The row above the code, for the name of the language and the copy button. */
 const CodeBlockHeader = (props: DivProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children"]);
   return (
@@ -41,13 +40,17 @@ const CodeBlockHeader = (props: DivProps): JSX.Element => {
   );
 };
 
+/** Props of the name of the language in the header. */
 interface CodeBlockLanguageProps extends Omit<JSX.IntrinsicElements["span"], "class" | "children"> {
-  /** Language id; the label is its display name ("ts" → "TypeScript"). */
+  /** The language by its short name, shown by its full one: "ts" becomes "TypeScript". */
   language?: string;
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** Your own text, such as the name of a file, in place of the language. */
   children?: Content;
 }
 
+/** The name of the language in the header, or a text of yours. */
 const CodeBlockLanguage = (props: CodeBlockLanguageProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children", "language"]);
   return (
@@ -57,24 +60,43 @@ const CodeBlockLanguage = (props: CodeBlockLanguageProps): JSX.Element => {
   );
 };
 
-/** Token spans of `code` (a plain-text token stays a text node). */
+/** Colours the code: every token in a `span` with a class for its kind, plain text without one. */
 const renderTokens = (code: string, language: string | undefined, tokenClass: string): JSX.Element[] =>
   highlight(code, language).map((token) =>
-    token.type === "plain" ? (token.value as unknown as JSX.Element) : <span class={`${tokenClass} ${tokenClass}--${token.type}`}>{token.value}</span>,
+    token.type === "plain" ? (
+      (token.value as unknown as JSX.Element)
+    ) : (
+      <span class={`${tokenClass} ${tokenClass}--${token.type}`}>{token.value}</span>
+    ),
   );
 
+/** Props of the box that shows and scrolls the code. */
 interface CodeBlockCodeProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children"> {
-  /** Code to render (value or accessor). */
+  /**
+   * The code to show, as a value or an accessor. An accessor colours it anew while it is still being
+   * written.
+   */
   code: string | (() => string);
-  /** Language id or alias (`ts`, `tsx`, `json`, `css`, `html`, `bash`, `py`, `sql`, `yaml`, `diff`, `rust`, `go` …). @default "plaintext" */
+  /**
+   * The language by its short name (`ts`, `tsx`, `json`, `css`, `html`, `bash`, `py`, `sql`, `yaml`, `diff`,
+   * `rust`, `go` …), which decides the colours.
+   *
+   * @default "plaintext"
+   */
   language?: string;
-  /** Wrap long lines instead of scrolling horizontally. */
+  /** Breaks long lines instead of scrolling sideways. @default false */
   wrap?: boolean;
-  /** Accessible name of the scrollable region. @default the language label + " code" */
+  /**
+   * Names the box for screen readers, which can focus and scroll it.
+   *
+   * @default the name of the language + " code"
+   */
   "aria-label"?: string;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** The code in colours, in a box that can be focused and scrolled. */
 const CodeBlockCode = (props: CodeBlockCodeProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "code", "language", "wrap", "aria-label"]);
   const language = local.language ?? "plaintext";
@@ -92,26 +114,52 @@ const CodeBlockCode = (props: CodeBlockCodeProps): JSX.Element => {
       {...rest}
     >
       <pre class={SLOTS.pre()}>
-        <code>{typeof code === "function" ? () => renderTokens(code(), language, tokenClass) : renderTokens(code, language, tokenClass)}</code>
+        <code>
+          {typeof code === "function"
+            ? () => renderTokens(code(), language, tokenClass)
+            : renderTokens(code, language, tokenClass)}
+        </code>
       </pre>
     </div>
   );
 };
 
+/** Props of the button that copies the code, those of `Button`. */
 interface CodeBlockCopyButtonProps extends Omit<ButtonRootProps, "children" | "onPress"> {
-  /** Code copied to the clipboard (value or accessor). */
+  /** What goes to the clipboard. A function is read at the press, for code that is still being written. */
   code: string | (() => string);
-  /** @default "Copy code" */
+  /** Names the button for screen readers. @default "Copy code" */
   "aria-label"?: string;
-  /** Accessible name while the check shows. @default "Copied" */
+  /** The name of the button while the check shows. @default "Copied" */
   copiedLabel?: string;
+  /**
+   * Said by screen readers when the browser refuses the copy. The code is selected then, ready for Ctrl+C or
+   * Cmd+C.
+   *
+   * @default "Couldn’t copy, text selected"
+   */
+  failedLabel?: string;
+  /** Called after the copy with whether the clipboard accepted it. */
   onCopy?: (copied: boolean) => void;
 }
 
+/** Finds the code the button belongs to, which is selected when the browser refuses the copy. */
+const codeOf = (button: Element): Element | null | undefined =>
+  button.closest('[data-slot="code-block"]')?.querySelector("pre code");
+
+/** The button that puts the code on the clipboard. Its icon becomes a check for a moment when it worked. */
 const CodeBlockCopyButton = (props: CodeBlockCopyButtonProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "code", "aria-label", "copiedLabel", "onCopy"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "code",
+    "aria-label",
+    "copiedLabel",
+    "failedLabel",
+    "onCopy",
+  ]);
   const label = local["aria-label"] ?? "Copy code";
   const copiedLabel = local.copiedLabel ?? "Copied";
+  const failedLabel = local.failedLabel;
   const onCopy = local.onCopy;
   const code = local.code;
   return (
@@ -119,12 +167,19 @@ const CodeBlockCopyButton = (props: CodeBlockCopyButtonProps): JSX.Element => {
       variant="ghost"
       size="sm"
       isIconOnly
-      class={composeSlotClassName(SLOTS.copyButton, typeof local.class === "string" ? local.class : undefined)}
+      class={composeTwRenderProps(local.class as never, SLOTS.copyButton())}
       aria-label={label}
       data-slot="code-block-copy-button"
       data-copy-button=""
-      onPress={(event: { target: EventTarget | null }) =>
-        copyWithFeedback(event.target, typeof code === "function" ? code() : code, { label, copiedLabel }, onCopy)
+      onPress={(event) =>
+        copyWithFeedback(
+          event.target,
+          typeof code === "function" ? code() : code,
+          { label, copiedLabel, failedLabel },
+          onCopy,
+          undefined,
+          codeOf,
+        )
       }
       {...rest}
     >
@@ -135,4 +190,10 @@ const CodeBlockCopyButton = (props: CodeBlockCopyButtonProps): JSX.Element => {
 };
 
 export { CodeBlockRoot, CodeBlockHeader, CodeBlockLanguage, CodeBlockCode, CodeBlockCopyButton };
-export type { DivProps as CodeBlockRootProps, DivProps as CodeBlockHeaderProps, CodeBlockLanguageProps, CodeBlockCodeProps, CodeBlockCopyButtonProps };
+export type {
+  DivProps as CodeBlockRootProps,
+  DivProps as CodeBlockHeaderProps,
+  CodeBlockLanguageProps,
+  CodeBlockCodeProps,
+  CodeBlockCopyButtonProps,
+};

@@ -11,9 +11,9 @@ export function TooltipBasic() {
   return (
     <div class="flex items-center gap-4">
       <Tooltip delay={0}>
-        <Button variant="secondary">Hover me</Button>
+        <Button variant="secondary">Export</Button>
         <Tooltip.Content>
-          <p>This is a tooltip</p>
+          <p>Saves a table for your bookkeeper</p>
         </Tooltip.Content>
       </Tooltip>
 

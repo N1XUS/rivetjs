@@ -1,12 +1,19 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): floating table of contents (bar indicators + a popover list) on
-// `@rivetjs/cdk/dialog` + `@rivetjs/cdk/popover`; feature set scoped from public docs of commercial UI kits, independent
-// implementation (see `floating-toc.tsx`).
-import { FloatingTocBar, FloatingTocContent, FloatingTocItem, FloatingTocRoot, FloatingTocTrigger } from "./floating-toc.tsx";
-import type { FloatingTocBarProps, FloatingTocContentProps, FloatingTocItemProps, FloatingTocRootProps, FloatingTocTriggerProps } from "./floating-toc.tsx";
+import {
+  FloatingTocBar,
+  FloatingTocContent,
+  FloatingTocItem,
+  FloatingTocRoot,
+  FloatingTocTrigger,
+} from "./floating-toc.tsx";
+import type {
+  FloatingTocBarProps,
+  FloatingTocContentProps,
+  FloatingTocItemProps,
+  FloatingTocRootProps,
+  FloatingTocTriggerProps,
+} from "./floating-toc.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The sections of a long page as short bars at its side, which open into a list of their names. */
 export const FloatingToc = Object.assign(FloatingTocRoot, {
   Root: FloatingTocRoot,
   Trigger: FloatingTocTrigger,
@@ -15,6 +22,7 @@ export const FloatingToc = Object.assign(FloatingTocRoot, {
   Item: FloatingTocItem,
 });
 
+/** The props of the parts by name, such as `FloatingToc["ItemProps"]`. */
 export type FloatingToc = {
   Props: FloatingTocRootProps;
   RootProps: FloatingTocRootProps;
@@ -24,10 +32,13 @@ export type FloatingToc = {
   ItemProps: FloatingTocItemProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { FloatingTocRoot, FloatingTocTrigger, FloatingTocBar, FloatingTocContent, FloatingTocItem } from "./floating-toc.tsx";
+export {
+  FloatingTocRoot,
+  FloatingTocTrigger,
+  FloatingTocBar,
+  FloatingTocContent,
+  FloatingTocItem,
+} from "./floating-toc.tsx";
 export type {
   FloatingTocRootProps,
   FloatingTocRootProps as FloatingTocProps,
@@ -37,9 +48,6 @@ export type {
   FloatingTocItemProps,
 } from "./floating-toc.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { floatingTocVariants } from "../../../styles/src/components/floating-toc/index.ts";
 
 export type { FloatingTocVariants } from "../../../styles/src/components/floating-toc/index.ts";

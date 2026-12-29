@@ -70,7 +70,7 @@ export default function ProFormsStories() {
       </div>
       <span id="ns-state">{country()}</span>
       <div id="rbg">
-        <RadioButtonGroup value={plan} name="plan" layout="grid">
+        <RadioButtonGroup value={plan} name="plan">
           <Label>Plan</Label>
           <RadioButtonGroup.Item value="solo">
             <RadioButtonGroup.Indicator />

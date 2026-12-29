@@ -1,0 +1,128 @@
+/* -------------------------------------------------------------------------------------------------
+ * SwipeActions Component Styles
+ * Block: swipe-actions; elements: __side > __action (--default | --accent | --success | --warning | --danger) > __action-label,
+ * __content
+ * State: [data-open="start" | "end"], [data-swiping], [data-armed]; `--swipe-progress` with `onProgress`
+ * The actions fill the row and wait outside of it; `@rivetjs/cdk/swipe-actions` moves them by transform.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* How wide an action is. Registered: it may come from a parent, in any unit, and the script reads it in px. */
+@property --swipe-actions-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 68px;
+}
+
+/* `clip`, not `hidden`: a hidden row would scroll to an action that gets the focus. `pan-y` keeps the page still on the very
+   first swipe, before any script. */
+.swipe-actions {
+  @apply relative isolate;
+
+  @apply ground-surface;
+  --swipe-actions-background: var(--surface);
+
+  overflow: clip;
+  touch-action: pan-y;
+  background: var(--swipe-actions-background);
+}
+
+.swipe-actions__content {
+  @apply relative z-1 px-4 py-3;
+
+  background: var(--swipe-actions-background);
+}
+
+.swipe-actions__action {
+  @apply absolute inset-0 cursor-pointer text-xs leading-4 font-medium outline-none select-none;
+
+  background: var(--swipe-actions-action-background);
+  color: var(--swipe-actions-action-foreground);
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    @apply cursor-default;
+
+    & > * {
+      filter: opacity(0.5);
+    }
+  }
+}
+
+/* A box as wide as an action, at its inner edge. */
+.swipe-actions__action-label {
+  @apply absolute inset-y-0 grid place-content-center justify-items-center gap-1 px-1 text-center;
+
+  width: var(--swipe-actions-size);
+
+  & svg {
+    @apply size-5;
+  }
+}
+
+.swipe-actions__side[data-swipe-side="start"] {
+  & > .swipe-actions__action {
+    transform: translate3d(-100%, 0, 0);
+
+    @variant rtl {
+      transform: translate3d(100%, 0, 0);
+    }
+  }
+
+  & .swipe-actions__action-label {
+    inset-inline-end: 0;
+  }
+}
+
+.swipe-actions__side[data-swipe-side="end"] {
+  & > .swipe-actions__action {
+    transform: translate3d(100%, 0, 0);
+
+    @variant rtl {
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+
+  & .swipe-actions__action-label {
+    inset-inline-start: 0;
+  }
+}
+
+.swipe-actions__action--default {
+  --swipe-actions-action-background: var(--default);
+  --swipe-actions-action-foreground: var(--default-foreground);
+}
+
+.swipe-actions__action--accent {
+  --swipe-actions-action-background: var(--accent);
+  --swipe-actions-action-foreground: var(--accent-foreground);
+}
+
+.swipe-actions__action--success {
+  --swipe-actions-action-background: --theme(--color-success-strong);
+  --swipe-actions-action-foreground: --theme(--color-success-strong-foreground);
+}
+
+.swipe-actions__action--warning {
+  --swipe-actions-action-background: var(--warning);
+  --swipe-actions-action-foreground: var(--warning-foreground);
+}
+
+.swipe-actions__action--danger {
+  --swipe-actions-action-background: var(--danger);
+  --swipe-actions-action-foreground: var(--danger-foreground);
+}
+
+/* Layers only while the row moves: a list has many rows. */
+.swipe-actions[data-swiping] {
+  @apply select-none;
+
+  & > .swipe-actions__content,
+  & .swipe-actions__action,
+  & .swipe-actions__action-label {
+    will-change: transform;
+  }
+}

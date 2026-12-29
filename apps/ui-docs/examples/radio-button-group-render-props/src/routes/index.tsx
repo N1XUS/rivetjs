@@ -10,7 +10,7 @@ export const head = { title: "RadioButtonGroup: Render Prop Children" };
 // #region demo
 export function RenderProps() {
   return (
-    <RadioButtonGroup class="w-[30rem]" defaultValue="week" layout="grid">
+    <RadioButtonGroup class="w-[30rem]" defaultValue="week">
       <Label>Reminder</Label>
       <RadioButtonGroup.Item value="day">
         {({ isSelected }) => (

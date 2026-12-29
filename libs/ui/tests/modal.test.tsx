@@ -359,3 +359,24 @@ test("modal: Modal.Content takes the overlay state (isOpen signal two-way, isDis
   assert.equal(dialog() === null, true);
   r.unmount();
 });
+
+test("modal: `isAnimated` puts `data-motion` on backdrop and container; `false` leaves the CSS fades", async () => {
+  for (const isAnimated of [undefined, false]) {
+    const r = render(() => (
+      <Modal>
+        <Button>Open</Button>
+        <Modal.Content isAnimated={isAnimated}>
+          <Modal.Header>Title</Modal.Header>
+        </Modal.Content>
+      </Modal>
+    ));
+    r.container.querySelector("button")!.click();
+    await flush();
+    for (const name of ["modal-backdrop", "modal-container"]) assert.equal(slot(name)!.hasAttribute("data-motion"), isAnimated !== false, name);
+    // The dialog has its place in the layout as without motion.
+    escape(dialog()!);
+    await flush();
+    assert.equal(dialog(), null);
+    r.unmount();
+  }
+});

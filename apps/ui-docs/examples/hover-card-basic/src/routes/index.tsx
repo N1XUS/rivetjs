@@ -1,7 +1,7 @@
 // Rivet-authored HoverCard demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { Avatar } from "@rivetjs/ui/avatar";
 import { HoverCard } from "@rivetjs/ui/hover-card";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
 
 export const head = { title: "HoverCard: Usage" };
 
@@ -16,12 +16,12 @@ export function Basic() {
           <div class="flex w-64 flex-col gap-3">
             <div class="flex items-center gap-3">
               <Avatar>
-                <Avatar.Image alt="Mara Lindqvist" src={avatarBlueImage.src} />
-                <Avatar.Fallback>ML</Avatar.Fallback>
+                <Avatar.Image alt="Mara Lindqvist" src={marthaPhoto.src} />
+                <Avatar.Fallback name="Mara Lindqvist" />
               </Avatar>
               <div class="flex flex-col">
                 <span class="font-medium">Mara Lindqvist</span>
-                <span class="text-xs text-muted">@mara · Design systems</span>
+                <span class="text-xs text-muted">@mara, design systems</span>
               </div>
             </div>
             <p class="text-muted">Builds component libraries and writes about typography on the web.</p>

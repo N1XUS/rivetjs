@@ -32,13 +32,13 @@ export function DataGridAlignment() {
     { id: "amount", header: "Amount", cell: (line: Line) => money.format(line.amount), align: "end" as const },
   ];
   return (
-    <div class="flex flex-col items-start gap-3">
+    <div class="flex max-w-full flex-col items-start gap-3">
       <Segment aria-label="Vertical alignment" size="sm" selectedKey={verticalAlign()} onSelectionChange={(key) => verticalAlign.set(key as VerticalAlign)}>
         <Segment.Item id="top">Top</Segment.Item>
         <Segment.Item id="middle">Middle</Segment.Item>
         <Segment.Item id="bottom">Bottom</Segment.Item>
       </Segment>
-      <DataGrid<Line> id="dg-align" aria-label="Order lines" data={LINES} columns={columns} verticalAlign={verticalAlign()} class="w-[600px]" />
+      <DataGrid<Line> id="dg-align" aria-label="Order lines" data={LINES} columns={columns} verticalAlign={verticalAlign()} class="w-[600px] max-w-full" />
     </div>
   );
 }

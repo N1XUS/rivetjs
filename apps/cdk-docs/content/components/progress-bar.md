@@ -45,6 +45,7 @@ import { Label } from "@rivetjs/cdk/label";
 | `id`, `slot` | `string` | generated id | |
 | `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details` | `string` | none | |
 | `class` | `string \| (rp) => string` | `rv-ProgressBar` | |
+| `motion` | `ProgressMotion` | none | `progressMotion(…)`: the value moves; see [Motion](#motion). Read once. |
 | `render` | `(props, renderProps) => element` | none | Replaces the default `<div>` of `ProgressBar`; see [Render](#render). |
 | `style` | `object \| (rp) => object` | none | |
 | `ref` | `ref()` / callback | none | |
@@ -73,6 +74,33 @@ The render props draw anything: here an SVG circle whose `stroke-dashoffset` com
 ## Value scale and formatting
 
 `minValue`, `maxValue`, `formatOptions` and `valueLabel` work as in [Meter](meter.md#value-scale-and-formatting).
+
+## Motion
+
+`motion={progressMotion({ fill, output })}` moves the fill and counts the number on one clock. Without the prop nothing of it is loaded, and the value changes at once.
+
+```tsx
+import { ProgressBar, progressMotion } from "@rivetjs/cdk/progress-bar";
+
+const MOTION = progressMotion({ fill: ".fill", output: ".number" });
+
+<ProgressBar motion={MOTION} value={value()} aria-label="Upload">
+  {({ percentage, valueText }) => (
+    <>
+      <span class="number">{valueText()}</span>
+      <div class="track">
+        <div class="fill" style={{ translate: `${percentage()! - 100}%` }} />
+      </div>
+    </>
+  )}
+</ProgressBar>;
+```
+
+- `fill` is as wide as the track and is moved by `translate`; with `kind: "ring"` it is a circle and moves by `stroke-dashoffset`.
+- `output` counts along when it shows the formatted value. Your own words (`valueLabel`) change at once.
+- A new value takes over from where the fill is, so many a second never queue. Nothing moves outside the screen or with reduced motion.
+- `[data-moving]` stands on the root while it is on its way.
+- From indeterminate to a value it goes on from the piece that was running. `[data-settling]` stands on the fill meanwhile, and `--progress-paint` is its paint for a `::before` of yours. Give the fill `background-clip: text` for that time: its own colour stays and does not fade in again.
 
 ## DOM events and attributes
 

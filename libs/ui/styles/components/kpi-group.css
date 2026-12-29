@@ -17,7 +17,7 @@
 
 /* Horizontal: equal-width cards that wrap below ~12rem each (no horizontal scroll on phones). */
 .kpi-group--horizontal {
-  @apply flex-row flex-wrap;
+  @apply relative flex-row flex-wrap overflow-clip;
 
   & > .kpi {
     flex: 1 1 12rem;
@@ -32,8 +32,20 @@
   @apply shrink-0 self-stretch bg-separator;
 }
 
+/* Takes no room, so a line that ends a wrapped row lies just outside the group and is cut off. The line under its row lies
+ * there too below the last row, and between two rows otherwise: its ends come from the group, its height from the row (the
+ * place it would have as the last item of the flex box). */
 .kpi-group--horizontal > .kpi-group__separator {
-  @apply my-4 w-px;
+  @apply my-4 -me-px flex w-px items-end;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: --spacing(4);
+    height: 1px;
+    margin-bottom: calc(--spacing(-4) - 1px);
+    background: inherit;
+  }
 }
 
 .kpi-group--vertical > .kpi-group__separator {

@@ -8,7 +8,7 @@ export default defineExample({
   frame: { height: 96 },
   show: ["src/routes/index.tsx"],
   test: [
-    { expect: ["[data-slot=button]", "Upload File"] },
+    { expect: ["[data-slot=button]", "Upload file"] },
     { click: "[data-slot=button]" },
     { expect: ["[data-slot=button]", "Uploading..."] },
     { matches: "[data-slot=button] [data-slot=spinner]" },

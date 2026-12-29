@@ -4,11 +4,60 @@
    ColorArea - 2D color picker for selecting colors from a gradient area
    ========================================================================== */
 
+/* A length, so that the pointer math of the cdk reads pixels. */
+@property --rv-color-area-inset {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* A time in one unit: how long the dot takes to a press far away. */
+@property --rv-color-area-glide {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0s;
+}
+
+/* The two ends of a piece of line: numbers, so that they can glide with the dots. */
+@property --rv-x1 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --rv-y1 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --rv-x2 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --rv-y2 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 /* Base styles */
 .color-area {
-  @apply relative w-full max-w-56 shrink-0 no-highlight;
+  @apply relative isolate w-full max-w-56 shrink-0 no-highlight;
+
+  --color-area-radius: var(--r-inner, var(--radius-2xl));
+  /* One dot is large, several are smaller; both sizes can be set. */
+  --color-area-thumb-size: 1.875rem;
+  --color-area-thumbs-size: 1.5rem;
+  --color-area-dot: var(--color-area-thumb-size);
+  --rv-color-area-glide: var(--motion-move-duration);
+  /* The dot stops where its ring touches the edge. In a corner rounder than the dot it stops at the curve. */
+  --rv-color-area-inset: calc(var(--color-area-dot) / 2 + max(0px, var(--color-area-radius) - var(--color-area-dot) / 2) * 0.293);
+
+  &:has(> .color-area__thumb:not([data-merged]) ~ .color-area__thumb:not([data-merged])) {
+    --color-area-dot: var(--color-area-thumbs-size);
+  }
   /* Rivet: concentric in a padded parent (`--r-inner`), else HeroUI's 16 px (TWEAKS.md TW-123) */
-  border-radius: var(--r-inner, var(--radius-2xl));
+  border-radius: var(--color-area-radius);
 
   /* Square aspect ratio */
   aspect-ratio: 1 / 1;
@@ -41,12 +90,50 @@
 }
 
 /* ==========================================================================
+   Line through several dots
+   ========================================================================== */
+
+.color-area__line {
+  z-index: 1;
+
+  > * {
+    @apply h-[3px] rounded-full;
+
+    background: white;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
+    /* As the dots move */
+    transition:
+      --rv-x1 var(--motion-enter-duration) var(--motion-enter-ease),
+      --rv-y1 var(--motion-enter-duration) var(--motion-enter-ease),
+      --rv-x2 var(--motion-enter-duration) var(--motion-enter-ease),
+      --rv-y2 var(--motion-enter-duration) var(--motion-enter-ease),
+      opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  /* The dots go into one. */
+  .color-area:has(> [data-merged]) > & > * {
+    opacity: 0;
+    transition-duration: var(--motion-indicator-duration), var(--motion-indicator-duration), var(--motion-indicator-duration), var(--motion-indicator-duration), var(--motion-state-duration);
+  }
+
+  .color-area:has(> [data-dragging]) > & > * {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
    Thumb element
    ========================================================================== */
 
 .color-area__thumb {
-  /* Rivet (WILL-CHANGE, TW-179): no `will-change-[width,height]` (layout properties: no compositor effect). */
-  @apply size-4 rounded-xl;
+  @apply z-1 box-border touch-target rounded-full;
+
+  /* A spring that can be seen: the dot grows with a hop once it has taken in the others. */
+  --color-area-hop: linear(0, 0.084, 0.292, 0.559, 0.827, 1.054, 1.213, 1.297, 1.311, 1.273, 1.201, 1.115, 1.034, 0.968, 0.924, 0.904, 0.904, 0.92, 0.944, 0.971, 0.996, 1.014, 1.026, 1.031, 1.029, 1.023, 1.015, 1.007, 1, 0.994, 1);
+
+  width: var(--color-area-dot);
+  height: var(--color-area-dot);
 
   /* Current color from React Aria */
   background-color: var(--color-area-thumb-color);
@@ -54,28 +141,61 @@
   /* White border for visibility */
   border: 3px solid white;
 
-  /* Inner shadow for depth */
+  /* A hairline, so that a white dot is seen on white */
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.1),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    0 0 0 1px rgba(0, 0, 0, 0.12),
+    0 1px 5px rgba(0, 0, 0, 0.24);
 
   /**
-   * Transitions
+   * It glides to a color that was set from elsewhere; under a finger it is where the finger is.
    * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
    */
   transition:
-    width var(--motion-collapse-duration) var(--motion-collapse-ease),
-    height var(--motion-collapse-duration) var(--motion-collapse-ease);
+    left var(--motion-enter-duration) var(--motion-enter-ease),
+    top var(--motion-enter-duration) var(--motion-enter-ease),
+    width 0.75s var(--color-area-hop) 80ms,
+    height 0.75s var(--color-area-hop) 80ms,
+    scale var(--motion-move-duration) var(--motion-move-ease);
   @apply motion-reduce:transition-none;
+
+  /* One of several: it shrinks at once with the same hop, so the others come out of a small dot; they leave smaller and hop up to size on the way. */
+  .color-area:has(> .color-area__thumb:not([data-merged]) ~ .color-area__thumb:not([data-merged])) > & {
+    transition-duration: var(--motion-enter-duration), var(--motion-enter-duration), 0.65s, 0.65s, var(--motion-move-duration);
+    transition-delay: 0s;
+  }
+
+  /* Rests on another dot: it goes there and is gone, so two shadows never lie on each other. */
+  &[data-merged="true"] {
+    z-index: 0;
+    width: calc(var(--color-area-thumbs-size) * 0.6);
+    height: calc(var(--color-area-thumbs-size) * 0.6);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      left var(--motion-indicator-duration) var(--motion-indicator-ease),
+      top var(--motion-indicator-duration) var(--motion-indicator-ease),
+      width var(--motion-move-duration) var(--motion-move-ease),
+      height var(--motion-move-duration) var(--motion-move-ease),
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      visibility 0s var(--motion-state-duration);
+    @apply motion-reduce:transition-none;
+  }
 
   /* Focus state */
   &[data-focus-visible="true"] {
     @apply status-focused;
+    /* The ground is a colour, maybe that of the ring: the gap is filled, a little under the ring too */
+    box-shadow: 0 0 0 3px var(--background);
   }
 
   /* Dragging state */
   &[data-dragging="true"] {
-    @apply size-5;
+    z-index: 2;
+    scale: 1.15;
+    transition-property: scale;
+    transition-duration: var(--motion-move-duration);
+    transition-delay: 0s;
+    transition-timing-function: var(--motion-move-ease);
   }
 
   /* Disabled state */

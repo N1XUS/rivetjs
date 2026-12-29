@@ -2,6 +2,7 @@
 import { Button } from "@rivetjs/ui/button";
 import { Calendar } from "@rivetjs/ui/calendar";
 import { Description } from "@rivetjs/ui/description";
+import { TextSwap } from "@rivetjs/ui/text-swap";
 
 export const head = { title: "Calendar: Focused Value" };
 
@@ -26,7 +27,9 @@ export function FocusedValue() {
         </Calendar.Grid>
       </Calendar>
 
-      <Description class="text-center">Focused: {focusedDate()}</Description>
+      <Description class="text-center">
+        <TextSwap animation="status">{`Focused: ${focusedDate()}`}</TextSwap>
+      </Description>
 
       <div class="flex flex-wrap justify-center gap-2">
         <Button size="sm" variant="secondary" onPress={() => focusedDate.set("2025-01-01")}>

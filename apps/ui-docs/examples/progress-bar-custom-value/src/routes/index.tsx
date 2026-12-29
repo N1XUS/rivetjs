@@ -71,7 +71,7 @@ export function CustomValue() {
             if ((value() ?? 0) < v) value.set(v);
           }}
         >
-          <Label>Min Value</Label>
+          <Label>Min value</Label>
           <NumberField.Group>
             <NumberField.DecrementButton />
             <NumberField.Input />
@@ -87,7 +87,7 @@ export function CustomValue() {
             if ((value() ?? 0) > v) value.set(v);
           }}
         >
-          <Label>Max Value</Label>
+          <Label>Max value</Label>
           <NumberField.Group>
             <NumberField.DecrementButton />
             <NumberField.Input />

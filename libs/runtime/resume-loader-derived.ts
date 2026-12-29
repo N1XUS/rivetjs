@@ -156,6 +156,14 @@ export function derivedLoader(): void {
     if (nc && /^(pointer|mouse)(down|up)$/.test(type)) return;
     // Once the runtime runs it walks (`rt.i`: listening to anything; one walk per event, shared with `rt.w` / `rt.on`).
     const at = rt ? rt.i(event) : ids(target, booting || type == "submit" || (target.form && !nc) ? "" : type);
+    // A shortcut of the whole window (`data-wk`, server `_windowKeys`: `msKeyS` = Ctrl / Cmd + Shift + S) pressed outside every
+    // boundary: its window listener comes with the component, so the element itself hears a copy, which wakes it. The copy
+    // takes the place of the press: with the code loaded that listener is there at once, and would hear both.
+    if (type == "keydown" && !at.length) {
+      const k = event as KeyboardEvent,
+        el = d.querySelector('[data-wk~="' + (k.metaKey || k.ctrlKey ? "m" : "") + (k.shiftKey ? "s" : "") + (k.altKey ? "a" : "") + k.code + '"]');
+      if (el && el != target) return (event.preventDefault(), event.stopImmediatePropagation(), el.dispatchEvent(new KeyboardEvent(type, k)));
+    }
     // Outside every boundary inside a `data-g` match (the router's links): the document click listener's (tail `g`).
     at.length || !target.closest?.(script.dataset.g!) || at.push("");
     // A nonfocusable first click leaves keys targeting body, outside every boundary. Once boot started, keep those

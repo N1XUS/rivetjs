@@ -117,21 +117,17 @@
     }
   }
 
-  .markdown__link:hover {
-    -webkit-text-decoration-color: var(--accent);
-    -webkit-text-decoration-color: var(--accent);
-    text-decoration-color: var(--accent);
+  @media (hover: hover) {
+    .markdown__link:hover {
+      -webkit-text-decoration-color: var(--accent);
+      -webkit-text-decoration-color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
   }
 
   .markdown__link:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .markdown__image {
@@ -218,14 +214,8 @@
   }
 
   .markdown__table-wrapper:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .markdown__table {
@@ -243,6 +233,9 @@
     --tw-font-weight: var(--font-weight-medium, 500);
     font-weight: var(--font-weight-medium, 500);
     color: var(--muted);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
   }
 
   .markdown__table td {
@@ -257,43 +250,10 @@
     margin-block: 0;
   }
 
-  .markdown__caret {
-    vertical-align: -.12em;
-    width: 1px;
-    height: 1em;
-    animation: markdown-caret-blink 1.4s var(--ease-out, ease-out) infinite;
-    background-color: currentColor;
-    border-radius: 1px;
-    margin-inline-start: var(--spacing, .25rem);
-    display: inline-block;
-  }
-
-  @keyframes markdown-caret-blink {
-    0%, 100% {
-      opacity: .6;
-    }
-
-    50% {
-      opacity: .08;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .markdown__caret {
-      opacity: 0;
-      animation: none;
-    }
+  .markdown__live {
+    position: relative;
   }
 }
-@keyframes markdown-caret-blink {
-    0%, 100% {
-      opacity: .6;
-    }
-
-    50% {
-      opacity: .08;
-    }
-  }
 @property --tw-leading {
   syntax: "*";
   inherits: false
@@ -306,49 +266,6 @@
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }
 @property --tw-translate-y {
   syntax: "*";

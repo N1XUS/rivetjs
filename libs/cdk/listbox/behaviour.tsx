@@ -84,6 +84,8 @@ export interface ListData {
   router?: Router | undefined;
   /** Rivet (RAC SelectableCollectionContext `filter`): live options hide themselves when it rejects them. */
   filter?: ((textValue: string, node: Node<unknown>) => boolean) | undefined;
+  /** Rivet: called right before options of a section or filtered ones change (`beforeRowsChange` of the ListBox). */
+  beforeRows?: (() => void) | undefined;
 }
 
 /** react-aria `getItemId`: the option element id. */
@@ -412,6 +414,8 @@ export function listBoxCollectionOptions(props: ListBoxBehaviourProps, state: Li
     ref: root,
     autoFocus: untrack(() => read(props.autoFocus)),
     shouldFocusWrap: props.shouldFocusWrap,
+    // Without it Escape is swallowed by a selection that cannot be cleared, and the popover around the list stays open.
+    disallowEmptySelection: selectionManager.disallowEmptySelection,
     escapeKeyBehavior: props.escapeKeyBehavior,
     disallowTypeAhead: untrack(() => read(props.disallowTypeAhead)),
     shouldUseVirtualFocus: untrack(() => read(props.shouldUseVirtualFocus)),

@@ -1,7 +1,7 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no message composer). Feature set scoped from public docs of commercial UI kits; independent implementation on HeroUI tokens. */
+/* The message composer: shell, files, field, toolbar, send button, queue, tokens. */
 /* -------------------------------------------------------------------------------------------------
  * PromptInput Component Styles
- * Block: prompt-input (parts: shell / content / attachments / textarea / toolbar / toolbar-start / toolbar-end / action
+ * Block: prompt-input (parts: shell / content / attachments / attachment-list / textarea / toolbar / toolbar-start / toolbar-end / action
  *        / send / send-icon / footer / queue / queue-list / queue-item(-handle/-body/-icon/-content/-description
  *        /-attachments/-attachments-overflow/-actions/-action) / token-field / token-mirror / token-input / token
  *        / token-suggestions / token-suggestion)
@@ -67,12 +67,89 @@
   @apply flex min-w-0 flex-1 flex-col gap-2;
 }
 
-.prompt-input__attachments {
-  @apply flex flex-wrap gap-2 px-1 pt-1;
+/* Files: one row that scrolls sideways, up to the edges of the shell. */
+@property --prompt-input-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 
-  &:empty {
-    @apply hidden;
+@property --prompt-input-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.prompt-input__attachments {
+  @apply relative overflow-x-auto overflow-y-hidden scrollbar-none;
+  margin: calc(var(--prompt-input-padding) * -1);
+  margin-block-end: 0;
+  padding: var(--prompt-input-padding);
+  padding-block-end: calc(var(--spacing) * 1);
+  scroll-padding-inline: var(--prompt-input-padding);
+  overscroll-behavior-x: contain;
+
+  /* It keeps its box without files, so that the first one can push the field down. */
+  &:has(> .prompt-input__attachment-list:empty) {
+    margin-block: 0 calc(var(--spacing) * -1);
+    padding-block: 0;
   }
+
+  /* The pictures of files that have flown into the chat. */
+  &[data-flown] [data-list-leaving] {
+    visibility: hidden;
+  }
+}
+
+.prompt-input__attachment-list {
+  @apply flex w-max min-w-full gap-1.5;
+}
+
+/* The fades are as long as there is something to scroll to: the scroller drives them. */
+@supports (animation-timeline: scroll(self)) {
+  .prompt-input__attachments {
+    --prompt-input-fade: 1.75rem;
+    animation:
+      prompt-input-fade-start linear both,
+      prompt-input-fade-end linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0 var(--prompt-input-fade),
+      calc(100% - var(--prompt-input-fade)) 100%;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--prompt-input-fade-start),
+      #000 calc(100% - var(--prompt-input-fade-end)),
+      transparent
+    );
+
+    @variant rtl {
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        #000 var(--prompt-input-fade-start),
+        #000 calc(100% - var(--prompt-input-fade-end)),
+        transparent
+      );
+    }
+  }
+}
+
+@keyframes prompt-input-fade-start {
+  to {
+    --prompt-input-fade-start: var(--prompt-input-fade);
+  }
+}
+
+@keyframes prompt-input-fade-end {
+  from {
+    --prompt-input-fade-end: var(--prompt-input-fade);
+  }
+}
+
+.prompt-input[data-variant="secondary"] .prompt-input__attachments .chat-attachment[data-layout="chip"] {
+  @apply bg-surface;
 }
 
 .prompt-input__textarea {
@@ -226,9 +303,11 @@
 .prompt-input__action {
   @apply text-muted;
 
-  &:hover,
-  &[data-hovered="true"] {
-    @apply text-foreground;
+  @media (hover: hover) {
+    &:hover,
+    &[data-hovered="true"] {
+      @apply text-foreground;
+    }
   }
 }
 
@@ -263,24 +342,64 @@
   @apply motion-reduce:transition-none;
 }
 
-/* Send / loading / stop / error icons by run status. */
-.prompt-input__send-icon {
+/* After a failure the button says so; a press sends again. */
+.prompt-input__send .prompt-input__send-icon[data-icon="error"] {
   @apply hidden;
+  stroke-width: 2;
 }
 
-.prompt-input__send:not([data-status="submitted"]):not([data-status="streaming"]):not([data-status="error"]) .prompt-input__send-icon[data-icon="send"],
-.prompt-input__send[data-status="submitted"] .prompt-input__send-icon[data-icon="submitted"],
-.prompt-input__send[data-status="streaming"] .prompt-input__send-icon[data-icon="stop"],
-.prompt-input__send[data-status="error"] .prompt-input__send-icon[data-icon="error"] {
-  @apply inline-block;
+.prompt-input__send[data-status="error"] .prompt-input__send-icon {
+  &[data-icon="send"] {
+    @apply hidden;
+  }
+
+  &[data-icon="error"] {
+    @apply block;
+  }
 }
 
-.prompt-input__send-icon[data-icon="submitted"] {
-  animation: prompt-input-spin 1s linear infinite;
+/* Send and stop are one icon: the head of the arrow is half of a square on its corner, the stem opens into the other half, the square
+   turns upright and fills. Transitions, so a second press turns it round where it is. */
+.prompt-input__send .prompt-input__send-icon {
+  @apply size-5 overflow-visible;
+  stroke-width: 2.4;
+
+  & * {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    transition:
+      transform var(--motion-enter-duration) var(--motion-enter-ease),
+      opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & [data-part="arm"] {
+    transform-origin: 12px 19px;
+  }
+
+  & [data-part="fill"] {
+    fill: currentColor;
+    opacity: 0;
+  }
 }
 
-.prompt-input__send-icon[data-icon="stop"] {
-  fill: currentColor;
+.prompt-input__send:is([data-status="submitted"], [data-status="streaming"]) .prompt-input__send-icon {
+  & [data-part="shape"] {
+    transform: rotate(-45deg) scale(0.86);
+  }
+
+  & [data-part="arm"]:nth-of-type(odd) {
+    transform: rotate(-45deg) scaleY(0.7071);
+  }
+
+  & [data-part="arm"]:nth-of-type(even) {
+    transform: rotate(45deg) scaleY(0.7071);
+  }
+
+  & [data-part="fill"] {
+    opacity: 1;
+    transition-delay: var(--motion-state-duration);
+  }
 }
 
 .prompt-input__footer {
@@ -290,6 +409,14 @@
 /* Inline: attachment action, textarea and send in one row. */
 .prompt-input[data-layout="inline"] .prompt-input__shell {
   @apply flex-row flex-wrap items-end gap-2;
+}
+
+.prompt-input[data-layout="inline"] .prompt-input__attachments {
+  flex: 0 0 calc(100% + var(--prompt-input-padding) * 2);
+}
+
+:is(.prompt-input[data-layout="inline"], .prompt-input[data-layout="compact"]) .prompt-input__attachments:has(> .prompt-input__attachment-list:empty) {
+  @apply hidden;
 }
 
 .prompt-input[data-layout="inline"] .prompt-input__content {
@@ -309,7 +436,7 @@
 }
 
 /* Compact: a single-row pill until the text wraps / attachments show. */
-.prompt-input[data-layout="compact"]:not([data-expanded="true"]):not(:has(.prompt-input__attachments:not(:empty))) .prompt-input__shell {
+.prompt-input[data-layout="compact"]:not([data-expanded="true"]):not(:has(.prompt-input__attachment-list:not(:empty))) .prompt-input__shell {
   /* Concentric ends: the same inset on all four sides, so the round icon buttons sit in the pill's rounded ends. */
   @apply flex-row items-center gap-2 rounded-full;
   padding: calc(var(--prompt-input-padding) * 0.5);
@@ -342,10 +469,14 @@
 }
 
 .prompt-input__queue-item {
-  @apply flex min-h-9 items-center gap-1.5 rounded-xl px-1.5 py-1 text-sm;
+  @apply flex min-h-9 items-center gap-1.5 px-1.5 py-1 text-sm;
+  /* The queue: `rounded-t-2xl`, a border of 1 px, `p-1.5` */
+  border-radius: max(var(--r-min, 0px), calc(var(--radius-2xl) - var(--spacing) * 1.5 - 1px));
 
-  &:hover {
-    @apply bg-default;
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default;
+    }
   }
 }
 
@@ -453,17 +584,5 @@
 @media (prefers-reduced-motion: reduce) {
   .prompt-input__queue-list .prompt-input__queue-item {
     transition: none;
-  }
-}
-
-@keyframes prompt-input-spin {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .prompt-input__send-icon[data-icon="submitted"] {
-    animation: none;
   }
 }

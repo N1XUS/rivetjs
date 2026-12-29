@@ -1,15 +1,14 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/textfield/textfield.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `TextFieldContext` in its own module (upstream: `textfield.tsx`) so `Input` / `TextArea` / `InputGroup` read the variant
-// fallback without pulling in the TextField root and the cdk TextField (BIG-UI). Resumable token `rv-ui-textfield`, default `{}`.
+// A module of its own: `Input` and `TextArea` read it and must not load the whole field with it.
 import { createContext } from "@rivetjs/reactivity";
 
-/* ------------------------------------------------------------------------------------------------
- * TextField Context
- * --------------------------------------------------------------------------------------------- */
+/** What the field shares with the inputs inside. Empty for an input that stands alone. */
 type TextFieldContext = {
+  /** The colour of the field: `primary` is white with a shadow, `secondary` grey without one. */
   variant?: "primary" | "secondary";
 };
 
+/** Connects the field with the `Input`, `TextArea` or `InputGroup` inside. */
 const TextFieldContext = createContext<TextFieldContext>({});
 
 export { TextFieldContext };

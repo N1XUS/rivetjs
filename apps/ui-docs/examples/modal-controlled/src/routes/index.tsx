@@ -29,7 +29,7 @@ export function Controlled() {
           </div>
           <div class="flex gap-2">
             <Button size="sm" variant="secondary" onPress={() => isOpen.set(true)}>
-              Open Modal
+              Open modal
             </Button>
             <Button size="sm" variant="tertiary" onPress={() => isOpen.set(!isOpen())}>
               Toggle
@@ -72,7 +72,7 @@ export function Controlled() {
           </div>
           <div class="flex gap-2">
             <Button size="sm" variant="secondary" onPress={() => state.open()}>
-              Open Modal
+              Open modal
             </Button>
             <Button size="sm" variant="tertiary" onPress={() => state.toggle()}>
               Toggle

@@ -1,0 +1,91 @@
+/* -------------------------------------------------------------------------------------------------
+ * Subagents Component Styles
+ * Block: subagents; elements: __heading > __header (run-mark, __title, __count, __indicator),
+ *        __list > __item (run-mark, __body > (__name, __detail), __retry)
+ * States: block and item [data-status="pending | running | waiting | done | failed"], retry [data-open]
+ * Variables: --subagents-radius
+ * -----------------------------------------------------------------------------------------------*/
+
+.subagents {
+  @apply w-full min-w-0 bg-surface text-[15px] leading-5 text-surface-foreground shadow-surface;
+
+  --subagents-radius: min(32px, var(--radius-3xl));
+
+  border-radius: var(--subagents-radius);
+}
+
+.subagents__heading {
+  @apply m-0 flex text-[15px] font-normal;
+}
+
+/* Two classes: the disclosure styles may load after these. */
+.subagents .subagents__header {
+  @apply m-0 flex w-full min-w-0 items-center gap-2.5 px-4 py-2.5 text-start leading-5 font-normal;
+
+  min-height: 60px;
+  border-radius: var(--subagents-radius);
+}
+
+.subagents__title {
+  @apply min-w-0 flex-1 font-medium wrap-break-word;
+}
+
+.subagents__count {
+  @apply shrink-0 text-sm text-muted tabular-nums;
+}
+
+.subagents .subagents__indicator {
+  @apply ms-0 text-muted;
+}
+
+.subagents__list {
+  @apply m-0 list-none px-0 pt-0 pb-2;
+}
+
+.subagents__item {
+  @apply flex min-w-0 items-center gap-2.5 px-4 py-1.5 outline-none;
+
+  min-height: 54px;
+
+  &:focus-visible {
+    @apply status-focused;
+
+    outline-offset: -2px;
+  }
+}
+
+.subagents__body {
+  @apply flex min-w-0 flex-1 flex-col items-start;
+}
+
+.subagents__name {
+  @apply max-w-full font-medium wrap-break-word;
+}
+
+.subagents__detail {
+  @apply max-w-full text-[13px] leading-[18px] wrap-break-word text-muted;
+
+  .subagents__item[data-status="failed"] & {
+    @apply text-danger-soft-foreground;
+  }
+}
+
+.subagents__retry {
+  @apply hidden shrink-0;
+
+  opacity: 0;
+  transition:
+    opacity var(--motion-enter-duration) var(--motion-enter-ease),
+    display var(--motion-enter-duration) allow-discrete;
+  @apply motion-reduce:transition-none;
+
+  &[data-open="true"] {
+    @apply block;
+
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}

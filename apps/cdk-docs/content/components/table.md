@@ -204,7 +204,7 @@ import type { Key, Selection, SortDescriptor } from "@rivetjs/cdk/collections/ty
 
 | Part | Props |
 | --- | --- |
-| `TableBody` | `items` (`Iterable<T>` or accessor) + `(item) => Row`, or static `Row`s / `Collection` children; `idScope`; `dependencies` (ignored); `renderEmptyState(props)`; `class` / `style` (value or function of `{ isEmpty(), isDropTarget() }`, default `rv-TableBody`); `ref`; global DOM props. |
+| `TableBody` | `items` (`Iterable<T>` or accessor) + `(item) => Row`, or static `Row`s / `Collection` children; `idScope`; `dependencies` (ignored); `renderEmptyState(props)`; `class` / `style` (value or function of `{ isEmpty(), isDropTarget() }`, default `rv-TableBody`); `ref`; global DOM props; `beforeRowsChange(change)`, called right before the rows change, for [list motion](../foundations/list-motion.md). |
 | `TableFooter` | `items` + row renderer, or static `Row`s; `class` (default `rv-TableFooter`); `style`; `ref`; global DOM props. Each footer row needs as many cells as columns (use `colSpan`). |
 
 ### Row

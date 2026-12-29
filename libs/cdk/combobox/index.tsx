@@ -91,6 +91,7 @@ import { comboBoxDisposeEffects, comboBoxProps, type AriaComboBoxProps, type Com
 import { hasLive, liveOptions } from "../utils/live.tsx";
 import { liveRenderProps } from "../slots/index.tsx";
 
+export { comboSelectedItems, comboSelectedKeys, isComboReadOnly, setComboValue, showComboAll, showComboChosen } from "../state/combobox.ts";
 export type { ComboBoxState, MenuTriggerAction, SelectionMode, ValueType, ChangeValueType, ComboBoxValidationValue } from "../state/combobox.ts";
 export type { Key } from "../collections/types.ts";
 

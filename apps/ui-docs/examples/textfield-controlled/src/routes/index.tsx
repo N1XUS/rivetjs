@@ -17,12 +17,12 @@ export function Controlled() {
     <div class="flex w-full max-w-64 flex-col gap-4">
       <TextField name="name" value={name}>
         <Label>Display name</Label>
-        <Input placeholder="Jane" />
+        <Input placeholder="Ines" />
         <Description>Characters: {name().length}</Description>
       </TextField>
       <TextField name="bio" value={bio}>
         <Label>Bio</Label>
-        <TextArea placeholder="Tell us about yourself..." />
+        <TextArea placeholder="Ceramics, two dogs, Lisbon" />
         <Description>Characters: {bio().length} / 200</Description>
       </TextField>
     </div>

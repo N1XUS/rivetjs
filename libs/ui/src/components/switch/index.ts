@@ -1,10 +1,14 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/switch/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { SwitchContent, SwitchControl, SwitchIcon, SwitchRoot, SwitchThumb } from "./switch.tsx";
-import type { SwitchContentProps, SwitchControlProps, SwitchIconProps, SwitchRootProps, SwitchThumbProps } from "./switch.tsx";
+import type {
+  SwitchContentProps,
+  SwitchControlProps,
+  SwitchIconProps,
+  SwitchRootProps,
+  SwitchThumbProps,
+} from "./switch.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Turns something on or off, with its words and its help. */
 export const Switch = Object.assign(SwitchRoot, {
   Root: SwitchRoot,
   Content: SwitchContent,
@@ -13,6 +17,7 @@ export const Switch = Object.assign(SwitchRoot, {
   Icon: SwitchIcon,
 });
 
+/** The props of all parts by name, such as `Switch["ThumbProps"]`. */
 export type Switch = {
   Props: SwitchRootProps;
   RootProps: SwitchRootProps;
@@ -22,9 +27,6 @@ export type Switch = {
   IconProps: SwitchIconProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { SwitchContent, SwitchControl, SwitchIcon, SwitchRoot, SwitchThumb };
 
 export type {
@@ -39,9 +41,6 @@ export type {
   SwitchFieldRenderProps as SwitchRenderProps,
 } from "./switch.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { switchVariants } from "../../../styles/src/components/switch/index.ts";
 
 export type { SwitchVariants } from "../../../styles/src/components/switch/index.ts";

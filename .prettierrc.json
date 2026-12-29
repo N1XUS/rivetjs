@@ -1,3 +1,66 @@
 {
-  "printWidth": 160
+  "printWidth": 160,
+  "overrides": [
+    {
+      "files": [
+        "libs/cdk/candle-chart/**",
+        "libs/cdk/tour/**",
+        "libs/cdk/lightbox/{motion,flight-*}.ts",
+        "libs/cdk/cashflow-line/**",
+        "libs/cdk/order-book/**",
+        "libs/cdk/price-ticker/**",
+        "libs/cdk/scrub-chart/**",
+        "libs/cdk/transaction-row/**",
+        "libs/cdk/typing-presence/**",
+        "libs/cdk/amount-input/**",
+        "libs/cdk/app-shell/**",
+        "libs/cdk/approval/**",
+        "libs/cdk/audio-player/**",
+        "libs/cdk/branches/**",
+        "libs/cdk/camera-tile/**",
+        "libs/cdk/card-deck/**",
+        "libs/cdk/currency-swap/**",
+        "libs/cdk/money-pots/**",
+        "libs/cdk/delivery-picker/**",
+        "libs/cdk/door-lock/**",
+        "libs/cdk/home-plan/**",
+        "libs/cdk/layered-card/**",
+        "libs/cdk/mic-selector/**",
+        "libs/cdk/morph-button/**",
+        "libs/cdk/order-tracker/**",
+        "libs/cdk/payment-card/**",
+        "libs/cdk/price-range/**",
+        "libs/cdk/promo-code/**",
+        "libs/cdk/scenes/**",
+        "libs/cdk/speech-input/**",
+        "libs/cdk/split-bill/**",
+        "libs/cdk/story-viewer/**",
+        "libs/cdk/swipe-reply/**",
+        "libs/cdk/tv-remote/**",
+        "libs/cdk/blind-control/**",
+        "libs/cdk/device-tile/**",
+        "libs/cdk/radial-dial/**",
+        "libs/cdk/sensor-tile/**",
+        "libs/cdk/rule-sentence/**",
+        "libs/cdk/rover-map/**",
+        "libs/cdk/energy-flow/**",
+        "libs/cdk/markdown/**",
+        "libs/cdk/diff-review/**",
+        "libs/cdk/slide-to-confirm/**",
+        "libs/cdk/hold-menu/**",
+        "libs/cdk/hold-button/**",
+        "libs/cdk/pull-to-refresh/**",
+        "libs/cdk/ruler-slider/**",
+        "libs/cdk/undo-bar/**",
+        "libs/cdk/effort-slider/**",
+        "libs/cdk/terminal/**",
+        "libs/cdk/select-grid/**",
+        "libs/cdk/artifact-card/**",
+        "libs/ui/src/components/**"
+      ],
+      "options": {
+        "printWidth": 110
+      }
+    }
+  ]
 }

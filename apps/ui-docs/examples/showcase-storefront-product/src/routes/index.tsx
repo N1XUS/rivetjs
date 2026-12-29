@@ -129,7 +129,7 @@ export function ProductPage() {
             </h1>
             <div class="flex items-center gap-2 text-sm text-muted">
               <Rating value={4.7} isReadOnly size="sm" />
-              <span>4.7 · 212 reviews</span>
+              <span>4.7 from 212 reviews</span>
             </div>
             <p class="text-xl font-semibold tabular-nums">$128</p>
             <p class="text-sm text-muted">A breathable recycled-yarn upper on a soft foam sole that keeps its bounce. Built for long walks, not marathons.</p>
@@ -267,7 +267,7 @@ export function ProductPage() {
                 </ItemCard.Icon>
                 <ItemCard.Content>
                   <ItemCard.Title>{r.name}</ItemCard.Title>
-                  <ItemCard.Description>Verified buyer · {r.date}</ItemCard.Description>
+                  <ItemCard.Description>Verified buyer, {r.date}</ItemCard.Description>
                 </ItemCard.Content>
                 <ItemCard.Action>
                   <Rating value={r.rating} isReadOnly size="sm" aria-label={`${r.rating} of 5 stars`} />
@@ -306,7 +306,7 @@ export function ProductPage() {
                   <ItemCard.Content>
                     <ItemCard.Title>Meadow knit runner</ItemCard.Title>
                     <ItemCard.Description>
-                      {colourName()} · US {size() ?? ""} · {bag()} ×
+                      {colourName()}, US {size() ?? ""}, {bag()} ×
                     </ItemCard.Description>
                   </ItemCard.Content>
                   <ItemCard.Action class="text-sm font-semibold tabular-nums">${bag() * 128}</ItemCard.Action>

@@ -1,65 +1,55 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/scroll-shadow/scroll-shadow.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; React types → Rivet JSX types; `@heroui/styles` → vendored `styles/`.
-// - Plain `div` root, not generic, no `render` (= upstream: `Omit<ComponentProps<"div">, "size">`).
-// - Pass-through props: `{...rest}` (the `splitLive` rest; the compiler binds a native-element identifier spread live).
-// - Live props (`splitLive` = runtime `splitProps`, never a destructure): `isEnabled` / `orientation` / `size` / `offset` /
-//   `visibility` / `hideScrollBar` / `variant` / `class` / `style` are read in the JSX attributes and in the client effects, so
-//   a changed prop updates the same scroll container in place (scroll position kept); React re-renders.
-// - `useRef` + `mergeRefs(internalRef, ref)` → a `ref()` signal on the element; a passed `ref` (callback or `ref()`) is bound
-//   to the same element from a client effect (runtime `bindRef`).
-// - `useSafeLayoutEffect` (controlled visibility) → `clientEffect` (runs on resume without a user event); `useMemo` slots →
-//   module-level memo (`slotsFor`).
-// - `style` is a Rivet style object (`StyleObject`); the shadow variables come first, the passed style wins, as upstream.
 import { bindRef, clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { ScrollShadowVariants } from "../../../styles/src/components/scroll-shadow/index.ts";
 import { scrollShadowVariants } from "../../../styles/src/components/scroll-shadow/index.ts";
 import { splitLive } from "../../utils/live.tsx";
+import { clearScrollAttributes, EDGES, useScrollShadow } from "./use-scroll-shadow.tsx";
+import type { UseScrollShadowProps } from "./use-scroll-shadow.tsx";
 
-import { clearScrollAttributes, useScrollShadow } from "./use-scroll-shadow.tsx";
-
+/** Which edges fade: one, both or none. `"auto"` follows the scrolling. */
 export type ScrollShadowVisibility = "auto" | "both" | "top" | "bottom" | "left" | "right" | "none";
 
+/** The direction in which the content scrolls. */
 type Orientation = "vertical" | "horizontal";
 
-interface ScrollShadowRootProps extends Omit<JSX.IntrinsicElements["div"], "size" | "children" | "class">, ScrollShadowVariants {
+/** Props of the box, together with everything a `div` takes. */
+interface ScrollShadowRootProps
+  extends Omit<JSX.IntrinsicElements["div"], "size" | "children" | "class">, ScrollShadowVariants {
+  /** The content that scrolls in the box. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
-  /**
-   * The shadow size in pixels
-   * @default 40
-   */
+  /** How far the fade reaches into the content, in px. @default 40 */
   size?: number;
-  /**
-   * The scroll offset before showing shadows (in pixels)
-   * @default 0
-   */
+  /** How far one has to scroll until a fade shows, in px. @default 0 */
   offset?: number;
-  /**
-   * Controlled shadow visibility state
-   * @default "auto"
-   */
+  /** Which edges fade. Every value but `"auto"` stays as it is while the content scrolls. @default "auto" */
   visibility?: ScrollShadowVisibility;
-  /**
-   * Whether scroll shadow detection is enabled
-   * @default true
-   */
+  /** Whether `"auto"` follows the scrolling. Without it no edge fades. @default true */
   isEnabled?: boolean;
-  /**
-   * Callback invoked when shadow visibility changes
-   */
+  /** Called with the edges that fade now, when that changes by scrolling or by the content. */
   onVisibilityChange?: (visibility: ScrollShadowVisibility) => void;
 }
 
+/** The functions that give the class of each part. */
 type ScrollShadowSlots = ReturnType<typeof scrollShadowVariants>;
 
-/** Module-level memo per variant combination (upstream `useMemo`): tv slot functions are pure. */
 const SLOTS: Record<string, ScrollShadowSlots> = {};
-const slotsFor = (hideScrollBar: boolean, orientation: Orientation, variant: ScrollShadowVariants["variant"]): ScrollShadowSlots =>
-  (SLOTS[`${hideScrollBar}|${orientation}|${variant}`] ??= scrollShadowVariants({ hideScrollBar, orientation, variant }));
+/** The classes for a set of variants, made once and then kept. */
+const slotsFor = (
+  hideScrollBar: boolean,
+  orientation: Orientation,
+  variant: ScrollShadowVariants["variant"],
+): ScrollShadowSlots =>
+  (SLOTS[`${hideScrollBar}|${orientation}|${variant}`] ??= scrollShadowVariants({
+    hideScrollBar,
+    orientation,
+    variant,
+  }));
 
+/** A box that scrolls, with a fade at each edge behind which there is more to see. */
 const ScrollShadowRoot = (props: ScrollShadowRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, [
     "children",
@@ -76,13 +66,18 @@ const ScrollShadowRoot = (props: ScrollShadowRootProps): JSX.Element => {
     "visibility",
   ]);
   const internalRef = createRef<HTMLDivElement>();
+  /** The direction, vertical unless the app says something else. */
   const orientation = (): Orientation => local.orientation ?? "vertical";
+  /** Whether `"auto"` follows the scrolling, which is the default. */
   const isEnabled = (): boolean => local.isEnabled ?? true;
+  /** The px to scroll until a fade shows. */
   const offset = (): number => local.offset ?? 0;
+  /** The px that a fade reaches into the content. */
   const size = (): number => local.size ?? 40;
+  /** The edges that fade, or `"auto"` to follow the scrolling. */
   const visibility = (): ScrollShadowVisibility => local.visibility ?? "auto";
 
-  const shadow = {
+  const shadow: UseScrollShadowProps = {
     containerRef: internalRef,
     get isEnabled() {
       return isEnabled();
@@ -102,40 +97,32 @@ const ScrollShadowRoot = (props: ScrollShadowRootProps): JSX.Element => {
   };
   useScrollShadow(shadow);
 
-  // Handle controlled visibility mode
+  // The app says which edges fade.
   clientEffect(() => {
-    const el = internalRef();
+    const element = internalRef();
     const mode = visibility();
     const axis = orientation();
+    if (!element || mode === "auto") return;
 
-    if (!el || mode === "auto") return;
-
-    // Clear all data attributes
-    clearScrollAttributes(el);
-
-    // Set controlled visibility
-    if (mode === "both") {
-      el.dataset[axis === "vertical" ? "topBottomScroll" : "leftRightScroll"] = "true";
-    } else if (mode !== "none") {
-      el.dataset[`${mode}Scroll`] = "true";
-    }
-    return () => clearScrollAttributes(el);
+    clearScrollAttributes(element);
+    if (mode !== "none") element.dataset[mode === "both" ? EDGES[axis].both : `${mode}Scroll`] = "true";
+    return () => clearScrollAttributes(element);
   });
 
-  // `mergeRefs(internalRef, ref)`: the passed ref (callback or `ref()` signal) gets the same element.
+  // The ref of the app gets the element that we need ourselves.
   clientEffect(() => {
-    const el = internalRef();
-    if (el) bindRef(el, local.ref as ((element: Element) => void) | null | undefined);
+    const element = internalRef();
+    if (element) bindRef(element, local.ref as ((element: Element) => void) | null | undefined);
   });
 
-  // Explicit `ref`: the hook needs the element; the passed `ref` is split out (explicit + spread `ref` = the later one wins).
   return (
     <div
       ref={internalRef}
-      class={slotsFor(local.hideScrollBar ?? false, orientation(), local.variant ?? "fade").base({ class: local.class })}
+      class={slotsFor(local.hideScrollBar ?? false, orientation(), local.variant ?? "fade").base({
+        class: local.class,
+      })}
       data-orientation={orientation()}
-      // Selects the scroll-driven fade where supported. Controlled and disabled modes stay
-      // attribute-driven, matching what the hook does for the same combination of props.
+      // With "auto" styles make the fade from the scroll position where the browser can. Else the attributes count.
       data-scroll-shadow-mode={isEnabled() && visibility() === "auto" ? "auto" : "manual"}
       data-scroll-shadow-size={size()}
       data-slot="scroll-shadow"

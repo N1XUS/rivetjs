@@ -11,7 +11,7 @@ export function BreadcrumbSwitcher() {
   const project = signal<string | number | null>("web");
   return (
     <Breadcrumbs>
-      <Breadcrumbs.Item href="#">Acme</Breadcrumbs.Item>
+      <Breadcrumbs.Item href="#">Harbour</Breadcrumbs.Item>
       <Breadcrumbs.Item>
         {({ separator }) => (
           <>

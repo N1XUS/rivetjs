@@ -18,6 +18,7 @@
 // - the underlay keeps inline `position: fixed; inset: 0; z-index: 100` (behaviour styles, cdk rule).
 // - the PortalProvider container is resolved in the outer component (`useContext(PortalContext)`) and
 //   handed to `<Overlay>` (re-created overlays have no provider chain).
+// - `motion` / `origin` (Rivet): the dialog comes out of what was pressed (`./motion.ts`, loaded only by who imports it).
 // Deviations: `UNSTABLE_portalContainer` deleted (PortalProvider only, decision 12); `render` (RAC DOMRenderProps) replaces the ModalOverlay and Modal `<div>`s (inline stacking, `data-rv-overlay` and the underlay pointer-down stay);
 // the keyboard-deferred reveal (`runAfterKeyboard(() => setIsOpen(true))`) reveals on the first client
 // effect (the iOS keyboard module stays lazy).
@@ -36,7 +37,8 @@ import { createEnterAnimation, createExitAnimationState, watchExitAnimation, typ
 import { overlayPresence, type OverlayPresence } from "@rivetjs/kit/transition";
 import { DismissButton } from "../overlay/dismiss-button.tsx";
 import { modalOverlay, modalUnderlayPointerDown, type AriaModalOverlayProps } from "../overlay/modal-overlay.ts";
-import { OverlayTriggerStateContext } from "../overlay/contexts.ts";
+import { OverlayTriggerStateContext, PopoverContext, type PopoverContextValue } from "../overlay/contexts.ts";
+import { releaseFocus } from "../focus/focus-scope.tsx";
 import { PressResponderContext } from "../interactions/press.tsx";
 import { Overlay, PortalContext, type PortalMount } from "../portal/index.tsx";
 import { closeOverlay, createOverlayTriggerState, setOpen, type OverlayTriggerProps, type OverlayTriggerState } from "../state/overlays.ts";
@@ -51,9 +53,10 @@ import {
   type RenderProps,
   type SlotProps,
 } from "../slots/index.tsx";
-import { DialogContext, type DialogContextValue } from "../dialog/contexts.ts";
+import { DialogContext, dialogFolds, type DialogContextValue } from "../dialog/contexts.ts";
+import type { DialogMotion, DialogMotionController } from "./motion.ts";
 
-export type { OverlayTriggerState };
+export type { DialogMotion, OverlayTriggerState };
 
 export interface ModalRenderProps {
   /**
@@ -92,6 +95,16 @@ export interface ModalOverlayProps
   /** Callback when the modal starts exiting. Return a promise to indicate when the exit animation has completed. */
   onExit?: (element: HTMLElement) => void | Promise<void>;
   /**
+   * Moves the dialog when it opens and closes, instead of CSS animations: `attachDialogMotion` of `@rivetjs/cdk/modal/motion`. The overlay
+   * and the modal carry `data-motion` then. Your own CSS animation or transition on one of them wins, and the attribute goes. Read once.
+   */
+  motion?: DialogMotion;
+  /**
+   * What a dialog that is opened by code comes out of, and goes back into: `() => button`. Asked every time; `null`: it only rises a
+   * little. In a `DialogTrigger` it is the trigger.
+   */
+  origin?: () => Element | null | undefined;
+  /**
    * Whether to wait until the entry animation completes before hiding content outside the modal and moving focus into it.
    * @private
    */
@@ -113,6 +126,9 @@ interface InternalModalContextValue {
   /** The Modal's `onExit` (RA `onExitRef`): the overlay's exit animation of the modal element calls it. */
   onExit: { current?: (element: HTMLElement) => void | Promise<void> };
   state: OverlayTriggerState;
+  hasMotion: boolean;
+  /** The `motion` of the overlay: the modal is entering as long as it opens. */
+  enter: () => Promise<void> | undefined;
 }
 
 /** Props for the nearest `<ModalOverlay>` / `<Modal>` from a parent (RAC `ModalContext`). */
@@ -127,6 +143,10 @@ interface ResolvedOverlayProps {
   state: OverlayTriggerState;
   portal: PortalMount;
   dialogContext: ContextValue<DialogContextValue, HTMLElement>;
+  /** Opened by a DialogTrigger: what was pressed. */
+  trigger?: PopoverContextValue["triggerRef"];
+  /** Open from the start (`defaultOpen`, here or on the trigger): it is simply there the first time. */
+  first: { isThere: boolean };
   /** Standalone `<Modal>`: the props of the modal element (RAC `ModalContent {...otherProps}`). */
   modal?: ModalOverlayProps;
 }
@@ -157,6 +177,8 @@ export function Modal(props: ModalOverlayProps) {
         "isEntering",
         "isExiting",
         "shouldCloseOnInteractOutside",
+        "motion",
+        "origin",
       ]);
       const invalidProps = Object.keys(props).filter((key) => invalidSet.has(key));
       console.warn(`This modal is already wrapped in a ModalOverlay, props [${invalidProps.join(", ")}] should be placed on the ModalOverlay instead.`);
@@ -178,6 +200,8 @@ export function Modal(props: ModalOverlayProps) {
     isEntering,
     isExiting,
     shouldCloseOnInteractOutside,
+    motion,
+    origin,
     UNSTABLE_deferUntilEntered,
     UNSTABLE_overrideFocus,
     ...otherProps
@@ -191,6 +215,8 @@ export function Modal(props: ModalOverlayProps) {
     isEntering,
     isExiting,
     shouldCloseOnInteractOutside,
+    motion,
+    origin,
     UNSTABLE_deferUntilEntered,
     UNSTABLE_overrideFocus,
   };
@@ -206,6 +232,8 @@ const OVERLAY_KEYS = [
   "isEntering",
   "isExiting",
   "shouldCloseOnInteractOutside",
+  "motion",
+  "origin",
   "UNSTABLE_deferUntilEntered",
   "UNSTABLE_overrideFocus",
 ] as const;
@@ -227,10 +255,13 @@ function resolveOverlay(props: ModalOverlayProps, ref: RefValue<HTMLDivElement> 
   }
   const portal = useContext(PortalContext);
   const dialogContext = useContext(DialogContext);
+  const isTriggered = state === contextState;
+  const trigger = isTriggered ? (useContext(PopoverContext) as PopoverContextValue | null)?.triggerRef : undefined;
+  const first = { isThere: untrack(() => (isTriggered || props.defaultOpen === true) && state.isOpen()) };
   // Own binding site: on a resumed page the first open re-creates only the overlay.
   return (
     <span data-rv-overlay-anchor="" style={{ display: "contents" }}>
-      <ModalOverlayPresence props={props} ref={ref} state={state} portal={portal} dialogContext={dialogContext} modal={modal} />
+      <ModalOverlayPresence props={props} ref={ref} state={state} portal={portal} dialogContext={dialogContext} trigger={trigger} first={first} modal={modal} />
     </span>
   );
 }
@@ -284,6 +315,10 @@ function ModalOverlayPresence(resolved: ResolvedOverlayProps) {
 
 const OWNED = ["style", "onPointerDown"] as const;
 
+/** The end of both: what the app waits for and what the motion does. */
+const both = (given: void | Promise<void>, move: Promise<void> | undefined): void | Promise<void> =>
+  move ? Promise.all([given, move]).then(() => undefined) : given;
+
 function ModalOverlayInner(
   resolved: ResolvedOverlayProps & {
     overlayRef: Ref<HTMLDivElement>;
@@ -299,7 +334,42 @@ function ModalOverlayInner(
   },
 ) {
   const { props, state, overlayRef, modalRef, isExiting, modalExit, dialogContext, exits } = resolved;
-  watchExitAnimation(overlayRef, exits.overlay, exits.onOverlayExit);
+  const { motion } = props;
+  const move: { dialog?: DialogMotionController; takeBack?: () => void; isSeen?: boolean; isClosing?: boolean } = {};
+  // First: whatever focuses or shows the dialog finds it attached.
+  if (motion)
+    clientEffect(() => {
+      const overlay = overlayRef(),
+        element = modalRef();
+      if (!overlay || !element) return;
+      const { trigger, first } = resolved;
+      const dialog = untrack(() =>
+        motion(
+          { overlay, modal: element },
+          {
+            origin: () => untrack(() => props.origin?.() ?? ((typeof trigger === "function" ? trigger() : trigger) as Element | null | undefined)),
+            fold: () => dialogFolds.get(state),
+            isThere: first.isThere || isDrawn,
+          },
+        ),
+      );
+      move.dialog = dialog;
+      return () => {
+        move.dialog = undefined;
+        dialog.destroy();
+      };
+    });
+  watchExitAnimation(overlayRef, exits.overlay, (element) => {
+    const given = exits.onOverlayExit(element);
+    // Closed before it was shown: nothing moves.
+    if (!move.dialog || !(move.isSeen || resolved.first.isThere || isDrawn)) return given;
+    const way = move.dialog.close();
+    if (!way) return given;
+    move.isClosing = true;
+    // Focus goes back at once, not when the dialog is gone.
+    move.takeBack = releaseFocus(element);
+    return both(given, way);
+  });
   watchExitAnimation(modalRef, exits.modal, exits.onModalExit);
   // Motion token (`--rv-motion-spring`, `modalHooks.open`): registered by @rivetjs/ui's overlays; cdk alone pays nothing.
   // Read through the module object (by reference on resumed pages, never captured).
@@ -316,12 +386,31 @@ function ModalOverlayInner(
   // enter animation's not-ready hide: its effects may run before this one at load, which flashed the open overlay
   // hidden and left an empty `style=""` on the overlay / modal elements (resume fuzz `/modal-open`, ui `/drawer-open`).
   const isOpen = signal(typeof document === "undefined");
+  /** The server drew it open. */
+  const isDrawn = untrack(isOpen);
   clientEffect(() => {
     isOpen.set(true);
   });
   const onEnter = props.onEnter;
-  const enterFns = { onEnter: (element: HTMLElement) => onEnter?.(element) };
+  const enter = (): Promise<void> | undefined => {
+    if (!untrack(state.isOpen)) return undefined;
+    move.isSeen = true;
+    return move.dialog?.open();
+  };
+  const enterFns = { onEnter: (element: HTMLElement) => both(onEnter?.(element), enter()) };
   const entered = createEnterAnimation(overlayRef, isOpen, enterFns.onEnter);
+  // Opened again on its way out: it turns round.
+  if (motion)
+    clientEffect(() => {
+      if (!state.isOpen()) return;
+      dialogFolds.delete(state);
+      if (!move.isClosing) return;
+      move.isClosing = false;
+      untrack(() => {
+        void move.dialog?.open();
+        move.takeBack?.();
+      });
+    });
   const isEnteringProp = props.isEntering;
   const entering = () => entered() || !!read(isEnteringProp) || false;
   const isDeferred = () => deferUntilEntered && (!isOpen() || entering());
@@ -397,7 +486,16 @@ function ModalOverlayInner(
   const dom = globalDOMProps(props, OWNED);
   const onPointerDown = props.onPointerDown;
   const ref = mergeRefValues(overlayRef as RefValue<HTMLDivElement>, resolved.ref) as Ref<HTMLDivElement>;
-  const internal: InternalModalContextValue = { modalRef, isOpen, isExiting, isDismissable: props.isDismissable, onExit: modalExit, state };
+  const internal: InternalModalContextValue = {
+    modalRef,
+    isOpen,
+    isExiting,
+    isDismissable: props.isDismissable,
+    onExit: modalExit,
+    state,
+    hasMotion: !!motion,
+    enter,
+  };
   const modal = resolved.modal;
   const id = props.id,
     slot = props.slot ?? undefined;
@@ -418,6 +516,7 @@ function ModalOverlayInner(
     ref,
     "data-entering": () => dataBool(entering()),
     "data-exiting": () => dataBool(isExiting()),
+    "data-motion": dataBool(!!motion),
     onPointerDown: (event: PointerEvent) => {
       modalUnderlayPointerDown(event as never);
       onPointerDown?.(event as never);
@@ -441,6 +540,7 @@ function ModalOverlayInner(
         ref={ref}
         data-entering={dataBool(entering())}
         data-exiting={dataBool(isExiting())}
+        data-motion={dataBool(!!motion)}
         onPointerDown={(event) => {
           modalUnderlayPointerDown(event);
           onPointerDown?.(event);
@@ -477,10 +577,10 @@ function mergeDialogContext(
 /** The modal element (RAC `ModalContent`): render props, `data-entering` / `data-exiting`, DismissButton. */
 function ModalContent(input: { props: ModalOverlayProps; ctx: InternalModalContextValue }) {
   const { props, ctx } = input;
-  const { modalRef, isExiting, isDismissable, isOpen, state } = ctx;
+  const { modalRef, isExiting, isDismissable, isOpen, state, hasMotion } = ctx;
   const ref = mergeRefValues(modalRef as RefValue<HTMLDivElement>, props.ref) as Ref<HTMLDivElement>;
   const onEnter = props.onEnter;
-  const enterFns = { onEnter: (element: HTMLElement) => onEnter?.(element) };
+  const enterFns = { onEnter: (element: HTMLElement) => both(onEnter?.(element), ctx.enter?.()) };
   const entering = createEnterAnimation(modalRef, isOpen, enterFns.onEnter);
   // RA: `onExitRef.current = props.onExit` (layout effect) — the overlay's exit animation of this element calls it.
   ctx.onExit.current = props.onExit;
@@ -503,6 +603,7 @@ function ModalContent(input: { props: ModalOverlayProps; ctx: InternalModalConte
       "data-rv-overlay": "",
       "data-entering": () => dataBool(entering()),
       "data-exiting": () => dataBool(isExiting()),
+      "data-motion": dataBool(!!hasMotion),
       children: () => [
         typeof isDismissable === "function" ? (
           <Show when={isDismissable}>{() => <DismissButton onDismiss={() => closeOverlay(state)} />}</Show>
@@ -525,6 +626,7 @@ function ModalContent(input: { props: ModalOverlayProps; ctx: InternalModalConte
       data-rv-overlay=""
       data-entering={dataBool(entering())}
       data-exiting={dataBool(isExiting())}
+      data-motion={dataBool(!!hasMotion)}
     >
       {typeof isDismissable === "function" ? (
         // Live props (P5): a live `isDismissable` shows / hides the DismissButton.

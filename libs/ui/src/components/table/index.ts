@@ -1,6 +1,6 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/table/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof TableX>` → the parts' prop types (default-element types for the generic dom parts);
-// `@heroui/styles` → vendored `styles/`.
+import { TableColumnResizer, TableResizableContainer } from "./column-width.tsx";
+import { TableLoadMoreContent, TableLoadMoreItem } from "./load-more.tsx";
 import type {
   TableBodyProps,
   TableCellProps,
@@ -17,28 +17,22 @@ import type {
   TableRowProps,
   TableScrollContainerDivProps,
   TableSortableColumnHeaderProps,
-} from "./table.tsx";
+} from "./props.ts";
+import { TableSortableColumnHeader } from "./sort-header.tsx";
 import {
   TableBody,
   TableCell,
   TableCollection,
   TableColumn,
-  TableColumnResizer,
   TableContent,
   TableFooter,
   TableHeader,
-  TableLoadMoreContent,
-  TableLoadMoreItem,
-  TableResizableContainer,
   TableRoot,
   TableRow,
   TableScrollContainer,
-  TableSortableColumnHeader,
 } from "./table.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Rows and columns, to read, or to sort, choose and change. */
 export const Table = Object.assign(TableRoot, {
   Body: TableBody,
   Cell: TableCell,
@@ -57,6 +51,7 @@ export const Table = Object.assign(TableRoot, {
   SortableColumnHeader: TableSortableColumnHeader,
 });
 
+/** The props of all parts by name, such as `Table["RowProps"]`. */
 export type Table = {
   Props: TableRootDivProps;
   RootProps: TableRootDivProps;
@@ -64,7 +59,7 @@ export type Table = {
   ContentProps: TableContentProps;
   HeaderProps: TableHeaderProps;
   ColumnProps: TableColumnProps;
-  /** Rivet auto form: one entry of the root's `columns`. */
+  /** One entry in the `columns` of a table that is made of data. */
   ColumnDef: TableColumnDef;
   ColumnResizerProps: TableColumnResizerProps;
   BodyProps: TableBodyProps;
@@ -77,9 +72,6 @@ export type Table = {
   SortableColumnHeaderProps: TableSortableColumnHeaderProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   TableRoot,
   TableScrollContainer,
@@ -116,11 +108,8 @@ export type {
   TableResizableContainerProps,
   TableSortableColumnHeaderProps,
   TableSortDirection,
-} from "./table.tsx";
+} from "./props.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { tableVariants } from "../../../styles/src/components/table/index.ts";
 
 export type { TableVariants } from "../../../styles/src/components/table/index.ts";

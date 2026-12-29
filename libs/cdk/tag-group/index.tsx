@@ -28,6 +28,7 @@
 import { DEV } from "#dev";
 import { computed, createContext, signal, untrack, useContext, type Signal } from "@rivetjs/reactivity";
 import { Show, clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
+import type { RowsChange } from "../list-motion/index.ts";
 import { buildCollection, ItemNode } from "../collections/base.ts";
 import {
   Collection,
@@ -294,6 +295,11 @@ export interface TagListProps<T = object>
   /** Provides content to display when there are no items in the tag list. */
   renderEmptyState?: (props: TagListRenderProps) => unknown;
   ref?: RefValue<HTMLDivElement>;
+  /**
+   * Rivet: called right before the tags of `items` change. Hand it to `before` of `attachWrapMotion` (`@rivetjs/cdk/list-motion/wrap`)
+   * and the tags move to their new places.
+   */
+  beforeRowsChange?: ((change: RowsChange) => void) | undefined;
 }
 
 /** RAC `TagListContext` (the TagList's own props; RAC also passes useTagGroup's gridProps through it). */
@@ -400,6 +406,19 @@ export function TagList<T extends object>(inProps: TagListProps<T>) {
   const dom = globalDOMProps(props, ["onMouseDown", "style"]);
   const gridEl = createRef<HTMLDivElement>();
   const rootRef = mergeRefValues<HTMLDivElement>(ref, gridEl);
+  const beforeRowsChange = props.beforeRowsChange;
+  const beforeRows = beforeRowsChange
+    ? (): void => {
+        const rows = untrack(gridEl);
+        if (rows) untrack(() => beforeRowsChange({ rows }));
+      }
+    : undefined;
+  // The last tag makes room for the empty state: that takes the whole list out, its rows are not asked.
+  const hasTags = (): boolean => {
+    const isThere = !(renderEmptyState && isEmpty());
+    if (!isThere) beforeRows?.();
+    return isThere;
+  };
   // After the items changed: focused-key reset + focus restoration (useListState / useTagGroup effects).
   const cache: { items?: ICollection<Node<T>> } = {};
   // Item changes come from the group's own events or a write its render reads (a wake adopts it): no trigger (CEFF 2026-10-28).
@@ -467,8 +486,8 @@ export function TagList<T extends object>(inProps: TagListProps<T>) {
       onBlur: (e: FocusEvent) => focusStateBlur(ring, e as never),
       children: () => (
         <Provider values={[[SharedElementContext, sharedElements]]}>
-          <Show when={() => !(renderEmptyState && isEmpty())}>
-            {() => (customRenderer ?? DefaultCollectionRenderer).CollectionRoot({ collection: null, content, idScope }) as never}
+          <Show when={hasTags}>
+            {() => (customRenderer ?? DefaultCollectionRenderer).CollectionRoot({ collection: null, content, idScope, beforeRows }) as never}
           </Show>
           <Show when={() => !!renderEmptyState && isEmpty()}>{() => renderEmptyState!(values) as never}</Show>
         </Provider>
@@ -530,8 +549,8 @@ export function TagList<T extends object>(inProps: TagListProps<T>) {
       >
         {/* RAC: the tags share one SharedElementTransition scope (a SelectionIndicator animates between them). */}
         <Provider values={[[SharedElementContext, sharedElements]]}>
-          <Show when={() => !(renderEmptyState && isEmpty())}>
-            {() => (customRenderer ?? DefaultCollectionRenderer).CollectionRoot({ collection: null, content, idScope }) as never}
+          <Show when={hasTags}>
+            {() => (customRenderer ?? DefaultCollectionRenderer).CollectionRoot({ collection: null, content, idScope, beforeRows }) as never}
           </Show>
           <Show when={() => !!renderEmptyState && isEmpty()}>{() => renderEmptyState!(values) as never}</Show>
         </Provider>

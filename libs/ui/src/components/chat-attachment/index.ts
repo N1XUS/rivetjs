@@ -1,31 +1,26 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): chat attachments, groups and the picker / dropzone; feature set inspired
-// by commercial UI kits' public ChatAttachment docs, independent implementation (see `chat-attachment.tsx`).
+import { ChatAttachmentRoot } from "./attachment.tsx";
+import type { ChatAttachmentRootProps } from "./attachment.tsx";
 import {
-  ChatAttachmentGroup,
-  ChatAttachmentIcon,
-  ChatAttachmentInfo,
   ChatAttachmentInputDropzone,
   ChatAttachmentInputRoot,
   ChatAttachmentInputTrigger,
-  ChatAttachmentName,
-  ChatAttachmentPreview,
-  ChatAttachmentRemove,
-  ChatAttachmentRoot,
-  ChatAttachmentSize,
-} from "./chat-attachment.tsx";
+} from "./input.tsx";
 import type {
-  ChatAttachmentGroupProps,
   ChatAttachmentInputDropzoneProps,
   ChatAttachmentInputRootProps,
   ChatAttachmentInputTriggerProps,
-  ChatAttachmentPartProps,
-  ChatAttachmentRemoveProps,
-  ChatAttachmentRootProps,
-} from "./chat-attachment.tsx";
+} from "./input.tsx";
+import {
+  ChatAttachmentIcon,
+  ChatAttachmentInfo,
+  ChatAttachmentName,
+  ChatAttachmentPreview,
+  ChatAttachmentRemove,
+  ChatAttachmentSize,
+} from "./parts.tsx";
+import type { ChatAttachmentPartProps, ChatAttachmentRemoveProps } from "./parts.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Components
- * -----------------------------------------------------------------------------------------------*/
+/** One file of a prompt or a message. */
 export const ChatAttachment = Object.assign(ChatAttachmentRoot, {
   Root: ChatAttachmentRoot,
   Preview: ChatAttachmentPreview,
@@ -36,6 +31,7 @@ export const ChatAttachment = Object.assign(ChatAttachmentRoot, {
   Remove: ChatAttachmentRemove,
 });
 
+/** The props of the parts of a file by name. */
 export type ChatAttachment = {
   Props: ChatAttachmentRootProps;
   RootProps: ChatAttachmentRootProps;
@@ -43,12 +39,14 @@ export type ChatAttachment = {
   RemoveProps: ChatAttachmentRemoveProps;
 };
 
+/** Lets people pick files and drop them on a field. */
 export const ChatAttachmentInput = Object.assign(ChatAttachmentInputRoot, {
   Root: ChatAttachmentInputRoot,
   Trigger: ChatAttachmentInputTrigger,
   Dropzone: ChatAttachmentInputDropzone,
 });
 
+/** The props of what picks and drops files, by name. */
 export type ChatAttachmentInput = {
   Props: ChatAttachmentInputRootProps;
   RootProps: ChatAttachmentInputRootProps;
@@ -56,42 +54,13 @@ export type ChatAttachmentInput = {
   DropzoneProps: ChatAttachmentInputDropzoneProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Components
- * -----------------------------------------------------------------------------------------------*/
-export {
-  inferChatAttachmentFileKind,
-  formatChatAttachmentSize,
-  ChatAttachmentRoot,
-  ChatAttachmentPreview,
-  ChatAttachmentIcon,
-  ChatAttachmentInfo,
-  ChatAttachmentName,
-  ChatAttachmentSize,
-  ChatAttachmentRemove,
-  ChatAttachmentGroup,
-  ChatAttachmentInputRoot,
-  ChatAttachmentInputTrigger,
-  ChatAttachmentInputDropzone,
-} from "./chat-attachment.tsx";
-export type {
-  ChatAttachmentMediaType,
-  ChatAttachmentFileKind,
-  ChatAttachmentRootProps,
-  ChatAttachmentRootProps as ChatAttachmentProps,
-  ChatAttachmentPartProps,
-  ChatAttachmentRemoveProps,
-  ChatAttachmentGroupProps,
-  ChatAttachmentInputRootProps,
-  ChatAttachmentInputRootProps as ChatAttachmentInputProps,
-  ChatAttachmentInputTriggerProps,
-  ChatAttachmentInputDropzoneProps,
-  ChatAttachmentDropzoneRenderProps,
-} from "./chat-attachment.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { chatAttachmentVariants } from "../../../styles/src/components/chat-attachment/index.ts";
-
 export type { ChatAttachmentVariants } from "../../../styles/src/components/chat-attachment/index.ts";
+export * from "./attachment.tsx";
+export type { ChatAttachmentRootProps as ChatAttachmentProps } from "./attachment.tsx";
+export { formatChatAttachmentSize, inferChatAttachmentFileKind } from "./file-kind.ts";
+export type { ChatAttachmentFileKind, ChatAttachmentMediaType } from "./file-kind.ts";
+export * from "./group.tsx";
+export * from "./input.tsx";
+export type { ChatAttachmentInputRootProps as ChatAttachmentInputProps } from "./input.tsx";
+export * from "./parts.tsx";

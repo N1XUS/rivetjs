@@ -66,9 +66,9 @@ Pass a two-way `Signal<string[]>` as `value`: the group writes the new selection
 
 ::example{id=checkbox-button-group-disabled}
 
-### Grid Layout
+### Layout
 
-`layout="grid"` lays the cards out in equal columns (auto-fill, 12rem minimum); set your own `grid-cols-*` on `class` for a fixed count.
+`layout="inline"` (the default) puts short choices side by side in equal columns. Set `grid-cols-*` on `class` for a fixed count, or `--checkbox-button-group-column` for another narrowest column. `layout="block"` puts longer choices one under another over the full width, with the mark on the middle line.
 
 ::example{id=checkbox-button-group-grid}
 
@@ -110,7 +110,7 @@ Put a [`PressableFeedback.Ripple`](pressable-feedback.md#standalone-ripple) firs
 
 Rivet-authored, in the vendored format (`@rivetjs/ui/styles` includes them):
 
-- `.checkbox-button-group` - The group. Modifiers `.checkbox-button-group--flex` (wrapping row) / `.checkbox-button-group--grid` (equal columns). The group `Label`, `Description` and `FieldError` span the full row.
+- `.checkbox-button-group` - The group. Modifiers `.checkbox-button-group--inline` (equal columns) / `.checkbox-button-group--block` (full-width rows). The group `Label`, `Description` and `FieldError` span the full row.
 - `.checkbox-button-group__field` - The item wrapper (stretches the card in its cell).
 - `.checkbox-button-group__item` - The card (`label`): surface, border, hover tint, accent border + ring when selected, focus ring on keyboard focus, disabled.
 - `.checkbox-button-group__indicator` - Corner mark (a box with a check icon); with custom children only positioned and tinted.
@@ -128,17 +128,17 @@ See the [full module API](/api/rivetjs/ui/checkbox-button-group/) for every name
 
 ### CheckboxButtonGroup
 
-| Prop           | Type                             | Default  | Description                                 |
-| -------------- | -------------------------------- | -------- | ------------------------------------------- |
-| `layout`       | `"flex"` \| `"grid"`             | `"flex"` | Card layout                                 |
-| `value`        | `string[] \| Signal<string[]>`   | -        | Selection (controlled; a Signal is two-way) |
-| `defaultValue` | `string[]`                       | -        | Initial selection (uncontrolled)            |
-| `onChange`     | `(value: string[]) => void`      | -        | Called with the new selection               |
-| `name`         | `string`                         | -        | Form field name                             |
-| `isDisabled`   | `boolean \| (() => boolean)`     | `false`  | Disables every card                         |
-| `isRequired`   | `boolean \| (() => boolean)`     | `false`  | Required (native validation)                |
-| `isInvalid`    | `boolean \| (() => boolean)`     | `false`  | Invalid state                               |
-| `class`        | `string` \| render-prop function | -        | Additional CSS classes                      |
+| Prop           | Type                             | Default    | Description                                             |
+| -------------- | -------------------------------- | ---------- | ------------------------------------------------------- |
+| `layout`       | `"inline"` \| `"block"`          | `"inline"` | Equal columns side by side, or rows over the full width |
+| `value`        | `string[] \| Signal<string[]>`   | -          | Selection (controlled; a Signal is two-way)             |
+| `defaultValue` | `string[]`                       | -          | Initial selection (uncontrolled)                        |
+| `onChange`     | `(value: string[]) => void`      | -          | Called with the new selection                           |
+| `name`         | `string`                         | -          | Form field name                                         |
+| `isDisabled`   | `boolean \| (() => boolean)`     | `false`    | Disables every card                                     |
+| `isRequired`   | `boolean \| (() => boolean)`     | `false`    | Required (native validation)                            |
+| `isInvalid`    | `boolean \| (() => boolean)`     | `false`    | Invalid state                                           |
+| `class`        | `string` \| render-prop function | -          | Additional CSS classes                                  |
 
 ### CheckboxButtonGroup.Item
 

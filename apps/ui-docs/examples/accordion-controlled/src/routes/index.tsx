@@ -11,20 +11,19 @@ export const head = { title: "Accordion: Controlled" };
 // #region demo
 const items = [
   {
-    content: "Learn the basics of Rivet UI and how to integrate it into your Rivet app. This section covers installation, setup, and your first component.",
+    content: "Install the package, import the stylesheet and put the first component on a page.",
     id: "getting-started",
-    title: "Getting Started",
+    title: "Getting started",
   },
   {
-    content:
-      "Understand the fundamental concepts behind Rivet UI, including the compound component pattern, styling with Tailwind CSS, and accessibility features.",
+    content: "Components are made of parts. Each part takes classes, and keys and labels are built in.",
     id: "core-concepts",
-    title: "Core Concepts",
+    title: "Core concepts",
   },
   {
-    content: "Explore advanced features like custom variants, theme customization, and integration with other libraries in your React ecosystem.",
+    content: "Own variants, own themes, and parts that you draw yourself.",
     id: "advanced-usage",
-    title: "Advanced Usage",
+    title: "Advanced usage",
   },
 ];
 

@@ -13,7 +13,7 @@ export function WithSubmenus() {
         Share
       </Button>
       <Dropdown.Menu onAction={(key) => console.log(`Selected: ${key}`)}>
-        <Dropdown.Item id="copy-link">Copy Link</Dropdown.Item>
+        <Dropdown.Item id="copy-link">Copy link</Dropdown.Item>
         <Dropdown.Item id="facebook">Facebook</Dropdown.Item>
         <Dropdown.Item id="twitter" textValue="Twitter">
           X / Twitter

@@ -1,26 +1,12 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/date-picker/date-picker.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components` → `@rivetjs/cdk` (`date-picker` `DatePicker`, `button`,
-//   `popover`); `@heroui/styles` → vendored `styles/`.
-// - `DatePickerContext` carries plain data `{ inPicker: true }` instead of the tv `slots` object + `triggerRef` (`datePickerVariants` has
-//   no variants: one module-level slots object): resumable token `rv-ui-date-picker`, default `{}` → parts outside a `DatePicker` get only
-//   the caller's `class` (= upstream `slots?.x`).
-// - Focus restore (upstream: a window keydown listener while open + `triggerRef.current.focus()` in a frame after a keyboard close): the
-//   listener (module-level `onGlobalKeyDown` + `restore` flag) is added / removed in the wrapped `onOpenChange` (inline: browser
-//   globals only in handlers); the trigger is found by its cdk id (`<picker id>-button`), so the root
-//   passes an `id` (the caller's, else `createId()` in a keyed signal: a resumed page reuses the server's id, FACTS-GAP).
-//   Module-level flag (one open picker at a time).
-// - `data-required`: set by the cdk picker root itself (RAC sets it too). Children: passed through (the cdk root calls a render function).
-// - Date props (`value`, `defaultValue`, `minValue`, `maxValue`, `placeholderValue`) reach the cdk picker as strings
-//   (`../../utils/date-value.ts`); a controlled `value` is a Signal of the string form (cdk).
-// - `TriggerIndicator` default icon: upstream inline `IconCalendar` svg → lucide `Calendar` (1em).
-// - `SurfaceContext` `{ variant: "default" }` is provided around the cdk `Popover` (its lazy children render inside it).
-// - Live `class` → a render-prop class function for the cdk part; static `class` stays a string.
 import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
 import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@rivetjs/cdk/button";
 import type { DateValue } from "@rivetjs/cdk/date";
 import { DatePicker as DatePickerPrimitive } from "@rivetjs/cdk/date-picker";
-import type { DatePickerProps as DatePickerPrimitiveProps, DatePickerRenderProps } from "@rivetjs/cdk/date-picker";
+import type {
+  DatePickerProps as DatePickerPrimitiveProps,
+  DatePickerRenderProps,
+} from "@rivetjs/cdk/date-picker";
 import { resumedId } from "@rivetjs/cdk/id";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
@@ -37,55 +23,69 @@ import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.
 import { dateProps } from "../../utils/date-value.ts";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
+import { openFromField } from "../../utils/field-motion.ts";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import { SurfaceContext } from "../surface/index.ts";
+import { useReturnFocus } from "./return-focus.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
 
+/**
+ * The props that hold dates. They go on as text, since a date object cannot be sent with a page from the
+ * server.
+ */
 const DATE_KEYS = ["value", "defaultValue", "minValue", "maxValue", "placeholderValue"] as const;
 
-/* -------------------------------------------------------------------------------------------------
- * DatePicker Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the root shares with the parts inside. Empty for parts that stand outside of a `DatePicker`. */
 type DatePickerContext = {
-  /** Rivet: set by `DatePicker` (upstream: `slots` + `triggerRef`). */
+  /** Set inside of a `DatePicker`: parts outside of one take only the classes of the app. */
   inPicker?: boolean;
 };
 
+/** Connects the root with the button and the panel inside. */
 const DatePickerContext = createContext<DatePickerContext>({});
 
+/** The functions that give the class of each part. */
 type DatePickerSlots = ReturnType<typeof datePickerVariants>;
+/** The classes of all parts, made once for the first picker of the page. */
 let SLOTS: DatePickerSlots | undefined;
-/** Upstream `use(DatePickerContext).slots`: `datePickerVariants()` inside a `DatePicker`, `undefined` outside. */
-const slotsOf = (context: DatePickerContext): DatePickerSlots | undefined => (context.inPicker ? (SLOTS ??= datePickerVariants()) : undefined);
+/** Gives a part its classes, or `undefined` when it stands outside of a `DatePicker`. */
+const slotsOf = (context: DatePickerContext): DatePickerSlots | undefined =>
+  context.inPicker ? (SLOTS ??= datePickerVariants()) : undefined;
+/** The classes for the root itself, which is never outside. */
 const rootSlots = (): DatePickerSlots => (SLOTS ??= datePickerVariants());
 
+/** What every `DatePicker` shares, the same for all because it has no choices. */
 const ROOT_CONTEXT: DatePickerContext = { inPicker: true };
 const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
 
-/* -------------------------------------------------------------------------------------------------
- * Focus restore (upstream: `shouldRestoreFocusToTriggerRef` + a window keydown listener while open)
- * -----------------------------------------------------------------------------------------------*/
-/** Set by keyboard input while a picker is open; read (and reset) when it closes. */
-export const restore = { pending: false };
-export function onGlobalKeyDown(event: KeyboardEvent): void {
-  if (!event.metaKey && !event.ctrlKey && !event.altKey) restore.pending = true;
-}
-
-/* -------------------------------------------------------------------------------------------------
- * DatePicker Root
- * -----------------------------------------------------------------------------------------------*/
-interface DatePickerRootProps<T extends DateValue = DateValue> extends DatePickerPrimitiveProps<T>, DatePickerVariants {
+/** Props of the whole picker: which date is chosen, which can be, and whether the calendar is open. */
+interface DatePickerRootProps<T extends DateValue = DateValue>
+  extends DatePickerPrimitiveProps<T>, DatePickerVariants {
+  /** The id of the field. The button gets it with `-button` at the end. @default one of our own */
   id?: string;
 }
 
+/**
+ * The whole picker. It keeps the date for the field and the calendar, and knows whether the calendar is open.
+ */
 function DatePickerRoot<T extends DateValue = DateValue>(props: DatePickerRootProps<T>): JSX.Element {
-  const [local, rest] = splitLive(props as DatePickerRootProps, ["children", "class", "id", "onOpenChange", ...DATE_KEYS]);
+  const [local, rest] = splitLive(props as DatePickerRootProps, [
+    "children",
+    "class",
+    "id",
+    "onOpenChange",
+    ...DATE_KEYS,
+  ]);
   const id = (local.id as string | undefined) ?? resumedId();
-  const triggerId = id + "-button";
+  const returnFocus = useReturnFocus(id + "-button");
   const onOpenChange = local.onOpenChange;
   const base = rootSlots().base();
+  /** The class of the picker, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, base);
-  const cls = hasLiveProp(local, ["class"]) ? (values: DatePickerRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: DatePickerRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  /** The picker with its parts, made inside the provider because JSX makes its elements at once. */
   const content = () => (
     <DatePickerPrimitive
       data-slot="date-picker"
@@ -94,13 +94,7 @@ function DatePickerRoot<T extends DateValue = DateValue>(props: DatePickerRootPr
       id={id}
       class={cls as never}
       onOpenChange={(isOpen: boolean) => {
-        // Upstream: track keyboard input while open; after a keyboard close, focus the trigger in a frame.
-        if (isOpen) window.addEventListener("keydown", onGlobalKeyDown, true);
-        else {
-          window.removeEventListener("keydown", onGlobalKeyDown, true);
-          if (restore.pending) window.requestAnimationFrame(() => document.getElementById(triggerId)?.focus());
-        }
-        restore.pending = false;
+        returnFocus(isOpen);
         onOpenChange?.(isOpen);
       }}
     >
@@ -115,17 +109,19 @@ function DatePickerRoot<T extends DateValue = DateValue>(props: DatePickerRootPr
   );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * DatePicker Trigger
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button that opens the calendar. Give it an `aria-label` when it holds only an icon. */
 interface DatePickerTriggerProps extends ButtonPrimitiveProps {}
 
+/** The button in the field that opens the calendar, as a rule in the `Suffix`. */
 const DatePickerTrigger = (props: DatePickerTriggerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(DatePickerContext);
   const trigger = slotsOf(context)?.trigger();
+  /** The class of the button, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, trigger);
-  const cls = hasLiveProp(local, ["class"]) ? (values: ButtonRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
+    : classOf();
 
   return (
     <ButtonPrimitive data-slot="date-picker-trigger" {...(rest as object)} class={cls as never}>
@@ -134,17 +130,21 @@ const DatePickerTrigger = (props: DatePickerTriggerProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * DatePicker Trigger Indicator
- * -----------------------------------------------------------------------------------------------*/
-interface DatePickerTriggerIndicatorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of the icon in the button, whatever element it is drawn as. */
+interface DatePickerTriggerIndicatorProps<
+  E extends keyof JSX.IntrinsicElements = "span",
+> extends DOMRenderProps<E, undefined> {
+  /** An icon of yours in place of the calendar. @default a calendar */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `DatePickerTriggerIndicator` props for the default element (`span`). */
-type DatePickerTriggerIndicatorSpanProps = DatePickerTriggerIndicatorProps & Omit<JSX.IntrinsicElements["span"], keyof DatePickerTriggerIndicatorProps>;
+/** Props of the icon that is drawn as a `span`, the default. */
+type DatePickerTriggerIndicatorSpanProps = DatePickerTriggerIndicatorProps &
+  Omit<JSX.IntrinsicElements["span"], keyof DatePickerTriggerIndicatorProps>;
 
+/** The icon in the button that opens the calendar. Screen readers skip it. */
 const DatePickerTriggerIndicator = <E extends keyof JSX.IntrinsicElements = "span">(
   props: DatePickerTriggerIndicatorProps<E> & JSX.IntrinsicElements[E],
 ): JSX.Element => {
@@ -163,22 +163,40 @@ const DatePickerTriggerIndicator = <E extends keyof JSX.IntrinsicElements = "spa
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * DatePicker Popover
- * -----------------------------------------------------------------------------------------------*/
-interface DatePickerPopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+/** Props of the panel with the calendar, which opens at the field. */
+interface DatePickerPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
+  /** What stands in the panel, as a rule a `Calendar`. */
   children: Content;
+  /**
+   * The panel comes out of the field and goes back into it, and the picked date changes the field with
+   * motion. `false`: a short fade, as styles alone can do it. Read once.
+   * @default true
+   */
+  isAnimated?: boolean;
 }
 
+/** The panel with the calendar. It comes out of the field, below it unless `placement` says otherwise. */
 const DatePickerPopover = (props: DatePickerPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(DatePickerContext);
   const popover = slotsOf(context)?.popover();
-  const classOf = () => composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
+  /** The class of the panel, ours and the app's together. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  /** The panel, made inside the provider: a `Card` or an `Accordion` in it knows it is on a surface. */
   const content = () => (
-    <PopoverPrimitive {...(rest as object)} class={cls as never} data-slot="date-picker-popover" placement={local.placement ?? "bottom"}>
+    <PopoverPrimitive
+      shouldPush
+      {...(rest as object)}
+      class={cls as never}
+      data-slot="date-picker-popover"
+      motion={local.isAnimated === false ? undefined : openFromField}
+      placement={local.placement ?? "bottom"}
+    >
       {local.children}
     </PopoverPrimitive>
   );
@@ -190,9 +208,17 @@ const DatePickerPopover = (props: DatePickerPopoverProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
-export { DatePickerContext, DatePickerRoot, DatePickerTrigger, DatePickerTriggerIndicator, DatePickerPopover };
+export {
+  DatePickerContext,
+  DatePickerRoot,
+  DatePickerTrigger,
+  DatePickerTriggerIndicator,
+  DatePickerPopover,
+};
 
-export type { DatePickerRootProps, DatePickerTriggerProps, DatePickerTriggerIndicatorProps, DatePickerPopoverProps };
+export type {
+  DatePickerRootProps,
+  DatePickerTriggerProps,
+  DatePickerTriggerIndicatorProps,
+  DatePickerPopoverProps,
+};

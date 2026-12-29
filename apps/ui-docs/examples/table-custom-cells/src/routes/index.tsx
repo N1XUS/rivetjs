@@ -8,11 +8,9 @@ import { Button } from "@rivetjs/ui/button";
 import { Checkbox } from "@rivetjs/ui/checkbox";
 import { Chip } from "@rivetjs/ui/chip";
 import { Table } from "@rivetjs/ui/table";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
-import avatarOrangeImage from "../assets/avatar-orange.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
-import avatarRedImage from "../assets/avatar-red.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
+import omarPhoto from "../assets/avatar-person-3.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
 
 export const head = { title: "Table: Custom Cells" };
 
@@ -20,7 +18,7 @@ export const head = { title: "Table: Custom Cells" };
 interface User {
   id: number;
   name: string;
-  image_url: string;
+  image_url?: string;
   role: string;
   status: "Active" | "Inactive" | "On Leave";
   email: string;
@@ -34,41 +32,39 @@ const statusColorMap: Record<string, "success" | "danger" | "warning"> = {
 
 const users: User[] = [
   {
-    email: "kate@acme.com",
+    email: "kate@example.com",
     id: 4586932,
-    image_url: avatarRedImage.src,
+    image_url: marthaPhoto.src,
     name: "Kate Moore",
     role: "Chief Executive Officer",
     status: "Active",
   },
   {
-    email: "john@acme.com",
+    email: "john@example.com",
     id: 5273849,
-    image_url: avatarGreenImage.src,
+    image_url: omarPhoto.src,
     name: "John Smith",
     role: "Chief Technology Officer",
     status: "Active",
   },
   {
-    email: "sara@acme.com",
+    email: "sara@example.com",
     id: 7492836,
-    image_url: avatarBlueImage.src,
+    image_url: nadiaPhoto.src,
     name: "Sara Johnson",
     role: "Chief Marketing Officer",
     status: "On Leave",
   },
   {
-    email: "michael@acme.com",
+    email: "michael@example.com",
     id: 8293746,
-    image_url: avatarPurpleImage.src,
     name: "Michael Brown",
     role: "Chief Financial Officer",
     status: "Active",
   },
   {
-    email: "emily@acme.com",
+    email: "emily@example.com",
     id: 1234567,
-    image_url: avatarOrangeImage.src,
     name: "Emily Davis",
     role: "Product Manager",
     status: "Inactive",

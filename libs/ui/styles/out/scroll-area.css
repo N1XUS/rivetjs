@@ -22,14 +22,8 @@
   }
 
   .scroll-area__viewport:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .scroll-area__scrollbar {
@@ -62,18 +56,20 @@
     flex-direction: column;
   }
 
-  .scroll-area__scrollbar:hover {
-    background-color: var(--foreground);
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
+  @media (hover: hover) {
     .scroll-area__scrollbar:hover {
-      background-color: color-mix(in oklch, var(--foreground) 5%, transparent);
+      background-color: var(--foreground);
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .scroll-area__scrollbar:hover {
+        background-color: color-mix(in oklch, var(--foreground) 5%, transparent);
+      }
     }
   }
 
   .scroll-area__scrollbar[data-state="visible"] {
-    animation: enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+    animation: ui-enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--motion-state-duration);
     transition-duration: var(--motion-state-duration);
     --tw-ease: var(--motion-state-ease);
@@ -82,7 +78,7 @@
   }
 
   .scroll-area__scrollbar[data-state="hidden"] {
-    animation: exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+    animation: ui-exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--motion-state-duration);
     transition-duration: var(--motion-state-duration);
     --tw-ease: var(--motion-state-ease);
@@ -133,13 +129,15 @@
     left: 50%;
   }
 
-  .scroll-area__scrollbar:hover > .scroll-area__thumb {
-    background-color: var(--foreground);
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
+  @media (hover: hover) {
     .scroll-area__scrollbar:hover > .scroll-area__thumb {
-      background-color: color-mix(in oklch, var(--foreground) 25%, transparent);
+      background-color: var(--foreground);
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .scroll-area__scrollbar:hover > .scroll-area__thumb {
+        background-color: color-mix(in oklch, var(--foreground) 25%, transparent);
+      }
     }
   }
 
@@ -157,67 +155,22 @@
     background-color: var(--scrollbar-track);
   }
 }
-@keyframes enter {
+@keyframes ui-enter {
   from {
     opacity: var(--tw-enter-opacity, 1);
     transform: translate3d(var(--tw-enter-translate-x, 0),var(--tw-enter-translate-y, 0),0)scale3d(var(--tw-enter-scale, 1),var(--tw-enter-scale, 1),var(--tw-enter-scale, 1))rotate(var(--tw-enter-rotate, 0));
-    filter: blur(var(--tw-enter-blur, 0));
   }
 }
-@keyframes exit {
+@keyframes ui-exit {
   to {
     opacity: var(--tw-exit-opacity, 1);
     transform: translate3d(var(--tw-exit-translate-x, 0),var(--tw-exit-translate-y, 0),0)scale3d(var(--tw-exit-scale, 1),var(--tw-exit-scale, 1),var(--tw-exit-scale, 1))rotate(var(--tw-exit-rotate, 0));
-    filter: blur(var(--tw-exit-blur, 0));
   }
 }
 @property --tw-outline-style {
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }
 @property --tw-animation-duration {
   syntax: "*";

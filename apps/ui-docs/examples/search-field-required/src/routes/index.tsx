@@ -13,7 +13,7 @@ export function Required() {
         <Label>Search</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Search..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>
@@ -21,7 +21,7 @@ export function Required() {
         <Label>Search query</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-[280px]" placeholder="Enter search query..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
         <Description>Minimum 3 characters required</Description>

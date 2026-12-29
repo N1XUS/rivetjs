@@ -543,6 +543,25 @@ describe("live props: class / style / children of render-props parts and text pa
   });
 });
 
+describe("live props: the current link", () => {
+  it("Link aria-current / data-current follow the route in place", () => {
+    const isHere = signal(false);
+    const root = mount(() => (
+      <Link href="#x" aria-current={isHere() ? "page" : undefined}>
+        Home
+      </Link>
+    ));
+    const link = root.querySelector("a")!;
+    expect(link.hasAttribute("aria-current")).toBe(false);
+    isHere.set(true);
+    expect(link.getAttribute("aria-current")).toBe("page");
+    expect(link.hasAttribute("data-current")).toBe(true);
+    isHere.set(false);
+    expect(link.hasAttribute("aria-current")).toBe(false);
+    expect(root.querySelector("a")).toBe(link);
+  });
+});
+
 describe("live props: forwarded two-way Signal", () => {
   it("isSelected={sig} through a wrapper's getter stays two-way (ui Checkbox)", () => {
     const sig = signal(false);

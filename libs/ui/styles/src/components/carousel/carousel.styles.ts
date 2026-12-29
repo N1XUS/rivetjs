@@ -1,5 +1,6 @@
 // Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no carousel): tv() slots of @rivetjs/ui/carousel in the
 // vendored format. Behaviour + motion = embla-carousel 8.6.0 port (MIT, © David Jerleke) via @rivetjs/cdk/carousel.
+import "../../../out/button.css";
 import "../../../out/carousel.css";
 import type {VariantProps} from "tailwind-variants";
 

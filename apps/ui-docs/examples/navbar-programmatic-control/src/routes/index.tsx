@@ -1,4 +1,5 @@
-// Rivet-authored Navbar demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
+import { Icon } from "@rivetjs/kit/icon";
+import { Hexagon } from "lucide";
 import { signal } from "@rivetjs/reactivity";
 import { Button } from "@rivetjs/ui/button";
 import { Navbar, useNavbar } from "@rivetjs/ui/navbar";
@@ -8,32 +9,28 @@ export const head = { title: "Navbar: Programmatic Control" };
 // #region demo
 function MenuState() {
   const navbar = useNavbar();
-  return (
-    <span id="navbar-menu-state" class="text-sm text-muted">
-      Menu {navbar.isMenuOpen() ? "open" : "closed"}
-    </span>
-  );
+  return <Navbar.Label id="navbar-menu-state">Menu {navbar.isMenuOpen() ? "open" : "closed"}</Navbar.Label>;
 }
 
 export function ProgrammaticControl() {
   const isMenuOpen = signal(false);
   return (
     <div>
-      <Navbar aria-label="Main" isMenuOpen={isMenuOpen}>
-        <Navbar.Header>
-          <Navbar.MenuToggle />
-          <span class="font-semibold">Northwind</span>
-          <Navbar.Spacer />
+      <Navbar menuOpen={isMenuOpen}>
+        <Navbar.Trigger />
+        <Navbar.Brand>
+          <Icon icon={Hexagon} size={20} />
+          <span>Northwind</span>
           <MenuState />
-        </Navbar.Header>
-        <Navbar.Menu>
-          <Navbar.MenuItem href="#profile">Profile</Navbar.MenuItem>
-          <Navbar.MenuItem href="#logout">Log out</Navbar.MenuItem>
-        </Navbar.Menu>
+        </Navbar.Brand>
+        <Navbar.Content>
+          <Navbar.Item href="#profile">Profile</Navbar.Item>
+          <Navbar.Item href="#logout">Log out</Navbar.Item>
+        </Navbar.Content>
       </Navbar>
       <div class="p-6">
-        <Button id="navbar-open-menu" variant="secondary" onPress={() => isMenuOpen.set(!isMenuOpen())}>
-          Toggle menu from outside
+        <Button id="navbar-open-menu" variant="secondary" onPress={() => isMenuOpen.set(true)}>
+          Open menu from outside
         </Button>
       </div>
     </div>

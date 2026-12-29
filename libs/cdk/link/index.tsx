@@ -107,7 +107,7 @@ export function Link(inProps: LinkProps) {
 
 function link(inProps: LinkProps) {
   let [props, ref] = contextProps(inProps, inProps.ref, LinkContext) as [LinkProps, RefValue<HTMLAnchorElement> | undefined];
-  if (hasLive(props)) props = liveOptions(props, ["isDisabled"]);
+  if (hasLive(props)) props = liveOptions(props, ["isDisabled", "aria-current"]);
   // RA useLink → useFocusable: FocusableContext (TooltipTrigger) props / handlers / ref reach the link element.
   const [focusableMerged, focusableRef, focusAttrs] = mergeFocusableContext(props, useContext(FocusableContext), !!read(props.isDisabled));
   props = focusableMerged;

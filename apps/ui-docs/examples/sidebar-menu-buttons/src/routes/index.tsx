@@ -1,5 +1,7 @@
 import { Icon } from "@rivetjs/kit/icon";
-import { ChartLine, House, Inbox, Settings } from "lucide";
+import { Anchor, ChartLine, House, Inbox, Settings } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: menu button sizes and outline" };
@@ -7,8 +9,16 @@ export const head = { title: "Sidebar: menu button sizes and outline" };
 // #region demo
 export default function SidebarMenuButtons() {
   return (
-    <Sidebar.Provider>
-      <Sidebar collapsible="none" class="h-svh">
+    <AppLayout>
+      <Navbar>
+        <Sidebar.Trigger />
+        <Navbar.Brand href="#">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Default</AppLayout.Title>
+      </Navbar>
+      <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
             <Sidebar.GroupLabel>Sizes</Sidebar.GroupLabel>
@@ -20,9 +30,9 @@ export default function SidebarMenuButtons() {
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton id="sbm-active" href="#default" isActive>
+                <Sidebar.MenuButton id="sbm-current" href="#default" isCurrent>
                   <Icon icon={House} size={16} />
-                  <span>Default (active)</span>
+                  <span>Default (current)</span>
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
@@ -50,7 +60,10 @@ export default function SidebarMenuButtons() {
           </Sidebar.Group>
         </Sidebar.Content>
       </Sidebar>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <h1 class="text-xl font-semibold">Default</h1>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

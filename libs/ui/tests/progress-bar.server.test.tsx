@@ -34,7 +34,7 @@ test("progress-bar SSR: progressbar role, label link, every part's tag / data-sl
   const fill = tag(html, "progress-bar-fill");
   assert.ok(fill.startsWith("<div"));
   assert.equal(attr(fill, "class"), slots.fill());
-  assert.match(attr(fill, "style") ?? "", /^width: ?60%;?$/);
+  assert.match(attr(fill, "style") ?? "", /^--progress-bar-value: ?60;?$/);
 });
 
 test("progress-bar SSR: color / size BEM modifiers, class + data-* passthrough", async () => {
@@ -53,7 +53,7 @@ test("progress-bar SSR: color / size BEM modifiers, class + data-* passthrough",
     }
 });
 
-test("progress-bar SSR: indeterminate → no aria-valuenow, no fill width", async () => {
+test("progress-bar SSR: indeterminate → no aria-valuenow, no fill share", async () => {
   const html = await renderToString(() => (
     <ProgressBar isIndeterminate aria-label="Loading">
       <ProgressBar.Track>
@@ -76,7 +76,7 @@ test("progress-bar SSR: CustomValue story — formatOptions currency, min / max"
     </ProgressBar>
   ));
   assert.match(html, /data-slot="progress-bar-output"[^>]*>\$750\.00<\/span>/);
-  assert.match(attr(tag(html, "progress-bar-fill"), "style") ?? "", /^width: ?75%;?$/);
+  assert.match(attr(tag(html, "progress-bar-fill"), "style") ?? "", /^--progress-bar-value: ?75;?$/);
 });
 
 test("progress-bar SSR: Output children replace the value text; class on parts; parts outside a ProgressBar get only `class`", async () => {

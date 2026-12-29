@@ -24,7 +24,7 @@ export function ExpandableRows() {
       children: [
         {
           children: [
-            { children: [], date: "7/10/2025", id: "3", title: "Weekly Report", type: "File" },
+            { children: [], date: "7/10/2025", id: "3", title: "Weekly report", type: "File" },
             { children: [], date: "8/20/2025", id: "4", title: "Budget", type: "File" },
           ],
           date: "8/2/2025",
@@ -61,7 +61,7 @@ export function ExpandableRows() {
               Name
             </Table.Column>
             <Table.Column id="type">Type</Table.Column>
-            <Table.Column id="date">Date Modified</Table.Column>
+            <Table.Column id="date">Date modified</Table.Column>
           </Table.Header>
           {/* The row renderer is written inline (a named function for the recursion): a Table part built outside a
               Table's JSX (a helper or wrapper component) turns the static-table (zero JS) path off app-wide. */}

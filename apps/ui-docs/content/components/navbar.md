@@ -1,12 +1,12 @@
 ---
 title: Navbar
-description: "A responsive top bar: brand, links with the current page, a mobile menu toggle, zero-JS hide on scroll and router integration."
+description: "The bar at the top of a site or an app: brand, links, actions. It stays, hides, floats or docks on scroll."
 template: reference
 status: experimental
-related: [components/sidebar, components/app-layout, components/link, components/dropdown]
+related: [components/app-layout, components/sidebar, components/link, components/dropdown]
 ---
 
-`Navbar` is the top bar of a site or app: brand, links (the current one marked), actions, and a menu toggle that opens a full-width menu on small screens. It is server markup with delegated handlers: nothing runs at load, hide on scroll is a CSS scroll-state query, and the handler chunks prefetch while the bar is in view.
+`Navbar` is the bar at the top. Alone it makes a whole header for a website, with its links in a panel on phones. Inside an [AppLayout](/components/app-layout/) it is the strip above the menu and the page, and moves with them.
 
 ## Usage
 
@@ -19,217 +19,178 @@ import { Navbar } from "@rivetjs/ui/navbar";
 ## Anatomy
 
 ```tsx
-import { Navbar } from "@rivetjs/ui/navbar";
-
-export default function Anatomy() {
-  return (
-    <Navbar aria-label="Main">
-      <Navbar.Header>
-        <Navbar.MenuToggle />
-        <Navbar.Brand>Acme</Navbar.Brand>
-        <Navbar.Content>
-          <Navbar.Item href="/docs" isCurrent>
-            <Navbar.Label>Docs</Navbar.Label>
-          </Navbar.Item>
-          <Navbar.Separator />
-          <Navbar.Item onPress={() => {}}>Action</Navbar.Item>
-        </Navbar.Content>
-        <Navbar.Spacer />
-      </Navbar.Header>
-      <Navbar.Menu>
-        <Navbar.MenuItem href="/docs">Docs</Navbar.MenuItem>
-      </Navbar.Menu>
-    </Navbar>
-  );
-}
+<Navbar aria-label="Main">
+  <Navbar.Trigger />
+  <Navbar.Brand href="/">
+    <Logo />
+    <span>Harbour</span>
+  </Navbar.Brand>
+  <Navbar.Content>
+    <Navbar.Item href="/menu" isCurrent>
+      Menu
+    </Navbar.Item>
+    <Navbar.Item href="/visit">Visit</Navbar.Item>
+  </Navbar.Content>
+  <Navbar.Spacer />
+  <Navbar.Label>Open until 18:00</Navbar.Label>
+  <Navbar.Separator />
+  <Button>Order</Button>
+</Navbar>
 ```
 
-`Navbar.Item` / `Navbar.MenuItem` render a cdk `Link` with `href` and a cdk `Button` without. A pressed `Navbar.MenuItem` closes the menu.
-
-Additional exported parts: `Navbar.Root`.
+- The links in `Navbar.Content` are written once. In a window they stand in the bar, on a phone they lie in the panel that `Navbar.Trigger` opens. Links without room move into "More".
+- `Navbar.Spacer` takes the free room.
+- `Navbar.Trigger` is seen on phones only.
 
 ## Examples
 
-### Docs Site
+### On scroll
 
-::example{id=navbar-docs-site}
+`whenScrolled` says what the bar does while the page scrolls:
 
-### With Dropdowns
+| Value     | What happens                                                            |
+| --------- | ----------------------------------------------------------------------- |
+| `"stay"`  | It stays where it is. The default.                                      |
+| `"hide"`  | It goes out with the page on the way down and comes back on the way up. |
+| `"float"` | It comes off the edge and becomes a card.                               |
+| `"dock"`  | It starts as a card and docks at the edge.                              |
 
-::example{id=navbar-with-dropdowns}
+::example{id=navbar-hide-on-scroll}
 
-### Dashboard
+### Positioning
 
-::example{id=navbar-dashboard}
+`position="static"` lets the bar scroll away with the page.
+
+::example{id=navbar-positioning}
+
+### With menu
+
+::example{id=navbar-with-menu}
+
+### Responsive mobile menu
+
+::example{id=navbar-responsive-mobile-menu}
+
+### Menu toggle
+
+The icon of `Navbar.Trigger` turns from three lines into a cross. Children replace it.
+
+::example{id=navbar-menu-toggle}
+
+### Logo
+
+The icon in `Navbar.Brand` takes the accent colour. A class on it, such as `text-current`, wins.
+
+With `name="open"` on `Navbar.Brand` a phone shows the logo alone, and its name comes with the open menu. The hidden name takes no room, so breadcrumbs or a search field start right after the logo. When a name and a chip after it do not fit on a phone, the chip goes first; only then is the name cut.
 
 ### Compact
 
 ::example{id=navbar-compact}
 
-### With Menu
-
-::example{id=navbar-with-menu}
-
-### Menu Toggle
-
-The default `Navbar.MenuToggle` icon is a morph burger: three CSS bars drawn like lucide `Menu`; the outer two slide to the middle (the middle one fades), then turn into lucide's `X` (240 ms, the timing of apple.com's navigation burger). It is CSS on the toggle's state: no JavaScript, nothing plays on page load, and a press halfway reverses from the current shape. Reduced motion swaps it at once. Children replace it: swap your own lucide icons on the toggle's `aria-expanded` (third toggle below).
-
-::example{id=navbar-menu-toggle}
-
-| Variable                   | Default                                 |                                  |
-| -------------------------- | --------------------------------------- | -------------------------------- |
-| `--navbar-toggle-size`     | `1.25rem`                               | Icon box; the bars scale with it |
-| `--navbar-toggle-stroke`   | size / 12                               | Bar thickness                    |
-| `--navbar-toggle-duration` | `var(--duration-morph-burger)` (240 ms) | `0s` turns the morph off         |
-
-Theme tokens: `--duration-morph-burger`, `--ease-morph-burger`.
-
-### Hide on Scroll
-
-`hideOnScroll` hides the bar while the page scrolls down and reveals it on scroll up. In browsers with CSS scroll-state container queries this is pure CSS (no JavaScript). The JavaScript path (a document `scroll` listener, attached on the first pointer or key press after the page resumed, never at load) writes `data-hidden`; it also drives `parentRef` (a scroll container instead of the window) and browsers without scroll-state queries.
-
-::example{id=navbar-hide-on-scroll}
-
-### Responsive Mobile Menu
-
-The bar has no built-in breakpoint: hide the toggle and show the links with your own responsive classes (`md:hidden` / `hidden md:flex`).
-
-::example{id=navbar-responsive-mobile-menu}
-
-### Compact Density
+### Compact density
 
 ::example{id=navbar-compact-density}
 
-### Client-Side Routing
+### Client-side routing
 
-Item links are cdk `Link`s, so they follow the cdk router: a click on a same-origin link calls the router's `navigate` instead of loading a document.
-
-#### Option 1 — Global RouterProvider (recommended)
-
-Wrap the app in the cdk `RouterProvider` (`@rivetjs/cdk/link`) once; every Navbar, Sidebar and Link in it routes client-side. With `@rivetjs/router` the app's router fills this in.
+With `@rivetjs/router` nothing is needed. For another router wrap the app in the cdk `RouterProvider` once:
 
 ::example{id=navbar-routing-provider}
 
-#### Option 2 — navigate callback (per Navbar)
-
-`navigate` (and optionally `useHref`) on one Navbar routes only its items.
+or give one bar its own `navigate`:
 
 ::example{id=navbar-routing-navigate}
 
-#### Option 3 — render prop for a custom link
-
-`Navbar.Item` passes `render` to the cdk `Link`: return your own element from the props it receives.
-
-```tsx
-import { Navbar } from "@rivetjs/ui/navbar";
-
-export default function CustomLink() {
-  return (
-    <Navbar aria-label="Main">
-      <Navbar.Header>
-        <Navbar.Item href="/docs" render={(props: Record<string, any>) => <a {...props} data-prefetch="intent" />}>
-          Docs
-        </Navbar.Item>
-      </Navbar.Header>
-    </Navbar>
-  );
-}
-```
-
-### External Links and Force Reload
+### External links and force reload
 
 ::example{id=navbar-external-links}
 
-### Positioning
+### Programmatic control
 
-::example{id=navbar-positioning}
-
-### Programmatic Control
-
-`isMenuOpen` takes a value, a two-way `Signal<boolean>` or an accessor (`defaultMenuOpen`, `onMenuOpenChange`). `useNavbar()` inside the bar returns `{ height, isHidden, isMenuOpen, setMenuOpen, navigate }` (`isHidden` / `isMenuOpen` are accessors; `isHidden` follows the JavaScript path only).
+`menuOpen` takes a `Signal<boolean>` for the menu of a phone. Inside the bar `useNavbar()` returns `{ isMenuOpen, setMenuOpen }`.
 
 ::example{id=navbar-programmatic-control}
 
+### Dashboard
+
+::example{id=navbar-dashboard}
+
+### With dropdowns
+
+::example{id=navbar-with-dropdowns}
+
+### Docs site
+
+::example{id=navbar-docs-site}
+
+## Customization
+
+### Your own content
+
+::example{id=navbar-custom-piece}
+
+### Your own look
+
+A bar takes its colours from the theme. Set the theme variables on an element around it, and the bar, its ground and its phone menu all follow.
+
+::example{id=navbar-custom-styles}
+
+### Tailwind CSS
+
+```tsx
+<Navbar height="72px" maxWidth="xl" class="px-6">
+  …
+</Navbar>
+```
+
+### Global CSS
+
+```css
+@layer components {
+  .navbar__brand {
+    @apply font-semibold tracking-tight;
+  }
+}
+```
+
+| Variable                  | Default                         | What                                  |
+| ------------------------- | ------------------------------- | ------------------------------------- |
+| `--shell-bar`             | `56px`, `48px` with `size="sm"` | Height, set by `height`               |
+| `--duration-morph-burger` | `240ms`                         | Lines into a cross, `0s` turns it off |
+
+## Decisions
+
+- Inside an `AppLayout` the size, look, router and words come from the layout. `size`, `height`, `variant`, `menuOpen`, `navigate`, `useHref` and `labels` count only for a bar that stands alone.
+- A bar that hides follows the finger, ignores the bounce at the end of the page, and shows itself when the focus moves into it.
+- Nothing runs before the first touch. A bar with `whenScrolled` other than `stay` listens for the first scroll once the page is quiet, and fetches its code then.
+
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `navbar-header`, `navbar-brand`, `navbar-content`, `navbar-spacer`, `navbar-label`, `navbar-menu-toggle-icon`.
-
-### CSS Classes
-
-### Base & Variant Classes
-
-| Class                                        | Applied                       |
-| -------------------------------------------- | ----------------------------- |
-| `navbar`                                     | root `nav`                    |
-| `navbar--sticky` / `--static` / `--floating` | `position` (default `sticky`) |
-
-### Layout Classes
-
-| Class                                                                        | Applied                   |
-| ---------------------------------------------------------------------------- | ------------------------- |
-| `navbar__header`                                                             | `Navbar.Header`           |
-| `navbar__header--sm` / `--md` / `--lg`                                       | `size` (default `md`)     |
-| `navbar__header--max-sm` … `--max-2xl` / `--max-full`                        | `maxWidth` (default `lg`) |
-| `navbar__brand` / `navbar__content` / `navbar__spacer` / `navbar__separator` | layout parts              |
-
-### Item Classes
-
-| Class                                     | Applied                                                                                     |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `navbar__item` (+ `--sm` / `--lg`)        | `Navbar.Item`; `data-current="true"` when current                                           |
-| `navbar__label`                           | `Navbar.Label` (truncates)                                                                  |
-| `navbar__menu-toggle` (+ `--sm` / `--lg`) | `Navbar.MenuToggle`; `data-selected` while open; default icon `.morph-burger` (`data-open`) |
-
-### Menu Classes
-
-| Class                                   | Applied                                      |
-| --------------------------------------- | -------------------------------------------- |
-| `navbar__menu`                          | `Navbar.Menu`; shown with `data-open="true"` |
-| `navbar__menu-item` (+ `--sm` / `--lg`) | `Navbar.MenuItem`                            |
-
-Root data attributes: `data-position`, `data-hide-on-scroll`, `data-hide-mode="js"` + `data-hidden` (JavaScript path), `data-menu-open`, `data-block-scroll`.
-
-### CSS Variables
-
-| Variable                       | Default                                  | What                                                                                  |
-| ------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| `--navbar-height`              | `4rem` (`height` prop)                   | bar height; the menu fills the rest of the viewport                                   |
-| `--navbar-max-width`           | per `maxWidth`                           | header content width                                                                  |
-| `--navbar-transition-duration` | `var(--overlay-exit-duration)` (`260ms`) | hide / reveal slide (curve `--overlay-ease`; the mobile menu uses the overlay tokens) |
+- Classes: `navbar`, `navbar__brand`, `navbar__content`, `navbar__label`, `navbar__separator`, `navbar__spacer`. A link is a row of the menu: `sidebar__menu-button`.
+- On the bar: `data-when-scrolled`, `data-position`, `data-max-width`. On its root: `data-phone-open`, and `data-read` once the page has scrolled.
 
 ## API Reference
 
-See the [full module API](/api/rivetjs/ui/navbar/) for every named export and part prop type.
-
-| Prop (`Navbar`)                                       | Type                                                                         | Default     |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------- | ----------- |
-| `position`                                            | `"sticky" \| "static" \| "floating"`                                         | `"sticky"`  |
-| `size`                                                | `"sm" \| "md" \| "lg"`                                                       | `"md"`      |
-| `maxWidth`                                            | `"sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "full"`                            | `"lg"`      |
-| `height`                                              | `string`                                                                     | `"4rem"`    |
-| `hideOnScroll`                                        | `boolean`                                                                    | `false`     |
-| `parentRef`                                           | `() => Element \| null \| undefined`                                         | window      |
-| `isMenuOpen` / `defaultMenuOpen` / `onMenuOpenChange` | `boolean \| Signal<boolean> \| () => boolean` / `boolean` / `(open) => void` | — / `false` |
-| `shouldBlockScroll`                                   | `boolean`                                                                    | `true`      |
-| `navigate` / `useHref`                                | cdk router callbacks                                                         | —           |
-
-`Navbar.Item` / `Navbar.MenuItem`: `href`, `isCurrent` (`false`), `forceReload` (`false`), `render`, plus cdk `Link` / `Button` props. `Navbar.MenuToggle`: `srLabel`, `children` (replaces the morph burger).
+See the [full module API](/api/rivetjs/ui/navbar/) for every export.
 
 ::api{symbol="@rivetjs/ui/navbar#NavbarRootProps"}
 
+### Navbar.Brand
+
+::api{symbol="@rivetjs/ui/navbar#NavbarBrandProps"}
+
+### Navbar.Item
+
+::api{symbol="@rivetjs/ui/navbar#NavbarItemProps"}
+
 ## Accessibility
 
-- `nav` landmark; label it when the page has several.
-- Current page: `aria-current="page"` (`isCurrent`, a value or an accessor).
-- Menu toggle: `aria-expanded` + `aria-controls` = the menu id; `srLabel` (default "Toggle navigation menu") names it.
-- Escape inside the bar closes the menu and focuses the toggle; `shouldBlockScroll` (default `true`) locks the page scroll while the menu is open.
-- Hide / reveal and menu transitions honour `prefers-reduced-motion`.
-
-the root is a `nav` landmark (give it an `aria-label` when there is more than one). `isCurrent` sets `aria-current="page"`. The menu toggle is a `button` with `aria-expanded` and `aria-controls`; Escape closes the menu and returns focus to the toggle.
+- The bar is a `header`, the links a `nav`. `isCurrent` sets `aria-current="page"`.
+- `Navbar.Trigger` has `aria-expanded` and `aria-controls`. The open menu keeps the focus and locks the page, :kbd[Escape] shuts it and gives the focus back.
+- With reduced motion the bar and the menu change at once.
 
 ## Related Components
 
-- [Sidebar](/components/sidebar/)
-- [AppLayout](/components/app-layout/)
-- [Link](/components/link/)
-- [Dropdown](/components/dropdown/)
+- [AppLayout](/components/app-layout/): the bar together with a menu and a page.
+- [Sidebar](/components/sidebar/): rows, trees, badges for the menu.
+- [Dropdown](/components/dropdown/): menus under a button of the bar.

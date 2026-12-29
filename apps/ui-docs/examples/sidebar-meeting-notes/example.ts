@@ -26,7 +26,7 @@ export default defineExample({
     { absent: "[role=menu]" },
     { expect: ["#smn-workspace-name", "Personal"] },
     { click: "#smn-trigger" },
-    { attr: ['[data-slot="sidebar"]', "data-state", "collapsed"] },
-    { attr: ['[data-slot="sidebar"]', "data-collapsible", "offcanvas"] },
+    { matches: "[data-slot=app-layout][data-collapsible=offcanvas]:not([data-open])" },
+    { attr: ["#smn-trigger", "aria-expanded", "false"] },
   ],
 });

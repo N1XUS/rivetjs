@@ -10,6 +10,8 @@ Pure key handling: APG composite navigation (`nextIndex`), typeahead, and React 
 - `index.ts` - navigation + typeahead; imports only `Direction` type from `../bidi/index.ts`; re-exports the shortcut section from `shortcuts.ts`
 - `shortcuts.ts` - keyboard shortcuts (RA createKeyboardShortcutHandler); `../interactions/keyboard.tsx` imports it directly so its chunk does not split from keyboard when navigation-only pages (tabs, stepper) reach `index.ts` (BUTTONDIET 2026-10-26)
 - consumers: `../interactions/keyboard.tsx` (shortcuts, via `shortcuts.ts`), `../stepper/state.ts` (`nextIndex`), `../tabs/behaviour.ts` (`navigationKeys`), composite widgets (`data-rk`)
+- `big-step.ts` - Shift + arrow = big step (user 2026-12-29): `pageKey(event, forward?)` names the page key of the same way, for controls with an own key table; `bigStep(event)` moves a native `<input type="range">` by a tenth and sends `input` + `change`. cdk modules import the file, not the barrel. ScrubChart keeps Shift for comparing
+- tests of it: `tests/big-step.test.ts`
 - tests: `tests/cdk.test.ts` (`nextIndex`, `navigationKeys`, `typeahead`); shortcuts only indirectly
 - docs examples: `apps/cdk-docs/examples/{keys-parse,keys-shortcuts}/`
 

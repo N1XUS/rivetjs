@@ -13,6 +13,8 @@
 ## Layout
 - `NumberFormatter.ts`, `NumberParser.ts` - upstream `packages/@internationalized/number/src/*` 1:1 (v3.6.8)
 - `number-field-state.tsx` - `packages/react-stately/src/numberfield/useNumberFieldState.ts` (`.tsx` without JSX: resume-compiled for the `validationValue` closure)
+- `picture.ts` (Rivet, internal; browser only) - digits that roll over a text the page keeps: `rollOver(element, parts, decimal)`, `dropPicture`, `pictureOf`, `isInView`; used by `../number-field/motion.ts` (input) and `../slider/motion.ts` (output). The parent has to be positioned
+  - Copy = all computed text styles (`LOOK`, plus `FRAME` of an input), place by rectangles, `pixelOf` for zoom / scale; an output's copy is put on its letters. `canRoll`: right-to-left texts only when they are plain digits. Never a style value of ours in here. Test `../tests/number-picture.browser.test.ts`
 - `index.ts` - upstream `src/index.ts` + state exports
 - tests (project `cdk`): `tests/number-parser.test.ts`, `tests/number-format-sign-display-polyfill.test.ts` (upstream suites verbatim, `@ts-nocheck`, Jest globals from `@rivetjs/testing/jest`), `tests/number-field-state.test.ts` (upstream suite, call syntax adapted, + Rivet cases)
 
@@ -21,6 +23,7 @@
 - State fields: `value` (Signal, committed value; null = NaN), `input` (Signal, raw text), `prev` (Signal `NumberFieldSync` {value, locale, formatOptions}), `defaultNumberValue`, `controlled`, `fixed` (plain controlled value), `commitBehavior`, option passthroughs (`locale`, `formatOptions`, `minValue`, `maxValue`, `step`, `isDisabled`, `isReadOnly`: value or accessor), `onChange`, `validation` (`createFormValidationState`; use `state/form-validation` `realtimeValidation` / `displayValidation` / `commitValidation` / `resetValidation` / `updateValidation` on it)
 - Reads: `inputValue(state)`, `numberValue(state)` (parsed input, NaN if unparsable), `committedValue(state)`, `formattedValue(state)` (Rivet: committed value formatted; the input text once in sync, the last committed value while typing — ui NumberStepper display), `minValue(state)`, `maxValue(state)`, `canIncrement(state)`, `canDecrement(state)`, `validate(state, text)` (partial input)
 - Writes: `setInputValue(state, text)`, `setNumberValue(state, n)`, `commit(state, text?)`, `increment`, `decrement`, `incrementToMax`, `decrementToMin`
+- Rivet additions: `increment(state, count)` / `decrement(state, count)`, `valueAfterSteps(state, from, count)`, `formatNumber(state, value)`, `decimalSign(state)`, `valueWords(state)` (option `valueLabel`; `valueLabelId` = element that shows them)
 - Options: upstream names; `value` = two-way `Signal<number | null>` or plain number (fixed: writes only fire `onChange`), `defaultValue`, `onChange`; `locale` required; `commitBehavior` `'snap'` (default) / `'validate'`; FormValidationOptions (`validate`, `validationBehavior` default `'aria'`, `isInvalid`, `name`, `validationErrors`)
 - Upstream render-time sync (reformat input when number value / locale / format options change, shallow format-options compare) = pure on read (out-of-sync input reads as formatted value) + written by every mutation first (`syncInputValue`)
 

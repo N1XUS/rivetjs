@@ -65,6 +65,8 @@ The roles point at a small set of primitives, which you can also override: `--du
 
 Full-screen overlays (Modal, AlertDialog, Drawer, Sheet, Command, Lightbox, the Sidebar's mobile sheet and the Navbar's mobile menu) share a separate timing based on the iOS sheet curve, so they all open and close the same way (the Sidebar's mobile sheet slides exactly like a Drawer on the same side):
 
+Modal, AlertDialog, Command and Lightbox come out of what was pressed instead, with a motion of their own; these tokens apply to them with `isAnimated={false}`.
+
 | Token                     | Value                            | Used for                                    |
 | ------------------------- | -------------------------------- | ------------------------------------------- |
 | `--overlay-duration`      | 500 ms                           | panel enter (slide, or Modal's fade + zoom) |

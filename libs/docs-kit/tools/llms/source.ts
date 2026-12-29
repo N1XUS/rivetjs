@@ -119,7 +119,8 @@ export async function loadLlmsSource(root: string): Promise<LlmsSource> {
   const ids = await exampleIds(root);
   const loaded = await mapPool(ids, 16, async (id) => {
     const config = await loadExample(root, id);
-    const dir = resolve(root, "examples", id);
+    // An example of `frame.page` is routes of the site: its files are the site's.
+    const dir = config.frame?.page ? root : resolve(root, "examples", id);
     const files: LlmsExample["files"] = [];
     const shownTexts = readTexts(config.show.map((path) => resolve(dir, path)));
     for (const path of config.show) {

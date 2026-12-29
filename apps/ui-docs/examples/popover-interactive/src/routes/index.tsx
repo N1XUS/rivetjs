@@ -44,7 +44,7 @@ export function PopoverInteractive() {
               </Button>
             </div>
           </Popover.Heading>
-          <p class="mt-3 text-sm text-muted">Product designer and creative director. Building beautiful experiences that matter.</p>
+          <p class="mt-3 text-sm text-muted">Draws signs and maps for museums. Lives in Porto.</p>
           <div class="mt-3 flex gap-4">
             <div>
               <span class="font-semibold">892</span>

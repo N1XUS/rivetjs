@@ -2,27 +2,24 @@
 import { RadioGroupRoot } from "./radio-group.tsx";
 import type { RadioGroupRootProps } from "./radio-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A choice of one out of several, with all of them in sight. */
 export const RadioGroup = Object.assign(RadioGroupRoot, {
   Root: RadioGroupRoot,
 });
 
+/** The props of the group by name, as `RadioGroup["Props"]`. */
 export type RadioGroup = {
   Props: RadioGroupRootProps;
   RootProps: RadioGroupRootProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { RadioGroupRoot };
-export type { RadioGroupItem, RadioGroupRootProps, RadioGroupRootProps as RadioGroupProps } from "./radio-group.tsx";
+export type {
+  RadioGroupItem,
+  RadioGroupRootProps,
+  RadioGroupRootProps as RadioGroupProps,
+} from "./radio-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { radioGroupVariants } from "../../../styles/src/components/radio-group/index.ts";
 
 export type { RadioGroupVariants } from "../../../styles/src/components/radio-group/index.ts";

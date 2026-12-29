@@ -1,0 +1,19 @@
+/* Tailwind v4 + the Rivet UI styles, as in an app. */
+@import "tailwindcss";
+@import "@rivetjs/ui/styles";
+@source "./**/*.{ts,tsx}";
+
+@layer base {
+  body {
+    @apply m-0 bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* What the picture does with the three numbers of the layer. */
+.trip-picture {
+  transform: scale(calc(1.12 + var(--layered-card-progress) * 0.2 + var(--layered-card-pull) * 0.06 - var(--layered-card-reveal) * 0.12));
+}
+.trip-name {
+  transform: translateY(calc(var(--layered-card-progress) * -120px + var(--layered-card-reveal) * 34cqh));
+  opacity: calc(1.25 - var(--layered-card-progress) * 2);
+}

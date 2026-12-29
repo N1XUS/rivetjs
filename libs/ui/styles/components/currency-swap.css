@@ -1,0 +1,259 @@
+/* -------------------------------------------------------------------------------------------------
+ * CurrencySwap Component Styles
+ * Block: currency-swap; elements: __sides > (__side twice, __turn), __side > (__label, __currency > (__coin > __symbol, __code),
+ * __figure > (__amount, __field)), __rate > (__words > (__quote > (__unit, __number), __hold > (__ring, __time | __retry)), __line),
+ * __picks > __pick, __hidden
+ * State: [data-role="pay" | "get"] and [data-over="front" | "back"] on a side, [data-state] on __hold, aria-pressed on __pick,
+ * [data-disabled]
+ * `@rivetjs/cdk/currency-swap` moves the sides by transform; the row gap of __sides is the way between them.
+ * -----------------------------------------------------------------------------------------------*/
+
+.currency-swap {
+  @apply flex w-full flex-col gap-4 text-foreground select-none no-highlight;
+
+  --currency-swap-gap: 8px;
+  --currency-swap-size: 34px;
+  --currency-swap-side: var(--surface-secondary);
+  /* Behind the button, so that it cuts into both sides. */
+  --currency-swap-background: var(--surface);
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.currency-swap__sides {
+  @apply relative isolate grid auto-rows-fr;
+
+  row-gap: var(--currency-swap-gap);
+}
+
+.currency-swap__side {
+  @apply relative grid items-center gap-x-3 gap-y-1.5 rounded-3xl p-4;
+
+  grid-template-columns: auto minmax(0, 1fr);
+  background: var(--currency-swap-side);
+
+  &[data-over="front"] {
+    @apply z-1;
+  }
+
+  &:has(.currency-swap__field:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+}
+
+.currency-swap__label {
+  @apply col-span-full grid text-sm text-muted;
+
+  & > * {
+    grid-area: 1 / 1;
+    transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .currency-swap__side[data-role="pay"] & > [data-for="get"],
+  .currency-swap__side[data-role="get"] & > [data-for="pay"] {
+    @apply opacity-0;
+  }
+}
+
+.currency-swap__currency {
+  @apply flex items-center gap-2 text-base font-semibold;
+
+  font-kerning: none;
+}
+
+.currency-swap__coin {
+  @apply grid size-9 place-items-center rounded-full bg-surface text-base;
+}
+
+.currency-swap__symbol {
+  @apply inline-block;
+}
+
+.currency-swap__code {
+  @apply inline-block whitespace-pre;
+}
+
+/* A long number gets smaller, the letter widths of the field and of the text are the same. */
+.currency-swap__figure {
+  @apply relative h-12 font-semibold tabular-nums;
+
+  container-type: inline-size;
+  direction: ltr;
+  font-kerning: none;
+  letter-spacing: -0.03em;
+  line-height: 48px;
+}
+
+.currency-swap__amount,
+.currency-swap__field {
+  font-size: max(16px, min(var(--currency-swap-size), calc(100cqi / max(var(--currency-swap-length), 1) / 0.59)));
+}
+
+.currency-swap__amount {
+  @apply absolute top-0 right-0 whitespace-nowrap;
+
+  .currency-swap__figure:has(:focus) & {
+    @apply invisible;
+  }
+
+  @variant rtl {
+    right: auto;
+    left: 0;
+  }
+}
+
+.currency-swap__field {
+  @apply absolute inset-0 w-full cursor-text border-0 bg-transparent p-0 text-right outline-none;
+
+  color: transparent;
+  caret-color: var(--focus);
+  font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+
+  &:focus {
+    color: inherit;
+  }
+
+  @variant rtl {
+    @apply text-left;
+  }
+}
+
+.currency-swap__turn {
+  @apply absolute top-1/2 left-1/2 z-2 grid size-13 cursor-(--cursor-interactive) place-items-center rounded-full bg-accent text-accent-foreground outline-none;
+
+  margin: -26px;
+  box-shadow: 0 0 0 5px var(--currency-swap-background);
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.92;
+  }
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 5px var(--currency-swap-background),
+      0 0 0 7px var(--focus);
+  }
+
+  & svg {
+    @apply size-5.5;
+
+    rotate: calc(var(--currency-swap-turns, 0) * 180deg);
+    transition: rotate var(--motion-indicator-duration) var(--motion-indicator-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.currency-swap__rate {
+  @apply flex items-center gap-3 px-1 text-sm;
+}
+
+.currency-swap__words {
+  @apply grid flex-1 gap-1;
+}
+
+.currency-swap__quote {
+  @apply tabular-nums;
+
+  direction: ltr;
+  font-kerning: none;
+
+  @variant rtl {
+    text-align: right;
+  }
+}
+
+.currency-swap__unit {
+  @apply inline-block;
+}
+
+.currency-swap__number {
+  @apply inline-block font-medium;
+}
+
+.currency-swap__line {
+  @apply h-10 w-24 min-w-14 shrink overflow-visible;
+
+  & path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  & circle {
+    fill: var(--accent);
+  }
+}
+
+.currency-swap__hold {
+  @apply flex min-h-6 items-center gap-2 whitespace-nowrap text-muted tabular-nums;
+}
+
+.currency-swap__ring {
+  @apply size-4 shrink-0 overflow-visible;
+
+  rotate: -90deg;
+
+  & circle {
+    fill: none;
+    stroke: var(--default);
+    stroke-width: 4;
+  }
+
+  & circle + circle {
+    stroke: var(--accent);
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .currency-swap__hold:not([data-state="held"]) & circle + circle {
+    @apply opacity-0;
+  }
+}
+
+.currency-swap__retry {
+  @apply relative cursor-(--cursor-interactive) rounded text-danger-soft-foreground underline underline-offset-2 outline-none touch-target;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+}
+
+.currency-swap__picks {
+  @apply flex flex-wrap gap-2;
+}
+
+.currency-swap__pick {
+  @apply h-11 flex-1 cursor-(--cursor-interactive) rounded-full bg-default px-2 text-sm font-medium outline-none;
+
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  &[aria-pressed="true"] {
+    @apply bg-accent text-accent-foreground;
+  }
+}
+
+.currency-swap__hidden {
+  @apply sr-only;
+}

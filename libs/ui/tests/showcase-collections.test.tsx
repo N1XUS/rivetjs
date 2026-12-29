@@ -1,7 +1,7 @@
 // DOM-target suite (SHOWCASE-1 2026-10-27, Rivet additions): ItemCardGroupCollection on the cdk GridList (grid /
 // rows, selection signal, live isCurrent + a conditional indicator slot, empty state; a static group stays a plain role=group), ItemCard
 // Indicator, Kanban keyboard moves (pick up / move across columns / drop / Escape restore, focus kept on the moved card)
-// and KanbanComposer (open, submit, Escape), Sidebar.Provider contained.
+// and KanbanComposer (open, submit, Escape), AppLayout contained.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { installOverlayDom } from "./install-overlay-dom.ts";
@@ -15,6 +15,7 @@ const { ItemCard } = await import("../src/components/item-card/index.ts");
 const { ItemCardGroup } = await import("../src/components/item-card-group/index.ts");
 const { ItemCardGroupCollection } = await import("../src/components/item-card-group-collection/index.ts");
 const { Kanban, KanbanComposer, createKanban } = await import("../src/components/kanban/index.ts");
+const { AppLayout } = await import("../src/components/app-layout/index.ts");
 const { Sidebar } = await import("../src/components/sidebar/index.ts");
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -229,25 +230,86 @@ test("kanban composer: trigger opens a form, submit adds and closes, Escape clos
   r.unmount();
 });
 
-test("sidebar: Provider contained adds the contained wrapper class", () => {
+test("app-layout: contained keeps everything in its own box, with the class of the app", () => {
+  const scrollOf = (contained: boolean) => {
+    const r = render(() => (
+      <AppLayout contained={contained} class="h-80">
+        <Sidebar>
+          <Sidebar.Content />
+        </Sidebar>
+        <AppLayout.Page />
+      </AppLayout>
+    ));
+    const root = r.container.querySelector("[data-slot=app-layout]")!;
+    assert.match(root.className, /\bh-80\b/);
+    const value = root.getAttribute("data-scroll");
+    r.unmount();
+    return value;
+  };
+  assert.deepEqual([scrollOf(true), scrollOf(false)], ["contained", "page"]);
+});
+
+test("item card: render makes it a link, live isCurrent, a card in a row is a plain one", async () => {
+  const isCurrent = signal(false);
   const r = render(() => (
-    <Sidebar.Provider contained class="h-80">
-      <Sidebar collapsible="icon">
-        <Sidebar.Content />
-      </Sidebar>
-      <Sidebar.Inset />
-    </Sidebar.Provider>
+    <>
+      <ItemCard render={(props: object) => <a href="/a" {...props} />} isCurrent>
+        <ItemCard.Title>A</ItemCard.Title>
+      </ItemCard>
+      <ItemCard id="live" isCurrent={isCurrent()}>
+        <ItemCard.Title>B</ItemCard.Title>
+      </ItemCard>
+      <ItemCardGroupCollection aria-label="Nested">
+        <ItemCard id="row" textValue="Row">
+          <ItemCard.Content>
+            <ItemCard>
+              <ItemCard.Title>Inner</ItemCard.Title>
+            </ItemCard>
+          </ItemCard.Content>
+        </ItemCard>
+      </ItemCardGroupCollection>
+    </>
   ));
-  const wrapper = r.container.querySelector("[data-slot=sidebar-wrapper]")!;
-  assert.match(wrapper.className, /\bsidebar-wrapper\b/);
-  assert.match(wrapper.className, /\bsidebar-wrapper--contained\b/);
-  assert.match(wrapper.className, /\bh-80\b/);
+  const link = r.container.querySelector("a")!;
+  assert.equal(link.getAttribute("data-slot"), "item-card");
+  assert.equal(link.getAttribute("aria-current"), "true");
+  const live = r.container.querySelector("#live")!;
+  assert.equal(live.getAttribute("aria-current"), null);
+  isCurrent.set(true);
+  await tick();
+  assert.equal(live.getAttribute("aria-current"), "true");
+  assert.equal(live.getAttribute("data-current"), "true");
+  const row = r.container.querySelector("[role=row]")!;
+  assert.equal(row.querySelector("[data-slot=item-card]")!.localName, "div");
+  assert.equal(r.container.querySelectorAll("[role=row]").length, 1);
   r.unmount();
-  const plain = render(() => (
-    <Sidebar.Provider>
-      <Sidebar.Inset />
-    </Sidebar.Provider>
+});
+
+test("item card: a disabled row, and every part with its slot and the class of the app", () => {
+  const r = render(() => (
+    <ItemCardGroupCollection aria-label="Rows" onAction={() => {}}>
+      <ItemCard id="a" textValue="A" isDisabled class="mine">
+        <ItemCard.Icon class="i">x</ItemCard.Icon>
+        <ItemCard.Content>
+          <ItemCard.Title class="t">A</ItemCard.Title>
+          <ItemCard.Description>Text</ItemCard.Description>
+        </ItemCard.Content>
+        <ItemCard.Action>
+          <ItemCard.Indicator>
+            <b id="own" />
+          </ItemCard.Indicator>
+        </ItemCard.Action>
+      </ItemCard>
+    </ItemCardGroupCollection>
   ));
-  assert.doesNotMatch(plain.container.querySelector("[data-slot=sidebar-wrapper]")!.className, /contained/);
-  plain.unmount();
+  const row = r.container.querySelector("[role=row]")!;
+  assert.equal(row.getAttribute("aria-disabled"), "true");
+  assert.match(row.className, /item-card.* mine/);
+  assert.match(row.querySelector("[data-slot=item-card-icon]")!.className, /item-card__icon i/);
+  assert.match(row.querySelector("[data-slot=item-card-title]")!.className, /item-card__title t/);
+  for (const part of ["content", "description", "action"]) assert.ok(row.querySelector(`[data-slot=item-card-${part}]`), part);
+  const mark = row.querySelector("[data-slot=item-card-indicator]")!;
+  assert.ok(mark.querySelector("#own"));
+  assert.equal(mark.querySelector("[data-slot=status]"), null);
+  r.unmount();
 });

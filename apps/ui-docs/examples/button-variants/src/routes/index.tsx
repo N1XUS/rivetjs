@@ -13,7 +13,7 @@ export function Variants() {
       <Button variant="outline">Outline</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="danger">Danger</Button>
-      <Button variant="danger-soft">Danger Soft</Button>
+      <Button variant="danger-soft">Danger soft</Button>
     </div>
   );
 }

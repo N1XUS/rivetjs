@@ -12,6 +12,6 @@ export default defineExample({
     { click: "[slot=trigger]" },
     { absent: "[data-slot=disclosure-content][data-expanded=true]" },
     { click: "[slot=trigger]" },
-    { expect: ["[data-slot=disclosure-body]", "Expo must be installed"] },
+    { expect: ["[data-slot=disclosure-body]", "After 22:00"] },
   ],
 });

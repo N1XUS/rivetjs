@@ -6,7 +6,7 @@ status: experimental
 related: [components/kpi, components/widget, components/number-value]
 ---
 
-`KpiGroup` puts [Kpi](/components/kpi/) cards on one surface: the group draws the background and shadow, the cards inside drop their own and share the width. Horizontal groups wrap below about 12rem per card, so a row of four becomes two rows on a phone. Pure markup: no script.
+`KpiGroup` puts [Kpi](/components/kpi/) cards on one surface: the group draws the background and shadow, the cards inside drop their own and share the width. Horizontal groups wrap below about 12rem per card, so a row of four becomes two rows on a phone; separators then run between the rows too, with the same distance to the edges as the ones between cards. Pure markup: no script.
 
 ## Usage
 
@@ -54,7 +54,7 @@ Show the previous value next to the current one. [NumberValue](/components/numbe
 ### CSS Classes
 
 - `.kpi-group` - The shared surface. Modifiers `.kpi-group--horizontal` (equal-width cards that wrap) / `.kpi-group--vertical` (stacked).
-- `.kpi-group__separator` - The 1px divider: vertical in a horizontal group, horizontal in a vertical one.
+- `.kpi-group__separator` - The 1px divider: vertical in a horizontal group (its `::after` is the line between wrapped rows), horizontal in a vertical one.
 - `.kpi-group > .kpi` - Cards inside drop their own surface.
 
 ### Data Attributes

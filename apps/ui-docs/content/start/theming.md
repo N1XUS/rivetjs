@@ -122,7 +122,13 @@ A named theme is a block of variables under its own `data-theme` value, usually 
     --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     --scrollbar: var(--scrollbar-thumb);
 
-    --default: oklch(94% 0.001 286.375);
+    --default: oklch(91.5% 0.001 286.375);
+    --default-on-background: oklch(91.5% 0.001 286.375);
+    --default-on-background-secondary: oklch(88.3% 0.001 286.375);
+    --default-on-surface: oklch(94% 0.001 286.375);
+    --default-on-secondary: oklch(89.5% 0.001 286.375);
+    --default-on-tertiary: oklch(87.9% 0.001 286.375);
+    --default-step: 7.8%;
     --default-foreground: var(--eclipse);
 
     /* Ocean accent */
@@ -194,6 +200,12 @@ A named theme is a block of variables under its own `data-theme` value, usually 
     --scrollbar: var(--scrollbar-thumb);
 
     --default: oklch(27.4% 0.006 286.033);
+    --default-on-background: oklch(27.4% 0.006 286.033);
+    --default-on-background-secondary: oklch(27.4% 0.006 286.033);
+    --default-on-surface: oklch(29.5% 0.006 286.033);
+    --default-on-secondary: oklch(32.5% 0.006 286.033);
+    --default-on-tertiary: oklch(34% 0.006 286.033);
+    --default-step: 9.2%;
     --default-foreground: var(--snow);
 
     /* Form Field Defaults */
@@ -215,7 +227,7 @@ A named theme is a block of variables under its own `data-theme` value, usually 
     --danger-foreground: var(--snow);
 
     /* Component Colors */
-    --segment: oklch(0.3964 0.01 285.93);
+    --segment: oklch(100% 0 0 / 0.145);
     --segment-foreground: var(--foreground);
 
     /* Misc */

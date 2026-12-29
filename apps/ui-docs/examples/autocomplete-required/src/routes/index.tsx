@@ -25,7 +25,7 @@ export function Required() {
       data[key] = value.toString();
     });
 
-    alert("Form submitted successfully!");
+    alert("Saved");
   };
 
   const states = [
@@ -60,7 +60,7 @@ export function Required() {
             <SearchField autoFocus aria-label="Search states" name="search" variant="secondary">
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Search states..." />
+                <SearchField.Input placeholder="Search" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -88,7 +88,7 @@ export function Required() {
             <SearchField autoFocus aria-label="Search countries" name="search" variant="secondary">
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Search countries..." />
+                <SearchField.Input placeholder="Search" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -104,7 +104,7 @@ export function Required() {
         </Autocomplete.Popover>
         <FieldError />
       </Autocomplete>
-      <Button type="submit">Submit</Button>
+      <Button type="submit">Save</Button>
     </Form>
   );
 }

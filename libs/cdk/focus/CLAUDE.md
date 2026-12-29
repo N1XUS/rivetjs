@@ -47,6 +47,8 @@ Focus management: Rivet helpers (Tab containment, save/restore, roving tabindex,
 - `Focusable` / `Pressable` dev checks only when `globalThis.process.env.NODE_ENV === "development"` (browser tests set `globalThis.process`)
 - `index.ts` `tabbables()` ignores positive tabindex order (`../a11y/index.ts:97`)
 - no dedicated unit tests for `containFocus`/`saveFocus`/`roveFocus`/`inertOutside`/`createFocusManager`
+- `releaseFocus(element)` (`focus-scope.tsx`): the scope around `element` gives focus back now, not at its cleanup (a popover that still moves out). Returns a function that takes it back when the popover is opened again.
+- Ways back (`waysBack`): a scope remembers the scope its `nodeToRestore` was in (`from`, taken while it is created). Dialog opened from a menu row: row and menu are gone when it closes → the menu's button. Test `tests/focus-return.browser.test.tsx`.
 
 ## See also
 - [../CLAUDE.md](../CLAUDE.md), [../interactions/CLAUDE.md](../interactions/CLAUDE.md), [../a11y/CLAUDE.md](../a11y/CLAUDE.md)

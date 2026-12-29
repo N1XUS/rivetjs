@@ -55,12 +55,12 @@
   @apply h-(--visual-viewport-height) w-full;
 
   /* Entering animation (Rivet: overlay motion tokens, Sheet timing, TWEAKS.md TW-146) */
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--overlay-fade-duration) ease-(--overlay-ease) fade-in-0;
   }
 
   /* Exiting animation */
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--overlay-exit-duration) ease-(--overlay-ease) fade-out-0;
   }
 
@@ -68,8 +68,8 @@
    * Reduce Animation
    * CRITICAL: motion-reduce must be AFTER animate for correct override specificity
    */
-  &[data-exiting="true"],
-  &[data-entering="true"] {
+  &[data-exiting="true"]:not([data-motion]),
+  &[data-entering="true"]:not([data-motion]) {
     @apply will-change-[opacity];
     @apply motion-reduce:animate-none;
   }
@@ -107,7 +107,7 @@
   @apply pointer-events-none;
 
   /* Entering animation */
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--overlay-duration) ease-(--overlay-ease) fade-in-0 zoom-in-105;
 
     &[data-placement="auto"] {
@@ -129,7 +129,7 @@
   }
 
   /* Exiting animation */
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--overlay-exit-duration) ease-(--overlay-ease) fade-out-0 zoom-out-95;
   }
 
@@ -137,8 +137,8 @@
    * Reduce Animation
    * CRITICAL: motion-reduce must be AFTER animate for correct override specificity
    */
-  &[data-exiting="true"],
-  &[data-entering="true"] {
+  &[data-exiting="true"]:not([data-motion]),
+  &[data-entering="true"]:not([data-motion]) {
     @apply will-change-[opacity,transform];
     @apply motion-reduce:animate-none;
   }
@@ -167,13 +167,13 @@
   @apply p-0 sm:p-0;
 
   /* Entering animation */
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply slide-in-from-bottom-0 zoom-in-100;
     @apply sm:slide-in-from-bottom-0;
   }
 
   /* Exiting animation */
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply zoom-out-100;
   }
 }
@@ -327,6 +327,13 @@
 .modal__footer {
   @apply flex flex-row items-center justify-end gap-2;
   @apply mt-0;
+
+  /* Rivet: easy to hit with a finger */
+  @media (pointer: coarse) {
+    & > .button:not(.button--icon-only) {
+      height: calc(var(--spacing) * 11);
+    }
+  }
 }
 
 /**

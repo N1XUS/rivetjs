@@ -12,7 +12,7 @@ import { SearchField } from "@rivetjs/ui/search-field";
 import { Segment } from "@rivetjs/ui/segment";
 import { Status } from "@rivetjs/ui/status";
 import { Widget } from "@rivetjs/ui/widget";
-import { Download, Percent, ReceiptText, RotateCcw, Wallet } from "lucide";
+import { Download } from "lucide";
 
 export const head = { title: "Showcase: Dashboard" };
 
@@ -186,7 +186,7 @@ export function Dashboard() {
       <header class="flex flex-wrap items-center gap-3">
         <div class="me-auto">
           <h1 class="text-xl font-semibold">Overview</h1>
-          <p class="text-sm text-muted">Fieldnote Supply · all channels</p>
+          <p class="text-sm text-muted">Fieldnote Supply, all channels</p>
         </div>
         <Segment id="period" aria-label="Period" selectedKey={period} size="sm">
           <Segment.Item id="7d">7 days</Segment.Item>
@@ -210,9 +210,6 @@ export function Dashboard() {
                 <Kpi id="kpi-revenue">
                   <Kpi.Header>
                     <Kpi.Title>Revenue</Kpi.Title>
-                    <Kpi.Icon>
-                      <Icon icon={Wallet} size={16} />
-                    </Kpi.Icon>
                   </Kpi.Header>
                   <Kpi.Body>
                     <Kpi.Value value={p.revenue} formatOptions={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />
@@ -225,9 +222,6 @@ export function Dashboard() {
                 <Kpi>
                   <Kpi.Header>
                     <Kpi.Title>Orders</Kpi.Title>
-                    <Kpi.Icon>
-                      <Icon icon={ReceiptText} size={16} />
-                    </Kpi.Icon>
                   </Kpi.Header>
                   <Kpi.Body>
                     <Kpi.Value value={p.orders} />
@@ -238,9 +232,6 @@ export function Dashboard() {
                 <Kpi>
                   <Kpi.Header>
                     <Kpi.Title>Conversion</Kpi.Title>
-                    <Kpi.Icon>
-                      <Icon icon={Percent} size={16} />
-                    </Kpi.Icon>
                   </Kpi.Header>
                   <Kpi.Body>
                     <Kpi.Value value={p.conversion} formatOptions={{ style: "percent", minimumFractionDigits: 1 }} />
@@ -251,9 +242,6 @@ export function Dashboard() {
                 <Kpi>
                   <Kpi.Header>
                     <Kpi.Title>Refund rate</Kpi.Title>
-                    <Kpi.Icon>
-                      <Icon icon={RotateCcw} size={16} />
-                    </Kpi.Icon>
                   </Kpi.Header>
                   <Kpi.Body>
                     <Kpi.Value value={p.refunds} formatOptions={{ style: "percent", minimumFractionDigits: 1 }} />

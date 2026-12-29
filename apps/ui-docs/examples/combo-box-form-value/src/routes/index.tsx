@@ -37,7 +37,7 @@ export function FormValue() {
       <ComboBox isRequired class="w-full" formValue="key" name="animal">
         <Label>Animal</Label>
         <ComboBox.InputGroup>
-          <Input placeholder="Select an animal..." />
+          <Input placeholder="Pick an animal" />
           <ComboBox.Trigger />
         </ComboBox.InputGroup>
         <ComboBox.Popover>
@@ -56,7 +56,7 @@ export function FormValue() {
       <ComboBox isRequired class="w-full" formValue="text" name="animal-text">
         <Label>Animal (text)</Label>
         <ComboBox.InputGroup>
-          <Input placeholder="Select an animal..." />
+          <Input placeholder="Pick an animal" />
           <ComboBox.Trigger />
         </ComboBox.InputGroup>
         <ComboBox.Popover>
@@ -73,7 +73,7 @@ export function FormValue() {
         <FieldError />
       </ComboBox>
       <Button class="w-fit" type="submit">
-        Submit
+        Save
       </Button>
       {message() ? <p class="text-sm text-muted">{message()}</p> : null}
     </Form>

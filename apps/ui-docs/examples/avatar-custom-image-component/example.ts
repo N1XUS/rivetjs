@@ -7,5 +7,5 @@ export default defineExample({
   status: "experimental",
   frame: { height: 96 },
   show: ["src/routes/index.tsx"],
-  test: [{ matches: ".avatar img.avatar__image[srcset][alt='John Doe']" }],
+  test: [{ matches: ".avatar img.avatar__image[srcset][alt='Kenji Mori']" }],
 });

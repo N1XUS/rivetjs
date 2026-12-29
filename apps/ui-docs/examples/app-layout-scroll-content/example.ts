@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "AppLayout: Content scroll mode",
-  summary: 'scrollMode="content": the layout fills the viewport and only the main area scrolls.',
+  summary: 'scrollMode="content": the layout fills the viewport and only the page scrolls.',
   tags: ["app-layout", "layout"],
   status: "experimental",
   frame: {
@@ -10,9 +10,5 @@ export default defineExample({
     width: "full",
   },
   show: ["src/routes/index.tsx"],
-  test: [
-    {
-      attr: ['[data-app-layout="app-layout-scroll-content"]', "data-scroll-mode", "content"],
-    },
-  ],
+  test: [{ matches: "#app-layout-scroll-content[data-scroll=content]" }],
 });

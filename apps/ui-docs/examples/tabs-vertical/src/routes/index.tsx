@@ -16,7 +16,7 @@ export function Vertical() {
       <Tabs.Panel class="px-4" id="account">
         {() => (
           <>
-            <h3 class="mb-2 font-semibold">Account Settings</h3>
+            <h3 class="mb-2 font-semibold">Account settings</h3>
             <p class="text-sm text-muted">Manage your account information and preferences.</p>
           </>
         )}
@@ -24,7 +24,7 @@ export function Vertical() {
       <Tabs.Panel class="px-4" id="security">
         {() => (
           <>
-            <h3 class="mb-2 font-semibold">Security Settings</h3>
+            <h3 class="mb-2 font-semibold">Security settings</h3>
             <p class="text-sm text-muted">Configure two-factor authentication and password settings.</p>
           </>
         )}
@@ -32,7 +32,7 @@ export function Vertical() {
       <Tabs.Panel class="px-4" id="notifications">
         {() => (
           <>
-            <h3 class="mb-2 font-semibold">Notification Preferences</h3>
+            <h3 class="mb-2 font-semibold">Notification preferences</h3>
             <p class="text-sm text-muted">Choose how and when you want to receive notifications.</p>
           </>
         )}
@@ -40,7 +40,7 @@ export function Vertical() {
       <Tabs.Panel class="px-4" id="billing">
         {() => (
           <>
-            <h3 class="mb-2 font-semibold">Billing Information</h3>
+            <h3 class="mb-2 font-semibold">Billing information</h3>
             <p class="text-sm text-muted">View and manage your subscription and payment methods.</p>
           </>
         )}

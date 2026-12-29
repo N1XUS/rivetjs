@@ -140,7 +140,7 @@ export function scopedCss(blocks: Blocks): string {
   // The `@theme inline` variables of themes/shared/theme.css that read a token (`--border-width-field`, `--radius-xl`,
   // `--color-field`, …): a component stylesheet reads some of them by name, and at `:root` the scoped tokens are absent.
   const derived = sharedDerived();
-  const heroLight: Decl[] = [["color-scheme", "light"], ...themed(blocks.common), ...blocks.light.filter(([n]) => n !== "color-scheme"), ...derived];
+  const heroLight: Decl[] = [["color-scheme", "light"], NEW_PAGE, ...themed(blocks.common), ...blocks.light.filter(([n]) => n !== "color-scheme"), ...derived];
   const heroDark: Decl[] = [["color-scheme", "dark"], ...blocks.dark.filter(([n]) => n !== "color-scheme")];
   const scope = (id: string, light: readonly Decl[], dark: readonly Decl[]) => `  [data-ui-theme="${id}"] {
 ${decls(light, "    ")}
@@ -163,6 +163,9 @@ ${scope("rivet", override(heroLight, rl), override(heroDark, rd))}
 `;
 }
 
+/** A scoped theme starts a page of its own: fields in it are not on the white ground the island may stand on (TW-337). */
+const NEW_PAGE: Decl = ["--ground-white", "initial"];
+
 /** The `@theme inline` variables of themes/shared/theme.css that read a token (re-declared on a scoped element). */
 function sharedDerived(): Decl[] {
   const sharedTheme = readFileSync(new URL("themes/shared/theme.css", STYLES), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -171,6 +174,8 @@ function sharedDerived(): Decl[] {
 
 /** Shape tokens every preset block sets, so a swap back from a preset that overrides them resets them. */
 const SHAPE = ["--border-width", "--field-border-width", "--surface-shadow", "--overlay-shadow", "--field-shadow"] as const;
+/** Tokens only a raised theme sets (Solid). `initial` = unset: the part then draws no shadow of its own. */
+const RAISED = ["--button-depth", "--button-press", "--track-shadow", "--knob-shadow"] as const;
 
 export function presetsCss(blocks: Blocks): string {
   const vendored = (mode: "light" | "dark") => {
@@ -181,11 +186,17 @@ export function presetsCss(blocks: Blocks): string {
   const shape = (id: string, mode: "light" | "dark"): Decl[] => {
     const base = vendored(mode);
     if (id === RIVET_PRESET.id) for (const [n, v] of mode === "light" ? SHADOWS_LIGHT : SHADOWS_DARK) base.set(n, v);
-    return [...SHAPE.map((n): Decl => [n, base.get(n)!]), ["--surface-backdrop", "none"]];
+    return [...SHAPE.map((n): Decl => [n, base.get(n)!]), ["--surface-backdrop", "none"], ...RAISED.map((n): Decl => [n, "initial"])];
   };
   const block = (id: string, mode: "light" | "dark") => {
     const vars = themeVariables(resolveParams(THEME_PRESETS.find((p) => p.id === id)!), mode);
-    const own = new Map<string, string>([["color-scheme", mode], ...shape(id, mode), ...(mode === "light" ? sharedDerived() : []), ...Object.entries(vars)]);
+    const own = new Map<string, string>([
+      ["color-scheme", mode],
+      ...(mode === "light" ? [NEW_PAGE] : []),
+      ...shape(id, mode),
+      ...(mode === "light" ? sharedDerived() : []),
+      ...Object.entries(vars),
+    ]);
     return decls([...own], "    ");
   };
   const scope = (id: string) => `  [data-ui-preset="${id}"] {

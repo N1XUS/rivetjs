@@ -51,6 +51,7 @@ export async function buildDocs(root: string, options: BuildOptions = {}): Promi
   const report = await buildSite(root, {
     dist,
     log,
+    peak: () => memory.peak(),
     ...(options.search === false ? { search: false } : {}),
     ...(options.checks === false ? { checks: false } : options.cache === false ? { checks: { cache: false } } : {}),
     ...(options.cache === false ? { pageCache: false } : {}),
@@ -70,6 +71,8 @@ export async function buildDocs(root: string, options: BuildOptions = {}): Promi
 }
 
 export interface SiteBuildOptions {
+  /** Tells the highest memory of the whole build so far, in bytes; written beside each phase. */
+  peak?: () => number;
   /** Output: `<dist>/client` + `<dist>/server` (replaced). */
   dist: string;
   /** Pagefind index (default true). `"reuse"`: copy `<previous>/pagefind` (incremental rebuilds whose titles did not change). */
@@ -110,10 +113,13 @@ export async function buildSite(root: string, options: SiteBuildOptions): Promis
   const dist = resolve(options.dist);
   const log = options.log ?? ((message: string) => console.log(message));
   const timings: Record<string, number> = {};
+  /** The highest memory so far, at the end of each phase. */
+  const peaks: Record<string, string> = {};
   let mark = performance.now();
   const lap = (phase: string) => {
     const now = performance.now();
     timings[phase] = Math.round((now - mark) / 100) / 10;
+    if (options.peak) peaks[phase] = mb(options.peak());
     mark = now;
   };
   for (const dir of ["client", "server"]) await rm(resolve(dist, dir), { recursive: true, force: true });
@@ -177,7 +183,7 @@ export async function buildSite(root: string, options: SiteBuildOptions): Promis
   lap("links");
   log(
     `site phases: ${Object.entries(timings)
-      .map(([phase, s]) => `${phase} ${s} s`)
+      .map(([phase, s]) => `${phase} ${s} s${peaks[phase] ? ` (peak so far ${peaks[phase]})` : ""}`)
       .join(", ")}`,
   );
   return { ...report, timings };

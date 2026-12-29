@@ -12,8 +12,11 @@ Notes:
 
 - `class`, not `className`.
 - `value` takes a two-way signal (`value={plan}`) or a value; render props are accessors (`({ isSelected }) => isSelected()`).
-- `Radio.Indicator` takes `span` props only.
+- `Radio.Indicator` takes `span` props only; its children replace the dot.
+- The dot leaves its circle towards the new choice and comes in there from the side of the old one: in a column, a row, several rows, right to left.
+- On touch the circle is 22 px instead of 16 (`--radio-size` on a radio sets it).
 - Shorthand (Rivet addition): `label` / `description` / `errorMessage` / `items` render the Label, Description, FieldError and one Radio per item.
+- With a `Description` the whole of a radio is pressable, the help text too. Links and buttons in the help text keep their own press.
 
 ## Usage
 
@@ -203,7 +206,7 @@ See the [full module API](/api/rivetjs/ui/radio-group/) for every named export a
 | `label`        | `Content`                                                                          | -            | Shorthand: the group Label (before the children).                                                                                                                  |
 | `description`  | `Content`                                                                          | -            | Shorthand: the group Description (after the Label).                                                                                                                |
 | `errorMessage` | `Content \| (values: FieldErrorRenderProps) => Content`                            | -            | Shorthand: a FieldError after the options, shown while invalid.                                                                                                    |
-| `items`        | `{ value: string; label: Content; description?: Content; isDisabled?: boolean }[]` | -            | Shorthand: one Radio per item instead of children. Read once at mount.                                                                                             |
+| `items`        | `{ value: string; label: Content; description?: Content; isDisabled?: boolean }[]` | -            | Shorthand: one Radio per item instead of children. They follow the data, told apart by `value`.                                                                    |
 | `render`       | `DOMRenderFunction<keyof JSX.IntrinsicElements, RadioGroupRenderProps>`            | -            | Overrides the default DOM element with a custom render function.                                                                                                   |
 
 ### Radio

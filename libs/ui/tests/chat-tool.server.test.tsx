@@ -1,5 +1,4 @@
-// Server-target suite: `ChatTool` / `ChatToolGroup` SSR (Rivet-authored; feature set inspired by HeroUI Pro's public
-// ChatTool docs): preset trigger + status icon, JSON args / result, error, approval (expanded by default), group.
+// `ChatTool` and `ChatToolGroup` as the server sends them.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { renderToString } from "@rivetjs/runtime/testing/server";

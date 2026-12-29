@@ -6,15 +6,18 @@
 
 /* Base styles */
 .progress-circle {
-  @apply inline-flex items-center justify-center;
+  @apply relative inline-flex items-center justify-center;
+
+  /* Matches --md. The number in the ring goes with it. */
+  --progress-circle-size: calc(var(--spacing) * 7);
 
   /* Default color token (accent) */
   --progress-circle-stroke: var(--accent);
   --progress-circle-track-stroke: var(--default);
 
   .progress-circle__track {
-    /* Default size (matches --md) */
-    @apply size-7;
+    width: var(--progress-circle-size);
+    height: var(--progress-circle-size);
   }
 
   .progress-circle__track-circle {
@@ -24,12 +27,50 @@
   .progress-circle__fill-circle {
     stroke: var(--progress-circle-stroke);
 
-    /**
-     * Transitions
-     * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-     */
-    transition: stroke-dashoffset var(--motion-indicator-duration) var(--motion-indicator-ease);
+    /* A value moves by script (cdk `progressMotion`), so that the number counts on the same clock. */
+    transition: stroke var(--motion-state-duration) var(--motion-state-ease);
     @apply motion-reduce:transition-none;
+  }
+
+  /* Drawn once the arc has arrived at the end. */
+  .progress-circle__check {
+    fill: none;
+    stroke: var(--progress-circle-stroke);
+    stroke-dasharray: 23; /* a little more than the line of the check is long */
+    stroke-dashoffset: 23;
+    opacity: 0;
+  }
+
+  .progress-circle__output {
+    @apply absolute inset-0 grid place-items-center leading-none font-semibold tabular-nums;
+
+    font-size: calc(var(--progress-circle-size) * 0.28);
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[data-complete="true"]:not([data-moving], [data-failed="true"]) {
+    .progress-circle__check {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      /* The number goes first. */
+      transition:
+        stroke-dashoffset var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-state-duration),
+        opacity var(--motion-state-duration) var(--motion-state-ease) var(--motion-state-duration);
+      @apply motion-reduce:transition-none;
+    }
+
+    &:has(.progress-circle__check) .progress-circle__output {
+      opacity: 0;
+      scale: 0.7;
+    }
+  }
+
+  /* It stopped before its end, whatever colour it has */
+  &[data-failed="true"] {
+    --progress-circle-stroke: var(--danger);
   }
 
   /* Indeterminate state - when no aria-valuenow is set */
@@ -67,9 +108,7 @@
    ========================================================================== */
 
 .progress-circle--sm {
-  .progress-circle__track {
-    @apply size-5;
-  }
+  --progress-circle-size: calc(var(--spacing) * 5);
 }
 
 .progress-circle--md {
@@ -77,9 +116,7 @@
 }
 
 .progress-circle--lg {
-  .progress-circle__track {
-    @apply size-9;
-  }
+  --progress-circle-size: calc(var(--spacing) * 9);
 }
 
 /* ==========================================================================

@@ -1,0 +1,268 @@
+/* -------------------------------------------------------------------------------------------------
+ * CandleChart Component Styles
+ * Block: candle-chart
+ * Elements: __head > (__now > (__price, __note)), __body > (__plot > (__still > (__row > __value, __tag, __frame > (__picture > (__up,
+ *   __down, __line), __hour)), __canvas, __color, __input, __mark, __back), __scroll > __table)
+ * State: [data-drawn] once the canvas has a picture, [data-away] while the newest candle is off to the right, [data-kind]
+ * Variables: --candle-chart-height, --candle-chart-axis (written by the component); --candle-chart-up, --candle-chart-down,
+ *   --candle-chart-accent, --candle-chart-surface
+ * The canvas takes its colours from the text colour of the __color elements.
+ * -----------------------------------------------------------------------------------------------*/
+
+.candle-chart {
+  @apply flex w-full flex-col gap-3 text-foreground;
+
+  --candle-chart-up: color-mix(in oklab, var(--success) 66%, var(--foreground));
+  --candle-chart-down: color-mix(in oklab, var(--danger) 82%, var(--foreground));
+  --candle-chart-accent: var(--accent);
+  --candle-chart-surface: var(--surface);
+}
+
+.candle-chart__head {
+  @apply flex flex-wrap items-center justify-between gap-x-2 gap-y-3;
+}
+
+.candle-chart__now {
+  @apply min-w-0 flex-1 basis-64;
+}
+
+.candle-chart__price {
+  @apply inline-block text-3xl leading-9 font-semibold tabular-nums;
+
+  font-kerning: none;
+  letter-spacing: -0.03em;
+  unicode-bidi: plaintext;
+}
+
+/* What is read is longer than what stands there at rest: two lines have their place already on a narrow chart. */
+.candle-chart__note {
+  @apply block text-xs leading-5 text-muted tabular-nums;
+
+  /* The numbers of a candle can take two lines, on a wide page too, next to the controls: the chart does not go down for them. */
+  min-height: 40px;
+}
+
+.candle-chart__body {
+  @apply relative;
+
+  height: var(--candle-chart-height);
+}
+
+.candle-chart__plot {
+  @apply absolute inset-0 cursor-crosshair overflow-hidden rounded-lg select-none no-highlight;
+
+  direction: ltr;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+
+  &:has(> .candle-chart__input:focus-visible) {
+    @apply focus-ring;
+  }
+
+  .candle-chart[data-kind="table"] & {
+    @apply invisible;
+  }
+}
+
+.candle-chart__still {
+  @apply absolute inset-0;
+
+  .candle-chart[data-drawn] & {
+    @apply hidden;
+  }
+}
+
+.candle-chart__row {
+  @apply absolute left-0 h-px bg-separator;
+
+  right: var(--candle-chart-axis);
+}
+
+.candle-chart__value {
+  @apply absolute left-full text-muted tabular-nums;
+
+  top: -10px;
+  margin-left: 10px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.candle-chart__tag {
+  @apply absolute right-1.5 grid h-6 place-items-center rounded-full tabular-nums;
+
+  width: calc(var(--candle-chart-axis) - 10px);
+  margin-top: -12px;
+  color: var(--candle-chart-surface);
+  background: var(--candle-chart-up);
+  font-size: 13px;
+
+  &[data-direction="down"] {
+    background: var(--candle-chart-down);
+  }
+}
+
+.candle-chart__frame {
+  @apply absolute inset-y-0 left-0 overflow-hidden;
+
+  right: var(--candle-chart-axis);
+}
+
+.candle-chart__picture {
+  @apply absolute top-0 left-full h-full w-px overflow-visible;
+}
+
+.candle-chart__up,
+.candle-chart__down {
+  fill: var(--candle-chart-color);
+  stroke: var(--candle-chart-color);
+  stroke-width: 1.5px;
+
+  &[data-volume] {
+    stroke: none;
+    fill-opacity: 0.2;
+  }
+}
+
+/* Rising candles are hollow, so the direction can be told without the colour. */
+.candle-chart__up {
+  --candle-chart-color: var(--candle-chart-up);
+
+  fill-opacity: 0.22;
+}
+
+.candle-chart__down {
+  --candle-chart-color: var(--candle-chart-down);
+}
+
+.candle-chart__line {
+  fill: none;
+  stroke: var(--candle-chart-accent);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+
+.candle-chart__hour {
+  @apply absolute -translate-x-1/2 text-muted tabular-nums;
+
+  bottom: 3px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.candle-chart__canvas {
+  @apply absolute inset-0 size-full;
+}
+
+.candle-chart__color {
+  @apply hidden;
+
+  &[data-candle-color="ink"] {
+    @apply text-foreground;
+  }
+
+  &[data-candle-color="muted"] {
+    @apply text-muted;
+  }
+
+  &[data-candle-color="line"] {
+    @apply text-separator;
+  }
+
+  &[data-candle-color="up"] {
+    color: var(--candle-chart-up);
+  }
+
+  &[data-candle-color="down"] {
+    color: var(--candle-chart-down);
+  }
+
+  &[data-candle-color="accent"] {
+    color: var(--candle-chart-accent);
+  }
+
+  &[data-candle-color="surface"] {
+    color: var(--candle-chart-surface);
+  }
+}
+
+.candle-chart__input {
+  @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}
+
+/* Something of the app. The cdk moves it; a price alone is a row across the chart, a time alone a column. */
+.candle-chart__mark {
+  @apply absolute;
+
+  &[data-price]:not([data-time]) {
+    @apply left-0;
+
+    right: var(--candle-chart-axis);
+    translate: 0 -50%;
+  }
+
+  &[data-time]:not([data-price]) {
+    @apply top-0;
+
+    bottom: 30px;
+    translate: -50% 0;
+  }
+
+  &[data-price][data-time] {
+    @apply w-max;
+
+    translate: -50% -50%;
+  }
+
+  &[hidden] {
+    @apply hidden;
+  }
+}
+
+.candle-chart__back {
+  @apply invisible absolute h-11 cursor-(--cursor-interactive) rounded-full bg-default px-4 text-sm font-medium text-default-foreground opacity-0 outline-none;
+
+  right: calc(var(--candle-chart-axis) + 12px);
+  bottom: 38px;
+  touch-action: manipulation;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    visibility var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  .candle-chart[data-away]:not([data-kind="table"]) & {
+    @apply visible opacity-100;
+  }
+}
+
+.candle-chart__scroll {
+  @apply absolute inset-0 overflow-auto rounded-lg outline-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+}
+
+.candle-chart__table {
+  @apply w-full border-collapse text-sm tabular-nums;
+
+  & th,
+  & td {
+    @apply h-9 px-2 text-end font-normal;
+
+    border-bottom: 1px solid var(--separator);
+  }
+
+  & th:first-child {
+    @apply text-start;
+  }
+
+  & thead th {
+    @apply sticky top-0 font-medium text-muted;
+
+    background: var(--candle-chart-surface);
+  }
+}

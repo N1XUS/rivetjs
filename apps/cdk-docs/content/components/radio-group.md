@@ -158,6 +158,20 @@ A `<SelectionIndicator />` (`@rivetjs/cdk/selection-indicator`) in the radio con
 <RadioGroup items={sizes}>{(item) => <>{item().label}<SelectionIndicator /></>}</RadioGroup>
 ```
 
+### A dot that goes to the new choice
+
+`moveRadio` sends the dot of the old choice out of its circle towards the new one, and lets the new dot come in from that side, whatever the layout. Call it in `onChange`, before the page shows the new value.
+
+```ts
+import { moveRadio } from "@rivetjs/cdk/radio-group/motion";
+
+moveRadio(group, value, { ring: "card-ring" });
+```
+
+Mark the dot in each radio with `data-radio-dot`; its parent is the circle and has to cut it off (`overflow: hidden`). On the way the dot has the value `out` or `in`: show both, without a transition of your own. `--radio-dot-fill` on it is the background of the circle it left, `--radio-dot-color` the colour of the dot in it, `--radio-dot-edge` and `--radio-dot-rim` the way from the edge of the element to that dot and to the circle, `--radio-dot-ground` the empty background of the circle it comes into. `still` stands for the two frames after it.
+
+With `ring`, a frame of that class glides from card to card. Mark each radio's label with `data-radio-card` and hide its own frame while the value is `out` or `in`; the group needs a `position`.
+
 ## Accessibility
 
 - `role="radiogroup"` named by its label; native radios inside their labels.

@@ -9,7 +9,7 @@ export default defineExample({
   frame: { height: 420 },
   show: ["src/routes/index.tsx"],
   test: [
-    { expect: ["#menu-view-state", "Sort: date · Columns: owner, size"] },
+    { expect: ["#menu-view-state", "Sort: date. Columns: owner, size"] },
     { click: '#menu-view [data-key="name"]' },
     { attr: ['#menu-view [data-key="name"]', "aria-checked", "true"] },
     { expect: ["#menu-view-state", "Sort: name"] },

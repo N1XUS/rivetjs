@@ -5,9 +5,11 @@
    ========================================================================== */
 
 .menu {
-  @apply relative flex w-full flex-col gap-1 overflow-clip p-1 outline-none; /* Rivet: no container ring, items show focus (TW-167) */
-  /* Rivet: items keep their own radius unless a popover sets it for this menu (TWEAKS.md TW-123) */
-  --r-inner: initial;
+  @apply relative flex w-full flex-col gap-1 overflow-clip outline-none; /* Rivet: no container ring, items show focus (TW-167) */
+  /* Rivet: items nest in the box the menu fills, as in `list-box.css` (TWEAKS.md TW-123, TW-231) */
+  --menu-padding: var(--spacing);
+  --r-inner: max(var(--r-min, 0px), calc(var(--menu-radius, min(32px, var(--radius-3xl))) - var(--menu-padding)));
+  padding: var(--menu-padding);
 
   /* This makes the separator take up 94% of the width and be centered */
   [data-slot="separator"] {

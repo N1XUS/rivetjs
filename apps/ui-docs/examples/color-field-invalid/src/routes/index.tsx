@@ -14,10 +14,10 @@ export function Invalid() {
         <ColorField.Group>
           <ColorField.Input placeholder="#000000" />
         </ColorField.Group>
-        <FieldError>Please enter a valid hex color</FieldError>
+        <FieldError>Enter a valid hex color</FieldError>
       </ColorField>
       <ColorField isInvalid class="w-[280px]" name="invalid-color">
-        <Label>Background Color</Label>
+        <Label>Background color</Label>
         <ColorField.Group>
           <ColorField.Input defaultValue="not-a-color" />
         </ColorField.Group>

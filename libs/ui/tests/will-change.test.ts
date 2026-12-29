@@ -1,6 +1,7 @@
 // `will-change` guard (WILL-CHANGE 2026-10-27, TWEAKS.md TW-179): a component stylesheet (`styles/components/*.css`) sets
 // `will-change` (declaration or `@apply will-change-*`) only inside a transient state block — `[data-entering]`,
-// `[data-exiting]` (overlay enter / exit) or `[data-active]` (holo card tilt) — or on a listed element with its reason.
+// `[data-exiting]` (overlay enter / exit), `[data-active]` (holo card tilt), `[data-swiping]` / `[data-pulling]` / `[data-moving]` (a finger or a
+// spring moves it now) — or on a listed element with its reason.
 // A permanent hint holds one compositor layer per element for as long as it is rendered (measured: 70 calendar cells
 // = 70 layers, a closed year grid = 200), and a hint set in the same frame as the change it prepares does nothing.
 import { test } from "vitest";
@@ -9,13 +10,21 @@ import { readdirSync, readFileSync } from "node:fs";
 
 const dir = new URL("../styles/components/", import.meta.url);
 
-const TRANSIENT = /\[data-(entering|exiting|active)(=|\])/;
+const TRANSIENT = /\[data-(entering|exiting|active|swiping|pulling|moving)(=|\])/;
 
 /** Permanent hints kept (file → selector), by reason. */
 const ALLOWED: { reason: string; uses: Record<string, string> }[] = [
   {
     reason: "drag targets mounted only while open: the inline drag transform moves every pointermove (one layer per open panel)",
     uses: { drawer: ".drawer__dialog", sheet: ".sheet__dialog" },
+  },
+  {
+    reason: "a layer made for the wave alone starts on a whole pixel: text resting on half a pixel would hop sideways",
+    uses: { "wave-transition": ".wave-transition__content" },
+  },
+  {
+    reason: "a handful per component, moved by script at every step of a turn or a drag: room names (text would hop as above), the frame of a camera picture",
+    uses: { "home-plan": ".home-plan__tag", "camera-tile": ".camera-tile__frame" },
   },
 ];
 

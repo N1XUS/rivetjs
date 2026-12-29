@@ -299,3 +299,35 @@ test("streaming text: appended text re-segments only its end, with the same char
   );
   r.unmount();
 });
+
+test("caret: behind the last letter until the text is complete, also in a list and in code", async () => {
+  const step = frames();
+  const text = signal("");
+  const running = signal(true);
+  const r = render(() => (
+    <div>
+      <StreamingText content={text} isStreaming={running} />
+      <Markdown content={text} isStreaming={running} />
+      <StreamingText class="without" content={text} isStreaming={running} showCaret={false} />
+    </div>
+  ));
+  await flush();
+  const carets = () => [...r.container.querySelectorAll(".streaming-text__caret")];
+  const leftOf = (caret: Element) => caret.previousElementSibling?.textContent;
+  text.set("- One\n- Two");
+  await flush();
+  await step(300);
+  assert.equal(carets().length, 2);
+  assert.equal(leftOf(carets()[1]!), "Two");
+  text.set("- One\n- Two\n\n```js\nlet a");
+  await flush();
+  await step(300);
+  assert.equal(carets()[1]!.closest("code") !== null, true);
+  assert.equal(leftOf(carets()[1]!), "let a");
+  assert.equal(r.container.querySelector(".without .streaming-text__caret"), null);
+  running.set(false);
+  await flush();
+  await step(300);
+  assert.equal(carets().length, 0);
+  r.unmount();
+});

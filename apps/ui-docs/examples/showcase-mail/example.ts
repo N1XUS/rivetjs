@@ -5,9 +5,10 @@ const ROW = (id: string) => `#mail-list-items [data-key="${id}"]`;
 export default defineExample({
   title: "Showcase: Mail",
   summary:
-    "An inbox in a contained Sidebar (collapsible to an icon rail, a sheet on phones) with resizable panes: a searchable ItemCardGroupCollection message list (single selection, unread dot and bold sender, arrow keys, Delete) with an unread filter, a reading pane with a Toolbar (star toggle, mark unread, archive, delete confirmed in an alert dialog), toasts, and a validated compose dialog that files the message under Sent. One pane at a time below 768 px.",
+    "An inbox in a contained AppLayout (its menu folds to icons and lies over the page on phones) with resizable panes: a searchable ItemCardGroupCollection message list (single selection, unread dot and bold sender, arrow keys, Delete) with an unread filter, a reading pane with a Toolbar (star toggle, mark unread, archive, delete confirmed in an alert dialog), toasts, and a validated compose dialog that files the message under Sent. One pane at a time below 768 px.",
   tags: [
     "showcase",
+    "app-layout",
     "sidebar",
     "item-card-group",
     "toolbar",
@@ -59,11 +60,11 @@ export default defineExample({
     { absent: ROW("m2") },
     { expect: ["#reader-subject", "Lookbook shoot, call sheet"] },
     { click: "#rail-toggle" },
-    { attr: ['[data-slot="sidebar"]', "data-state", "collapsed"] },
+    { matches: "#mail:not([data-open])" },
     { hover: "#folder-sent" },
     { expect: ["[role=tooltip]", "Sent"] },
     { press: ["#rail-toggle", "Enter"] },
-    { attr: ['[data-slot="sidebar"]', "data-state", "expanded"] },
+    { matches: "#mail[data-open]" },
     { click: "#compose" },
     { fill: ["#compose-to", "kwame@asante.photo"] },
     { fill: ["#compose-subject", "Shoot moved to 8:00"] },

@@ -7,5 +7,5 @@ export default defineExample({
   status: "experimental",
   frame: { height: 420, width: "full" },
   show: ["src/routes/index.tsx"],
-  test: [{ matches: '[data-slot="sidebar-menu-skeleton"] [data-sidebar="menu-skeleton-icon"]' }],
+  test: [{ matches: "[data-slot=sidebar-menu-skeleton] .sidebar__menu-skeleton-icon" }],
 });

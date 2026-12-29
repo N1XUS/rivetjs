@@ -1,11 +1,18 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/color-input-group/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`.
-import { ColorInputGroupInput, ColorInputGroupPrefix, ColorInputGroupRoot, ColorInputGroupSuffix } from "./color-input-group.tsx";
-import type { ColorInputGroupInputProps, ColorInputGroupPrefixProps, ColorInputGroupRootProps, ColorInputGroupSuffixProps } from "./color-input-group.tsx";
+import {
+  ColorInputGroupInput,
+  ColorInputGroupPrefix,
+  ColorInputGroupRoot,
+  ColorInputGroupSuffix,
+} from "./color-input-group.tsx";
+import type {
+  ColorInputGroupInputProps,
+  ColorInputGroupPrefixProps,
+  ColorInputGroupRootProps,
+  ColorInputGroupSuffixProps,
+} from "./color-input-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The frame of a color field: the input with a place before and after it. */
 export const ColorInputGroup = Object.assign(ColorInputGroupRoot, {
   Root: ColorInputGroupRoot,
   Input: ColorInputGroupInput,
@@ -13,6 +20,7 @@ export const ColorInputGroup = Object.assign(ColorInputGroupRoot, {
   Suffix: ColorInputGroupSuffix,
 });
 
+/** The props of all parts by name, such as `ColorInputGroup["InputProps"]`. */
 export type ColorInputGroup = {
   Props: ColorInputGroupRootProps;
   RootProps: ColorInputGroupRootProps;
@@ -21,9 +29,6 @@ export type ColorInputGroup = {
   SuffixProps: ColorInputGroupSuffixProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { ColorInputGroupRoot, ColorInputGroupInput, ColorInputGroupPrefix, ColorInputGroupSuffix };
 
 export type {
@@ -34,9 +39,6 @@ export type {
   ColorInputGroupSuffixProps,
 } from "./color-input-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { colorInputGroupVariants } from "../../../styles/src/components/color-input-group/index.ts";
 
 export type { ColorInputGroupVariants } from "../../../styles/src/components/color-input-group/index.ts";

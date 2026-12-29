@@ -103,7 +103,7 @@ test("select: index exports", () => {
   assert.equal(Select.Indicator, S.SelectIndicator);
   assert.equal(Select.ClearButton, S.SelectClearButton);
   assert.equal(Select.Popover, S.SelectPopover);
-  assert.equal(S.selectVariants().base(), "select select--primary");
+  assert.equal(S.selectVariants().base(), "select");
   assert.equal(S.selectVariants({ fullWidth: true }).trigger(), "select__trigger select__trigger--full-width");
 });
 
@@ -407,5 +407,76 @@ test("select (Rivet): items + render function, two-way value signal", async () =
   await flush();
   assert.equal(value(), "ca");
   assert.equal(q('[data-slot="select-value"]')!.textContent, "California");
+  r.unmount();
+});
+
+test("select (Rivet): the panel comes out of the field; `isAnimated={false}` on the root or the popover leaves the CSS fade", async () => {
+  const moves = async (props: object, popover: object = {}) => {
+    const r = render(() => (
+      <Select aria-label="State" {...props}>
+        <Select.Trigger>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Popover {...popover}>
+          <ListBox>
+            <Select.Item id="tx">Texas</Select.Item>
+          </ListBox>
+        </Select.Popover>
+      </Select>
+    ));
+    await flush();
+    press(trigger());
+    await flush();
+    const panel = q('[data-slot="select-popover"]')!;
+    const is = panel.hasAttribute("data-motion");
+    assert.equal(panel.hasAttribute("isanimated"), false);
+    r.unmount();
+    return is;
+  };
+  assert.equal(await moves({}), true);
+  assert.equal(await moves({ isAnimated: true }), true);
+  assert.equal(await moves({ isAnimated: false }), false);
+  assert.equal(await moves({}, { isAnimated: false }), false);
+  assert.equal(await moves({ isAnimated: false }, { isAnimated: true }), true);
+});
+
+test("select: the app changes the value while the list is open", async () => {
+  const { signal } = await import("@rivetjs/reactivity");
+  const value = signal<string | number | null>("texas");
+  const r = render(() => (
+    <Select
+      aria-label="State"
+      value={value}
+      defaultOpen
+      items={[
+        { id: "texas", label: "Texas" },
+        { id: "ohio", label: "Ohio" },
+      ]}
+    >
+      {(item: { id: string; label: string }) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+    </Select>
+  ));
+  await flush();
+  assert.equal(option("Texas").getAttribute("aria-selected"), "true");
+  value.set("ohio");
+  await flush();
+  assert.equal(option("Texas").getAttribute("aria-selected"), "false");
+  assert.equal(option("Ohio").getAttribute("aria-selected"), "true");
+  assert.match(q("[data-slot=select-value]")!.textContent!, /Ohio/);
+  assert.ok(listbox());
+  r.unmount();
+});
+
+test("select: the indicator tells whether the list is open", async () => {
+  const r = render(() => <SelectFixture />);
+  const mark = () => q("[data-slot=select-default-indicator]") ?? q("[data-slot=select-indicator]");
+  assert.equal(mark()!.getAttribute("data-open"), null);
+  press(trigger());
+  await flush();
+  assert.equal(mark()!.getAttribute("data-open"), "true");
+  key(document.activeElement!, "Escape");
+  await flush();
+  await flush();
+  assert.equal(mark()!.getAttribute("data-open"), null);
   r.unmount();
 });

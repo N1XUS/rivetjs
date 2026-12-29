@@ -1,4 +1,4 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no cell switch). Feature set inspired by HeroUI Pro's public docs; independent implementation on HeroUI tokens (--default, --surface, focus / disabled status utilities). Behaviour = @rivetjs/ui/switch (cdk SwitchField + SwitchButton: the row is the switch's label). */
+/* CellSwitch: a switch in a settings row. */
 /* -------------------------------------------------------------------------------------------------
  * CellSwitch Component Styles
  * Block: cell-switch (parts: trigger = the whole row / label / control)
@@ -54,11 +54,14 @@
 /* Default: gray cell for pages */
 .cell-switch__trigger--default {
   --cell-switch-bg: var(--default);
-  --cell-switch-bg-hover: var(--default-hover);
+  --cell-switch-bg-hover: --theme(--color-default-hover);
+  /* The track stands in the grey row, not on the ground around it (TW-337) */
+  --switch-control-bg: --theme(--color-default-inner);
 }
 
 /* Secondary: surface cell inside gray containers */
 .cell-switch__trigger--secondary {
+  @apply ground-surface;
   --cell-switch-bg: var(--surface);
   --cell-switch-bg-hover: var(--surface-hover);
 }
@@ -91,5 +94,5 @@
  * Element: description - shorthand secondary line under the label
  */
 .cell-switch__description {
-  @apply text-xs font-normal text-muted;
+  @apply text-xs font-normal text-default-muted;
 }

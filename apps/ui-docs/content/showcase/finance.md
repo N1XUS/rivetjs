@@ -1,16 +1,18 @@
 ---
 title: Finance
-description: "A personal finance overview: net worth over time, account balances, monthly income and spending, budgets, upcoming bills and a filterable transactions grid."
+description: "A bank on a phone: send, exchange and split money, plan the month, save in pots and buy from a live market. One balance runs through all of it."
 template: guide
 status: experimental
-related: [components/kpi, components/kpi-group, components/area-chart, components/bar-chart, components/data-grid, components/number-value, components/trend-chip, components/meter]
+related: [components/amount-input, components/transaction-row, components/payment-card, components/split-bill, components/money-pots, components/cashflow-line, components/candle-chart, components/order-book]
 ---
 
-One household's money on one screen: invented accounts, three months of budgets and the transactions behind them.
+An invented bank with one account. On a phone three views share the screen, on a wide screen they stand side by side.
 
 ::example{id=showcase-finance}
 
-- Net worth sits in a [Card](/components/card/): a [NumberValue](/components/number-value/) sums the account balances, a [TrendChip](/components/trend-chip/) shows the change, and a range [Segment](/components/segment/) drives a keyed `Show` that re-creates the [AreaChart](/components/area-chart/) for 6 or 12 months. Charts carry no script; their tooltips are CSS.
-- Accounts and upcoming bills are [ItemCardGroup](/components/item-card-group/) lists with a lucide icon per row and the balance or amount in the action slot; a negative card balance reads as a negative number, a manual bill carries a [Chip](/components/chip/) label (colour never alone).
-- The month Segment re-creates everything that belongs to a month: a [KpiGroup](/components/kpi-group/) of income, spending (inverted: down is good), saved and savings rate, the cash flow [BarChart](/components/bar-chart/), a [DonutChart](/components/chart/) of the four largest categories plus the rest, and one [Meter](/components/meter/) per flexible budget (accent, then warning past 85 %, danger over budget, with the overspend in the value label).
-- Transactions: a [DataGrid](/components/data-grid/) over a derived list (month, account Segment, [SearchField](/components/search-field/) on merchant or category), sortable by date and amount; amounts are signed NumberValues, money in also turns success green. An [EmptyState](/components/empty-state/) shows when nothing matches, and the [Widget](/components/widget/) footer counts the rows in a polite status line. Below 640 px the grid scrolls inside its card.
+- The balance is one signal, shown by [AnimatedNumber](/components/animated-number/). Whatever happens below takes from it or puts into it.
+- Every payment goes through one function: a [TransactionRow](/components/transaction-row/) arrives as pending, settles, and only then the balance changes. A refused one leaves it alone. Freeze the [PaymentCard](/components/payment-card/) and press Pay to see that.
+- Send opens a [Sheet](/components/sheet/) with an [AmountInput](/components/amount-input/) that knows the balance. When the check has been seen, the sheet closes and the row arrives. Exchange does the same with a [CurrencySwap](/components/currency-swap/).
+- The dinner opens into its receipt, with a [SplitBill](/components/split-bill/) inside. "Ask for it" adds a row for everybody who pays a part.
+- [CashflowLine](/components/cashflow-line/) follows the balance, so a transfer moves the day the money runs out. In [MoneyPots](/components/money-pots/) the Everyday pot is the balance: a drop from Lisbon can save the month.
+- [PriceTicker](/components/price-ticker/) chooses what the [CandleChart](/components/candle-chart/) and the [OrderBook](/components/order-book/) show. Prices change ten times a second, and one pause stops all three. Buying costs every level of the book at its own price.

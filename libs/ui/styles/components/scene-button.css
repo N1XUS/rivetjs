@@ -1,0 +1,115 @@
+/* -------------------------------------------------------------------------------------------------
+ * SceneButton Component Styles
+ * Block: scene-button; elements: __icon, __label, __dots > __dot; blocks beside it: scene-button-group, scene-button__status (__retry, __live)
+ * State: [aria-pressed="true"] the home looks like the scene; __dot[data-state="rest" | "asked" | "done" | "unanswered"]
+ * -----------------------------------------------------------------------------------------------*/
+
+.scene-button-group {
+  @apply grid grid-cols-3 gap-2;
+}
+
+.scene-button {
+  @apply relative flex w-full min-w-0 flex-col items-start justify-between gap-1 bg-default p-3 text-start text-sm font-medium text-foreground outline-none no-highlight;
+
+  min-height: 92px;
+  border-radius: 18px;
+  cursor: var(--cursor-interactive);
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+
+  &[aria-pressed="true"] {
+    @apply bg-accent text-accent-foreground;
+  }
+}
+
+.scene-button__icon {
+  /* A page that wakes up under the finger makes the icon anew, and Safari loses a tap whose target is gone. */
+  @apply pointer-events-none contents;
+
+  > svg {
+    @apply size-5 shrink-0;
+  }
+}
+
+.scene-button__label {
+  @apply line-clamp-2 w-full leading-tight wrap-anywhere;
+}
+
+.scene-button__dots {
+  @apply flex flex-wrap;
+
+  gap: 3px;
+  min-height: 4px;
+}
+
+/* A dot fills when its device has answered. */
+.scene-button__dot {
+  @apply size-1 rounded-full bg-current opacity-25;
+
+  transition:
+    opacity var(--motion-enter-duration) var(--motion-enter-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-state="done"] {
+    opacity: 1;
+  }
+
+  &[data-state="unanswered"] {
+    @apply bg-danger opacity-100;
+  }
+
+  /* Red on the accent color is not seen: there the dot stays empty, and the words say why. */
+  .scene-button[aria-pressed="true"] &[data-state="unanswered"] {
+    @apply bg-current opacity-25;
+  }
+}
+
+.scene-button__status {
+  @apply flex items-center justify-center gap-2 text-center text-muted;
+
+  min-height: 32px;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-unanswered="true"] {
+    @apply text-danger-soft-foreground;
+  }
+}
+
+.scene-button__live {
+  @apply sr-only;
+}
+
+.scene-button__retry {
+  @apply relative -my-1 cursor-pointer touch-target rounded-lg px-2 py-1 font-medium whitespace-nowrap text-accent-soft-foreground outline-none;
+
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  @starting-style {
+    opacity: 0;
+  }
+}

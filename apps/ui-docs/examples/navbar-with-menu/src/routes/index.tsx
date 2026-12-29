@@ -1,4 +1,3 @@
-// Rivet-authored Navbar demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { Icon } from "@rivetjs/kit/icon";
 import { Navbar } from "@rivetjs/ui/navbar";
 import { Hexagon } from "lucide";
@@ -10,21 +9,19 @@ const LINKS = ["Dashboard", "Projects", "Team", "Settings"];
 
 export function WithMenu() {
   return (
-    <Navbar aria-label="Main">
-      <Navbar.Header>
-        <Navbar.MenuToggle />
-        <Navbar.Brand>
-          <Icon icon={Hexagon} size={22} />
-          <span class="font-semibold">Northwind</span>
-        </Navbar.Brand>
-      </Navbar.Header>
-      <Navbar.Menu>
+    <Navbar>
+      <Navbar.Trigger />
+      <Navbar.Brand href="#top">
+        <Icon icon={Hexagon} size={22} />
+        <span>Northwind</span>
+      </Navbar.Brand>
+      <Navbar.Content>
         {LINKS.map((link, i) => (
-          <Navbar.MenuItem href={`#${link.toLowerCase()}`} isCurrent={i === 0}>
+          <Navbar.Item href={`#${link.toLowerCase()}`} isCurrent={i === 0}>
             {link}
-          </Navbar.MenuItem>
+          </Navbar.Item>
         ))}
-      </Navbar.Menu>
+      </Navbar.Content>
     </Navbar>
   );
 }

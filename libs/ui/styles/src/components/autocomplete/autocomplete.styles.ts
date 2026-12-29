@@ -11,7 +11,6 @@ import {tv} from "../../utils/tv.ts";
 export const autocompleteVariants = tv({
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   slots: {
     base: "autocomplete",

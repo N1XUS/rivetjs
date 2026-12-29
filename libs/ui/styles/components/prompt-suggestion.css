@@ -81,7 +81,7 @@
   @media (hover: hover) {
     &:hover,
     &[data-hovered="true"] {
-      @apply bg-surface-secondary;
+      background-color: var(--surface-secondary);
     }
   }
 }
@@ -102,7 +102,7 @@
   @media (hover: hover) {
     &:hover,
     &[data-hovered="true"] {
-      @apply bg-surface-secondary;
+      background-color: var(--surface-secondary);
     }
   }
 }

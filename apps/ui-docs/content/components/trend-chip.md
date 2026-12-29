@@ -6,7 +6,7 @@ status: experimental
 related: [components/kpi, components/chip, components/chart]
 ---
 
-`TrendChip` shows how a number moved: up, down or flat, with a lucide trend icon and a colour that says whether that is good. It is plain markup with no script, so it costs nothing on a page full of metrics.
+`TrendChip` shows how a number moved: up, down or flat, with a lucide trend icon and a colour that says whether that is good. A chip that never changes is plain markup with no script, so it costs nothing on a page full of metrics.
 
 ## Usage
 
@@ -16,7 +16,7 @@ import { TrendChip } from "@rivetjs/ui/trend-chip";
 
 ::example{id=trend-chip-basic}
 
-`trend` picks the icon (`TrendingUp`, `TrendingDown`, `Minus`). Up reads as positive (success) and down as negative (danger); `isInverted` swaps that for metrics where lower is better, such as churn, cost or latency. The text is yours: write the sign and unit you want read out.
+`trend` picks the icon: an arrow up, the same arrow turned over, or `Minus`. Up reads as positive (success) and down as negative (danger); `isInverted` swaps that for metrics where lower is better, such as churn, cost or latency. The text is yours: write the sign and unit you want read out.
 
 ## Anatomy
 
@@ -24,14 +24,20 @@ import { TrendChip } from "@rivetjs/ui/trend-chip";
 <TrendChip trend="up">
   <TrendChip.Prefix />
   <TrendChip.Indicator />
-  value
+  <TrendChip.Value />
   <TrendChip.Suffix />
 </TrendChip>
 ```
 
-Additional exported parts: `TrendChip.Root`.
+Additional exported parts: `TrendChip.Root`. A chip with text alone needs no `TrendChip.Value`.
 
 ## Examples
+
+### A Change That Turns Around
+
+::example{id=trend-chip-live}
+
+The arrow swings over, the colour follows and the digits roll. Next to a prefix or a suffix, put the number in `TrendChip.Value`, so that it rolls there too. `isAnimated={false}` changes everything at once.
 
 ### Sizes
 
@@ -65,6 +71,7 @@ The chip always uses tabular numerals, so changes line up in tables and lists.
 
 - `.trend-chip` - The chip. Tone `.trend-chip--positive` / `--negative` / `--neutral`, variant `.trend-chip--soft` / `--primary` / `--secondary` / `--tertiary` / `--ghost`, size `.trend-chip--sm` / `--md` / `--lg`.
 - `.trend-chip__icon` - The default direction icon.
+- `.trend-chip__value` - The text.
 - `.trend-chip__indicator` - A custom indicator.
 - `.trend-chip__prefix`, `.trend-chip__suffix` - Text before and after the value.
 
@@ -79,8 +86,8 @@ The chip always uses tabular numerals, so changes line up in tables and lists.
 
 ### Data Attributes
 
-- `[data-slot="trend-chip"]`, `[data-trend]`: `up` / `down` / `neutral`.
-- `[data-slot]` on parts: `trend-chip-prefix`, `trend-chip-suffix`, `trend-chip-indicator`.
+- `[data-slot="trend-chip"]`, `[data-trend]`: `up` / `down` / `neutral`, `[data-animated="false"]`.
+- `[data-slot]` on parts: `trend-chip-value`, `trend-chip-prefix`, `trend-chip-suffix`, `trend-chip-indicator`.
 
 ## API Reference
 
@@ -95,7 +102,12 @@ See the [full module API](/api/rivetjs/ui/trend-chip/) for every named export an
 | `variant`    | `"soft"` \| `"primary"` \| `"secondary"` \| `"tertiary"` \| `"ghost"` | `"soft"`    | Chip style                              |
 | `size`       | `"sm"` \| `"md"` \| `"lg"`                                            | `"md"`      | Chip size                               |
 | `hideIcon`   | `boolean`                                                             | `false`     | Hide the direction icon                 |
+| `isAnimated` | `boolean`                                                             | `true`      | The arrow swings, digits roll           |
 | `class`      | `string`                                                              | -           | Additional CSS classes                  |
+
+### TrendChip.Value
+
+A `span` with `children`, `class` and `isAnimated` (default `true`). Its digits roll when its text changes.
 
 ### TrendChip.Prefix / TrendChip.Suffix / TrendChip.Indicator
 

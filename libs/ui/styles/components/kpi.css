@@ -9,9 +9,10 @@
 
 .kpi {
   --kpi-padding: --spacing(4);
+  --kpi-radius: min(28px, var(--radius-3xl));
   @apply relative flex min-w-0 flex-col gap-2;
   padding: var(--kpi-padding);
-  border-radius: min(28px, var(--radius-3xl));
+  border-radius: var(--kpi-radius);
 }
 
 .kpi--default {
@@ -76,8 +77,20 @@
 
 .kpi__progress-bar {
   @apply h-full rounded-full;
-  width: var(--kpi-progress, 0%);
+  --kpi-progress-way: 1;
+  translate: calc((var(--kpi-progress, 0%) - 100%) * var(--kpi-progress-way));
   background-color: var(--kpi-progress-color);
+  transition:
+    translate var(--motion-enter-duration) var(--motion-enter-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  @variant rtl {
+    --kpi-progress-way: -1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .kpi__separator {
@@ -93,12 +106,37 @@
   @apply text-2xl leading-8 font-semibold tracking-tight text-foreground tabular-nums;
 }
 
+/* The chip follows the number: the arrow waits as long as the digits (`AFTER_NUMBER` in trend-chip.tsx). */
+[data-slot="kpi-trend"] {
+  --trend-chip-wait: calc(var(--motion-state-duration) / 2);
+}
+
+/* New figures are on their way. A quick answer never shows it. */
+.kpi__value,
+.kpi__chart,
+.kpi [data-slot="kpi-trend"] {
+  transition-property: opacity, color, background-color;
+  transition-duration: var(--motion-state-duration);
+  transition-timing-function: var(--motion-state-ease);
+
+  .kpi[data-pending="true"] & {
+    @apply opacity-50;
+    transition-delay: var(--motion-state-duration);
+  }
+}
+
+/* Its colour comes with its digits, its paleness goes with the number's. */
+.kpi:not([data-pending="true"]) [data-slot="kpi-trend"] {
+  transition-delay: 0s, var(--trend-chip-wait), var(--trend-chip-wait);
+}
+
 .kpi__description {
   @apply text-xs text-muted;
 }
 
 /* Edge to edge: the chart bleeds through the card padding; as the last part (no footer) also to the bottom edge, clipped to
- * the card's bottom corners. */
+ * the card's bottom corners. A chart whose points can be pointed at is cut itself instead: its tooltip may be larger than the card, and
+ * what marks the first and the last point stays inside. */
 .kpi__chart {
   @apply mt-1 min-h-0;
   margin-inline: calc(var(--kpi-padding) * -1);
@@ -108,6 +146,32 @@
     margin-bottom: calc(var(--kpi-padding) * -1);
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
+
+    &:has(.chart__slots, .chart__bars) {
+      @apply overflow-visible;
+    }
+
+    .chart__svg:has(~ .chart__slots) {
+      /* 2 px more at the top: half of the line at its highest point. */
+      clip-path: inset(-2px 0 0 round 0 0 var(--kpi-radius) var(--kpi-radius));
+    }
+
+    .chart__slot:first-child .chart__guide,
+    .chart__slot:last-child .chart__guide {
+      bottom: var(--kpi-radius);
+    }
+  }
+
+  .chart__slot:first-child .chart__dot {
+    translate: 0 -50%;
+  }
+
+  .chart__slot:last-child .chart__dot {
+    translate: -100% -50%;
+  }
+
+  .chart__slot:last-child .chart__guide {
+    translate: -100%;
   }
 }
 

@@ -20,7 +20,8 @@ const KEYS = 1,
   LINKS = 8,
   INTENT = 16,
   RUNS = 32,
-  BOOT = 64;
+  CHORDS = 64,
+  BOOT = 128;
 
 async function page(
   handler: string,
@@ -52,7 +53,7 @@ test("every cut text is in the plain loader once; any cut set leaves a parseable
   for (let cut = 0; cut < 1 << DERIVED_LOADER_CUTS.length; cut++) new Function(applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, cut));
   assert.ok(
     !applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, (1 << DERIVED_LOADER_CUTS.length) - 1).match(
-      /data-rk|data-rv-capture|data-cm|dataset\.g|data-boot|"intent"|\(over\|enter\)/,
+      /data-rk|data-wk|data-rv-capture|data-cm|dataset\.g|data-boot|"intent"|\(over\|enter\)/,
     ),
   );
 });
@@ -60,24 +61,24 @@ test("every cut text is in the plain loader once; any cut set leaves a parseable
 compiled("a click-only page ships the loader with every part it never runs cut; an intent page keeps its hover hold", async () => {
   const idle = await page("onClick");
   assert.doesNotMatch(idle, / data-fw=/);
-  assert.equal(loader(idle), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, KEYS | CAPTURE | MENU | LINKS | INTENT | RUNS | BOOT));
+  assert.equal(loader(idle), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, KEYS | CAPTURE | MENU | LINKS | INTENT | RUNS | CHORDS | BOOT));
   const intent = await page("onClick", { preload: { lean: true } });
   assert.match(intent, / data-fw="intent"/);
-  assert.equal(loader(intent), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, KEYS | CAPTURE | MENU | LINKS | RUNS | BOOT));
+  assert.equal(loader(intent), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, KEYS | CAPTURE | MENU | LINKS | RUNS | CHORDS | BOOT));
 });
 
 compiled("a page listening to keydown / pointerdown / contextmenu keeps the cold hold for that type", async () => {
-  assert.equal(loader(await page("onKeyDown")), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, CAPTURE | MENU | LINKS | INTENT | RUNS | BOOT));
-  assert.equal(loader(await page("onPointerDown")), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, KEYS | MENU | LINKS | INTENT | RUNS | BOOT));
+  assert.equal(loader(await page("onKeyDown")), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, CAPTURE | MENU | LINKS | INTENT | RUNS | CHORDS | BOOT));
+  assert.equal(loader(await page("onPointerDown")), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, KEYS | MENU | LINKS | INTENT | RUNS | CHORDS | BOOT));
   const menu = await page("onContextMenu");
   assert.match(menu, / data-events="[^"]*contextmenu/);
-  assert.equal(loader(menu), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, KEYS | CAPTURE | LINKS | INTENT | RUNS | BOOT));
+  assert.equal(loader(menu), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, KEYS | CAPTURE | LINKS | INTENT | RUNS | CHORDS | BOOT));
 });
 
 compiled("a repeated stateless boundary keeps the run decoder only when encoded as a run", async () => {
   const ordinary = await page("onClick", { count: 2 });
   const repeated = await page("onClick", { count: 4 });
-  const mask = KEYS | CAPTURE | MENU | LINKS | INTENT | BOOT;
+  const mask = KEYS | CAPTURE | MENU | LINKS | INTENT | CHORDS | BOOT;
   assert.equal(loader(ordinary), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, mask | RUNS));
   assert.equal(loader(repeated), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, mask));
 });
@@ -86,7 +87,7 @@ compiled("ordinary and visible boot loaders never share a cache entry", async ()
   const ordinary = await page("onClick", { when: "interaction" });
   const visible = await page("onClick", { when: "visible" });
   assert.match(visible, / data-boot="\d+"/);
-  const mask = MENU | LINKS | INTENT | RUNS;
+  const mask = MENU | LINKS | INTENT | RUNS | CHORDS;
   assert.equal(loader(ordinary), applyCuts(DERIVED_LOADER, DERIVED_LOADER_CUTS, mask | BOOT));
   assert.equal(loader(visible), applyCuts(DERIVED_LOADER_VISIBLE, DERIVED_LOADER_CUTS, mask));
 });

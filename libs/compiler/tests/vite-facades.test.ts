@@ -111,6 +111,10 @@ test("tailwind-variants layout: every rewrite applies to the installed version",
   const copy = _pureAnnotate(join(dir, stateful[0]!), await read(stateful[0]!), _TW_STATE.slice(1)) ?? (await read(stateful[0]!));
   assert.match(copy, /^var state = createState\(\);$/m, "the copy keeps it");
   assert.doesNotMatch(copy, /from '\.\/chunk-[\w-]+\.js';/, "over the merge side's helper copies");
+  // The lite graph names its copies `<id>&rivet-lite`: taken for the plain `index.js`, the merge module imported itself.
+  assert.equal(_pureAnnotate(join(dir, "index.js"), await read("index.js"), _MERGE_ONLY.slice(1) + "&rivet-lite"), merge);
+  assert.equal(_pureAnnotate(join(dir, "index.js"), await read("index.js"), "rivet-lite"), index);
+  assert.equal(_pureAnnotate(join(dir, stateful[0]!), await read(stateful[0]!), _TW_STATE.slice(1) + "&rivet-lite") ?? (await read(stateful[0]!)), copy);
   assert.equal(_pureAnnotate("/x/node_modules/other/dist/index.js", "var runtime = getTailwindVariants(cnAdapter);"), null);
   assert.equal(_pureAnnotate(join(dir, "index.js"), "export const x = 1;"), null, "another version: untouched");
   assert.ok(_UI_TV.test("/r/libs/ui/styles/src/utils/tv.ts") && _UI_TV.test("/r/node_modules/@rivetjs/ui/styles/src/utils/tv.js"));

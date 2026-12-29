@@ -50,6 +50,7 @@ Event: `onChange(color: Color)`. Render props: ListBox's (`isEmpty()`, `isFocuse
 | --- | --- | --- |
 | `color` | `string \| Color` | required; key = `toString("hexa")` |
 | `isDisabled` | `boolean` | |
+| `textValue` | `string` | what typing finds; default is the name of the color (Rivet addition) |
 | `class` | `string \| (rp) => string` | default `rv-ColorSwatchPickerItem` |
 | `style`, `children` | value or `(rp) => …` | render props add `color()` |
 | hover / press events, global DOM props | | |

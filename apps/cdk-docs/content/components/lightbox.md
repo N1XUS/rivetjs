@@ -106,13 +106,35 @@ const index = signal(0);
 
 Without children the lightbox renders its default parts: the carousel, a Close button and Previous / Next.
 
+## Motion
+
+```tsx
+import { lightboxMotion } from "@rivetjs/cdk/lightbox/motion";
+
+<Lightbox isOpen={open} index={index} slides={slides} motion={lightboxMotion} />;
+```
+
+The picture of the slide comes out of its small version on the page and goes back into the one of the picture shown last, which is scrolled into view first. The small picture is never touched or copied. Without `motion` the overlay is yours to animate with CSS, and none of this is loaded.
+
+- What a slide belongs to: `origin(index)`, an `<img>` or the element around one. Left out, the `<img>` of the page with the same address as the slide's `thumbnail`, `poster`, `src` or `srcSet`. Nothing found, or out of sight: a fade.
+- Only `transform` and `opacity` move, played by the browser. Closed halfway it turns round from where it is.
+- `closeOnPullDown`: the picture follows the finger and the page gets lighter with it. It closes past 110 px, the speed of the finger included, and flies from there into its small version.
+- Your own CSS animation on the overlay wins: `data-motion` is removed from the overlay and the dialog then.
+- Open from the start (`defaultOpen`, server HTML, inline): no entrance. Reduced motion: a 100 ms fade.
+
+## Small and large pictures
+
+Give a slide a `thumbnail` and the large `src`. The small file, loaded by the page already, stands in the slide; the large one is asked for when the slide is open, and laid over it once it is decoded and nothing moves. The slides next to it follow after that. The small one stays when the large one fails, and the file is tried again when the slide comes back.
+
+`LightboxImage` shows `loading` after half a second and `error` in the corner of the small picture. With `LightboxCounter loading={…}` the sign stands beside the numbers instead.
+
 ## Settings
 
 ### Part props
 
 | Part | Props |
 | --- | --- |
-| `Lightbox` | `id`, `class` (default `rv-Lightbox`), `style`, `overlayClass` (`rv-LightboxOverlay`), `overlayStyle`, `containerClass` (`rv-LightboxContainer`), `aria-label` (defaults to the Lightbox label), `children` (content or a function; defaults to the carousel and controls). |
+| `Lightbox` | `id`, `class` (default `rv-Lightbox`), `style`, `overlayClass` (`rv-LightboxOverlay`), `overlayStyle`, `containerClass` (`rv-LightboxContainer`), `aria-label` (defaults to the Lightbox label), `motion` (`lightboxMotion`), `origin` (`(index) => Element`), `children` (content or a function; defaults to the carousel and controls). |
 | `LightboxView` | Required `state: LightboxState`; optional `entering` accessor, `dialogLabel`, `class` (`rv-LightboxContainer`), `style`, `children`. Used by modal and inline presentations. |
 | `LightboxCarousel` | `class` (`rv-LightboxCarousel`), `style`, `slideClass` (`rv-LightboxSlide`), `slideStyle`, `children(slide, { index, offset })`; `offset` is an accessor. |
 | `LightboxImage` | `slide` (defaults to the enclosing slide), `class` (`rv-LightboxImage`), `style`, `imageProps`, `loading`, `error`, `placeholderClass` (`rv-LightboxPlaceholder`). |
@@ -123,8 +145,8 @@ Without children the lightbox renders its default parts: the carousel, a Close b
 
 | Prop         | Settings (defaults)                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `carousel`   | `finite` (`false`: wraps around), `preload` (2 slides each side), `padding` (`"16px"`), `spacing` (`"30%"`), `imageFit` (`"contain"`)                                                                                                      |
-| `animation`  | `fade` (250 ms; given → inline CSS `--rv-lightbox-fade`, unset → the stylesheet's fade timing), `swipe` (500 ms), `navigation` (= `swipe`), `zoom` (500 ms)                                                                                                                                     |
+| `carousel`   | `finite` (`false`: wraps around), `preload` (2 slides each side), `padding` (`"16px"`), `spacing` (`"40px"`, the black between two slides), `imageFit` (`"contain"`)                                                                                                      |
+| `animation`  | `fade` (250 ms; given → inline CSS `--rv-lightbox-fade`, unset → the stylesheet's fade timing), `swipe` (500 ms: goes on with the speed of the finger and ends softly, as the photos of an iPhone do), `navigation` (420 ms, or `swipe` when that is shorter; buttons, keys and thumbnails: the page moves a short way while the pictures change, `0` changes at once), `zoom` (500 ms)                                                                                                                                     |
 | `controller` | `closeOnEscape` (`true`), `closeOnBackdropClick`, `closeOnPullDown`, `closeOnPullUp` (`false`), `touchAction` (`"none"` or `"pan-y"`), `disableSwipeNavigation`, `preventDefaultWheelX` (`true`), `preventDefaultWheelY`, `focus` (`true`) |
 | `labels`     | every visible and accessible string (`Previous`, `Next`, `Close`, `"{index} of {total}"`, `Zoom in`, …)                                                                                                                                    |
 
@@ -153,7 +175,7 @@ Each plugin is a part in its own subpath. Render it inside the lightbox where it
 
 ### Counter
 
-`LightboxCounter` renders "2 / 4" (`separator`); it is `aria-hidden`, the slides already announce "2 of 4".
+`LightboxCounter` renders "2 / 4" (`separator`, `loading`: shown while the picture is slow, `motion`: `attachValueMotion` of [value motion](../foundations/value-motion.md) rolls the numbers); it is `aria-hidden`, the slides already announce "2 of 4".
 
 ### Thumbnails
 
@@ -207,11 +229,11 @@ The carousel's render function gets each slide and draws it; return any content 
 
 ## Styling
 
-The parts are headless: default `rv-Lightbox*` classes when `class` is omitted, state in attributes (`data-current`, `data-entering` / `data-exiting`, `data-zoomed`, `data-gesture`, `aria-pressed`, `disabled`). Positioning, the grid, the slide track and the media sizing are inline styles, so your classes only change the look. The styled version is [`@rivetjs/ui/lightbox`](site:ui/components/lightbox/).
+The parts are headless: default `rv-Lightbox*` classes when `class` is omitted, state in attributes (`data-current`, `data-entering` / `data-exiting`, `data-motion`, `data-zoomed`, `data-gesture`, `aria-pressed`, `disabled`). Positioning, the grid, the slide track and the media sizing are inline styles, so your classes only change the look. The styled version is [`@rivetjs/ui/lightbox`](site:ui/components/lightbox/).
 
 ## Accessibility
 
-- The container is a `role="dialog"` with `aria-modal` and an accessible name (`aria-label`, default "Lightbox"). Focus moves into it on open, stays inside, and returns to the trigger on close.
+- The container is a `role="dialog"` with `aria-modal` and an accessible name (`aria-label`, default "Lightbox"). Focus moves into it on open and stays inside. On close it returns to the thumbnail of the slide shown last, or to the trigger when no thumbnail opened the lightbox.
 - The carousel is an APG carousel region; each slide is a `role="group"` labelled "2 of 4"; slides that are not current are `inert`.
 - Every button has an `aria-label` (and `title`) from `labels`; toggles expose `aria-pressed`.
 
@@ -234,6 +256,7 @@ The parts are headless: default `rv-Lightbox*` classes when `class` is omitted, 
 - Port of yet-another-react-lightbox 3.32.2 (MIT, © Igor Danchenko): core, Captions, Counter, Download, Fullscreen, Inline, Share, Slideshow, Thumbnails, Video and Zoom, with YARL's tests ported where they apply.
 - Rivet differences:
   - parts instead of YARL's `plugins` / `render` props and module augmentation;
-  - the motion is the house Motion1D physics: durations convert to its units, easing options are not used;
+  - pages and pulls are springs that go on with the speed of the finger: durations convert to their pace, easing options are not used;
+  - `motion`, `origin` and small pictures under large ones are additions;
   - captions render once over the current slide; the thumbnails strip shows every slide with native scrolling;
   - Embed and PDF slides are Rivet additions (YARL leaves them to `render.slide`).

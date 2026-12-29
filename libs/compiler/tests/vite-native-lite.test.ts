@@ -77,3 +77,50 @@ test("native twins do not retain or split the original class resolver and regist
     await rm(root, { recursive: true, force: true });
   }
 }, 60_000);
+
+// A package may load other files on the server (`imports`: cdk's `#server` brings in what the full Button uses). The page's weight is about
+// the browser, so both builds go by the browser's files: else the server renders the Button and the browser its twin, and the page throws the
+// server's nodes away at the first touch (Safari then loses that tap).
+test("server and browser agree on the twin of a page that loads more on the server", async () => {
+  await mkdir(".artifacts", { recursive: true });
+  const root = await mkdtemp(resolve(".artifacts/vite-native-lite-agree-"));
+  try {
+    await writeFile(
+      resolve(root, "page.tsx"),
+      `import { signal } from "@rivetjs/reactivity";
+import { Button } from "@rivetjs/ui/button";
+import { QRCode } from "@rivetjs/ui/qr-code";
+export default function Page() {
+  const n = signal(0);
+  return <main><QRCode value={"n" + n()} aria-label="Code" /><Button variant="ghost" onPress={() => n.set(1)}>Next</Button></main>;
+}`,
+    );
+    await writeFile(resolve(root, "host.tsx"), "export default function Host(props) { return <div>{props.children}</div>; }");
+    const usesTwin = async (ssr: boolean): Promise<boolean> => {
+      const modules = new Map<string, string>();
+      await build({
+        root,
+        configFile: false,
+        logLevel: "silent",
+        plugins: [
+          rivet({ serverExports: { modules: ["page.tsx"] }, resume: { modules: ["page.tsx", "host.tsx"], roots: ["host.tsx"] } }),
+          {
+            name: "capture-page",
+            generateBundle(_options, bundle) {
+              for (const output of Object.values(bundle))
+                if (output.type === "chunk") for (const [id, module] of Object.entries(output.modules)) modules.set(id, module.code ?? "");
+            },
+          },
+        ],
+        ssr: { noExternal: true },
+        build: { write: false, minify: false, ssr, rollupOptions: { input: resolve(root, "page.tsx") } },
+      });
+      const own = modules.get(resolve(root, "page.tsx"));
+      assert.ok(own, "the page is in the bundle");
+      return own.includes("ButtonLite");
+    };
+    assert.deepEqual({ browser: await usesTwin(false), server: await usesTwin(true) }, { browser: true, server: true });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}, 60_000);

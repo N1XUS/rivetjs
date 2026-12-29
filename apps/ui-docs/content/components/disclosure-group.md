@@ -11,7 +11,7 @@ related: [components/accordion, components/disclosure, components/button]
 Notes:
 
 - `class`, not `className`. `expandedKeys` takes a two-way signal of a `Set`, so the demos drop `useState` + `onExpandedChange`; a plain `Set` is controlled and `onExpandedChange` still fires.
-- `useDisclosureGroupNavigation` returns accessors for `currentIndex`, `isPrevDisabled` and `isNextDisabled` (pass them as `isDisabled={isPrevDisabled}`); `expandedKeys` may be a signal, and `onPrevious` / `onNext` read the latest keys when pressed.
+- `useDisclosureGroupNavigation` returns accessors for `currentIndex`, `isPrevDisabled` and `isNextDisabled` (pass them as `isDisabled={isPrevDisabled}`); `expandedKeys` may be a signal, and `onPrevious` / `onNext` read the latest keys when pressed. With several open sections `onNext` goes on from the last one; with none it opens the first.
 - The demos' brand icons come from lucide (`QrCode`, `Apple`; the Expo logo → `Smartphone`).
 
 ## Usage

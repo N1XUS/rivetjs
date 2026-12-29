@@ -89,7 +89,7 @@ export const minifiedDerivedDrag = async (loader: string): Promise<string> => sp
  * tail `k`: no record listens to `keydown`), 1 the cold pointer capture (`data-rv-capture`: no record listens to
  * `pointerdown`), 2 the `invalid` / `contextmenu` hold (neither in `data-events`), 3 the `data-g` document clicks (no
  * `data-g`), 4 the `intent` hover hold + pruning (`data-fw` is not `intent`: the flag is gone), 5 the run decoder when the initial tail
- * has no compressed records, 6 the `data-boot` start +
+ * has no compressed records, 6 the shortcuts of the window (no `data-wk`), 7 the `data-boot` start +
  * prime check (no `data-boot`; never on a visible-boot loader, whose `data-boot` start is spliced — keep it last).
  */
 const CUTS: [RegExp, string?][][] = [
@@ -107,6 +107,7 @@ const CUTS: [RegExp, string?][][] = [
     [/;[\w$]+\|\|(?=[\w$]+\?\.saveData)/, ";"],
   ],
   [[/if\(\w+\[3\]<0\)for\(let \w+=\w+\[4\]\*\w+\[5\]\.length;\w+--;\)\w+\.set\([^;]+\);else /]],
+  [[/if\(\w+=="keydown"&&!\w+\.length\)\{[^}]*\}/]],
   [[/,\w+\.hasAttribute\("data-boot"\)&&\w+\(1\)\.catch\(\w+\)(?=;)/], [/\w+\.hasAttribute\("data-boot"\)\|\|/]],
 ];
 /** The cut [text, replacement] pairs of the minified loader, by bit. */
@@ -122,9 +123,13 @@ export const loaderCuts = (loader: string): [string, string][][] => {
   if (intentRead(applyCuts(loader, cuts, 1 << 4), cuts)) throw Error("build-loader: an intent declaration is still read after its cut");
   return cuts;
 };
-/** Whether a loader still names a declaration the intent cut drops (as an identifier). */
+/** Whether a loader still names a declaration the intent cut drops (as an identifier: a `$` that ends a regular expression is no name). */
 const intentRead = (loader: string, cuts: [string, string][][]): boolean =>
-  cuts[4]!.slice(0, 2).some(([text]) => new RegExp("(?<![\\w$.])" + /,([\w$]+)=/.exec(text)![1]!.replace(/\$/g, "\\$") + "(?![\\w$])").test(loader));
+  cuts[4]!
+    .slice(0, 2)
+    .some(([text]) =>
+      new RegExp("(?<![\\w$.])" + /,([\w$]+)=/.exec(text)![1]!.replace(/\$/g, "\\$") + "(?![\\w$])").test(loader.replace(/\/\^(?:\\.|[^/\\])+\//g, "")),
+    );
 /** A loader variant with the parts of `cut`'s bits replaced (as `server-derived.ts` does). */
 export const applyCuts = (loader: string, cuts: readonly (readonly (readonly [string, string])[])[], cut: number): string =>
   cuts.reduce((l, pairs, bit) => (cut & (1 << bit) ? pairs.reduce((x, [from, to]) => x.replace(from, () => to), l) : l), loader);

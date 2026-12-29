@@ -4,6 +4,51 @@
 .input-otp {
   @apply relative flex w-full items-center gap-2;
 
+  /* A code is read from the left in every language. */
+  direction: ltr;
+
+  @variant rtl {
+    justify-content: flex-end;
+  }
+
+  /* The result takes the place of everything before it. */
+  &:has(> .input-otp__result) {
+    display: grid;
+    grid-auto-columns: minmax(0, auto);
+    grid-auto-flow: column;
+    justify-content: start;
+
+    @variant rtl {
+      justify-content: end;
+    }
+
+    /* Each of them in its own column by name: only then the result may lie over them. */
+    > :has(~ .input-otp__result) {
+      grid-row: 1;
+    }
+    > :nth-child(2):has(~ .input-otp__result) {
+      grid-column: 2;
+    }
+    > :nth-child(3):has(~ .input-otp__result) {
+      grid-column: 3;
+    }
+    > :nth-child(4):has(~ .input-otp__result) {
+      grid-column: 4;
+    }
+    > :nth-child(5):has(~ .input-otp__result) {
+      grid-column: 5;
+    }
+    > :nth-child(6):has(~ .input-otp__result) {
+      grid-column: 6;
+    }
+    > :nth-child(7):has(~ .input-otp__result) {
+      grid-column: 7;
+    }
+    > :first-child {
+      grid-column: 1;
+    }
+  }
+
   &[data-disabled="true"] {
     @apply cursor-not-allowed opacity-50;
   }
@@ -17,8 +62,8 @@
 /* Individual slot box - fully rounded, standalone */
 .input-otp__slot {
   @apply relative flex h-10 w-9.5 min-w-0 flex-1 items-center justify-center;
-  @apply border bg-field text-field-foreground shadow-field;
-  @apply rounded-field text-sm font-semibold outline-none;
+  @apply border field-ground text-field-foreground;
+  @apply rounded-field text-lg leading-6 font-semibold tracking-[-0.27px] outline-none;
 
   border-width: var(--border-width-field);
   border-color: var(--field-border);
@@ -37,19 +82,19 @@
   @media (hover: hover) {
     &:hover,
     &[data-hovered="true"] {
-      @apply bg-field-hover;
+      @apply bg-field-fill-hover;
       border-color: var(--field-border-hover);
     }
   }
 
   /* Active/Focus */
   &[data-active="true"] {
-    @apply z-10 bg-field-focus status-focused-field;
+    @apply z-10 bg-field-fill-focus status-focused-field;
   }
 
   /* Filled */
   &[data-filled="true"] {
-    @apply bg-field-focus;
+    @apply bg-field-fill-focus;
   }
 
   /* Disabled */
@@ -60,21 +105,116 @@
   /* Invalid */
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
+  }
+
+  /* The code was right: the result is in its place. */
+  &[data-confirmed="true"] {
+    visibility: hidden;
+  }
+
+  /* Place in the row, for the wave of a code that is checked. */
+  &:nth-child(2) {
+    --at: 1;
+  }
+  &:nth-child(3) {
+    --at: 2;
+  }
+  &:nth-child(4) {
+    --at: 3;
+  }
+  &:nth-child(5) {
+    --at: 4;
+  }
+  &:nth-child(n + 6) {
+    --at: 5;
+  }
+
+  .input-otp__group ~ .input-otp__group & {
+    --at: 3;
+  }
+  .input-otp__group ~ .input-otp__group &:nth-child(2) {
+    --at: 4;
+  }
+  .input-otp__group ~ .input-otp__group &:nth-child(n + 3) {
+    --at: 5;
   }
 }
 
 /* Slot value */
 .input-otp__slot-value {
-  @apply text-lg leading-6 tracking-[-0.27px];
+  /* As wide as the box: a moving layer starts on a whole pixel, so a narrow one would shift the digit a little when it comes to rest. */
+  @apply w-full text-center;
 
   /**
    * Animations
    * CRITICAL: motion-reduce must be AFTER animation for correct override specificity
    */
-  animation: slot-value-in var(--motion-move-duration) var(--motion-move-ease) both;
-  transform-origin: bottom center;
+  animation: slot-value-in var(--motion-move-duration) var(--motion-move-ease) backwards;
+
+  .input-otp__slot[data-pending="true"] & {
+    animation:
+      slot-value-in var(--motion-move-duration) var(--motion-move-ease) backwards,
+      input-otp-asked 900ms ease-in-out calc(280ms + var(--at, 0) * 70ms) infinite;
+    @apply motion-reduce:animate-none;
+  }
+
+  .input-otp__slot[data-animated="false"] & {
+    animation: none;
+  }
+
   @apply motion-reduce:animate-none;
+}
+
+/* The confirmed code: one box where the boxes were, the digits closer together, the tick behind them. */
+.input-otp__result {
+  @apply pointer-events-none relative flex items-center justify-center gap-2 self-stretch text-success-soft-foreground;
+  @apply text-lg leading-6 font-semibold tracking-[-0.27px];
+
+  grid-row: 1;
+
+  /* From the first column to the one before it: as many as there are groups and separators. */
+  grid-column: 1 / span 1;
+
+  &:nth-child(3) {
+    grid-column-end: span 2;
+  }
+  &:nth-child(4) {
+    grid-column-end: span 3;
+  }
+  &:nth-child(5) {
+    grid-column-end: span 4;
+  }
+  &:nth-child(6) {
+    grid-column-end: span 5;
+  }
+  &:nth-child(7) {
+    grid-column-end: span 6;
+  }
+  &:nth-child(n + 8) {
+    grid-column-end: span 7;
+  }
+}
+
+.input-otp__result-plate {
+  @apply absolute inset-0 rounded-field bg-success-soft;
+}
+
+/* Every digit is as wide as the widest one, in any font. */
+.input-otp__result-code {
+  @apply relative grid;
+
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  column-gap: 0.22em;
+}
+
+.input-otp__result-char {
+  @apply text-center;
+}
+
+.input-otp__result-icon {
+  @apply relative grid size-5 shrink-0 place-items-center;
 }
 
 /* Caret */
@@ -85,42 +225,42 @@
 /* Separator */
 .input-otp__separator {
   @apply h-[2px] w-[6px] shrink-0 rounded-sm bg-separator;
+
+  .input-otp:has(> .input-otp__result) > & {
+    visibility: hidden;
+  }
 }
 
 /* Variant property definitions */
 .input-otp--primary {
-  /* Default styles */
+  /* An own `variant` wins over the ground: always white */
+  --ground-white: initial;
 }
 
-.input-otp--secondary .input-otp__slot {
-  @apply shadow-none;
-  background-color: var(--input-otp-slot-bg);
-
-  --input-otp-slot-bg: var(--default);
-  --input-otp-slot-bg-hover: var(--default-hover);
-  --input-otp-slot-bg-focus: var(--default);
-
-  @media (hover: hover) {
-    &:hover,
-    &[data-hovered="true"] {
-      background-color: var(--input-otp-slot-bg-hover);
-    }
-  }
-
-  &[data-active="true"],
-  &[data-filled="true"] {
-    background-color: var(--input-otp-slot-bg-focus);
-  }
+.input-otp--secondary {
+  /* Always the grey of the ground, without shadow */
+  --ground-white: ;
 }
 
 /* Animations */
 @keyframes slot-value-in {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.8);
+    transform: translateY(-14px) scale(0.7);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes input-otp-asked {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.3;
   }
 }

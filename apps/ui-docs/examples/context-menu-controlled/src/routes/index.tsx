@@ -10,22 +10,23 @@ export function Controlled() {
   return (
     <div id="cm-controlled" class="flex flex-col items-center gap-3">
       <ContextMenu isOpen={open}>
-        <ContextMenu.Trigger class="flex h-40 w-72 items-center justify-center rounded-2xl border border-dashed border-border text-sm text-muted select-none">
-          Right click here
+        <ContextMenu.Trigger class="flex h-40 w-72 flex-col items-center justify-center gap-0.5 rounded-2xl border border-dashed border-border text-sm text-muted select-none">
+          <span class="font-medium text-foreground">Floor plan.pdf</span>
+          <span>Right click or hold</span>
         </ContextMenu.Trigger>
         <ContextMenu.Popover>
-          <ContextMenu.Menu aria-label="Actions">
-            <ContextMenu.Item id="back" shortcut="command+[">
-              Back
+          <ContextMenu.Menu aria-label="Floor plan.pdf">
+            <ContextMenu.Item id="open" shortcut="command+O">
+              Open
             </ContextMenu.Item>
-            <ContextMenu.Item id="forward" shortcut="command+]">
-              Forward
+            <ContextMenu.Item id="copy" shortcut="command+C">
+              Copy
             </ContextMenu.Item>
-            <ContextMenu.Item id="reload" shortcut="command+R">
-              Reload
+            <ContextMenu.Item id="rename" shortcut="command+E">
+              Rename
             </ContextMenu.Item>
             <ContextMenu.Separator />
-            <ContextMenu.Item id="inspect">Inspect</ContextMenu.Item>
+            <ContextMenu.Item id="remove">Remove</ContextMenu.Item>
           </ContextMenu.Menu>
         </ContextMenu.Popover>
       </ContextMenu>

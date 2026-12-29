@@ -2,7 +2,7 @@
 /* Rivet: modified, see TWEAKS.md */
 /* Date input group styles */
 .date-input-group {
-  @apply inline-flex h-9 items-center overflow-hidden rounded-field border bg-field text-sm text-field-foreground shadow-field outline-none;
+  @apply inline-flex h-9 items-center overflow-hidden rounded-field border field-ground field-ground-parts text-sm text-field-foreground outline-none;
   border-width: var(--border-width-field);
   border-color: var(--field-border);
 
@@ -20,7 +20,7 @@
   @media (hover: hover) {
     &:hover:not(:focus-within),
     &[data-hovered="true"]:not([data-focus-within="true"]) {
-      @apply bg-field-hover;
+      @apply bg-field-fill-hover;
       border-color: var(--field-border-hover);
     }
   }
@@ -48,7 +48,7 @@
   /* Invalid state */
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     border-color: var(--color-field-border-invalid);
   }
 
@@ -96,7 +96,7 @@
 }
 
 .date-input-group__segment {
-  @apply inline-block rounded-md px-0.5 text-end text-nowrap outline-none;
+  @apply inline-block rounded-md px-0.5 text-end text-nowrap outline-none tabular-nums;
 
   /* Segment separators styling "/" */
   &[data-type="literal"] {
@@ -143,39 +143,13 @@
 
 /* Variant property definitions */
 .date-input-group--primary {
-  /* Default styles */
+  /* An own `variant` wins over the ground: always white */
+  --ground-white: initial;
 }
 
 .date-input-group--secondary {
-  @apply shadow-none;
-  background-color: var(--date-input-group-bg);
-
-  --date-input-group-bg: var(--default);
-  --date-input-group-bg-hover: var(--default-hover);
-  --date-input-group-bg-focus: var(--default);
-
-  @media (hover: hover) {
-    &:hover:not(:focus-within),
-    &[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--date-input-group-bg-hover);
-    }
-  }
-
-  &:focus-within,
-  &[data-focus-within="true"] {
-    background-color: var(--date-input-group-bg-focus);
-  }
-
-  /* Invalid state */
-  &[data-invalid="true"] {
-    @apply status-invalid-field;
-    border-color: var(--color-field-border-invalid);
-    background-color: var(--date-input-group-bg-focus);
-  }
-
-  [data-slot="date-input-group-input"] {
-    @apply bg-transparent;
-  }
+  /* Always the grey of the ground, without shadow */
+  --ground-white: ;
 }
 
 /* Full width modifier */

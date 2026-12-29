@@ -37,7 +37,7 @@ export function FormExample() {
   return (
     <Form class="flex w-[280px] flex-col gap-4" onSubmit={handleSubmit}>
       <ColorField fullWidth isRequired class="w-full" name="brand-color" value={value}>
-        <Label>Brand Color</Label>
+        <Label>Brand color</Label>
         <ColorField.Group>
           <ColorField.Prefix>
             <ColorSwatch color={() => value() ?? undefined} size="xs" />
@@ -47,7 +47,7 @@ export function FormExample() {
         <Description>Choose your brand's primary color</Description>
       </ColorField>
       <Button class="w-full" isDisabled={!value()} isPending={isSubmitting()} type="submit" variant="primary">
-        {isSubmitting() ? "Saving..." : "Save Color"}
+        {isSubmitting() ? "Saving..." : "Save color"}
       </Button>
     </Form>
   );

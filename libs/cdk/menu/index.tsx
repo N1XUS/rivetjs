@@ -55,6 +55,9 @@ import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts"
 import { dataBool } from "../utils/data-attrs.tsx";
 import { PressResponder } from "../interactions/pressable.tsx";
 import { OverlayTriggerStateContext, PopoverContext } from "../overlay/contexts.ts";
+import type { DrillIn, DrillInPlace } from "../panel-motion/types.ts";
+import type { RowsChange } from "../list-motion/index.ts";
+import type { RowMark } from "../row-mark/index.ts";
 import {
   CollectionRendererContext,
   Collection,
@@ -175,6 +178,8 @@ const SubmenuScopeContext = createContext<SubmenuScope | null>(null);
 interface MenuCollectionScope {
   filter: ((textValue: string, node: Node<unknown>) => boolean) | undefined;
   virtualFocus: () => boolean;
+  /** Rivet: called right before the items change (`beforeRowsChange` of the Menu). */
+  beforeRows: (() => void) | undefined;
 }
 const MenuCollectionScopeContext = createContext<MenuCollectionScope | null>(null);
 
@@ -248,6 +253,11 @@ export interface SubmenuTriggerProps {
   children?: Content;
   /** The delay time in milliseconds for the submenu to appear after hovering over the trigger. Read once at mount (registered with the submenu). @default 200 */
   delay?: number;
+  /**
+   * Opens the submenu in the panel of its parent where two panels have no place: `drillIn` of `@rivetjs/cdk/panel-motion`. The pressed
+   * row rises to the top and leads back; it does not open on hover then. Left out, a submenu always opens beside its parent.
+   */
+  drillIn?: DrillIn;
 }
 
 class SubmenuTriggerNode<T> extends CollectionNode<T> {
@@ -289,6 +299,15 @@ export const SubmenuTrigger = /*#__PURE__*/ createBranchComponent<SubmenuTrigger
       point: signal<Point | null>(null),
       open: controllable(ctl.isOpen, false, ctl.onChange),
     };
+    const drillIn = props.drillIn;
+    if (drillIn) {
+      const placeInside = (): DrillInPlace | null => {
+        const row = untrack(itemRef);
+        return row ? drillIn(row, () => untrack(root.isOpen)) : null;
+      };
+      popover.drillIn = placeInside;
+      sub.isInside = () => placeInside() !== null;
+    }
     const delay = props.delay;
     const scope: SubmenuScope = { sub, parentId: state.id, delay, menu, popover, itemRef };
     return (
@@ -351,6 +370,13 @@ export interface MenuProps<T = object>
   style?: StyleOrFunction<MenuRenderProps>;
   /** Provides content to display when there are no items in the menu. */
   renderEmptyState?: () => Content;
+  /** One mark under the pointer that glides from row to row: `attachRowMark` of `@rivetjs/cdk/row-mark`. Its look is the styles'. */
+  rowMark?: RowMark;
+  /**
+   * Called right before the elements of the items change (items, a filter). Hand it to `before` of `attachListMotion`
+   * (`@rivetjs/cdk/list-motion`) and the items move to their new places. Not for a menu in a virtualizer.
+   */
+  beforeRowsChange?: (change: RowsChange) => void;
   ref?: RefValue<HTMLDivElement>;
 }
 
@@ -487,6 +513,8 @@ export function Menu<T = object>(inProps: MenuProps<T>) {
         menuAutoFocus(state, el, read(autoFocus) ?? false);
         const sub = state.submenuTrigger;
         if (!sub) return;
+        // In the panel of its parent there is no way to it that a pointer could lose.
+        if (sub.isInside?.()) return;
         const parentMenu = state.parentId ? el.ownerDocument.getElementById(state.parentId) : null;
         menuSubmenuOpened(sub, parentMenu, el);
         return () => menuSubmenuClosed(sub);
@@ -494,6 +522,25 @@ export function Menu<T = object>(inProps: MenuProps<T>) {
     },
     { when: untrack(() => read(autoFocus)) || state.submenuTrigger ? "idle" : "interaction" },
   );
+  const rowMark = props.rowMark;
+  if (rowMark)
+    clientEffect(
+      () => {
+        const el = element();
+        if (!el) return;
+        const mark = untrack(() => rowMark(el));
+        return () => mark.destroy();
+      },
+      { when: "interaction" },
+    );
+
+  const beforeRowsChange = builtKey ? undefined : props.beforeRowsChange;
+  const beforeRows = beforeRowsChange
+    ? (): void => {
+        const rows = untrack(element);
+        if (rows) untrack(() => beforeRowsChange({ rows }));
+      }
+    : undefined;
 
   const { CollectionRoot } = renderer;
   // Virtualized: the menu element is the scroll container (RAC scrollRef); its focused item stays rendered and its
@@ -511,14 +558,14 @@ export function Menu<T = object>(inProps: MenuProps<T>) {
         [MenuItemContext, { shouldCloseOnSelect: props.shouldCloseOnSelect }],
         [MenuSectionKeyContext, null],
         [SubmenuScopeContext, null],
-        [MenuCollectionScopeContext, { filter, virtualFocus }],
+        [MenuCollectionScopeContext, { filter, virtualFocus, beforeRows }],
         [SelectableCollectionContext, null],
         [FieldInputContext, null],
         // Ensure the root MenuTriggerState is defined, in case Menu is rendered outside a MenuTrigger.
         [RootMenuTriggerStateContext, state.root],
       ]}
     >
-      {() => CollectionRoot({ collection: rootCollection as never, content, scrollRef: element, focusedKey }) as Content}
+      {() => CollectionRoot({ collection: rootCollection as never, content, scrollRef: element, focusedKey, beforeRows }) as Content}
     </Provider>
   );
   const renderEmptyState = props.renderEmptyState;
@@ -1110,7 +1157,14 @@ export const MenuItem = /*#__PURE__*/ createLeafComponent(ItemNode, function Men
   if (filter) {
     const itemText = item.textValue ?? props.textValue ?? "",
       itemValue = item.value;
-    const visible = () => filter(itemText, { key, type: "item", textValue: itemText, value: itemValue } as unknown as Node<unknown>);
+    let was: boolean | undefined;
+    const visible = () => {
+      const isThere = filter(itemText, { key, type: "item", textValue: itemText, value: itemValue } as unknown as Node<unknown>);
+      // The rows are asked for their places while they all still stand there.
+      if (was !== undefined && was !== isThere) collectionScope.beforeRows?.();
+      was = isThere;
+      return isThere;
+    };
     return <Show when={visible}>{renderItem}</Show>;
   }
   return renderItem();

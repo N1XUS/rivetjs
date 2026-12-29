@@ -56,6 +56,12 @@ import { Description } from "@rivetjs/ui/description";
 
 When using the [TextField](/components/text-field/) component, accessibility attributes are automatically applied to the label and description.
 
+### With an Error
+
+While the field is wrong, the help text makes room for the [FieldError](/components/field-error/) and comes back once it is right.
+
+::example{id=field-error-with-description}
+
 ## Customization
 
 ### Tailwind CSS

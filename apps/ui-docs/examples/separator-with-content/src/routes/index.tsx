@@ -10,18 +10,18 @@ export const head = { title: "Separator: With Content" };
 const items = [
   {
     iconUrl: iconBellImage.src,
-    subtitle: "Receive account activity updates",
-    title: "Set Up Notifications",
+    subtitle: "Know when somebody signs in",
+    title: "Set up notifications",
   },
   {
     iconUrl: iconCompassImage.src,
-    subtitle: "Connect your browser to your account",
-    title: "Set up Browser Extension",
+    subtitle: "Save pages with one click",
+    title: "Add the browser extension",
   },
   {
     iconUrl: iconCatBadgeImage.src,
-    subtitle: "Create your first collectible",
-    title: "Mint Collectible",
+    subtitle: "Up to five people for free",
+    title: "Invite your team",
   },
 ];
 

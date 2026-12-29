@@ -11,12 +11,13 @@
 
 /* Summary - left side info container */
 .pagination__summary {
-  @apply flex items-center gap-2 self-start text-sm text-muted sm:self-center;
+  @apply flex items-center gap-2 self-start text-sm text-muted sm:self-center tabular-nums;
 }
 
 /* Content - container for pagination items */
 .pagination__content {
-  @apply flex items-center gap-1 self-start sm:self-center;
+  /* Where the row does not fit, "Next" goes to a second line instead of over the edge. */
+  @apply flex flex-wrap items-center gap-x-1 gap-y-2 self-start sm:self-center;
 }
 
 /* Item - list item wrapper */
@@ -26,7 +27,7 @@
 
 /* Link - page number button (ghost button style) */
 .pagination__link {
-  @apply relative isolate inline-flex size-9 origin-center items-center justify-center rounded-3xl text-sm font-medium whitespace-nowrap outline-none select-none no-highlight md:size-8;
+  @apply relative isolate inline-flex size-9 origin-center items-center justify-center rounded-3xl text-sm font-medium whitespace-nowrap outline-none select-none no-highlight md:size-8 tabular-nums;
 
   cursor: var(--cursor-interactive);
 
@@ -37,13 +38,27 @@
   transition:
     transform var(--motion-move-duration) var(--motion-move-ease),
     background-color var(--motion-state-duration) var(--motion-state-ease),
-    box-shadow var(--motion-state-duration) var(--motion-state-ease);
+    color var(--motion-state-duration) var(--motion-state-ease),
+    box-shadow var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
   @apply transform-gpu motion-reduce:transition-none;
+
+  /* Under a finger: the circle keeps 36 px on every screen, 44 px high can be hit, up to the middle of the gap beside it. */
+  @media (pointer: coarse) {
+    @apply size-9;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc(50% - 22px));
+      inset-inline: -2px;
+    }
+  }
 
   /* Ghost button tokens */
   --pagination-link-bg: transparent;
-  --pagination-link-bg-hover: var(--default-hover);
-  --pagination-link-bg-pressed: var(--default-hover);
+  --pagination-link-bg-hover: --theme(--color-default-hover);
+  --pagination-link-bg-pressed: --theme(--color-default-hover);
   --pagination-link-fg: var(--default-foreground);
 
   background-color: var(--pagination-link-bg);
@@ -79,19 +94,19 @@
   /* Active page - tertiary button style */
   &[data-active="true"] {
     --pagination-link-bg: var(--default);
-    --pagination-link-bg-hover: var(--default-hover);
-    --pagination-link-bg-pressed: var(--default-hover);
+    --pagination-link-bg-hover: --theme(--color-default-hover);
+    --pagination-link-bg-pressed: --theme(--color-default-hover);
   }
 }
 
 /* Ellipsis */
 .pagination__ellipsis {
-  @apply inline-flex size-9 items-center justify-center text-sm text-muted select-none md:size-8;
+  @apply inline-flex size-9 items-center justify-center text-sm text-muted select-none md:size-8 pointer-coarse:size-9;
 }
 
 /* Navigation buttons (Previous / Next) */
 .pagination__link--nav {
-  @apply w-auto gap-1.5 px-2.5;
+  @apply w-auto gap-1.5 px-2.5 pointer-coarse:w-auto;
 
   & [data-slot="pagination-previous-icon"],
   & [data-slot="pagination-next-icon"] {
@@ -105,7 +120,7 @@
 
 .pagination--sm {
   .pagination__link {
-    @apply size-8 text-xs md:size-7;
+    @apply size-8 text-xs md:size-7 pointer-coarse:size-8;
 
     &:active,
     &[data-pressed="true"] {
@@ -114,11 +129,11 @@
   }
 
   .pagination__link--nav {
-    @apply w-auto px-2;
+    @apply w-auto px-2 pointer-coarse:w-auto;
   }
 
   .pagination__ellipsis {
-    @apply size-8 text-xs md:size-7;
+    @apply size-8 text-xs md:size-7 pointer-coarse:size-8;
   }
 
   .pagination__summary {
@@ -132,7 +147,7 @@
 
 .pagination--lg {
   .pagination__link {
-    @apply size-10 text-base md:size-9;
+    @apply size-10 text-base md:size-9 pointer-coarse:size-10;
 
     &:active,
     &[data-pressed="true"] {
@@ -141,14 +156,202 @@
   }
 
   .pagination__link--nav {
-    @apply w-auto px-3;
+    @apply w-auto px-3 pointer-coarse:w-auto;
   }
 
   .pagination__ellipsis {
-    @apply size-10 text-base md:size-9;
+    @apply size-10 text-base md:size-9 pointer-coarse:size-10;
   }
 
   .pagination__summary {
     @apply text-base;
+  }
+}
+
+/* ==========================================================================
+   Auto form (`total`): a fixed number of places, 7 or 5 by the width of the pagination, so nothing moves away under the pointer.
+   The markup holds the places of both rows; a container query shows one of them, already in the first picture.
+   ========================================================================== */
+
+.pagination--auto {
+  container: pagination / inline-size;
+  /* In a parent that is as wide as its content: room for everything. */
+  contain-intrinsic-inline-size: 30rem;
+
+  &.pagination--sm {
+    contain-intrinsic-inline-size: 26.5rem;
+  }
+
+  &.pagination--lg {
+    contain-intrinsic-inline-size: 32.5rem;
+  }
+
+  /* More than 7 places, or numbers of four digits and more */
+  &.pagination--long {
+    contain-intrinsic-inline-size: 42rem;
+  }
+
+  .pagination__content {
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Rather a little narrower than over the edge */
+  .pagination__item,
+  .pagination__link {
+    min-width: 0;
+  }
+
+  .pagination__link--nav > span:not([data-slot]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pagination__link--jump {
+    color: var(--muted);
+  }
+
+  .pagination__item[data-only="narrow"] {
+    display: none;
+  }
+}
+
+/* All numbers are as wide as the widest one. */
+.pagination--long .pagination__link:not(.pagination__link--nav, .pagination__link--jump) {
+  min-width: calc(5ch + 0.5rem);
+}
+
+/* The words of Previous / Next do not fit: arrows, the words stay their names. In the middle, as wide as the room or not. */
+@container pagination (width <= 30rem) {
+  .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__content {
+    margin-inline: auto;
+  }
+}
+
+@container pagination (width < 30rem) {
+  .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) {
+    .pagination__content {
+      gap: 2px;
+    }
+
+    .pagination__link--nav {
+      padding-inline: 0;
+      aspect-ratio: 1;
+    }
+
+    .pagination__link--nav > span:not([data-slot]) {
+      @apply sr-only;
+    }
+  }
+}
+
+@container pagination (width <= 26.5rem) {
+  .pagination--sm:not(.pagination--long) .pagination__content {
+    margin-inline: auto;
+  }
+}
+
+@container pagination (width < 26.5rem) {
+  .pagination--sm:not(.pagination--long) {
+    .pagination__content {
+      gap: 2px;
+    }
+
+    .pagination__link--nav {
+      padding-inline: 0;
+      aspect-ratio: 1;
+    }
+
+    .pagination__link--nav > span:not([data-slot]) {
+      @apply sr-only;
+    }
+  }
+}
+
+@container pagination (width <= 32.5rem) {
+  .pagination--lg:not(.pagination--long) .pagination__content {
+    margin-inline: auto;
+  }
+}
+
+@container pagination (width < 32.5rem) {
+  .pagination--lg:not(.pagination--long) {
+    .pagination__content {
+      gap: 2px;
+    }
+
+    .pagination__link--nav {
+      padding-inline: 0;
+      aspect-ratio: 1;
+    }
+
+    .pagination__link--nav > span:not([data-slot]) {
+      @apply sr-only;
+    }
+  }
+}
+
+@container pagination (width <= 42rem) {
+  .pagination--long .pagination__content {
+    margin-inline: auto;
+  }
+}
+
+@container pagination (width < 42rem) {
+  .pagination--long {
+    .pagination__content {
+      gap: 2px;
+    }
+
+    .pagination__link--nav {
+      padding-inline: 0;
+      aspect-ratio: 1;
+    }
+
+    .pagination__link--nav > span:not([data-slot]) {
+      @apply sr-only;
+    }
+  }
+}
+
+/* 5 places instead of 7 */
+@container pagination (width < 21.25rem) {
+  .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__item[data-only="wide"] {
+    display: none;
+  }
+
+  .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__item[data-only="narrow"] {
+    display: inline-flex;
+  }
+}
+
+@container pagination (width < 19rem) {
+  .pagination--sm:not(.pagination--long) .pagination__item[data-only="wide"] {
+    display: none;
+  }
+
+  .pagination--sm:not(.pagination--long) .pagination__item[data-only="narrow"] {
+    display: inline-flex;
+  }
+}
+
+@container pagination (width < 23.5rem) {
+  .pagination--lg:not(.pagination--long) .pagination__item[data-only="wide"] {
+    display: none;
+  }
+
+  .pagination--lg:not(.pagination--long) .pagination__item[data-only="narrow"] {
+    display: inline-flex;
+  }
+}
+
+@container pagination (width < 30rem) {
+  .pagination--long .pagination__item[data-only="wide"] {
+    display: none;
+  }
+
+  .pagination--long .pagination__item[data-only="narrow"] {
+    display: inline-flex;
   }
 }

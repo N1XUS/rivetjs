@@ -1,0 +1,57 @@
+/* -------------------------------------------------------------------------------------------------
+ * BarList Component Styles
+ * Block: bar-list (parts: item / row / bar / label / text / value)
+ * Variables: --bar-list-color, --bar-list-share (0..1, set per bar)
+ * -----------------------------------------------------------------------------------------------*/
+
+.bar-list {
+  /* Light on dark and dark on light: a tint of the accent itself is lost on a dark surface. */
+  --bar-list-color: var(--accent-soft-foreground);
+
+  @apply relative m-0 flex w-full list-none flex-col gap-1 p-0;
+}
+
+.bar-list__row {
+  @apply relative isolate flex h-9 items-center justify-between gap-4 rounded-lg px-3 text-sm text-foreground no-underline outline-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+button.bar-list__row {
+  @apply w-full cursor-pointer text-start;
+}
+
+.bar-list__bar {
+  @apply absolute inset-y-0 start-0 -z-1 rounded-lg;
+
+  width: calc(var(--bar-list-share, 0) * 100%);
+  background-color: color-mix(in oklab, var(--bar-list-color) 18%, transparent);
+  transition:
+    width var(--motion-move-duration) var(--motion-move-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @media (hover: hover) {
+    :is(a, button):hover > & {
+      background-color: color-mix(in oklab, var(--bar-list-color) 26%, transparent);
+    }
+  }
+}
+
+.bar-list__label {
+  @apply flex min-w-0 items-center gap-2;
+
+  & > svg {
+    @apply size-4 shrink-0 text-muted;
+  }
+}
+
+.bar-list__text {
+  @apply truncate;
+}
+
+.bar-list__value {
+  @apply shrink-0 font-medium tabular-nums;
+}

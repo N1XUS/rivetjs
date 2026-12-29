@@ -10,9 +10,9 @@ export const head = { title: "ComboBox: Default Selected Key" };
 export function DefaultSelectedKey() {
   return (
     <ComboBox class="w-[256px]" defaultSelectedKey="cat">
-      <Label>Favorite Animal</Label>
+      <Label>Favorite animal</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

@@ -12,7 +12,7 @@ const key = signal<Key | null>("a");
 
 export const ok = () => (
   <>
-    <Segment {...rootProps} aria-label="View" onSelectionChange={(k: Key) => void k}>
+    <Segment {...rootProps} aria-label="View" onSelectionChange={(k: Key | null) => void k}>
       <Segment.Item id="a" class="x">
         A
       </Segment.Item>

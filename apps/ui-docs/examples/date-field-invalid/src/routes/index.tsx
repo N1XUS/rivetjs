@@ -14,7 +14,7 @@ export function Invalid() {
         <DateField.Group>
           <DateField.Input>{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
         </DateField.Group>
-        <FieldError>Please enter a valid date</FieldError>
+        <FieldError>Enter a valid date</FieldError>
       </DateField>
       <DateField isInvalid class="w-[256px]" name="invalid-date">
         <Label>Date</Label>

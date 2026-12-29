@@ -1,8 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/label/label.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `className` → `class` (string); `react-aria-components/Label` → `@rivetjs/cdk/label`; `@heroui/styles` → vendored `styles/`.
-//   `isDisabled` / `isInvalid` / `isRequired` only choose the BEM modifiers (as upstream: they are not forwarded to the element).
-// Live props: `class` / `isDisabled` / `isInvalid` / `isRequired` are read lazily (`splitLive`); the composed class is a local (a plain value for cdk `Label`), so when one of them is a live
-//   getter (`hasLiveProp`) the class goes in as a function (`renderClass`, bound by the cdk element); static props keep the string path.
 import { Label as LabelPrimitive } from "@rivetjs/cdk/label";
 import type { LabelProps as LabelPrimitiveProps } from "@rivetjs/cdk/label";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -12,20 +8,33 @@ import { labelVariants } from "../../../styles/src/components/label/index.ts";
 import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
 
-/* -------------------------------------------------------------------------------------------------
- * Label Root
- * -----------------------------------------------------------------------------------------------*/
+/**
+ * Props of the words that name a field. `isRequired`, `isDisabled` and `isInvalid` only change how they look.
+ */
 interface LabelRootProps extends LabelPrimitiveProps, LabelVariants {}
 
+/** The props that change the class of the label. */
 const STYLE_PROPS = ["class", "isDisabled", "isInvalid", "isRequired"] as const;
 
+/**
+ * The words that name a field. Inside of a field they belong to its input by themselves, elsewhere give the
+ * `id` of the input as `htmlFor`.
+ */
 const LabelRoot = (props: LabelRootProps): JSX.Element => {
-  // Server slot probe of the enclosing field (`@rivetjs/cdk/slot-probe`; browser: the constant `false`, folded away): no classes.
+  // The server only asks which parts the field has, and a label has nothing to answer.
   if (slotProbing) return null as never;
   const [local, rest] = splitLive(props, ["children", ...STYLE_PROPS]);
+  /** The class of the label, ours and the app's together. */
   const classOf = (): string | ((values: never) => string) =>
-    labelVariants({ isRequired: local.isRequired, isDisabled: local.isDisabled, isInvalid: local.isInvalid, class: local.class });
-  const cls = hasLiveProp(local, STYLE_PROPS) ? (values: unknown) => renderClass(classOf(), values) : classOf();
+    labelVariants({
+      isRequired: local.isRequired,
+      isDisabled: local.isDisabled,
+      isInvalid: local.isInvalid,
+      class: local.class,
+    });
+  const cls = hasLiveProp(local, STYLE_PROPS)
+    ? (values: unknown) => renderClass(classOf(), values)
+    : classOf();
 
   return (
     <LabelPrimitive class={cls as string} data-slot="label" {...rest}>
@@ -34,9 +43,6 @@ const LabelRoot = (props: LabelRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { LabelRoot };
 
 export type { LabelRootProps };

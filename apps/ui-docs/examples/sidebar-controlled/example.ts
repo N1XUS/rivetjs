@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "Sidebar: controlled",
-  summary: "open is a two-way signal: a button outside the sidebar and the trigger change the same state.",
+  summary: "open and phoneOpen are two-way signals; a button in the page turns whichever menu the screen shows.",
   tags: ["sidebar", "navigation", "controlled"],
   status: "experimental",
   frame: { height: 420, width: "full" },
@@ -10,7 +10,7 @@ export default defineExample({
   test: [
     { expect: ["#sbc-state", "open"] },
     { click: "#sbc-toggle" },
-    { attr: ['[data-slot="sidebar"]', "data-state", "collapsed"] },
+    { matches: "[data-slot=app-layout]:not([data-open])" },
     { expect: ["#sbc-state", "closed"] },
     { click: "#sbc-trigger" },
     { expect: ["#sbc-state", "open"] },

@@ -31,8 +31,8 @@ test("checkbox-button-group: compound statics + variants", () => {
   assert.equal(CheckboxButtonGroup.Indicator, CheckboxButtonGroupIndicator);
   assert.equal(CheckboxButtonGroup.ItemContent, CheckboxButtonGroupItemContent);
   assert.equal(CheckboxButtonGroup.ItemIcon, CheckboxButtonGroupItemIcon);
-  assert.equal(variants().base(), "checkbox-button-group checkbox-button-group--flex");
-  assert.equal(variants({ layout: "grid" }).base(), "checkbox-button-group checkbox-button-group--grid");
+  assert.equal(variants().base(), "checkbox-button-group checkbox-button-group--inline");
+  assert.equal(variants({ layout: "block" }).base(), "checkbox-button-group checkbox-button-group--block");
 });
 
 test("checkbox-button-group: clicks toggle (signal + onChange), signal write updates, function children", async () => {
@@ -70,16 +70,16 @@ test("checkbox-button-group: clicks toggle (signal + onChange), signal write upd
 });
 
 test("checkbox-button-group: live layout restyles in place", async () => {
-  const layout = signal<"flex" | "grid">("flex");
+  const layout = signal<"inline" | "block">("inline");
   const r = render(() => (
     <CheckboxButtonGroup aria-label="L" layout={layout()}>
       <CheckboxButtonGroup.Item value="a">A</CheckboxButtonGroup.Item>
     </CheckboxButtonGroup>
   ));
   const root = r.container.querySelector("[data-slot=checkbox-button-group]")!;
-  assert.match(root.className, /--flex/);
-  layout.set("grid");
+  assert.match(root.className, /--inline/);
+  layout.set("block");
   await flush();
-  assert.match(root.className, /--grid/);
+  assert.match(root.className, /--block/);
   r.unmount();
 });

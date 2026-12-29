@@ -1,0 +1,168 @@
+/* -------------------------------------------------------------------------------------------------
+ * HoldMenu Component Styles
+ * Block: hold-menu (the menu); elements: __trigger | __area, __button, __layer > __backdrop, [data-hold-lift] > [data-hold-body] (the lifted copy),
+ * __item (--default | --danger) > __item-label
+ * State: layer [data-open]; menu [data-side="top" | "bottom"]; item [data-marked]
+ * `@rivetjs/cdk/hold-menu` places the menu and moves the copy.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* A long touch would select text or open the preview of the system. */
+.hold-menu__trigger,
+.hold-menu__area {
+  @apply relative block text-start outline-none select-none no-highlight;
+
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  & :is(img, a) {
+    -webkit-user-drag: none;
+  }
+}
+
+.hold-menu__trigger {
+  @apply cursor-pointer;
+}
+
+/* The visible way to the actions. */
+.hold-menu__button {
+  @apply grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted outline-none select-none no-highlight pointer-coarse:size-11;
+
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-4 pointer-coarse:size-5;
+  }
+
+  &[aria-expanded="true"] {
+    @apply bg-default;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default;
+    }
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+}
+
+.hold-menu__backdrop {
+  @apply absolute inset-0 opacity-0 backdrop-blur-md;
+
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  transition: opacity var(--overlay-exit-duration) var(--overlay-ease);
+
+  @apply motion-reduce:transition-none;
+
+  [data-open] > & {
+    @apply opacity-100;
+
+    transition-duration: var(--overlay-fade-duration);
+  }
+}
+
+/* The shadow comes and goes by opacity while the copy flies. */
+.hold-menu__layer [data-hold-body] {
+  @apply relative isolate;
+
+  &::before {
+    @apply absolute inset-0 -z-1 opacity-0;
+
+    content: "";
+    border-radius: inherit;
+    box-shadow: var(--overlay-shadow), 0 16px 40px rgb(0 0 0 / 0.28);
+    transition: opacity var(--overlay-exit-duration) var(--overlay-ease);
+
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.hold-menu__layer[data-open] [data-hold-body]::before {
+  @apply opacity-100;
+}
+
+.hold-menu {
+  @apply w-53 max-w-[calc(100vw-2rem)] overflow-auto overscroll-contain p-1 text-overlay-foreground opacity-0 outline-none select-none scrollbar-none;
+
+  --hold-menu-radius: var(--radius-3xl);
+
+  visibility: hidden;
+  @apply bg-overlay;
+  border-radius: var(--hold-menu-radius);
+  box-shadow: var(--overlay-shadow);
+  scale: 0.5;
+  translate: 0 -40px;
+  transition:
+    opacity var(--motion-exit-duration) var(--motion-enter-ease),
+    scale var(--motion-exit-duration) var(--motion-enter-ease),
+    translate var(--motion-exit-duration) var(--motion-enter-ease),
+    visibility var(--motion-exit-duration) var(--motion-enter-ease);
+
+  @apply motion-reduce:transition-none;
+
+  &[data-side="top"] {
+    translate: 0 40px;
+  }
+
+  [data-open] > & {
+    @apply visible opacity-100;
+
+    scale: 1;
+    translate: 0 0;
+    transition-duration: var(--motion-enter-duration);
+    /* Not `visibility`: on its way from hidden it cannot take the focus. */
+    transition-property: opacity, scale, translate;
+  }
+}
+
+.hold-menu__item {
+  @apply flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-3 py-1.5 text-start text-sm outline-none no-highlight pointer-coarse:text-base;
+
+  border-radius: calc(var(--hold-menu-radius) - var(--spacing));
+
+  & svg {
+    @apply size-4 shrink-0 text-muted pointer-coarse:size-5;
+  }
+
+  &[data-marked] {
+    @apply bg-default;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default;
+    }
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    @apply status-disabled;
+  }
+}
+
+.hold-menu__item-label {
+  @apply min-w-0;
+}
+
+.hold-menu__item--danger {
+  @apply text-danger;
+
+  & svg {
+    @apply text-danger;
+  }
+}

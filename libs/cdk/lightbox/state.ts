@@ -7,12 +7,14 @@
 //   (browser PDF viewer); custom types render through the carousel's render function (YARL `render.slide`).
 // - Plugin UI state lives here as signals (captions / thumbnails visibility, slideshow playing, zoom level, fullscreen)
 //   so plugin parts on a resumed page share it without a client-only registry. A signal costs nothing until read.
-// - Durations stay in milliseconds (YARL API); the motion (`../motion`, embla physics) converts them: `msToMotion`.
-// - Easing options (`animation.easing`) are not ported: every slide / zoom / pull animation is embla's ScrollBody (house
-//   motion, user decision 2026-10-08); `animation.fade` is a CSS duration (`--rv-lightbox-fade`).
+// - Durations stay in milliseconds (YARL API). Slides and pulls are springs (`../gestures/spring`), the zoom is embla's ScrollBody
+//   (`msToMotion`); easing options (`animation.easing`) are not ported. `animation.fade` is a CSS duration (`--rv-lightbox-fade`).
+// - Two pictures of one slide: `thumbnail` (or what the page shows) stands there at once, `src` is fetched when the slide is open and laid
+//   over it. `waiting` / `isSlow` / `isFlying` say how far that is.
 import { signal, untrack, type Signal } from "@rivetjs/reactivity";
 import { controllable, setControlledValue, type ControlledState } from "../interactions/controllable.ts";
 import type { OverlayTriggerState } from "../state/overlays.ts";
+import type { LightboxMotion } from "./motion.ts";
 
 /* ------------------------------------------------------------------------------------------------
  * Slides
@@ -41,7 +43,10 @@ export interface LightboxSlideBase {
   title?: string;
   /** Captions plugin: slide description (plain text; new lines kept). */
   description?: string;
-  /** Thumbnails plugin: thumbnail image URL. */
+  /**
+   * Small version of the picture (URL): shown at once while `src` is loaded, and by the Thumbnails plugin. Give it the one the page shows
+   * already, then nothing is loaded for it.
+   */
   thumbnail?: string;
   /** Download plugin: `false` = not downloadable, a URL, or `{ url, filename }`. */
   download?: boolean | string | { url: string; filename?: string };
@@ -162,13 +167,13 @@ export type LightboxLength = `${number}px` | `${number}%` | number;
 
 /** Carousel settings (YARL `CarouselSettings`). */
 export interface LightboxCarouselSettings {
-  /** No wrap-around. @default false */
+  /** No wrap-around (a single slide never wraps). @default false */
   finite: boolean;
   /** Slides rendered on each side of the current one (2 × preload + 1 in the DOM). @default 2 */
   preload: number;
   /** Padding around each slide. @default "16px" */
   padding: LightboxLength;
-  /** Spacing between slides (percent of the carousel width). @default "30%" */
+  /** Black between two slides: pixels, or percent of the carousel width. Less than `padding`, and the next one is seen at the edge. @default "40px" */
   spacing: LightboxLength;
   /** `object-fit` of image slides. @default "contain" */
   imageFit: LightboxImageFit;
@@ -180,7 +185,7 @@ export interface LightboxAnimationSettings {
   fade: number;
   /** Swipe settle duration. @default 500 */
   swipe: number;
-  /** Prev / next (keyboard, buttons) duration. @default `swipe` */
+  /** Buttons, keys, thumbnails: the page moves a short way while the pictures change. @default 420, or `swipe` when that is shorter */
   navigation?: number;
   /** Zoom duration (Zoom plugin). @default 500 */
   zoom: number;
@@ -242,7 +247,7 @@ export interface LightboxLabels {
 export type LightboxLabel = keyof LightboxLabels;
 
 /** YARL defaults (`LightboxDefaultProps`). */
-export const LIGHTBOX_CAROUSEL_DEFAULTS: LightboxCarouselSettings = { finite: false, preload: 2, padding: "16px", spacing: "30%", imageFit: "contain" };
+export const LIGHTBOX_CAROUSEL_DEFAULTS: LightboxCarouselSettings = { finite: false, preload: 2, padding: "16px", spacing: "40px", imageFit: "contain" };
 export const LIGHTBOX_ANIMATION_DEFAULTS: LightboxAnimationSettings = { fade: 250, swipe: 500, zoom: 500 };
 export const LIGHTBOX_CONTROLLER_DEFAULTS: LightboxControllerSettings = {
   closeOnPullUp: false,
@@ -288,6 +293,9 @@ export interface LightboxStateProps extends LightboxCallbacks {
   labels?: LightboxLabels;
 }
 
+/** Finds what a slide comes out of and goes back to: the picture on the page, or the element around it. */
+export type LightboxOrigin = (index: number) => Element | null | undefined;
+
 export interface LightboxState {
   /** Element id prefix (`<id>-container`, `<id>-carousel`). */
   readonly id: string;
@@ -320,6 +328,24 @@ export interface LightboxState {
   readonly fullscreen: Signal<boolean>;
   /** Swiping / pulling / animating: `swipe` | `pull` | `animation` | undefined (YARL `SwipeState`). */
   readonly gesture: Signal<"swipe" | "pull" | "animation" | undefined>;
+  /** Pages the moving track still shows beyond the preloaded ones: how many, `-` before the current one. `0` at rest. */
+  readonly trail: Signal<number>;
+  /** How it opens and closes (`motion` of `Lightbox`). */
+  readonly motion: LightboxMotion | undefined;
+  /** What a slide comes out of (`origin` of `Lightbox`). */
+  readonly origin: LightboxOrigin | undefined;
+  /** `animation.fade`, when the app gave one. */
+  readonly fade: number | undefined;
+  /** Global position of the current picture while it is loaded: the ones next to it wait. */
+  readonly waiting: Signal<number | undefined>;
+  /** The current picture has been loading for a while. */
+  readonly isSlow: Signal<boolean>;
+  /** Opening or closing: nothing is laid over the picture that flies. */
+  readonly isFlying: Signal<boolean>;
+  /** Pictures wait for each other and are loaded when they are looked at. `false`: all at once (inline, or open from the start). */
+  isOrdered: boolean;
+  /** A part (the counter) shows `isSlow`; then the picture does not. */
+  hasSlowMark: boolean;
 }
 
 const EMPTY: readonly LightboxSlide[] = [];
@@ -331,7 +357,12 @@ export function lightboxSlides(state: LightboxState): readonly LightboxSlide[] {
 }
 
 /** Creates a lightbox state (react-stately-style factory: serializable — no closures are created here). */
-export function createLightboxState(props: LightboxStateProps, id: string, overlay?: OverlayTriggerState): LightboxState {
+export function createLightboxState(
+  props: LightboxStateProps,
+  id: string,
+  overlay?: OverlayTriggerState,
+  way: { motion?: LightboxMotion; origin?: LightboxOrigin } = {},
+): LightboxState {
   const index = controllable<number>(props.index, props.defaultIndex ?? 0, props.onIndexChange);
   const start = untrack(index.value);
   return {
@@ -360,6 +391,15 @@ export function createLightboxState(props: LightboxStateProps, id: string, overl
     thumbnails: signal<boolean | undefined>(undefined),
     fullscreen: signal(false),
     gesture: signal<"swipe" | "pull" | "animation" | undefined>(undefined),
+    trail: signal(0),
+    motion: way.motion,
+    origin: way.origin,
+    fade: props.animation?.fade,
+    waiting: signal<number | undefined>(undefined),
+    isSlow: signal(false),
+    isFlying: signal(false),
+    isOrdered: !!overlay,
+    hasSlowMark: false,
   };
 }
 
@@ -475,7 +515,7 @@ export interface LightboxWindowItem {
   index: number;
 }
 
-/** Slides rendered around the current one (YARL Carousel: 2 × preload + 1, finite placeholders dropped). */
+/** Slides rendered around the current one (YARL Carousel: 2 × preload + 1, finite placeholders dropped) and those a quick swipe left behind. */
 export function lightboxWindow(state: LightboxState): LightboxWindowItem[] {
   const slides = lightboxSlides(state);
   const count = slides.length;
@@ -484,7 +524,8 @@ export function lightboxWindow(state: LightboxState): LightboxWindowItem[] {
   const current = getSlideIndex(globalIndex, count);
   const preload = calculatePreload(state.carousel, count, 1);
   const items: LightboxWindowItem[] = [];
-  for (let i = current - preload; i <= current + preload; i += 1) {
+  const trail = state.trail();
+  for (let i = current - Math.max(preload, -trail); i <= current + Math.max(preload, trail); i += 1) {
     if (state.carousel.finite && (i < 0 || i > count - 1)) continue;
     const slide = slides[getSlideIndex(i, count)]!;
     const key = globalIndex - current + i;
@@ -499,13 +540,13 @@ export const lightboxIndex = (state: LightboxState): number => getSlideIndex(sta
 /** Current slide (tracked). */
 export const lightboxSlide = (state: LightboxState): LightboxSlide | undefined => getSlide(lightboxSlides(state), state.globalIndex());
 
-/** Whether Previous / Next are disabled (YARL `useNavigationState`). */
+/** Whether Previous / Next are disabled (YARL `useNavigationState`; Rivet: a single slide leads nowhere, not to a copy of itself). */
 export function lightboxNavigation(state: LightboxState): { prevDisabled: boolean; nextDisabled: boolean } {
   const count = lightboxSlides(state).length;
   const current = lightboxIndex(state);
   return {
-    prevDisabled: count === 0 || (state.carousel.finite && current === 0),
-    nextDisabled: count === 0 || (state.carousel.finite && current === count - 1),
+    prevDisabled: count < 2 || (state.carousel.finite && current === 0),
+    nextDisabled: count < 2 || (state.carousel.finite && current === count - 1),
   };
 }
 
@@ -514,4 +555,13 @@ export function setLightboxGlobalIndex(state: LightboxState, globalIndex: number
   state.globalIndex.set(globalIndex);
   const next = getSlideIndex(globalIndex, untrack(() => lightboxSlides(state)).length);
   if (untrack(state.index.value) !== next) setControlledValue(state.index, next);
+}
+
+/** The small picture for a large one; nothing when the two are the same file. Browser only. */
+export function smallSource(image: LightboxSlideImage, onPage: HTMLImageElement | undefined): string | undefined {
+  const loaded = onPage?.complete && onPage.naturalWidth ? onPage.currentSrc : undefined;
+  const source = loaded ?? image.thumbnail;
+  if (!source) return undefined;
+  const address = (url: string): string => new URL(url, document.baseURI).href;
+  return address(source) === address(image.src) && !image.srcSet ? undefined : source;
 }

@@ -16,7 +16,7 @@ export function RenderProps() {
             </Checkbox.Control>
             {isSelected() ? "Terms accepted" : "Accept terms"}
           </Checkbox.Content>
-          <Description>{isSelected() ? "Thank you for accepting" : "Please read and accept the terms"}</Description>
+          <Description>{isSelected() ? "Thank you for accepting" : "Read and accept the terms"}</Description>
         </>
       )}
     </Checkbox>

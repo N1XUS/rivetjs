@@ -8,7 +8,6 @@ import {tv} from "../../utils/tv.ts";
 export const colorInputGroupVariants = tv({
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   slots: {
     base: "color-input-group",

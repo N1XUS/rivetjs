@@ -81,6 +81,8 @@ export interface CollectionScope {
   readonly idScope?: Key | undefined;
   /** Ordinal of the next id-less part under this parent (`generatedId`). */
   readonly ids: { n: number };
+  /** `CollectionRootProps.beforeRows` of the host (its own rows only). */
+  readonly beforeRows?: (() => void) | undefined;
 }
 /** Provided by collection hosts (`CollectionRoot`) and branches; `null` outside any collection. */
 export const CollectionScopeContext = createContext<CollectionScope | null>(null);
@@ -670,7 +672,11 @@ export function collectionChildren<T>(props: CollectionProps<T>): unknown {
       toArray(items).map((item) => provide(CollectionItemContext, { id: itemId(item), value: item }, () => segment(build.run, () => evaluate(render(item))))),
     );
   }
-  const each = () => toArray(items);
+  const beforeRows = useContext(CollectionScopeContext)?.beforeRows;
+  const each = () => {
+    beforeRows?.();
+    return toArray(items);
+  };
   return (
     <For each={each} by={(item: T, index?: number) => itemId(item) ?? (index as number)}>
       {(item: () => T) => {
@@ -752,6 +758,8 @@ export interface CollectionBranchProps {
   renderDropIndicator?: ((target: { type: "item"; key: Key; dropPosition: "before" | "after" | "on" }) => unknown) | undefined;
   /** Rivet: renders the built row of `key` (default: the node; DnD: `@rivetjs/cdk/dnd` `dropIndicatorRow`). */
   renderRow?: ((key: Key) => unknown) | undefined;
+  /** Rivet: called right before the rows' elements may change (list motion reads the old places then). */
+  beforeRows?: (() => void) | undefined;
 }
 
 export interface CollectionRootProps {
@@ -776,6 +784,8 @@ export interface CollectionRootProps {
   renderDropIndicator?: CollectionBranchProps["renderDropIndicator"];
   /** Rivet: renders the built row of `key` (see `CollectionBranchProps.renderRow`). */
   renderRow?: CollectionBranchProps["renderRow"];
+  /** Rivet: called right before the rows' elements may change (live mode: the rows of `items`). */
+  beforeRows?: (() => void) | undefined;
 }
 
 export interface CollectionRenderer {
@@ -866,11 +876,12 @@ export function renderNodeAt(collection: () => ICollection<Node<unknown>> | null
   });
 }
 
-function renderNodes(collection: CollectionInput, parent: Node<unknown> | null, renderRow?: (key: Key) => unknown): unknown {
+function renderNodes(collection: CollectionInput, parent: Node<unknown> | null, renderRow?: (key: Key) => unknown, beforeRows?: () => void): unknown {
   // Rows are keyed by primitive keys (stable across rebuilds) so an adopted (resumed) row survives a
   // collection rebuild; a row re-renders only when its node's render inputs changed (`renderNodeAt`) and parts
   // read live data by key.
   const keys = (): readonly Key[] => {
+    beforeRows?.();
     const c = resolveCollection(collection)!;
     const keys: Key[] = [];
     for (const n of parent ? c.getChildren!(parent.key) : c) if (n.type !== "content") keys.push(n.key);
@@ -886,19 +897,19 @@ function renderNodes(collection: CollectionInput, parent: Node<unknown> | null, 
 /** RAC `DefaultCollectionRenderer`: built collections render node by node; live mode renders content in place. */
 export const DefaultCollectionRenderer: CollectionRenderer = {
   CollectionRoot(props: CollectionRootProps): unknown {
-    const { collection, content, idScope, renderRow } = props;
-    if (collection) return renderNodes(collection, null, renderRow);
+    const { collection, content, idScope, renderRow, beforeRows } = props;
+    if (collection) return renderNodes(collection, null, renderRow, beforeRows);
     return (
-      <Provider token={CollectionScopeContext} value={{ parentKey: null, level: 0, idScope, ids: { n: 0 } }}>
+      <Provider token={CollectionScopeContext} value={{ parentKey: null, level: 0, idScope, ids: { n: 0 }, beforeRows }}>
         {place(content) as never}
       </Provider>
     );
   },
   CollectionBranch(props: CollectionBranchProps): unknown {
-    const { collection, parent, renderRow } = props;
+    const { collection, parent, renderRow, beforeRows } = props;
     // `parent` may be row data (`{ key }`, a resumable capture), not the node: its type comes from the collection.
     const node = collection ? untrack(() => resolveCollection(collection)?.getItem(parent.key)) : null;
-    if (node) return renderNodes(collection, parent, renderRow);
+    if (node) return renderNodes(collection, parent, renderRow, beforeRows);
     return ((parent as { content?: () => unknown }).content?.() ?? null) as never;
   },
 };

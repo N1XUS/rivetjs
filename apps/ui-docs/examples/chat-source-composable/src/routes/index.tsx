@@ -1,4 +1,3 @@
-// Rivet-authored ChatSource demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { Icon } from "@rivetjs/kit/icon";
 import { ChatSource } from "@rivetjs/ui/chat-source";
 import { BookOpen } from "lucide";

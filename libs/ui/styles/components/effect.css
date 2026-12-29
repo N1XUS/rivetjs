@@ -1,0 +1,32 @@
+/* -------------------------------------------------------------------------------------------------
+ * Effect layer: shared by border-beam, aurora, dot-matrix, glow-line, spotlight, veil (their tv entries import this file)
+ * Block: effect (a child of any box; fills it behind its content and takes its radius)
+ * Element: __canvas (optional inner layer when the block also holds CSS-drawn parts)
+ * State: [data-look="glow" | "dither" | "pixel" | "custom"], written by the engine on the element it draws in
+ * The engine sets what a look cannot do without (position, hard cells, halo blur, pixel gaps) inline on its canvases.
+ * Canvases: [data-under] (blurred halo), [data-rim] (1 px edge line at device resolution), the dots between them
+ * Variables: --effect-success / --effect-error (status tint), --effect-cell (dot pitch, written by the engine)
+ * -----------------------------------------------------------------------------------------------*/
+
+/* The host needs a positioning + stacking context. `:where` keeps it at zero specificity: a host that is already
+   absolute / fixed / sticky stays so. */
+:where(:has(> .effect)) {
+  position: relative;
+  isolation: isolate;
+}
+
+.effect {
+  @apply pointer-events-none absolute inset-0 overflow-hidden;
+
+  --effect-success: var(--success);
+  --effect-error: var(--danger);
+
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.effect__canvas {
+  @apply absolute inset-0;
+
+  border-radius: inherit;
+}

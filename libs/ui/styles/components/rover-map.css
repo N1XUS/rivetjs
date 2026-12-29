@@ -1,0 +1,204 @@
+/* -------------------------------------------------------------------------------------------------
+ * RoverMap Component Styles
+ * Block: rover-map
+ * Elements: __robots, __map (home-map) > (first picture: __pick, __track, __dock, __robot > (__shade, __rim, __body, __eye)), __name > __number, __line,
+ *   __live, __actions > (__go > __icons, __home)
+ * State: [data-state] on the block, __go and __home; [data-bad] on __line; [data-caught] on __robot; [data-turned] on __icons, whose two icons are [data-icon="start"] and [data-icon="pause"]
+ * -----------------------------------------------------------------------------------------------*/
+
+.rover-map {
+  @apply flex w-full flex-col text-foreground no-highlight;
+
+  --home-plan-accent: var(--accent);
+  --home-plan-lost: var(--danger);
+
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.rover-map__robots {
+  @apply w-full;
+}
+
+.rover-map__map {
+  @apply min-w-0;
+}
+
+/* The number grows out of the name, and the name makes room for it. */
+.rover-map__name {
+  gap: 0;
+}
+
+.rover-map__number {
+  @apply inline-grid tabular-nums;
+
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > span {
+    min-width: 0;
+    overflow: hidden;
+    padding-inline-start: 0;
+    transition: padding var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  [aria-pressed="true"] & {
+    grid-template-columns: 1fr;
+    opacity: 1;
+
+    & > span {
+      padding-inline-start: 5px;
+    }
+  }
+}
+
+.rover-map__line {
+  @apply grid items-center;
+
+  min-height: 2lh;
+  justify-items: start;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-bad] {
+    color: var(--danger);
+  }
+}
+
+.rover-map__live {
+  @apply sr-only;
+}
+
+.rover-map__actions {
+  @apply flex flex-wrap gap-2;
+}
+
+.rover-map__go,
+.rover-map__home {
+  @apply m-0 flex cursor-(--cursor-interactive) items-center justify-center border-0 bg-default font-medium text-default-foreground outline-none;
+
+  flex: 1 1 8em;
+  min-width: 0;
+  min-height: 48px;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 24px;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+
+  &[data-state="asked"] {
+    background: color-mix(in oklab, var(--accent) 30%, var(--surface));
+    color: var(--foreground);
+  }
+}
+
+.rover-map__go {
+  @apply bg-accent text-accent-foreground;
+
+  &[data-state="unanswered"] {
+    @apply bg-danger text-danger-foreground;
+  }
+}
+
+/* One icon turns away while the other comes. */
+.rover-map__icons {
+  @apply grid shrink-0;
+
+  & > svg {
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 20px;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      transform var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & > [data-icon="pause"],
+  &[data-turned] > [data-icon="start"] {
+    opacity: 0;
+    transform: scale(0.5) rotate(-40deg);
+  }
+
+  &[data-turned] > [data-icon="pause"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The first picture. Later the canvas draws the same. */
+.rover-map__pick {
+  fill: color-mix(in srgb, var(--home-plan-accent) 13%, transparent);
+
+  .dark &,
+  [data-theme="dark"] & {
+    fill: color-mix(in srgb, var(--home-plan-accent) 24%, transparent);
+  }
+
+  &[data-place="garden"] {
+    fill: none;
+    stroke: var(--home-plan-accent);
+    stroke-width: 3;
+  }
+}
+
+.rover-map__track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--home-plan-accent) 40%, var(--home-map-floor));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &[data-place="garden"] {
+    stroke: color-mix(in srgb, var(--home-plan-grass, #b7d4a8) 70%, #4f7d52);
+  }
+}
+
+.rover-map__dock {
+  fill: color-mix(in srgb, var(--foreground) 45%, var(--surface));
+}
+
+.rover-map__robot {
+  color: var(--home-plan-accent);
+
+  &[data-caught] {
+    color: var(--home-plan-lost);
+  }
+}
+
+.rover-map__shade {
+  fill: rgb(0 0 0 / 15%);
+}
+
+.rover-map__rim {
+  fill: color-mix(in srgb, currentColor 68%, #000);
+}
+
+.rover-map__body {
+  fill: currentColor;
+}
+
+.rover-map__eye {
+  fill: #fff;
+}

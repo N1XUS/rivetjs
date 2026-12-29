@@ -1,0 +1,19 @@
+/* Tailwind v4 + the Rivet UI styles, as in an app. */
+@import "tailwindcss";
+@import "@rivetjs/ui/styles";
+@source "./**/*.{ts,tsx}";
+
+@layer base {
+  body {
+    @apply m-0 bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* Above the card at rest, in the middle when the picture is in front. The edges of the photo fade into the layer. */
+.product-picture {
+  mask:
+    linear-gradient(transparent, black 20%, black 80%, transparent) intersect,
+    linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  transform: translateY(calc((1 - var(--layered-card-reveal)) * -20cqh))
+    scale(calc(0.94 + var(--layered-card-reveal) * 0.12 - var(--layered-card-progress) * 0.1));
+}

@@ -48,7 +48,7 @@ export function Spacing() {
             .map((n) => {
               const style = getComputedStyle((n.dataset.target && n.querySelector(n.dataset.target)) || n);
               const props = (n.dataset.prop ?? "background-color").split(" ");
-              return [n.dataset.token!, props.map((p) => tidy(style.getPropertyValue(p))).join(" · ")];
+              return [n.dataset.token!, props.map((p) => tidy(style.getPropertyValue(p))).join(", ")];
             }),
         ),
       );
@@ -91,7 +91,7 @@ export function Spacing() {
               <Button size="md">Subscribe</Button>
             </div>
             <p class="m-0 text-xs text-muted">
-              Input {value(`${d.id}-input`)} · Button {value(`${d.id}-button`)}
+              Input {value(`${d.id}-input`)}, button {value(`${d.id}-button`)}
             </p>
           </div>
         ))}

@@ -80,7 +80,7 @@ function generateUsers(count: number): User[] {
     const name = `${firstName} ${lastName}`;
 
     users.push({
-      email: `${firstName?.toLowerCase()}.${lastName?.toLowerCase()}@acme.com`,
+      email: `${firstName?.toLowerCase()}.${lastName?.toLowerCase()}@example.com`,
       id: i + 1,
       name,
       role: roles[i % roles.length] || "",

@@ -1,0 +1,347 @@
+/* -------------------------------------------------------------------------------------------------
+ * SlideToConfirm Component Styles
+ * Block: slide-to-confirm (--default | --accent | --success | --danger); elements: __half > __bar, __content > (__row > (__label >
+ * __text, __hint), __glow, __window > (__fill, __action > __action-label), __thumb); __end > (__spinner, __result > (__check |
+ * __done-icon, __result-label)); __status
+ * State: [data-active] while it moves, [data-near] at the end, [data-state="waiting" | "done"], [data-failed], [data-disabled]
+ * `@rivetjs/cdk/slide-to-confirm` moves the parts by transform and opacity.
+ * -----------------------------------------------------------------------------------------------*/
+
+@keyframes slide-to-confirm-hint {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+
+  25% {
+    opacity: 1;
+  }
+}
+
+/* `pan-y`: the page scrolls up and down over the bar and stays still on the first slide, before any script. */
+.slide-to-confirm {
+  @apply relative isolate w-full rounded-full text-base font-semibold select-none no-highlight;
+
+  --slide-to-confirm-height: 60px;
+  --slide-to-confirm-inset: 4px;
+  --slide-to-confirm-thumb-size: calc(var(--slide-to-confirm-height) - 2 * var(--slide-to-confirm-inset));
+
+  height: var(--slide-to-confirm-height);
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+
+  &:has(.slide-to-confirm__thumb:focus-visible):not([data-state]) {
+    @apply focus-ring;
+  }
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+/* The pill is drawn by two halves, so it can close to a circle without a change of width. */
+.slide-to-confirm__half {
+  @apply absolute inset-y-0 overflow-hidden;
+
+  width: calc(50% + 0.5px);
+
+  &[data-slide-half="left"] {
+    left: 0;
+
+    & > .slide-to-confirm__bar {
+      left: 0;
+    }
+  }
+
+  &[data-slide-half="right"] {
+    right: 0;
+
+    & > .slide-to-confirm__bar {
+      right: 0;
+    }
+  }
+}
+
+.slide-to-confirm__bar {
+  @apply absolute inset-y-0 rounded-full;
+
+  width: calc(200% - 1px);
+  background: var(--slide-to-confirm-track);
+  transition: background-color var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.slide-to-confirm[data-state] .slide-to-confirm__bar {
+  background: var(--slide-to-confirm-end);
+}
+
+.slide-to-confirm__content {
+  @apply absolute inset-0 overflow-hidden rounded-full;
+
+  color: var(--slide-to-confirm-track-foreground);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+}
+
+/* The bar closes to the middle: the arrow would stand outside of it before it has faded. */
+.slide-to-confirm[data-state] .slide-to-confirm__thumb {
+  @apply opacity-0;
+}
+
+.slide-to-confirm[data-state] .slide-to-confirm__content {
+  @apply pointer-events-none opacity-0;
+}
+
+/* Words and arrows on one line. Arrows that find no room there wrap to a second line, outside of the bar, instead of lying under the words. */
+.slide-to-confirm__row {
+  @apply absolute inset-0 flex flex-wrap content-start gap-x-1 overflow-hidden;
+
+  padding-inline: var(--slide-to-confirm-height) calc(var(--slide-to-confirm-height) / 3);
+}
+
+.slide-to-confirm__label {
+  @apply relative flex h-full flex-[1_0_auto] items-center justify-center whitespace-pre tabular-nums;
+
+  /* Letters one by one take the same room as the text. */
+  font-kerning: none;
+  font-variant-ligatures: none;
+}
+
+.slide-to-confirm__hint {
+  @apply pointer-events-none flex h-full flex-none items-center;
+
+  @variant rtl {
+    scale: -1 1;
+  }
+
+  & svg {
+    @apply size-4.5;
+
+    animation: slide-to-confirm-hint 1.8s ease-in-out infinite;
+    opacity: 0.3;
+    @apply motion-reduce:animate-none;
+
+    & + svg {
+      margin-inline-start: -9px;
+      animation-delay: 160ms;
+    }
+
+    & + svg + svg {
+      animation-delay: 320ms;
+    }
+  }
+}
+
+.slide-to-confirm[data-active] .slide-to-confirm__hint svg {
+  animation-play-state: paused;
+}
+
+.slide-to-confirm__glow {
+  @apply pointer-events-none absolute opacity-0;
+
+  inset-inline-start: calc(var(--slide-to-confirm-thumb-size) * -1.15);
+  top: calc(var(--slide-to-confirm-height) * -0.56);
+  width: calc(var(--slide-to-confirm-height) * 3);
+  height: calc(var(--slide-to-confirm-height) * 2.12);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--slide-to-confirm-pill) 60%, transparent), transparent);
+}
+
+/* The filled part is a pill that slides behind a still window. */
+.slide-to-confirm__window {
+  @apply pointer-events-none absolute overflow-hidden rounded-full;
+
+  inset: var(--slide-to-confirm-inset);
+  color: var(--slide-to-confirm-pill-foreground);
+}
+
+.slide-to-confirm__fill {
+  @apply absolute inset-0 rounded-full;
+
+  background: var(--slide-to-confirm-pill);
+  transform: translate3d(calc(-100% + var(--slide-to-confirm-thumb-size)), 0, 0);
+
+  @variant rtl {
+    transform: translate3d(calc(100% - var(--slide-to-confirm-thumb-size)), 0, 0);
+  }
+}
+
+.slide-to-confirm__action {
+  @apply absolute inset-y-0 start-0 flex items-center whitespace-nowrap opacity-0;
+}
+
+.slide-to-confirm__action-label {
+  @apply tabular-nums;
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+}
+
+/* The arrow that comes with it points where the thumb goes. */
+.slide-to-confirm__arrow {
+  @variant rtl {
+    scale: -1 1;
+  }
+}
+
+.slide-to-confirm__thumb {
+  @apply absolute grid cursor-grab place-items-center rounded-full outline-none;
+
+  inset-inline-start: var(--slide-to-confirm-inset);
+  top: var(--slide-to-confirm-inset);
+  width: var(--slide-to-confirm-thumb-size);
+  height: var(--slide-to-confirm-thumb-size);
+  background: var(--slide-to-confirm-pill);
+  color: var(--slide-to-confirm-pill-foreground);
+
+  &:active {
+    @apply cursor-grabbing;
+  }
+
+  & svg {
+    @apply size-5.5;
+
+    transition: scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:active svg {
+    scale: 1.12;
+  }
+}
+
+.slide-to-confirm[data-near] {
+  & .slide-to-confirm__thumb svg {
+    scale: 1.3;
+  }
+
+  & .slide-to-confirm__action-label {
+    scale: 1.06;
+  }
+}
+
+.slide-to-confirm__end {
+  @apply pointer-events-none absolute inset-0 grid place-items-center opacity-0;
+
+  color: var(--slide-to-confirm-end-foreground);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.slide-to-confirm[data-state] .slide-to-confirm__end {
+  opacity: 1;
+}
+
+.slide-to-confirm__spinner {
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+}
+
+.slide-to-confirm:not([data-state="waiting"]) .slide-to-confirm__spinner {
+  animation: none;
+  opacity: 0;
+}
+
+.slide-to-confirm__result {
+  @apply flex items-center gap-2 whitespace-nowrap;
+}
+
+.slide-to-confirm__result-label {
+  opacity: 0;
+
+  /* From the server, before any script has moved something. */
+  .slide-to-confirm[data-state="done"]:not([data-active]) & {
+    opacity: 1;
+  }
+}
+
+/* The check draws itself: 24 is longer than its path. */
+.slide-to-confirm__check {
+  @apply size-6 shrink-0;
+
+  & path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+}
+
+.slide-to-confirm[data-state="done"] .slide-to-confirm__check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-state-duration);
+  @apply motion-reduce:transition-none;
+}
+
+/* An icon of the app in place of the check. */
+.slide-to-confirm__done-icon {
+  @apply grid shrink-0 place-items-center;
+
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-6;
+  }
+
+  .slide-to-confirm:not([data-state="done"]) & {
+    @apply scale-60 opacity-0;
+  }
+}
+
+.slide-to-confirm__status {
+  @apply sr-only;
+}
+
+.slide-to-confirm--default {
+  --slide-to-confirm-track: var(--default);
+  --slide-to-confirm-track-foreground: var(--foreground);
+  --slide-to-confirm-pill: var(--segment);
+  --slide-to-confirm-pill-foreground: var(--segment-foreground);
+  --slide-to-confirm-end: var(--default);
+  --slide-to-confirm-end-foreground: var(--foreground);
+
+  /* The filled part covers words, so it cannot be the see-through segment of the dark theme (TW-337). */
+  @variant dark {
+    --slide-to-confirm-pill: color-mix(in oklab, var(--default), var(--white) 17%);
+  }
+}
+
+.slide-to-confirm--accent {
+  --slide-to-confirm-track: color-mix(in oklab, var(--accent) 14%, var(--surface));
+  --slide-to-confirm-track-foreground: var(--accent-soft-foreground);
+  --slide-to-confirm-pill: var(--accent);
+  --slide-to-confirm-pill-foreground: var(--accent-foreground);
+  --slide-to-confirm-end: var(--accent);
+  --slide-to-confirm-end-foreground: var(--accent-foreground);
+}
+
+.slide-to-confirm--success {
+  --slide-to-confirm-track: color-mix(in oklab, var(--success) 18%, var(--surface));
+  --slide-to-confirm-track-foreground: var(--success-soft-foreground);
+  --slide-to-confirm-pill: --theme(--color-success-strong);
+  --slide-to-confirm-pill-foreground: --theme(--color-success-strong-foreground);
+  --slide-to-confirm-end: --theme(--color-success-strong);
+  --slide-to-confirm-end-foreground: --theme(--color-success-strong-foreground);
+}
+
+.slide-to-confirm--danger {
+  --slide-to-confirm-track: color-mix(in oklab, var(--danger) 12%, var(--surface));
+  --slide-to-confirm-track-foreground: var(--danger-soft-foreground);
+  --slide-to-confirm-pill: var(--danger);
+  --slide-to-confirm-pill-foreground: var(--danger-foreground);
+  --slide-to-confirm-end: var(--danger);
+  --slide-to-confirm-end-foreground: var(--danger-foreground);
+}
+
+/* Layers only while it moves. */
+.slide-to-confirm[data-active] {
+  & .slide-to-confirm__thumb,
+  & .slide-to-confirm__fill,
+  & .slide-to-confirm__action,
+  & .slide-to-confirm__glow {
+    will-change: transform;
+  }
+}

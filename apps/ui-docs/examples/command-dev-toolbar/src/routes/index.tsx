@@ -11,7 +11,7 @@ export const head = { title: "Command: Dev Toolbar" };
 // #region demo
 export function DevToolbar() {
   const open = signal(false);
-  const ran = signal("nothing yet");
+  const ran = signal("");
   return (
     <div id="cmd-dev" class="flex flex-col items-center gap-3">
       <Command isOpen={open}>
@@ -49,7 +49,7 @@ export function DevToolbar() {
                   <Command.Item id="terminal" icon={Terminal} shortcut="ctrl+`">
                     Toggle terminal
                   </Command.Item>
-                  <Command.Item id="branch" icon={GitBranch} description="main · 3 commits ahead">
+                  <Command.Item id="branch" icon={GitBranch} description="main, 3 commits ahead">
                     Switch branch
                   </Command.Item>
                 </Command.Group>
@@ -81,8 +81,8 @@ export function DevToolbar() {
           </Command.Container>
         </Command.Backdrop>
       </Command>
-      <p id="cmd-dev-ran" class="text-sm text-muted">
-        Ran: {ran}
+      <p id="cmd-dev-ran" class="min-h-5 text-sm text-muted">
+        {ran() && `Ran: ${ran()}`}
       </p>
     </div>
   );

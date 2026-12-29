@@ -21,6 +21,7 @@
     "@tailwindcss/vite": "4.3.3",
     "@thesvg/icons": "4.0.0",
     "tailwindcss": "4.3.3",
+    "tetra-stream": "0.3.0",
     "vite": "8.3.8"
   }
 }

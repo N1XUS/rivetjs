@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "FileTree: Reduced Motion",
-  summary: "reduceMotion turns off the chevron turn and the row colour transitions; the tree works the same.",
+  summary: "reduceMotion turns off all motion of the tree: rows, chevron, colours. It works the same.",
   tags: ["file-tree"],
   status: "experimental",
   frame: { height: 300 },

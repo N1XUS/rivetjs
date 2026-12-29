@@ -269,8 +269,11 @@ export async function generateExamples(root: string, options: { lenient?: (messa
       const sources = new Map<string, string>();
       let at = 0;
       for await (const text of readTexts(read.map((file) => resolve(dir, file)))) sources.set(read[at++]!, text);
+      // `frame.page`: the example is routes of the site, its files are the site's.
+      const page = config.frame?.page;
+      if (page) for (const file of config.show) sources.set(file, await readFile(resolve(root, file), "utf8"));
       for (const file of config.show) if (!sources.has(file)) throw new Error(`example ${id}: show lists ${file}, which does not exist or is binary`);
-      const plan = framePlan(config, files, sources);
+      const plan = page ? { pages: [] } : framePlan(config, files, sources);
       const height = typeof config.frame?.height === "number" ? config.frame.height : HEIGHTS[config.frame?.height ?? "sm"];
       const data: ExampleData = {
         id,
@@ -282,11 +285,12 @@ export async function generateExamples(root: string, options: { lenient?: (messa
         ...(config.frame?.auto ? { auto: true as const } : {}),
         phone: config.frame?.width === "phone",
         ...("codeOnly" in plan ? { codeOnly: plan.codeOnly } : { pages: plan.pages.map((page) => page.path) }),
+        ...(page ? { page } : {}),
         files: config.show.map((file) => shownFile(file, sources.get(file)!)),
         ...(config.test?.length ? { test: config.test } : {}),
         usedOn: used.get(id) ?? [],
       };
-      if ("codeOnly" in plan) return { data };
+      if (page || "codeOnly" in plan) return { data };
       return { data, pages: plan.pages, styles: await stylesOf(root, app.templates, id) };
     } catch (error) {
       return { error: error as Error };

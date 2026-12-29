@@ -255,7 +255,7 @@
     transform: scaleX(var(--stepper-separator-progress, 0));
     transform-origin: left center;
 
-    &:dir(rtl) {
+    @variant rtl {
       transform-origin: right center;
     }
   }

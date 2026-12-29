@@ -106,6 +106,8 @@ import { liveRenderProps } from "../slots/index.tsx";
 import { DragAndDropContext, type DragAndDropHooks } from "../dnd/collection.tsx";
 import type { DropTargetDelegate } from "../dnd/types.ts";
 import { treeDnd, treeItemDnd } from "./dnd.tsx";
+import type { RowsChange } from "../list-motion/index.ts";
+import type { RowMark } from "../row-mark/index.ts";
 
 export { TreeCollection } from "./collection.ts";
 export type { TreeState } from "../collections/tree-state.ts";
@@ -199,6 +201,16 @@ export interface TreeProps<T>
   renderEmptyState?: ((props: TreeEmptyStateRenderProps) => unknown) | undefined;
   /** The drag and drop hooks returned by `useDragAndDrop` used to enable drag and drop behavior for the Tree. */
   dragAndDropHooks?: DragAndDropHooks<NoInfer<T>> | undefined;
+  /**
+   * Rivet: called right before the elements of the rows change (a folder opens, items come or go). Hand it to `before` of
+   * `attachListMotion` (`@rivetjs/cdk/list-motion`) and the rows move to their new places.
+   */
+  beforeRowsChange?: ((change: RowsChange) => void) | undefined;
+  /**
+   * Rivet: one mark under the pointer that glides from row to row: `(tree) => attachRowMark(tree, { rows: '[role="row"][data-key]' })` of
+   * `@rivetjs/cdk/row-mark`. Its look is the styles'.
+   */
+  rowMark?: RowMark | undefined;
   ref?: RefValue<HTMLDivElement> | undefined;
 }
 
@@ -330,6 +342,33 @@ export function Tree<T>(inProps: TreeProps<T>) {
       }
     : {};
   const dndProviders = (dnd?.providers ?? []) as never[];
+  const rowMark = props.rowMark;
+  if (rowMark)
+    clientEffect(
+      () => {
+        const root = el();
+        if (!root) return;
+        const mark = untrack(() => rowMark(root));
+        return () => mark.destroy();
+      },
+      { when: "interaction" },
+    );
+  const beforeRowsChange = props.beforeRowsChange;
+  // The rows of the tree itself are asked first, so one call covers those in sections too. A virtualized tree says its order: its rows are not
+  // all in the page.
+  let rendered: ICollection<Node<unknown>> | undefined;
+  const beforeRows = beforeRowsChange
+    ? (): void => {
+        const current = renderer.isVirtualized ? (flat() as ICollection<Node<unknown>>) : undefined;
+        const last = rendered;
+        rendered = current;
+        const root = untrack(el);
+        if (!root) return;
+        if (!current) return untrack(() => beforeRowsChange({ rows: root }));
+        const rows = root.querySelector<HTMLElement>(":scope > .rv-Virtualizer-content");
+        if (last && rows) untrack(() => beforeRowsChange({ rows, from: last, to: current }));
+      }
+    : undefined;
   // The provider's one child: the rows, after the root drop indicator with drag hooks. One child slot either way (one
   // insertion less). A second (null) slot before the rows once broke a resumed tree's `createTreeData.move` (TREE-LEVEL
   // 2026-10-29); the runtime cause — a `<For>` in an array child reconciled against stale nodes — is fixed (NULL-SLOT).
@@ -340,6 +379,7 @@ export function Tree<T>(inProps: TreeProps<T>) {
       focusedKey,
       renderDropIndicator: dnd?.renderDropIndicator,
       renderRow: dnd?.renderRow,
+      beforeRows,
     });
     return dnd?.rootIndicator ? [dnd.rootIndicator(), rows] : rows;
   };

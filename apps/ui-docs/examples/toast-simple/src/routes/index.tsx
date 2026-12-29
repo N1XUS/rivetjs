@@ -18,7 +18,7 @@ export function Simple() {
         <Button size="sm" variant="secondary" onPress={() => toast.info("New update available")}>
           Info
         </Button>
-        <Button size="sm" variant="secondary" onPress={() => toast.warning("Please check your settings")}>
+        <Button size="sm" variant="secondary" onPress={() => toast.warning("Check your settings")}>
           Warning
         </Button>
         <Button size="sm" variant="secondary" onPress={() => toast.danger("Something went wrong")}>

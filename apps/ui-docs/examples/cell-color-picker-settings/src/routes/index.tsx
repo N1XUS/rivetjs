@@ -9,7 +9,7 @@ const PRESETS = ["#EF4444", "#F97316", "#EAB308", "#22C55E", "#06B6D4", "#3B82F6
 
 export function Settings() {
   return (
-    <div class="w-full max-w-sm flex flex-col gap-1 rounded-3xl bg-default p-1.5">
+    <div class="w-full max-w-sm flex flex-col gap-1 rounded-[18px] bg-default p-1.5">
       <CellColorPicker defaultValue="#3B82F6" variant="secondary">
         <CellColorPicker.Trigger>
           <CellColorPicker.Label>Primary</CellColorPicker.Label>

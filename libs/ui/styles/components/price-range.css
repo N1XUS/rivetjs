@@ -1,0 +1,298 @@
+/* -------------------------------------------------------------------------------------------------
+ * PriceRange Component Styles
+ * Block: price-range; elements: __fields > (__field > (__symbol, __input), __dash, __clear), __graph > (__plot > (__layer x 2, __dots),
+ * __rail, __fill, __handle > (__slider, __tip)), __action, __status
+ * State: [data-full] both ends open, [data-empty] no product, [data-pieces] drawn as dots, [data-held], [data-active], [data-disabled]
+ * `@rivetjs/cdk/price-range` writes --price-from and --price-to (0 to 1) at rest, and pixels while something moves. The places of the
+ * handles are the same sum as its `handlePlaces`.
+ * -----------------------------------------------------------------------------------------------*/
+
+.price-range {
+  @apply flex flex-col gap-3 text-foreground;
+
+  --price-range-height: 184px;
+  --price-range-color: var(--accent);
+  --price-range-hill: color-mix(in oklab, var(--price-range-color) 30%, transparent);
+  --price-range-muted: color-mix(in oklab, var(--foreground) 18%, transparent);
+  --price-range-muted-hill: color-mix(in oklab, var(--foreground) 9%, transparent);
+  /* From the end of the rail to the middle of a handle. */
+  --price-range-inset: 14px;
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.price-range__fields {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+/* The two prices stay beside each other. What does not fit goes under them as a whole. */
+.price-range__pair {
+  @apply flex max-w-full min-w-0 items-center gap-2;
+}
+
+.price-range__field {
+  @apply flex h-11 min-w-0 cursor-text items-center rounded-2xl bg-default px-3 text-lg font-semibold;
+
+  /* The side of the symbol belongs to the language of the price, not to the page. */
+  direction: ltr;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    box-shadow var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @media (hover: hover) {
+    &:hover:not(:focus-within) {
+      @apply bg-default-hover;
+    }
+  }
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  /* "40 €": the number ends at its symbol. */
+  &[data-side="end"] {
+    @apply gap-1.5;
+
+    & .price-range__symbol {
+      order: 1;
+    }
+
+    & .price-range__input {
+      text-align: right;
+    }
+  }
+}
+
+.price-range__input {
+  @apply h-full min-w-0 shrink border-0 bg-transparent p-0 font-semibold tabular-nums outline-none;
+
+  width: calc(var(--price-range-room, 4) * 1ch + 4px);
+  font-size: inherit;
+}
+
+.price-range__dash {
+  @apply h-0.5 w-2.5 shrink-0 rounded-full bg-muted;
+}
+
+.price-range__clear {
+  @apply ms-auto h-11 cursor-(--cursor-interactive) rounded-full px-3 text-sm font-medium text-accent-soft-foreground outline-none;
+
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-move-duration) var(--motion-move-ease),
+    translate var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-accent-soft;
+    }
+  }
+
+  &:active {
+    @apply bg-accent-soft-hover;
+  }
+
+  .price-range[data-full] & {
+    @apply pointer-events-none translate-x-2 opacity-0;
+
+    @variant rtl {
+      translate: -8px 0;
+    }
+  }
+}
+
+/* Laid out from left to right and mirrored as a whole, so that prices grow in the direction people read. */
+.price-range__graph {
+  @apply relative cursor-pointer select-none no-highlight;
+
+  height: var(--price-range-height);
+  container-type: inline-size;
+  direction: ltr;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+
+  --length: calc(100cqw - 2 * var(--price-range-inset));
+  --at-from: calc(var(--price-from) * var(--length));
+  --at-to: calc(var(--price-to) * var(--length));
+  /* Two handles with close prices stand side by side. */
+  --lack: max(0px, 27px - (var(--at-to) - var(--at-from)));
+  --first: max(0px, min(var(--at-from) - var(--lack) / 2, var(--length) - 27px));
+  --second: max(var(--at-to), var(--first) + 27px);
+
+  @variant rtl {
+    transform: scaleX(-1);
+  }
+}
+
+.price-range__plot {
+  @apply pointer-events-none absolute;
+
+  inset: 0 var(--price-range-inset) 26px;
+  container-type: size;
+}
+
+.price-range__layer {
+  @apply absolute block w-full overflow-visible;
+
+  inset: 6px 0 0;
+  height: calc(100% - 6px);
+  color: var(--price-range-muted);
+
+  /* Open ends take the space beside the scale too. */
+  --left: calc(var(--price-from) * 100cqw - max(0px, var(--price-range-inset) - var(--price-from) * 100000px));
+  --right: calc(var(--price-to) * 100cqw + max(0px, var(--price-range-inset) - (1 - var(--price-to)) * 100000px));
+
+  & > [data-price-area] {
+    fill: var(--price-range-muted-hill);
+  }
+
+  & > [data-price-solid] {
+    fill: currentcolor;
+  }
+
+  & > [data-price-line] {
+    fill: none;
+    stroke: currentcolor;
+    stroke-linejoin: round;
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &[data-price-base] {
+    clip-path: polygon(
+      calc(-1 * var(--price-range-inset)) 0,
+      var(--left) 0,
+      var(--left) 100%,
+      var(--right) 100%,
+      var(--right) 0,
+      calc(100% + var(--price-range-inset)) 0,
+      calc(100% + var(--price-range-inset)) 100%,
+      calc(-1 * var(--price-range-inset)) 100%
+    );
+  }
+
+  &[data-price-lit] {
+    clip-path: inset(-2px calc(100% - var(--right)) 0 var(--left));
+    color: var(--price-range-color);
+
+    & > [data-price-area] {
+      fill: var(--price-range-hill);
+    }
+  }
+
+  .price-range[data-pieces] & {
+    clip-path: none;
+  }
+}
+
+/* One unit of the box is one column and one product; a dot is the round ends of a very short line. */
+.price-range__dots {
+  @apply absolute bottom-0 left-0 block w-full overflow-visible;
+
+  --dot: min(100cqw / var(--price-columns), (100cqh - 6px) / var(--price-most));
+
+  height: calc(var(--dot) * var(--price-most));
+
+  & > path {
+    fill: none;
+    stroke: var(--price-range-muted);
+    stroke-linecap: round;
+    stroke-width: calc(var(--dot) * 0.76);
+    vector-effect: non-scaling-stroke;
+  }
+
+  & > [data-price-in] {
+    stroke: var(--price-range-color);
+  }
+}
+
+.price-range__rail,
+.price-range__fill {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-default;
+
+  border-radius: var(--price-range-inset);
+}
+
+.price-range__fill {
+  background: var(--price-range-color);
+  clip-path: inset(0 calc(var(--length) - var(--second)) 0 var(--first) round var(--price-range-inset));
+}
+
+.price-range__handle {
+  @apply absolute grid size-11 cursor-grab place-items-center rounded-full;
+
+  bottom: -12px;
+  left: calc(var(--price-range-inset) - 22px);
+  transform: translateX(var(--first));
+
+  &[data-price-handle="to"] {
+    transform: translateX(var(--second));
+  }
+
+  &::after {
+    @apply h-4 w-6 rounded-full bg-white;
+
+    content: "";
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    transition: scale var(--motion-indicator-duration) var(--motion-indicator-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:has(> :focus-visible)::after {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    &:hover::after {
+      scale: 1.08;
+    }
+  }
+}
+
+.price-range:is([data-held="both"], [data-held="from"]) .price-range__handle[data-price-handle="from"]::after,
+.price-range:is([data-held="both"], [data-held="to"]) .price-range__handle[data-price-handle="to"]::after {
+  scale: 0.9;
+}
+
+.price-range[data-held] .price-range__graph {
+  cursor: grabbing;
+}
+
+/* A layer only while it moves. */
+.price-range[data-active] .price-range__handle {
+  will-change: transform;
+}
+
+/* Something of the app on a handle, as large as what a finger hits. The graph is mirrored on a page from right to left, this is not. */
+.price-range__tip {
+  @apply pointer-events-none absolute inset-0;
+
+  @variant rtl {
+    transform: scaleX(-1);
+  }
+}
+
+.price-range__slider {
+  @apply pointer-events-none absolute inset-0 m-0 h-full w-full appearance-none opacity-0;
+}
+
+.price-range__action {
+  @apply overflow-hidden tabular-nums;
+
+  .price-range[data-empty] & {
+    @apply bg-default text-default-foreground;
+  }
+}
+
+.price-range__status {
+  @apply sr-only;
+}

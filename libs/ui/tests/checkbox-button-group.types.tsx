@@ -5,7 +5,7 @@ import { signal } from "@rivetjs/reactivity";
 import { CheckboxButtonGroup } from "../src/components/checkbox-button-group/index.ts";
 import type { CheckboxButtonGroupProps } from "../src/components/checkbox-button-group/index.ts";
 
-const props: CheckboxButtonGroup["Props"] = { layout: "grid", defaultValue: ["a"], isRequired: true };
+const props: CheckboxButtonGroup["Props"] = { layout: "block", defaultValue: ["a"], isRequired: true };
 const rootProps: CheckboxButtonGroupProps = props;
 const value = signal<string[]>(["a"]);
 

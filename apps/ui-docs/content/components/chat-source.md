@@ -1,12 +1,12 @@
 ---
 title: ChatSource
-description: "Citation pills for the sources of an answer, with a hover preview and a collapsible source list."
+description: "Where an answer comes from: a pill in the text with a preview, and one line that opens into all sources."
 template: reference
 status: experimental
-related: [components/chat-message, components/tooltip, components/disclosure]
+related: [components/chat-message, components/hover-card, components/disclosure]
 ---
 
-`ChatSource` is an inline pill linking to a source: favicon (or the first letter of the title or domain, `?` when both are empty), title (default: the domain of `href`). A URL source shows a preview card on hover and focus (the ui [Tooltip](/components/tooltip/)): site, title (falls back to the URL) and the `description` when given. A source without `href` is a document (file icon, no link). `ChatSources` collects sources in a [Disclosure](/components/disclosure/).
+`ChatSource` is a small pill that leads to a source. Resting on it shows a preview; on a phone the first tap does. `ChatSources` puts all sources of an answer behind one line, and their icons fly out into the pills when it opens.
 
 ## Usage
 
@@ -18,23 +18,29 @@ import { ChatSource, ChatSources } from "@rivetjs/ui/chat-source";
 
 ## Anatomy
 
+`ChatSources` draws the line and the pills from `sources`. The parts below are what it draws; give your own children to change one of them.
+
 ```tsx
-<ChatSource href={url} title="Docs" description="Preview text" faviconUrl={icon} />
-<ChatSources>
-  <ChatSources.Trigger>3 sources</ChatSources.Trigger>
-  <ChatSources.Content>
-    <ChatSources.List>…</ChatSources.List>
-  </ChatSources.Content>
-</ChatSources>
+import { ChatSource, ChatSources } from "@rivetjs/ui/chat-source";
+
+const sources = [{ href: "https://example.com/tides", title: "Tide tables" }];
+
+export default () => (
+  <ChatSources sources={sources}>
+    <ChatSources.Trigger>
+      <ChatSources.Favicons />
+      Sources
+    </ChatSources.Trigger>
+    <ChatSources.Content>
+      <ChatSources.List>{(source) => <ChatSource href={source.href} title={source.title} />}</ChatSources.List>
+    </ChatSources.Content>
+  </ChatSources>
+);
 ```
 
-Additional exported parts: `ChatSource.Root`, `ChatSource.Trigger`, `ChatSource.Icon`, `ChatSource.Title`, `ChatSource.Preview`, `ChatSources.Root`.
+A `ChatSource` has the parts `Trigger`, `Icon`, `Title` and `Preview`. A source has `href`, `title`, `description` and `faviconUrl`. `ChatSource.Root` and `ChatSources.Root` are the components themselves.
 
 ## Examples
-
-### Document
-
-::example{id=chat-source-document}
 
 ### Grouped
 
@@ -42,63 +48,99 @@ Additional exported parts: `ChatSource.Root`, `ChatSource.Trigger`, `ChatSource.
 
 ### Stacked Favicons
 
-`ChatSources.Favicons` (Rivet extra) stacks up to `max` source icons in the trigger.
+`ChatSources.Favicons` shows the first icons in the line, four unless you set `max`.
 
 ::example{id=chat-source-stacked-favicons}
 
-### Composable
+### Document
 
-Children replace the preset pill: compose `Trigger`, `Icon`, `Title` and `Preview`; `enablePreview` turns the composed preview on.
+Without `href` the source is a document: a file icon and no link.
+
+::example{id=chat-source-document}
+
+### Custom Pill
+
+Children replace the pill. `enablePreview` turns the preview on for them.
 
 ::example{id=chat-source-composable}
 
-### Resumability
+## Customization
 
-Pills are links: nothing runs at load. The preview tooltip resumes on first hover or focus; the group on first toggle.
+### Tailwind CSS
+
+::example{id=chat-source-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .chat-source__trigger {
+    border-radius: 6px;
+  }
+  .chat-source__preview {
+    max-width: 280px;
+  }
+}
+```
+
+## Decisions
+
+- With a finger the first tap opens the preview and the second follows the link. With a mouse or the keyboard the first press follows it.
+- Without `title` the pill shows the domain, without `faviconUrl` the first letter.
+- A pill without `description` still has a preview when it leads to a page. `enablePreview={false}` turns it off.
+- `isAnimated={false}` on `ChatSources` opens the list without flying icons.
 
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `chat-source-trigger`, `chat-source-trigger-link`, `chat-source-icon`, `chat-source-title`, `chat-source-preview`, `chat-sources-trigger`, `chat-sources-content`, `chat-sources-list`, `chat-sources-favicons`.
-
 ### CSS Classes
 
-| Class                                                                   | Applied                           |
-| ----------------------------------------------------------------------- | --------------------------------- |
-| `chat-source`                                                           | root; `data-source-type`          |
-| `chat-source__trigger` / `__trigger-link`                               | pill                              |
-| `chat-source__icon` / `__icon-fallback` / `__document-icon`             | favicon, initial, file icon       |
-| `chat-source__title`                                                    | title                             |
-| `chat-source__preview` (+ `-site`, `-domain`, `-title`, `-description`) | preview card                      |
-| `chat-sources`                                                          | `ChatSources` root (`disclosure`) |
-| `chat-sources__trigger` / `__indicator` / `__body` / `__list`           | group parts                       |
-| `chat-sources__favicons` / `__favicon`                                  | `Favicons`                        |
+- `.chat-source`, `.chat-source__trigger`, `.chat-source__trigger-link` - The pill.
+- `.chat-source__icon`, `.chat-source__icon-fallback`, `.chat-source__document-icon`, `.chat-source__title` - What stands in it.
+- `.chat-source__preview`, `.chat-source__preview-site`, `.chat-source__preview-domain`, `.chat-source__preview-title`, `.chat-source__preview-description` - The preview.
+- `.chat-sources`, `.chat-sources__heading`, `.chat-sources__trigger`, `.chat-sources__favicons`, `.chat-sources__favicon`, `.chat-sources__indicator` - The line.
+- `.chat-sources__content`, `.chat-sources__body`, `.chat-sources__list` - The list.
+
+### Data Attributes
+
+- `.chat-source[data-source-type]` - `url` or `document`.
+- `.chat-sources[data-expanded="true"]` - The list is open.
 
 ## API Reference
 
-See the [full module API](/api/rivetjs/ui/chat-source/) for every named export and part prop type.
+See the [full module API](/api/rivetjs/ui/chat-source/) for every named export.
 
-| Prop                                       | Type                                          | Default                                                                   |
-| ------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------- |
-| `href`                                     | `string`                                      | —                                                                         |
-| `title`                                    | `string`                                      | domain of `href`                                                          |
-| `description`                              | `string`                                      | —                                                                         |
-| `enablePreview`                            | `boolean`                                     | preset: `true` for URL sources or with a `description`; composed: `false` |
-| `faviconUrl`                               | `string`                                      | —                                                                         |
-| `sourceType`                               | `"url" \| "document"`                         | `url` with `href`                                                         |
-| `sources` / `max` (`ChatSources.Favicons`) | `{ href?, title?, faviconUrl? }[]` / `number` | — / `3`                                                                   |
-
-`ChatSources` takes the Disclosure props (`defaultExpanded`, `isExpanded`, …).
+### ChatSource
 
 ::api{symbol="@rivetjs/ui/chat-source#ChatSourceRootProps"}
 
+### ChatSources
+
+::api{symbol="@rivetjs/ui/chat-source#ChatSourcesRootProps"}
+
+### ChatSources.List
+
+::api{symbol="@rivetjs/ui/chat-source#ChatSourcesListProps"}
+
+### ChatSources.Favicons
+
 ::api{symbol="@rivetjs/ui/chat-source#ChatSourcesFaviconsProps"}
+
+### Labels
+
+| Label   | Default                            |
+| ------- | ---------------------------------- |
+| `count` | `(count) => "1 source"`, `"4 sources"` |
 
 ## Accessibility
 
-a URL pill is a link (opens in a new tab with `rel="noopener noreferrer"`); the preview is a tooltip, so it never holds interactive content.
+- A pill with `href` is a link and opens in a new tab with `rel="noopener noreferrer"`.
+- The preview repeats what stands behind the link. Do not put anything in it that is needed.
+- The line is a button inside a heading with `aria-expanded`.
+- With reduced motion the list opens at once and no icon flies.
+- Without JavaScript the pills are plain links.
 
 ## Related Components
 
-- [ChatMessage](/components/chat-message/)
-- [Tooltip](/components/tooltip/)
-- [Disclosure](/components/disclosure/)
+- [Markdown](/components/markdown/): the answer the pills stand in.
+- [HoverCard](/components/hover-card/): a preview for any other link.
+- [ChatAttachment](/components/chat-attachment/): files a person sent.

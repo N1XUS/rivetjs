@@ -9,10 +9,10 @@ export const head = { title: "Button: Full Width" };
 export function FullWidth() {
   return (
     <div class="w-[400px] space-y-3">
-      <Button fullWidth>Primary Button</Button>
+      <Button fullWidth>Primary button</Button>
       <Button fullWidth>
         <Icon icon={Plus} size={16} />
-        With Icon
+        With icon
       </Button>
     </div>
   );

@@ -7,7 +7,7 @@ export const head = { title: "Link: Render Function" };
 export function RenderFunction() {
   return (
     <Link href="#" render={(props: Record<string, any>) => <span {...props} data-custom="foo" />}>
-      Call to action
+      See the opening hours
       <Link.Icon />
     </Link>
   );

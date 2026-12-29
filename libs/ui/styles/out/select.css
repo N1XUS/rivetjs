@@ -22,23 +22,51 @@
     min-height: calc(var(--spacing, .25rem) * 9);
     border-radius: var(--field-radius, calc(var(--radius) * 1.5));
     border-style: var(--tw-border-style);
-    background-color: var(--field-background, var(--default));
+    --field-fill: var(--ground-white) var(--default);
+    --field-fill-hover: var(--ground-white) var(--default-hover, var(--default));
+    border-width: 1px;
+    display: inline-flex;
+    position: relative;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .select__trigger {
+      --field-fill-hover: var(--ground-white) var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
+  }
+
+  .select__trigger {
+    --field-fill-shadow: var(--ground-white) 0 0 #0000;
+    background-color: var(--field-fill, var(--field-background, var(--default)));
+    --tw-shadow: var(--field-fill-shadow, var(--field-shadow));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     padding-inline: calc(var(--spacing, .25rem) * 3);
     padding-block: calc(var(--spacing, .25rem) * 2);
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     color: var(--field-foreground, var(--foreground));
-    --tw-shadow: var(--field-shadow);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --field-inner: var(--ground-white) var(--default);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .select__trigger {
+      --field-inner: var(--ground-white) color-mix(in oklab, var(--default), var(--default-foreground) var(--default-step));
+    }
+  }
+
+  .select__trigger > * {
+    --default: var(--field-inner, var(--default-on-surface));
+    --default-muted-step: 9%;
+    --ground-white: initial;
+  }
+
+  .select__trigger {
     --tw-outline-style: none;
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     transition: background-color var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
-    border-width: 1px;
     outline-style: none;
-    display: inline-flex;
-    position: relative;
   }
 
   .select__trigger:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .select__trigger:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .select__trigger:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -61,24 +89,25 @@
     padding-inline-end: calc(var(--spacing, .25rem) * 7);
   }
 
+  @media (pointer: coarse) {
+    .select__trigger {
+      min-height: calc(var(--spacing, .25rem) * 11);
+      align-items: center;
+    }
+  }
+
   @media (hover: hover) {
     .select__trigger:hover:not(:has(.select__clear-button:hover)), .select__trigger[data-hovered="true"]:not(:has(.select__clear-button:hover)) {
-      background-color: var(--field-hover);
+      background-color: var(--field-fill-hover, var(--field-hover));
       border-color: var(--field-border-hover);
     }
   }
 
   .select__trigger:focus-visible:not([data-focused]), .select__trigger[data-focus-visible="true"] {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
     border-color: var(--field-border-focus);
-    background-color: var(--field-focus);
-    outline-style: none;
+    background-color: var(--field-fill, var(--field-focus));
   }
 
   .select[data-invalid="true"] .select__trigger, .select[aria-invalid="true"] .select__trigger {
@@ -99,7 +128,7 @@
   }
 
   .select[data-invalid="true"] .select__trigger, .select[aria-invalid="true"] .select__trigger {
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
   }
 
   .select__trigger:disabled, .select__trigger[data-disabled="true"], .select__trigger[aria-disabled="true"] {
@@ -108,27 +137,22 @@
     pointer-events: none;
   }
 
-  .select--secondary .select__trigger {
-    --tw-shadow: 0 0 #0000;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    background-color: var(--select-trigger-bg);
-    --select-trigger-bg: var(--default);
-    --select-trigger-bg-hover: var(--default-hover);
-    --select-trigger-bg-focus: var(--default);
+  .select--primary {
+    --ground-white: initial;
   }
 
-  @media (hover: hover) {
-    .select--secondary .select__trigger:hover:not(:has(.select__clear-button:hover)), .select--secondary .select__trigger[data-hovered="true"]:not(:has(.select__clear-button:hover)) {
-      background-color: var(--select-trigger-bg-hover);
-    }
+  .select--secondary {
+    --ground-white: ;
   }
 
-  .select--secondary .select__trigger:focus-visible:not([data-focused]), .select--secondary .select__trigger[data-focus-visible="true"], .select[data-invalid="true"] :is(.select--secondary .select__trigger), .select[aria-invalid="true"] :is(.select--secondary .select__trigger) {
-    background-color: var(--select-trigger-bg-focus);
+  .select__trigger:has(.selected-tags) {
+    --selected-tags-radius: max(0px, calc(var(--field-radius) - var(--spacing) * 1.5));
+    --selected-tags-start: calc(var(--spacing) * -1.5);
   }
 
   .select__value {
     text-align: start;
+    min-width: 0;
     font-size: var(--text-base, 1rem);
     line-height: var(--tw-leading, var(--text-base--line-height, calc(1.5 / 1)));
     overflow-wrap: break-word;
@@ -205,7 +229,13 @@
 
   @media (hover: hover) {
     .select__clear-button:hover, .select__clear-button[data-hovered="true"] {
-      background-color: var(--default-hover);
+      background-color: var(--default-hover, var(--default));
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .select__clear-button:hover, .select__clear-button[data-hovered="true"] {
+        background-color: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+      }
     }
   }
 
@@ -253,6 +283,9 @@
     background-color: var(--overlay);
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     border-radius: min(32px, var(--radius-3xl));
     box-shadow: var(--overlay-shadow);
     padding: 0;
@@ -264,8 +297,8 @@
     outline-style: none;
   }
 
-  .select__popover[data-entering="true"] {
-    animation: enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .select__popover[data-entering="true"]:not([data-motion]) {
+    animation: ui-enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--popup-duration);
     transition-duration: var(--popup-duration);
     --tw-ease: var(--popup-ease);
@@ -274,24 +307,24 @@
     --tw-enter-scale: .95;
   }
 
-  .select__popover[data-entering="true"][data-placement="top"] {
+  .select__popover[data-entering="true"]:not([data-motion])[data-placement="top"] {
     --tw-enter-translate-y: calc(1*var(--spacing));
   }
 
-  .select__popover[data-entering="true"][data-placement="bottom"] {
+  .select__popover[data-entering="true"]:not([data-motion])[data-placement="bottom"] {
     --tw-enter-translate-y: calc(1*var(--spacing)*-1);
   }
 
-  .select__popover[data-entering="true"][data-placement="left"] {
+  .select__popover[data-entering="true"]:not([data-motion])[data-placement="left"] {
     --tw-enter-translate-x: calc(1*var(--spacing));
   }
 
-  .select__popover[data-entering="true"][data-placement="right"] {
+  .select__popover[data-entering="true"]:not([data-motion])[data-placement="right"] {
     --tw-enter-translate-x: calc(1*var(--spacing)*-1);
   }
 
-  .select__popover[data-exiting="true"] {
-    animation: exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .select__popover[data-exiting="true"]:not([data-motion]) {
+    animation: ui-exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--popup-exit-duration);
     transition-duration: var(--popup-exit-duration);
     --tw-ease: var(--popup-ease);
@@ -301,7 +334,7 @@
     pointer-events: none;
   }
 
-  .select__popover[data-exiting="true"], .select__popover[data-entering="true"] {
+  .select__popover[data-exiting="true"]:not([data-motion]), .select__popover[data-entering="true"]:not([data-motion]) {
     transition-property: opacity, transform;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function, cubic-bezier(.4, 0, .2, 1)));
     transition-duration: var(--tw-duration, var(--default-transition-duration, .15s));
@@ -335,10 +368,6 @@
     outline-style: none;
   }
 
-  .select__popover [data-slot="list-box-item"] {
-    padding-inline: calc(var(--spacing, .25rem) * 2.5);
-  }
-
   .select__popover [data-slot="list-box"]:not([aria-multiselectable="true"]) [data-slot="list-box-item-indicator"], .select__popover [data-slot="list-box"]:not([aria-multiselectable="true"]) [data-slot="list-box-item-indicator"] [data-slot="list-box-item-indicator--checkmark"] {
     transition-property: none;
   }
@@ -351,29 +380,29 @@
     min-height: calc(var(--spacing, .25rem) * 8);
     padding-block: calc(var(--spacing, .25rem) * 1.5);
   }
+
+  @media (pointer: coarse) {
+    .select__trigger:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
+      min-height: calc(var(--spacing, .25rem) * 10);
+    }
+  }
 }
-@keyframes enter {
+@keyframes ui-enter {
   from {
     opacity: var(--tw-enter-opacity, 1);
     transform: translate3d(var(--tw-enter-translate-x, 0),var(--tw-enter-translate-y, 0),0)scale3d(var(--tw-enter-scale, 1),var(--tw-enter-scale, 1),var(--tw-enter-scale, 1))rotate(var(--tw-enter-rotate, 0));
-    filter: blur(var(--tw-enter-blur, 0));
   }
 }
-@keyframes exit {
+@keyframes ui-exit {
   to {
     opacity: var(--tw-exit-opacity, 1);
     transform: translate3d(var(--tw-exit-translate-x, 0),var(--tw-exit-translate-y, 0),0)scale3d(var(--tw-exit-scale, 1),var(--tw-exit-scale, 1),var(--tw-exit-scale, 1))rotate(var(--tw-exit-rotate, 0));
-    filter: blur(var(--tw-exit-blur, 0));
   }
 }
 @property --tw-border-style {
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-leading {
-  syntax: "*";
-  inherits: false
 }
 @property --tw-shadow {
   syntax: "*";
@@ -400,19 +429,23 @@
   inherits: false;
   initial-value: 0 0 #0000;
 }
+@property --tw-leading {
+  syntax: "*";
+  inherits: false
+}
 @property --tw-outline-style {
   syntax: "*";
   inherits: false;
   initial-value: solid;
 }
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
 @property --tw-ring-offset-width {
   syntax: "<length>";
   inherits: false;
   initial-value: 0;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false
 }
 @property --tw-ring-color {
   syntax: "*";

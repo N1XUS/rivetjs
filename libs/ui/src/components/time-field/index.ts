@@ -1,5 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/time-field/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`.
 import {
   DateInputGroupInput,
   DateInputGroupInputContainer,
@@ -20,9 +19,7 @@ import type {
 import { TimeFieldRoot } from "./time-field.tsx";
 import type { TimeFieldRootProps } from "./time-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A time to type part by part: hour, minute and, where asked for, second. */
 export const TimeField = Object.assign(TimeFieldRoot, {
   Root: TimeFieldRoot,
   Group: DateInputGroupRoot,
@@ -33,6 +30,7 @@ export const TimeField = Object.assign(TimeFieldRoot, {
   Suffix: DateInputGroupSuffix,
 });
 
+/** The props of all parts by name, such as `TimeField["GroupProps"]`. */
 export type TimeField = {
   Props: TimeFieldRootProps;
   RootProps: TimeFieldRootProps;
@@ -44,16 +42,10 @@ export type TimeField = {
   SuffixProps: DateInputGroupSuffixProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { TimeFieldRoot };
 
 export type { TimeFieldRootProps, TimeFieldRootProps as TimeFieldProps } from "./time-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { timeFieldVariants } from "../../../styles/src/components/time-field/index.ts";
 
 export type { TimeFieldVariants } from "../../../styles/src/components/time-field/index.ts";

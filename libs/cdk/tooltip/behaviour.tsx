@@ -50,7 +50,7 @@ export interface TooltipPositionOptions {
   /** The placement padding that should be applied between the element and its surrounding container. @default 12 */
   containerPadding?: number;
   /** Whether the element should flip its orientation when there is insufficient room for it to render completely. @default true */
-  shouldFlip?: boolean;
+  shouldFlip?: boolean | "always";
   /** The minimum distance the arrow's edge should be from the edge of the overlay element. @default 0 */
   arrowBoundaryOffset?: number;
 }

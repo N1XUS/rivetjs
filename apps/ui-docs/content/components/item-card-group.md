@@ -8,7 +8,7 @@ related: [components/item-card, components/card, components/list-view]
 
 `ItemCardGroup` arranges [ItemCard](/components/item-card/)s. In the `list` layout the group is the surface (its `variant`) and the cards become transparent rows with hairline dividers; in the `grid` layout each card keeps its own surface and the grid has `columns` columns (one below 40rem). Pure markup: no script.
 
-`ItemCardGroupCollection` is the interactive form: a cdk [GridList](https://cdk.rivetjs.severyn.pro/components/grid-list/) with the same keyboard and screen reader behaviour, every `ItemCard` in it a row (selection, arrow keys, row actions). It is a separate export, so a static group ships no GridList code. See [Collection mode](#collection-mode).
+`ItemCardGroupCollection` is the interactive form: a cdk [GridList](site:cdk/components/grid-list/) with the same keyboard and screen reader behaviour, every `ItemCard` in it a row (selection, arrow keys, row actions). It is a separate export, so a static group ships no GridList code. See [Collection mode](#collection-mode).
 
 ## Usage
 

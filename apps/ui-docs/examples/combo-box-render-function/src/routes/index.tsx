@@ -10,9 +10,9 @@ export const head = { title: "ComboBox: Render Function" };
 export function RenderFunction() {
   return (
     <ComboBox class="w-[256px]" render={(props) => <div {...props} data-custom="foo" />}>
-      <Label>Favorite Animal</Label>
+      <Label>Favorite animal</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

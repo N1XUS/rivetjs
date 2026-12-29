@@ -70,6 +70,7 @@ import { Tab, TabList, TabPanel, TabPanels, Tabs, type Key, type TabItem } from 
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Vertical tablists also answer :kbd[ArrowUp] / :kbd[ArrowDown]. |
 | `keyboardActivation` | `"automatic" \| "manual"` | `"automatic"` | Automatic: moving focus selects. Manual: :kbd[Enter] or :kbd[Space] selects. |
 | `id` | `string` | generated | Base of the tablist, tab and panel ids. |
+| `motion` | `AttachTabsMotion` | none | `attachTabsMotion`: the mark glides, the panels move and follow a finger; see [Motion](#motion). |
 | `class`, `style` | value or `(renderProps) => value` | `rv-Tabs` | Render props: `orientation()`. |
 | `children` | parts, or `(renderProps) => parts` | none | |
 | `render` | `(props, renderProps) => element` | none | Your own root element (spread `props`). |
@@ -200,6 +201,25 @@ Render a `<SelectionIndicator />` (`@rivetjs/cdk/selection-indicator`, RAC `Sele
 ## Animated panels
 
 `TabPanel` sets `data-entering` when it appears and `data-exiting` while it leaves (the panel stays until its CSS animations finish), for panels created in the browser. `TabPanels` sets `--tab-panel-width` / `--tab-panel-height` from the previous to the next panel size when its CSS `transition` lists `width`, `height`, `inline-size`, `block-size` or `all`: write `.rv-TabPanels { transition: height 200ms; height: var(--tab-panel-height) }`.
+
+## Motion
+
+`motion` takes `attachTabsMotion` from `@rivetjs/cdk/tabs/motion`. Without it a change swaps the panels and nothing is loaded.
+
+```tsx
+import { Tabs } from "@rivetjs/cdk/tabs";
+import { attachTabsMotion } from "@rivetjs/cdk/tabs/motion";
+
+<Tabs motion={attachTabsMotion} />;
+<Tabs motion={(tabs) => attachTabsMotion(tabs, { isSwipeable: false })} />;
+```
+
+- The `SelectionIndicator` glides, a word takes the colour of the chosen tab exactly where it is covered. Turn its CSS transition off: `.rv-SelectionIndicator { transition: none }`. Style it as you like: fonts, paddings, corners, frames and `zoom` are read from your page. A mark with a gradient, a picture or a shadow moves under the words, which then change their colour themselves.
+- The new panel comes from the side of its tab, 16 px, the old one leaves the other way. What lies below follows the new height.
+- Touch: a finger pulls the panel sideways, the neighbour is rendered when it first goes its way. Set `touch-action: pan-y pinch-zoom` on the panels. Vertical tabs and link tabs are not swiped, `data-no-drag` keeps a part out of it.
+- The mark can be pulled along the tabs when all of them fit.
+- Options: `isDisabled`, `isSwipeable` (default `true`), `indicator` (selector of the mark, default `.rv-SelectionIndicator`).
+- `ToggleButtonGroup` takes `attachGroupMotion` or `attachToggleMotion` from `@rivetjs/cdk/selection-mark`; see [Moving marks](toggle-button-group.md#moving-marks). `pageSlide` there moves a row of page numbers.
 
 ## DOM events and attributes
 

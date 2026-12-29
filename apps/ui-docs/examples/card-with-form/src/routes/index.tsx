@@ -21,14 +21,14 @@ export function WithForm() {
       data[key] = value.toString();
     });
 
-    alert("Form submitted successfully!");
+    alert("Signed in");
   };
 
   return (
     <Card class="w-full max-w-md">
       <Card.Header>
-        <Card.Title>Login</Card.Title>
-        <Card.Description>Enter your credentials to access your account</Card.Description>
+        <Card.Title>Sign in</Card.Title>
+        <Card.Description>Use the email you booked with</Card.Description>
       </Card.Header>
       <Form onSubmit={onSubmit}>
         <Card.Content>
@@ -45,7 +45,7 @@ export function WithForm() {
         </Card.Content>
         <Card.Footer class="mt-4 flex flex-col gap-2">
           <Button class="w-full" type="submit">
-            Sign In
+            Sign in
           </Button>
           <Link class="text-center text-sm" href="#">
             Forgot password?

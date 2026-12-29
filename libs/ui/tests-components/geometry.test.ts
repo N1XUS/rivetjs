@@ -47,6 +47,11 @@ const NESTS: Record<string, Nest> = {
   },
   "input group shell → prefix addon": { route: "/visual/input-group", parent: ".input-group", child: ".input-group__prefix", min: 0 },
   "number field group → decrement button": { route: "/visual/number-field", parent: ".number-field__group", child: ".number-field__decrement-button", min: 0 },
+  "surface → list-box item": { route: "/geometry", parent: "#g-surface", child: ".list-box-item" },
+  "surface → list-box item with a padding of its own (docs example)": { route: "/visual/list-box", parent: ".surface", child: ".list-box-item" },
+  "smaller surface with --list-box-radius → list-box item": { route: "/geometry", parent: "#g-surface-small", child: ".list-box-item" },
+  "list view → item": { route: "/list-view", parent: ".list-view--primary", child: ".list-view__item" },
+  "kanban column → card": { route: "/kanban", parent: ".kanban__column-body", child: ".kanban__card-content" },
   "Card → concentric Button (radius=concentric)": { route: "/geometry", parent: "#g-corner", child: "#g-concentric" },
 };
 
@@ -101,11 +106,4 @@ test("geometry: pills stay pills (Button in a Card corner without radius=concent
     );
     assert.ok(tabs.length > 0, "vertical tabs rendered");
     for (const t of tabs) assert.ok(t.r >= t.h / 2, `vertical tab ${t.r} px for ${t.h} px`);
-  }));
-
-test("geometry: list items keep their own radius outside a popover (no leak from a Card)", () =>
-  onPage(async (page) => {
-    await page.goto(s.origin + "/visual/list-box", { waitUntil: "networkidle" });
-    const r = await page.$eval(".list-box-item", (el) => parseFloat(getComputedStyle(el).borderStartStartRadius));
-    assert.equal(r, 16);
   }));

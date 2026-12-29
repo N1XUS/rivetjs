@@ -17,7 +17,7 @@
 
 ## Rect mode (`index.tsx`, used by `item.tsx`)
 
-- `morphRectTo(surface, open, { from, to, backdrop?, jump?, onSettle?, duration, friction })`: morphs a fixed-position surface between two viewport rects (`MorphRect { x, y, w, h, r }`, measured once from rest via the `from` / `to` callbacks); each frame writes inline `left` / `top` / `width` / `height` / `border-radius` + `--morph-progress` on the surface and backdrop `opacity`. One controller per surface (WeakMap, separate from root controllers; `isMorphing` checks both); retarget mid-morph keeps progress + velocity. At rest open keeps `left` / `top` (panel position) and clears size / radius; closed clears everything. `morphRectProgress(surface)`.
+- `morphRectTo(surface, open, { from, to, backdrop?, jump?, onSettle?, duration, friction })`: morphs a fixed-position surface between two viewport rects (`MorphRect { x, y, w, h, r }`, measured once from rest via the `from` / `to` callbacks); each frame writes inline `left` / `top` / `width` / `height` / `border-radius` on the surface, `--morph-progress` on the surface + the panel `[data-morph-expanded]` + its direct children, and backdrop `opacity`. One controller per surface (WeakMap, separate from root controllers; `isMorphing` checks both); retarget mid-morph keeps progress + velocity. At rest open keeps `left` / `top` (panel position) and clears size / radius; closed clears everything. `morphRectProgress(surface)`.
 
 ## Item morph (`item.tsx`, `@rivetjs/cdk/morph/item`)
 
@@ -36,7 +36,7 @@ iOS context-menu style item preview: a list item (ListBox option, GridList row, 
 
 ## Invariants
 
-- One controller per root (WeakMap). Sizes measured once from rest (root offset box, panel offset box) when a morph starts; each frame writes only the surface's inline `width` / `height` / `border-radius` + the root's `--morph-progress` (no reads in the loop: no layout thrash); settle clears every inline style and `data-morphing`.
+- One controller per root (WeakMap). Sizes measured once from rest (root offset box, panel offset box) when a morph starts; each frame writes only the surface's inline `width` / `height` / `border-radius` + `--morph-progress` on the followers (root, `[data-morph-collapsed]`, the panel, the panel's direct children; collected once per morph; no reads in the loop: no layout thrash). Followers instead of inheritance: a stylesheet that registers the property `inherits: false` (ui does) restyles those few elements per frame, not the whole panel (style work about halved, 2026-12-23); unregistered it still inherits, so headless CSS keeps working; settle clears every inline style and `data-morphing`.
 - Interruptible: a new target mid-morph reverses from the current progress (same controller, no re-measure); a target already reached or pending returns.
 - Open: `data-open`, panel `inert = false`, collapsed `inert = true`, trigger `aria-expanded="true"`, dismiss listeners installed, focus (next frame) → `[data-morph-autofocus]` / first tabbable / panel. Close: reversed; focus back to the trigger when it was inside the root (or on `body`) and `restoreFocus`.
 - Dismiss: document capture `keydown` Escape and `pointerdown` outside → close + restore focus; root `focusout` to an outside element → close without restoring (focus stays where the user tabbed).

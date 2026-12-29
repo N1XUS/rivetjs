@@ -2,7 +2,7 @@
 /* Rivet: modified, see TWEAKS.md */
 /* use textarea instead of text-area to avoid conflict with Tailwind `text-` prefix */
 .textarea {
-  @apply rounded-field border bg-field px-3 py-2 field-text text-field-foreground shadow-field outline-none placeholder:text-field-placeholder;
+  @apply rounded-field border field-ground px-3 py-2 field-text text-field-foreground outline-none placeholder:text-field-placeholder;
 
   min-height: 38px;
 
@@ -22,7 +22,7 @@
   @media (hover: hover) {
     &:hover:not(:focus):not(:focus-visible),
     &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
-      @apply bg-field-hover;
+      @apply bg-field-fill-hover;
       border-color: var(--field-border-hover);
     }
   }
@@ -32,12 +32,12 @@
   &[data-focused="true"] {
     @apply status-focused-field;
     border-color: var(--field-border-focus);
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
   }
 
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
   }
 
   /* Disabled state */
@@ -50,34 +50,13 @@
 
 /* Variant property definitions */
 .textarea--primary {
-  /* Default styles */
+  /* An own `variant` wins over the ground: always white */
+  --ground-white: initial;
 }
 
 .textarea--secondary {
-  @apply shadow-none;
-  background-color: var(--textarea-bg);
-
-  --textarea-bg: var(--default);
-  --textarea-bg-hover: var(--default-hover);
-  --textarea-bg-focus: var(--default);
-
-  @media (hover: hover) {
-    &:hover:not(:focus):not(:focus-visible),
-    &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
-      background-color: var(--textarea-bg-hover);
-    }
-  }
-
-  &:focus,
-  &[data-focused="true"] {
-    background-color: var(--textarea-bg-focus);
-  }
-
-  /* Invalid state */
-  &[data-invalid="true"] {
-    @apply status-invalid-field;
-    background-color: var(--textarea-bg-focus);
-  }
+  /* Always the grey of the ground, without shadow */
+  --ground-white: ;
 }
 
 /* Full width modifier */

@@ -11,6 +11,7 @@
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     color: var(--trend-chip-color);
+    transition: color var(--motion-state-duration) var(--motion-state-ease), background-color var(--motion-state-duration) var(--motion-state-ease);
     border-radius: 3.40282e38px;
     flex-shrink: 0;
     display: inline-flex;
@@ -107,7 +108,33 @@
     height: calc(var(--spacing, .25rem) * 4);
   }
 
-  .trend-chip:has( > .trend-chip__indicator) > .trend-chip__icon {
+  .trend-chip__icon {
+    transition: scale var(--motion-enter-duration) var(--motion-enter-ease) var(--trend-chip-wait, );
+  }
+
+  .trend-chip[data-trend="down"] > .trend-chip__icon {
+    scale: 1 -1;
+  }
+
+  .trend-chip[data-animated="false"] > .trend-chip__icon {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trend-chip__icon {
+      transition: none;
+    }
+  }
+
+  .trend-chip__value {
+    position: relative;
+  }
+
+  .trend-chip__value:has( > :not([data-text-stage])) {
+    display: contents;
+  }
+
+  .trend-chip:has(.trend-chip__indicator) > .trend-chip__icon {
     display: none;
   }
 

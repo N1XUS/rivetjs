@@ -125,6 +125,8 @@ export interface ColorSwatchPickerItemProps
   color: string | Color;
   /** Whether the color swatch is disabled. */
   isDisabled?: boolean;
+  /** Rivet: what typing on the keyboard finds. By default the name of the color. */
+  textValue?: string;
   ref?: RefValue<HTMLElement>;
 }
 
@@ -150,7 +152,7 @@ export function ColorSwatchPickerItem(props: ColorSwatchPickerItemProps) {
     ...props,
     // ColorSwatchPickerItem is never a link.
     id: key,
-    textValue: color.getColorName(locale),
+    textValue: props.textValue ?? color.getColorName(locale),
     // Unconditional arrows (resumable): RAC `wrap` adds `color` to the render props.
     class: (v: ListBoxItemRenderProps) => (typeof className === "function" ? className({ ...v, color: colorOf } as never) : className),
     style: (v: ListBoxItemRenderProps) => (typeof style === "function" ? style({ ...v, color: colorOf } as never) : style),
@@ -160,6 +162,9 @@ export function ColorSwatchPickerItem(props: ColorSwatchPickerItemProps) {
       ),
   };
   delete (itemProps as { color?: unknown }).color;
+  // The spread above read it once: a live one stays live.
+  const isDisabled = Object.getOwnPropertyDescriptor(props, "isDisabled");
+  if (isDisabled?.get) Object.defineProperty(itemProps, "isDisabled", isDisabled);
   return <ListBoxItem {...(itemProps as {})} />;
 }
 

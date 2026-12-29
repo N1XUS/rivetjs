@@ -23,8 +23,8 @@ export function CustomStyles() {
             </AlertDialog.Header>
             <AlertDialog.Body class="relative">
               <p class="text-muted">
-                You will be signed out on this device. Unsaved work in <strong class="text-foreground">Acme Workspace</strong> may be lost unless it was saved
-                to the cloud.
+                You will be signed out on this device. Unsaved work in <strong class="text-foreground">Harbour</strong> may be lost unless it was saved to the
+                cloud.
               </p>
             </AlertDialog.Body>
             <AlertDialog.Footer>

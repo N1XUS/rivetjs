@@ -61,14 +61,16 @@ Rivet addition: without children, `label`, `description`, `errorMessage` and `pl
 
 The SearchField component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=search-field-variants}
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=search-field-on-surface}
 
@@ -124,6 +126,18 @@ Add keyboard shortcuts to quickly focus the search field.
 
 ::example{id=search-field-with-keyboard-shortcut}
 
+### Searching
+
+`isPending` while the answer is on its way: the handle of the glass runs into the ring, the ring opens and turns, then it is a glass again. The text can still be changed.
+
+::example{id=search-field-pending}
+
+### Cleared
+
+`onClear` tells when the field was emptied by the button or Escape.
+
+::example{id=search-field-clear}
+
 ### Render Function
 
 ::example{id=search-field-render-function}
@@ -170,6 +184,11 @@ SearchField uses CSS classes that can be customized. Override the component clas
 }
 ```
 
+## Decisions
+
+- The clear button turns in with the first letter. When the field is cleared, the text leaves towards the start and the placeholder comes from the end. `isAnimated={false}` turns this off, and so does reduced motion.
+- `isPending` draws the ring with our glass. An icon of your own stays as it is.
+
 ## Styling Reference
 
 The component’s parts emit these additional `data-slot` values: `search-field-search-icon`, `search-field-group`, `search-field-input`, `search-field-clear-button`.
@@ -188,8 +207,8 @@ Rivet UI follows the [BEM](https://getbem.com/) methodology to ensure component 
 
 #### Variant Classes
 
-- `.search-field--primary` – Primary variant with shadow (default)
-- `.search-field--secondary` – Secondary variant without shadow, suitable for use in surfaces
+- `.search-field--primary` – White with a shadow on every ground
+- `.search-field--secondary` – Grey without a shadow on every ground
 
 > **Note:** Child components ([Label](/components/label/), [Description](/components/description/), [FieldError](/components/field-error/)) have their own CSS classes and styling. See their respective documentation for customization options.
 
@@ -203,6 +222,7 @@ SearchField automatically manages these data attributes based on its state:
 - **Focus Visible**: `[data-focus-visible="true"]` - Applied when focus is visible (keyboard navigation)
 - **Hovered**: `[data-hovered="true"]` - Applied when hovering over the group
 - **Empty**: `[data-empty="true"]` - Applied when the field is empty (hides clear button)
+- **Pending**: `[data-pending="true"]` - Applied while `isPending` is set
 
 Additional attributes are available through render props (see SearchFieldRenderProps below).
 
@@ -216,19 +236,19 @@ SearchField inherits all props from React Aria's [SearchField](https://react-spe
 
 #### Base Props
 
-| Prop           | Type                                                                     | Default     | Description                                                                                                                                                        |
-| -------------- | ------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `children`     | `Content \| (values: SearchFieldRenderProps) => Content`                 | -           | Child components (Label, Group, Input, etc.) or render function.                                                                                                   |
-| `label`        | `Content`                                                                | -           | Shorthand (no children): the Label content.                                                                                                                        |
-| `description`  | `Content`                                                                | -           | Shorthand (no children): a Description under the group.                                                                                                            |
-| `errorMessage` | `Content \| (values: FieldErrorRenderProps) => Content`                  | -           | Shorthand (no children): the FieldError content, shown while invalid.                                                                                              |
-| `placeholder`  | `string`                                                                 | -           | Shorthand (no children): the input's placeholder.                                                                                                                  |
-| `class`        | `string \| (values: SearchFieldRenderProps) => string`                   | -           | CSS classes for styling, supports render props.                                                                                                                    |
-| `style`        | `StyleObject \| (values: SearchFieldRenderProps) => StyleObject`         | -           | Inline styles, supports render props.                                                                                                                              |
-| `fullWidth`    | `boolean`                                                                | `false`     | Whether the search field should take full width of its container                                                                                                   |
-| `id`           | `string`                                                                 | -           | The element's unique identifier.                                                                                                                                   |
-| `variant`      | `"primary" \| "secondary"`                                               | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `render`       | `DOMRenderFunction<keyof JSX.IntrinsicElements, SearchFieldRenderProps>` | -           | Overrides the default DOM element with a custom render function.                                                                                                   |
+| Prop           | Type                                                                     | Default   | Description                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`     | `Content \| (values: SearchFieldRenderProps) => Content`                 | -         | Child components (Label, Group, Input, etc.) or render function.                                                                                     |
+| `label`        | `Content`                                                                | -         | Shorthand (no children): the Label content.                                                                                                          |
+| `description`  | `Content`                                                                | -         | Shorthand (no children): a Description under the group.                                                                                              |
+| `errorMessage` | `Content \| (values: FieldErrorRenderProps) => Content`                  | -         | Shorthand (no children): the FieldError content, shown while invalid.                                                                                |
+| `placeholder`  | `string`                                                                 | -         | Shorthand (no children): the input's placeholder.                                                                                                    |
+| `class`        | `string \| (values: SearchFieldRenderProps) => string`                   | -         | CSS classes for styling, supports render props.                                                                                                      |
+| `style`        | `StyleObject \| (values: SearchFieldRenderProps) => StyleObject`         | -         | Inline styles, supports render props.                                                                                                                |
+| `fullWidth`    | `boolean`                                                                | `false`   | Whether the search field should take full width of its container                                                                                     |
+| `id`           | `string`                                                                 | -         | The element's unique identifier.                                                                                                                     |
+| `variant`      | `"primary" \| "secondary"`                                               | by ground | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
+| `render`       | `DOMRenderFunction<keyof JSX.IntrinsicElements, SearchFieldRenderProps>` | -         | Overrides the default DOM element with a custom render function.                                                                                     |
 
 #### Value Props
 
@@ -250,10 +270,12 @@ SearchField inherits all props from React Aria's [SearchField](https://react-spe
 
 #### State Props
 
-| Prop         | Type      | Default | Description                                        |
-| ------------ | --------- | ------- | -------------------------------------------------- |
-| `isDisabled` | `boolean` | -       | Whether the input is disabled.                     |
-| `isReadOnly` | `boolean` | -       | Whether the input can be selected but not changed. |
+| Prop         | Type      | Default | Description                                              |
+| ------------ | --------- | ------- | -------------------------------------------------------- |
+| `isDisabled` | `boolean` | -       | Whether the input is disabled.                           |
+| `isReadOnly` | `boolean` | -       | Whether the input can be selected but not changed.       |
+| `isPending`  | `boolean` | `false` | An answer is on its way: the glass is a ring that turns. |
+| `isAnimated` | `boolean` | `true`  | Motion of the text, the button and the glass. Read once. |
 
 #### Form Props
 
@@ -318,12 +340,12 @@ SearchField.Group inherits props from React Aria's [Group](https://react-spectru
 
 SearchField.Input inherits props from React Aria's [Input](https://react-spectrum.adobe.com/react-aria/Input.html) component.
 
-| Prop          | Type                       | Default     | Description                                                                                                                                                    |
-| ------------- | -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `class`       | `string`                   | -           | CSS classes for styling.                                                                                                                                       |
-| `variant`     | `"primary" \| "secondary"` | `"primary"` | Visual variant of the input. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `placeholder` | `string`                   | -           | Placeholder text displayed when the input is empty.                                                                                                            |
-| `type`        | `string`                   | `"search"`  | Input type (automatically set to "search").                                                                                                                    |
+| Prop          | Type                       | Default    | Description                                                                                                                                      |
+| ------------- | -------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `class`       | `string`                   | -          | CSS classes for styling.                                                                                                                         |
+| `variant`     | `"primary" \| "secondary"` | by ground  | Visual variant of the input. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
+| `placeholder` | `string`                   | -          | Placeholder text displayed when the input is empty.                                                                                              |
+| `type`        | `string`                   | `"search"` | Input type (automatically set to "search").                                                                                                      |
 
 #### SearchField.SearchIcon Props
 

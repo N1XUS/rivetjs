@@ -92,3 +92,25 @@ test("color-area: controlled value Signal is two-way", async () => {
   assert.notEqual(value(), "hsl(200, 50%, 50%)");
   unmount();
 });
+
+test("color-area: several colors: a line, one dot per color, the others rest in the solo one", async () => {
+  const colors = signal<string[]>(["hsl(20, 100%, 50%)", "hsl(200, 50%, 50%)"]);
+  const solo = signal<number | undefined>(undefined);
+  const { unmount } = render(() => (
+    <ColorArea aria-label="Color" values={colors} soloIndex={solo()}>
+      <ColorArea.Line />
+      <ColorArea.Thumb index={0} />
+      <ColorArea.Thumb index={1} />
+    </ColorArea>
+  ));
+  const thumbs = [...document.querySelectorAll<HTMLElement>("[data-slot=color-area-thumb]")];
+  assert.equal(thumbs.length, 2);
+  assert.equal(document.querySelectorAll(".color-area__line > *").length, 1);
+  assert.notEqual(thumbs[0]!.style.getPropertyValue("--color-area-thumb-color"), thumbs[1]!.style.getPropertyValue("--color-area-thumb-color"));
+  assert.equal(thumbs[0]!.hasAttribute("data-merged"), false);
+  solo.set(1);
+  await flush();
+  assert.equal(thumbs[0]!.getAttribute("data-merged"), "true");
+  assert.equal(thumbs[1]!.hasAttribute("data-merged"), false);
+  unmount();
+});

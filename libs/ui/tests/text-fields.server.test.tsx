@@ -22,7 +22,7 @@ test("input / textarea SSR: classes + data-slot", async () => {
   assert.match(html, /<input[^>]* class="input input--secondary"/);
   assert.match(html, /<input[^>]* data-slot="input"/);
   assert.match(html, /<textarea[^>]* data-slot="textarea"/);
-  assert.match(html, /<textarea[^>]* class="textarea textarea--full-width textarea--primary"/);
+  assert.match(html, /<textarea[^>]* class="textarea textarea--full-width"/);
 });
 
 test("textfield SSR: Label, Input and Description (upstream ssrSmoke) + context variant", async () => {

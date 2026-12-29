@@ -1,15 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/badge/badge.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; React types → Rivet JSX types.
-// - `BadgeContext` carries plain data `{ color, placement, size, variant }` (all defaulted) instead of the tv `slots` object: resumable
-//   token `rv-ui-badge`, default `{}`; parts look the slots up in a module-level memo (`slotsFor`, key on the defaulted values),
-//   `undefined` outside a `Badge` (= upstream `slots?.label`). `React.useMemo` → a context object whose fields are getters over the
-//   live props (readers see plain data; resume encodes the values read).
-// - The root's element (and the `BadgeLabel` wrapper of a string / number child, `withLabel`) is built inside the provider (Rivet JSX is
-//   eager). Children that are lazy slots (`{expr}`) resolve in a child accessor first (`../../utils/with-label.tsx`).
-// - Live props: parts read props lazily (`splitLive` = runtime `splitProps`, never a destructure) and compute classes in the JSX
-//   attribute; parts read the context inside their class binding, so a changed prop updates the classes without re-creating nodes.
-// - Bodies cast `props` to the default-element shape before splitting (generic intersection = TS2590).
 import { createContext, untrack, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -23,47 +12,61 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { splitLive } from "../../utils/live.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Badge Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the badge shares with its label. Empty for a label that stands outside of a `Badge`. */
 interface BadgeContext {
+  /** What the badge means, from neutral to danger. */
   color?: BadgeVariants["color"];
+  /** The corner of the anchor on which the badge sits. */
   placement?: BadgeVariants["placement"];
+  /** How large the badge and its text are. */
   size?: BadgeVariants["size"];
+  /** How strongly the badge stands out. */
   variant?: BadgeVariants["variant"];
 }
 
+/** Connects the badge with its label. */
 const BadgeContext = createContext<BadgeContext>({});
 
+/** The functions that give the class of each part. */
 type BadgeSlots = ReturnType<typeof badgeVariants>;
 
-/** Module-level memo per `color|placement|size|variant` (tv slot functions are pure). */
 const SLOTS: Record<string, BadgeSlots> = {};
+/** The classes of all parts for one look, made once. */
 const slotsFor = (
   color: BadgeVariants["color"],
   placement: BadgeVariants["placement"],
   size: BadgeVariants["size"],
   variant: BadgeVariants["variant"],
-): BadgeSlots => (SLOTS[`${color}|${placement}|${size}|${variant}`] ??= badgeVariants({ color, placement, size, variant }));
+): BadgeSlots =>
+  (SLOTS[`${color}|${placement}|${size}|${variant}`] ??= badgeVariants({ color, placement, size, variant }));
 
-/** Upstream `use(BadgeContext).slots`: `undefined` outside a `Badge`. Read inside the part's class binding (live getters). */
+/**
+ * The classes for a part, `undefined` outside of a `Badge`. Read in the class of the part, so that a new look
+ * reaches it.
+ */
 const slotsOf = (context: BadgeContext): BadgeSlots | undefined => {
   const color = context.color;
   return color === undefined ? undefined : slotsFor(color, context.placement, context.size, context.variant);
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Badge Anchor
- * -----------------------------------------------------------------------------------------------*/
-interface BadgeAnchorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of the wrapper that gives the badge something to sit on. */
+interface BadgeAnchorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** What the badge sits on, such as an avatar or a button, and the `Badge` itself. */
   children: Content;
 }
 
-/** `BadgeAnchor` props for the default element (`span`). */
+/** Props of the anchor that is drawn as a `span`, the default. */
 type BadgeAnchorSpanProps = BadgeAnchorProps & Omit<JSX.IntrinsicElements["span"], keyof BadgeAnchorProps>;
 
-const BadgeAnchor = <E extends keyof JSX.IntrinsicElements = "span">(props: BadgeAnchorProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** Wraps an avatar, an icon or a button together with the `Badge` on its corner. */
+const BadgeAnchor = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: BadgeAnchorProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as BadgeAnchorSpanProps, ["children", "class"]);
 
   return (
@@ -73,27 +76,43 @@ const BadgeAnchor = <E extends keyof JSX.IntrinsicElements = "span">(props: Badg
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Badge Root
- * -----------------------------------------------------------------------------------------------*/
-interface BadgeRootProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of the badge, the small mark on a corner. */
+interface BadgeRootProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** A number, a word or an icon. Without children the badge is a dot. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
-  /** Badge color. */
+  /** What the badge means, from neutral to danger. @default "default" */
   color?: BadgeVariants["color"];
-  /** Badge placement. */
+  /** The corner of the anchor on which the badge sits. @default "top-right" */
   placement?: BadgeVariants["placement"];
-  /** Badge size. */
+  /** How large the badge and its text are. @default "md" */
   size?: BadgeVariants["size"];
-  /** Badge variant. */
+  /**
+   * How strongly the badge stands out: filled with its color, only the text in color, or tinted.
+   * @default "primary"
+   */
   variant?: BadgeVariants["variant"];
 }
 
-/** `BadgeRoot` props for the default element (`span`). */
+/** Props of the badge that is drawn as a `span`, the default. */
 type BadgeRootSpanProps = BadgeRootProps & Omit<JSX.IntrinsicElements["span"], keyof BadgeRootProps>;
 
-const BadgeRoot = <E extends keyof JSX.IntrinsicElements = "span">(props: BadgeRootProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
-  const [local, rest] = splitLive(props as BadgeRootSpanProps, ["children", "class", "color", "placement", "size", "variant"]);
+/** A small mark on a corner of its `Badge.Anchor`: a count, a word or a dot. */
+const BadgeRoot = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: BadgeRootProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
+  const [local, rest] = splitLive(props as BadgeRootSpanProps, [
+    "children",
+    "class",
+    "color",
+    "placement",
+    "size",
+    "variant",
+  ]);
   const contextValue: BadgeContext = {
     get color() {
       return local.color === undefined ? "default" : local.color;
@@ -109,8 +128,13 @@ const BadgeRoot = <E extends keyof JSX.IntrinsicElements = "span">(props: BadgeR
     },
   };
 
+  /** The badge itself, made inside of the provider so that its label finds the context. */
   const content = () => (
-    <dom.span {...rest} class={composeSlotClassName(slotsOf(contextValue)!.base, local.class)} data-slot="badge">
+    <dom.span
+      {...rest}
+      class={composeSlotClassName(slotsOf(contextValue)!.base, local.class)}
+      data-slot="badge"
+    >
       {withLabel(local.children as Content, BadgeLabel)}
     </dom.span>
   );
@@ -122,31 +146,39 @@ const BadgeRoot = <E extends keyof JSX.IntrinsicElements = "span">(props: BadgeR
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Badge Label
- * -----------------------------------------------------------------------------------------------*/
-interface BadgeLabelProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of the text in the badge. */
+interface BadgeLabelProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The text of the badge, such as a count. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `BadgeLabel` props for the default element (`span`). */
+/** Props of the label that is drawn as a `span`, the default. */
 type BadgeLabelSpanProps = BadgeLabelProps & Omit<JSX.IntrinsicElements["span"], keyof BadgeLabelProps>;
 
-const BadgeLabel = <E extends keyof JSX.IntrinsicElements = "span">(props: BadgeLabelProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The text in the badge. Plain text gets it by itself, text from a signal needs it written out. */
+const BadgeLabel = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: BadgeLabelProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as BadgeLabelSpanProps, ["class"]);
   const context = useContext(BadgeContext);
 
-  // The label slot class is the same for every variant: read untracked, so a live `color` / `size` on the root does not make
-  // this a live class binding whose captures (the spread props) include the rendered children — a resumed server page's
-  // `{expr}` text binding record is not serializable ("capture #0 rendered content").
+  // Untracked: a live class would hold on to the children, which a page from the server cannot write down.
   const base = untrack(() => slotsOf(context)?.label);
   return <dom.span class={composeSlotClassName(base, local.class)} data-slot="badge-label" {...rest} />;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { BadgeRoot, BadgeLabel, BadgeAnchor };
 
-export type { BadgeRootProps, BadgeLabelProps, BadgeAnchorProps, BadgeRootSpanProps, BadgeLabelSpanProps, BadgeAnchorSpanProps };
+export type {
+  BadgeRootProps,
+  BadgeLabelProps,
+  BadgeAnchorProps,
+  BadgeRootSpanProps,
+  BadgeLabelSpanProps,
+  BadgeAnchorSpanProps,
+};

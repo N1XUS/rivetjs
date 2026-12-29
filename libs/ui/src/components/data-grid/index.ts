@@ -1,18 +1,11 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 OSS has no data grid). Feature set inspired by commercial UI kits' public
-// DataGrid docs; independent implementation. Behaviour = `@rivetjs/cdk/data-grid`; look = vendored HeroUI OSS table classes.
 import { DataGrid } from "./data-grid.tsx";
 import type { DataGridProps } from "./data-grid.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Component (not compound: data + columns,)
- * -----------------------------------------------------------------------------------------------*/
 export { DataGrid };
 
 export type { DataGridProps };
 
-/* -------------------------------------------------------------------------------------------------
- * cdk types used by column definitions and callbacks
- * -----------------------------------------------------------------------------------------------*/
+// Types of the cdk that columns and callbacks are written with.
 export type {
   DataGridCheckboxState,
   DataGridColumn,
@@ -26,9 +19,6 @@ export type {
   SortDirection as DataGridSortDirection,
 } from "@rivetjs/cdk/data-grid";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { dataGridVariants } from "../../../styles/src/components/data-grid/index.ts";
 
 export type { DataGridVariants } from "../../../styles/src/components/data-grid/index.ts";

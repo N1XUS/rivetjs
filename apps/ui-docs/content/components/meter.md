@@ -13,7 +13,7 @@ Notes:
 - `class`, not `className`.
 - Value props also accept accessors (a cdk superset).
 - Context `state` fields are accessors, not React snapshot values.
-- SVG / style attributes keep their DOM names (`stroke-dasharray`, `width: 60%`); same output.
+- SVG / style attributes keep their DOM names (`stroke-dasharray`, `--meter-value: 60`).
 
 ## Usage
 
@@ -58,6 +58,10 @@ Additional exported parts: `Meter.Root`.
 When no visible label is needed, use `aria-label` for accessibility.
 
 ::example{id=meter-without-label}
+
+### Motion
+
+Fill and number move to a new value on one clock, and a value that comes on the way takes over from there. `isAnimated={false}` changes both at once.
 
 ### Custom Value Scale
 
@@ -107,7 +111,7 @@ The Meter component uses these CSS classes ([View source styles](https://github.
 - `.meter` - Base container (grid layout)
 - `.meter__output` - Value text display
 - `.meter__track` - Track background
-- `.meter__fill` - Filled portion of the track
+- `.meter__fill` - Filled portion of the track: as wide as the track, moved by `translate` to `--meter-value` (0 to 100)
 
 #### Size Classes
 
@@ -138,6 +142,7 @@ Inherits from [React Aria Meter](https://react-spectrum.adobe.com/react-aria/Met
 | `maxValue`      | `number`                                                      | `100`                | The maximum value                   |
 | `size`          | `"sm" \| "md" \| "lg"`                                        | `"md"`               | Size of the meter track             |
 | `color`         | `"default" \| "accent" \| "success" \| "warning" \| "danger"` | `"accent"`           | Color of the fill bar               |
+| `isAnimated`    | `boolean`                                                     | `true`               | Moves to a new value                |
 | `formatOptions` | `Intl.NumberFormatOptions`                                    | `{style: 'percent'}` | Number format for the value display |
 | `valueLabel`    | `Content`                                                     | -                    | Custom value label content          |
 | `children`      | `Content \| (values: MeterRenderProps) => Content`            | -                    | Content or render prop              |

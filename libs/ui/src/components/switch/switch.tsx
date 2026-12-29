@@ -1,15 +1,9 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/switch/switch.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/{Switch,Label}` → `@rivetjs/cdk/{switch,label}`
-//   (`SwitchField` / `SwitchButton`, accessor render props: `state.isSelected()`); `@heroui/styles` → vendored `styles/`.
-// - `SwitchContext` (resumable `rv-ui-switch`, `{}` default) carries `{ inSwitch, size, state }` instead of `{ slots, state }`:
-//   slots from a module-level memo per size (`slotsFor`); `state` = the cdk field render props (accessors).
-// - Function children (`typeof children === "function"`) → `!isSlot(children)` (Rivet JSX children are compiler slots); a
-//   function child of a span part gets the field state (accessors).
-// - span parts: generic `dom.span` (`render` prop) as upstream.
-// - Live `class` / `size` → render-prop class functions (the composed class is a local: it reaches the cdk part as a plain value); `isSelected` / `isDisabled` are
-//   forwarded as getters (cdk keeps them live).
-import { SwitchButton as SwitchButtonPrimitive, SwitchField as SwitchFieldPrimitive, SwitchFieldContext } from "@rivetjs/cdk/switch";
+import {
+  SwitchButton as SwitchButtonPrimitive,
+  SwitchField as SwitchFieldPrimitive,
+  SwitchFieldContext,
+} from "@rivetjs/cdk/switch";
 import { visuallyHidden } from "@rivetjs/cdk/a11y";
 import { FormValidationContext } from "@rivetjs/cdk/form";
 import type {
@@ -19,65 +13,28 @@ import type {
   SwitchFieldRenderProps,
 } from "@rivetjs/cdk/switch";
 import { LabelContext } from "@rivetjs/cdk/label";
-import { createContext, useContext } from "@rivetjs/reactivity";
+import { useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
 
 import type { SwitchVariants } from "../../../styles/src/components/switch/index.ts";
-import { switchVariants } from "../../../styles/src/components/switch/index.ts";
+import { appFirst } from "../../utils/app-first.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
+import { SwitchContext, slotsFor, slotsOf } from "./context.ts";
+import type { NativeSwitch } from "./context.ts";
+import { pullSwitch } from "./switch-drag.ts";
 import { DEV } from "#dev";
 
 const LABEL_SPAN_CONTEXT = { elementType: "span" as const };
 
-interface SwitchContext {
-  /** Set inside a Switch (upstream: `slots`). */
-  inSwitch?: true;
-  size?: SwitchVariants["size"];
-  state?: SwitchFieldRenderProps;
-  /** State-space path (ZERO STATESPACE): the native input's attributes; the parts render static native markup. */
-  native?: NativeSwitch;
-}
-
-/** The input of a native (zero-JS) switch: static attributes, the browser owns `checked`. */
-interface NativeSwitch {
-  checked?: true;
-  disabled?: true;
-  name?: string;
-  value?: string;
-  id?: string;
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
-  "aria-describedby"?: string;
-  "aria-details"?: string;
-}
-
-const SwitchContext = createContext<SwitchContext>({});
-
-type SwitchSlots = ReturnType<typeof switchVariants>;
-
-/** Module-level memo (upstream `useMemo` per root; tv slot functions are pure). */
-const SLOTS: Record<string, SwitchSlots> = {};
-const slotsFor = (size: SwitchVariants["size"]): SwitchSlots => (SLOTS[String(size)] ??= switchVariants({ size }));
-
-/** Upstream `use(SwitchContext).slots`: `undefined` outside a Switch. */
-const slotsOf = (context: SwitchContext): SwitchSlots | undefined => (context.inSwitch ? slotsFor(context.size) : undefined);
-
-/* -------------------------------------------------------------------------------------------------
- * State-space path (ZERO STATESPACE). A switch's states (selected, hovered, pressed, focus-visible, disabled) are the
- * native checkbox's: the browser toggles it (label click, Space), exposes `role="switch"` + checked to assistive tech,
- * and the stylesheet derives every visual state from `:checked` / `:hover` / `:active` / `:focus-visible` (the
- * `[data-native]` rules in `styles/components/switch.css`). The build marks the call sites where nothing else can observe
- * or drive the state (`$native`: the compiler's `resume.native` proof — every part of the switch at that site passes
- * declared data props only); the root checks its own props once more and renders static markup: no handler, no keyed
- * state, so the server keeps no record and the page ships no JavaScript for it, before or after a click.
- * -----------------------------------------------------------------------------------------------*/
-// @rivet-native SwitchRoot(children,class,size,label,defaultSelected,isDisabled,name,value,id) SwitchContent(children,class) SwitchControl(children,class) SwitchThumb(children,class)
+// The browser can do a switch alone: `:checked` and `:hover` give the look, the label and Space turn it. The build marks the places
+// where nothing else sees or changes the state (`$native`). There the parts are plain HTML, and the page needs no script for them.
+// @rivet-native SwitchRoot(children,class,size,label,defaultSelected,isDisabled,name,value,id) SwitchContent(children,class) SwitchControl(children,class) SwitchThumb(children,class) SwitchIcon(children,class,when)
 const NATIVE_ROOT_KEYS = new Set([
   "$native",
   "children",
@@ -96,36 +53,43 @@ const NATIVE_ROOT_KEYS = new Set([
   "aria-details",
 ]);
 
-const nativeSwitch = (props: SwitchRootProps): NativeSwitch | null => {
-  if ((props as { $native?: unknown }).$native !== 1) return null;
-  const native: NativeSwitch = {};
-  for (const key in props) {
-    const d = Object.getOwnPropertyDescriptor(props, key)!;
-    // A live prop (getter), a key the native path does not render, or behaviour (a function, a render-function child).
-    if (d.get !== undefined || !(NATIVE_ROOT_KEYS.has(key) || key.startsWith("data-"))) return null;
-    const v = d.value;
-    if (typeof v === "function" && !(key === "children" && isSlot(v))) return null;
-    if (key === "defaultSelected" && v) native.checked = true;
-    else if (key === "isDisabled" && v) native.disabled = true;
-    else if (key === "name" || key === "value" || key === "id" || key.startsWith("aria-")) (native as Record<string, unknown>)[key] = v;
-  }
-  // The description links its id through the cdk field's slots (`aria-describedby`): only the cdk path renders it.
-  if (props.description !== undefined) return null;
-  // A provider above that merges props / server errors into the cdk field: the cdk path.
-  if (useContext(SwitchFieldContext) || useContext(FormValidationContext) !== undefined) return null;
-  return native;
+/** Whether plain HTML can show this prop: a fixed value under a name it knows, and no function except JSX children. */
+const isStill = (key: string, { get, value }: PropertyDescriptor): boolean => {
+  if (get !== undefined || !(NATIVE_ROOT_KEYS.has(key) || key.startsWith("data-"))) return false;
+  return typeof value !== "function" || (key === "children" && isSlot(value));
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Switch (Field) — React Aria `SwitchField`.
- * -----------------------------------------------------------------------------------------------*/
+/** The input for plain HTML, or `null` when this switch needs its script: a live prop, or a form or a field around it. */
+const nativeSwitch = (props: SwitchRootProps): NativeSwitch | null => {
+  if ((props as Record<string, unknown>).$native !== 1) return null;
+  for (const key in props) if (!isStill(key, Object.getOwnPropertyDescriptor(props, key)!)) return null;
+  // Only the cdk field links the help to the input.
+  if (props.description !== undefined) return null;
+  if (useContext(SwitchFieldContext) || useContext(FormValidationContext) !== undefined) return null;
+  const native: Record<string, unknown> = {};
+  for (const key in props) {
+    const value = (props as Record<string, unknown>)[key];
+    if (key === "defaultSelected" && value) native.checked = true;
+    else if (key === "isDisabled" && value) native.disabled = true;
+    else if (/^(name|value|id|aria-.*)$/.test(key)) native[key] = value;
+  }
+  return native as NativeSwitch;
+};
+
+/** Props of the whole switch: whether it is on, its words, and what the form gets. */
 interface SwitchRootProps extends SwitchFieldPrimitiveProps, SwitchVariants {
-  /** Shorthand (no children): the label next to the control (renders Content > Switch.Control > Switch.Thumb + label). */
+  /** The words beside the switch. Only without `children`, when track and thumb are drawn too. */
   label?: Content;
-  /** Shorthand (no children): a Description under the label. */
+  /** A line of help under the words. Only without `children`. */
   description?: Content;
+  /**
+   * The new state is asked for and not answered yet: the thumb is over already, the track is pale and a thin ring turns in the thumb.
+   * Another press still turns it back. When the answer is no, set `isSelected` back.
+   */
+  isPending?: boolean;
 }
 
+/** Turns something on or off, with its words and its help. The thumb can be pressed or pulled. */
 const SwitchRoot = (props: SwitchRootProps): JSX.Element => {
   const native = nativeSwitch(props);
   if (native) {
@@ -156,10 +120,22 @@ const SwitchRoot = (props: SwitchRootProps): JSX.Element => {
       </div>
     );
   }
-  const [local, rest] = splitLive(props, ["children", "class", "description", "label", "size", "isSelected", "isDisabled", "$native" as never]);
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "description",
+    "label",
+    "size",
+    "isSelected",
+    "isDisabled",
+    "isPending",
+    "$native" as never,
+  ]);
   if (DEV && local.children !== undefined) DEV.shorthandIgnored("Switch", local, ["label", "description"]);
   const live = hasLiveProp(local, ["class", "size"]);
-  const classOf = (): string | ((values: SwitchFieldRenderProps) => string) => composeTwRenderProps(local.class as never, slotsFor(local.size).base());
+  /** The class of the switch, ours and the app's together. */
+  const classOf = (): string | ((values: SwitchFieldRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, slotsFor(local.size).base());
   const cls = live ? (values: SwitchFieldRenderProps) => renderClass(classOf(), values) : classOf();
 
   return (
@@ -169,11 +145,13 @@ const SwitchRoot = (props: SwitchRootProps): JSX.Element => {
       class={cls as never}
       isDisabled={local.isDisabled as never}
       isSelected={local.isSelected as never}
+      data-pending={local.isPending || undefined}
     >
       {(state: SwitchFieldRenderProps) => {
         const contextValue: SwitchContext = live
           ? {
               inSwitch: true,
+              /** Read by the parts when asked, so a live prop changes them in place. */
               get size() {
                 return local.size;
               },
@@ -202,12 +180,10 @@ const SwitchRoot = (props: SwitchRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Switch.Content — the clickable `SwitchButton` label wrapping the control + `Label`.
- * Keep `Description`/`FieldError` as siblings of `Switch.Content`.
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the label that is pressed: track and words stand in it. */
 interface SwitchContentProps extends SwitchButtonPrimitiveProps {}
 
+/** The label with the input, the track and the words. Help and error stand after it, not in it. */
 const SwitchContent = (props: SwitchContentProps): JSX.Element => {
   const context = useContext(SwitchContext);
   const native = context.native;
@@ -228,12 +204,25 @@ const SwitchContent = (props: SwitchContentProps): JSX.Element => {
       </label>
     );
   }
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const classOf = (): string | ((values: SwitchButtonRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context)?.content());
-  const cls = hasLiveProp(local, ["class"]) || hasLiveProp(context, ["size"]) ? (values: SwitchButtonRenderProps) => renderClass(classOf(), values) : classOf();
+  const [local, rest] = splitLive(props, ["children", "class", "onPointerDown"]);
+  const field = context.state;
+  /** The class of this part, ours and the app's together. */
+  const classOf = (): string | ((values: SwitchButtonRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.content());
+  const cls =
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["size"])
+      ? (values: SwitchButtonRenderProps) => renderClass(classOf(), values)
+      : classOf();
 
   return (
-    <SwitchButtonPrimitive data-slot="switch-content" {...(rest as object)} class={cls as never}>
+    <SwitchButtonPrimitive
+      data-slot="switch-content"
+      {...(rest as object)}
+      class={cls as never}
+      onPointerDown={(event: PointerEvent) => {
+        if (appFirst(local.onPointerDown, event) && field) void pullSwitch(event, field);
+      }}
+    >
       {(state: SwitchButtonRenderProps) => (
         <Provider token={LabelContext} value={LABEL_SPAN_CONTEXT}>
           {renderChildren(local.children, state)}
@@ -243,68 +232,116 @@ const SwitchContent = (props: SwitchContentProps): JSX.Element => {
   );
 };
 
-/* -----------------------------------------------------------------------------------------------*/
-
-interface SwitchControlProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of our own for the track. */
+interface SwitchControlProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The thumb, as a rule a `Switch.Thumb`, and icons on the track. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type SwitchControlSpanProps = SwitchControlProps & Omit<JSX.IntrinsicElements["span"], keyof SwitchControlProps>;
+/** Props of the track, together with everything a `span` takes. */
+type SwitchControlSpanProps = SwitchControlProps &
+  Omit<JSX.IntrinsicElements["span"], keyof SwitchControlProps>;
 
-const SwitchControl = <E extends keyof JSX.IntrinsicElements = "span">(props: SwitchControlProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The track on which the thumb goes over. */
+const SwitchControl = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: SwitchControlProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as SwitchControlSpanProps, ["children", "class"]);
   const context = useContext(SwitchContext);
 
   return (
-    <dom.span class={composeSlotClassName(slotsOf(context)?.control, local.class)} data-slot="switch-control" {...rest}>
+    <dom.span
+      class={composeSlotClassName(slotsOf(context)?.control, local.class)}
+      data-slot="switch-control"
+      data-switch-track={context.native ? undefined : ""}
+      {...rest}
+    >
       {local.children}
     </dom.span>
   );
 };
 
-/* -----------------------------------------------------------------------------------------------*/
-
-interface SwitchThumbProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of our own for the thumb. */
+interface SwitchThumbProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** An icon in the thumb, if there is one. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** Props of the thumb, together with everything a `span` takes. */
 type SwitchThumbSpanProps = SwitchThumbProps & Omit<JSX.IntrinsicElements["span"], keyof SwitchThumbProps>;
 
-const SwitchThumb = <E extends keyof JSX.IntrinsicElements = "span">(props: SwitchThumbProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The round thumb. It follows the finger that pulls it. */
+const SwitchThumb = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: SwitchThumbProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as SwitchThumbSpanProps, ["children", "class"]);
   const context = useContext(SwitchContext);
 
   return (
-    <dom.span class={composeSlotClassName(slotsOf(context)?.thumb, local.class)} data-slot="switch-thumb" {...rest}>
+    <dom.span
+      class={composeSlotClassName(slotsOf(context)?.thumb, local.class)}
+      data-slot="switch-thumb"
+      data-switch-thumb={context.native ? undefined : ""}
+      {...rest}
+    >
       {local.children}
     </dom.span>
   );
 };
 
-/* -----------------------------------------------------------------------------------------------*/
-
-interface SwitchIconProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of our own for an icon in the thumb or on the track. */
+interface SwitchIconProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The icon, as a rule an `Icon` of `@rivetjs/kit`. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** Shown in this state only. One of each: they turn into one another as the thumb goes over. */
+  when?: "on" | "off";
 }
 
+/** Props of the icon, together with everything a `span` takes. */
 type SwitchIconSpanProps = SwitchIconProps & Omit<JSX.IntrinsicElements["span"], keyof SwitchIconProps>;
 
-const SwitchIcon = <E extends keyof JSX.IntrinsicElements = "span">(props: SwitchIconProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
-  const [local, rest] = splitLive(props as SwitchIconSpanProps, ["children", "class"]);
+/** An icon of the switch, for both states or for one. */
+const SwitchIcon = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: SwitchIconProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
+  const [local, rest] = splitLive(props as SwitchIconSpanProps, ["children", "class", "when"]);
   const context = useContext(SwitchContext);
 
   return (
-    <dom.span class={composeSlotClassName(slotsOf(context)?.icon, local.class)} data-slot="switch-icon" {...rest}>
+    <dom.span
+      class={composeSlotClassName(slotsOf(context)?.icon, local.class)}
+      data-slot="switch-icon"
+      data-when={local.when}
+      {...rest}
+    >
       {local.children}
     </dom.span>
   );
 };
 
-/* ----------------------------------------------------------------------------------------------*/
-
 export { SwitchRoot, SwitchContent, SwitchControl, SwitchThumb, SwitchIcon, SwitchContext };
-export type { SwitchRootProps, SwitchContentProps, SwitchControlProps, SwitchThumbProps, SwitchIconProps, SwitchFieldRenderProps, SwitchButtonRenderProps };
+export type {
+  SwitchRootProps,
+  SwitchContentProps,
+  SwitchControlProps,
+  SwitchThumbProps,
+  SwitchIconProps,
+  SwitchFieldRenderProps,
+  SwitchButtonRenderProps,
+};
 export type { SwitchControlSpanProps, SwitchThumbSpanProps, SwitchIconSpanProps };

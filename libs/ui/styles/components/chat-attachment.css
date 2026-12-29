@@ -1,17 +1,64 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no chat attachments). Feature set inspired by HeroUI Pro's public ChatAttachment docs; independent implementation on HeroUI tokens. */
+/* Files of a chat: chips, cards, picture tiles, the group of a message, the picker and its drop target. */
 /* -------------------------------------------------------------------------------------------------
  * ChatAttachment Component Styles
  * Blocks: chat-attachment (preview / preview-image / preview-video / icon / info / name / size / remove),
- *         chat-attachment-group, chat-attachment-input (file / trigger / dropzone)
- * States: [data-variant="media|file"], icon [data-kind], dropzone [data-drop-target="true"]
+ *         chat-attachment-group (list), chat-attachment-input (file / trigger / dropzone)
+ * States: [data-layout="chip|card"], [data-variant="media|file"], icon [data-kind], dropzone [data-drop-target="true"]
  * -----------------------------------------------------------------------------------------------*/
 
 .chat-attachment {
   @apply relative flex shrink-0 overflow-hidden text-start;
 }
 
+/* Chip: one line */
+.chat-attachment[data-layout="chip"] {
+  @apply inline-flex h-8 max-w-56 min-w-0 items-center gap-1.5 rounded-xl bg-default ps-2 pe-3 text-foreground;
+
+  &:has(> .chat-attachment__remove) {
+    @apply pe-1;
+  }
+
+  /* A small picture nests in the corner of the chip. */
+  &:has(> .chat-attachment__preview > :is(img, video)) {
+    @apply ps-1;
+  }
+
+  & > .chat-attachment__preview:has(> :is(img, video)) {
+    @apply size-6;
+    border-radius: max(var(--r-min, 0px), calc(var(--radius-xl) - var(--spacing)));
+  }
+
+  & .chat-attachment__icon {
+    @apply text-muted;
+
+    & svg {
+      @apply size-4;
+    }
+  }
+
+  & .chat-attachment__name {
+    @apply text-[0.8125rem];
+  }
+
+  & > .chat-attachment__remove {
+    @apply static size-6 bg-transparent text-muted opacity-100 backdrop-blur-none;
+    border-radius: max(var(--r-min, 0px), calc(var(--radius-xl) - var(--spacing)));
+
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        @apply bg-default-hover text-foreground;
+      }
+    }
+
+    & svg {
+      @apply size-3.5;
+    }
+  }
+}
+
 /* File card */
-.chat-attachment[data-variant="file"] {
+.chat-attachment[data-layout="card"][data-variant="file"] {
   @apply h-14 w-56 max-w-full items-center gap-2.5 rounded-xl border border-separator bg-surface p-2 pe-3;
 }
 
@@ -24,7 +71,7 @@
   @apply flex shrink-0 items-center justify-center overflow-hidden;
 }
 
-.chat-attachment[data-variant="file"] .chat-attachment__preview {
+.chat-attachment[data-layout="card"][data-variant="file"] .chat-attachment__preview {
   @apply size-10 rounded-lg bg-default;
 }
 
@@ -71,7 +118,7 @@
 }
 
 .chat-attachment__size {
-  @apply truncate text-xs leading-4 text-muted;
+  @apply truncate text-xs leading-4 text-muted tabular-nums;
 }
 
 /* Media: name / size become a hover overlay. */
@@ -97,7 +144,7 @@
   }
 }
 
-.chat-attachment[data-variant="file"] .chat-attachment__remove {
+.chat-attachment[data-layout="card"][data-variant="file"] .chat-attachment__remove {
   @apply static ms-auto bg-transparent opacity-100 backdrop-blur-none;
 }
 
@@ -113,9 +160,17 @@
   }
 }
 
-/* Group */
+/* Group: the files of a message stand like words in a line, at the end of a message you sent. */
 .chat-attachment-group {
-  @apply flex w-full flex-wrap gap-2;
+  @apply relative w-full;
+}
+
+.chat-attachment-group__list {
+  @apply flex flex-wrap gap-1.5;
+}
+
+.chat-message[data-role="user"] .chat-attachment-group__list {
+  @apply justify-end;
 }
 
 /* Input */

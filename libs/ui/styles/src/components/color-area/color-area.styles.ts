@@ -11,6 +11,7 @@ export const colorAreaVariants = tv({
   },
   slots: {
     base: "color-area",
+    line: "color-area__line",
     thumb: "color-area__thumb",
   },
   variants: {

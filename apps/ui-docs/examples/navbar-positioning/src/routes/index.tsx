@@ -1,24 +1,31 @@
-// Rivet-authored Navbar demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
+import { Icon } from "@rivetjs/kit/icon";
 import { Navbar } from "@rivetjs/ui/navbar";
+import { Hexagon } from "lucide";
 
 export const head = { title: "Navbar: Positioning" };
 
 // #region demo
-const POSITIONS = ["static", "floating", "sticky"] as const;
+const BARS = [
+  { name: "static", position: "static", variant: "plain" },
+  { name: "floating", position: "sticky", variant: "cards" },
+  { name: "sticky", position: "sticky", variant: "plain" },
+] as const;
 
 export function Positioning() {
   return (
     <div class="flex flex-col gap-6 py-6">
-      {POSITIONS.map((position) => (
-        <Navbar aria-label={`${position} bar`} position={position}>
-          <Navbar.Header>
-            <span class="font-semibold capitalize">{position}</span>
-            <Navbar.Spacer />
-            <Navbar.Content>
-              <Navbar.Item href={`#${position}-a`}>Docs</Navbar.Item>
-              <Navbar.Item href={`#${position}-b`}>Blog</Navbar.Item>
-            </Navbar.Content>
-          </Navbar.Header>
+      {BARS.map((bar) => (
+        <Navbar position={bar.position} variant={bar.variant}>
+          <Navbar.Trigger />
+          <Navbar.Brand href={`#${bar.name}`}>
+            <Icon icon={Hexagon} size={20} />
+            <span class="capitalize">{bar.name}</span>
+          </Navbar.Brand>
+          <Navbar.Spacer />
+          <Navbar.Content aria-label={`${bar.name} bar`}>
+            <Navbar.Item href={`#${bar.name}-a`}>Docs</Navbar.Item>
+            <Navbar.Item href={`#${bar.name}-b`}>Blog</Navbar.Item>
+          </Navbar.Content>
         </Navbar>
       ))}
     </div>

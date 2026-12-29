@@ -12,6 +12,13 @@
     pointer-events: auto;
   }
 
+  @media (pointer: coarse) {
+    .time-picker .date-input-group {
+      height: auto;
+      min-height: calc(var(--spacing, .25rem) * 11);
+    }
+  }
+
   .time-picker__trigger {
     border-radius: var(--field-radius, calc(var(--radius) * 1.5));
     width: 100%;
@@ -36,20 +43,35 @@
   }
 
   .time-picker__trigger:focus-visible:not([data-focused]), .time-picker__trigger[data-focus-visible="true"] {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .time-picker__trigger:disabled, .time-picker__trigger[data-disabled="true"], .time-picker__trigger[aria-disabled="true"] {
     opacity: var(--disabled-opacity);
     cursor: var(--cursor-disabled);
     pointer-events: none;
+  }
+
+  @media (pointer: coarse) {
+    .time-picker__trigger {
+      position: relative;
+    }
+
+    .time-picker__trigger:after {
+      content: "";
+      width: 100%;
+      height: 100%;
+      min-height: calc(var(--spacing, .25rem) * 11);
+      min-width: calc(var(--spacing, .25rem) * 11);
+      --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
+      translate: var(--tw-translate-x) var(--tw-translate-y);
+      --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+      translate: var(--tw-translate-x) var(--tw-translate-y);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+    }
   }
 
   .time-picker__trigger-indicator {
@@ -66,6 +88,9 @@
     transform-origin: var(--trigger-anchor-point);
     background-color: var(--overlay);
     padding: calc(var(--spacing, .25rem) * 2);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     overflow: hidden;
   }
 
@@ -82,6 +107,7 @@
   .time-picker__popover {
     box-shadow: var(--overlay-shadow);
     border-radius: min(32px, calc(var(--radius) * 2.5));
+    --r-inner: max(var(--r-min, 0px), calc(min(32px, calc(var(--radius) * 2.5)) - var(--spacing) * 2));
   }
 
   .time-picker__popover:focus-visible:not([data-focused]), .time-picker__popover[data-focus-visible="true"] {
@@ -89,8 +115,8 @@
     outline-style: none;
   }
 
-  .time-picker__popover[data-entering="true"] {
-    animation: enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .time-picker__popover:not([data-motion])[data-entering="true"] {
+    animation: ui-enter var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--popup-duration);
     transition-duration: var(--popup-duration);
     --tw-ease: var(--popup-ease);
@@ -99,24 +125,24 @@
     --tw-enter-scale: .95;
   }
 
-  .time-picker__popover[data-entering="true"][data-placement^="top"] {
+  .time-picker__popover:not([data-motion])[data-entering="true"][data-placement^="top"] {
     --tw-enter-translate-y: calc(1*var(--spacing));
   }
 
-  .time-picker__popover[data-entering="true"][data-placement^="bottom"] {
+  .time-picker__popover:not([data-motion])[data-entering="true"][data-placement^="bottom"] {
     --tw-enter-translate-y: calc(1*var(--spacing)*-1);
   }
 
-  .time-picker__popover[data-entering="true"][data-placement^="left"] {
+  .time-picker__popover:not([data-motion])[data-entering="true"][data-placement^="left"] {
     --tw-enter-translate-x: calc(1*var(--spacing));
   }
 
-  .time-picker__popover[data-entering="true"][data-placement^="right"] {
+  .time-picker__popover:not([data-motion])[data-entering="true"][data-placement^="right"] {
     --tw-enter-translate-x: calc(1*var(--spacing)*-1);
   }
 
-  .time-picker__popover[data-exiting="true"] {
-    animation: exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
+  .time-picker__popover:not([data-motion])[data-exiting="true"] {
+    animation: ui-exit var(--tw-animation-duration, var(--tw-duration, .15s))var(--tw-ease, ease)var(--tw-animation-delay, 0s)var(--tw-animation-iteration-count, 1)var(--tw-animation-direction, normal)var(--tw-animation-fill-mode, none);
     --tw-duration: var(--popup-exit-duration);
     transition-duration: var(--popup-exit-duration);
     --tw-ease: var(--popup-ease);
@@ -126,7 +152,7 @@
     pointer-events: none;
   }
 
-  .time-picker__popover[data-exiting="true"], .time-picker__popover[data-entering="true"] {
+  .time-picker__popover:not([data-motion])[data-exiting="true"], .time-picker__popover:not([data-motion])[data-entering="true"] {
     transition-property: opacity, transform;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function, cubic-bezier(.4, 0, .2, 1)));
     transition-duration: var(--tw-duration, var(--default-transition-duration, .15s));
@@ -152,9 +178,9 @@
     pointer-events: none;
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
     translate: var(--tw-translate-x) var(--tw-translate-y);
-    border-radius: calc(var(--radius) * 1.5);
     background-color: var(--default);
     content: "";
+    border-radius: var(--r-inner, var(--radius-xl));
     height: var(--time-picker-item-height);
     inset-inline: 0;
     position: absolute;
@@ -173,8 +199,8 @@
 
   .time-picker__wheel {
     width: calc(var(--spacing, .25rem) * 14);
-    border-radius: calc(var(--radius) * 1.5);
     --tw-outline-style: none;
+    border-radius: var(--r-inner, var(--radius-xl));
     height: calc(var(--rv-wheel-visible) * var(--time-picker-item-height));
     cursor: var(--cursor-interactive);
     outline-style: none;
@@ -183,7 +209,7 @@
   }
 
   .time-picker__wheel:focus-visible .time-picker__item[data-selected="true"] {
-    border-radius: calc(var(--radius) * 1.5);
+    border-radius: var(--r-inner, var(--radius-xl));
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 
@@ -215,66 +241,31 @@
     opacity: .3;
   }
 }
-@keyframes enter {
+@keyframes ui-enter {
   from {
     opacity: var(--tw-enter-opacity, 1);
     transform: translate3d(var(--tw-enter-translate-x, 0),var(--tw-enter-translate-y, 0),0)scale3d(var(--tw-enter-scale, 1),var(--tw-enter-scale, 1),var(--tw-enter-scale, 1))rotate(var(--tw-enter-rotate, 0));
-    filter: blur(var(--tw-enter-blur, 0));
   }
 }
-@keyframes exit {
+@keyframes ui-exit {
   to {
     opacity: var(--tw-exit-opacity, 1);
     transform: translate3d(var(--tw-exit-translate-x, 0),var(--tw-exit-translate-y, 0),0)scale3d(var(--tw-exit-scale, 1),var(--tw-exit-scale, 1),var(--tw-exit-scale, 1))rotate(var(--tw-exit-rotate, 0));
-    filter: blur(var(--tw-exit-blur, 0));
   }
 }
 @property --tw-leading {
   syntax: "*";
   inherits: false
 }
-@property --tw-ring-shadow {
+@property --tw-translate-x {
   syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
   inherits: false;
   initial-value: 0;
 }
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
+@property --tw-translate-y {
   syntax: "*";
   inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
+  initial-value: 0;
 }
 @property --tw-outline-style {
   syntax: "*";
@@ -342,16 +333,6 @@
   syntax: "*";
   inherits: false;
   initial-value: 1;
-}
-@property --tw-translate-y {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-translate-x {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0;
 }
 @property --tw-numeric-spacing {
   syntax: "*";

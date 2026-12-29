@@ -1,20 +1,9 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/list-box-item/list-box-item.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/ListBox` → `@rivetjs/cdk/listbox` (render props are
-//   accessors: `state.isSelected()`); `@heroui/styles` → vendored `styles/`.
-// - `ListBoxItemContext` carries `{ variant, state }` instead of `{ slots, state }` (tv slot functions do not serialize; slots from a
-//   module-level memo per variant); `state` = the cdk render props (accessors). Resumable token `rv-ui-list-box-item`, default `{}`
-//   → an Indicator outside an item gets only the caller's `class` (= upstream `slots?.indicator`).
-// - Function children (`typeof children === "function"`) → `!isSlot(children)` (Rivet JSX children are compiler slots).
-// - `ListBoxItemIndicator` default checkmark: upstream inline `<svg><polyline/></svg>` (dash-offset draw 44 / 66 over a 22 dash) →
-//   lucide `Check` (icon rule) with the same `data-slot="list-box-item-indicator--checkmark"` and the draw animation on its path
-//   (`stroke-dasharray` 24, offset 48 selected / 72 not: lucide's path is ~22.6 units long).
-// - Rivet addition (identity spec §4.2): `ListBoxItemWithIndicator` = Item + Indicator, `textValue` from string children; the
-//   `.Item` part of Select / ComboBox / Autocomplete / CellSelect / InlineSelect (not a ListBox.Item part: plain list items
-//   carry no check mark).
-// - Live `variant` / `class` → render-prop function (the composed class is a local: it reaches cdk `ListBoxItem` as a plain value).
 import { ListBoxItem as ListBoxItemPrimitive } from "@rivetjs/cdk/listbox";
-import type { ListBoxItemProps as ListBoxItemPrimitiveProps, ListBoxItemRenderProps } from "@rivetjs/cdk/listbox";
+import type {
+  ListBoxItemProps as ListBoxItemPrimitiveProps,
+  ListBoxItemRenderProps,
+} from "@rivetjs/cdk/listbox";
 import { Icon } from "@rivetjs/kit/icon";
 import { createContext, untrack, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
@@ -29,37 +18,50 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * ListBox Item Context
- * -----------------------------------------------------------------------------------------------*/
+/** What an option shares with the mark inside. Empty for a mark that stands outside of an option. */
 interface ListBoxItemContext {
-  /** Rivet: the item variant (upstream: `slots`). */
+  /** The look of the option, such as the red one for something dangerous. */
   variant?: ListBoxItemVariants["variant"];
+  /** What the option knows of itself, such as chosen or disabled. */
   state?: ListBoxItemRenderProps;
 }
 
+/** Connects an option with the mark inside. */
 const ListBoxItemContext = createContext<ListBoxItemContext>({});
 
+/** The functions that give the class of each part. */
 type ListBoxItemSlots = ReturnType<typeof listboxItemVariants>;
 const SLOTS: Record<string, ListBoxItemSlots> = {};
-const slotsFor = (variant: ListBoxItemVariants["variant"]): ListBoxItemSlots => (SLOTS[variant ?? "default"] ??= listboxItemVariants({ variant }));
-/** Upstream `use(ListBoxItemContext).slots`: `undefined` outside a ListBox item. */
-const slotsOf = (context: ListBoxItemContext): ListBoxItemSlots | undefined => (context.state ? slotsFor(context.variant) : undefined);
+/** The classes of all parts for one look, made once. */
+const slotsFor = (variant: ListBoxItemVariants["variant"]): ListBoxItemSlots =>
+  (SLOTS[variant ?? "default"] ??= listboxItemVariants({ variant }));
+/** The classes for the mark, `undefined` outside of an option. */
+const slotsOf = (context: ListBoxItemContext): ListBoxItemSlots | undefined =>
+  context.state ? slotsFor(context.variant) : undefined;
 
-/* -------------------------------------------------------------------------------------------------
- * ListBox Item Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of one option: its key, its words, and whether it can be chosen. */
 interface ListBoxItemRootProps<T = object> extends ListBoxItemPrimitiveProps<T>, ListBoxItemVariants {}
 
+/** One option of a list. It can be chosen, do something, or lead to a page. */
 const ListBoxItemRoot = <T extends object = object>(props: ListBoxItemRootProps<T>): JSX.Element => {
   const [local, rest] = splitLive(props as ListBoxItemRootProps, ["children", "class", "variant"]);
-  const classOf = () => composeTwRenderProps(local.class as never, slotsFor(local.variant).item()) as string | ((v: ListBoxItemRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "variant"]) ? (values: ListBoxItemRenderProps) => renderClass(classOf(), values) : classOf();
+  /** Our class and the one of the app, which may depend on the state of the option. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsFor(local.variant).item()) as
+      string | ((v: ListBoxItemRenderProps) => string);
+  const cls = hasLiveProp(local, ["class", "variant"])
+    ? (values: ListBoxItemRenderProps) => renderClass(classOf(), values)
+    : classOf();
 
   return (
-    <ListBoxItemPrimitive class={cls as never} data-slot="list-box-item" {...(rest as ListBoxItemPrimitiveProps)}>
+    <ListBoxItemPrimitive
+      class={cls as never}
+      data-slot="list-box-item"
+      {...(rest as ListBoxItemPrimitiveProps)}
+    >
       {(values: ListBoxItemRenderProps) => {
         const context = {
+          /** Read by the mark when asked, so a live prop changes it in place. */
           get variant() {
             return local.variant;
           },
@@ -75,33 +77,46 @@ const ListBoxItemRoot = <T extends object = object>(props: ListBoxItemRootProps<
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ListBox Item Indicator
- * -----------------------------------------------------------------------------------------------*/
-interface ListBoxItemIndicatorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of our own for the mark of a chosen option. */
+interface ListBoxItemIndicatorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** A mark of yours, or a function that gets the state of the option. @default a check */
   children?: Content | ((props: ListBoxItemRenderProps) => Content);
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `ListBoxItemIndicator` props for the default element (`span`). */
-type ListBoxItemIndicatorSpanProps = ListBoxItemIndicatorProps & Omit<JSX.IntrinsicElements["span"], keyof ListBoxItemIndicatorProps>;
+/** Props of the mark, together with everything a `span` takes. */
+type ListBoxItemIndicatorSpanProps = ListBoxItemIndicatorProps &
+  Omit<JSX.IntrinsicElements["span"], keyof ListBoxItemIndicatorProps>;
 
-// Upstream is generic over the element (`<E>` + `Omit<JSX.IntrinsicElements[E], …>`): the generic `Omit` is TS2590 at JSX sites
-// (see `surface.tsx`) and an intersection would narrow the function `children` away, so the part takes the `span` props (`render`
-// must render a `span` anyway).
+/** The mark of a chosen option. Its place stays free while the option is not chosen. */
 const ListBoxItemIndicator = (props: ListBoxItemIndicatorSpanProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(ListBoxItemContext);
+  /** Whether the option is chosen now. Outside of an option it never is. */
   const isSelected = (): boolean => context.state?.isSelected() ?? false;
 
-  const content = () =>
-    typeof local.children === "function" && !isSlot(local.children) ? (
-      (local.children as (v: ListBoxItemRenderProps) => Content)(context.state ?? ({} as ListBoxItemRenderProps))
-    ) : local.children ? (
-      (local.children as Content)
-    ) : (
-      <Icon icon={Check} data-slot="list-box-item-indicator--checkmark" role="presentation" stroke-dasharray={24} stroke-dashoffset={isSelected() ? 48 : 72} />
+  /** What stands in the mark: something of the app, or our check. */
+  const content = () => {
+    if (typeof local.children === "function" && !isSlot(local.children)) {
+      const draw = local.children as (v: ListBoxItemRenderProps) => Content;
+      return draw(context.state ?? ({} as ListBoxItemRenderProps));
+    }
+    if (local.children) return local.children as Content;
+    // The check is drawn by moving the start of its line.
+    return (
+      <Icon
+        icon={Check}
+        data-slot="list-box-item-indicator--checkmark"
+        role="presentation"
+        stroke-dasharray={24}
+        stroke-dashoffset={isSelected() ? 48 : 72}
+      />
     );
+  };
 
   return (
     <dom.span
@@ -116,14 +131,9 @@ const ListBoxItemIndicator = (props: ListBoxItemIndicatorSpanProps): JSX.Element
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Item with indicator (Rivet)
- * -----------------------------------------------------------------------------------------------*/
 /**
- * `ListBox.Item` + `ListBox.ItemIndicator`; `textValue` defaults to string / number children. A `{expr}` child stays live (its
- * text re-renders when its signals change); the derivation reads it untracked and is re-run on every `textValue` read (the cdk
- * collection reads it once per item build). Element children render once (their own bindings stay live). The `.Item` part of
- * the select-like pickers.
+ * An option with its mark, as Select, ComboBox and their relatives draw it. Plain text children also name the
+ * option for typing ahead. Text that changes goes on changing.
  */
 const ListBoxItemWithIndicator = <T extends object = object>(props: ListBoxItemRootProps<T>): JSX.Element => {
   const [local, rest] = splitLive(props as ListBoxItemRootProps, ["children", "textValue"]);
@@ -132,40 +142,40 @@ const ListBoxItemWithIndicator = <T extends object = object>(props: ListBoxItemR
   let derive = false;
   let first: string | undefined;
   if (isSlot(children) && local.textValue === undefined) {
-    // Decided once: a text slot keeps rendering live, other content is the evaluated value (no second build).
+    // Decided once. Text goes on changing, anything else is drawn as it came: asked again it would be made twice.
     const value = untrack(children as () => unknown);
     const text = slotText(value);
     if (typeof text === "string" || typeof text === "number") {
       derive = true;
       first = String(text);
-      // Server: the evaluated text binding record is the child (it resumes live; a second call would record a second binding).
+      // On the server the first answer is the child: a second one would be written into the page twice.
       if (typeof document === "undefined") content = value;
     } else content = value;
   }
+  /** The text for typing ahead, from the children. Asked again for every list that is made. */
+  const textOfChildren = (): string | undefined => {
+    if (!derive) return staticTextValue(children);
+    return typeof document === "undefined" ? first : slotTextValue(children);
+  };
   return (
-    <ListBoxItemRoot
-      {...(rest as ListBoxItemRootProps)}
-      textValue={local.textValue ?? (derive ? (typeof document === "undefined" ? first : slotTextValue(children)) : staticTextValue(children))}
-    >
+    <ListBoxItemRoot {...(rest as ListBoxItemRootProps)} textValue={local.textValue ?? textOfChildren()}>
       {content as Content}
       <ListBoxItemIndicator />
     </ListBoxItemRoot>
   );
 };
 
-/** The text of a text slot, read untracked (the item's `textValue` derivation never subscribes the item). */
+/** The text of children that can change, read without waiting for a change. */
 function slotTextValue(children: unknown): string | undefined {
   const text = slotText(untrack(children as () => unknown));
   return typeof text === "string" || typeof text === "number" ? String(text) : undefined;
 }
 
+/** The text of children that stay as they are, `undefined` when they are not plain text. */
 function staticTextValue(children: unknown): string | undefined {
   return typeof children === "string" || typeof children === "number" ? String(children) : undefined;
 }
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { ListBoxItemRoot, ListBoxItemIndicator, ListBoxItemWithIndicator };
 
 export type { ListBoxItemRootProps, ListBoxItemIndicatorProps, ListBoxItemIndicatorSpanProps };

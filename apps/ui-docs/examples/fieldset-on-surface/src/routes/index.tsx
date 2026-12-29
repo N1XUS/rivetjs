@@ -1,5 +1,4 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/fieldset/on-surface.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
-import { Icon } from "@rivetjs/kit/icon";
 import { Save } from "lucide";
 import { Button } from "@rivetjs/ui/button";
 import { Description } from "@rivetjs/ui/description";
@@ -26,7 +25,7 @@ export function OnSurface() {
       data[key] = value.toString();
     });
 
-    alert("Form submitted successfully!");
+    alert("Profile saved");
   };
 
   return (
@@ -34,12 +33,12 @@ export function OnSurface() {
       <Surface class="w-full min-w-[380px]">
         <Form onSubmit={onSubmit}>
           <Fieldset class="w-full">
-            <Fieldset.Legend>Profile Settings</Fieldset.Legend>
-            <Description>Update your profile information.</Description>
-            <Fieldset.Group>
+            <Fieldset.Legend>Profile</Fieldset.Legend>
+            <Fieldset.Group class="mt-4">
               <TextField
                 isRequired
                 name="name"
+                defaultValue="Ines Halloran"
                 validate={(value) => {
                   if (value.length < 3) {
                     return "Name must be at least 3 characters";
@@ -49,12 +48,12 @@ export function OnSurface() {
                 }}
               >
                 <Label>Name</Label>
-                <Input placeholder="John Doe" variant="secondary" />
+                <Input variant="secondary" />
                 <FieldError />
               </TextField>
-              <TextField isRequired name="email" type="email">
+              <TextField isRequired name="email" type="email" defaultValue="ines@example.com">
                 <Label>Email</Label>
-                <Input placeholder="john@example.com" variant="secondary" />
+                <Input variant="secondary" />
                 <FieldError />
               </TextField>
               <TextField
@@ -62,23 +61,20 @@ export function OnSurface() {
                 name="bio"
                 validate={(value) => {
                   if (value.length < 10) {
-                    return "Bio must be at least 10 characters";
+                    return "Write at least 10 characters";
                   }
 
                   return null;
                 }}
               >
-                <Label>Bio</Label>
-                <TextArea placeholder="Tell us about yourself..." variant="secondary" />
-                <Description>Minimum 10 characters</Description>
+                <Label>About you</Label>
+                <TextArea placeholder="Ceramics, two dogs, Lisbon" variant="secondary" />
+                <Description>Guests see this on your page</Description>
                 <FieldError />
               </TextField>
             </Fieldset.Group>
             <Fieldset.Actions>
-              <Button type="submit">
-                <Icon icon={Save} size={16} />
-                Save changes
-              </Button>
+              <Button type="submit">Save changes</Button>
               <Button type="reset" variant="tertiary">
                 Cancel
               </Button>

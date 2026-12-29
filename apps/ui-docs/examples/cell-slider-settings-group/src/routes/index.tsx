@@ -6,7 +6,7 @@ export const head = { title: "CellSlider: Settings Group" };
 // #region demo
 export function SettingsGroup() {
   return (
-    <div class="flex w-80 flex-col gap-1.5 rounded-2xl bg-surface p-2 shadow-surface">
+    <div class="flex w-80 flex-col gap-1.5 rounded-[20px] bg-surface p-2 shadow-surface">
       <CellSlider defaultValue={70}>
         <CellSlider.Track>
           <CellSlider.Fill />

@@ -24,3 +24,4 @@ RAC TagGroup / TagList / Tag + RA useTagGroup / useTag on the `grid-list/behavio
 `tests/tag-group.browser.test.tsx`, story `tests-components/tag-group.test.ts` (route `app/src/routes/tag-group.tsx`).
 
 - ID-RESUME (2026-10-27): Generated label and remove-button ids use the shared `resumedId()` keyed-signal helper. The resume record retains the server id when parts adopt independently. Existing explicit-id fallback and ARIA behaviour are unchanged.
+- Rivet (2026-12-24): `TagList` `beforeRowsChange` for `../list-motion/wrap`; also called when the last tag makes room for `renderEmptyState` (that takes the whole list out).

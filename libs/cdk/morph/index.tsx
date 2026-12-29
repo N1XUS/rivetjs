@@ -13,8 +13,8 @@
 //     the root's box) └ panel `[data-morph-expanded]` (natural size; in flow inside the surface when open at rest,
 //     absolutely anchored while morphing)
 // - One progress value p (0 = collapsed, 1 = expanded) on `Motion1D`; every frame writes only inline styles (surface
-//   `width` / `height` / `border-radius` and `--morph-progress` on the root, which the stylesheet turns into the content
-//   cross-fade / scale / stagger). Measurements happen once when a morph starts from rest (root box, panel box, two radius
+//   `width` / `height` / `border-radius` and `--morph-progress` on the root, the collapsed content, the panel and the panel's
+//   children, which the stylesheet turns into the content cross-fade / scale / stagger). Measurements happen once when a morph starts from rest (root box, panel box, two radius
 //   variables), never inside the frame loop: no layout thrash. Retargeting mid-morph keeps the velocity (interruptible).
 // - At rest every inline style is removed again: the stylesheet's open / closed state matches the measured end boxes, so a
 //   server-rendered `defaultOpen` page and a settled page look the same with no script.
@@ -25,6 +25,7 @@
 //   close it; closing returns focus to the trigger when focus was inside the root (or lost to the body).
 import { type Signal } from "@rivetjs/reactivity";
 import { tabbables } from "../a11y/index.ts";
+import { moveFocus } from "../gestures/focus.ts";
 import { controllable, controlledValue, setControlledValue, type ControlledState } from "../interactions/controllable.ts";
 import { Motion1D, type Motion1DType } from "../motion/index.ts";
 
@@ -84,6 +85,7 @@ interface MorphController {
   target: number;
   from: Box;
   to: Box;
+  followers: HTMLElement[];
   morphing: boolean;
   onSettle: (() => void) | undefined;
 }
@@ -92,6 +94,18 @@ const controllers = new WeakMap<Element, MorphController>();
 const dismissers = new WeakMap<Element, () => void>();
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/**
+ * Writes `--morph-progress` (`null` removes it) on the elements whose look follows it. A stylesheet that registers the
+ * property as not inherited then restyles these few elements each frame instead of everything inside the panel.
+ */
+function writeProgress(followers: readonly HTMLElement[], p: number | null): void {
+  const value = p === null ? null : String(Math.round(p * 1e4) / 1e4);
+  for (const element of followers) element.style.setProperty("--morph-progress", value);
+}
+
+/** The panel and its direct children (they may trail each other). */
+const panelFollowers = (panel: HTMLElement | null): HTMLElement[] => (panel ? [panel, ...(Array.from(panel.children) as HTMLElement[])] : []);
 
 function parts(root: HTMLElement): { surface: HTMLElement | null; panel: HTMLElement | null } {
   const surface = root.querySelector<HTMLElement>("[data-morph-surface]");
@@ -121,9 +135,9 @@ export function morphReducesMotion(root: Element): boolean {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function clear(root: HTMLElement, surface: HTMLElement): void {
+function clear(root: HTMLElement, surface: HTMLElement, followers: readonly HTMLElement[]): void {
   root.removeAttribute("data-morphing");
-  root.style.removeProperty("--morph-progress");
+  writeProgress(followers, null);
   surface.style.removeProperty("width");
   surface.style.removeProperty("height");
   surface.style.removeProperty("border-radius");
@@ -149,6 +163,8 @@ export function morphTo(root: HTMLElement, open: boolean, options: MorphMotionOp
   if (!ctl || !ctl.morphing) {
     // From rest (at the other state): measure both boxes before the first write.
     const boxes = measure(root, panel);
+    const collapsed = root.querySelector<HTMLElement>("[data-morph-collapsed]");
+    const followers = [root, ...(collapsed ? [collapsed] : []), ...panelFollowers(panel)];
     const start = 1 - target;
     if (!ctl) {
       const self: MorphController = {
@@ -156,6 +172,7 @@ export function morphTo(root: HTMLElement, open: boolean, options: MorphMotionOp
         target,
         from: boxes.from,
         to: boxes.to,
+        followers,
         morphing: false,
         onSettle: undefined,
       };
@@ -168,11 +185,11 @@ export function morphTo(root: HTMLElement, open: boolean, options: MorphMotionOp
           surface.style.width = `${lerp(self.from.w, self.to.w, p)}px`;
           surface.style.height = `${lerp(self.from.h, self.to.h, p)}px`;
           surface.style.borderRadius = `${Math.max(0, lerp(self.from.r, self.to.r, p))}px`;
-          root.style.setProperty("--morph-progress", String(Math.round(p * 1e4) / 1e4));
+          writeProgress(self.followers, p);
         },
         onSettle: () => {
           self.morphing = false;
-          clear(root, surface);
+          clear(root, surface, self.followers);
           const done = self.onSettle;
           self.onSettle = undefined;
           done?.();
@@ -183,6 +200,7 @@ export function morphTo(root: HTMLElement, open: boolean, options: MorphMotionOp
     } else {
       ctl.from = boxes.from;
       ctl.to = boxes.to;
+      ctl.followers = followers;
     }
   }
   ctl.target = target;
@@ -194,12 +212,12 @@ export function morphTo(root: HTMLElement, open: boolean, options: MorphMotionOp
   surface.style.width = `${lerp(ctl.from.w, ctl.to.w, p)}px`;
   surface.style.height = `${lerp(ctl.from.h, ctl.to.h, p)}px`;
   surface.style.borderRadius = `${Math.max(0, lerp(ctl.from.r, ctl.to.r, p))}px`;
-  root.style.setProperty("--morph-progress", String(p));
+  writeProgress(ctl.followers, p);
   if (jump) {
     ctl.motion.to(target, true);
     if (ctl.morphing) {
       ctl.morphing = false;
-      clear(root, surface);
+      clear(root, surface, ctl.followers);
       const done = ctl.onSettle;
       ctl.onSettle = undefined;
       done?.();
@@ -244,6 +262,7 @@ interface RectController {
   target: number;
   from: MorphRect;
   to: MorphRect;
+  followers: HTMLElement[];
   morphing: boolean;
   backdrop: HTMLElement | null;
   onSettle: (() => void) | undefined;
@@ -259,8 +278,7 @@ function paintRect(surface: HTMLElement, ctl: RectController, p: number): void {
   s.width = `${lerp(from.w, to.w, p)}px`;
   s.height = `${lerp(from.h, to.h, p)}px`;
   s.borderRadius = `${Math.max(0, lerp(from.r, to.r, p))}px`;
-  const progress = String(Math.round(p * 1e4) / 1e4);
-  s.setProperty("--morph-progress", progress);
+  writeProgress(ctl.followers, p);
   if (ctl.backdrop) ctl.backdrop.style.opacity = String(Math.min(1, Math.max(0, p)));
 }
 
@@ -271,7 +289,7 @@ function restRect(surface: HTMLElement, ctl: RectController): void {
   s.removeProperty("width");
   s.removeProperty("height");
   s.removeProperty("border-radius");
-  s.removeProperty("--morph-progress");
+  writeProgress(ctl.followers, null);
   if (ctl.target === 1) {
     s.left = `${ctl.to.x}px`;
     s.top = `${ctl.to.y}px`;
@@ -285,7 +303,8 @@ function restRect(surface: HTMLElement, ctl: RectController): void {
 
 /**
  * Morphs a fixed-position `surface` between `from` (closed, p = 0) and `to` (open, p = 1): every frame writes the
- * surface's inline `left` / `top` / `width` / `height` / `border-radius`, `--morph-progress` on it and the backdrop's
+ * surface's inline `left` / `top` / `width` / `height` / `border-radius`, `--morph-progress` on it, the panel and the panel's
+ * children, and the backdrop's
  * `opacity` (no reads in the loop). Both rects are read once when a morph starts from rest; a call mid-morph retargets
  * the running motion (velocity kept, no re-measure). The caller keeps the surface `position: fixed` and clips it
  * (`overflow: hidden`).
@@ -303,8 +322,18 @@ export function morphRectTo(surface: HTMLElement, open: boolean, options: MorphR
   if (!ctl || !ctl.morphing) {
     const from = options.from();
     const to = options.to();
+    const followers = [surface, ...panelFollowers(surface.querySelector<HTMLElement>("[data-morph-expanded]"))];
     if (!ctl) {
-      const self: RectController = { motion: undefined as never, target, from, to, morphing: false, backdrop: options.backdrop ?? null, onSettle: undefined };
+      const self: RectController = {
+        motion: undefined as never,
+        target,
+        from,
+        to,
+        followers,
+        morphing: false,
+        backdrop: options.backdrop ?? null,
+        onSettle: undefined,
+      };
       self.motion = Motion1D({
         value: 1 - target,
         duration: options.duration ?? MORPH_DURATION,
@@ -326,6 +355,7 @@ export function morphRectTo(surface: HTMLElement, open: boolean, options: MorphR
     } else {
       ctl.from = from;
       ctl.to = to;
+      ctl.followers = followers;
       ctl.backdrop = options.backdrop ?? ctl.backdrop;
     }
   }
@@ -353,7 +383,7 @@ export const morphRectProgress = (surface: Element): number | undefined => rectC
 
 function focusPanel(panel: HTMLElement): void {
   const first = panel.querySelector<HTMLElement>("[data-morph-autofocus]") ?? tabbables(panel)[0] ?? panel;
-  first.focus({ preventScroll: true });
+  moveFocus(first);
 }
 
 function trigger(root: HTMLElement): HTMLElement | null {
@@ -448,6 +478,6 @@ export function syncMorph(state: MorphState, root: HTMLElement, open: boolean, m
     if (collapsed) collapsed.inert = false;
     button?.setAttribute("aria-expanded", "false");
     morphTo(root, false, motion);
-    if (wasInside) button?.focus({ preventScroll: true });
+    if (wasInside) moveFocus(button);
   }
 }

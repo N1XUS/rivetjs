@@ -125,3 +125,26 @@ test("text reveal: enabling reduced motion flushes pending text and releases the
   stop();
   assert.equal(change, undefined);
 });
+
+test("text reveal: a source that was replaced before the first run replaces the text on screen", () => {
+  const c = clock();
+  // A page that wakes up: the server drew the old answer, the app has already begun a new one.
+  const target = signal("The old answer");
+  const source = signal("");
+  const stop = chat.followText(source, target, { speed: 20, isStreaming: () => true });
+  assert.equal(target(), "");
+  source.set("New");
+  c.step(50);
+  assert.equal(target(), "N");
+  stop();
+});
+
+test("text reveal: text that arrived before the first run is revealed after what is on screen", () => {
+  const c = clock();
+  const target = signal("Trains");
+  const stop = chat.followText(() => "Trains leave", target, { speed: 20, isStreaming: () => true });
+  assert.equal(target(), "Trains");
+  c.step(50);
+  assert.equal(target(), "Trains ");
+  stop();
+});

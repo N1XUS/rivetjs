@@ -19,6 +19,7 @@ import { appFrames, codeFrame, displayPath, formatDiagnostic, remedyLines, group
 import { runtimeAbiProblem, runtimePackage } from "./abi.ts";
 import { hotModule, sourceStamps } from "./hot.ts";
 import { updateEditorManifest } from "./editor.ts";
+import { parsePeaksId, peaksModule } from "./audio/peaks.ts";
 import { imagesPlugin } from "./images/plugin.ts";
 import { staticIcons } from "./static-icons.ts";
 import { applyMotion, motionContextToken, motionSites, type MotionElementSite, type MotionLowering } from "./static-motion.ts";
@@ -818,6 +819,8 @@ export function _pureAnnotate(id: string, code: string, query = ""): string | nu
   const match = /[/\\]node_modules[/\\]tailwind-variants[/\\]dist[/\\](index|lite|chunk-[\w-]+)\.js$/.exec(id);
   if (!match) return null;
   const file = match[1]!;
+  // A copy in the lite graph (`liteCopy`) is laid out as its original; what it imports becomes a copy again when resolved.
+  query = query.replace(/(?:^|&)rivet-lite(?=&|$)/, "");
   if (file.startsWith("chunk-")) {
     // The state copy and the merge module's helper copies import the merge-side copies (`_MERGE_ONLY`) of the other chunks:
     // statements upstream's `tv` keeps in a shared helper chunk stay out of the merge side's chunk.
@@ -856,7 +859,8 @@ export function _pureAnnotate(id: string, code: string, query = ""): string | nu
  * `api.rivetCompileOptions(server, id)` (e.g. `@rivetjs/i18n/vite`) contribute compile options.
  * With `@rivetjs/devtools` installed, the dev server also serves the DevTools panel under
  * `<base>__rivet/devtools/` and pages load its agent first (`devtools: false` opts out); builds never
- * include it. `images` adds the image plugin (`?image` / `?jsx` imports) and returns both plugins. */
+ * include it. `import peaks, { duration } from "./note.mp3?peaks"` gives the bars of a recording (`mpg123-decoder` for MP3).
+ * `images` adds the image plugin (`?image` / `?jsx` imports) and returns both plugins. */
 export function rivet(options: RivetOptions & ({ images: ImagesConfig | true } | { bridges: BridgeEntry[] })): Plugin[];
 export function rivet(options?: RivetOptions): Plugin;
 export function rivet({
@@ -946,6 +950,25 @@ async function resolveFact(ctx: { resolve: Rollup.PluginContext["resolve"] }, sp
  * `importer` rather than an import of the module graph. Import guards skip these. */
 export const _factsResolve = (specifier: string, importer: string | undefined): boolean =>
   importer !== undefined && factsInFlight.has(importer + "\0" + specifier);
+/** The file a package's private import (`imports` in its package.json) names in a production browser build, or null. */
+const privateImports = new Map<string, Record<string, unknown> | null>();
+export function _browserImport(importer: string, spec: string): string | null {
+  for (let dir = dirname(importer); ; dir = dirname(dir)) {
+    let imports = privateImports.get(dir);
+    if (imports === undefined) {
+      const file = join(dir, "package.json");
+      imports = existsSync(file) ? ((JSON.parse(readFileSync(file, "utf8")) as { imports?: Record<string, unknown> }).imports ?? {}) : null;
+      privateImports.set(dir, imports);
+    }
+    if (imports) {
+      let target = imports[spec];
+      while (target && typeof target === "object")
+        target = Object.entries(target).find(([condition]) => condition === "browser" || condition === "import" || condition === "default")?.[1];
+      return typeof target === "string" && target.startsWith(".") ? resolve(dir, target) : null;
+    }
+    if (dir === dirname(dir)) return null;
+  }
+}
 /** Virtual stylesheet of a module's css`` blocks: `<module path>` + this suffix. */
 export const _STYLE_SUFFIX = ".rivet.css";
 const DEFAULT_LAYERS = "theme, base, components, utilities";
@@ -1079,14 +1102,23 @@ function rivetPlugin(
   // `resume.roots`: modules whose default export is an independent root (the router's generated `Root`).
   const isDerivedRoot = (filename: string): boolean => !!resume?.roots?.some((path) => resolve(root, path) === resolve(filename));
   // Dev: module-local verdicts (`facts-fixpoint.ts`, without the program): boundaries = components with a change source,
-  // own read sites or listeners, closed over the module's own tags; conditional = those without a change source.
+  // own read sites or listeners, or an imported tag, closed over the module's own tags; conditional = those without a
+  // change source.
   const devVerdicts = new Map<string, { source: string; boundaries: string[]; conditional: string[] }>();
   const devVerdict = (filename: string, source: string): { boundaries: string[]; conditional: string[] } => {
     const hit = devVerdicts.get(filename);
     if (hit?.source === source) return hit;
-    const facts = moduleFacts(source, filename, { boundaries: true }).boundaries ?? new Map();
+    const module = moduleFacts(source, filename, { boundaries: true, refs: true });
+    const facts = module.boundaries ?? new Map();
     const marked = new Set<string>();
-    for (const [name, c] of facts) if (c.source || c.interactive || c.listens) marked.add(name);
+    const imported = (tag: string): boolean => {
+      const local = tag.split(".", 1)[0]!;
+      return module.imports.has(local) || !!module.refs?.namespaces.has(local);
+    };
+    // A tag of another module may hold a boundary this module cannot see (`<Card><Beam /></Card>`): its renderer counts as one.
+    // Conditional, so the server drops the record again when nothing below was kept. A tag held in a variable (`<Page />`)
+    // does not count, as in the build: its renderer is no boundary.
+    for (const [name, c] of facts) if (c.source || c.interactive || c.listens || [...c.renders].some(imported)) marked.add(name);
     // Reverse edges (compiler#30): a marked component marks the module's components rendering it, once.
     const renderedBy = new Map<string, string[]>();
     for (const [name, c] of facts)
@@ -1364,6 +1396,40 @@ function rivetPlugin(
     }
     return placed;
   };
+  /**
+   * What a module loads in the browser, whichever build asks: a package's private import (`#server`) may name another file on the
+   * server. Decisions about a page's bytes change what is rendered, so both builds have to come to the same one. A file only the
+   * browser has is read here, with what it imports in turn; all others are in the walked graph.
+   */
+  const browserEdges = async (
+    ctx: Rollup.PluginContext,
+    facts: ReadonlyMap<string, ModuleFacts>,
+    graph: ReadonlyMap<string, ReadonlyMap<string, string>>,
+  ): Promise<(file: string, kind: "statics" | "dynamics") => string[]> => {
+    const own = new Map<string, Map<string, string>>();
+    const read = new Map<string, ModuleFacts>();
+    const pending = [...facts.keys()];
+    const known = new Set(pending);
+    for (let file; (file = pending.pop()) !== undefined;) {
+      const walked = facts.get(file);
+      const f = walked ?? moduleFacts(await sourceOf(ctx, file), file, { refs: true });
+      if (!walked) read.set(file, f);
+      const map = new Map<string, string>();
+      for (const spec of [...f.statics, ...f.dynamics]) {
+        let to = spec.startsWith("#") ? _browserImport(file, spec) : null;
+        if (!to && !walked) {
+          const hit = await resolveFact(ctx, spec, file);
+          to = hit && !hit.external ? hit.id.split("?")[0]! : null;
+        }
+        if (!to) continue;
+        map.set(spec, to);
+        if (!known.has(to) && /\.[cm]?[jt]sx?$/.test(to) && !/[/\\]node_modules[/\\]/.test(to) && existsSync(to)) (known.add(to), pending.push(to));
+      }
+      if (map.size) own.set(file, map);
+    }
+    return (file, kind) =>
+      [...((facts.get(file) ?? read.get(file))?.[kind] ?? [])].flatMap((spec) => own.get(file)?.get(spec) ?? graph.get(file)?.get(spec) ?? []);
+  };
   /** Walk the resume module graph from `resume.modules` (facts with `boundaries`), close the boundary facts over it (`boundaryFacts`; route modules' default exports are independent roots) and keep each module's verdicts. */
   const derivedWalk = async (ctx: Rollup.PluginContext): Promise<void> => {
     const facts = new Map<string, ModuleFacts>(),
@@ -1571,6 +1637,7 @@ function rivetPlugin(
         }
       const proof = verdicts.callSites;
       const staticOf = new Map<string, Set<string>>();
+      const loads = await browserEdges(ctx, facts, graph);
       const lite = litePlan({
         texts,
         facts,
@@ -1587,8 +1654,8 @@ function rivetPlugin(
           ? {}
           : {
               pages: [...routeFiles],
-              edges: (file: string) => [...(facts.get(file)?.statics ?? [])].flatMap((spec) => graph.get(file)?.get(spec) ?? []),
-              dynamicEdges: (file: string) => [...(facts.get(file)?.dynamics ?? [])].flatMap((spec) => graph.get(file)?.get(spec) ?? []),
+              edges: (file: string) => loads(file, "statics"),
+              dynamicEdges: (file: string) => loads(file, "dynamics"),
               packageOf: (file: string) => sourcePackage(file)?.dir ?? null,
               isStatic: (id: string) => {
                 const at = id.lastIndexOf("?");
@@ -2643,6 +2710,18 @@ function rivetPlugin(
       return null;
     },
     async load(id) {
+      // `./note.mp3?peaks`: the bars of a recording, read by the build.
+      if (id.includes("peaks") && id.includes("?") && id[0] !== "\0") {
+        try {
+          const request = parsePeaksId(id);
+          if (request) {
+            this.addWatchFile(request.file);
+            return { code: await peaksModule(request), map: null, moduleSideEffects: false };
+          }
+        } catch (error) {
+          this.error({ message: (error as Error).message, id });
+        }
+      }
       if (id === "\0" + CLASS_REGISTRY || id.startsWith("\0" + CLASS_REGISTRY + ":")) return { code: REGISTRY_SOURCE, moduleSideEffects: false };
       if (id.startsWith("\0" + CLASS_REG) || id.startsWith("\0" + CLASS_FX)) {
         const reg = id.startsWith("\0" + CLASS_REG);

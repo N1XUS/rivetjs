@@ -19,7 +19,7 @@ import { Menu } from "@rivetjs/ui/menu";
   <Menu.Item id="delete" variant="danger">
     Delete
   </Menu.Item>
-</Menu>
+</Menu>;
 ```
 
 ::example{id=menu-standalone}
@@ -39,12 +39,12 @@ import { Menu } from "@rivetjs/ui/menu";
 </Menu>
 ```
 
-| Part | Element | Notes |
-| --- | --- | --- |
-| `Menu` (`Menu.Root`) | `div role="menu"` | `data-slot="menu"`, class `menu`. Takes the cdk Menu props: `onAction`, `selectionMode`, `selectedKeys`, `disabledKeys`, `items` + function child, `renderEmptyState`. |
-| `Menu.Item` | `div role="menuitem"` (or `menuitemradio` / `menuitemcheckbox` with selection) | The [MenuItem](/components/menu-item/) component. |
-| `Menu.ItemIndicator` | `span` | Check mark or dot for selected items. |
-| `Menu.Section` | `section role="group"` | The [MenuSection](/components/menu-section/) component; a `Header` inside names it. |
+| Part                 | Element                                                                        | Notes                                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Menu` (`Menu.Root`) | `div role="menu"`                                                              | `data-slot="menu"`, class `menu`. Takes the cdk Menu props: `onAction`, `selectionMode`, `selectedKeys`, `disabledKeys`, `items` + function child, `renderEmptyState`. |
+| `Menu.Item`          | `div role="menuitem"` (or `menuitemradio` / `menuitemcheckbox` with selection) | The [MenuItem](/components/menu-item/) component.                                                                                                                      |
+| `Menu.ItemIndicator` | `span`                                                                         | Check mark or dot for selected items.                                                                                                                                  |
+| `Menu.Section`       | `section role="group"`                                                         | The [MenuSection](/components/menu-section/) component; a `Header` inside names it.                                                                                    |
 
 A Menu has no background of its own: it is the content of a popover in a Dropdown. A standalone menu goes on a surface (the examples use [Surface](/components/surface/)).
 
@@ -79,13 +79,18 @@ const commands = [
 
 ## Styling Reference
 
-| Class / attribute | Part |
-| --- | --- |
-| `.menu` | Menu root (`data-slot="menu"`); flex column with a small gap and padding. |
-| `.menu [data-slot="separator"]` | A Separator between sections (inset to 94 % width). |
-| `[data-empty]` | Root, when the menu has no items (its `renderEmptyState` shows). |
+| Class / attribute               | Part                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| `.menu`                         | Menu root (`data-slot="menu"`); flex column with a small gap and padding. |
+| `.menu [data-slot="separator"]` | A Separator between sections (inset to 94 % width).                       |
+| `[data-empty]`                  | Root, when the menu has no items (its `renderEmptyState` shows).          |
 
 Item and section classes: [MenuItem](/components/menu-item/#styling-reference), [MenuSection](/components/menu-section/#styling-reference). The full list of menu classes and states is on the [Dropdown](/components/dropdown/#menu-component-classes) page.
+
+### CSS Variables
+
+- `--menu-radius` - Corner of the box the menu fills. Items get it minus the padding. Default: 24 px, like a `Surface` with `rounded-3xl`. A popover sets the corner of its items itself.
+- `--menu-padding` - Space around the items (4 px).
 
 ## API Reference
 

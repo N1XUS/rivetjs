@@ -29,8 +29,8 @@ export function AsynchronousLoading() {
   });
 
   return (
-    <Select class="w-[256px]" placeholder="Select a Pokemon">
-      <Label>Pick a Pokemon</Label>
+    <Select class="w-[256px]" placeholder="Select a Pokémon">
+      <Label>Pick a Pokémon</Label>
       <Select.Trigger>
         <Select.Value />
         <Select.Indicator />

@@ -3,8 +3,10 @@
 // `geometry.test.ts` (child radius = max(parent radius − inset, --r-min)).
 import { Button } from "@rivetjs/ui/button";
 import { Card } from "@rivetjs/ui/card";
+import { ListBox } from "@rivetjs/ui/list-box";
 import { Modal } from "@rivetjs/ui/modal";
 import { Popover } from "@rivetjs/ui/popover";
+import { Surface } from "@rivetjs/ui/surface";
 
 export default function GeometryStories() {
   return (
@@ -22,6 +24,17 @@ export default function GeometryStories() {
         </Button>
         <Button id="g-pill">Pill</Button>
       </Card>
+      <Surface id="g-surface" class="w-[220px] rounded-3xl shadow-surface">
+        <ListBox aria-label="In a surface">
+          <ListBox.Item id="a">Bob</ListBox.Item>
+          <ListBox.Item id="b">Fred</ListBox.Item>
+        </ListBox>
+      </Surface>
+      <Surface id="g-surface-small" class="w-[220px] rounded-2xl shadow-surface [--list-box-radius:var(--radius-2xl)]">
+        <ListBox aria-label="In a smaller corner">
+          <ListBox.Item id="a">Bob</ListBox.Item>
+        </ListBox>
+      </Surface>
       <Popover>
         <Button id="g-po-trigger">Popover</Button>
         <Popover.Content class="max-w-80" dialog={false}>

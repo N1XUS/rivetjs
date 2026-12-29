@@ -1,0 +1,580 @@
+/* -------------------------------------------------------------------------------------------------
+ * CameraTile Component Styles
+ * Block: camera-tile
+ * Elements: __view > (__picture > __frame, __over > (__preview, __lost, __tag > __dot, __caption, __live, __retry), __lid),
+ *   __track > (__marks > __mark, __rail > __needle, __ends, __input, __thumbnail), __row > (__talk > (__icons, __bars > __bar), __cover > __icons), __status
+ * State: [data-away] an earlier moment, [data-held], [data-loading], [data-unanswered], [data-covered="asked" | "true"] on the block;
+ *   [data-shown] on __caption; [data-talking] on __row and __talk, [data-pressed] and [data-state] on __talk, [data-state] on __cover
+ * Variables: --camera-tile-surface, --camera-tile-ratio, --camera-tile-shade (behind words on the picture)
+ * `@rivetjs/cdk/camera-tile` writes data-away, data-held, data-shown, data-pressed, the transforms and the shape of the lid.
+ * -----------------------------------------------------------------------------------------------*/
+
+.camera-tile {
+  @apply flex w-full flex-col gap-3 text-foreground select-none no-highlight;
+
+  --camera-tile-surface: var(--default);
+  --camera-tile-ratio: 4 / 3;
+  --camera-tile-shade: oklch(20% 0.01 250 / 72%);
+
+  -webkit-touch-callout: none;
+}
+
+/* Words on the picture change on every frame: they are laid out in here, and nothing else is. */
+.camera-tile__view {
+  @apply relative isolate w-full overflow-hidden;
+
+  aspect-ratio: var(--camera-tile-ratio);
+  contain: strict;
+  /* What lies in its corners is 32px high, 8px from the edge: 24 = 16 + 8. */
+  border-radius: 24px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  background: var(--camera-tile-surface);
+
+  .camera-tile:is([data-covered], [data-unanswered]) & {
+    cursor: default;
+  }
+}
+
+.camera-tile__picture {
+  @apply absolute inset-0;
+
+  transform-origin: 0 0;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* A `<picture>`, or a player in a wrapper of its own: `data-fill`. */
+  & > :is(picture, [data-fill]) {
+    @apply absolute inset-0 block size-full;
+  }
+
+  & > :is(picture, [data-fill]) :is(img, video, canvas) {
+    @apply size-full object-cover;
+  }
+
+  & > :is(img, video, canvas) {
+    @apply pointer-events-none absolute inset-0 size-full object-cover;
+  }
+
+  /* An earlier picture that is still on its way. */
+  .camera-tile[data-loading][data-away] & {
+    opacity: 0.6;
+  }
+}
+
+.camera-tile__frame {
+  @apply pointer-events-none absolute border-2 border-white opacity-0;
+
+  border-radius: 12px;
+  will-change: transform;
+}
+
+/* Lets the finger through to the picture. */
+.camera-tile__over {
+  @apply pointer-events-none absolute inset-0 text-white;
+
+  /* What can be used in it takes its finger back. */
+  & :where(a, button, input, label, select, textarea, [role="button"], [tabindex]) {
+    pointer-events: auto;
+  }
+}
+
+.camera-tile__preview {
+  @apply absolute inset-0 size-full object-cover opacity-0;
+
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  .camera-tile[data-loading]:not([data-away]) & {
+    @apply opacity-100;
+
+    transition-duration: var(--motion-state-duration);
+  }
+}
+
+.camera-tile__lost {
+  @apply absolute inset-0 opacity-0;
+
+  background: var(--camera-tile-shade);
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  .camera-tile[data-unanswered] & {
+    @apply opacity-100;
+  }
+}
+
+.camera-tile__tag,
+.camera-tile__caption {
+  @apply absolute truncate text-sm leading-5 font-medium tabular-nums;
+
+  left: 8px;
+  max-width: calc(100% - 16px);
+  height: 32px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--camera-tile-shade);
+
+  @variant rtl {
+    right: 8px;
+    left: auto;
+  }
+}
+
+.camera-tile__tag {
+  @apply flex items-center gap-1.5;
+
+  top: 8px;
+  padding-inline-start: 10px;
+
+  & > span {
+    unicode-bidi: plaintext;
+  }
+}
+
+.camera-tile__dot {
+  @apply block size-2 shrink-0 rounded-full;
+
+  background: oklch(78% 0.16 155);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .camera-tile:is([data-away], [data-loading]) & {
+    background: rgb(255 255 255 / 60%);
+  }
+
+  .camera-tile[data-unanswered] & {
+    background: oklch(75% 0.16 18);
+  }
+}
+
+.camera-tile__caption {
+  @apply opacity-0;
+
+  bottom: 8px;
+  unicode-bidi: plaintext;
+  translate: 0 6px;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    translate var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-shown] {
+    @apply opacity-100;
+
+    translate: 0;
+  }
+}
+
+.camera-tile__live {
+  @apply invisible absolute m-0 cursor-pointer appearance-none border-0 bg-transparent p-0 opacity-0 outline-none;
+
+  top: 2px;
+  right: 8px;
+  height: 44px;
+  translate: 10px 0;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    translate var(--motion-enter-duration) var(--motion-enter-ease),
+    visibility var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @variant rtl {
+    right: auto;
+    left: 8px;
+    translate: -10px 0;
+  }
+
+  & > span {
+    @apply grid place-items-center bg-white text-sm font-medium text-black;
+
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 16px;
+    transition: scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:active > span {
+    scale: 0.97;
+  }
+
+  &:focus-visible > span {
+    @apply status-focused;
+  }
+
+  .camera-tile[data-away] .camera-tile__over:not([style*="hidden"]) > & {
+    @apply pointer-events-auto visible opacity-100;
+
+    translate: 0;
+  }
+}
+
+.camera-tile__retry {
+  @apply absolute m-0 cursor-pointer appearance-none border-0 bg-white font-medium text-black outline-none;
+
+  top: 50%;
+  left: 50%;
+  height: 48px;
+  padding: 0 20px;
+  font-size: 15px;
+  border-radius: 24px;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply pointer-events-auto motion-reduce:transition-none;
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &[aria-disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &[data-failed] {
+    animation: camera-tile-no var(--motion-enter-duration) var(--motion-state-ease);
+    @apply motion-reduce:animate-none;
+  }
+
+  &[inert] {
+    @apply opacity-0;
+  }
+}
+
+@keyframes camera-tile-no {
+  20% {
+    translate: -5px 0;
+  }
+
+  45% {
+    translate: 4px 0;
+  }
+
+  70% {
+    translate: -2px 0;
+  }
+}
+
+/* One pixel over the edge: nothing of the picture shines through at the corners. */
+.camera-tile__lid {
+  @apply absolute grid place-content-center justify-items-center gap-2;
+
+  inset: -1px;
+  font-size: 15px;
+  line-height: 20px;
+  background: var(--camera-tile-surface);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* Asked, not done: the picture is still there, and one sees that. */
+  .camera-tile[data-covered="asked"] & {
+    background: color-mix(in oklab, var(--camera-tile-surface) 72%, transparent);
+  }
+
+  & > svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Time goes from left to right in every language. */
+.camera-tile__track {
+  @apply relative cursor-ew-resize rounded-xl;
+
+  height: 56px;
+  direction: ltr;
+  touch-action: pan-y;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &:has(> .camera-tile__input:focus-visible) {
+    @apply status-focused;
+  }
+
+  .camera-tile:is([data-covered], [data-unanswered]) & {
+    cursor: default;
+    opacity: 0.4;
+  }
+}
+
+.camera-tile__marks {
+  @apply absolute inset-x-0 top-0 flex items-center;
+
+  height: 36px;
+}
+
+.camera-tile__mark {
+  @apply block min-w-0 flex-1;
+
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &::before {
+    @apply mx-auto block h-full rounded-full;
+
+    width: 62%;
+    max-width: 4px;
+    content: "";
+    background: var(--muted);
+    opacity: 0.4;
+  }
+
+  &[data-much]::before {
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  /* Under a finger they follow at once. */
+  .camera-tile[data-held] & {
+    transition: none;
+  }
+}
+
+/* The needle is as wide as the track: what is past its end makes no page wider. */
+.camera-tile__rail {
+  @apply pointer-events-none absolute top-0 overflow-hidden;
+
+  inset-inline: -2px;
+  height: 37px;
+}
+
+.camera-tile__needle {
+  @apply absolute inset-y-0;
+
+  inset-inline: 2px;
+
+  &::before {
+    @apply absolute inset-y-0 block rounded-full bg-muted;
+
+    left: -1.5px;
+    width: 3px;
+    content: "";
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .camera-tile[data-held] &::before {
+    @apply bg-accent;
+  }
+}
+
+.camera-tile__ends {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 flex justify-between text-muted tabular-nums;
+
+  font-size: 13px;
+  line-height: 18px;
+
+  & > span {
+    unicode-bidi: plaintext;
+  }
+}
+
+/* Its place comes from `@rivetjs/cdk/camera-tile`, in shares of the track. */
+.camera-tile__track:has(> .camera-tile__thumbnail) {
+  container-type: inline-size;
+}
+
+.camera-tile__thumbnail {
+  @apply pointer-events-none absolute left-0 z-1 opacity-0;
+
+  bottom: calc(100% + 8px);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .camera-tile[data-away]:is([data-held], :has(.camera-tile__input:focus-visible)) & {
+    @apply opacity-100;
+  }
+}
+
+.camera-tile__input {
+  @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}
+
+.camera-tile__row {
+  @apply flex gap-2;
+
+  contain: layout;
+}
+
+.camera-tile__talk,
+.camera-tile__cover {
+  @apply m-0 flex min-w-0 cursor-pointer appearance-none items-center justify-center overflow-hidden border-0 bg-default font-medium whitespace-nowrap text-default-foreground outline-none;
+
+  flex: 1 1 0;
+  gap: 8px;
+  height: 48px;
+  padding: 0 8px;
+  font-size: 15px;
+  border-radius: 24px;
+  transition:
+    flex-grow var(--motion-enter-duration) var(--motion-enter-ease),
+    gap var(--motion-enter-duration) var(--motion-enter-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+
+  &[data-state="unanswered"],
+  &[data-state="failed"] {
+    @apply bg-danger text-danger-foreground;
+  }
+}
+
+.camera-tile__talk {
+  /* Longer words take what they need from the other button. */
+  min-width: min-content;
+  flex-grow: 1.2;
+  touch-action: none;
+
+  &[data-pressed] {
+    background: color-mix(in oklab, var(--accent) 30%, var(--default));
+  }
+
+  &[data-state="asked"] {
+    background: color-mix(in oklab, var(--accent) 45%, var(--default));
+  }
+
+  &[data-state="talking"] {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .camera-tile__row[data-talking] > & {
+    flex-grow: 5;
+  }
+}
+
+.camera-tile__cover {
+  /* Words that find no place next to the icon go to a second line, which is cut off: no half of a word is seen. */
+  flex-wrap: wrap;
+  align-content: flex-start;
+
+  & > .camera-tile__icons {
+    margin-block: 15px;
+  }
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &[data-state="asked"] {
+    background: color-mix(in oklab, var(--accent) 24%, var(--default));
+  }
+
+  & > :last-child {
+    max-width: 160px;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      max-width var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  /* Only its icon is left while somebody talks. */
+  .camera-tile__row[data-talking] > & {
+    flex-wrap: nowrap;
+    gap: 0;
+
+    & > :last-child {
+      @apply opacity-0;
+
+      max-width: 0;
+    }
+  }
+}
+
+.camera-tile__icons {
+  @apply relative block shrink-0;
+
+  width: 18px;
+  height: 18px;
+
+  & > svg,
+  & > [data-icon] > svg {
+    @apply absolute inset-0 size-full;
+  }
+
+  & > [data-icon] {
+    @apply absolute inset-0;
+
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      transform var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  /* One turns away while the other comes. */
+  & > [data-icon="on"],
+  &[data-turned] > [data-icon="off"] {
+    @apply opacity-0;
+
+    transform: scale(0.5) rotate(-40deg);
+  }
+
+  &[data-turned] > [data-icon="on"] {
+    @apply opacity-100;
+
+    transform: none;
+  }
+}
+
+.camera-tile__bars {
+  @apply flex shrink-0 items-center overflow-hidden;
+
+  gap: 3px;
+  width: 0;
+  height: 24px;
+  margin-inline-start: -8px;
+  transition:
+    width var(--motion-enter-duration) var(--motion-enter-ease),
+    margin var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  .camera-tile__row[data-talking] & {
+    width: 117px;
+    margin-inline-start: 0;
+  }
+}
+
+.camera-tile__bar {
+  @apply block shrink-0 rounded-full;
+
+  width: 3px;
+  height: 24px;
+  background: currentcolor;
+  transform: scaleY(0.12);
+}
+
+/* Without a level nothing is heard, only that the line is open: one wave from the middle outwards. */
+[data-state="talking"] > .camera-tile__bars:not([data-level]) > .camera-tile__bar {
+  animation: camera-tile-open 1.4s var(--motion-state-ease) calc(var(--camera-tile-index) * 90ms) infinite;
+  @apply motion-reduce:animate-none;
+}
+
+@keyframes camera-tile-open {
+  30% {
+    transform: scaleY(0.4);
+  }
+
+  60% {
+    transform: scaleY(0.12);
+  }
+}
+
+.camera-tile__status {
+  @apply sr-only;
+}

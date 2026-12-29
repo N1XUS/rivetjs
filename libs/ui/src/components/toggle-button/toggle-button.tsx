@@ -1,15 +1,9 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/toggle-button/toggle-button.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `className` → `class`; `react-aria-components/ToggleButton` → `@rivetjs/cdk/toggle-button` (`render`, two-way `isSelected` signal,
-//   function `class` / `children` with accessor render props); `@heroui/styles` → vendored `styles/`.
-// - `ToggleButtonGroupContext` comes from `../toggle-button-group/toggle-button-group-context.ts` (no cdk `ToggleButtonGroup` import).
-// - Upstream's `(renderProps) => typeof children === "function" ? children(renderProps) : children` wrapper is not needed: the cdk part
-//   resolves function / plain children itself.
-// - Live props (`splitLive` = runtime `splitProps`): `isIconOnly` / `size` / `variant` / `class` and the group's `size` (getter
-//   context field) are read lazily; the composed class is a local (a plain value for cdk `ToggleButton`), so a live one makes the class a render-prop function
-//   (`renderClass`, bound by the cdk element); static props keep the string path.
 import { ToggleButton as ToggleButtonPrimitive } from "@rivetjs/cdk/toggle-button";
-import type { ToggleButtonProps as ToggleButtonPrimitiveProps, ToggleButtonRenderProps } from "@rivetjs/cdk/toggle-button";
+import type {
+  ToggleButtonProps as ToggleButtonPrimitiveProps,
+  ToggleButtonRenderProps,
+} from "@rivetjs/cdk/toggle-button";
 import { useContext } from "@rivetjs/reactivity";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
@@ -19,21 +13,23 @@ import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
 import { ToggleButtonGroupContext } from "../toggle-button-group/toggle-button-group-context.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * ToggleButton Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button: whether it is pressed, how it looks and what happens on a change. */
 interface ToggleButtonRootProps extends ToggleButtonPrimitiveProps, ToggleButtonVariants {}
 
-/** Props that pick the classes; a live one makes the cdk `class` a render-prop function. */
+/** The props that change the class of the button. */
 const STYLE_PROPS = ["class", "isIconOnly", "size", "variant"] as const;
 
+/**
+ * A button that stays pressed until the next press. In a `ToggleButtonGroup` it takes the size of the group.
+ */
 const ToggleButtonRoot = (props: ToggleButtonRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "isIconOnly", "size", "style", "variant"]);
   const groupContext = useContext(ToggleButtonGroupContext);
 
-  // Merge props with precedence: direct props > context props
+  /** The size of the button: its own, else the one of the group around it. */
   const finalSize = () => local.size ?? groupContext?.size;
 
+  /** Our class for the look of the button, without the one of the app. */
   const styles = () =>
     toggleButtonVariants({
       isIconOnly: local.isIconOnly,
@@ -41,11 +37,14 @@ const ToggleButtonRoot = (props: ToggleButtonRootProps): JSX.Element => {
       variant: local.variant,
     });
 
-  // A body const, not inline in the JSX: the compiler registers a const initializer holding a function as a resumable symbol
-  // (re-evaluated on resume with its captures); a call inside the JSX getter would hand cdk an unregistered closure.
-  const classOf = (): string | ((values: ToggleButtonRenderProps) => string) => composeTwRenderProps(local.class as never, styles());
+  // A constant of the body, not inline: the build can send only such a function with a page from the server.
+  /** The class of the button, ours and the app's together. */
+  const classOf = (): string | ((values: ToggleButtonRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, styles());
   const cls =
-    hasLiveProp(props, STYLE_PROPS) || hasLiveProp(groupContext, ["size"]) ? (values: ToggleButtonRenderProps) => renderClass(classOf(), values) : classOf();
+    hasLiveProp(props, STYLE_PROPS) || hasLiveProp(groupContext, ["size"])
+      ? (values: ToggleButtonRenderProps) => renderClass(classOf(), values)
+      : classOf();
 
   return (
     <ToggleButtonPrimitive class={cls} data-slot="toggle-button" style={local.style} {...rest}>
@@ -54,9 +53,6 @@ const ToggleButtonRoot = (props: ToggleButtonRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { ToggleButtonRoot };
 
 export type { ToggleButtonRootProps };

@@ -21,7 +21,7 @@ export function SpinnerSizes() {
       </div>
       <div class="flex flex-col items-center gap-2">
         <Spinner size="xl" />
-        <span class="text-xs text-muted">Extra Large</span>
+        <span class="text-xs text-muted">Extra large</span>
       </div>
     </div>
   );

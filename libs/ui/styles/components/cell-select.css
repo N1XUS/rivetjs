@@ -54,11 +54,12 @@
 /* Default: gray cell for pages */
 .cell-select__trigger--default {
   --cell-select-bg: var(--default);
-  --cell-select-bg-hover: var(--default-hover);
+  --cell-select-bg-hover: --theme(--color-default-hover);
 }
 
 /* Secondary: surface cell inside gray containers */
 .cell-select__trigger--secondary {
+  @apply ground-surface;
   --cell-select-bg: var(--surface);
   --cell-select-bg-hover: var(--surface-hover);
 }
@@ -74,7 +75,7 @@
  * Element: value - end of the row, truncated
  */
 .cell-select__value {
-  @apply ms-auto min-w-0 truncate text-end text-muted;
+  @apply ms-auto min-w-0 truncate text-end text-default-muted;
 
   &[data-placeholder="true"] {
     @apply text-field-placeholder;

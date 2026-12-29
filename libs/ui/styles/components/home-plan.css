@@ -1,0 +1,724 @@
+/* -------------------------------------------------------------------------------------------------
+ * HomePlan Component Styles
+ * Block: home-plan; elements: __picture (first picture, SVG), __canvas, __room, __tag > __text, __device, __marker, __overlay, __back, __controls > (__turn, __view), __live
+ * State: [data-live] the canvas draws; [data-view="flat" | "3d"], [data-room], [data-dragging]; [data-tone], [data-floor-tone]="light" | "dark" what words on
+ * a card or floor of your own color need. `--stand` on a tag: 0 flat, 1 standing.
+ * A house, layers, zoom: __title > (__name, __note), __rail > (__floors > (__mark, __floor-button > __dot), __whole), __floor, __floor-tag, __stairs, __thing,
+ * __marker > __pin, __zoom > (__zoom-button, __zoom-value); [data-floors] how many, [data-large], [data-whole], [data-zoomed]
+ * Colors of yours: --home-plan-card, -floor, -walls, -furniture, -light
+ * -----------------------------------------------------------------------------------------------*/
+
+.home-plan {
+  @apply relative w-full overflow-hidden text-foreground no-highlight;
+
+  --home-plan-card: var(--surface);
+  --home-plan-radius: 24px;
+  /* One unit of the plan on the page: the same sum the canvas does. `cq` is this element. */
+  --unit: min(100cqw / var(--width), (100cqh - var(--bar)) / var(--height));
+
+  /* In the plain form the server writes it: `BAR` of the component. */
+  --bar: 0px;
+
+  height: min(80vw, 340px);
+  container-type: size;
+  border-radius: var(--home-plan-radius);
+  background: var(--home-plan-card);
+  touch-action: pan-y;
+  user-select: none;
+  /* With the canvas, which goes over to new colors in the same time. */
+  transition: background-color var(--duration-slow) ease-in-out;
+  @apply motion-reduce:transition-none;
+
+  &:has(.home-plan__controls) {
+    --bar: 56px;
+  }
+
+  &[data-view="3d"] {
+    cursor: grab;
+  }
+
+  /* `HOUSE_TOP` and `HOUSE_SIDE` of the canvas. */
+  &[data-floors] {
+    --bar: 64px;
+    --side: 60px;
+
+    height: clamp(392px, 104vw, 440px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &[data-floors="1"] {
+    --side: 0px;
+  }
+
+  &[data-large] {
+    --unit: min((100cqw - var(--side, 0px)) / var(--width), (100cqh - var(--bar)) / var(--height));
+    /* The middle of what the rail leaves free. */
+    --middle: calc(50cqw - var(--side, 0px) / 2);
+
+    @variant rtl {
+      --middle: calc(50cqw + var(--side, 0px) / 2);
+    }
+  }
+
+  &[data-zoomed] {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  /* What the picture shows goes under the words at the top. */
+  &[data-large]::before {
+    @apply pointer-events-none absolute inset-x-0 top-0 z-1;
+
+    content: "";
+    height: 92px;
+    background: linear-gradient(var(--home-plan-card) 55%, transparent);
+    opacity: 0;
+    transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[data-floors][data-room]::before,
+  &[data-large][data-zoomed]::before {
+    opacity: 0.94;
+  }
+
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+
+  &[data-tone="light"] {
+    color: #18181b;
+    --home-plan-soft: rgb(24 24 27 / 0.075);
+    --home-plan-quiet: #55555d;
+  }
+
+  &[data-tone="dark"] {
+    color: #f4f4f5;
+    --home-plan-soft: rgb(255 255 255 / 0.09);
+    --home-plan-quiet: #c4c4cc;
+  }
+}
+
+.home-plan__picture {
+  @apply absolute inset-x-0 bottom-0 w-full;
+
+  height: calc(100% - var(--bar));
+
+  .home-plan[data-live] & {
+    display: none;
+  }
+
+  .home-plan[data-large] & {
+    inset-inline-end: var(--side, 0px);
+    width: calc(100% - var(--side, 0px));
+  }
+
+  /* The floor below, seen through the one that is looked at. */
+  &[data-place="below"] {
+    opacity: 0.16;
+    scale: 0.95;
+  }
+
+  [style] {
+    fill: var(--light);
+    stop-color: var(--light);
+  }
+
+  .dark & [style],
+  [data-theme="dark"] & [style] {
+    fill: var(--dark);
+    stop-color: var(--dark);
+  }
+
+  [data-line] {
+    fill: none;
+    stroke: var(--light);
+  }
+
+  .dark & [data-line],
+  [data-theme="dark"] & [data-line] {
+    fill: none;
+    stroke: var(--dark);
+  }
+}
+
+.home-plan__canvas {
+  @apply absolute inset-0 size-full;
+}
+
+.home-plan__room {
+  @apply absolute outline-none;
+
+  cursor: inherit;
+  left: calc(var(--middle, 50cqw) + (var(--left) + 3 - var(--x)) * var(--unit));
+  top: calc(50cqh + var(--bar) / 2 + (var(--top) + 3 - var(--y)) * var(--unit));
+  width: calc((var(--right) - var(--left) - 6) * var(--unit));
+  height: calc((var(--bottom) - var(--top) - 6) * var(--unit));
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* The canvas knows where a room is seen and cuts the button to it. */
+  .home-plan[data-live] & {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, currentColor 5%, transparent);
+    }
+  }
+
+  &:focus-visible {
+    background: color-mix(in srgb, var(--focus) 24%, transparent);
+  }
+}
+
+.home-plan__tag {
+  @apply pointer-events-none absolute z-1 text-start font-semibold whitespace-nowrap;
+
+  --share: var(--stand, 0);
+  left: calc(var(--middle, 50cqw) + (var(--left) - var(--x)) * var(--unit));
+  top: calc(50cqh + var(--bar) / 2 + (var(--top) - var(--y)) * var(--unit));
+  font-size: calc(13px - var(--share) * 1px);
+  line-height: 17px;
+  transform-origin: 0 0;
+  will-change: transform;
+
+  .home-plan[data-live] & {
+    left: 0;
+    top: 0;
+  }
+
+  .home-plan:not([data-live]) &[data-away="true"] {
+    opacity: 0;
+  }
+
+  .home-plan[data-floor-tone="light"] & {
+    color: #18181b;
+    --home-plan-quiet: #4b4b52;
+    --home-plan-pill: rgb(255 255 255 / 0.85);
+  }
+
+  .home-plan[data-floor-tone="dark"] & {
+    color: #f4f4f5;
+    --home-plan-quiet: #c4c4cc;
+    --home-plan-pill: rgb(25 25 28 / 0.8);
+  }
+
+  /* Standing, the name lies on a small plate: the light behind it changes. */
+  &::before {
+    @apply absolute -z-1;
+
+    content: "";
+    inset: -2px -8px;
+    border-radius: 11px;
+    background: var(--home-plan-pill, var(--surface));
+    opacity: var(--share);
+  }
+}
+
+.home-plan__text {
+  @apply absolute font-normal tabular-nums;
+
+  left: 0;
+  top: 17px;
+  color: var(--home-plan-quiet, var(--muted));
+  opacity: calc(1 - var(--share) * 1.6);
+}
+
+.home-plan__device {
+  @apply absolute z-1 grid cursor-pointer place-items-center rounded-full outline-none;
+
+  width: 44px;
+  height: 44px;
+  left: calc(var(--middle, 50cqw) + (var(--left) - var(--x)) * var(--unit));
+  top: calc(50cqh + var(--bar) / 2 + (var(--top) - var(--y)) * var(--unit));
+  transform: translate(-50%, -50%);
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    visibility var(--motion-state-duration);
+  @apply motion-reduce:transition-none;
+
+  .home-plan[data-live] & {
+    left: 0;
+    top: 0;
+  }
+
+  &[data-away="true"] {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+  }
+
+  &:active {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+/* The canvas knows where its place is seen; until then the same sum as for a device. */
+.home-plan__marker {
+  @apply absolute z-1;
+
+  left: calc(var(--middle, 50cqw) + (var(--left) - var(--x)) * var(--unit));
+  top: calc(50cqh + var(--bar) / 2 + (var(--top) - var(--y)) * var(--unit));
+  transform: translate(-50%, -50%);
+
+  .home-plan[data-live] & {
+    left: 0;
+    top: 0;
+  }
+
+  .home-plan:not([data-live]) &[data-away="true"] {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* A floor of the whole house and a thing of a layer are pressed like a room. */
+.home-plan__floor,
+.home-plan__thing {
+  @apply absolute inset-0 size-full outline-none;
+
+  cursor: inherit;
+
+  .home-plan:not([data-live]) &,
+  &[hidden] {
+    display: none;
+  }
+}
+
+.home-plan__floor {
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, currentColor 5%, transparent);
+    }
+  }
+}
+
+.home-plan__thing {
+  cursor: pointer;
+}
+
+.home-plan__floor:focus-visible,
+.home-plan__thing:focus-visible {
+  background: color-mix(in srgb, var(--focus) 24%, transparent);
+}
+
+/* Words on a plate of their own: the light behind them changes. */
+.home-plan__floor-tag,
+.home-plan__pin {
+  @apply relative text-start text-[13px] font-semibold whitespace-nowrap;
+
+  /* Part of the box, not only drawn around it: the script keeps the box inside the card. */
+  padding: 4px 10px;
+  line-height: 17px;
+
+  &::before {
+    @apply absolute -z-1;
+
+    content: "";
+    inset: 0;
+    border-radius: 13px;
+    background: var(--home-plan-pill, color-mix(in srgb, var(--overlay) 95%, transparent));
+    box-shadow: 0 1px 3px light-dark(rgb(24 24 27 / 0.12), rgb(0 0 0 / 0.4));
+  }
+}
+
+.home-plan__pin {
+  @apply z-0 inline-block;
+}
+
+.home-plan__floor-tag {
+  @apply pointer-events-none absolute z-1 flex gap-1.5;
+
+  /* On the middle of the front edge. */
+  left: calc(var(--middle, 50cqw) + (var(--left) - var(--x)) * var(--unit));
+  top: calc(50cqh + var(--bar) / 2 + (var(--top) - var(--y)) * var(--unit) - 10px);
+  transform: translate(-50%, -50%);
+
+  .home-plan[data-live] & {
+    left: 0;
+    top: 0;
+  }
+
+  /* Until the canvas draws, floors stand apart only if the first picture shows them so. */
+  .home-plan:not([data-live]) &[data-away="true"],
+  .home-plan:not([data-live], :has(> [data-place="apart"])) & {
+    visibility: hidden;
+  }
+}
+
+.home-plan__note {
+  @apply font-normal;
+
+  color: var(--home-plan-quiet, var(--muted));
+}
+
+.home-plan__title {
+  @apply pointer-events-none absolute z-2 flex flex-col justify-center whitespace-nowrap;
+
+  top: 12px;
+  inset-inline-start: 16px;
+  height: 44px;
+  width: max-content;
+  transition: translate var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  /* The button that leads back stands there. */
+  .home-plan[data-room]:has(.home-plan__back) & {
+    translate: 48px 0;
+
+    @variant rtl {
+      translate: -48px 0;
+    }
+  }
+
+  .home-plan__name {
+    @apply text-base font-semibold;
+
+    line-height: 20px;
+  }
+
+  .home-plan__note {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+.home-plan__rail {
+  @apply absolute z-2 grid justify-items-center gap-2;
+
+  inset-inline-end: 16px;
+  bottom: 16px;
+}
+
+.home-plan__floors {
+  @apply relative grid cursor-grab;
+
+  /* cdk writes the floor and how far they are apart while they move. */
+  --at: var(--floor, var(--level));
+  --open: clamp(0, var(--apart, var(--whole)), 1);
+
+  width: 50px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--home-plan-soft, var(--default));
+  touch-action: none;
+
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+}
+
+.home-plan__mark {
+  @apply absolute;
+
+  inset-inline: 3px;
+  top: 3px;
+  height: calc(44px * (1 + (var(--count) - 1) * var(--open)));
+  border-radius: 9px;
+  background: var(--segment);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.13);
+  translate: 0 calc((var(--count) - 1 - var(--at)) * 44px * (1 - var(--open)));
+
+  .home-plan[data-tone="light"] & {
+    background: #fff;
+  }
+
+  .home-plan[data-tone="dark"] & {
+    background: rgb(255 255 255 / 0.18);
+  }
+}
+
+.home-plan__floor-button {
+  @apply relative grid cursor-pointer place-items-center text-sm font-medium outline-none;
+
+  height: 44px;
+  border-radius: 9px;
+  color: var(--home-plan-quiet, var(--muted));
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[aria-checked="true"],
+  .home-plan__floors[data-whole] & {
+    color: inherit;
+  }
+
+  .home-plan__floors[data-dragging] & {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.home-plan__dot {
+  @apply pointer-events-none absolute rounded-full;
+
+  top: 9px;
+  inset-inline-end: 9px;
+  width: 6px;
+  height: 6px;
+  background: var(--home-plan-dot, light-dark(#e08a00, #ffc46b));
+  scale: 0;
+  transition:
+    scale var(--motion-enter-duration) var(--motion-enter-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-lit] {
+    scale: 1;
+  }
+
+  &[data-lit="lost"] {
+    background: light-dark(#d6263c, #f4657a);
+  }
+}
+
+.home-plan__whole {
+  @apply relative grid size-11 cursor-pointer place-items-center rounded-full outline-none;
+
+  background: var(--home-plan-soft, var(--default));
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  svg {
+    @apply size-4;
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--home-plan-pressed, var(--accent));
+    color: var(--home-plan-on-pressed, var(--accent-foreground));
+  }
+
+  &:active {
+    scale: 0.94;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.home-plan__stairs {
+  @apply absolute z-1 flex cursor-pointer touch-target items-center gap-1.5 rounded-full text-sm font-medium whitespace-nowrap outline-none;
+
+  height: 36px;
+  padding-inline: 10px 14px;
+  left: calc(var(--middle, 50cqw) + (var(--left) - var(--x)) * var(--unit));
+  top: calc(50cqh + var(--bar) / 2 + (var(--top) - var(--y)) * var(--unit));
+  transform: translate(-50%, -50%);
+  background: var(--home-plan-pill, color-mix(in srgb, var(--overlay) 95%, transparent));
+  box-shadow: 0 1px 4px light-dark(rgb(24 24 27 / 0.18), rgb(0 0 0 / 0.53));
+
+  .home-plan[data-live] & {
+    left: 0;
+    top: 0;
+  }
+
+  .home-plan:not([data-live]) &[data-away="true"] {
+    visibility: hidden;
+  }
+
+  svg {
+    @apply size-4;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.home-plan__zoom {
+  @apply absolute z-2 flex items-center;
+
+  bottom: 16px;
+  inset-inline-start: 16px;
+  height: 52px;
+  padding: 4px;
+  border-radius: 26px;
+  background: var(--home-plan-pill, color-mix(in srgb, var(--overlay) 95%, transparent));
+  box-shadow: 0 1px 5px light-dark(rgb(24 24 27 / 0.18), rgb(0 0 0 / 0.6));
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity var(--motion-exit-duration) var(--motion-enter-ease),
+    translate var(--motion-exit-duration) var(--motion-enter-ease),
+    visibility var(--motion-exit-duration);
+  @apply motion-reduce:transition-none;
+
+  &[data-shown] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: var(--motion-enter-duration);
+  }
+}
+
+.home-plan__zoom-button,
+.home-plan__zoom-value {
+  @apply grid cursor-pointer place-items-center outline-none;
+
+  height: 44px;
+  border-radius: 22px;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--home-plan-soft, var(--default));
+    }
+  }
+
+  &:active {
+    background: var(--home-plan-soft, var(--default));
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.home-plan__zoom-button {
+  width: 44px;
+
+  svg {
+    @apply size-4.5;
+  }
+}
+
+.home-plan__zoom-value {
+  @apply text-base font-semibold;
+
+  min-width: 64px;
+}
+
+.home-plan__overlay {
+  @apply pointer-events-none absolute inset-0 z-2;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.home-plan__back,
+.home-plan__turn {
+  @apply grid size-9 cursor-pointer touch-target place-items-center rounded-full bg-default outline-none;
+
+  background: var(--home-plan-soft, var(--default));
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    translate var(--motion-enter-duration) var(--motion-enter-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  svg {
+    @apply size-4;
+  }
+
+  &:active {
+    scale: 0.94;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.home-plan__back {
+  @apply absolute z-2;
+
+  top: 12px;
+  inset-inline-start: 12px;
+
+  @starting-style {
+    opacity: 0;
+    translate: 8px 0;
+  }
+
+  [dir="rtl"] & svg {
+    scale: -1 1;
+  }
+
+  /* Where its name was. */
+  .home-plan[data-floors] & {
+    top: 16px;
+  }
+}
+
+.home-plan__controls {
+  @apply absolute z-2 flex items-center gap-1.5;
+
+  top: 12px;
+  inset-inline-end: 12px;
+
+  .home-plan[data-floors] & {
+    top: 16px;
+    inset-inline-end: 16px;
+  }
+}
+
+/* On a card of another tone than the page the switch takes the colors of the card. */
+.home-plan__view {
+  .home-plan[data-tone] & {
+    --default: var(--home-plan-soft);
+    --muted: var(--home-plan-quiet);
+  }
+
+  .home-plan[data-tone="light"] & {
+    --foreground: #18181b;
+    --segment-foreground: #18181b;
+    --segment: #fff;
+  }
+
+  .home-plan[data-tone="dark"] & {
+    --foreground: #f4f4f5;
+    --segment-foreground: #f4f4f5;
+    --segment: rgb(255 255 255 / 0.18);
+  }
+}
+
+.home-plan__turn {
+  @apply relative;
+
+  /* There is nothing to turn in a flat plan. */
+  &:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The name of a room needs its place. */
+  .home-plan[data-floors][data-room] & {
+    @container (max-width: 350px) {
+      display: none;
+    }
+  }
+}
+
+.home-plan__live {
+  @apply sr-only;
+}

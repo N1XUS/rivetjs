@@ -12,7 +12,7 @@ Notes:
 
 - `class`, not `className`.
 - `selectedKeys` may be a two-way signal.
-- A live `isDisabled` / `orientation` restyles the group but the cdk reads them once for state, ARIA and keys: re-create the group to change them.
+- `isDisabled` and `orientation` are live: styles, ARIA and arrow keys follow. `selectionMode` is read once.
 
 ## Usage
 
@@ -82,6 +82,16 @@ Use `selectionMode="single"` for mutually exclusive choices or `selectionMode="m
 
 ::example{id=toggle-button-group-selection-mode}
 
+### Motion
+
+The buttons never move, what is chosen does:
+
+- One choice: a mark glides from the old button to the new one, a word takes the chosen colour where the mark covers it.
+- Several: chosen neighbours are one shape. It grows out of a neighbour, meets from both sides, parts in the middle, and turns round when you change your mind on the way.
+- `isDetached`: every button grows and shrinks its own mark.
+
+It works with your own styles: a chosen button is painted by its own `background-color`, frame and corners, and the motion reads them. A chosen button with a gradient, a picture or a shadow changes at once. `isAnimated={false}` or `prefers-reduced-motion`: everything changes at once.
+
 ### Controlled
 
 ::example{id=toggle-button-group-controlled}
@@ -90,8 +100,9 @@ Use `selectionMode="single"` for mutually exclusive choices or `selectionMode="m
 
 - ToggleButtonGroup uses React Context to pass `size` to all child ToggleButton components
 - Each ToggleButton must have a unique `id` prop that corresponds to the keys used in `selectedKeys` / `defaultSelectedKeys`
-- The `isDisabled` prop is handled natively by React Aria and disables all child ToggleButtons — individual buttons can override this by setting `isDisabled={false}`
-- The component automatically handles border radius between buttons
+- `isDisabled` disables every ToggleButton in the group, `isDisabled={false}` on a button does not switch it back on; `isDisabled` on one button disables only that one
+- An attached group paints one track and holds its chosen buttons 3 px inside; chosen neighbours lose the corners between them
+- Heights of the group: 36 px (`sm` 32, `lg` 40), below the `md` breakpoint 40 (36, 44), under a finger 44 (40, 48), and at least 44 px of every button can be hit
 - Add `<ToggleButtonGroup.Separator />` inside each ToggleButton (except the first) to show dividers between buttons
 - Use `disallowEmptySelection` with `selectionMode="single"` to ensure one option is always selected
 
@@ -109,7 +120,10 @@ To customize the ToggleButtonGroup component classes, you can use the `@layer co
 ```css
 @layer components {
   .toggle-button-group {
-    @apply rounded-lg;
+    /* corners of the group; those of the buttons follow */
+    --toggle-button-group-radius: var(--radius-lg);
+    /* how far a chosen button stays inside */
+    --toggle-button-group-padding: 2px;
   }
 
   .toggle-button-group__separator {
@@ -144,6 +158,13 @@ The ToggleButtonGroup component uses these CSS classes ([View source styles](htt
 
 - `.toggle-button-group--detached` - Detached mode (separated buttons with gaps)
 
+#### CSS Variables
+
+- `--toggle-button-group-radius` - Corners of the group (default `var(--radius-3xl)`); buttons take this minus the padding
+- `--toggle-button-group-padding` - Room between the group and a chosen button (default `3px`)
+
+An attached group paints the track itself, its buttons that are not chosen are transparent. For another track give the group a background (`class="bg-surface"`).
+
 ## API Reference
 
 See the [full module API](/api/rivetjs/ui/toggle-button-group/) for every named export and part prop type.
@@ -164,6 +185,7 @@ Inherits from [React Aria ToggleButtonGroup](https://react-aria.adobe.com/Toggle
 | `isDetached`             | `boolean`                    | `false`        | Whether buttons are visually separated with gaps |
 | `fullWidth`              | `boolean`                    | `false`        | Whether the group fills available width          |
 | `isDisabled`             | `boolean`                    | `false`        | Disables all buttons in the group                |
+| `isAnimated`             | `boolean`                    | `true`         | What is chosen moves; `false`: at once           |
 | `class`                  | `string`                     | -              | Additional CSS classes                           |
 
 ### ToggleButtonGroup.Separator

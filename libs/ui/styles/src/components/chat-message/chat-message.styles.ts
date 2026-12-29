@@ -15,6 +15,9 @@ export const chatMessageVariants = tv({
     bubble: "chat-message__bubble",
     content: "chat-message__content",
     meta: "chat-message__meta",
+    quote: "chat-message__quote",
+    quoteAuthor: "chat-message__quote-author",
+    quoteText: "chat-message__quote-text",
     user: "chat-message--user",
   },
 });

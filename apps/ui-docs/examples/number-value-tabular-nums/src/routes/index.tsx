@@ -14,10 +14,10 @@ export function TabularNums() {
       {PRICES.map((price) => (
         <>
           <span class="text-end">
-            <NumberValue value={price} style="currency" currency="USD" />
+            <NumberValue value={price} style="currency" currency="USD" isTabular={false} />
           </span>
           <span class="text-end">
-            <NumberValue value={price} style="currency" currency="USD" isTabular />
+            <NumberValue value={price} style="currency" currency="USD" />
           </span>
         </>
       ))}

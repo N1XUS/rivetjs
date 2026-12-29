@@ -441,7 +441,9 @@ function cells(value: readonly unknown[], at: () => Parent): unknown[] {
         throw error;
       }
     });
-    return (out = signal<unknown>(first));
+    out = signal<unknown>(first);
+    if (DERIVED && branchFns.has(item)) branchFns.add(out);
+    return out;
   });
 }
 function hasAccessor(value: readonly unknown[]): boolean {
@@ -471,26 +473,28 @@ function assign(parent: Parent, value: unknown, slot: Slot, marker: Node | null)
       if (typeof value === "function" || (Array.isArray(value) && hasAccessor(value))) inner = value;
     }
     // Derived builds: a lazily adopted `<For>` (`dom-derived.ts`) keeps the server rows the slot holds.
-    if (
-      inner === null &&
-      !(DERIVED && value !== null && typeof value === "object" && _adoption.keep?.has(value)) &&
-      value !== null &&
-      typeof value === "object"
-    ) {
+    if (inner === null && !(DERIVED && staysPut(value)) && value !== null && typeof value === "object") {
       // A `_for` node list is flat already (its own array, kept as the slot's current: see `_for`'s accessor).
       // Dropped at once: a module-level reference would retain a cleared list's nodes.
       if (value === forNodes) ((nodes = value as Node[]), (forNodes = null));
-      else lists = flatten(Array.isArray(value) ? value : [value], (nodes = []), null);
+      else lists = flatten(Array.isArray(value) && !(DERIVED && keeps(value)) ? value : [value], (nodes = []), null);
     }
   } finally {
     insertionParent = outer;
   }
-  if (DERIVED && value !== null && typeof value === "object" && _adoption.keep?.has(value)) return;
+  if (DERIVED && staysPut(value)) return;
   // Follow the marker, not `parent`: content first bound in a detached fragment (an `Output`, a row) moves with its
   // anchors, and an inner update must insert where the marker is now (`tests/dom-v2-children-browser.test.ts` movedParent).
   if (inner !== null) return nestedAt(parent, inner, slot, marker);
   place(parent, value, nodes, lists, slot, marker);
 }
+/** True for a value the derived runtime asks for its nodes (`_adoption.keep`): a list, a boundary, an `Async`, an island. */
+const keeps = (value: unknown): boolean => value !== null && typeof value === "object" && _adoption.keep?.has(value) === true;
+/**
+ * True for a kept value whose nodes the slot holds already. A boundary's nodes (an array) do so only while its parent
+ * adopts; the same array shown again later is inserted like any other.
+ */
+const staysPut = (value: unknown): boolean => keeps(value) && (_adoption.live === true || !Array.isArray(value));
 // Show an evaluated value in `slot`: a scalar as one text node, else its flattened `nodes` (`lists`: the lists they took).
 function place(parent: Parent, value: unknown, nodes: Node[] | null, lists: unknown[] | null, slot: Slot, marker: Node | null): void {
   // Unwrap a derived lazy snapshot once, before replacement can mutate its DOM range.
@@ -538,11 +542,19 @@ function place(parent: Parent, value: unknown, nodes: Node[] | null, lists: unkn
 function flatten(value: readonly unknown[], nodes: Node[], lists: unknown[] | null): unknown[] | null {
   for (let i = 0; i < value.length; i++) {
     let item = value[i];
+    // A probe run (`live` false) marks a `Show` / `Switch` that shows nothing with a comment: the server wrote its empty
+    // region there, which a `<For>` beside it must not take for a row (SHOW-SLOT). The adopt run's insertion drops it.
+    if (DERIVED && _adoption.live === false && branchFns.has(item as object)) {
+      const at = nodes.length;
+      lists = flatten([(item as () => unknown)()], nodes, lists);
+      if (nodes.length === at) nodes.push(host.doc().createComment(""));
+      continue;
+    }
     while (typeof item === "function") item = (item as () => unknown)();
     if (item == null || item === true || item === false) continue;
     // Derived builds: a lazily adopted list inside an array (or a cell) stands for its server rows.
-    let kept: boolean | undefined = false;
-    if (Array.isArray(item) || (kept = DERIVED && _adoption.keep?.has(item as object))) {
+    let kept = false;
+    if ((kept = DERIVED && keeps(item)) || Array.isArray(item)) {
       const at = nodes.length,
         list = kept || item === forNodes;
       if (item === forNodes) forNodes = null;
@@ -563,7 +575,7 @@ function relisted(current: Node[], lists: unknown[]): Node[] {
   for (let k = lists.length - 3; k >= 0; k -= 3) {
     const at = lists[k] as number,
       list = lists[k + 1] as Node[] | { n(): Node[] };
-    current = current.slice(0, at).concat(Array.isArray(list) ? list : list.n(), current.slice(at + (lists[k + 2] as number)));
+    current = current.slice(0, at).concat("n" in list ? list.n() : list, current.slice(at + (lists[k + 2] as number)));
   }
   return current;
 }
@@ -900,6 +912,8 @@ const NO_NODES: Node[] = [],
 let forNodes: Node[] | null = null;
 // `_for` accessors (and a derived lazy list's): read by the insertion that shows them, never through a cell (`cells`).
 const forFns = new WeakSet<object>();
+// Derived builds: `Show` / `Switch` accessors made by a probe run, and the cells they are read through (`flatten`).
+const branchFns = new WeakSet<object>();
 // Reconcile pass counter shared by every `_for` (row stamps compare against their list's current pass only).
 let forPass = 0;
 /** Push the rows' nodes (a ranged row: its live nodes between its anchors); true when a row is ranged. */
@@ -1231,7 +1245,9 @@ function branches(select: () => Pick, keyed: (i: number) => boolean, content: (i
     current = next;
     return next.value;
   };
-  return () => _untrack1(update, pick());
+  const read = (): unknown => _untrack1(update, pick());
+  if (DERIVED && _adoption.live === false) branchFns.add(read);
+  return read;
 }
 /**
  * Compiler ABI (`<Show>`, also the public `Show`): `children` while `when()` is truthy, else `fallback`; `Show`

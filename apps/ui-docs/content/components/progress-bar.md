@@ -13,7 +13,7 @@ Notes:
 - `class`, not `className`.
 - Value props also accept accessors (a cdk superset).
 - Context `state` fields are accessors, not React snapshot values.
-- SVG / style attributes keep their DOM names (`stroke-dasharray`, `width: 60%`); same output.
+- SVG / style attributes keep their DOM names (`stroke-dasharray`, `--progress-bar-value: 60`).
 
 ## Usage
 
@@ -65,6 +65,14 @@ Use `isIndeterminate` when progress cannot be determined.
 
 ::example{id=progress-bar-indeterminate}
 
+### Failed
+
+`isFailed` stops an indeterminate bar and turns the fill red, at the place it has reached. The words and the way on ("Try again") are yours: see [the upload](/components/progress-circle/#an-upload-that-fails-and-goes-on). Reaching the end needs no prop.
+
+### Motion
+
+Bar and number run on one clock: at 100% the bar is at its end before you take it away. A new value takes over from where the bar is, so many updates a second never queue. A bar that did not know its value goes on from the piece that was running. `isAnimated={false}` changes it at once.
+
 ### Custom Value Scale
 
 Use `minValue`, `maxValue`, and `formatOptions` to customize the value range and display format.
@@ -113,7 +121,7 @@ The ProgressBar component uses these CSS classes ([View source styles](https://g
 - `.progress-bar` - Base container (grid layout)
 - `.progress-bar__output` - Value text display
 - `.progress-bar__track` - Track background
-- `.progress-bar__fill` - Filled portion of the track
+- `.progress-bar__fill` - Filled portion of the track: as wide as the track, moved by `translate` to `--progress-bar-value` (0 to 100)
 
 #### Size Classes
 
@@ -137,17 +145,19 @@ See the [full module API](/api/rivetjs/ui/progress-bar/) for every named export 
 
 Inherits from [React Aria ProgressBar](https://react-spectrum.adobe.com/react-aria/ProgressBar.html).
 
-| Prop              | Type                                                          | Default              | Description                         |
-| ----------------- | ------------------------------------------------------------- | -------------------- | ----------------------------------- |
-| `value`           | `number`                                                      | `0`                  | The current value                   |
-| `minValue`        | `number`                                                      | `0`                  | The minimum value                   |
-| `maxValue`        | `number`                                                      | `100`                | The maximum value                   |
-| `isIndeterminate` | `boolean \| (() => boolean)`                                  | `false`              | Whether progress is indeterminate   |
-| `size`            | `"sm" \| "md" \| "lg"`                                        | `"md"`               | Size of the progress track          |
-| `color`           | `"default" \| "accent" \| "success" \| "warning" \| "danger"` | `"accent"`           | Color of the fill bar               |
-| `formatOptions`   | `Intl.NumberFormatOptions`                                    | `{style: 'percent'}` | Number format for the value display |
-| `valueLabel`      | `Content`                                                     | -                    | Custom value label content          |
-| `children`        | `Content \| (values: ProgressBarRenderProps) => Content`      | -                    | Content or render prop              |
+| Prop              | Type                                                          | Default              | Description                          |
+| ----------------- | ------------------------------------------------------------- | -------------------- | ------------------------------------ |
+| `value`           | `number`                                                      | `0`                  | The current value                    |
+| `minValue`        | `number`                                                      | `0`                  | The minimum value                    |
+| `maxValue`        | `number`                                                      | `100`                | The maximum value                    |
+| `isIndeterminate` | `boolean \| (() => boolean)`                                  | `false`              | Whether progress is indeterminate    |
+| `size`            | `"sm" \| "md" \| "lg"`                                        | `"md"`               | Size of the progress track           |
+| `color`           | `"default" \| "accent" \| "success" \| "warning" \| "danger"` | `"accent"`           | Color of the fill bar                |
+| `isFailed`        | `boolean`                                                     | `false`              | Stopped before the end: red, no loop |
+| `isAnimated`      | `boolean`                                                     | `true`               | Moves to a new value                 |
+| `formatOptions`   | `Intl.NumberFormatOptions`                                    | `{style: 'percent'}` | Number format for the value display  |
+| `valueLabel`      | `Content`                                                     | -                    | Custom value label content           |
+| `children`        | `Content \| (values: ProgressBarRenderProps) => Content`      | -                    | Content or render prop               |
 
 ### Render Props
 

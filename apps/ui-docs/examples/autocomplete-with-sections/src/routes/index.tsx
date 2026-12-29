@@ -31,7 +31,7 @@ export function WithSections() {
           <SearchField autoFocus aria-label="Search countries" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search countries..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>

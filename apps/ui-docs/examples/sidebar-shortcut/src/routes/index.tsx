@@ -1,6 +1,8 @@
 import { Icon } from "@rivetjs/kit/icon";
-import { House, Keyboard } from "lucide";
+import { Anchor, House, Keyboard } from "lucide";
 import { Kbd } from "@rivetjs/ui/kbd";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: keyboard shortcut" };
@@ -8,7 +10,15 @@ export const head = { title: "Sidebar: keyboard shortcut" };
 // #region demo
 export default function SidebarShortcut() {
   return (
-    <Sidebar.Provider toggleShortcut="mod+shift+s">
+    <AppLayout toggleShortcut="mod+shift+s">
+      <Navbar>
+        <Sidebar.Trigger />
+        <Navbar.Brand href="#">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Home</AppLayout.Title>
+      </Navbar>
       <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
@@ -29,18 +39,17 @@ export default function SidebarShortcut() {
           </Sidebar.Group>
         </Sidebar.Content>
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 px-4 text-sm text-muted">
-          <Sidebar.Trigger />
+      <AppLayout.Page class="p-6">
+        <p class="flex items-center gap-2 text-sm text-muted">
           <span>Toggle with</span>
           <Kbd>
             <Kbd.Abbr keyValue="command" />
             <Kbd.Abbr keyValue="shift" />
             <Kbd.Content>S</Kbd.Content>
           </Kbd>
-        </header>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+        </p>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

@@ -1,30 +1,22 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/toast/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the part prop types; `@heroui/styles` → vendored `styles/`.
-import {
-  ToastActionButton,
-  ToastCloseButton,
-  ToastContent,
-  ToastDescription,
-  ToastIndicator,
-  ToastProvider,
-  Toast as ToastRoot,
-  ToastTitle,
-} from "./toast.tsx";
+import { ToastIndicator } from "./indicator.tsx";
+import type { ToastIndicatorProps } from "./indicator.tsx";
+import { ToastActionButton, ToastCloseButton, ToastContent, ToastDescription, ToastTitle } from "./parts.tsx";
 import type {
   ToastActionButtonProps,
   ToastCloseButtonProps,
   ToastContentProps,
   ToastDescriptionProps,
-  ToastIndicatorProps,
-  ToastProps,
-  ToastProviderProps,
   ToastTitleProps,
-} from "./toast.tsx";
-import { ToastQueue, toast, toastQueue } from "./toast-queue.ts";
+} from "./parts.tsx";
+import type { ToastProviderProps } from "./provider-props.ts";
+import { ToastProvider } from "./provider.tsx";
+import { toast, toastQueue } from "./toast-function.ts";
+import { ToastQueue } from "./toast-queue.ts";
+import { Toast as ToastRoot } from "./toast.tsx";
+import type { ToastProps } from "./toast.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A short message that comes in at the edge of the screen and goes by itself. */
 export const Toast = Object.assign(ToastRoot, {
   Provider: ToastProvider,
   Content: ToastContent,
@@ -37,6 +29,7 @@ export const Toast = Object.assign(ToastRoot, {
   toast,
 });
 
+/** The props of all parts by name, such as `Toast["ProviderProps"]`. */
 export type Toast = {
   Props: ToastProps;
   ProviderProps: ToastProviderProps;
@@ -48,37 +41,25 @@ export type Toast = {
   CloseButtonProps: ToastCloseButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { ToastProvider, ToastContent, ToastIndicator, ToastTitle, ToastDescription, ToastActionButton, ToastCloseButton };
-
+export { toastVariants } from "../../../styles/src/components/toast/index.ts";
+export type { ToastVariants } from "../../../styles/src/components/toast/index.ts";
+export {
+  DEFAULT_EXIT_DURATION,
+  DEFAULT_GAP,
+  DEFAULT_HOTKEY,
+  DEFAULT_MAX_VISIBLE_TOAST,
+  DEFAULT_TOAST_TIMEOUT,
+} from "./constants.ts";
+export { ToastActionButton, ToastCloseButton, ToastContent, ToastDescription, ToastTitle } from "./parts.tsx";
+export { ToastIndicator, ToastProvider, ToastQueue, toast, toastQueue };
 export type {
   ToastActionButtonProps,
   ToastCloseButtonProps,
-  ToastProviderProps,
   ToastContentProps,
   ToastDescriptionProps,
   ToastIndicatorProps,
   ToastProps,
+  ToastProviderProps,
   ToastTitleProps,
-} from "./toast.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
-export { toastVariants } from "../../../styles/src/components/toast/index.ts";
-
-export type { ToastVariants } from "../../../styles/src/components/toast/index.ts";
-
-/* -------------------------------------------------------------------------------------------------
- * Utilities
- * -----------------------------------------------------------------------------------------------*/
-export { ToastQueue, toast, toastQueue };
-
-/* -------------------------------------------------------------------------------------------------
- * Constants
- * -----------------------------------------------------------------------------------------------*/
-export { DEFAULT_EXIT_DURATION, DEFAULT_GAP, DEFAULT_HOTKEY, DEFAULT_MAX_VISIBLE_TOAST, DEFAULT_TOAST_TIMEOUT } from "./constants.ts";
-
-export type { ToastOptions, ToastContentValue, ToastPromiseOptions, ToastQueueOptions } from "./toast-queue.ts";
+};
+export type { ToastContentValue, ToastOptions, ToastPromiseOptions, ToastQueueOptions } from "./types.ts";

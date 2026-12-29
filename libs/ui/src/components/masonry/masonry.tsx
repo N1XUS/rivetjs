@@ -1,9 +1,3 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no masonry / bento grid). Masonry (Pinterest
-// columns) and Bento (span tiles) in the HeroUI visual language: rounded item surfaces, accent focus ring, selected
-// ring, loader + empty state slots; Rivet-authored styles on HeroUI tokens (`styles/components/masonry.css`).
-// - Behaviour, placement and resumability = `@rivetjs/cdk/masonry` (server-exact inline CSS, measured / virtualized
-//   modes, RA GridList keys + selection): each component here is the cdk component with the BEM classes of its slots.
-// - Data-driven like the cdk: `items` + a render function child; put any ui component (Card, image, …) in it.
 import {
   Bento as CdkBento,
   Masonry as CdkMasonry,
@@ -17,29 +11,38 @@ import { bentoVariants, masonryVariants } from "../../../styles/src/components/m
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 
-/** Module-level slots (tv slot functions are pure; no variants). */
 const masonrySlots = masonryVariants();
 const bentoSlots = bentoVariants();
 
+/** A class for all items, or a function that gives each item one from its state. */
 type ItemClass = string | ((state: MasonryItemState) => string | undefined) | undefined;
 
-type SlotFn = (options?: { class?: string | undefined }) => string;
+/** Gives the class of a part, joined with one of the app. */
+type SlotFn = (options?: {
+  /** The class of the app, which wins over ours. */
+  class?: string | undefined;
+}) => string;
 
 // @rivet-class-join itemClassOf(1)
-/** The item slot class merged with the user's `itemClass` (string, or a per-item function → one per item). */
+/** The class of an item, ours and the app's together. A function of the app is asked for every item. */
 function itemClassOf(slot: SlotFn, user: ItemClass): ItemClass {
   if (typeof user !== "function") return composeSlotClassName(slot, user);
-  const compose = { fn: (state: MasonryItemState) => slot({ class: user(state) }) };
+  const compose = {
+    /** The class of one item, from its state. */
+    fn: (state: MasonryItemState) => slot({ class: user(state) }),
+  };
   return compose.fn;
 }
 
 const CLASS_KEYS = ["class", "gridClass", "itemClass", "loaderClass", "emptyClass"] as const;
 
-/* -------------------------------------------------------------------------------------------------
- * Masonry
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the columns, those of the cdk `Masonry`: the items, how many columns, and the space between. */
 type MasonryProps<T> = CdkMasonryProps<T>;
 
+/**
+ * Items of different heights in columns of the same width, or in rows that fill the width. The child draws
+ * one item.
+ */
 function Masonry<T>(props: MasonryProps<T>): JSX.Element {
   const [local, rest] = splitLive(props, CLASS_KEYS);
   return (
@@ -55,11 +58,13 @@ function Masonry<T>(props: MasonryProps<T>): JSX.Element {
   );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * Bento
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the grid of tiles, those of the cdk `Bento`: the items and how many cells each one takes. */
 type BentoProps<T> = CdkBentoProps<T>;
 
+/**
+ * Tiles of different sizes in one grid, each over as many columns and rows as you say. The child draws one
+ * tile.
+ */
 function Bento<T>(props: BentoProps<T>): JSX.Element {
   const [local, rest] = splitLive(props, CLASS_KEYS);
   return (
@@ -75,8 +80,5 @@ function Bento<T>(props: BentoProps<T>): JSX.Element {
   );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { Masonry, Bento };
 export type { MasonryProps, BentoProps };

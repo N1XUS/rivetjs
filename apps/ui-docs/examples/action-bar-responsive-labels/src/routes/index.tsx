@@ -17,9 +17,9 @@ const TASKS = [
   { id: 3, title: "Record demo video", owner: "Noor" },
 ];
 
-function RowCheckbox(props: { label: string }) {
+function RowCheckbox(props: { label: string; variant?: "primary" | "secondary" }) {
   return (
-    <Checkbox aria-label={props.label} slot="selection">
+    <Checkbox aria-label={props.label} slot="selection" variant={props.variant}>
       <Checkbox.Content>
         <Checkbox.Control>
           <Checkbox.Indicator />
@@ -51,7 +51,7 @@ export function ResponsiveLabels() {
               {TASKS.map((task) => (
                 <Table.Row id={task.id}>
                   <Table.Cell class="pe-0">
-                    <RowCheckbox label={`Select ${task.title}`} />
+                    <RowCheckbox label={`Select ${task.title}`} variant="secondary" />
                   </Table.Cell>
                   <Table.Cell>{task.title}</Table.Cell>
                   <Table.Cell>{task.owner}</Table.Cell>

@@ -10,7 +10,7 @@ export const head = { title: "RadioButtonGroup: Subscription Plans" };
 // #region demo
 export function SubscriptionPlans() {
   return (
-    <RadioButtonGroup class="w-[30rem] flex-col" defaultValue="pro">
+    <RadioButtonGroup class="w-[30rem]" defaultValue="pro" layout="block">
       <Label>Plan</Label>
       <RadioButtonGroup.Item value="starter">
         <RadioButtonGroup.Indicator />

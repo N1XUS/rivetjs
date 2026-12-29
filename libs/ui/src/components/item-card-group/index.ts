@@ -1,11 +1,17 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): item cards as a list or grid; feature set inspired by commercial UI kits' public
-// Item Card Group docs, independent implementation (see `item-card-group.tsx`).
-import { ItemCardGroupDescription, ItemCardGroupHeader, ItemCardGroupRoot, ItemCardGroupTitle } from "./item-card-group.tsx";
-import type { ItemCardGroupDescriptionProps, ItemCardGroupHeaderProps, ItemCardGroupRootProps, ItemCardGroupTitleProps } from "./item-card-group.tsx";
+import {
+  ItemCardGroupDescription,
+  ItemCardGroupHeader,
+  ItemCardGroupRoot,
+  ItemCardGroupTitle,
+} from "./item-card-group.tsx";
+import type {
+  ItemCardGroupDescriptionProps,
+  ItemCardGroupHeaderProps,
+  ItemCardGroupRootProps,
+  ItemCardGroupTitleProps,
+} from "./item-card-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Several `ItemCard`s together, as rows on one surface or as a grid. */
 export const ItemCardGroup = Object.assign(ItemCardGroupRoot, {
   Root: ItemCardGroupRoot,
   Header: ItemCardGroupHeader,
@@ -13,6 +19,7 @@ export const ItemCardGroup = Object.assign(ItemCardGroupRoot, {
   Description: ItemCardGroupDescription,
 });
 
+/** The props of all parts by name, such as `ItemCardGroup["TitleProps"]`. */
 export type ItemCardGroup = {
   Props: ItemCardGroupRootProps;
   RootProps: ItemCardGroupRootProps;
@@ -21,10 +28,12 @@ export type ItemCardGroup = {
   DescriptionProps: ItemCardGroupDescriptionProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { ItemCardGroupRoot, ItemCardGroupHeader, ItemCardGroupTitle, ItemCardGroupDescription } from "./item-card-group.tsx";
+export {
+  ItemCardGroupRoot,
+  ItemCardGroupHeader,
+  ItemCardGroupTitle,
+  ItemCardGroupDescription,
+} from "./item-card-group.tsx";
 export type {
   ItemCardGroupRootProps,
   ItemCardGroupRootProps as ItemCardGroupProps,
@@ -34,9 +43,6 @@ export type {
   ItemCardGroupDescriptionProps,
 } from "./item-card-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { itemCardGroupVariants } from "../../../styles/src/components/item-card-group/index.ts";
 
 export type { ItemCardGroupVariants } from "../../../styles/src/components/item-card-group/index.ts";

@@ -1,5 +1,4 @@
-// Server-target suite: `ChainOfThought` SSR (Rivet-authored; feature set inspired by HeroUI Pro's public ChainOfThought
-// docs): disclosure root + streaming flag, shimmer label, steps list with statuses.
+// `ChainOfThought` as the server sends it.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { renderToString } from "@rivetjs/runtime/testing/server";
@@ -34,5 +33,18 @@ test("chain-of-thought SSR", async () => {
     </ChainOfThought>
   ));
   assert.doesNotMatch(idle, /data-streaming=/);
+  const counted = await renderToString(() => (
+    <ChainOfThought>
+      <ChainOfThought.Trigger label="Thought for" duration={5400} />
+    </ChainOfThought>
+  ));
+  assert.match(counted, /Thought for<\/span>/);
+  assert.match(counted, /chain-of-thought-duration"[^>]*>5 s</);
+  const begun = await renderToString(() => (
+    <ChainOfThought>
+      <ChainOfThought.Trigger label="Thinking" duration={400} />
+    </ChainOfThought>
+  ));
+  assert.match(begun, /chain-of-thought-duration"[^>]*></);
   assert.match(idle, /aria-expanded="false"/);
 });

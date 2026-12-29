@@ -113,6 +113,8 @@ import type { Key, Selection } from "@rivetjs/cdk/collections/types";
 | `autoFocus` | `boolean \| "first" \| "last"` | none | |
 | `direction`, `locale` | | from the document | Rivet: reading direction of the arrow keys; typeahead collator / chevron label locale. |
 | `dragAndDropHooks` | `DragAndDropHooks` | none | From [`useDragAndDrop`](#drag-and-drop) (`@rivetjs/cdk/dnd`): rows become draggable and / or the tree a drop target. Root `data-allows-dragging` / `data-drop-target`. |
+| `beforeRowsChange` | `(change: RowsChange) => void` | none | Called right before the rows change (a folder opens, items come or go), for [list motion](../foundations/list-motion.md). Sections and virtualized trees included. |
+| `rowMark` | `RowMark` | none | One mark under the pointer ([row mark](../foundations/row-mark.md)): `(tree) => attachRowMark(tree, { rows: '[role="row"][data-key]' })`. |
 | `renderEmptyState` | `(props: TreeEmptyStateRenderProps) => content` | none | Shown while the tree has no rows. |
 | `class`, `style` | value or `(props: TreeRenderProps) => value` | `rv-Tree` | |
 | `render` | `(props, renderProps) => element` | none | Replaces the default `<div>` of `Tree`; see [Render](#render). |

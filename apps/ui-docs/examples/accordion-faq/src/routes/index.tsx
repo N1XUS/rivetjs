@@ -49,8 +49,8 @@ export function FAQ() {
   return (
     <div class="flex w-full flex-col gap-6">
       <div class="flex flex-col gap-1">
-        <h2 class="text-2xl font-bold">Frequently Asked Questions</h2>
-        <p class="mb-4 text-lg font-medium text-muted">Everything you need to know about licensing and usage.</p>
+        <h2 class="text-2xl font-bold">Questions and answers</h2>
+        <p class="mb-4 text-lg font-medium text-muted">Orders, licences and support</p>
       </div>
       {categories.map((category) => (
         <div>

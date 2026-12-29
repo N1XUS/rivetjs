@@ -2,8 +2,8 @@
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { AvatarGroup } from "@rivetjs/ui/avatar-group";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
+import omarPhoto from "../assets/avatar-person-3.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
 
 export const head = { title: "AvatarGroup: Overlap" };
 
@@ -23,18 +23,18 @@ function DemoGroup(props: { overlap: "clip" | "ring" }) {
   return (
     <AvatarGroup overlap={props.overlap} size="lg">
       <Avatar>
-        <Avatar.Image alt="John" src={avatarBlueImage.src} />
-        <Avatar.Fallback>JD</Avatar.Fallback>
+        <Avatar.Image alt="Omar Haddad" src={omarPhoto.src} />
+        <Avatar.Fallback name="Omar Haddad" />
       </Avatar>
       <Avatar>
-        <Avatar.Fallback>AB</Avatar.Fallback>
+        <Avatar.Fallback name="Ines Halloran" />
       </Avatar>
       <Avatar>
-        <Avatar.Image alt="Emily" src={avatarPurpleImage.src} />
-        <Avatar.Fallback>EC</Avatar.Fallback>
+        <Avatar.Image alt="Nadia Cole" src={nadiaPhoto.src} />
+        <Avatar.Fallback name="Nadia Cole" />
       </Avatar>
       <Avatar>
-        <Avatar.Fallback>SM</Avatar.Fallback>
+        <Avatar.Fallback name="Tomás Ortega" />
       </Avatar>
       <AvatarGroup.Count>+2</AvatarGroup.Count>
     </AvatarGroup>

@@ -43,12 +43,22 @@
 
   .meter .meter__fill {
     border-radius: calc(var(--radius) * .5);
-    background-color: var(--meter-fill);
+    --meter-dir: 1;
+    width: 100%;
     height: 100%;
-    transition: width var(--motion-indicator-duration) var(--motion-indicator-ease);
+    translate: calc((var(--meter-value, 0) - 100) * 1% * var(--meter-dir));
+    background-color: var(--meter-fill);
     inset-inline-start: calc(var(--spacing, .25rem) * 0);
     position: absolute;
     top: 0;
+  }
+
+  .meter .meter__fill:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    --meter-dir: -1;
+  }
+
+  .meter .meter__fill {
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
   }
 
   .meter .meter__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .meter .meter__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .meter .meter__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {

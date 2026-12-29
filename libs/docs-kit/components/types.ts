@@ -69,7 +69,7 @@ export interface ExampleFile {
  * What `<Example>` renders (ZERO Z9): a generated page's `virtual:docs/examples?ids=…` module carries only these fields,
  * not the manifest's summary / tags / status / pages / test steps / usedOn (`vite.ts` `VIEW_FIELDS`, same list).
  */
-export type ExampleView = Pick<ExampleData, "title" | "height" | "auto" | "phone" | "codeOnly" | "files">;
+export type ExampleView = Pick<ExampleData, "title" | "height" | "auto" | "phone" | "codeOnly" | "page" | "files">;
 export interface ExampleMeasure {
   /** Inline script + state bytes in the HTML (before any request). */
   inlineBytes: number;
@@ -98,6 +98,8 @@ export interface ExampleData {
   codeOnly?: string;
   /** Live examples: their frame page sub-paths (`""` = `/examples/<id>/frame/`). */
   pages?: string[];
+  /** The route of the site the frame shows instead of `/examples/<id>/frame/` (`frame.page`). */
+  page?: string;
   /** Shown files (code tabs). */
   files: ExampleFile[];
   /** Steps the build runs in Chromium against the frame page (`define.ts` `Step`). */

@@ -13,6 +13,7 @@ Notes:
 - `class`, not `className`. `isOpen` on `Modal.Backdrop` (or the root) takes a signal (two-way: dismissing writes `false` back) or a read-only accessor with `onOpenChange`.
 - `useOverlayState()` (from `@rivetjs/ui`) returns `isOpen` as an accessor (`state.isOpen()`), plus `open` / `close` / `toggle` / `setOpen`; pass the state to the root with `state={state}`.
 - The modal renders in Rivet's div overlay layer (no native `<dialog>` / top layer); an open modal is in the server HTML.
+- The dialog comes out of what was pressed and goes back into it. Close it halfway and it turns round from where it is. Opened by code it rises a little; open from the start, it is simply there.
 - `UNSTABLE_portalContainer` is not supported: wrap the modal in the cdk `PortalProvider` with a `container` (selector, element or accessor) instead.
 - `Modal.Content` (Rivet addition) = `Modal.Backdrop` + `Modal.Container` + `Modal.Dialog` + a `Modal.CloseTrigger`, same markup: `backdrop` is the Backdrop `variant`, the overlay props (`isOpen`, `isDismissable`, …) go to the Backdrop, `placement` / `scroll` / `size` to the Container, `class` and the rest to the Dialog; `closeButton={false}` drops the close button. Use the explicit parts to style the backdrop or container (`class` on them).
 - `Modal.Header` wraps string children in a `Modal.Heading` (Rivet addition): `<Modal.Header>Welcome</Modal.Header>` labels the dialog.
@@ -91,6 +92,14 @@ Additional exported parts: `Modal.Root`.
 
 ::example{id=modal-with-form}
 
+### Becoming a New Row
+
+What a dialog has made can take over from it: `close({ into })` names the element, and the dialog closes into that instead of going back to its button. Give a function when the element is not in the page yet. It fades in where it stands while the dialog closes onto it.
+
+::example{id=modal-invite}
+
+While the request is out, nothing closes the dialog: `isDismissable={false}`, `isKeyboardDismissDisabled` and a disabled Cancel. When it fails, what was typed stays, the reason appears under the field and the dialog grows by that line. The button is an [ActionButton](action-button.md).
+
 ### Custom Trigger
 
 ::example{id=modal-custom-trigger}
@@ -113,7 +122,17 @@ Additional exported parts: `Modal.Root`.
 
 ### Custom Animations
 
+Your own CSS animation or transition on `Modal.Backdrop`, `Modal.Container` or `Modal.Dialog` replaces the motion, on the way in and on the way out.
+
 ::example{id=modal-custom-animations}
+
+### Without Motion
+
+`isAnimated={false}` on `Modal.Backdrop` or `Modal.Content` keeps a plain CSS fade. With reduced motion set in the system there is only a 100 ms fade either way.
+
+### Opened by Code
+
+A dialog that is opened by a signal does not know where it belongs. Tell it with `origin={() => element}`: the row or the button it is about. It is asked again when the dialog closes; without an element the dialog rises 8 px as it fades in. The [AlertDialog that deletes a row](alert-dialog.md#deleting-a-row) does this.
 
 ### Custom Portal
 
@@ -192,6 +211,7 @@ The component supports these interactive states:
 - **Focus**: `:focus-visible` or `[data-focus-visible="true"]` - Applied to trigger, dialog, and close button
 - **Hover**: `:hover` or `[data-hovered="true"]` - Applied to close button on hover
 - **Active**: `:active` or `[data-pressed="true"]` - Applied to close button when pressed
+- **Moved by script**: `[data-motion]` - On the backdrop and the container, unless `isAnimated={false}` or your own animation is used
 - **Entering**: `[data-entering]` - Applied during modal opening animation
 - **Exiting**: `[data-exiting]` - Applied during modal closing animation
 - **Placement**: `[data-placement="*"]` - Applied based on modal position (auto, top, center, bottom)
@@ -223,6 +243,8 @@ See the [full module API](/api/rivetjs/ui/modal/) for every named export and par
 | `isKeyboardDismissDisabled` | `boolean`                                     | `false`    | Disable ESC key to close                    |
 | `isOpen`                    | `boolean \| Signal<boolean> \| () => boolean` | -          | Controlled open state (a signal is two-way) |
 | `onOpenChange`              | `(isOpen: boolean) => void`                   | -          | Open state change handler                   |
+| `isAnimated`                | `boolean`                                     | `true`     | Out of what was pressed; `false`: a CSS fade |
+| `origin`                    | `() => Element \| null`                       | -          | What it comes out of when opened by code    |
 | `class`                     | `string \| (values) => string`                | -          | Backdrop CSS classes                        |
 
 ### Modal.Container
@@ -260,6 +282,8 @@ Rivet addition: `Modal.Backdrop` + `Modal.Container` + `Modal.Dialog` (+ `Modal.
 | `onOpenChange`              | `(isOpen: boolean) => void`                         | -          | Open state change handler                           |
 | `isDismissable`             | `boolean`                                           | `true`     | Close on backdrop click                             |
 | `isKeyboardDismissDisabled` | `boolean`                                           | `false`    | Disable ESC key to close                            |
+| `isAnimated`                | `boolean`                                           | `true`     | Out of what was pressed; `false`: a CSS fade        |
+| `origin`                    | `() => Element \| null`                             | -          | What it comes out of when opened by code            |
 | `class`                     | `string`                                            | -          | Dialog CSS classes                                  |
 | `children`                  | `Content \| ({close}) => Content`                   | -          | Dialog content or render function                   |
 

@@ -1,21 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/avatar/avatar.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `@radix-ui/react-avatar` → the in-tree signal port `../../vendor/radix-avatar/avatar-primitive.tsx`.
-// - `AvatarContext` carries plain data `{ color, size, variant }` (defaulted; `variant: null` = none) instead of the tv `slots` object:
-//   resumable token `rv-ui-avatar`, default `{}` (= outside an `Avatar`); parts look the slots up in a module-level memo (`slotsFor`,
-//   key `${color}|${size}|${variant}`). The root element is built inside the provider (Rivet JSX is eager).
-// - `AvatarGroupContext` / `AVATAR_GROUP_CHILD` come from `../avatar-group/avatar-group-context.ts`. Upstream reads the group
-//   context only for the group's cloned direct children (`AVATAR_GROUP_CHILD: true`); Rivet has no clone: every Avatar under an
-//   `AvatarGroup` reads it and registers with the group (`register()` / `isVisible(id)`: `max` truncation without `Children`),
-//   `{ [AVATAR_GROUP_CHILD]: false }` opts out (the group's `Count`). A registered Avatar renders through a `computed` visibility
-//   (a `Show`: re-created only when it crosses `max`).
-// - Image: no SSR `<img>` (radix: status `idle` until the client probe loads it); the fallback is the server markup. `src` /
-//   `crossOrigin` / `referrerPolicy` pass through as value or accessor (the primitive re-probes on change).
-// - `Avatar.Image` `asChild` (radix Slot: a custom image component as the child, e.g. Next.js `<Image>`) → `render={(props) =>
-//   <MyImage {...props} />}` (the primitive's `render`, called with the image attributes incl. `src` and the slot class).
-// - Live props: parts read props lazily (`splitLive` = runtime `splitProps`, never a destructure); the context value's fields are
-//   getters over the root's props (+ the group context), parts read it inside their class binding, so a changed `color` / `size` /
-//   `variant` / `class` updates in place.
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider, Show } from "@rivetjs/runtime/dom";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -27,47 +10,73 @@ import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 
 import { AVATAR_GROUP_CHILD, AvatarGroupContext } from "../avatar-group/avatar-group-context.ts";
+import { initialsOf } from "./initials.ts";
+import { nameColors, type AvatarPalette } from "./name-colors.ts";
+import type { StyleProp } from "../../utils/part-props.ts";
 
-/* ------------------------------------------------------------------------------------------------
- * Avatar Context
- * --------------------------------------------------------------------------------------------- */
+/** What the avatar shares with picture and fallback. Empty for parts that stand outside of an `Avatar`. */
 interface AvatarContext {
+  /** The color of the letters while there is no picture. */
   color?: AvatarVariants["color"];
+  /** How large the avatar is, which also sets the size of the letters. */
   size?: AvatarVariants["size"];
-  /** `null`: no variant (avatarVariants has no default variant). */
+  /** How the fallback is filled: tinted with `soft`, neutral with `null`. */
   variant?: AvatarVariants["variant"] | null;
 }
 
+/** Connects the avatar with picture and fallback. */
 const AvatarContext = createContext<AvatarContext>({});
 
+/** The functions that give the class of each part. */
 type AvatarSlots = ReturnType<typeof avatarVariants>;
 
-/** Module-level memo per `color|size|variant` (tv slot functions are pure). */
 const SLOTS: Record<string, AvatarSlots> = {};
-const slotsFor = (color: AvatarVariants["color"], size: AvatarVariants["size"], variant: AvatarVariants["variant"] | null | undefined): AvatarSlots =>
-  (SLOTS[`${color}|${size}|${variant ?? "none"}`] ??= avatarVariants({ color, size, variant: variant ?? undefined }));
+/** The classes of all parts for one look, made once. */
+const slotsFor = (
+  color: AvatarVariants["color"],
+  size: AvatarVariants["size"],
+  variant: AvatarVariants["variant"] | null | undefined,
+): AvatarSlots =>
+  (SLOTS[`${color}|${size}|${variant ?? "none"}`] ??= avatarVariants({
+    color,
+    size,
+    variant: variant ?? undefined,
+  }));
 
-/** Upstream `use(AvatarContext).slots`: `undefined` outside an `Avatar`. Read inside the part's class binding (live getters). */
+/**
+ * The classes for a part, `undefined` outside of an `Avatar`. Read in the class of the part, so that a new
+ * look reaches it.
+ */
 const slotsOf = (context: AvatarContext): AvatarSlots | undefined => {
   const size = context.size;
   return size === undefined ? undefined : slotsFor(context.color, size, context.variant);
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Avatar Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the avatar, the frame around picture and fallback. */
 interface AvatarRootProps extends Omit<AvatarPrimitive.RootProps, "color" | "class">, AvatarVariants {
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /**
+   * `false` keeps the avatar out of the `AvatarGroup` around it: it takes no look from the group and is not
+   * counted.
+   */
   [AVATAR_GROUP_CHILD]?: boolean;
 }
 
+/** The frame around picture and fallback. In an `AvatarGroup` it takes the look of the group. */
 const AvatarRoot = (props: AvatarRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "color", "size", "variant", AVATAR_GROUP_CHILD]);
-  // Upstream: only direct children of AvatarGroup (cloned with the marker). Rivet: every Avatar under a group unless opted out.
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "color",
+    "size",
+    "variant",
+    AVATAR_GROUP_CHILD,
+  ]);
   const shouldUseContext = local[AVATAR_GROUP_CHILD] !== false;
   const avatarGroupContext = shouldUseContext ? useContext(AvatarGroupContext) : undefined;
 
-  // Merge props with precedence: direct props > context props (getters: live props and a live group context follow)
+  // Getters, so that a new prop and a new look of the group both reach the parts.
   const contextValue: AvatarContext = {
     get color() {
       return local.color ?? (shouldUseContext ? avatarGroupContext?.color : undefined) ?? "default";
@@ -80,17 +89,17 @@ const AvatarRoot = (props: AvatarRootProps): JSX.Element => {
     },
   };
 
+  /** The frame itself, made inside of the provider so that its parts find the context. */
   const content = () => (
     <AvatarPrimitive.Root class={slotsOf(contextValue)!.base({ class: local.class })} {...rest}>
       {local.children}
     </AvatarPrimitive.Root>
   );
 
-  // Registered with an AvatarGroup: rendered while within `max` (upstream: the group slices its children).
   const group = avatarGroupContext?.register !== undefined ? avatarGroupContext : undefined;
   if (group !== undefined) {
     const id = group.register!();
-    // `Show` (not a bare `{cond ? … : null}` accessor, which the enclosing children insert re-reads and would re-create).
+    // `Show`, because a bare condition would be read again by the group and make the avatar anew.
     return (
       <Show when={() => group.isVisible!(id)}>
         {() => (
@@ -109,44 +118,65 @@ const AvatarRoot = (props: AvatarRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Avatar Image
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the picture, which take all attributes of an `img`. */
 interface AvatarImageProps extends Omit<AvatarPrimitive.ImageProps, "class"> {
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** The picture. It appears when it is loaded, until then people see the fallback. */
 const AvatarImage = (props: AvatarImageProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
   const context = useContext(AvatarContext);
 
-  return <AvatarPrimitive.Image class={composeSlotClassName(slotsOf(context)?.image, local.class)} {...rest} />;
+  return (
+    <AvatarPrimitive.Image class={composeSlotClassName(slotsOf(context)?.image, local.class)} {...rest} />
+  );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Avatar Fallback
- * -----------------------------------------------------------------------------------------------*/
+/** Props of what stands in place of the picture. */
 interface AvatarFallbackProps extends Omit<AvatarPrimitive.FallbackProps, "class" | "color"> {
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** The color of the letters, in place of the one of the avatar. */
   color?: AvatarVariants["color"];
+  /** The name of the person. Gives the initials and a gradient that is always the same for this name. */
+  name?: string;
+  /** Narrows the colors a name can get, for example to the hues of a brand. */
+  palette?: Partial<AvatarPalette>;
 }
 
+/**
+ * What people see while the picture loads or when there is none: initials, an icon or a gradient made of a
+ * name.
+ */
 const AvatarFallback = (props: AvatarFallbackProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "color"]);
+  const [local, rest] = splitLive(props, ["children", "class", "color", "name", "palette", "style"]);
   const context = useContext(AvatarContext);
 
   return (
     <AvatarPrimitive.Fallback
-      class={composeSlotClassName(slotsOf(context)?.fallback, local.class, { color: local.color })}
+      class={composeSlotClassName(slotsOf(context)?.fallback, local.class, {
+        color: local.color,
+        isNamed: local.name !== undefined,
+      })}
       data-slot="avatar-fallback"
+      style={
+        local.name === undefined ? local.style : { ...nameStyle(local.name, local.palette), ...local.style }
+      }
       {...rest}
-    />
+    >
+      {local.children ?? (local.name === undefined ? undefined : initialsOf(local.name))}
+    </AvatarPrimitive.Fallback>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
+/** Hands the colours of a name to the stylesheet. */
+const nameStyle = (name: string, palette?: Partial<AvatarPalette>): StyleProp => {
+  const colors = nameColors(name, palette);
+  return { "--avatar-hue": colors.hue, "--avatar-deep-hue": colors.deepHue, "--avatar-tilt": colors.tilt };
+};
+
 export { AvatarRoot, AvatarImage, AvatarFallback };
 
 export type { AvatarRootProps, AvatarImageProps, AvatarFallbackProps };

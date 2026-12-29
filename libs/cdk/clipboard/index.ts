@@ -2,11 +2,14 @@
 // Ported from angular/components src/cdk/clipboard (MIT, © Google LLC): `Clipboard.copy` /
 // `beginCopy` (→ `copyText`, `beginCopy`), `PendingCopy`, the `[cdkCopyToClipboard]` directive
 // (→ `copyToClipboard(element, options)` handler body + `destroyCopyToClipboard`). Plus `copy()`:
-// the async `navigator.clipboard.writeText` path with the same textarea fallback.
+// the async `navigator.clipboard.writeText` path with the same textarea fallback, and `copyWithStatus()`: `copy()` with
+// the state a copy button shows (copied / refused, back to rest after a while) and a way out when the browser refuses.
 //
 // Rivet: services become module functions (a handler can call them without capturing an
 // unserializable service object); the directive's pending copies / retry timer live in a WeakMap
 // keyed by the trigger element (transient, never serialized). Browser only; call from a user gesture.
+
+import { focusGuard } from "../interactions/utils.ts";
 
 /** Options of `[cdkCopyToClipboard]` (`CdkCopyToClipboardConfig` for the `attempts` default). */
 export interface CopyToClipboardOptions {
@@ -56,10 +59,17 @@ export class PendingCopy {
       // Older browsers could throw if copy is not supported.
       if (textarea) {
         const currentFocus = this._document.activeElement as (Element & HTMLOrSVGElement) | null;
-        textarea.select();
-        textarea.setSelectionRange(0, textarea.value.length);
-        successful = this._document.execCommand("copy");
-        if (currentFocus) currentFocus.focus();
+        // Rivet: nobody moved focus. Taken for a move without a key or a pointer, it left a focus ring on a button pressed by mouse.
+        const wasIgnoring = focusGuard.ignore;
+        focusGuard.ignore = true;
+        try {
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          successful = this._document.execCommand("copy");
+          if (currentFocus) currentFocus.focus();
+        } finally {
+          focusGuard.ignore = wasIgnoring;
+        }
       }
     } catch {
       // Discard: `successful` stays false.
@@ -153,4 +163,73 @@ export async function copy(text: string): Promise<boolean> {
   } catch {
     return copyText(text);
   }
+}
+
+/** How a copy ended. */
+export type CopyStatus = "copied" | "refused";
+
+export interface CopyWithStatusOptions {
+  /** The text. Without it the text of `source` is copied. */
+  text?: string | (() => string);
+  /**
+   * The element that shows the text. A refused copy selects it, so Ctrl+C / Cmd+C does what the button could not. A text field
+   * takes the focus too: its selection is copied only while it has it.
+   */
+  source?: Element | null;
+  /** Called with the result, and with `undefined` once the button should rest again. `isSelected`: the source text is selected. */
+  onStatus: (status: CopyStatus | undefined, isSelected: boolean) => void;
+  /** How long "copied" stays, in ms. @default 1800 */
+  copiedFor?: number;
+  /** How long "refused" stays, in ms: there is more to read. @default 3200 */
+  refusedFor?: number;
+}
+
+const isField = (element: Element): element is HTMLInputElement | HTMLTextAreaElement => element.localName === "input" || element.localName === "textarea";
+
+/** Selects the text of `element` (a text field, or any element); `false` when there is nothing to select. */
+export function selectText(element: Element): boolean {
+  if (isField(element)) {
+    element.focus({ preventScroll: true });
+    element.select();
+    return element.value !== "";
+  }
+  const selection = element.ownerDocument.getSelection();
+  if (!selection || !element.textContent) return false;
+  selection.selectAllChildren(element);
+  return true;
+}
+
+const resets = new WeakMap<object, { timer?: ReturnType<typeof setTimeout> }>();
+
+/**
+ * Copies and reports the state a copy button shows. `owner` identifies the button (usually its element): a second copy
+ * replaces the first one's state when it is done. Resolves with whether the clipboard took the text.
+ */
+export async function copyWithStatus(owner: object, options: CopyWithStatusOptions): Promise<boolean> {
+  const { source, onStatus } = options;
+  // What the last copy shows goes away in its time, also when the clipboard never answers this one.
+  const run: { timer?: ReturnType<typeof setTimeout> } = { timer: resets.get(owner)?.timer };
+  resets.set(owner, run);
+  const given = typeof options.text === "function" ? options.text() : options.text;
+  const text = given ?? (source ? (isField(source) ? source.value : (source.textContent ?? "")) : "");
+  // Nothing to be found in the source is a mistake; an empty text that was given is copied.
+  const copied = (given !== undefined || text !== "") && (await copy(text));
+  // Cleared, or another copy started in between.
+  if (resets.get(owner) !== run) return copied;
+  clearTimeout(run.timer);
+  onStatus(copied ? "copied" : "refused", !copied && !!source && selectText(source));
+  run.timer = setTimeout(
+    () => {
+      if (resets.get(owner) === run) resets.delete(owner);
+      onStatus(undefined, false);
+    },
+    copied ? (options.copiedFor ?? 1800) : (options.refusedFor ?? 3200),
+  );
+  return copied;
+}
+
+/** Forgets a running copy of `owner` without another `onStatus` call. Call it when the button goes away. */
+export function clearCopyStatus(owner: object): void {
+  clearTimeout(resets.get(owner)?.timer);
+  resets.delete(owner);
 }

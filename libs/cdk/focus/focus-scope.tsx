@@ -52,7 +52,11 @@ const CONTAIN = "data-rv-contain";
 const RESTORE_FOCUS_EVENT = "rv-focus-scope-restore";
 
 interface ScopeData {
+  /** Gives focus back before the scope goes (`releaseFocus`); returns how to take it again. */
+  release?: () => () => void;
   nodeToRestore?: FocusableElement;
+  /** The scope `nodeToRestore` was in: when that is gone as well (a dialog opened from a row of a menu), its own way back counts. */
+  from?: Element | null;
   focusedNode?: FocusableElement;
   raf?: number;
 }
@@ -179,6 +183,8 @@ interface Mount {
   restoreFocus: boolean;
   autoFocus: boolean;
   nodeToRestore: FocusableElement | null;
+  /** The scope `nodeToRestore` was in when this one was created. */
+  from?: Element | null;
   /** Rendered by the server (mount effect running on a resumed page): auto focus skips when the user moved focus. */
   resumed?: boolean;
 }
@@ -255,6 +261,7 @@ export function mountScope(mount: Mount): () => void {
 
   if (restoreFocus) {
     own.nodeToRestore = mount.nodeToRestore && mount.nodeToRestore !== doc.body ? mount.nodeToRestore : undefined;
+    own.from = mount.from;
     // Tab out of a restoring scope continues after the node to restore (overlays rendered elsewhere).
     if (!contain)
       listen(
@@ -295,8 +302,8 @@ export function mountScope(mount: Mount): () => void {
     if (!isElementInScope(getActiveElement(doc), scope)) focusFirstInScope(scope);
   }
 
-  return () => {
-    for (const cleanup of cleanups.splice(0)) cleanup();
+  let isReleased = false;
+  const giveBack = (): void => {
     const parent = parentOf(scope);
     // Restore chain captured now: the scope leaves the tree before the frame.
     const chain: Element[] = [];
@@ -304,11 +311,14 @@ export function mountScope(mount: Mount): () => void {
     const wasActive = scope === g.activeScope || isAncestorScope(scope, g.activeScope);
     // Restore targets resolved now (`current`): a same-id element created after the unmount (the next page of a
     // client navigation that removed this scope with its trigger) is no replacement.
-    const nodeToRestore = current(own.nodeToRestore);
-    const targets = chain.map((s) => (s === scope ? nodeToRestore : current(scopes.get(s)?.nodeToRestore)));
+    const targets = chain.flatMap(waysBack);
+    const nodeToRestore = waysBack(scope).find((node) => node.isConnected) ?? current(own.nodeToRestore);
     const focused = getActiveElement(doc);
     const restoring =
-      restoreFocus && nodeToRestore && ((focused && isElementInChildScope(focused, scope)) || (focused === doc.body && shouldRestoreFocus(scope)));
+      !isReleased &&
+      restoreFocus &&
+      nodeToRestore &&
+      ((focused && isElementInChildScope(focused, scope)) || (focused === doc.body && shouldRestoreFocus(scope)));
     // A portaled descendant can outlive this scope (overlapping popover exits). Keep that
     // active scope: clearing it lets multiple surviving scopes pull focus back recursively.
     if (wasActive && (!g.activeScope?.isConnected || scope.contains(g.activeScope)) && (!parent || parent.isConnected)) g.activeScope = parent;
@@ -322,7 +332,7 @@ export function mountScope(mount: Mount): () => void {
       requestAnimationFrame(() => {
         // Only when focus was lost to the body (otherwise it moved somewhere on purpose).
         if (doc.activeElement !== doc.body) return;
-        for (const target of targets) if (target?.isConnected) return restoreFocusToElement(target);
+        for (const target of targets) if (target.isConnected) return restoreFocusToElement(target);
         // No restore target left: the first element of the nearest connected ancestor scope.
         for (const s of chain.slice(1))
           if (s.isConnected) {
@@ -331,6 +341,30 @@ export function mountScope(mount: Mount): () => void {
           }
       });
   };
+  own.release = () => {
+    const held = getActiveElement(doc) as FocusableElement | null;
+    const isInside = isElementInChildScope(held, scope) && held !== doc.body;
+    giveBack();
+    isReleased = true;
+    if (isInside) held!.blur();
+    return () => {
+      isReleased = false;
+      if (isInside && held!.isConnected) focusElement(held);
+    };
+  };
+  return () => {
+    for (const cleanup of cleanups.splice(0)) cleanup();
+    giveBack();
+  };
+}
+
+/**
+ * Gives focus back from the restoring scope around `element` now, although its content stays for a moment (an overlay that is closing):
+ * the same place it would go to when the scope unmounts. Returns what puts focus back inside, for an overlay that is opened again.
+ */
+export function releaseFocus(element: Element): () => void {
+  const scope = scopeOf(element);
+  return (scope && scopes.get(scope)?.release?.()) ?? (() => {});
 }
 
 // Rivet: a resumed page re-creates a server-rendered region on its first change, replacing the trigger
@@ -340,6 +374,18 @@ export function mountScope(mount: Mount): () => void {
 function current(node: FocusableElement | undefined): FocusableElement | undefined {
   if (!node || node.isConnected || !node.id) return node;
   return (node.ownerDocument.getElementById(node.id) as FocusableElement | null) ?? node;
+}
+
+/** Where focus can go when `scope` ends: where it came from, and from there on where that scope would send it. */
+function waysBack(scope: Element): FocusableElement[] {
+  const nodes: FocusableElement[] = [];
+  const seen = new Set<Element>();
+  for (let s: Element | null | undefined = scope; s && !seen.has(s); s = scopes.get(s)?.from) {
+    seen.add(s);
+    const node = current(scopes.get(s)?.nodeToRestore);
+    if (node) nodes.push(node);
+  }
+  return nodes;
 }
 
 function restoreFocusToElement(node: FocusableElement): void {
@@ -360,6 +406,8 @@ export function FocusScope(props: FocusScopeProps) {
   // Saved during render (before an autoFocus child mounts), like the original. Server: none.
   const doc = browserDocument();
   const nodeToRestore = doc ? (getActiveElement(doc) as FocusableElement | null) : null;
+  // Now: the row of a menu that closes may have left its scope when this one is mounted.
+  const from = scopeOf(nodeToRestore);
   const resumed = !doc;
   // Resumed page: containment / auto focus act before any input; a plain or restore-only scope registers when it adopts
   // (its children adopt with it; restore runs on unmount) (CEFF 2026-10-28).
@@ -367,7 +415,7 @@ export function FocusScope(props: FocusScopeProps) {
     () => {
       const element = scope();
       if (!element) return;
-      return mountScope({ scope: element, contain, restoreFocus, autoFocus, nodeToRestore, resumed });
+      return mountScope({ scope: element, contain, restoreFocus, autoFocus, nodeToRestore, from, resumed });
     },
     { when: contain || autoFocus ? "idle" : "interaction" },
   );

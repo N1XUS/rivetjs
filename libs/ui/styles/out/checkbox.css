@@ -19,14 +19,26 @@
     gap: var(--spacing, .25rem);
     --tw-outline-style: none;
     -webkit-tap-highlight-color: transparent;
-    cursor: var(--cursor-interactive);
+    --checkbox-size: 1rem;
+    --checkbox-radius: var(--radius-md);
     outline-style: none;
     flex-direction: column;
     display: flex;
+    position: relative;
+  }
+
+  @media (pointer: coarse) {
+    .checkbox {
+      --checkbox-size: 1.375rem;
+      --checkbox-radius: calc(var(--radius-md) * 1.375);
+    }
+  }
+
+  .checkbox {
+    cursor: var(--cursor-interactive);
   }
 
   .checkbox > [data-slot="description"], .checkbox > [data-slot="field-error"] {
-    cursor: default;
     width: 100%;
     min-width: 0;
     font-size: var(--text-xs, .75rem);
@@ -36,7 +48,7 @@
     color: var(--muted);
     -webkit-user-select: none;
     user-select: none;
-    padding-inline-start: calc(var(--spacing, .25rem) * 7);
+    padding-inline-start: calc(var(--checkbox-size) + .75rem);
   }
 
   .checkbox [data-slot="label"] {
@@ -58,55 +70,116 @@
     border-color: var(--accent-foreground);
   }
 
-  .checkbox [data-slot="checkbox-default-indicator--checkmark"] {
-    width: calc(var(--spacing, .25rem) * 2.5);
-    height: calc(var(--spacing, .25rem) * 2.5);
-    stroke-width: 2.5px;
-    color: var(--accent-foreground);
-    transition-property: all;
-    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function, cubic-bezier(.4, 0, .2, 1)));
-    transition-duration: var(--tw-duration, var(--default-transition-duration, .15s));
-    --tw-duration: var(--motion-move-duration);
-    transition-duration: var(--motion-move-duration);
-    --tw-ease: var(--motion-move-ease);
-    transition-timing-function: var(--motion-move-ease);
+  .checkbox .check-mark {
+    overflow: visible;
   }
 
-  .checkbox [data-slot="checkbox-default-indicator--checkmark"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .checkbox [data-slot="checkbox-default-indicator--checkmark"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .checkbox [data-slot="checkbox-default-indicator--checkmark"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+  .checkbox .check-mark g {
+    transition: transform 0s var(--ease-linear) var(--duration-base);
+    transform: translate(9px, 17px);
+  }
+
+  .checkbox .check-mark g:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .checkbox .check-mark g:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .checkbox .check-mark g:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
     transition-property: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .checkbox [data-slot="checkbox-default-indicator--checkmark"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .checkbox [data-slot="checkbox-default-indicator--checkmark"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .checkbox [data-slot="checkbox-default-indicator--checkmark"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+    .checkbox .check-mark g:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .checkbox .check-mark g:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .checkbox .check-mark g:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       transition-property: none;
     }
   }
 
-  .checkbox[data-selected="true"] [data-slot="checkbox-default-indicator--checkmark"], .checkbox[data-native]:has(input:checked) [data-slot="checkbox-default-indicator--checkmark"] {
-    transition: stroke-dashoffset var(--duration-fast) linear 15ms;
+  .checkbox .check-mark line {
+    stroke-dasharray: 7.07 40;
+    stroke-dashoffset: 8.5px;
+    transition: transform 0s var(--ease-linear) var(--duration-base), stroke-dashoffset calc(var(--duration-base) * .3) var(--ease-linear) calc(var(--duration-base) * .6 + var(--mark-wait, 0s));
+    transform: rotate(45deg);
   }
 
-  .checkbox[data-native]:has(input:checked) [data-slot="checkbox-default-indicator--checkmark"] {
-    stroke-dashoffset: 48px;
+  .checkbox .check-mark line:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .checkbox .check-mark line:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .checkbox .check-mark line:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
   }
 
-  .checkbox[data-invalid="true"][data-selected="true"] [data-slot="checkbox-default-indicator--checkmark"], .checkbox[data-invalid="true"][aria-checked="true"] [data-slot="checkbox-default-indicator--checkmark"], .checkbox[aria-invalid="true"][data-selected="true"] [data-slot="checkbox-default-indicator--checkmark"], .checkbox[aria-invalid="true"][aria-checked="true"] [data-slot="checkbox-default-indicator--checkmark"] {
-    color: var(--danger-foreground);
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox .check-mark line:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .checkbox .check-mark line:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .checkbox .check-mark line:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
   }
 
-  .checkbox[data-indeterminate="true"] [data-slot="checkbox-default-indicator--indeterminate"] {
-    width: calc(var(--spacing, .25rem) * 3);
-    height: calc(var(--spacing, .25rem) * 3);
+  .checkbox .check-mark line + line {
+    stroke-dasharray: 15.56 40;
+    stroke-dashoffset: 17px;
+    transition-duration: 0s, calc(var(--duration-base) * .6);
+    transition-delay: var(--duration-base), var(--mark-wait, 0s);
+    transform: rotate(-45deg);
   }
 
-  .checkbox[data-indeterminate="true"][data-invalid="true"] [data-slot="checkbox-default-indicator--indeterminate"], .checkbox[data-indeterminate="true"][aria-invalid="true"] [data-slot="checkbox-default-indicator--indeterminate"] {
+  .checkbox .check-mark {
+    color: var(--accent-foreground);
+    width: calc(var(--checkbox-size) * .6875);
+    height: calc(var(--checkbox-size) * .6875);
+  }
+
+  :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) g, :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line {
+    transition: transform calc(var(--duration-base) * 1.2) var(--motion-move-ease), stroke-dashoffset calc(var(--duration-base) * .3) var(--ease-linear) calc(var(--duration-base) * .2 + var(--mark-wait, 0s));
+  }
+
+  :is(:is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) g, :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(:is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) g, :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(:is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) g, :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(:is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) g, :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(:is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) g, :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(:is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) g, :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
+  :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line {
+    stroke-dashoffset: 0;
+  }
+
+  :is(.checkbox .check-mark[data-mark="on"], .checkbox[data-native]:has(input:checked) .check-mark) line + line {
+    stroke-dashoffset: 0;
+    transition-duration: calc(var(--duration-base) * 1.2), calc(var(--duration-base) * .7);
+    transition-delay: 0s, calc(var(--duration-base) * .5 + var(--mark-wait, 0s));
+  }
+
+  .checkbox .check-mark[data-mark="some"] g, .checkbox .check-mark[data-mark="some"] line {
+    transition: calc(var(--duration-base) * 1.2) var(--motion-move-ease);
+    transition-property: transform, stroke-dashoffset;
+  }
+
+  :is(.checkbox .check-mark[data-mark="some"] g, .checkbox .check-mark[data-mark="some"] line):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.checkbox .check-mark[data-mark="some"] g, .checkbox .check-mark[data-mark="some"] line):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.checkbox .check-mark[data-mark="some"] g, .checkbox .check-mark[data-mark="some"] line):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.checkbox .check-mark[data-mark="some"] g, .checkbox .check-mark[data-mark="some"] line):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.checkbox .check-mark[data-mark="some"] g, .checkbox .check-mark[data-mark="some"] line):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.checkbox .check-mark[data-mark="some"] g, .checkbox .check-mark[data-mark="some"] line):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
+  .checkbox .check-mark[data-mark="some"] g {
+    transform: translate(12.07px, 12px);
+  }
+
+  .checkbox .check-mark[data-mark="some"] line {
+    stroke-dashoffset: 0;
+    transform: none;
+  }
+
+  .checkbox .check-mark[data-mark="some"] line + line {
+    stroke-dashoffset: 8.63px;
+    transition-duration: calc(var(--duration-base) * 1.2);
+    transition-delay: 0s;
+    transform: none;
+  }
+
+  .checkbox[data-invalid="true"][data-selected="true"] [data-slot="checkbox-default-indicator--checkmark"], .checkbox[data-invalid="true"][aria-checked="true"] [data-slot="checkbox-default-indicator--checkmark"], .checkbox[aria-invalid="true"][data-selected="true"] [data-slot="checkbox-default-indicator--checkmark"], .checkbox[aria-invalid="true"][aria-checked="true"] [data-slot="checkbox-default-indicator--checkmark"], .checkbox[data-indeterminate="true"][data-invalid="true"] [data-slot="checkbox-default-indicator--indeterminate"], .checkbox[data-indeterminate="true"][aria-invalid="true"] [data-slot="checkbox-default-indicator--indeterminate"] {
     color: var(--danger-foreground);
   }
 
   .checkbox__control {
-    width: calc(var(--spacing, .25rem) * 4);
-    height: calc(var(--spacing, .25rem) * 4);
-    border-radius: calc(var(--radius) * .75);
     border-style: var(--tw-border-style);
     border-width: 1px;
     border-width: var(--border-width-field);
@@ -116,7 +189,10 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     --tw-outline-style: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease), transform var(--motion-move-duration) var(--motion-move-ease);
+    width: var(--checkbox-size);
+    height: var(--checkbox-size);
+    border-radius: var(--checkbox-radius);
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease), transform var(--motion-move-duration) var(--motion-move-ease), scale var(--motion-move-duration) var(--motion-move-ease);
     outline-style: none;
     flex-shrink: 0;
     justify-content: center;
@@ -144,16 +220,16 @@
     pointer-events: none;
     z-index: 0;
     transform-origin: center;
-    --tw-scale-x: 70%;
-    --tw-scale-y: 70%;
-    --tw-scale-z: 70%;
+    --tw-scale-x: 35%;
+    --tw-scale-y: 35%;
+    --tw-scale-z: 35%;
     scale: var(--tw-scale-x) var(--tw-scale-y);
-    border-radius: calc(var(--radius) * .75);
     background-color: var(--accent);
     opacity: 0;
     --tw-content: "";
     content: var(--tw-content);
-    transition: scale var(--duration-fast) var(--ease-linear), opacity var(--duration-base) var(--ease-linear), background-color var(--motion-state-duration) var(--motion-state-ease);
+    border-radius: inherit;
+    transition: scale var(--motion-move-duration) var(--motion-move-ease) var(--mark-wait, 0s), opacity calc(var(--motion-move-duration) * .5) var(--ease-linear) calc(var(--motion-move-duration) * .4 + var(--mark-wait, 0s)), background-color var(--motion-state-duration) var(--motion-state-ease);
     position: absolute;
     inset: 0;
   }
@@ -169,44 +245,62 @@
   }
 
   .checkbox:focus-visible .checkbox__control, .checkbox[data-native]:has(input:focus-visible) .checkbox__control, .checkbox:has([data-slot="checkbox-content"][data-focus-visible="true"]) .checkbox__control, .checkbox [data-slot="checkbox-content"][data-focus-visible="true"] .checkbox__control {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
-  .checkbox:hover .checkbox__control, .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) .checkbox__control, .checkbox [data-slot="checkbox-content"][data-hovered="true"] .checkbox__control {
-    border-color: var(--field-border-hover);
+  @media (hover: hover) {
+    .checkbox:hover .checkbox__control, .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) .checkbox__control, .checkbox [data-slot="checkbox-content"][data-hovered="true"] .checkbox__control {
+      border-color: var(--field-border-hover);
+    }
+
+    :is(.checkbox:hover .checkbox__control, .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) .checkbox__control, .checkbox [data-slot="checkbox-content"][data-hovered="true"] .checkbox__control):before {
+      background-color: var(--accent-hover);
+    }
   }
 
-  :is(.checkbox:hover .checkbox__control, .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) .checkbox__control, .checkbox [data-slot="checkbox-content"][data-hovered="true"] .checkbox__control):before {
-    background-color: var(--accent-hover);
+  .checkbox [data-slot="checkbox-content"][data-pressed="true"] .checkbox__control {
+    scale: .92;
   }
 
-  .checkbox[aria-checked="true"] .checkbox__control, .checkbox[data-selected="true"] .checkbox__control, .checkbox[data-native]:has(input:checked) .checkbox__control {
+  .checkbox [data-slot="checkbox-content"][data-pressed="true"] .checkbox__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .checkbox [data-slot="checkbox-content"][data-pressed="true"] .checkbox__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .checkbox [data-slot="checkbox-content"][data-pressed="true"] .checkbox__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    scale: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox [data-slot="checkbox-content"][data-pressed="true"] .checkbox__control:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .checkbox [data-slot="checkbox-content"][data-pressed="true"] .checkbox__control:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .checkbox [data-slot="checkbox-content"][data-pressed="true"] .checkbox__control:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      scale: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .checkbox__content:active .checkbox__control {
+      scale: .92;
+    }
+
+    .checkbox__content:active .checkbox__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .checkbox__content:active .checkbox__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .checkbox__content:active .checkbox__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+      scale: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .checkbox__content:active .checkbox__control:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .checkbox__content:active .checkbox__control:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .checkbox__content:active .checkbox__control:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+        scale: none;
+      }
+    }
+  }
+
+  .checkbox[aria-checked="true"] .checkbox__control, .checkbox[data-selected="true"] .checkbox__control, .checkbox[data-indeterminate="true"] .checkbox__control, .checkbox[data-native]:has(input:checked) .checkbox__control {
     color: var(--accent-foreground);
     border-color: #0000;
   }
 
-  :is(.checkbox[aria-checked="true"] .checkbox__control, .checkbox[data-selected="true"] .checkbox__control, .checkbox[data-native]:has(input:checked) .checkbox__control):before {
+  :is(.checkbox[aria-checked="true"] .checkbox__control, .checkbox[data-selected="true"] .checkbox__control, .checkbox[data-indeterminate="true"] .checkbox__control, .checkbox[data-native]:has(input:checked) .checkbox__control):before {
     --tw-scale-x: 100%;
     --tw-scale-y: 100%;
     --tw-scale-z: 100%;
     scale: var(--tw-scale-x) var(--tw-scale-y);
     opacity: 1;
-  }
-
-  .checkbox[data-indeterminate="true"] .checkbox__control {
-    background-color: var(--accent);
-    color: var(--accent-foreground);
-  }
-
-  .checkbox:active[data-indeterminate="true"] .checkbox__control, .checkbox[data-pressed="true"][data-indeterminate="true"] .checkbox__control, .checkbox:has([data-slot="checkbox-content"][data-pressed="true"])[data-indeterminate="true"] .checkbox__control {
-    background-color: var(--accent-hover);
+    transition-delay: var(--mark-wait, 0s);
   }
 
   .checkbox[data-invalid="true"]:not([aria-checked="true"]):not([data-selected="true"]):not([data-indeterminate="true"]) .checkbox__control, .checkbox[aria-invalid="true"]:not([aria-checked="true"]):not([data-selected="true"]):not([data-indeterminate="true"]) .checkbox__control {
@@ -227,36 +321,33 @@
   }
 
   .checkbox[data-invalid="true"][aria-checked="true"] .checkbox__control, .checkbox[data-invalid="true"][data-selected="true"] .checkbox__control, .checkbox[aria-invalid="true"][aria-checked="true"] .checkbox__control, .checkbox[aria-invalid="true"][data-selected="true"] .checkbox__control {
-    background-color: var(--danger);
     color: var(--danger-foreground);
     border-color: #0000;
   }
 
   :is(.checkbox[data-invalid="true"][aria-checked="true"] .checkbox__control, .checkbox[data-invalid="true"][data-selected="true"] .checkbox__control, .checkbox[aria-invalid="true"][aria-checked="true"] .checkbox__control, .checkbox[aria-invalid="true"][data-selected="true"] .checkbox__control):before {
-    --tw-scale-x: 100%;
-    --tw-scale-y: 100%;
-    --tw-scale-z: 100%;
-    scale: var(--tw-scale-x) var(--tw-scale-y);
     background-color: var(--danger);
-    opacity: 1;
   }
 
   .checkbox[data-indeterminate="true"][aria-invalid="true"] .checkbox__control, .checkbox[data-indeterminate="true"][data-invalid="true"] .checkbox__control {
-    background-color: var(--danger);
     color: var(--danger-foreground);
+  }
+
+  :is(.checkbox[data-indeterminate="true"][aria-invalid="true"] .checkbox__control, .checkbox[data-indeterminate="true"][data-invalid="true"] .checkbox__control):before {
+    background-color: var(--danger);
   }
 
   .checkbox__indicator {
     z-index: 10;
-    width: calc(var(--spacing, .25rem) * 3);
-    height: calc(var(--spacing, .25rem) * 3);
+    width: calc(var(--checkbox-size) * .75);
+    height: calc(var(--checkbox-size) * .75);
     justify-content: center;
     align-items: center;
     display: flex;
     position: relative;
   }
 
-  .checkbox__indicator svg {
+  .checkbox__indicator svg:not(.check-mark) {
     width: 100%;
     height: 100%;
     transform: translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
@@ -269,8 +360,23 @@
     --checkbox-control-bg: var(--default);
   }
 
-  .checkbox:hover :is(.checkbox--secondary .checkbox__control), .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) :is(.checkbox--secondary .checkbox__control), .checkbox [data-slot="checkbox-content"][data-hovered="true"] :is(.checkbox--secondary .checkbox__control) {
-    border-color: var(--field-border-hover);
+  @media (hover: hover) {
+    .checkbox:hover :is(.checkbox--secondary .checkbox__control), .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) :is(.checkbox--secondary .checkbox__control), .checkbox [data-slot="checkbox-content"][data-hovered="true"] :is(.checkbox--secondary .checkbox__control) {
+      border-color: var(--field-border-hover);
+    }
+  }
+
+  .checkbox__content:has( ~ [data-slot="description"]) {
+    position: static;
+  }
+
+  .checkbox__content:has( ~ [data-slot="description"]):after {
+    inset: 0;
+  }
+
+  .checkbox__content:has( ~ [data-slot="description"]) ~ * :where(a, button, input, select, textarea, [tabindex]) {
+    z-index: 1;
+    position: relative;
   }
 
   .checkbox__content {
@@ -312,7 +418,7 @@
     background-color: var(--checkbox-control-bg);
   }
 
-  :is(.checkbox--secondary[aria-checked="true"] .checkbox__control, .checkbox--secondary[data-selected="true"] .checkbox__control, .checkbox--secondary[data-native]:has(input:checked) .checkbox__control):before, .checkbox--secondary[data-indeterminate="true"] .checkbox__control, .checkbox--secondary[data-indeterminate="true"] .checkbox__control:before {
+  :is(.checkbox--secondary[aria-checked="true"] .checkbox__control, .checkbox--secondary[data-selected="true"] .checkbox__control, .checkbox--secondary[data-native]:has(input:checked) .checkbox__control):before {
     background-color: var(--accent);
   }
 }
@@ -322,14 +428,6 @@
   initial-value: solid;
 }
 @property --tw-leading {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ease {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-duration {
   syntax: "*";
   inherits: false
 }
@@ -383,14 +481,14 @@
   inherits: false;
   initial-value: "";
 }
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
 @property --tw-ring-offset-width {
   syntax: "<length>";
   inherits: false;
   initial-value: 0;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false
 }
 @property --tw-ring-color {
   syntax: "*";

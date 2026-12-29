@@ -37,6 +37,8 @@ import type { CalendarDateTime, ZonedDateTime } from "@rivetjs/cdk/date";
 import { resumedId } from "@rivetjs/cdk/id";
 import { formatString, getStringsForLocale, resolveLocale } from "@rivetjs/cdk/i18n";
 import { calendarMessages, type CalendarMessageKey } from "../calendar/intl.ts";
+import type { CalendarMotion } from "../calendar/motion-types.ts";
+import type { CalendarViews } from "../calendar/view-types.ts";
 
 export type DateValue = AnyDateValue;
 export type { DateValueString } from "@rivetjs/cdk/date";
@@ -110,8 +112,8 @@ export interface CalendarStateOptions<T extends DateValue = DateValue, M extends
   locale?: string;
   /** Creates the display calendar system for an identifier (default: `createCalendar` of `@rivetjs/cdk/date`). */
   createCalendar?: (identifier: CalendarIdentifier) => Calendar;
-  /** The amount of days that will be displayed at once. Default `{ months: 1 }`. */
-  visibleDuration?: DateDuration;
+  /** The amount of days that will be displayed at once. Default `{ months: 1 }`. Rivet: an accessor stays live. */
+  visibleDuration?: DateDuration | (() => DateDuration);
   id?: string;
 }
 
@@ -128,7 +130,7 @@ export interface RangeCalendarStateOptions<T extends DateValue = DateValue> exte
   /** The locale (default: `useLocale()`). */
   locale?: string;
   createCalendar?: (identifier: CalendarIdentifier) => Calendar;
-  visibleDuration?: DateDuration;
+  visibleDuration?: DateDuration | (() => DateDuration);
   id?: string;
 }
 
@@ -146,6 +148,8 @@ interface StateBase {
   readonly createCalendar?: (identifier: CalendarIdentifier) => Calendar;
   readonly timeZone: string;
   readonly visibleDuration: DateDuration;
+  /** Rivet: `visibleDuration` was given as an accessor: it reads. */
+  readonly isDurationLive?: boolean;
   readonly pageBehavior: PageBehavior;
   readonly firstDayOfWeek?: FirstDayOfWeek;
   readonly weeksInMonth?: number;
@@ -180,6 +184,10 @@ interface StateBase {
   readonly strings: CalendarStrings;
   /** Rivet: React Aria's `hookData` (useCalendarBase → useCalendarGrid): the calendar's labelling, set by `calendarProps`. */
   aria?: { label?: string | undefined; labelledBy?: string | undefined };
+  /** Rivet: what moves the months and the day mark (`motion` prop of Calendar). In the browser only. */
+  motion?: CalendarMotion | undefined;
+  /** Rivet: months and years shown instead of the days (`views` prop of Calendar). */
+  views?: CalendarViews | undefined;
 }
 
 export interface CalendarState extends StateBase {
@@ -210,12 +218,14 @@ export function isInvalid(date: DateValue, minValue?: DateValue | null, maxValue
   return (minValue != null && date.compare(minValue) < 0) || (maxValue != null && date.compare(maxValue) > 0);
 }
 
+/** `firstDay` of these three (Rivet): the first day of the week of the calendar, else that of the locale. */
 export function alignCenter(
   date: CalendarDate,
   duration: DateDuration,
   locale: string,
   minValue?: DateValue | null,
   maxValue?: DateValue | null,
+  firstDay?: FirstDayOfWeek,
 ): CalendarDate {
   const halfDuration: DateDuration = {};
   for (const key in duration) {
@@ -223,28 +233,42 @@ export function alignCenter(
     halfDuration[k] = Math.floor(duration[k]! / 2);
     if (halfDuration[k]! > 0 && duration[k]! % 2 === 0) halfDuration[k]!--;
   }
-  const aligned = alignStart(date, duration, locale).subtract(halfDuration);
-  return constrainStart(date, aligned, duration, locale, minValue, maxValue);
+  const aligned = alignStart(date, duration, locale, undefined, undefined, firstDay).subtract(halfDuration);
+  return constrainStart(date, aligned, duration, locale, minValue, maxValue, firstDay);
 }
 
-export function alignStart(date: CalendarDate, duration: DateDuration, locale: string, minValue?: DateValue | null, maxValue?: DateValue | null): CalendarDate {
+export function alignStart(
+  date: CalendarDate,
+  duration: DateDuration,
+  locale: string,
+  minValue?: DateValue | null,
+  maxValue?: DateValue | null,
+  firstDay?: FirstDayOfWeek,
+): CalendarDate {
   // align to the start of the largest unit
   let aligned = date;
   if (duration.years) aligned = startOfYear(date);
   else if (duration.months) aligned = startOfMonth(date);
-  else if (duration.weeks || (duration.days && duration.days > 7)) aligned = startOfWeek(date, locale);
-  return constrainStart(date, aligned, duration, locale, minValue, maxValue);
+  else if (duration.weeks || (duration.days && duration.days > 7)) aligned = startOfWeek(date, locale, firstDay);
+  return constrainStart(date, aligned, duration, locale, minValue, maxValue, firstDay);
 }
 
-export function alignEnd(date: CalendarDate, duration: DateDuration, locale: string, minValue?: DateValue | null, maxValue?: DateValue | null): CalendarDate {
+export function alignEnd(
+  date: CalendarDate,
+  duration: DateDuration,
+  locale: string,
+  minValue?: DateValue | null,
+  maxValue?: DateValue | null,
+  firstDay?: FirstDayOfWeek,
+): CalendarDate {
   const d = { ...duration };
   // subtract 1 from the smallest unit
   if (d.days) d.days--;
   else if (d.weeks) d.weeks--;
   else if (d.months) d.months--;
   else if (d.years) d.years--;
-  const aligned = alignStart(date, duration, locale).subtract(d);
-  return constrainStart(date, aligned, duration, locale, minValue, maxValue);
+  const aligned = alignStart(date, duration, locale, undefined, undefined, firstDay).subtract(d);
+  return constrainStart(date, aligned, duration, locale, minValue, maxValue, firstDay);
 }
 
 export function constrainStart(
@@ -254,13 +278,14 @@ export function constrainStart(
   locale: string,
   minValue?: DateValue | null,
   maxValue?: DateValue | null,
+  firstDay?: FirstDayOfWeek,
 ): CalendarDate {
   if (minValue && date.compare(minValue) >= 0) {
-    const newDate = maxDate(aligned, alignStart(toCalendarDate(minValue), duration, locale));
+    const newDate = maxDate(aligned, alignStart(toCalendarDate(minValue), duration, locale, undefined, undefined, firstDay));
     if (newDate) aligned = newDate;
   }
   if (maxValue && date.compare(maxValue) <= 0) {
-    const newDate = minDate(aligned, alignEnd(toCalendarDate(maxValue), duration, locale));
+    const newDate = minDate(aligned, alignEnd(toCalendarDate(maxValue), duration, locale, undefined, undefined, firstDay));
     if (newDate) aligned = newDate;
   }
   return aligned;
@@ -324,8 +349,22 @@ const writeDate = (date: CalendarDate): DateValueString => stringifyDateValue(to
 const parseInput = (value: DateInput | null | undefined): DateValue | null =>
   value == null ? null : typeof value === "string" ? (parseDateValue(value) as DateValue) : value;
 
+const durationOf = (duration: DateDuration | (() => DateDuration) | undefined): DateDuration =>
+  (typeof duration === "function" ? untrack(duration) : duration) ?? { months: 1 };
+/** A `visibleDuration` given as an accessor stays live. */
+function liveDuration(state: AnyCalendarState, duration: DateDuration | (() => DateDuration) | undefined): void {
+  if (typeof duration !== "function") return;
+  Object.defineProperty(state, "visibleDuration", { get: duration, enumerable: true });
+  (state as { isDurationLive?: boolean }).isDurationLive = true;
+}
+
 function baseState(
-  options: CalendarPropsBase & { locale?: string; createCalendar?: (id: CalendarIdentifier) => Calendar; visibleDuration?: DateDuration; id?: string },
+  options: CalendarPropsBase & {
+    locale?: string;
+    createCalendar?: (id: CalendarIdentifier) => Calendar;
+    visibleDuration?: DateDuration | (() => DateDuration);
+    id?: string;
+  },
   first: DateValue | null,
   alignment: "start" | "center" | "end" | undefined,
   effectiveMin: DateValue | null,
@@ -333,7 +372,7 @@ function baseState(
 ): Omit<StateBase, "focused" | "start" | "focusControlled"> & { focusedDate: CalendarDate; startDate: CalendarDate } {
   const locale = resolveLocale(options.locale);
   const { id: calendar, timeZone: runtimeZone } = displayCalendar(locale, options.createCalendar);
-  const visibleDuration = options.visibleDuration ?? { months: 1 };
+  const visibleDuration = durationOf(options.visibleDuration);
   const timeZone = first && "timeZone" in first ? first.timeZone : runtimeZone;
   const ctx = { calendar, createCalendar: options.createCalendar };
   const minValue = toDateValueString(options.minValue),
@@ -348,10 +387,10 @@ function baseState(
   );
   const startDate =
     alignment === "start"
-      ? alignStart(focusedDate, visibleDuration, locale, effectiveMin, effectiveMax)
+      ? alignStart(focusedDate, visibleDuration, locale, effectiveMin, effectiveMax, options.firstDayOfWeek)
       : alignment === "end"
-        ? alignEnd(focusedDate, visibleDuration, locale, effectiveMin, effectiveMax)
-        : alignCenter(focusedDate, visibleDuration, locale, effectiveMin, effectiveMax);
+        ? alignEnd(focusedDate, visibleDuration, locale, effectiveMin, effectiveMax, options.firstDayOfWeek)
+        : alignCenter(focusedDate, visibleDuration, locale, effectiveMin, effectiveMax, options.firstDayOfWeek);
   return {
     id: options.id ?? resumedId(),
     locale,
@@ -408,6 +447,7 @@ export function createCalendarState<T extends DateValue = DateValue, M extends C
     ...(options.isDateUnavailable ? { isDateUnavailable: options.isDateUnavailable } : {}),
     ...(options.onChange ? { onChange: options.onChange as (value: never) => void } : {}),
   };
+  liveDuration(state, options.visibleDuration);
   return state;
 }
 
@@ -422,18 +462,18 @@ export function createRangeCalendarState<T extends DateValue = DateValue>(option
     : toText((valueProp !== undefined ? valueProp : options.defaultValue) as RangeValue<T | DateValueString> | null | undefined);
   const value = isSignal(valueProp) ? valueProp : signal<RangeValue<DateValueString> | null>(initial);
   const locale = resolveLocale(options.locale);
-  const visibleDuration = options.visibleDuration ?? { months: 1 };
+  const visibleDuration = durationOf(options.visibleDuration);
   const min = parseInput(options.minValue),
     max = parseInput(options.maxValue);
   let alignment: "center" | "start" = "center";
   if (initial && initial.start && initial.end) {
-    const start = alignCenter(toCalendarDate(parseDateValue(initial.start) as DateValue), visibleDuration, locale, min, max);
+    const start = alignCenter(toCalendarDate(parseDateValue(initial.start) as DateValue), visibleDuration, locale, min, max, options.firstDayOfWeek);
     const end = start.add(visibleDuration).subtract({ days: 1 });
     if ((parseDateValue(initial.end) as DateValue).compare(end) > 0) alignment = "start";
   }
   const first = initial?.start ? (parseDateValue(initial.start) as DateValue) : null;
   const { focusedDate, startDate, ...base } = baseState({ ...options, locale }, first, options.selectionAlignment ?? alignment, min, max);
-  return {
+  const state: RangeCalendarState = {
     ...base,
     mode: "range",
     value,
@@ -446,6 +486,8 @@ export function createRangeCalendarState<T extends DateValue = DateValue>(option
     ...(options.isDateUnavailable ? { rangeUnavailable: options.isDateUnavailable } : {}),
     ...(options.onChange ? { onChange: options.onChange as (value: never) => void } : {}),
   };
+  liveDuration(state, options.visibleDuration);
+  return state;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -547,13 +589,22 @@ function endFor(state: StateBase, start: CalendarDate): CalendarDate {
   return start.add(duration);
 }
 
+/** `start` begins a month (a week), as the visible duration says. */
+function isAligned(state: AnyCalendarState, start: CalendarDate): boolean {
+  const d = state.visibleDuration;
+  if (d.years || d.months) return start.day === 1;
+  return !d.weeks || isSameDay(start, startOfWeek(start, state.locale, state.firstDayOfWeek));
+}
+
 /** First visible date, corrected so the focused date is visible (React Stately's render-time correction). Reads `start`, `focused`. */
 function correctedStart(state: AnyCalendarState): CalendarDate {
   const start = readDate(state, state.start());
   const focused = focusedDate(state);
   const { min, max } = bounds(state);
-  if (focused.compare(start) < 0) return alignEnd(focused, state.visibleDuration, state.locale, min, max);
-  if (focused.compare(endFor(state, start)) > 0) return alignStart(focused, state.visibleDuration, state.locale, min, max);
+  // Another duration since: the week, the month of the focused date.
+  if (state.isDurationLive && !isAligned(state, start)) return alignStart(focused, state.visibleDuration, state.locale, min, max, state.firstDayOfWeek);
+  if (focused.compare(start) < 0) return alignEnd(focused, state.visibleDuration, state.locale, min, max, state.firstDayOfWeek);
+  if (focused.compare(endFor(state, start)) > 0) return alignStart(focused, state.visibleDuration, state.locale, min, max, state.firstDayOfWeek);
   return start;
 }
 
@@ -566,7 +617,7 @@ function correctedStart(state: AnyCalendarState): CalendarDate {
  * range anchor, replacing the focused cell.
  */
 export function visibleStart(state: AnyCalendarState): CalendarDate {
-  return state.focusControlled ? correctedStart(state) : readDate(state, state.start());
+  return state.focusControlled || state.isDurationLive ? correctedStart(state) : readDate(state, state.start());
 }
 
 /** The date range that is currently visible. Reads `start` (+ `focused` when focus is controlled). */
@@ -702,19 +753,42 @@ export function focusPreviousRow(state: AnyCalendarState): void {
 const pageDuration = (state: AnyCalendarState): DateDuration =>
   state.pageBehavior === "visible" ? state.visibleDuration : unitDuration(state.visibleDuration);
 
-function page(state: AnyCalendarState, dir: 1 | -1): void {
+/** The first visible date one page after (before) `from`. */
+export function pageStart(state: AnyCalendarState, dir: 1 | -1, from?: CalendarDate): CalendarDate {
   const duration = pageDuration(state);
   const { focused, startDate, min, max } = peek(() => ({
     focused: focusedDate(state),
-    startDate: visibleStart(state),
+    startDate: from ?? visibleStart(state),
     min: effectiveMin(state),
     max: effectiveMax(state),
   }));
   const start = dir > 0 ? startDate.add(duration) : startDate.subtract(duration);
+  return alignStart(
+    constrainStart(focused, start, duration, state.locale, min, max, state.firstDayOfWeek),
+    duration,
+    state.locale,
+    undefined,
+    undefined,
+    state.firstDayOfWeek,
+  );
+}
+
+function page(state: AnyCalendarState, dir: 1 | -1): void {
+  const duration = pageDuration(state);
+  const { focused, min, max } = peek(() => ({ focused: focusedDate(state), min: effectiveMin(state), max: effectiveMax(state) }));
   const nextFocused = constrainValue(dir > 0 ? focused.add(duration) : focused.subtract(duration), min, max);
-  state.start.set(writeDate(alignStart(constrainStart(focused, start, duration, state.locale, min, max), duration, state.locale)));
+  state.start.set(writeDate(pageStart(state, dir)));
   writeFocused(state, nextFocused);
 }
+
+/** Rivet: the calendar as it looks when it starts at `start`, for the rows of a page that is not visible yet. Selection, focus and flags are shared. */
+export const viewFrom = <S extends AnyCalendarState>(state: S, start: CalendarDate): S => ({
+  ...state,
+  start: signal(writeDate(start)),
+  focusControlled: false,
+  isDurationLive: false,
+  motion: undefined,
+});
 /** Moves focus to the next page of dates, e.g. the next month if one month is visible. */
 export const focusNextPage = (state: AnyCalendarState): void => page(state, 1);
 /** Moves focus to the previous page of dates. */

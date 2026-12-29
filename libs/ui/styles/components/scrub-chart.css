@@ -1,0 +1,233 @@
+/* -------------------------------------------------------------------------------------------------
+ * ScrubChart Component Styles
+ * Block: scrub-chart (--default | --accent | --success | --danger); elements: __readout > (__value, __details > (__change, __label)),
+ * __plot > (__line > (__area, __stroke), __range > __window > __copy, __dot--end, __point > __pin, __mark--tip > __tip, __mark > __dot, __input)
+ * State: [data-edge] from edge to edge, [data-reading="point" | "range"], [data-gliding] while the marks go from point to point
+ * `@rivetjs/cdk/scrub-chart` moves windows and marks by transform and puts a copy of the line into __copy.
+ * -----------------------------------------------------------------------------------------------*/
+
+.scrub-chart {
+  @apply flex w-full flex-col gap-4;
+
+  --scrub-chart-height: 200px;
+  --scrub-chart-dot: 12px;
+  --scrub-chart-surface: var(--surface);
+  --scrub-chart-ground: 0px;
+}
+
+.scrub-chart--accent {
+  --scrub-chart-color: var(--accent);
+}
+
+.scrub-chart--default {
+  --scrub-chart-color: var(--foreground);
+}
+
+.scrub-chart--success {
+  --scrub-chart-color: var(--success);
+}
+
+.scrub-chart--danger {
+  --scrub-chart-color: var(--danger);
+}
+
+.scrub-chart__readout {
+  @apply flex flex-col gap-1;
+}
+
+.scrub-chart__value {
+  @apply text-3xl font-semibold tracking-tight text-foreground tabular-nums;
+}
+
+.scrub-chart__details {
+  @apply flex flex-wrap items-center gap-x-2 text-sm text-muted;
+}
+
+.scrub-chart__change {
+  @apply inline-flex items-center gap-1 font-medium text-foreground tabular-nums;
+
+  & svg {
+    @apply size-4 shrink-0;
+  }
+
+  /* All three arrows are there, one is seen. */
+  &:not([data-direction="up"]) > [data-when="up"],
+  &:not([data-direction="none"]) > [data-when="none"],
+  &:not([data-direction="down"]) > [data-when="down"] {
+    @apply hidden;
+  }
+}
+
+.scrub-chart__label {
+  @apply tabular-nums;
+}
+
+/* Up and down stays with the page. */
+.scrub-chart__plot {
+  @apply relative w-full cursor-crosshair select-none;
+
+  height: var(--scrub-chart-height);
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+}
+
+.scrub-chart__line {
+  @apply absolute inset-0 block h-full w-full;
+
+  overflow: visible;
+}
+
+.scrub-chart__area {
+  fill: color-mix(in oklab, var(--scrub-chart-color) 10%, transparent);
+}
+
+.scrub-chart__stroke {
+  stroke: var(--scrub-chart-color);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+/* From edge to edge the area may run on below the box, under whatever lies there. Sides cut, dots and their rings not. */
+.scrub-chart[data-edge] {
+  & .scrub-chart__line {
+    clip-path: inset(-8px 0 calc(var(--scrub-chart-ground) * -1));
+  }
+
+  & .scrub-chart__range {
+    bottom: calc(var(--scrub-chart-ground) * -1);
+  }
+
+  & .scrub-chart__copy {
+    bottom: var(--scrub-chart-ground);
+  }
+
+  & .scrub-chart__mark::before {
+    bottom: calc(var(--scrub-chart-ground) * -1);
+  }
+}
+
+/* The line steps back while a part of it is read; the copy of it in the range does not. */
+.scrub-chart__plot > .scrub-chart__line {
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.scrub-chart[data-reading] .scrub-chart__plot > .scrub-chart__line {
+  opacity: 0.3;
+}
+
+.scrub-chart__range,
+.scrub-chart__window {
+  @apply pointer-events-none absolute inset-0 overflow-hidden;
+}
+
+.scrub-chart__copy {
+  @apply absolute inset-0;
+}
+
+.scrub-chart__mark {
+  @apply pointer-events-none absolute inset-y-0 left-0 w-0 opacity-0;
+
+  /* The hairline. */
+  &::before {
+    @apply absolute inset-y-0;
+
+    left: -0.5px;
+    width: 1px;
+    content: "";
+    background: color-mix(in oklab, var(--foreground) 40%, transparent);
+  }
+}
+
+.scrub-chart[data-reading] .scrub-chart__mark[data-scrub-mark="to"],
+.scrub-chart[data-reading="range"] .scrub-chart__mark[data-scrub-mark="from"] {
+  opacity: 1;
+}
+
+/* Words that go with the finger. As far to the left and right as the box goes. */
+.scrub-chart__plot:has(.scrub-chart__mark--tip) {
+  @apply mt-5;
+
+  container-type: inline-size;
+}
+
+.scrub-chart__mark--tip::before {
+  content: none;
+}
+
+/* Before the first reading it has no place yet: right to left the page would scroll to it. */
+.scrub-chart:not([data-reading]) .scrub-chart__mark--tip {
+  @apply hidden;
+}
+
+.scrub-chart__tip {
+  @apply absolute bottom-full left-0 mb-1.5 w-max rounded-full bg-default px-2.5 py-1 text-xs font-medium whitespace-nowrap text-foreground tabular-nums;
+
+  max-width: 100cqi;
+  translate: clamp(-1 * var(--scrub-chart-at, 0px), -50%, 100cqi - var(--scrub-chart-at, 0px) - 100%);
+}
+
+/* Stands on the line, the middle of it on the point. */
+.scrub-chart__point {
+  @apply absolute grid place-items-center;
+
+  translate: -50% -50%;
+
+  &[hidden] {
+    @apply hidden;
+  }
+}
+
+.scrub-chart__pin {
+  @apply block rounded-full;
+
+  width: var(--scrub-chart-dot);
+  height: var(--scrub-chart-dot);
+  background: var(--scrub-chart-surface);
+  box-shadow:
+    inset 0 0 0 3px var(--scrub-chart-color),
+    0 0 0 2px var(--scrub-chart-surface);
+}
+
+/* A ring in the colour of the ground keeps the dot apart from the line. */
+.scrub-chart__dot {
+  @apply absolute top-0 left-0 block rounded-full;
+
+  width: var(--scrub-chart-dot);
+  height: var(--scrub-chart-dot);
+  margin: calc(var(--scrub-chart-dot) / -2);
+  background: var(--scrub-chart-color);
+  box-shadow: 0 0 0 2px var(--scrub-chart-surface);
+}
+
+.scrub-chart__dot--end {
+  --scrub-chart-dot: 8px;
+
+  @apply pointer-events-none;
+
+  &[hidden],
+  .scrub-chart[data-reading] & {
+    @apply hidden;
+  }
+}
+
+/* Few points: the marks and both edges of the range go the same way at the same time. */
+.scrub-chart[data-gliding] {
+  & .scrub-chart__range,
+  & .scrub-chart__window,
+  & .scrub-chart__copy,
+  & .scrub-chart__mark,
+  & .scrub-chart__mark > .scrub-chart__dot {
+    transition: transform var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.scrub-chart__input {
+  @apply pointer-events-none absolute inset-0 m-0 h-full w-full appearance-none opacity-0;
+}
+
+.scrub-chart__plot:has(> .scrub-chart__input:focus-visible) {
+  @apply rounded-lg focus-ring;
+}

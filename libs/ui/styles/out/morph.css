@@ -2,10 +2,15 @@
 /* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no morph). Feature set inspired by HeroUI Pro's public MorphButton docs; independent implementation on HeroUI tokens. Motion = `@rivetjs/cdk/morph` (house motion, inline styles only while morphing); this sheet owns both resting states and turns `--morph-progress` (0 = collapsed, 1 = expanded) into the content cross-fade / scale / stagger. */
 @layer properties, theme, base, components, utilities;
 @layer components {
+  @property --morph-progress {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+
   .morph {
     --morph-collapsed-radius: 9999px;
     --morph-expanded-radius: min(28px, var(--radius-3xl));
-    --morph-progress: 0;
     --morph-z: 30;
     vertical-align: middle;
     -webkit-tap-highlight-color: transparent;
@@ -13,8 +18,8 @@
     position: relative;
   }
 
-  .morph[data-open] {
-    --morph-progress: 1;
+  .morph:not([data-open]) :is(.morph__collapsed, .morph__expanded, .morph__expanded > *) {
+    --morph-progress: 0;
   }
 
   .morph[data-open], .morph[data-morphing] {
@@ -108,6 +113,9 @@
   .morph--secondary .morph__surface {
     background-color: var(--overlay);
     color: var(--foreground);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     box-shadow: var(--overlay-shadow);
   }
 
@@ -210,14 +218,8 @@
   }
 
   .morph__trigger:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .morph__close {
@@ -226,14 +228,8 @@
   }
 
   .morph__close:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .morph--top :is(.morph__surface, .morph__expanded) {
@@ -297,47 +293,4 @@
 @property --tw-font-weight {
   syntax: "*";
   inherits: false
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }

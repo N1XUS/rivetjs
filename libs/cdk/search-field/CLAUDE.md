@@ -7,6 +7,7 @@ RAC SearchField port: labelled `<input type="search">` with a clear button; Ente
 - `@rivetjs/cdk/search-field` -> `index.tsx`: `SearchField`, `SearchFieldContext` (rv-search-field), `SearchFieldProps`, `SearchFieldRenderProps`
 - `@rivetjs/cdk/search-field/behaviour` -> `behaviour.tsx` (explicit export): `searchFieldProps(props, state, inputRef?)` (RA useSearchField) -> `{labelProps, inputProps, clearButtonProps, descriptionProps, errorMessageProps, ids, textState, isInvalid, validationErrors, validationDetails}`; `searchFieldKeyDown`, `searchFieldClear`, `searchFieldClearPressStart`
 - state: `@rivetjs/cdk/state/search-field` (react-stately useSearchFieldState): `createSearchFieldState`, `searchFieldValue`, `setSearchFieldValue`
+- `@rivetjs/cdk/search-field/motion` -> `motion.ts`: `moveClearedSearch`, for the `motion` prop of `SearchField` (called right before the button or Escape clears). A copy of the old words (`../input/twin.ts`) leaves; the input has `data-cleared` for ≤ 600 ms or until the next `input`, for its `::placeholder`. The text may be cleared up to two frames later (first click of a page), it waits for that. Tests `tests/search-field-motion.browser.test.tsx`
 - `intl.ts`: generated react-aria `intl/searchfield` strings ("Clear search")
 
 ## Parts / contexts provided

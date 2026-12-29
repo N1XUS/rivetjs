@@ -1,64 +1,58 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): AI tool-call cards + groups; feature set inspired by commercial UI kits' public
-// ChatTool docs, independent implementation (see `chat-tool.tsx`).
-import {
-  ChatToolApproval,
-  ChatToolArgs,
-  ChatToolContent,
-  ChatToolError,
-  ChatToolGroupContent,
-  ChatToolGroupRoot,
-  ChatToolGroupTrigger,
-  ChatToolIcon,
-  ChatToolResult,
-  ChatToolRoot,
-  ChatToolStatusIcon,
-  ChatToolTrigger,
-} from "./chat-tool.tsx";
+import { ChatToolApproval } from "./approval.tsx";
+import type { ChatToolApprovalProps } from "./approval.tsx";
+import { ChatToolArgs, ChatToolContent, ChatToolError, ChatToolFacts, ChatToolResult } from "./content.tsx";
 import type {
-  ChatToolApprovalProps,
   ChatToolArgsProps,
   ChatToolContentProps,
   ChatToolErrorProps,
-  ChatToolGroupRootProps,
+  ChatToolFactsProps,
   ChatToolResultProps,
-  ChatToolRootProps,
-  ChatToolStatusIconProps,
-  ChatToolTriggerProps,
-} from "./chat-tool.tsx";
+} from "./content.tsx";
+import { ChatToolGroupContent, ChatToolGroupRoot, ChatToolGroupTrigger } from "./group.tsx";
+import type { ChatToolGroupRootProps } from "./group.tsx";
+import { ChatToolRoot } from "./root.tsx";
+import type { ChatToolRootProps } from "./root.tsx";
+import { ChatToolIcon, ChatToolStatusIcon, ChatToolTitle, ChatToolTrigger } from "./trigger.tsx";
+import type { ChatToolStatusIconProps, ChatToolTitleProps, ChatToolTriggerProps } from "./trigger.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Components
- * -----------------------------------------------------------------------------------------------*/
+/** One call of a tool in an answer, which can ask before it runs. */
 export const ChatTool = Object.assign(ChatToolRoot, {
   Root: ChatToolRoot,
   Trigger: ChatToolTrigger,
+  Title: ChatToolTitle,
   StatusIcon: ChatToolStatusIcon,
   Icon: ChatToolIcon,
   Content: ChatToolContent,
+  Facts: ChatToolFacts,
   Args: ChatToolArgs,
   Result: ChatToolResult,
   Error: ChatToolError,
   Approval: ChatToolApproval,
 });
 
+/** The props of all parts by name, such as `ChatTool["RootProps"]`. */
 export type ChatTool = {
   Props: ChatToolRootProps;
   RootProps: ChatToolRootProps;
   TriggerProps: ChatToolTriggerProps;
+  TitleProps: ChatToolTitleProps;
   StatusIconProps: ChatToolStatusIconProps;
   ContentProps: ChatToolContentProps;
+  FactsProps: ChatToolFactsProps;
   ArgsProps: ChatToolArgsProps;
   ResultProps: ChatToolResultProps;
   ErrorProps: ChatToolErrorProps;
   ApprovalProps: ChatToolApprovalProps;
 };
 
+/** Several tool calls folded behind one line. */
 export const ChatToolGroup = Object.assign(ChatToolGroupRoot, {
   Root: ChatToolGroupRoot,
   Trigger: ChatToolGroupTrigger,
   Content: ChatToolGroupContent,
 });
 
+/** The props of the parts of a group by name. */
 export type ChatToolGroup = {
   Props: ChatToolGroupRootProps;
   RootProps: ChatToolGroupRootProps;
@@ -66,41 +60,15 @@ export type ChatToolGroup = {
   ContentProps: ChatToolContentProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Components
- * -----------------------------------------------------------------------------------------------*/
-export {
-  ChatToolRoot,
-  ChatToolTrigger,
-  ChatToolStatusIcon,
-  ChatToolIcon,
-  ChatToolContent,
-  ChatToolArgs,
-  ChatToolResult,
-  ChatToolError,
-  ChatToolApproval,
-  ChatToolGroupRoot,
-  ChatToolGroupTrigger,
-  ChatToolGroupContent,
-} from "./chat-tool.tsx";
-export type {
-  ChatToolState,
-  ChatToolRootProps,
-  ChatToolRootProps as ChatToolProps,
-  ChatToolTriggerProps,
-  ChatToolStatusIconProps,
-  ChatToolContentProps,
-  ChatToolArgsProps,
-  ChatToolResultProps,
-  ChatToolErrorProps,
-  ChatToolApprovalProps,
-  ChatToolGroupRootProps,
-  ChatToolGroupRootProps as ChatToolGroupProps,
-} from "./chat-tool.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { chatToolVariants } from "../../../styles/src/components/chat-tool/index.ts";
-
 export type { ChatToolVariants } from "../../../styles/src/components/chat-tool/index.ts";
+export * from "./approval.tsx";
+export * from "./content.tsx";
+export type { ChatToolState } from "./context.ts";
+export * from "./group.tsx";
+export type { ChatToolGroupRootProps as ChatToolGroupProps } from "./group.tsx";
+export type { ChatToolLabels } from "./labels.ts";
+export * from "./root.tsx";
+export type { ChatToolRootProps as ChatToolProps } from "./root.tsx";
+export * from "./trigger.tsx";
+export type { ChatToolIconProps } from "./trigger.tsx";

@@ -9,8 +9,9 @@
 // - render props are accessors (`{({ validationErrors }) => validationErrors().join(", ")}`); `class` / `style`
 //   may be functions of them (RAC `className` → `class`).
 // - `render` (RAC DOMRenderProps) is forwarded to the `Text` element it renders (`render(attrs, undefined)`), so it only runs while there is an error.
-import { createContext, useContext } from "@rivetjs/reactivity";
-import { Show } from "@rivetjs/runtime/dom";
+import { createContext, onCleanup, useContext } from "@rivetjs/reactivity";
+import { clientEffect, Show } from "@rivetjs/runtime/dom";
+import type { FieldMessageMotion } from "../field-message/index.ts";
 import { read, type MaybeAccessor, type ValidationResult } from "../state/form-validation.ts";
 import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
 import { type RefValue, type ClassNameOrFunction, type RenderProps } from "../slots/index.tsx";
@@ -19,6 +20,7 @@ import { type DOMRenderProps } from "../utils/render.ts";
 import { Text } from "../text/index.tsx";
 import { renderPropsOf } from "../slots/index.tsx";
 import { slotProbing } from "#server";
+import { mergeRefs } from "../interactions/merge-props.tsx";
 
 /** RAC `FieldErrorContext`: the validation of the enclosing field (`null` outside a field). */
 export const FieldErrorContext = createContext<MaybeAccessor<ValidationResult | null> | null>(null);
@@ -52,9 +54,13 @@ export interface FieldErrorProps
    */
   elementType?: string;
   ref?: RefValue<HTMLElement>;
+  /**
+   * Rivet: the message comes, changes and goes with motion: `moveFieldMessage` of `@rivetjs/cdk/field-message`. Read once.
+   */
+  motion?: FieldMessageMotion | undefined;
 }
 
-const OWNED = ["style", "class", "children", "elementType", "ref", "render"] as const;
+const OWNED = ["style", "class", "children", "elementType", "ref", "render", "motion"] as const;
 
 /**
  * A FieldError displays validation errors for a form field.
@@ -89,12 +95,19 @@ export function FieldError(props: FieldErrorProps) {
   const dom = globalDOMProps(props, OWNED);
   const id = props.id;
   const elementType = props.elementType;
-  const ref = props.ref;
   const render = props.render;
+  const motion = props.motion;
+  if (motion) clientEffect(() => motion.watch(document), { when: "interaction" });
+  // Before the page is painted, and again for every new element.
+  const moved = (element: HTMLElement): void => {
+    const moving = motion!.attach(element);
+    onCleanup(() => moving.destroy());
+  };
+  const ref = motion ? (props.ref ? mergeRefs(props.ref as never, moved as never) : moved) : props.ref;
   return (
     <Show when={content}>
       {(get: () => { children: unknown } | null) => (
-        <Text {...dom} slot="errorMessage" id={id} elementType={elementType} ref={ref} render={render} class={rp.class()} style={rp.style()}>
+        <Text {...dom} slot="errorMessage" id={id} elementType={elementType} ref={ref as never} render={render} class={rp.class()} style={rp.style()}>
           {() => get()?.children as never}
         </Text>
       )}

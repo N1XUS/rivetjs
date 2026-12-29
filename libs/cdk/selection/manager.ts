@@ -325,7 +325,10 @@ export class SelectionManager implements MultipleSelectionManager {
 
   /** Selects all items in the collection. */
   selectAll(): void {
-    if (!this.isSelectAll && this.selectionMode === "multiple") setSelectedKeys(this.state, "all");
+    if (this.isSelectAll || this.selectionMode !== "multiple") return;
+    // Rivet: a Select drops `"all"` upstream. What is chosen but filtered out stays chosen.
+    const { allAsKeys } = this.state;
+    setSelectedKeys(this.state, allAsKeys ? new SelectionSet([...this.selectedKeys, ...this.getSelectAllKeys()]) : "all");
   }
 
   /** Removes all keys from the selection. */

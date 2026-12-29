@@ -12,15 +12,15 @@ export function TeamSwitcher() {
       <Avatar size="sm" color="accent">
         <Avatar.Fallback>A</Avatar.Fallback>
       </Avatar>
-      <InlineSelect defaultValue="acme" aria-label="Team">
+      <InlineSelect defaultValue="harbour" aria-label="Team">
         <InlineSelect.Trigger>
           <InlineSelect.Value />
           <InlineSelect.Indicator />
         </InlineSelect.Trigger>
         <InlineSelect.Popover>
           <ListBox>
-            <ListBox.Item id="acme" textValue="Acme Inc.">
-              Acme Inc.
+            <ListBox.Item id="harbour" textValue="Harbour">
+              Harbour
               <ListBox.ItemIndicator />
             </ListBox.Item>
             <ListBox.Item id="globex" textValue="Globex">

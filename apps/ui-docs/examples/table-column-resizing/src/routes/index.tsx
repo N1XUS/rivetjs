@@ -36,7 +36,7 @@ export function ColumnResizing() {
                   Active
                 </Chip>
               </Table.Cell>
-              <Table.Cell>kate@acme.com</Table.Cell>
+              <Table.Cell>kate@example.com</Table.Cell>
             </Table.Row>
             <Table.Row>
               <Table.Cell>John Smith</Table.Cell>
@@ -46,7 +46,7 @@ export function ColumnResizing() {
                   Active
                 </Chip>
               </Table.Cell>
-              <Table.Cell>john@acme.com</Table.Cell>
+              <Table.Cell>john@example.com</Table.Cell>
             </Table.Row>
             <Table.Row>
               <Table.Cell>Sara Johnson</Table.Cell>
@@ -56,7 +56,7 @@ export function ColumnResizing() {
                   On Leave
                 </Chip>
               </Table.Cell>
-              <Table.Cell>sara@acme.com</Table.Cell>
+              <Table.Cell>sara@example.com</Table.Cell>
             </Table.Row>
             <Table.Row>
               <Table.Cell>Michael Brown</Table.Cell>
@@ -66,7 +66,7 @@ export function ColumnResizing() {
                   Active
                 </Chip>
               </Table.Cell>
-              <Table.Cell>michael@acme.com</Table.Cell>
+              <Table.Cell>michael@example.com</Table.Cell>
             </Table.Row>
             <Table.Row>
               <Table.Cell>Emily Davis</Table.Cell>
@@ -76,7 +76,7 @@ export function ColumnResizing() {
                   Inactive
                 </Chip>
               </Table.Cell>
-              <Table.Cell>emily@acme.com</Table.Cell>
+              <Table.Cell>emily@example.com</Table.Cell>
             </Table.Row>
           </Table.Body>
         </Table.Content>

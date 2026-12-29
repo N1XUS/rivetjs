@@ -18,7 +18,7 @@ export function CustomIcons() {
           <SearchField.SearchIcon>
             <Icon icon={Funnel} size={16} />
           </SearchField.SearchIcon>
-          <SearchField.Input class="w-[280px]" placeholder="Search..." />
+          <SearchField.Input class="w-[280px]" placeholder="Search" />
           <SearchField.ClearButton>
             <Icon icon={CircleX} size={16} />
           </SearchField.ClearButton>

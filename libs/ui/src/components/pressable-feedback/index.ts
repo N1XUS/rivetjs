@@ -1,24 +1,14 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): press feedback layers (highlight, ripple, hold to confirm, progress) on
-// `@rivetjs/cdk/button`; feature set scoped from public docs of commercial UI kits, independent implementation (see
-// `pressable-feedback.tsx`).
-import {
-  PressableFeedbackHighlight,
-  PressableFeedbackHoldConfirm,
-  PressableFeedbackProgressFeedback,
-  PressableFeedbackRipple,
-  PressableFeedbackRoot,
-} from "./pressable-feedback.tsx";
-import type {
-  PressableFeedbackHighlightProps,
-  PressableFeedbackHoldConfirmProps,
-  PressableFeedbackProgressFeedbackProps,
-  PressableFeedbackRippleProps,
-  PressableFeedbackRootProps,
-} from "./pressable-feedback.tsx";
+import { PressableFeedbackHoldConfirm } from "./hold-confirm.tsx";
+import type { PressableFeedbackHoldConfirmProps } from "./hold-confirm.tsx";
+import { PressableFeedbackProgressFeedback } from "./progress-feedback.tsx";
+import type { PressableFeedbackProgressFeedbackProps } from "./progress-feedback.tsx";
+import type { PressableFeedbackHighlightProps } from "./props.ts";
+import { PressableFeedbackRipple } from "./ripple.tsx";
+import type { PressableFeedbackRippleProps } from "./ripple.tsx";
+import { PressableFeedbackHighlight, PressableFeedbackRoot } from "./root.tsx";
+import type { PressableFeedbackRootProps } from "./root.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A button that shows its presses with layers: a tint, a ripple, a long press or a progress. */
 export const PressableFeedback = Object.assign(PressableFeedbackRoot, {
   Root: PressableFeedbackRoot,
   Highlight: PressableFeedbackHighlight,
@@ -27,6 +17,7 @@ export const PressableFeedback = Object.assign(PressableFeedbackRoot, {
   ProgressFeedback: PressableFeedbackProgressFeedback,
 });
 
+/** The props of all parts by name, such as `PressableFeedback["RippleProps"]`. */
 export type PressableFeedback = {
   Props: PressableFeedbackRootProps;
   RootProps: PressableFeedbackRootProps;
@@ -36,16 +27,13 @@ export type PressableFeedback = {
   ProgressFeedbackProps: PressableFeedbackProgressFeedbackProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   PressableFeedbackRoot,
   PressableFeedbackHighlight,
   PressableFeedbackRipple,
   PressableFeedbackHoldConfirm,
   PressableFeedbackProgressFeedback,
-} from "./pressable-feedback.tsx";
+};
 export type {
   PressableFeedbackRootProps,
   PressableFeedbackRootProps as PressableFeedbackProps,
@@ -53,11 +41,7 @@ export type {
   PressableFeedbackRippleProps,
   PressableFeedbackHoldConfirmProps,
   PressableFeedbackProgressFeedbackProps,
-} from "./pressable-feedback.tsx";
+};
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { pressableFeedbackVariants } from "../../../styles/src/components/pressable-feedback/index.ts";
-
 export type { PressableFeedbackVariants } from "../../../styles/src/components/pressable-feedback/index.ts";

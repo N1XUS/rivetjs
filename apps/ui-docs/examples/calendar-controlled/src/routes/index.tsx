@@ -3,11 +3,12 @@ import { Button } from "@rivetjs/ui/button";
 import { ButtonGroup } from "@rivetjs/ui/button-group";
 import { Calendar } from "@rivetjs/ui/calendar";
 import { Description } from "@rivetjs/ui/description";
+import { TextSwap } from "@rivetjs/ui/text-swap";
 
 export const head = { title: "Calendar: Controlled" };
 
 // #region demo
-import { getLocalTimeZone, parseDate, startOfMonth, startOfWeek, today } from "@rivetjs/cdk/date";
+import { getLocalTimeZone, startOfMonth, startOfWeek, today } from "@rivetjs/cdk/date";
 import { useLocale } from "@rivetjs/cdk/i18n";
 import { signal } from "@rivetjs/reactivity";
 
@@ -64,7 +65,9 @@ export function Controlled() {
         </Calendar.Grid>
       </Calendar>
 
-      <Description class="text-center">Selected date: {value() ? parseDate(value()!).toString() : "(none)"}</Description>
+      <Description class="text-center">
+        <TextSwap animation="status">{value() ? `Selected date: ${value()}` : "No date selected"}</TextSwap>
+      </Description>
 
       <div class="flex gap-2">
         <Button
@@ -77,7 +80,7 @@ export function Controlled() {
             focusedDate.set(todayDate);
           }}
         >
-          Set Today
+          Set today
         </Button>
         <Button
           size="sm"

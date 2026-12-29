@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): suggested prompts for empty chats; feature set inspired by commercial UI kits'
-// public PromptSuggestion docs, independent implementation (see `prompt-suggestion.tsx`).
 import {
   PromptSuggestionDescription,
   PromptSuggestionHeader,
@@ -13,11 +11,13 @@ import {
   PromptSuggestionRoot,
   PromptSuggestionTitle,
 } from "./prompt-suggestion.tsx";
-import type { PromptSuggestionItemProps, PromptSuggestionPartProps, PromptSuggestionRootProps } from "./prompt-suggestion.tsx";
+import type {
+  PromptSuggestionItemProps,
+  PromptSuggestionPartProps,
+  PromptSuggestionRootProps,
+} from "./prompt-suggestion.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Prompts to start from, as pills or cards, usually above an empty composer. */
 export const PromptSuggestion = Object.assign(PromptSuggestionRoot, {
   Root: PromptSuggestionRoot,
   Header: PromptSuggestionHeader,
@@ -32,6 +32,7 @@ export const PromptSuggestion = Object.assign(PromptSuggestionRoot, {
   ItemFooter: PromptSuggestionItemFooter,
 });
 
+/** The props of the parts by name, such as `PromptSuggestion["ItemProps"]`. */
 export type PromptSuggestion = {
   Props: PromptSuggestionRootProps;
   RootProps: PromptSuggestionRootProps;
@@ -39,9 +40,6 @@ export type PromptSuggestion = {
   PartProps: PromptSuggestionPartProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   PromptSuggestionContext,
   PromptSuggestionRoot,
@@ -63,9 +61,6 @@ export type {
   PromptSuggestionPartProps,
 } from "./prompt-suggestion.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { promptSuggestionVariants } from "../../../styles/src/components/prompt-suggestion/index.ts";
 
 export type { PromptSuggestionVariants } from "../../../styles/src/components/prompt-suggestion/index.ts";

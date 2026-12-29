@@ -8,7 +8,7 @@
  * Block: emoji-reaction-button - a pill toggle
  */
 .emoji-reaction-button {
-  @apply inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-full border font-medium whitespace-nowrap outline-none select-none no-highlight;
+  @apply relative touch-target inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-full border font-medium whitespace-nowrap outline-none select-none no-highlight;
 
   border-color: var(--erb-border);
   background-color: var(--erb-bg);
@@ -16,7 +16,7 @@
   cursor: var(--cursor-interactive);
 
   --erb-bg: var(--default);
-  --erb-bg-hover: var(--default-hover);
+  --erb-bg-hover: --theme(--color-default-hover);
   --erb-border: transparent;
 
   transition:
@@ -46,7 +46,6 @@
   &[data-selected="true"] {
     --erb-bg: var(--accent-soft);
     --erb-bg-hover: var(--accent-soft-hover);
-    --erb-border: var(--accent);
   }
 
   &[data-readonly="true"] {
@@ -60,12 +59,13 @@
   }
 }
 
+/* A finger gets a little more to see, and 44 px to hit (`touch-target` of the block). */
 .emoji-reaction-button--sm {
-  @apply h-7 px-2 text-xs;
+  @apply h-7 px-2 text-xs pointer-coarse:h-8;
 }
 
 .emoji-reaction-button--md {
-  @apply h-8 px-3 text-sm;
+  @apply h-8 px-3 text-sm pointer-coarse:h-9;
 }
 
 .emoji-reaction-button--lg {
@@ -76,14 +76,14 @@
  * Element: emoji - the reaction glyph (content, not an icon)
  */
 .emoji-reaction-button__emoji {
-  @apply leading-none;
+  @apply inline-block leading-none;
 }
 
 /**
  * Element: count - tabular figures; accent when selected
  */
 .emoji-reaction-button__count {
-  @apply text-muted tabular-nums;
+  @apply relative text-default-muted tabular-nums;
 
   .emoji-reaction-button[data-selected="true"] & {
     color: var(--accent-soft-foreground);

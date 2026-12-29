@@ -174,7 +174,7 @@ export interface SelectProps<M extends SelectionMode = "single">
   /** The additional offset applied along the main axis between the popover and the trigger. @default 8 */
   offset?: number;
   crossOffset?: number;
-  shouldFlip?: boolean;
+  shouldFlip?: boolean | "always";
   maxHeight?: number;
   /** Root class. @default 'rv-Select' */
   class?: string;
@@ -254,6 +254,7 @@ function SelectPreset<M extends SelectionMode = "single">(input: { props: Select
       onSelectionChange: (keys) => selectListChange(state, listKeys, keys, rootRef()),
     }),
     controlled: true,
+    allAsKeys: true,
   };
   const aria = selectProps(props, state);
   const ids = aria.ids;

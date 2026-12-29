@@ -53,7 +53,7 @@ export function SectionSelection() {
         </Menu>
       </Surface>
       <p id="menu-view-state" class="text-sm text-muted">
-        Sort: {list(sort())} · Columns: {list(columns())}
+        Sort: {list(sort())}. Columns: {list(columns())}
       </p>
     </div>
   );

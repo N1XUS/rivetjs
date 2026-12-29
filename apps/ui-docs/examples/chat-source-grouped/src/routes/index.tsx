@@ -1,28 +1,28 @@
-// Rivet-authored ChatSource demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
-import { ChatSource, ChatSources } from "@rivetjs/ui/chat-source";
+import { ChatSources } from "@rivetjs/ui/chat-source";
 
 export const head = { title: "ChatSource: Grouped" };
 
 // #region demo
+const SOURCES = [
+  { href: "https://split-port.example/timetable", title: "Split port timetable", description: "Departures for this week, changed this morning." },
+  { href: "https://jadrolinija.example/fares", title: "Jadrolinija", description: "Fares for people, bikes and cars." },
+  { href: "https://vis.example/town", title: "Vis town guide", description: "Where the bus waits for the ferry." },
+  { href: "https://wind.example/adriatic", title: "Wind at sea", description: "Bura from Friday, up to 60 km/h." },
+];
+
 export function Grouped() {
   return (
-    <ChatSources class="w-96">
-      <ChatSources.Trigger>3 sources</ChatSources.Trigger>
-      <ChatSources.Content>
-        <ChatSources.List>
-          <ChatSource href="https://developer.mozilla.org/en-US/docs/Web/CSS/field-sizing" title="field-sizing" />
-          <ChatSource href="https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/" title="Disclosure pattern" />
-          <ChatSource title="design-notes.md" />
-        </ChatSources.List>
-      </ChatSources.Content>
-    </ChatSources>
+    <div class="flex w-80 flex-col gap-2">
+      <p class="text-sm leading-6">Two ferries go each day, at 9:00 and 14:30. On Friday the wind may stop the second one.</p>
+      <ChatSources sources={SOURCES} />
+    </div>
   );
 }
 // #endregion
 
 export default function Demo() {
   return (
-    <div class="flex min-h-dvh items-center justify-center p-6 [:where(&>*)]:max-w-full">
+    <div class="flex min-h-dvh justify-center p-6 pt-12 [:where(&>*)]:max-w-full">
       <Grouped />
     </div>
   );

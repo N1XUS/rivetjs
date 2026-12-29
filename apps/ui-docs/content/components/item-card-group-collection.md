@@ -32,11 +32,11 @@ import { ItemCardGroupCollection } from "@rivetjs/ui/item-card-group-collection"
 
 ## Anatomy
 
-| Part | Element | Notes |
-| --- | --- | --- |
-| `ItemCardGroupCollection` | `div role="grid"` (cdk GridList) | `data-slot="item-card-group"`, `data-layout="list" \| "grid"`; classes of ItemCardGroup. |
-| `ItemCard` (inside) | `div role="row"` | A GridList row: `data-selected`, `data-focused`, `data-focus-visible`, `data-disabled` (+ `data-current` from ItemCard). |
-| `Checkbox slot="selection"` (optional) | Checkbox | Placed in a card, it follows the row's selection. |
+| Part                                   | Element                          | Notes                                                                                                                                                   |
+| -------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ItemCardGroupCollection`              | `div role="grid"` (cdk GridList) | `data-slot="item-card-group"`, `data-layout="list" \| "grid"`; classes of ItemCardGroup.                                                                |
+| `ItemCard` (inside)                    | `div role="row"`                 | A GridList row: `data-selected`, `data-focused`, `data-focus-visible`, `data-disabled` (+ `data-current` from ItemCard).                                |
+| `Checkbox slot="selection"` (optional) | Checkbox                         | Placed in a card, it follows the row's selection. On surface-coloured cards use `variant="secondary"`: the default box has their colour in dark themes. |
 
 `ItemCardGroup.Header` does not belong inside (a grid holds only rows): put a heading above the collection and point `aria-labelledby` at it.
 

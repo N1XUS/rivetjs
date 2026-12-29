@@ -60,3 +60,23 @@ export const badDay = () => <Calendar firstDayOfWeek="monday">x</Calendar>;
 
 // @ts-expect-error YearPickerCell requires a year
 export const noYear = () => <Calendar.YearPickerCell />;
+
+const view = signal<"days" | "months" | "years">("months");
+export const views = () => (
+  <>
+    <Calendar aria-label="Date" view={view} onViewChange={(next) => view.set(next)}>
+      <Calendar.ViewTrigger class="x" />
+      <Calendar.MonthGrid>
+        {(month) => <Calendar.MonthCell month={month()}>{({ defaultChildren }) => <b>{defaultChildren()}</b>}</Calendar.MonthCell>}
+      </Calendar.MonthGrid>
+      <Calendar.YearGrid />
+    </Calendar>
+    <Calendar aria-label="Day" defaultExpanded={false} onExpandedChange={(isExpanded: boolean) => void isExpanded}>
+      <Calendar.Heading format="months" />
+      <Calendar.ExpandTrigger class="x" />
+    </Calendar>
+  </>
+);
+
+// @ts-expect-error there are days, months and years
+export const badView = () => <Calendar defaultView="weeks">x</Calendar>;

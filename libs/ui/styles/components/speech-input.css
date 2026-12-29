@@ -1,0 +1,245 @@
+/* -------------------------------------------------------------------------------------------------
+ * SpeechInput Component Styles
+ * Block: speech-input (parts: bar > trigger / cancel-button / label / waveform / timer / retry-button / confirm-button;
+ *        icons = the icons of a button that trade places)
+ * Variants: --capsule | --composer
+ * States: root [data-status="idle|requesting|recording|transcribing|ready|denied|no-speech|unavailable|failed"],
+ *         [data-active="true"] (busy, or an error to answer), [data-mode="toggle|hold"], [data-disabled="true"];
+ *         every part [data-hidden="true"]; timer [data-stopping="true"]; label [data-hint="true"]
+ * Bar [data-layout="free"]: a row in the order of the markup; a hidden part takes no room and is gone at once.
+ * Parts that trade places share a column. A hidden part leaves the flow and fades there, so nothing is cut or pushed.
+ * -----------------------------------------------------------------------------------------------*/
+
+.speech-input {
+  @apply relative min-w-0 max-w-full;
+}
+
+.speech-input--capsule {
+  @apply w-full;
+}
+
+.speech-input__bar {
+  /* start: trigger or Cancel · middle: text or level · side: clock or "Try again" · end: Done */
+  @apply relative isolate grid min-w-0 items-center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* 44 px with round ends: 36 px buttons sit 4 px inside. */
+.speech-input--capsule .speech-input__bar {
+  @apply h-11 rounded-full bg-surface p-1 shadow-surface;
+}
+
+.speech-input__bar > * {
+  grid-row: 1;
+}
+
+.speech-input__bar > :is(.speech-input__trigger, .speech-input__cancel-button) {
+  grid-column: 1;
+}
+
+.speech-input__bar > :is(.speech-input__label, .speech-input__waveform) {
+  grid-column: 2;
+}
+
+.speech-input__bar > :is(.speech-input__timer, .speech-input__retry-button) {
+  grid-column: 3;
+}
+
+.speech-input__bar > .speech-input__confirm-button {
+  grid-column: 4;
+}
+
+/* The held button keeps its place, so Cancel goes to the other end. */
+.speech-input[data-mode="hold"] .speech-input__bar > .speech-input__cancel-button {
+  grid-column: 4;
+}
+
+/* Hidden, a part leaves its column empty. At the end of the bar it lies back over the bar, never out of the page. */
+.speech-input__bar > :is(.speech-input__timer, .speech-input__retry-button, .speech-input__confirm-button)[data-hidden="true"],
+.speech-input[data-mode="hold"] .speech-input__bar > .speech-input__cancel-button[data-hidden="true"] {
+  inset-inline-end: 0;
+}
+
+/* The app's own order ---------------------------------------------------------------------------- */
+
+.speech-input__bar[data-layout="free"] {
+  @apply flex;
+
+  & > .speech-input__label {
+    @apply flex-1;
+  }
+}
+
+/* Parts come and go ------------------------------------------------------------------------------ */
+
+.speech-input__label,
+.speech-input__timer,
+.speech-input__waveform,
+.speech-input .speech-input__trigger,
+.speech-input .speech-input__cancel-button,
+.speech-input .speech-input__confirm-button,
+.speech-input .speech-input__retry-button {
+  /* Seen at once when it comes (focus may go there), gone only after the fade. */
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    filter var(--motion-state-duration) var(--motion-state-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    transform var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-hidden="true"] {
+    @apply pointer-events-none invisible absolute opacity-0;
+    filter: blur(4px);
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      filter var(--motion-state-duration) var(--motion-state-ease),
+      visibility var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+/* Its place is taken by whoever stands next to it, so there is nothing to fade over. */
+.speech-input__bar[data-layout="free"] > [data-hidden="true"] {
+  @apply hidden;
+}
+
+/* The level appears with the first dictation: it has no earlier state to fade from. */
+@starting-style {
+  .speech-input__waveform {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+/* Buttons ---------------------------------------------------------------------------------------- */
+
+.speech-input[data-mode="hold"] .speech-input__trigger {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.speech-input--composer .speech-input__trigger,
+.speech-input--composer .speech-input__cancel-button {
+  @apply text-muted;
+
+  @media (hover: hover) {
+    &:hover,
+    &[data-hovered="true"] {
+      @apply text-foreground;
+    }
+  }
+}
+
+/* A held button says so. */
+.speech-input[data-mode="hold"][data-status="recording"] .speech-input__trigger {
+  @apply bg-accent text-accent-foreground;
+}
+
+.speech-input__icons {
+  @apply grid size-4 place-items-center;
+
+  & > * {
+    grid-area: 1 / 1;
+    @apply opacity-0;
+    scale: 0.6;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & > :is([data-icon="mic"], [data-icon="done"]) {
+    @apply opacity-100;
+    scale: 1;
+  }
+
+  & > [data-icon="wait"] {
+    @apply animate-spin-fast motion-reduce:animate-none;
+    animation-play-state: paused;
+  }
+}
+
+.speech-input[data-status="requesting"] .speech-input__trigger .speech-input__icons,
+.speech-input[data-status="transcribing"] .speech-input__confirm-button .speech-input__icons,
+.speech-input[data-status="transcribing"][data-mode="hold"] .speech-input__trigger .speech-input__icons {
+  & > * {
+    @apply opacity-0;
+    scale: 0.6;
+  }
+
+  & > [data-icon="wait"] {
+    @apply opacity-100;
+    animation-play-state: running;
+    scale: 1;
+  }
+}
+
+.speech-input:is([data-status="denied"], [data-status="unavailable"]) .speech-input__trigger .speech-input__icons {
+  & > [data-icon="mic"] {
+    @apply opacity-0;
+    scale: 0.6;
+  }
+
+  & > [data-icon="off"] {
+    @apply opacity-100;
+    scale: 1;
+  }
+}
+
+/* Texts ------------------------------------------------------------------------------------------ */
+
+.speech-input__label {
+  /* Little room: two lines fit into the bar, so what went wrong can be read. */
+  @apply mx-2 line-clamp-2 min-w-0 text-sm leading-[1.2];
+
+  &[data-hint="true"] {
+    @apply text-muted;
+  }
+
+  &[data-hidden="true"] {
+    @apply inset-x-0;
+  }
+}
+
+.speech-input[data-status="requesting"] .speech-input__label,
+.speech-input[data-status="transcribing"] .speech-input__label {
+  @apply text-muted;
+}
+
+.speech-input__timer {
+  @apply mx-2 text-sm whitespace-nowrap text-muted tabular-nums;
+
+  &[data-stopping="true"] {
+    @apply text-foreground;
+  }
+}
+
+.speech-input__waveform {
+  --waveform-height: 24px;
+  @apply mx-2;
+
+  &[data-hidden="true"] {
+    @apply inset-x-0;
+  }
+}
+
+/* Composer: a mic button that takes the free width of the toolbar while there is something to show ---- */
+
+.speech-input--composer {
+  @apply flex-none;
+}
+
+.speech-input--composer[data-active="true"] {
+  @apply flex-1;
+}
+
+.prompt-input__toolbar-end:has(> .speech-input--composer[data-active="true"]) {
+  @apply flex-1;
+}
+
+.speech-input[data-disabled="true"] .speech-input__label {
+  @apply opacity-(--disabled-opacity);
+}

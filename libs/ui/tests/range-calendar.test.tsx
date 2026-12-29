@@ -9,6 +9,14 @@ import { installOverlayDom } from "./install-overlay-dom.ts";
 
 installOverlayDom();
 
+// A cancelled animation rejects `finished`. Browsers count that as handled, happy-dom does not.
+const animate = Element.prototype.animate;
+Element.prototype.animate = function (...args) {
+  const animation = animate.apply(this, args);
+  animation.finished.catch(() => {});
+  return animation;
+};
+
 const { render } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
 const { CalendarDate } = await import("@rivetjs/cdk/date");

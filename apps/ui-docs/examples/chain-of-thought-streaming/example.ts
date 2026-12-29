@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "ChainOfThought: Streaming",
-  summary: "Steps arrive in the document flow; StreamingText reveals each label letter by letter while the trigger shimmers.",
+  summary: "Each label comes letter by letter. `isAutoFolding={false}` keeps the steps open at the end.",
   tags: ["chain-of-thought"],
   status: "experimental",
   frame: { height: 400 },

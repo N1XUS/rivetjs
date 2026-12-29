@@ -1,7 +1,36 @@
-/* Rivet-authored: paced inline text, with opacity only on new graphemes. */
+/* Paced inline text, with opacity only on new graphemes, and the caret behind them. */
 .streaming-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* A clipped scroller takes the caret with it only when something in it is its frame. */
+.streaming-text {
+  position: relative;
+}
+
+/* The caret stands behind the last letter, out of the flow: it moves no letter and breaks no line. As high as its line, with the bar in the
+ * middle, so it is centred on letters of any size. */
+.streaming-text__caret {
+  position: absolute;
+  display: inline-block;
+  width: 2px;
+  height: 1lh;
+  margin-inline-start: 2px;
+  background: linear-gradient(currentColor, currentColor) center / 100% min(100%, 1.25em) no-repeat;
+  color: var(--accent);
+  pointer-events: none;
+  animation: streaming-text-caret 1.4s var(--ease-smooth) infinite;
+}
+
+/* It blinks only while it waits for letters. */
+[data-revealing] .streaming-text__caret {
+  animation: none;
+}
+
+@keyframes streaming-text-caret {
+  0%, 60%, 100% { opacity: 1; }
+  80% { opacity: 0.15; }
 }
 
 .streaming-text__character[data-new] {
@@ -13,5 +42,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .streaming-text__character[data-new] { animation: none; }
+  .streaming-text__character[data-new],
+  .streaming-text__caret { animation: none; }
 }

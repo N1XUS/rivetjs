@@ -1,12 +1,12 @@
-// Rivet addition: the kanban chunk loaders (keyboard moves, selection). One shared in-flight / settled promise per chunk;
-// a rejected load (failed chunk fetch) is forgotten, so the next event retries instead of reusing the rejection.
-
+/** Loads a module at most once at a time, and again after a failure. */
 export interface RetryableLoad<T> {
+  /** Starts the load, or gives the one that runs or is done. */
   (): Promise<T>;
-  /** A load started and has not failed (in flight or done). */
+  /** Tells whether a load has started and not failed: it runs or is done. */
   pending(): boolean;
 }
 
+/** Wraps an `import()`. A failed one is forgotten, so the next event tries again instead of failing for good. */
 export function retryableLoad<T>(load: () => Promise<T>): RetryableLoad<T> {
   let promise: Promise<T> | undefined;
   const get = (() =>

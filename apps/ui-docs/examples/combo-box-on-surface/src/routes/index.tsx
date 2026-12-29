@@ -21,16 +21,16 @@ export function OnSurface() {
       data[key] = value.toString();
     });
 
-    alert("Form submitted successfully!");
+    alert("Saved");
   };
 
   return (
     <Surface class="w-[320px] rounded-3xl p-6">
       <Form class="flex w-full flex-col gap-4" onSubmit={onSubmit}>
         <ComboBox isRequired class="w-full" name="animal" variant="secondary">
-          <Label>Favorite Animal</Label>
+          <Label>Favorite animal</Label>
           <ComboBox.InputGroup>
-            <Input placeholder="Search animals..." />
+            <Input placeholder="Search" />
             <ComboBox.Trigger />
           </ComboBox.InputGroup>
           <ComboBox.Popover>
@@ -63,7 +63,7 @@ export function OnSurface() {
           </ComboBox.Popover>
           <FieldError />
         </ComboBox>
-        <Button type="submit">Submit</Button>
+        <Button type="submit">Save</Button>
       </Form>
     </Surface>
   );

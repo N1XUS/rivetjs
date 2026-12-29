@@ -3,6 +3,7 @@
 // `select__popover` look.
 // Rivet: the stylesheets of the classes these slots compose (TWEAKS.md TW-122), in components/index.css order.
 import "../../../out/list-box-item.css";
+import "../../../out/morph-icon.css";
 import "../../../out/select.css";
 import "../../../out/inline-select.css";
 import type {VariantProps} from "tailwind-variants";

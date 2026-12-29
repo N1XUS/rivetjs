@@ -1,271 +1,443 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no navbar). Feature set inspired by HeroUI Pro's public Navbar docs; independent implementation on HeroUI open-source tokens (background, surface, separator, default, focus ring). */
-/* -------------------------------------------------------------------------------------------------
- * Navbar Component Styles
- * Block: navbar
- * Variables: --navbar-height (bar height, from the `height` prop), --navbar-max-width (header content width),
- *   --navbar-transition-duration (hide / reveal).
- * Hide on scroll: CSS scroll-state container query on the root scroller (no JS); the JS fallback (`parentRef`, browsers
- *   without scroll-state queries) writes `data-hide-mode="js"` + `data-hidden="true"`.
- * -----------------------------------------------------------------------------------------------*/
+/* The bar at the top of an app layout, or of a site with a root of its own (.app-layout[data-lone]).
+ *
+ * Blocks: .navbar, __under (holds the __ground), __brand, __brand-link, __links, __links-inner, __content, __label, __separator, __spacer.
+ * State: data-when-scrolled (stay | hide | float | dock), data-position (sticky | static), data-max-width; data-read on the root once the
+ * page has been scrolled, data-phone-open while the links lie over the page.
+ */
+.navbar,
+.navbar__under {
+  --navbar-inset: 0px;
+  --navbar-width: 100%;
+  --navbar-side: max(var(--navbar-inset), (100% - var(--navbar-width)) / 2);
+
+  @apply sticky self-start;
+
+  top: var(--shell-gap);
+  height: var(--shell-bar);
+
+  &[data-position="static"] {
+    @apply relative top-0;
+  }
+
+  &[data-max-width="sm"] {
+    --navbar-width: 40rem;
+  }
+
+  &[data-max-width="md"] {
+    --navbar-width: 48rem;
+  }
+
+  &[data-max-width="lg"] {
+    --navbar-width: 64rem;
+  }
+
+  &[data-max-width="xl"] {
+    --navbar-width: 80rem;
+  }
+
+  &[data-max-width="2xl"] {
+    --navbar-width: 96rem;
+  }
+
+  /* A card off the edge: from the start with `dock`, after some scrolling with `float`. */
+  .app-layout[data-read] > &[data-when-scrolled="float"],
+  .app-layout:not([data-read]) > &[data-when-scrolled="dock"] {
+    --navbar-inset: 8px;
+
+    top: 8px;
+  }
+}
 
 .navbar {
-  @apply relative z-40 w-full;
-  --navbar-height: 4rem;
-  --navbar-max-width: 1024px;
-  /* Hide / reveal slides like an overlay exit (overlay motion tokens, TWEAKS.md TW-186). */
-  --navbar-transition-duration: var(--overlay-exit-duration);
+  @apply pointer-events-none z-10 flex items-center gap-0.5;
 
-  translate: 0 0;
-  transition: translate var(--navbar-transition-duration) var(--overlay-ease);
+  padding-inline: calc(var(--navbar-side) + 8px);
 
-  &[data-hidden="true"] {
-    translate: 0 calc(-100% - 1rem);
+  > * {
+    pointer-events: auto;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+  .app-layout[data-variant="cards"] > & {
+    padding-inline: calc(var(--navbar-side) + 16px);
+  }
+
+  /* What the open panel of a phone leaves in sight: its button and the brand. */
+  .app-layout[data-phone-open] > & > :not([data-shell-corner="menu"]),
+  .app-layout[data-phone-aside] > & > :not([data-shell-corner="aside"]) {
+    @container (max-width: 767.98px) {
+      @apply pointer-events-none opacity-0;
+    }
+  }
+
+  /* A shut menu on the right: words end inside the card of the bar, the button stands over the card of the menu. */
+  .app-layout[data-variant="cards"][data-side="right"]:not([data-open]) > & > [data-shell-trigger="menu"]:last-child {
+    @container (min-width: 768px) {
+      margin-inline-start: 30px;
+    }
+  }
+
+  /* Without a brand the button keeps the room above the menu. */
+  > [data-shell-trigger="menu"]:first-child:not(:has(+ .navbar__brand)) {
+    margin-inline-end: max(8px, var(--shell-start) - 40px);
   }
 }
 
-.navbar--sticky {
-  @apply sticky top-0;
-  @apply border-b border-separator bg-background/80 backdrop-blur-lg;
+.navbar__under {
+  @apply pointer-events-none z-2;
 }
 
-.navbar--static {
-  @apply border-b border-separator bg-background;
-}
+.navbar__ground {
+  height: 100%;
+  inset-inline: var(--navbar-side);
 
-.navbar--floating {
-  @apply sticky top-2 mx-2 w-auto;
-  @apply rounded-2xl border border-separator bg-surface/80 shadow-surface backdrop-blur-lg;
-}
+  --shell-box-radius: 0px;
+  --shell-box-fill: var(--shell-ground);
+  /* The line belongs to the bar, so what stands below begins right under it. */
+  --shell-box-shadow: inset 0 -1px 0 var(--separator);
 
-/* Zero-JS hide on scroll (scroll-state queries): hidden after a scroll towards the bottom, shown after one towards the top. */
-@supports (container-type: scroll-state) {
-  html:has(.navbar[data-hide-on-scroll="true"]) {
-    container-type: scroll-state;
+  /* A line that is not seen comes first in every look: shadows only change into each other when they are of one kind. */
+  .app-layout[data-variant="inset"] > * > & {
+    --shell-box-shadow: inset 0 -1px 0 #0000;
   }
 
-  @container scroll-state(scrolled: bottom) {
-    .navbar[data-hide-on-scroll="true"]:not([data-hide-mode="js"], [data-menu-open="true"]) {
-      translate: 0 calc(-100% - 1rem);
+  /* The menu reaches the top beside the bar, so the line between them runs through and the one below the bar ends at it. */
+  @container (min-width: 768px) {
+    .app-layout[data-variant="plain"]:not([data-links="top"], [data-lone]) > .navbar__under > &.navbar__ground {
+      inset-inline: var(--shell-menu-room) 0;
+    }
+
+    .app-layout[data-variant="plain"][data-side="right"]:not([data-links="top"], [data-lone]) > .navbar__under > &.navbar__ground {
+      inset-inline: 0 var(--shell-menu-room);
+    }
+  }
+
+  .app-layout[data-variant="cards"] > * > & {
+    --shell-box-radius: var(--shell-card);
+    --shell-box-fill: var(--surface);
+    --shell-box-shadow: inset 0 -1px 0 #0000, var(--surface-shadow);
+
+    inset-inline: calc(var(--shell-menu-room) + 8px) 8px;
+  }
+
+  .app-layout[data-variant="cards"][data-side="right"] > * > & {
+    inset-inline: 8px calc(var(--shell-menu-room) + 8px);
+  }
+
+  .app-layout[data-read] > [data-when-scrolled="float"] > &,
+  .app-layout:not([data-read]) > [data-when-scrolled="dock"] > & {
+    --shell-box-radius: var(--shell-card);
+    --shell-box-fill: var(--surface);
+    --shell-box-shadow: inset 0 -1px 0 #0000, var(--surface-shadow);
+  }
+
+  /* A docked or resting bar runs from edge to edge, whatever the width of its row. */
+  .app-layout:not([data-read]) > [data-when-scrolled="float"] > &,
+  .app-layout[data-read] > [data-when-scrolled="dock"] > &,
+  .app-layout:not([data-variant="cards"]) > :is([data-when-scrolled="stay"], [data-when-scrolled="hide"]) > & {
+    inset-inline: 0;
+  }
+}
+
+.navbar__brand {
+  @apply inline-flex shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap;
+
+  @container (max-width: 767.98px) {
+    @apply text-base;
+  }
+
+  /* A name that is no link keeps the room a link has around it. */
+  &:not(:has(> :is(a, button))) {
+    @apply px-2;
+
+    @container (max-width: 767.98px) {
+      @apply px-2.5;
+    }
+  }
+
+  /* The logo is the one coloured thing in the bar; a class on it wins. */
+  > svg,
+  > :is(a, button) > svg:first-child {
+    @apply shrink-0 text-accent;
+  }
+
+  min-width: calc(var(--shell-start) - 8px);
+
+  .app-layout__trigger + & {
+    margin-inline-start: 2px;
+  }
+
+  @container (min-width: 768px) {
+    .app-layout__trigger + & {
+      min-width: calc(var(--shell-start) - var(--shell-gap) * 2 - 54px);
+      margin-inline-start: calc(var(--shell-gap) + 4px);
+    }
+
+    /* Beside a rail of icons the name starts in the bar, not on the edge of the rail. */
+    .app-layout:not([data-open], [data-side="right"]) .app-layout__trigger + & {
+      margin-inline-start: max(var(--shell-gap) + 4px, var(--shell-start) - var(--shell-gap) - 34px);
+    }
+  }
+
+  /* A hidden name leaves its room, and the gap before it, to what stands next in the bar. */
+  &[data-name="open"] span {
+    @container (min-width: 768px) {
+      .app-layout:not([data-open]) & {
+        width: 0;
+        margin-inline-end: -8px;
+        opacity: 0;
+      }
+    }
+
+    /* On a phone it lies on the open menu, as wide as that has room, and takes none from the page's name in the bar. */
+    @container (max-width: 767.98px) {
+      --name-room: calc(min(290px, 100cqw - 56px) - 104px);
+      @apply pointer-events-none shrink-0;
+
+      width: var(--name-room);
+      margin-inline-end: calc(var(--name-room) * -1 - 8px);
+
+      .app-layout:not([data-phone-open]) & {
+        opacity: 0;
+      }
+
+      .app-layout[data-phone-open] & {
+        opacity: 1;
+      }
     }
   }
 }
 
-/* Mobile menu open: page scroll locked (`shouldBlockScroll`). */
-html:has(.navbar[data-menu-open="true"][data-block-scroll="true"]) {
-  overflow: hidden;
-}
+/* On a phone there is room for one name: the page's takes the place of the app's as its heading scrolls away. The logo stays. */
+@container (max-width: 767.98px) {
+  .navbar__brand {
+    @apply min-w-0 shrink;
 
-/**
- * Element: header - the bar (height, max content width)
- */
-.navbar__header {
-  @apply mx-auto flex w-full items-center;
-  @apply h-(--navbar-height) max-w-(--navbar-max-width);
-}
+    > :is(a, button) {
+      @apply min-w-0;
+    }
 
-.navbar__header--sm {
-  @apply gap-2 px-4 text-sm;
-}
+    > :first-child:not(a, button),
+    > :is(a, button) > :first-child {
+      @apply shrink-0;
+    }
 
-.navbar__header--md {
-  @apply gap-4 px-6 text-sm;
-}
+    > :nth-child(2),
+    > :is(a, button) > :nth-child(2) {
+      @apply min-w-0 truncate;
 
-.navbar__header--lg {
-  @apply gap-6 px-8 text-base;
-}
-
-.navbar__header--max-sm {
-  --navbar-max-width: 640px;
-}
-
-.navbar__header--max-md {
-  --navbar-max-width: 768px;
-}
-
-.navbar__header--max-lg {
-  --navbar-max-width: 1024px;
-}
-
-.navbar__header--max-xl {
-  --navbar-max-width: 1280px;
-}
-
-.navbar__header--max-2xl {
-  --navbar-max-width: 1536px;
-}
-
-.navbar__header--max-full {
-  --navbar-max-width: 100%;
-}
-
-/**
- * Element: brand / content / spacer / separator
- */
-.navbar__brand {
-  @apply flex shrink-0 items-center gap-2 font-semibold text-foreground;
-}
-
-.navbar__content {
-  @apply flex h-full items-center gap-1;
-}
-
-.navbar__spacer {
-  @apply flex-1;
-}
-
-.navbar__separator {
-  @apply mx-1 h-5 self-center;
-}
-
-/**
- * Element: item - a link (`href`) or a button in the bar
- */
-.navbar__item {
-  @apply inline-flex h-9 shrink-0 items-center gap-2 rounded-xl px-3;
-  @apply cursor-(--cursor-interactive) font-medium text-muted no-underline outline-none select-none;
-  transition:
-    color var(--motion-state-duration) var(--motion-state-ease),
-    background-color var(--motion-state-duration) var(--motion-state-ease);
-
-  &:hover,
-  &[data-hovered="true"] {
-    @apply bg-default text-foreground;
+      anchor-name: --shell-name;
+    }
   }
 
-  &:focus-visible:not([data-focused]),
-  &[data-focus-visible="true"] {
-    @apply status-focused;
+  /* A long name with something behind it: that goes first, onto a second line nobody sees. Then the name is cut. */
+  .navbar__brand > :is(a, button):has(> :nth-child(3)) {
+    @apply flex-wrap overflow-hidden;
+
+    row-gap: 44px;
+
+    > :nth-child(2) {
+      /* Leaves room for a logo of up to 36 px, or the name would go to the second line as well. */
+      max-width: calc(100% - 44px);
+      line-height: 44px;
+    }
   }
 
-  &[data-current="true"],
-  &[aria-current="page"] {
-    @apply text-foreground;
+  .navbar__brand:not([data-name="open"]):has(+ .app-layout__title) {
+    > :not(a, button, :first-child),
+    > :is(a, button) > :not(:first-child) {
+      transition:
+        opacity 240ms var(--motion-state-ease),
+        translate 240ms var(--motion-state-ease);
+      @apply motion-reduce:transition-none;
+    }
   }
 
-  &:disabled,
-  &[aria-disabled="true"] {
-    @apply status-disabled;
+  .app-layout[data-read]:not([data-phone-open]) .navbar__brand:not([data-name="open"]):has(+ .app-layout__title),
+  .app-layout:not([data-phone-open]) .navbar__brand:not([data-name="open"]):has(+ .app-layout__title[data-show="always"]) {
+    > :not(a, button, :first-child),
+    > :is(a, button) > :not(:first-child) {
+      opacity: 0;
+      translate: 0 -14px;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .app-layout:not([data-phone-open])
+      .navbar__brand:not([data-name="open"]):has(+ .app-layout__title[data-show="scroll"]) {
+      > :not(a, button, :first-child),
+      > :is(a, button) > :not(:first-child) {
+        animation: navbar-name linear both;
+        animation-range: 14px 48px;
+        animation-timeline: scroll(root block);
+        transition: none;
+      }
+    }
+
+    .app-layout:not([data-phone-open], [data-scroll="page"])
+      .navbar__brand:not([data-name="open"]):has(+ .app-layout__title[data-show="scroll"]) {
+      > :not(a, button, :first-child),
+      > :is(a, button) > :not(:first-child) {
+        animation-timeline: --shell-page;
+      }
+    }
   }
 }
 
-.navbar__item--sm {
-  @apply h-8 px-2 text-xs;
+@keyframes navbar-name {
+  62.5% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 -14px;
+  }
 }
 
-.navbar__item--lg {
-  @apply h-10 px-4 text-base;
-}
+.navbar__brand-link {
+  @apply inline-flex h-10 items-center gap-2 px-2 font-semibold whitespace-nowrap text-foreground no-underline outline-none no-highlight;
 
-.navbar__label {
-  @apply truncate;
-}
-
-/**
- * Element: menu-toggle - opens / closes the mobile menu (default icon = morph burger, morph-icon.css, TW-149)
- */
-.navbar__menu-toggle {
-  @apply inline-flex size-9 shrink-0 items-center justify-center rounded-xl;
-  @apply cursor-(--cursor-interactive) text-foreground outline-none;
+  border-radius: calc(var(--shell-near) - 8px);
   transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
 
-  &:hover {
-    @apply bg-default;
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
   }
 
   &:focus-visible {
     @apply status-focused;
   }
 
-  & > [data-slot="navbar-menu-toggle-icon"] {
-    --morph-burger-size: var(--navbar-toggle-size, 1.25rem);
-    --morph-burger-stroke: var(--navbar-toggle-stroke, calc(var(--morph-burger-size) / 12));
-    --morph-burger-duration: var(--navbar-toggle-duration, var(--duration-morph-burger));
+  @container (max-width: 767.98px) {
+    @apply h-11 px-2.5;
+
+    border-radius: calc(var(--shell-near) - 6px);
   }
 }
 
-.navbar__menu-toggle--sm {
-  @apply size-8;
-}
+/* What follows the corner of the menu begins on the line where the words of the page do, 24 px in. */
+@container (min-width: 768px) {
+  .app-layout:not([data-lone], [data-links="top"], [data-side="right"]) > .navbar {
+    > .navbar__brand + :where(:not([data-shell-corner], .navbar__links, .app-layout__title)) {
+      margin-inline-start: 22px;
+    }
 
-.navbar__menu-toggle--lg {
-  @apply size-10;
-}
+    > .navbar__brand + .navbar__label {
+      margin-inline-start: 14px;
+    }
 
-/**
- * Element: menu - the mobile menu below the bar (server-rendered, hidden while closed)
- */
-.navbar__menu {
-  @apply absolute inset-x-0 top-full flex flex-col gap-1 overflow-y-auto;
-  @apply bg-background px-4 py-3;
-  height: calc(100dvh - var(--navbar-height));
-  opacity: 1;
-  translate: 0 0;
-  /* Overlay motion tokens (= Drawer / Sheet / Modal, TWEAKS.md TW-186): fade + slide in, one exit duration. */
-  transition:
-    opacity var(--overlay-fade-duration) var(--overlay-ease),
-    translate var(--overlay-duration) var(--overlay-ease),
-    display var(--overlay-duration) allow-discrete;
+    > .navbar__brand + .app-layout__title {
+      margin-inline-start: 2px;
+    }
 
-  &:not([data-open="true"]) {
-    transition-duration: var(--overlay-exit-duration);
-    display: none;
-    opacity: 0;
-    translate: 0 -0.5rem;
-  }
+    > [data-shell-trigger="menu"] + :where(:not([data-shell-corner], .navbar__links, .app-layout__title)) {
+      margin-inline-start: 14px;
+    }
 
-  @starting-style {
-    opacity: 0;
-    translate: 0 -0.5rem;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+    > [data-shell-trigger="menu"] + .navbar__label {
+      margin-inline-start: 6px;
+    }
   }
 }
 
-.navbar--floating .navbar__menu {
-  @apply top-[calc(100%+0.5rem)] h-auto max-h-[calc(100dvh-var(--navbar-height)-2rem)];
-  @apply rounded-2xl border border-separator bg-surface shadow-surface;
-}
+/* Links written once: a row in the bar, a panel over the page of a phone. */
+.navbar__links {
+  @apply min-w-0 shrink;
 
-/**
- * Element: menu-item - a link / button in the mobile menu (closes the menu when pressed)
- */
-.navbar__menu-item {
-  @apply flex h-11 w-full shrink-0 items-center gap-2 rounded-xl px-3;
-  @apply cursor-(--cursor-interactive) text-base text-foreground no-underline outline-none select-none;
-  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  margin-inline-start: 16px;
 
-  &:hover,
-  &[data-hovered="true"] {
-    @apply bg-default;
-  }
+  @container (max-width: 767.98px) {
+    @apply absolute -z-1 m-0;
 
-  &:focus-visible:not([data-focused]),
-  &[data-focus-visible="true"] {
-    @apply status-focused;
-  }
+    inset-block-start: calc(var(--shell-gap) * -1);
+    inset-inline-start: -290px;
+    width: 290px;
+    height: 100dvh;
+    margin-top: calc(var(--shell-away) * -1);
+    padding-top: calc(var(--shell-away) + var(--shell-bar) + var(--shell-gap));
 
-  &[data-current="true"],
-  &[aria-current="page"] {
-    @apply bg-default font-semibold;
-  }
+    .app-layout[data-phone-open] & {
+      inset-inline-start: 0;
+    }
 
-  &:disabled,
-  &[aria-disabled="true"] {
-    @apply status-disabled;
+    .app-layout:not([data-phone-open]) &:not([data-moving]) {
+      @apply invisible;
+    }
   }
 }
 
-.navbar__menu-item--sm {
-  @apply h-9 text-sm;
+.navbar__links-inner {
+  @container (max-width: 767.98px) {
+    @apply h-full overflow-y-auto overscroll-contain;
+  }
 }
 
-.navbar__menu-item--lg {
-  @apply h-12 text-lg;
+.navbar__content {
+  @apply relative;
+}
+
+.navbar__label {
+  @apply shrink-0 px-2 text-sm text-muted;
+}
+
+.navbar__separator {
+  @apply mx-1.5 block h-5 w-px shrink-0 bg-separator;
+
+  /* A line before the links leaves the bar of a phone together with them. */
+  &:has(+ .navbar__links) {
+    @container (max-width: 767.98px) {
+      @apply hidden;
+    }
+  }
+}
+
+.navbar__spacer {
+  @apply min-w-0 flex-1;
+
+  /* Links that move up from the menu find their room by it. */
+  .app-layout[data-links="top"] & {
+    align-self: stretch;
+    anchor-name: --shell-free;
+  }
+
+  @container (max-width: 767.98px) {
+    anchor-name: --shell-free;
+  }
+}
+
+/* A bar with a root of its own: the root is as high as the bar and stays at the top with it. */
+.app-layout[data-lone] {
+  @apply z-20;
+
+  grid-template-rows: auto;
+  background: none;
+
+  &[data-lone="sticky"] {
+    @apply sticky top-0;
+  }
+
+  /* Its open menu lies over other bars further down the page. */
+  &:is([data-phone-open], :has(> * > [data-shell-menu][data-moving])) {
+    @apply z-30;
+  }
+
+  > .navbar,
+  > .navbar__under {
+    @apply relative;
+  }
+
+  > .app-layout__dim {
+    @apply absolute inset-x-0 top-0;
+
+    height: 100dvh;
+  }
+
+  .app-layout__trigger[data-shell-trigger="menu"] {
+    @container (min-width: 768px) {
+      @apply hidden;
+    }
+  }
 }

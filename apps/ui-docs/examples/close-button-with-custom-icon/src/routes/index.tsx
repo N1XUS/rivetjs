@@ -13,13 +13,13 @@ export function WithCustomIcon() {
         <CloseButton>
           <Icon icon={CircleX} size={16} />
         </CloseButton>
-        <span class="text-xs text-muted">Custom Icon</span>
+        <span class="text-xs text-muted">Custom icon</span>
       </div>
       <div class="flex flex-col items-center gap-2">
         <CloseButton>
           <Icon icon={X} size={16} />
         </CloseButton>
-        <span class="text-xs text-muted">Alternative Icon</span>
+        <span class="text-xs text-muted">Alternative icon</span>
       </div>
     </div>
   );

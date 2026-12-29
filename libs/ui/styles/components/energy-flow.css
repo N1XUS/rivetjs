@@ -1,0 +1,301 @@
+/* -------------------------------------------------------------------------------------------------
+ * EnergyFlow Component Styles
+ * Block: energy-flow
+ * Elements: __picture > (__streams > __stream > (__ribbon, __dots), __place > (__icon, __value, __name > __store)),
+ *   __head > (__time, __text, __now), __day > (__curve > (__light, __use, __future), __rail > __dot, __input), __hours > __hour
+ * State: [data-away] another moment than now, [data-dragging] on the block; [data-idle] on __place
+ * Variables: --energy-flow-sun, --energy-flow-battery, --energy-flow-grid (streams; their dots are derived), --energy-flow-surface
+ * -----------------------------------------------------------------------------------------------*/
+
+.energy-flow {
+  @apply flex w-full flex-col text-foreground select-none no-highlight;
+
+  --energy-flow-surface: var(--surface);
+  --energy-flow-sun: var(--warning);
+  --energy-flow-battery: var(--success);
+  --energy-flow-grid: var(--muted);
+  --energy-flow-line: color-mix(in oklab, var(--muted) 82%, var(--energy-flow-surface));
+}
+
+/* Drawn once in its own size; a narrower place shows all of it smaller. */
+.energy-flow__picture {
+  @apply relative mx-auto w-full;
+
+  max-width: 326px;
+  direction: ltr;
+}
+
+.energy-flow__streams {
+  @apply absolute inset-0 block size-full overflow-visible;
+
+  contain: size layout;
+}
+
+.energy-flow__stream {
+  --energy-flow-stream: var(--energy-flow-sun);
+
+  &[data-energy-stream^="battery"] {
+    --energy-flow-stream: var(--energy-flow-battery);
+  }
+
+  &:is([data-energy-stream^="grid"], [data-energy-stream="homeCar"]) {
+    --energy-flow-stream: var(--energy-flow-grid);
+  }
+
+  & > path {
+    fill: none;
+  }
+}
+
+.energy-flow__ribbon {
+  stroke: color-mix(in oklab, var(--energy-flow-stream) 38%, var(--energy-flow-surface));
+}
+
+.energy-flow__dots {
+  stroke: color-mix(in oklab, var(--energy-flow-stream) 88%, var(--foreground));
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 16;
+  stroke-dashoffset: 0;
+  animation: energy-flow-drift 6.3s linear 1;
+  @apply motion-reduce:animate-none;
+}
+
+.energy-flow__place {
+  @apply absolute size-16 rounded-full text-center font-semibold tabular-nums;
+
+  margin: -32px;
+  padding-top: 14px;
+  font-size: 13px;
+  line-height: 16px;
+  background: var(--energy-flow-surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-energy-place="home"] {
+    width: 76px;
+    height: 76px;
+    margin: -38px;
+    padding-top: 19px;
+    font-size: 15px;
+    line-height: 18px;
+  }
+
+  &[data-idle] {
+    @apply text-muted;
+  }
+}
+
+.energy-flow__icon {
+  @apply mb-px block;
+
+  & > svg {
+    @apply mx-auto block;
+
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Numbers that change on every frame: each has a box of its own, so only this box is laid out again (none of them may be an item of a flex
+   box or a grid, these are always laid out as a whole). */
+.energy-flow__value,
+.energy-flow__store,
+.energy-flow__time {
+  @apply block whitespace-nowrap;
+}
+
+/* Only ours: a box of this kind does not grow with what an app puts into it. */
+.energy-flow__value[data-energy-value],
+.energy-flow__store,
+.energy-flow__time[data-energy-time] {
+  height: 1lh;
+  contain: size layout;
+}
+
+.energy-flow__store {
+  @apply inline-block align-top;
+
+  width: 5ch;
+  margin-inline-start: 2px;
+}
+
+.energy-flow__name {
+  @apply absolute left-1/2 font-normal whitespace-nowrap text-muted;
+
+  top: calc(100% + 4px);
+  font-size: 13px;
+  line-height: 16px;
+  transform: translateX(-50%);
+
+  /* The icon says it, and the streams start there. */
+  [data-energy-place="sun"] > & {
+    @apply sr-only;
+  }
+}
+
+/* For screen readers only */
+.energy-flow__hidden {
+  @apply sr-only;
+}
+
+.energy-flow__head {
+  @apply flex flex-wrap items-center gap-x-2.5;
+
+  min-height: 48px;
+}
+
+.energy-flow__time {
+  @apply text-xl font-semibold tabular-nums;
+
+  unicode-bidi: isolate;
+  direction: ltr;
+
+  /* As wide as the longest one: the sentence after it stays where it is. */
+  &[data-energy-time] {
+    width: calc(var(--energy-flow-time, 5) * 1ch);
+  }
+}
+
+/* Where time and button leave less than this, it has a row of its own. The words in it do not matter, so nothing moves with them. */
+.energy-flow__text {
+  @apply min-w-0;
+
+  flex: 1 1 10em;
+
+  font-size: 15px;
+  line-height: 20px;
+  color: color-mix(in oklab, var(--muted) 72%, var(--foreground));
+}
+
+.energy-flow__now {
+  @apply invisible relative m-0 cursor-pointer appearance-none border-0 bg-default px-4 font-medium text-default-foreground opacity-0 outline-none;
+
+  height: 44px;
+  font-size: 15px;
+  border-radius: 22px;
+  translate: 8px 0;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    translate var(--motion-enter-duration) var(--motion-enter-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    visibility var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @variant rtl {
+    translate: -8px 0;
+  }
+
+  .energy-flow[data-away] & {
+    @apply visible opacity-100;
+
+    translate: 0;
+  }
+
+  &:active {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+/* Time goes from left to right in every language. */
+.energy-flow__day {
+  @apply relative cursor-ew-resize rounded-xl;
+
+  height: 70px;
+  direction: ltr;
+  touch-action: pan-y;
+
+  &:has(> .energy-flow__input:focus-visible) {
+    @apply status-focused;
+  }
+}
+
+.energy-flow__curve {
+  @apply pointer-events-none absolute inset-0 block size-full overflow-visible;
+}
+
+.energy-flow__light {
+  fill: color-mix(in oklab, var(--energy-flow-sun) 38%, var(--energy-flow-surface));
+}
+
+.energy-flow__use {
+  fill: none;
+  stroke: var(--energy-flow-line);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.energy-flow__future {
+  opacity: 0.42;
+}
+
+/* The dot is as large as the day: what is past its end makes no page wider. */
+.energy-flow__rail {
+  @apply pointer-events-none absolute overflow-hidden;
+
+  inset: -10px;
+}
+
+.energy-flow__dot {
+  @apply absolute;
+
+  inset: 10px;
+
+  &::before {
+    @apply absolute block rounded-full bg-accent;
+
+    top: -5.5px;
+    left: -5.5px;
+    width: 11px;
+    height: 11px;
+    content: "";
+    box-shadow: 0 0 0 2.5px var(--energy-flow-surface);
+    transition: scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .energy-flow[data-dragging] &::before {
+    scale: 1.27;
+  }
+}
+
+.energy-flow__input {
+  @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}
+
+.energy-flow__hours {
+  @apply pointer-events-none relative block text-muted tabular-nums;
+
+  height: 20px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  direction: ltr;
+}
+
+.energy-flow__hour {
+  @apply absolute top-0;
+
+  transform: translateX(var(--energy-flow-shift));
+}
+
+/* The dots of the first picture drift for a while, then they rest. Twelve gaps: the last picture is the first one. */
+@keyframes energy-flow-drift {
+  0% {
+    stroke-dashoffset: 0;
+  }
+
+  71% {
+    stroke-dashoffset: -153;
+    animation-timing-function: ease-out;
+  }
+
+  100% {
+    stroke-dashoffset: -192;
+  }
+}

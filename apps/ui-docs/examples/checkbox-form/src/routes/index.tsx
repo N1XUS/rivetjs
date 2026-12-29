@@ -46,7 +46,7 @@ export function Form() {
         </Checkbox>
       </div>
       <Button class="mt-4" size="sm" type="submit" variant="primary">
-        Submit
+        Save
       </Button>
     </form>
   );

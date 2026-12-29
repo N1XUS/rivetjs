@@ -78,6 +78,8 @@ Both take the same props. Inside a `ModalOverlay`, the state and dismiss props b
 | `shouldCloseOnInteractOutside` | `(element: Element) => boolean` | none | `false` keeps the modal open for that outside element. |
 | `isEntering`, `isExiting` | `boolean` or accessor | from the animation | Force the enter / exit state (custom animations). |
 | `onEnter`, `onExit` | `(element: HTMLElement) => void \| Promise<void>` | none | Called when the modal starts entering / exiting; a returned promise holds the state until it settles (JS animations); the modal's CSS animations keep their end state meanwhile; a rejected promise ends the animation and reports the error. |
+| `motion` | `DialogMotion` | none | `ModalOverlay` only: `attachDialogMotion` of `@rivetjs/cdk/modal/motion`, see [Motion](#motion). Sets `data-motion`. Read once. |
+| `origin` | `() => Element \| null \| undefined` | the trigger | With `motion`: what a modal that is opened by code comes out of. |
 | `UNSTABLE_deferUntilEntered` | `boolean` | `false` | Hide the outside content and move focus only once the entry animation finished. |
 | `UNSTABLE_overrideFocus` | `boolean` | `false` | Focus without scrolling the page (React Aria `UNSTABLE_overrideFocus`). |
 | `class`, `style` | value or `(renderProps) => value` | `rv-ModalOverlay` / `rv-Modal` | A `class` replaces the default class. Behaviour styles of the underlay stay inline. |
@@ -143,6 +145,31 @@ A `Pressable` child needs an interactive ARIA role (`role="button"`) or a semant
 | `var(--visual-viewport-height)`, `var(--page-height)` | space above the software keyboard; the height of `<body>` (size a backdrop over the whole page) |
 
 Position, inset and z-index of the underlay are inline; centering, the backdrop colour and the modal's look are yours. The overlay unmounts once its exit CSS animations or transitions finish. Both kinds work on enter too: `[data-entering]` is computed with the elements already in the portal mount, so a backdrop `transition: opacity` with `[data-entering] { opacity: 0 }` fades in (keyframes and transitions, first open on a resumed page included).
+
+### Motion
+
+```tsx
+import { attachDialogMotion } from "@rivetjs/cdk/modal/motion";
+
+<ModalOverlay motion={attachDialogMotion}>…</ModalOverlay>;
+```
+
+The dialog comes out of what was pressed and goes back into it; the page dims along with it. Only `transform` and `opacity` move, played by the browser, and a modal without `motion` loads none of it.
+
+- Closed halfway it turns round, from its place and with its speed.
+- Opened by code it rises 8 px and fades. `origin={() => element}` gives it a place to come from.
+- `close({ into })` of the [Dialog render prop](dialog.md#content-and-the-close-render-prop) closes it into what it has changed.
+- Your own CSS animation or transition on the overlay, the modal or the dialog wins: `data-motion` is removed then. Write styles of your own that should only apply without it under `:not([data-motion])`.
+- Another pace, or a quick fade for what is opened with a key: wrap it.
+
+```ts
+import { attachDialogMotion, type DialogMotion } from "@rivetjs/cdk/modal/motion";
+
+// 21 and 28 are the defaults. `isQuick` is asked on every opening.
+const motion: DialogMotion = (parts, source) => attachDialogMotion(parts, source, { opening: 26, closing: 36, isQuick: () => isKey });
+```
+
+- Open from the start (`defaultOpen`, server HTML): no entrance. Reduced motion: a 100 ms fade.
 
 ### Tailwind
 

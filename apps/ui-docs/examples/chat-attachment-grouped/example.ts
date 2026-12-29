@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "ChatAttachment: Grouped",
-  summary: "A `ChatAttachmentGroup` over a keyed list; remove buttons update the list signal.",
+  summary: "Files from a list wrap like words. When one goes, the others close up.",
   tags: ["chat-attachment"],
   status: "experimental",
   frame: { height: 260 },

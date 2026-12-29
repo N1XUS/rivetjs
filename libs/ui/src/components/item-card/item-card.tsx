@@ -1,16 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no item card). Feature set inspired by commercial UI kits' public Item Card
-// docs (a row with a leading icon, title + description and a trailing action such as a Switch or Select; five surface
-// variants; pressable); independent implementation, Rivet-authored styles on HeroUI tokens.
-// - `ItemCard` takes `render` (the `dom.div` contract): render an `<a>` / `<button>` for a pressable card (hover / pressed
-//   tints + focus ring come from CSS on `a` / `button` / `[data-pressable]`).
-// - Pure markup: no state, no script (a Switch / Select inside brings its own behaviour).
-// - `isCurrent` → `aria-current="true"` + `data-current` (value or accessor).
-// - `ItemCard.Indicator` = a slot (user ruling 2026-10-27: "with slots instead of custom css and prop"): a layout-only `span`
-//   holding any content (a Badge count, an icon); with no children it renders a `Status` dot. The caller renders it while
-//   it applies (`{unread() ? <ItemCard.Indicator /> : null}`) and styles the emphasis itself (title class).
-// - Inside an `ItemCardGroupCollection` (the interactive group) the card renders as a cdk `GridListItem` row
-//   (`item-card-row.tsx`, registered through `item-card-collection.ts`: this module never imports the GridList): `id` is the
-//   item key, `textValue` / `isDisabled` / `onAction` / `href` are row props, `render` is ignored.
 import { useContext } from "@rivetjs/reactivity";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
@@ -25,31 +12,53 @@ import { ITEM_CARD_ROW, ItemCardCollectionContext } from "./item-card-collection
 
 const SLOTS = itemCardVariants();
 
-type DivProps = Omit<JSX.IntrinsicElements["div"], "class"> & { class?: string };
-type SpanProps = Omit<JSX.IntrinsicElements["span"], "class"> & { class?: string };
+/** Props of a part that is a `div`: icon, content and action. */
+type DivProps = Omit<JSX.IntrinsicElements["div"], "class"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+};
+/** Props of a part that is a `span`: title, description and indicator. */
+type SpanProps = Omit<JSX.IntrinsicElements["span"], "class"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+};
 
+/**
+ * Props of the card. `render` makes it a link or a button. Some props count only in an
+ * `ItemCardGroupCollection`, whose cards people walk through with the keyboard.
+ */
 interface ItemCardRootProps extends DivProps, ItemCardVariants, DOMRenderProps<"div", undefined> {
-  /** The open / playing / current item (value or accessor): `aria-current="true"` + `data-current`. */
+  /** Marks the card that is open or playing now, also for screen readers. */
   isCurrent?: boolean | (() => boolean);
-  /** Collection mode (inside an `ItemCardGroupCollection`): typeahead / accessible text of the row. */
+  /** In such a group: the name of the card as plain text, for screen readers and for finding it by typing. */
   textValue?: string;
-  /** Collection mode: the row is disabled. */
+  /** In such a group: keeps people from choosing and opening this card. */
   isDisabled?: boolean;
-  /** Collection mode: the row's action (the group's `onAction` gets the key too). */
+  /** In such a group: called when somebody opens this card. The group hears it too, in its own `onAction`. */
   onAction?: () => void;
-  /** Collection mode: the row is a link (cdk GridListItem `href`). */
+  /** In such a group: the address of the page that the card leads to. */
   href?: string;
 }
 
-// A value, an accessor or a live prop (read in the attribute expression, so the binding tracks it). Module level, no
-// component-body closure: a card with no / literal flags stays plain server markup (no resume boundary).
-const flag = (v: boolean | (() => boolean) | undefined): "true" | undefined => ((typeof v === "function" ? v() : v) ? "true" : undefined);
+// Outside of the component on purpose: a card without a live flag then needs no code in the browser.
+/** The value of an attribute that is only there while its flag is set. */
+const flag = (v: boolean | (() => boolean) | undefined): "true" | undefined =>
+  (typeof v === "function" ? v() : v) ? "true" : undefined;
 
+/** One row about one thing: icon, title with a description, and a switch or a button at the end. */
 const ItemCardRoot = (props: ItemCardRootProps): JSX.Element => {
-  // Collection mode: the row form, registered by `ItemCardGroupCollection` (this module never imports the GridList).
+  // The group brings the row with it: a card that stands alone does not load the code of a list.
   const Row = useContext(ItemCardCollectionContext).inCollection ? ITEM_CARD_ROW.Row : undefined;
   if (Row) return <Row {...props} />;
-  const [local, rest] = splitLive(props, ["class", "variant", "isCurrent", "textValue", "isDisabled", "onAction", "href"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "variant",
+    "isCurrent",
+    "textValue",
+    "isDisabled",
+    "onAction",
+    "href",
+  ]);
   return (
     <dom.div
       class={itemCardVariants({ variant: local.variant }).base({ class: local.class })}
@@ -61,6 +70,7 @@ const ItemCardRoot = (props: ItemCardRootProps): JSX.Element => {
   );
 };
 
+/** Makes a part that is only a `div` with a class of ours. */
 const divPart =
   (slot: "icon" | "content" | "action", dataSlot: string) =>
   (props: DivProps): JSX.Element => {
@@ -72,6 +82,7 @@ const divPart =
     );
   };
 
+/** Makes a part that is only a `span` with a class of ours. */
 const spanPart =
   (slot: "title" | "description", dataSlot: string) =>
   (props: SpanProps): JSX.Element => {
@@ -83,23 +94,41 @@ const spanPart =
     );
   };
 
+/** The place at the start, for an icon, a picture or a face. */
 const ItemCardIcon = divPart("icon", "item-card-icon");
+/** The column in the middle, for title and description. */
 const ItemCardContent = divPart("content", "item-card-content");
+/** The place at the end, for a switch, a select or a button. */
 const ItemCardAction = divPart("action", "item-card-action");
+/** The name of the thing, the first line of the card. */
 const ItemCardTitle = spanPart("title", "item-card-title");
+/** The quieter line under the title, which says a little more. */
 const ItemCardDescription = spanPart("description", "item-card-description");
 /**
- * The indicator slot (unread, new, a count): any content in the indicator position, a `Status` dot (accent) without
- * children. Render it only while it applies; name a dot or icon with `aria-label` (e.g. "Unread": `role="img"`).
+ * A mark at the card, such as unread, new or a number. Without children it is a dot. Draw it only while it
+ * counts, and give a dot or an icon its name in `aria-label`, such as "Unread".
  */
 const ItemCardIndicator = (props: SpanProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
-    <span class={composeSlotClassName(SLOTS.indicator, local.class)} data-slot="item-card-indicator" role={rest["aria-label"] ? "img" : undefined} {...rest}>
+    <span
+      class={composeSlotClassName(SLOTS.indicator, local.class)}
+      data-slot="item-card-indicator"
+      role={rest["aria-label"] ? "img" : undefined}
+      {...rest}
+    >
       {local.children ?? <StatusRoot color="accent" />}
     </span>
   );
 };
 
-export { ItemCardRoot, ItemCardIcon, ItemCardContent, ItemCardTitle, ItemCardDescription, ItemCardAction, ItemCardIndicator };
+export {
+  ItemCardRoot,
+  ItemCardIcon,
+  ItemCardContent,
+  ItemCardTitle,
+  ItemCardDescription,
+  ItemCardAction,
+  ItemCardIndicator,
+};
 export type { ItemCardRootProps, DivProps as ItemCardPartProps, SpanProps as ItemCardTextProps };

@@ -10,6 +10,6 @@ export default defineExample({
   test: [
     { click: "[data-slot=calendar-cell]:text-is('10')" },
     { click: "[data-slot=calendar-cell]:text-is('12')" },
-    { expect: ["[data-slot=description]", "2 date(s) selected"] },
+    { expect: ["[data-slot=description]", "2 dates selected"] },
   ],
 });

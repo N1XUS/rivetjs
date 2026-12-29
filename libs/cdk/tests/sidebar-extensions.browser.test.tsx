@@ -589,4 +589,40 @@ describe("SidebarPages", () => {
     expect(page("settings").style.transform).toBe("");
     expect(page("main").style.transform).toBe("");
   });
+
+  it("is over in a third of a second, and turns around on the way", async () => {
+    let api!: SidebarPagesContextValue;
+    render(() => <Pages defaultValue="main" api={(a) => (api = a)} />);
+    await wait();
+    const clear = (value: string) => Number(getComputedStyle(page(value)).opacity);
+    const left = (value: string) => page(value).getBoundingClientRect().left;
+    const home = left("main");
+    api.setActiveValue("settings");
+    await flush();
+    const [go] = page("main").getAnimations();
+    const [come] = page("settings").getAnimations();
+    expect(Number(come!.effect!.getComputedTiming().endTime)).toBeLessThanOrEqual(350);
+    // The page before is on its way out, the next one waits for it: never two pages on top of each other.
+    for (const motion of [go!, come!]) {
+      motion.pause();
+      motion.currentTime = 30;
+    }
+    expect(clear("settings")).toBe(0);
+    const seen = clear("main");
+    expect(seen).toBeGreaterThan(0);
+    expect(seen).toBeLessThan(1);
+    expect(left("main")).toBeLessThan(home);
+    api.setActiveValue("main");
+    await flush();
+    for (const motion of page("main").getAnimations()) {
+      motion.pause();
+      motion.currentTime = 0;
+    }
+    expect(clear("main")).toBeCloseTo(seen, 1);
+    for (const motion of page("main").getAnimations()) motion.play();
+    await vi.waitFor(() => expect(page("settings")).toHaveAttribute("hidden"), { timeout: 3000, interval: 20 });
+    expect(left("main")).toBe(home);
+    expect(page("main")).not.toHaveAttribute("hidden");
+    expect(clear("main")).toBe(1);
+  });
 });

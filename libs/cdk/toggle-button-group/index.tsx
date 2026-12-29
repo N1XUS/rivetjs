@@ -12,6 +12,8 @@
 //   snapshots, so the own getter is read directly). React re-renders with the new prop: here the group state's live source
 //   (`isGroupDisabled(state)`), `data-disabled` / `aria-disabled`, `data-orientation` / `aria-orientation` / `data-rk` and the toolbar arrow
 //   keys follow the change in place, and every `ToggleButton` reads the group's `isDisabled` where it is used.
+// - `motion` (Rivet): `attachGroupMotion` of `@rivetjs/cdk/selection-mark` moves the SelectionIndicator of a single selection. Not given: nothing
+//   of it is loaded (`../selection-mark/seam.ts` tells it of a choice right before the buttons change).
 // Deviations: no `ref` forwarding to the toolbar hook (handlers use
 // `event.currentTarget`).
 import { untrack } from "@rivetjs/reactivity";
@@ -26,9 +28,12 @@ import { type DOMRenderProps } from "../utils/render.ts";
 import { toggleButtonGroupProps, type AriaToggleButtonGroupProps } from "./behaviour.tsx";
 import { ToggleButtonGroupContext, ToggleGroupStateContext } from "./context.ts";
 import { liveOptions } from "../utils/live.tsx";
+import { startGroupMotion } from "../selection-mark/seam.ts";
+import type { AttachGroupMotion } from "../selection-mark/types.ts";
 
 export { ToggleButtonGroupContext, ToggleGroupStateContext } from "./context.ts";
 export type { ToggleGroupState } from "../state/toggle-group.ts";
+export type { AttachGroupMotion, GroupMotion, MovingGroup } from "../selection-mark/types.ts";
 
 /** Global DOM events / attributes the group handles itself. */
 const OWNED = ["style", "render"] as const;
@@ -65,6 +70,8 @@ export interface ToggleButtonGroupProps
    * @default 'rv-ToggleButtonGroup'
    */
   class?: ClassNameOrFunction<ToggleButtonGroupRenderProps>;
+  /** Rivet: moves the SelectionIndicator from button to button and lets a hand pull it. `attachGroupMotion` from `@rivetjs/cdk/selection-mark`. Read once. */
+  motion?: AttachGroupMotion | undefined;
 }
 
 /**
@@ -72,7 +79,7 @@ export interface ToggleButtonGroupProps
  * selection.
  */
 export function ToggleButtonGroup(props: ToggleButtonGroupProps) {
-  const [merged, ref] = contextProps(props, props.ref, ToggleButtonGroupContext);
+  const [merged, ownRef] = contextProps(props, props.ref, ToggleButtonGroupContext);
   // Context props (`contextProps` already resolved the slot) for the live fallbacks below.
   const ctx = slottedContext(ToggleButtonGroupContext, props.slot) as ToggleButtonGroupProps | null | undefined;
   const isDisabled = (): boolean => !!(props.isDisabled !== undefined ? props.isDisabled : ctx?.isDisabled);
@@ -91,6 +98,7 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps) {
   };
   // Live props: a controlled `selectedKeys={k()}` / `selectedKey={k()}` stays live (accessor; never written).
   const state = createToggleGroupState(liveOptions(merged, [], ["selectedKeys", "selectedKey"]), live);
+  const ref = merged.motion && typeof document !== "undefined" ? untrack(() => startGroupMotion(merged.motion!, state, ownRef as never)) : ownRef;
   const groupProps = toggleButtonGroupProps(merged, state, live);
   const renderValues = { orientation: () => orientation(), isDisabled: () => isDisabled(), state };
   const rp = untrack(() => renderPropsOf(merged, { values: renderValues, defaultClassName: "rv-ToggleButtonGroup" }));

@@ -34,8 +34,8 @@ export function OnComplete() {
 
   return (
     <Form class="flex w-[280px] flex-col gap-2" onSubmit={handleSubmit}>
-      <Label>Verify account</Label>
-      <InputOTP maxLength={6} value={value} onComplete={handleComplete} onChange={() => isComplete.set(false)}>
+      <Label for="code">Verify account</Label>
+      <InputOTP id="code" maxLength={6} value={value} onComplete={handleComplete} onChange={() => isComplete.set(false)}>
         <InputOTP.Group>
           <InputOTP.Slot index={0} />
           <InputOTP.Slot index={1} />
@@ -55,7 +55,7 @@ export function OnComplete() {
             Verifying...
           </>
         ) : (
-          "Verify Code"
+          "Verify code"
         )}
       </Button>
     </Form>

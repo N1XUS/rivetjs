@@ -47,6 +47,8 @@ export async function buildFrames(root: string, ids: readonly string[], options:
   if (unknown.length) throw new Error(`check-examples: unknown example(s) ${unknown.join(", ")}`);
   const code = ids.filter((id) => examples[id]!.codeOnly);
   if (code.length) throw new Error(`check-examples: code-only example(s) ${code.map((id) => `${id} (${examples[id]!.codeOnly})`).join(", ")}`);
+  const own = ids.filter((id) => examples[id]!.page);
+  if (own.length) throw new Error(`check-examples: ${own.join(", ")} show(s) a route of the site (frame.page): checked by the site build only`);
   // Kit route copies (frame routes) + the generated layout's nav: the router scans them.
   // Lenient: a half-written page of another edit must not block example checks (the content is not built here).
   await generateContent(root, { lenient: (message) => log(`docs: ${message}`) });

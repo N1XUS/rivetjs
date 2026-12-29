@@ -1,16 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/alert/alert.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; React types → Rivet JSX types.
-// - `AlertContext` carries plain data `{ status }` (defaulted) instead of `{ slots, status }`: resumable token `rv-ui-alert`, default
-//   `{}` (= outside an `Alert`); parts look the slots up in a module-level memo (`slotsFor`). `SurfaceContext` is provided as upstream;
-//   the root's element is built inside the providers (Rivet JSX is eager).
-// - Default indicator icons: upstream's four inline 16px svgs (`InfoIcon` / `SuccessIcon` / `WarningIcon` / `DangerIcon`) → lucide via
-//   `@rivetjs/kit/icon`: default + accent `Info`, success `CircleCheck`, warning `TriangleAlert`, danger `CircleAlert` (size 16,
-//   `data-slot="alert-default-icon"`). Visual diff (stroked lucide vs filled glyphs); listed in libs/ui/CLAUDE.md Known diffs.
-// - Live props: parts read props lazily (`splitLive` = runtime `splitProps`, never a destructure); the context value's `status` is a
-//   getter over the root's prop, parts read it inside their class / child bindings (a changed status updates classes + the default
-//   indicator icon without re-creating the parts).
-// - Bodies cast `props` to the default-element shape before splitting (generic intersection = TS2590).
 import { Icon } from "@rivetjs/kit/icon";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
@@ -26,44 +14,57 @@ import { dom } from "../../utils/dom.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import { SurfaceContext } from "../surface/index.ts";
 
-/* ------------------------------------------------------------------------------------------------
- * Alert Context
- * --------------------------------------------------------------------------------------------- */
+/** What the alert shares with its parts. Empty for parts that stand outside of an `Alert`. */
 interface AlertContext {
+  /** What the message is about, which picks the color and the icon. */
   status?: "default" | "accent" | "success" | "warning" | "danger";
 }
 
+/** Connects the alert with the parts inside. */
 const AlertContext = createContext<AlertContext>({});
 
+/** The functions that give the class of each part. */
 type AlertSlots = ReturnType<typeof alertVariants>;
+/** What a message is about, from a neutral note to a danger. */
 type AlertStatus = NonNullable<AlertVariants["status"]>;
 
-/** Module-level memo per status (tv slot functions are pure). */
 const SLOTS: Partial<Record<AlertStatus, AlertSlots>> = {};
+/** The classes of all parts for one status, made once. */
 const slotsFor = (status: AlertStatus): AlertSlots => (SLOTS[status] ??= alertVariants({ status }));
 
-/** Upstream `use(AlertContext).slots`: `undefined` outside an `Alert`. Read inside the part's class binding (live getters). */
+/**
+ * The classes for a part, `undefined` outside of an `Alert`. Read in the class of the part, so that a new
+ * status reaches it.
+ */
 const slotsOf = (context: AlertContext): AlertSlots | undefined => {
   const status = context.status;
   return status === undefined ? undefined : slotsFor(status);
 };
 
+/** Tells the components inside that they stand on a plain surface. */
 const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
 
-/* ------------------------------------------------------------------------------------------------
- * Alert Root
- * --------------------------------------------------------------------------------------------- */
+/** Props of the alert, the box around icon and message. */
 interface AlertRootProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+  /** The parts of the alert: `Alert.Indicator`, `Alert.Content` and buttons of yours. */
   children: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
-  /** Alert status. */
+  /**
+   * What the message is about: a neutral note, news, a success, a warning or a danger. Picks the color and
+   * the icon.
+   * @default "default"
+   */
   status?: AlertVariants["status"];
 }
 
-/** `AlertRoot` props for the default element (`div`). */
+/** Props of the alert that is drawn as a `div`, the default. */
 type AlertRootDivProps = AlertRootProps & Omit<JSX.IntrinsicElements["div"], keyof AlertRootProps>;
 
-const AlertRoot = <E extends keyof JSX.IntrinsicElements = "div">(props: AlertRootProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** A message with an icon, colored by what it is about. */
+const AlertRoot = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: AlertRootProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as AlertRootDivProps, ["children", "class", "status"]);
   const contextValue: AlertContext = {
     get status() {
@@ -71,8 +72,13 @@ const AlertRoot = <E extends keyof JSX.IntrinsicElements = "div">(props: AlertRo
     },
   };
 
+  /** The box itself, made inside of the providers so that its parts find the context. */
   const content = () => (
-    <dom.div class={slotsFor(contextValue.status!).base({ class: local.class })} data-slot="alert-root" {...rest}>
+    <dom.div
+      class={slotsFor(contextValue.status!).base({ class: local.class })}
+      data-slot="alert-root"
+      {...rest}
+    >
       {local.children}
     </dom.div>
   );
@@ -86,22 +92,29 @@ const AlertRoot = <E extends keyof JSX.IntrinsicElements = "div">(props: AlertRo
   );
 };
 
-/* ------------------------------------------------------------------------------------------------
- * Alert Indicator
- * --------------------------------------------------------------------------------------------- */
-interface AlertIndicatorProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the place for the icon in front of the message. */
+interface AlertIndicatorProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** An icon or a `Spinner` of yours. @default the icon of the status */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `AlertIndicator` props for the default element (`div`). */
-type AlertIndicatorDivProps = AlertIndicatorProps & Omit<JSX.IntrinsicElements["div"], keyof AlertIndicatorProps>;
+/** Props of the indicator that is drawn as a `div`, the default. */
+type AlertIndicatorDivProps = AlertIndicatorProps &
+  Omit<JSX.IntrinsicElements["div"], keyof AlertIndicatorProps>;
 
-const AlertIndicator = <E extends keyof JSX.IntrinsicElements = "div">(props: AlertIndicatorProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The icon in front of the message. Without children it is the one of the status. */
+const AlertIndicator = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: AlertIndicatorProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as AlertIndicatorDivProps, ["children", "class"]);
   const context = useContext(AlertContext);
 
-  // Map status to default icons (read in the child binding: a live status swaps the icon)
+  /** The icon of the status, read where it is drawn so that a new status changes it. */
   const getDefaultIcon = () => {
     switch (context.status) {
       case "success":
@@ -111,75 +124,109 @@ const AlertIndicator = <E extends keyof JSX.IntrinsicElements = "div">(props: Al
       case "danger":
         return <Icon icon={CircleAlert} size={16} data-slot="alert-default-icon" />;
       default:
-        // "accent", "default" and outside an Alert
         return <Icon icon={Info} size={16} data-slot="alert-default-icon" />;
     }
   };
 
   return (
-    <dom.div class={composeSlotClassName(slotsOf(context)?.indicator, local.class)} data-slot="alert-indicator" {...rest}>
+    <dom.div
+      class={composeSlotClassName(slotsOf(context)?.indicator, local.class)}
+      data-slot="alert-indicator"
+      {...rest}
+    >
       {local.children ?? getDefaultIcon()}
     </dom.div>
   );
 };
 
-/* ------------------------------------------------------------------------------------------------
- * Alert Content
- * --------------------------------------------------------------------------------------------- */
-interface AlertContentProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the block beside the icon, which holds title and description. */
+interface AlertContentProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** Usually `Alert.Title` and `Alert.Description`, in your order. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `AlertContent` props for the default element (`div`). */
+/** Props of the content that is drawn as a `div`, the default. */
 type AlertContentDivProps = AlertContentProps & Omit<JSX.IntrinsicElements["div"], keyof AlertContentProps>;
 
-const AlertContent = <E extends keyof JSX.IntrinsicElements = "div">(props: AlertContentProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The block beside the icon, which holds title and description. */
+const AlertContent = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: AlertContentProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as AlertContentDivProps, ["class"]);
   const context = useContext(AlertContext);
 
-  return <dom.div class={composeSlotClassName(slotsOf(context)?.content, local.class)} data-slot="alert-content" {...rest} />;
+  return (
+    <dom.div
+      class={composeSlotClassName(slotsOf(context)?.content, local.class)}
+      data-slot="alert-content"
+      {...rest}
+    />
+  );
 };
 
-/* ------------------------------------------------------------------------------------------------
- * Alert Title
- * --------------------------------------------------------------------------------------------- */
+/** Props of the line that says what happened. */
 interface AlertTitleProps<E extends keyof JSX.IntrinsicElements = "p"> extends DOMRenderProps<E, undefined> {
+  /** What happened, in a few words. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `AlertTitle` props for the default element (`p`). */
+/** Props of the title that is drawn as a `p`, the default. */
 type AlertTitlePProps = AlertTitleProps & Omit<JSX.IntrinsicElements["p"], keyof AlertTitleProps>;
 
-const AlertTitle = <E extends keyof JSX.IntrinsicElements = "p">(props: AlertTitleProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The first line of the message, which says what happened. */
+const AlertTitle = <E extends keyof JSX.IntrinsicElements = "p">(
+  props: AlertTitleProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as AlertTitlePProps, ["class"]);
   const context = useContext(AlertContext);
 
-  return <dom.p class={composeSlotClassName(slotsOf(context)?.title, local.class)} data-slot="alert-title" {...rest} />;
+  return (
+    <dom.p
+      class={composeSlotClassName(slotsOf(context)?.title, local.class)}
+      data-slot="alert-title"
+      {...rest}
+    />
+  );
 };
 
-/* ------------------------------------------------------------------------------------------------
- * Alert Description
- * --------------------------------------------------------------------------------------------- */
-interface AlertDescriptionProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of the text below the title. */
+interface AlertDescriptionProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The details: why it happened and what to do now. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `AlertDescription` props for the default element (`span`). */
-type AlertDescriptionSpanProps = AlertDescriptionProps & Omit<JSX.IntrinsicElements["span"], keyof AlertDescriptionProps>;
+/** Props of the description that is drawn as a `span`, the default. */
+type AlertDescriptionSpanProps = AlertDescriptionProps &
+  Omit<JSX.IntrinsicElements["span"], keyof AlertDescriptionProps>;
 
-const AlertDescription = <E extends keyof JSX.IntrinsicElements = "span">(props: AlertDescriptionProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The text below the title with the details and what to do now. */
+const AlertDescription = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: AlertDescriptionProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as AlertDescriptionSpanProps, ["class"]);
   const context = useContext(AlertContext);
 
-  return <dom.span class={composeSlotClassName(slotsOf(context)?.description, local.class)} data-slot="alert-description" {...rest} />;
+  return (
+    <dom.span
+      class={composeSlotClassName(slotsOf(context)?.description, local.class)}
+      data-slot="alert-description"
+      {...rest}
+    />
+  );
 };
 
-/* ------------------------------------------------------------------------------------------------
- * Exports
- * --------------------------------------------------------------------------------------------- */
 export { AlertRoot, AlertIndicator, AlertContent, AlertTitle, AlertDescription };
 
 export type {

@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "AppLayout: Docs site",
-  summary: "A documentation layout: search in the navbar, a theme segment, and grouped page navigation in an off-canvas sidebar.",
+  summary: "A documentation layout: search in the bar, a theme segment, and grouped page navigation in an off-canvas menu.",
   tags: ["app-layout", "layout", "docs"],
   status: "experimental",
   frame: { height: 532, auto: true, width: "full" },

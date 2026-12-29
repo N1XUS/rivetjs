@@ -3,7 +3,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 export default defineExample({
   title: "Theme swap",
   summary:
-    "Four cards from the showcases (music, storefront, AI chat, settings) and one preset switch: Rivet, Classic, Brutalist, Glass and Mauve re-skin everything by changing one attribute (data-ui-preset); the markup never changes. Edit theme opens the preset in the theme builder.",
+    "Four cards from the showcases (music, storefront, AI chat, settings) and one preset switch: Rivet, Solid, Classic, Brutalist, Glass and Mauve re-skin everything by changing one attribute (data-ui-preset); the markup never changes. Edit theme opens the preset in the theme builder.",
   tags: ["theme", "showcase", "segment", "card"],
   status: "experimental",
   frame: { height: 640, auto: true },

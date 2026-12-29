@@ -75,7 +75,7 @@ const ring = (page: Page): Promise<boolean> => page.evaluate(() => !!document.ac
 const idle = (page: Page): Promise<unknown> =>
   page.waitForFunction(() => /\[native code\]/.test(Function.prototype.toString.call(EventTarget.prototype.addEventListener)), undefined, { timeout: 5000 });
 
-async function cold(run: (page: Page) => Promise<void>): Promise<void> {
+async function cold(run: (page: Page) => Promise<void>, touch = false): Promise<void> {
   await withPage(
     await served(),
     async (page) => {
@@ -86,7 +86,7 @@ async function cold(run: (page: Page) => Promise<void>): Promise<void> {
       await run(page);
       assert.deepEqual(errors, []);
     },
-    { delays: { "/page.js": 400 } },
+    { delays: { "/page.js": 400 }, touch },
   );
 }
 
@@ -184,4 +184,35 @@ compiled("cold hover: the synthetic enters follow the browser's order (every poi
       ["html", "body", "main", "hover"].map((el) => "pointerenter " + el).concat(["html", "body", "main", "hover"].map((el) => "mouseenter " + el)),
     );
   });
+});
+
+compiled("cold tap: the mouse events a browser makes up after it enter nothing", async () => {
+  await cold(async (page) => {
+    await page.evaluate(() => {
+      const log: string[] = ((window as unknown as { enters: string[] }).enters = []);
+      window.addEventListener("pointerenter", (event) => event.isTrusted || log.push((event.target as Element).id), true);
+    });
+    await page.tap("#hover");
+    await page.waitForFunction(() => document.querySelector("#clicks")!.textContent === "1", undefined, { timeout: 5000 });
+    await idle(page);
+    assert.deepEqual(await page.evaluate(() => (window as unknown as { enters: string[] }).enters), []);
+  }, true);
+});
+
+compiled("cold tap in WebKit: a click that calls itself a mouse enters nothing either", async () => {
+  await cold(async (page) => {
+    const enters = await page.evaluate(async () => {
+      const log: string[] = [];
+      window.addEventListener("pointerenter", (event) => event.isTrusted || log.push((event.target as Element).id), true);
+      const button = document.querySelector("#hover")!;
+      const touch = { bubbles: true, cancelable: true, pointerType: "touch", pointerId: 5, isPrimary: true };
+      button.dispatchEvent(new PointerEvent("pointerdown", { ...touch, buttons: 1 }));
+      button.dispatchEvent(new PointerEvent("pointerup", touch));
+      button.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, detail: 1 }));
+      button.dispatchEvent(new PointerEvent("click", { ...touch, detail: 1, pointerType: "mouse", pointerId: 1 }));
+      for (let i = 0; i < 100 && document.querySelector("#clicks")!.textContent !== "1"; i++) await new Promise((r) => setTimeout(r, 50));
+      return [document.querySelector("#clicks")!.textContent, ...log];
+    });
+    assert.deepEqual(enters, ["1"]);
+  }, true);
 });

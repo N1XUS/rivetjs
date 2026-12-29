@@ -535,7 +535,7 @@ function hoverItem(state: MenuState, root: HTMLElement, item: HTMLElement | null
   cb?.onHoverChange?.(true);
   // useSubmenuTrigger onHoverChange(true): open after `delay`.
   const sub = state.submenus?.[String(key)];
-  if (sub && !untrack(sub.isOpen) && !hoverTimers.has(state)) {
+  if (sub && !untrack(sub.isOpen) && !hoverTimers.has(state) && !sub.isInside?.()) {
     const delay = state.delays?.[String(key)] ?? 200;
     hoverTimers.set(
       state,
@@ -833,7 +833,9 @@ function triggerPressEnd(state: MenuState, root: HTMLElement, item: HTMLElement,
   if (sub && (record.pointerType === "touch" || record.pointerType === "mouse")) {
     clearTimeout(hoverTimers.get(state));
     hoverTimers.delete(state);
-    openSubmenu(sub);
+    // In the panel of its parent the row leads back.
+    if (untrack(sub.isOpen) && sub.isInside?.()) closeSubmenu(sub);
+    else openSubmenu(sub);
   }
   callPress(state, key, "onPress", pe);
 }

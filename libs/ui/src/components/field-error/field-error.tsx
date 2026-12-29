@@ -1,10 +1,5 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/field-error/field-error.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `className` → `class`; `react-aria-components/FieldError` → `@rivetjs/cdk/form` `FieldError`; `@heroui/styles` →
-//   vendored `styles/`. cdk render props are accessors (`({ isInvalid }) => isInvalid()`); the upstream
-//   `(renderProps) => typeof children === "function" ? children(renderProps) : children` wrapper is not needed, the cdk part
-//   resolves function / plain children itself.
-// Live props: `class` is read lazily (`splitLive`); the composed class is a local (a plain value for cdk `FieldError`), so a live `class` goes in
-//   as a render-prop function (`renderClass`); static props keep the `composeTwRenderProps` result as is.
+import { moveFieldMessage } from "../../utils/field-message.ts";
 import { FieldError as FieldErrorPrimitive } from "@rivetjs/cdk/form";
 import type { FieldErrorProps as FieldErrorPrimitiveProps } from "@rivetjs/cdk/form";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -15,28 +10,41 @@ import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
 
-/* -------------------------------------------------------------------------------------------------
- * Field Error Root
- * -----------------------------------------------------------------------------------------------*/
-interface FieldErrorRootProps extends FieldErrorPrimitiveProps, FieldErrorVariants {}
+/** Props of the message under a field: its words, or a function that gets what the check found. */
+interface FieldErrorRootProps extends Omit<FieldErrorPrimitiveProps, "motion">, FieldErrorVariants {
+  /**
+   * The message comes, changes and goes with motion, and a field that is sent wrong nudges once.
+   * @default true
+   */
+  isAnimated?: boolean;
+}
 
+/**
+ * What is wrong with a field, under it, for as long as it is wrong. Without `children` it says what the check
+ * of the field found.
+ */
 const FieldErrorRoot = (props: FieldErrorRootProps): JSX.Element => {
-  // Server slot probe of the enclosing field (`@rivetjs/cdk/slot-probe`; browser: the constant `false`, folded away): no classes.
+  // The server only asks which parts the field has, and this one has nothing to answer.
   if (slotProbing) return null as never;
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const classOf = (): string | ((values: never) => string) => composeTwRenderProps(local.class, fieldErrorVariants());
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated"]);
+  /** The class of the message, ours and the app's together. */
+  const classOf = (): string | ((values: never) => string) =>
+    composeTwRenderProps(local.class, fieldErrorVariants());
   const cls = hasLiveProp(local, ["class"]) ? (values: unknown) => renderClass(classOf(), values) : classOf();
 
   return (
-    <FieldErrorPrimitive data-visible class={cls as never} data-slot="field-error" {...rest}>
+    <FieldErrorPrimitive
+      data-visible
+      class={cls as never}
+      data-slot="field-error"
+      motion={local.isAnimated === false ? undefined : moveFieldMessage}
+      {...rest}
+    >
       {local.children}
     </FieldErrorPrimitive>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { FieldErrorRoot };
 
 export type { FieldErrorRootProps };

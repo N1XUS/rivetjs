@@ -28,6 +28,12 @@ export const RIVET_BRAND = {
   pink: "#f930bf",
 } as const;
 
+/** Green and orange text of the light theme, deep enough to read on the grey of the page too. `share`: how much of the own colour is left. */
+const deepSoftText = (share: number) => ({
+  "--success-soft-foreground": `color-mix(in oklab, var(--success) ${share}%, var(--foreground) ${100 - share}%)`,
+  "--warning-soft-foreground": `color-mix(in oklab, var(--warning) ${share}%, var(--foreground) ${100 - share}%)`,
+});
+
 /**
  * Rivet brand theme. Accent `oklch(0.52 0.24 264)` (#1a54f0): the logo blue `#0360fa` (oklch 0.5482 0.2414
  * 261.45) nudged toward the logo indigo `#262cfa` and darkened just enough that white text passes AA on the accent
@@ -52,7 +58,7 @@ export const RIVET_PRESET: ThemePreset = {
   // (light 4.30 → 4.78 on surface-tertiary; dark Lc −47.5 → −60.3), placeholder = muted, dark focus ring L 0.68 (3.44 →
   // 6.9 : 1 on the background), dark soft foregrounds (accent Lc −39 → −61, danger −42 → −62).
   overrides: {
-    light: { "--muted": "oklch(51.00% 0.0100 264.00)", "--field-placeholder": "oklch(51.00% 0.0100 264.00)" },
+    light: { "--muted": "oklch(50.70% 0.0100 264.00)", "--field-placeholder": "oklch(50.70% 0.0100 264.00)", ...deepSoftText(52) },
     dark: {
       "--muted": "oklch(78.00% 0.0120 264.00)",
       "--field-placeholder": "oklch(78.00% 0.0120 264.00)",
@@ -97,7 +103,7 @@ function contrastFixes(hue: number): { semanticOverrides: SemanticOverrides; ove
       },
     },
     overrides: {
-      light: { "--muted": `oklch(51.00% 0.0100 ${h})`, "--field-placeholder": `oklch(51.00% 0.0100 ${h})` },
+      light: { "--muted": `oklch(50.70% 0.0100 ${h})`, "--field-placeholder": `oklch(50.70% 0.0100 ${h})`, ...deepSoftText(46) },
       dark: {
         "--muted": `oklch(78.00% 0.0120 ${h})`,
         "--field-placeholder": `oklch(78.00% 0.0120 ${h})`,
@@ -136,6 +142,10 @@ export const BRUTALIST_PRESET: ThemePreset = look({
   overrides: {
     light: {
       "--background": "oklch(96.50% 0.0250 90.00)",
+      "--muted": "oklch(50.50% 0.0100 30.00)",
+      "--field-placeholder": "oklch(50.50% 0.0100 30.00)",
+      "--default": "oklch(91.00% 0.0000 30.00)",
+      "--default-on-background": "oklch(91.00% 0.0000 30.00)",
       "--border": "var(--foreground)",
       "--border-width": "2px",
       "--field-border": "var(--foreground)",
@@ -207,6 +217,81 @@ export const MAUVE_PRESET: ThemePreset = look({
   },
 });
 
+/** Shadow colour of the Solid preset. */
+const CAST = "0.25 0.03 264";
+/** A plate with light on its upper edge and a side: `lit`, the two shades of the side, then the shadows it casts. */
+const plate = (lit: string, side: string, under: string, ...cast: string[]) =>
+  [`inset 0 1px 0 ${lit}`, `0.5px 1px 0 ${side}`, `1px 2px 0 ${under}`, ...cast].join(", ");
+
+/**
+ * Solid: every part is a thin plate on a table, lit from the upper left. Cards, fields and popups change through the
+ * shadow tokens all presets have; buttons, tracks and knobs stand up through `--button-depth`, `--button-press`,
+ * `--track-shadow` and `--knob-shadow`, which only this preset sets. A pressed button goes down instead of shrinking.
+ */
+export const SOLID_PRESET: ThemePreset = look({
+  id: "solid",
+  label: "Solid",
+  lightness: 0.52,
+  chroma: 0.24,
+  hue: 264,
+  base: 0.006,
+  radius: "medium",
+  formRadius: "large",
+  overrides: {
+    light: {
+      "--background": "oklch(95.20% 0.0050 264.00)",
+      "--default": "oklch(89.60% 0.0080 264.00)",
+      "--default-on-background": "oklch(89.60% 0.0080 264.00)",
+      "--default-on-surface": "oklch(91.00% 0.0080 264.00)",
+      "--muted": "oklch(49.40% 0.0100 264.00)",
+      "--field-placeholder": "oklch(49.40% 0.0100 264.00)",
+      ...deepSoftText(42),
+      "--button-depth": "3px",
+      "--button-press": "translate(1px, 2px)",
+      "--surface-shadow": plate(
+        "oklch(100% 0 0 / 0.9)",
+        "oklch(83% 0.012 264)",
+        "oklch(76% 0.016 264)",
+        `2px 4px 4px oklch(${CAST} / 0.1)`,
+        `6px 12px 18px -4px oklch(${CAST} / 0.12)`,
+        `14px 28px 40px -12px oklch(${CAST} / 0.16)`,
+      ),
+      "--overlay-shadow": plate(
+        "oklch(100% 0 0 / 0.9)",
+        "oklch(83% 0.012 264)",
+        "oklch(76% 0.016 264)",
+        `8px 16px 24px -4px oklch(${CAST} / 0.16)`,
+        `22px 44px 64px -16px oklch(${CAST} / 0.22)`,
+      ),
+      "--field-shadow": `inset 0 1px 0 oklch(100% 0 0 / 0.9), 0 0 0 0.5px oklch(${CAST} / 0.1), 0.5px 1px 0 oklch(83% 0.012 264), 1px 2px 3px oklch(${CAST} / 0.12), 3px 5px 8px -2px oklch(${CAST} / 0.1)`,
+      "--track-shadow": `inset 0 1px 0 oklch(100% 0 0 / 0.55), 0.5px 1px 0 oklch(76% 0.016 264), 1.5px 2px 2px oklch(${CAST} / 0.08)`,
+      "--knob-shadow": `inset 0 1px 0 oklch(100% 0 0 / 0.9), 0.5px 1px 0 oklch(76% 0.016 264), 1.5px 3px 3px oklch(${CAST} / 0.2), 3px 6px 9px -2px oklch(${CAST} / 0.2)`,
+    },
+    dark: {
+      "--background": "oklch(15.50% 0.0080 264.00)",
+      "--button-depth": "3px",
+      "--button-press": "translate(1px, 2px)",
+      "--surface-shadow": plate(
+        "oklch(100% 0 0 / 0.13)",
+        "oklch(17% 0.012 264)",
+        "oklch(11% 0.01 264)",
+        "3px 6px 6px oklch(0 0 0 / 0.3)",
+        "14px 28px 40px -10px oklch(0 0 0 / 0.55)",
+      ),
+      "--overlay-shadow": plate(
+        "oklch(100% 0 0 / 0.16)",
+        "oklch(17% 0.012 264)",
+        "oklch(11% 0.01 264)",
+        "8px 16px 24px -4px oklch(0 0 0 / 0.4)",
+        "22px 44px 64px -16px oklch(0 0 0 / 0.6)",
+      ),
+      "--field-shadow": "inset 0 1px 0 oklch(100% 0 0 / 0.1), 0.5px 1px 0 oklch(11% 0.01 264), 1px 2px 3px oklch(0 0 0 / 0.3)",
+      "--track-shadow": "inset 0 1px 0 oklch(100% 0 0 / 0.1), 0.5px 1px 0 oklch(11% 0.01 264), 1.5px 2px 2px oklch(0 0 0 / 0.25)",
+      "--knob-shadow": "inset 0 1px 0 oklch(100% 0 0 / 0.5), 0.5px 1px 0 oklch(62% 0.01 264), 1.5px 3px 4px oklch(0 0 0 / 0.45)",
+    },
+  },
+});
+
 const OCEAN_OVERRIDES: SemanticOverrides = {
   dark: {
     danger: { color: "oklch(0.6545 0.2145 22.31)" },
@@ -227,6 +312,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   BRUTALIST_PRESET,
   GLASS_PRESET,
   MAUVE_PRESET,
+  SOLID_PRESET,
   preset("sky", "Sky", { base: DEFAULT_BASE, chroma: 0.16, hue: 225, lightness: 0.78, radius: "medium", formRadius: "large" }),
   preset("lavender", "Lavender", { base: DEFAULT_BASE, chroma: 0.13, hue: 305, lightness: 0.77, radius: "medium", formRadius: "large" }),
   preset("mint", "Mint", { base: DEFAULT_BASE, chroma: 0.12, hue: 155, lightness: 0.82, radius: "medium", formRadius: "large" }),

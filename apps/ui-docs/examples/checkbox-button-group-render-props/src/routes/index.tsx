@@ -10,7 +10,7 @@ export const head = { title: "CheckboxButtonGroup: Render Prop Children" };
 // #region demo
 export function RenderProps() {
   return (
-    <CheckboxButtonGroup class="w-[30rem]" defaultValue={["week"]} layout="grid">
+    <CheckboxButtonGroup class="w-[30rem]" defaultValue={["week"]}>
       <Label>Reminder</Label>
       <CheckboxButtonGroup.Item value="day">
         {({ isSelected }) => (

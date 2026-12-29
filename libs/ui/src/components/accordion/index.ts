@@ -1,7 +1,13 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/accordion/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the part prop types (default-element types for the generic parts); `@heroui/styles` →
-// vendored `styles/`.
-import { AccordionBody, AccordionHeading, AccordionIndicator, AccordionItem, AccordionPanel, AccordionRoot, AccordionTrigger } from "./accordion.tsx";
+import {
+  AccordionBody,
+  AccordionHeading,
+  AccordionIndicator,
+  AccordionItem,
+  AccordionPanel,
+  AccordionRoot,
+  AccordionTrigger,
+} from "./accordion.tsx";
 import type {
   AccordionBodyDivProps,
   AccordionHeadingProps,
@@ -10,11 +16,9 @@ import type {
   AccordionPanelProps,
   AccordionRootProps,
   AccordionTriggerProps,
-} from "./accordion.tsx";
+} from "./props.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Questions with answers that open and close, one at a time unless you allow more. */
 export const Accordion = Object.assign(AccordionRoot, {
   Root: AccordionRoot,
   Item: AccordionItem,
@@ -25,6 +29,7 @@ export const Accordion = Object.assign(AccordionRoot, {
   Body: AccordionBody,
 });
 
+/** The props of all parts by name, such as `Accordion["ItemProps"]`. */
 export type Accordion = {
   Props: AccordionRootProps;
   RootProps: AccordionRootProps;
@@ -36,10 +41,15 @@ export type Accordion = {
   BodyProps: AccordionBodyDivProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { AccordionRoot, AccordionItem, AccordionHeading, AccordionTrigger, AccordionPanel, AccordionIndicator, AccordionBody };
+export {
+  AccordionRoot,
+  AccordionItem,
+  AccordionHeading,
+  AccordionTrigger,
+  AccordionPanel,
+  AccordionIndicator,
+  AccordionBody,
+};
 
 export type {
   AccordionRootProps,
@@ -50,11 +60,8 @@ export type {
   AccordionPanelProps,
   AccordionIndicatorProps,
   AccordionBodyProps,
-} from "./accordion.tsx";
+} from "./props.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { accordionVariants } from "../../../styles/src/components/accordion/index.ts";
 
 export type { AccordionVariants } from "../../../styles/src/components/accordion/index.ts";

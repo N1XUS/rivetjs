@@ -15,8 +15,23 @@ const theme = readFileSync(new URL("../styles/themes/shared/theme.css", import.m
 
 /** Literal durations kept (file → literals), by reason. */
 const EXCEPTIONS: { reason: string; uses: Record<string, string[]> }[] = [
-  { reason: "0 ms: an instant visibility / delay switch, not a motion", uses: { "calendar-year-picker": ["0ms"], sidebar: ["0ms"] } },
-  { reason: "stagger delays (year cells fade after the grid, checkmark draw after the fill)", uses: { "calendar-year-picker": ["50ms"], checkbox: ["15ms"] } },
+  {
+    reason: "0 ms: an instant visibility / delay switch, not a motion",
+    uses: {
+      "calendar-year-picker": ["0ms"],
+      sidebar: ["0ms"],
+      "amount-input": ["0ms"],
+      "transaction-row": ["0s"],
+      "color-area": ["0s"],
+      kpi: ["0s"],
+      checkbox: ["0ms"],
+      "checkbox-button-group": ["0ms"],
+    },
+  },
+  {
+    reason: "stagger delays (year cells fade after the grid, keypad rows one after the other)",
+    uses: { "calendar-year-picker": ["50ms"], "amount-input": ["28ms"], "light-pad": ["18ms"], "input-otp": ["280ms", "70ms"] },
+  },
   {
     reason: "autofill background hold (`9999s` keeps the browser's autofill colour from painting)",
     uses: { "input-group": ["9999s", "0s"], "number-field": ["9999s", "0s"], "search-field": ["9999s", "0s"] },
@@ -24,18 +39,84 @@ const EXCEPTIONS: { reason: string; uses: Record<string, string[]> }[] = [
   {
     reason: "looping indicators (spinners, shimmer, pulse, bounce): a period, not a transition",
     uses: {
-      "chain-of-thought": ["1s"],
+      "run-mark": ["0.9s", "4s"],
       "chat-loader": ["1.2s", "0.15s", "0.3s", "1.4s"],
-      "chat-tool": ["1s"],
       "progress-circle": ["1s"],
-      markdown: ["1.4s"],
-      "prompt-input": ["1s"],
+      "streaming-text": ["1.4s"],
       "progress-bar": ["1.5s"],
       "text-shimmer": ["2.2s"],
       status: ["1.6s"],
+      sidebar: ["1.6s"],
       "qr-code": ["1.6s", "3.2s"],
+      waveform: ["1.6s"],
+      "slide-to-confirm": ["1.8s", "160ms", "320ms"],
+      "typing-presence": ["1.2s", "0.14s", "0.28s"],
+      "transaction-row": ["900ms"],
+      "morph-button": ["720ms"],
+      "action-button": ["720ms"],
+      "search-field": ["800ms"],
+      "input-otp": ["900ms"],
+      switch: ["800ms"],
     },
   },
+  {
+    reason:
+      "light effects: turn period, one status flash, and a look / status cross-fade slow enough to read as a change of light (longer than --duration-slow)",
+    uses: { "border-beam": ["6s", "1.9s", "400ms", "300ms", "1.4s"] },
+  },
+  {
+    reason: "a dot grows with a hop once it has taken in the others: a spring over its whole length, and the wait before it",
+    uses: { "color-area": ["0.75s", "0.65s", "80ms"] },
+  },
+  {
+    reason: "a switch, not a motion: from 0.3 s after the page came, a message that is added counts as new",
+    uses: { "chat-conversation": ["1ms", "0.3s"] },
+  },
+  {
+    reason: "a row that came by itself keeps its tint long enough to be found",
+    uses: { table: ["1.4s"] },
+  },
+  {
+    reason: "a wish turns pale only when the device takes longer than this: a wait, not a duration",
+    uses: { "light-pad": ["250ms"], "climate-dial": ["250ms", "0ms"] },
+  },
+  { reason: "a wait, not a duration: the parts of a stepper that closes stay to be seen until they have arrived", uses: { "number-stepper": ["0s"] } },
+  { reason: "the script says how long the motor needs; none until something moves", uses: { "blind-control": ["0ms"] } },
+  { reason: "the period of a ring that waits for the lock", uses: { "door-lock": ["1s"] } },
+  { reason: "bars read from a file grow one after the other: delay per bar, not a duration", uses: { waveform: ["4ms"] } },
+  {
+    reason: "bars of a day rise one after the other, words come once the larger ones have passed: waits, not durations",
+    uses: { "device-tile": ["90ms", "9ms", "200ms"] },
+  },
+  { reason: "a wait, not a duration: the button comes once the tile has made room for it", uses: { "sensor-tile": ["160ms", "0s"] } },
+  { reason: "power drifts for a while and comes to rest: how long, not a transition", uses: { "energy-flow": ["6.3s"] } },
+  { reason: "the period of a wave that says the line is open, and the way of the wave from bar to bar", uses: { "camera-tile": ["1.4s", "90ms"] } },
+  {
+    reason: "a wait, not a duration: the title comes once the picture has grown; a leaning picture follows the finger at once",
+    uses: { "tv-remote": ["160ms", "0s"] },
+  },
+  { reason: "a wait, not a duration: the lines under the sentence come back once the options are gone", uses: { "rule-sentence": ["110ms", "0s"] } },
+  { reason: "waits, not durations: settings come one after the other once the garden is gone", uses: { "watering-zones": ["60ms", "88ms", "116ms"] } },
+  {
+    reason: "waits, not durations: one part after the other, and none on the way back",
+    uses: {
+      "artifact-card": ["0s", "0ms", "90ms", "120ms", "130ms", "170ms", "210ms"],
+      "effort-slider": ["60ms", "70ms", "220ms"],
+      "model-picker": ["0ms", "60ms", "90ms"],
+      "selection-actions": ["60ms"],
+    },
+  },
+  {
+    reason:
+      "the menu and the aside are moved by a spring: names, marks, arrows and the title of the page keep pace with it, which no role token does (timing of the approved shell mock)",
+    uses: { sidebar: ["160ms", "180ms", "240ms"], "app-layout": ["140ms", "160ms", "240ms"] },
+  },
+  { reason: 'a hold, not a motion: "Done" stays readable while the field dissolves', uses: { "generating-frame": ["900ms"] } },
+  {
+    reason: "a refused copy shakes its icon once: a physical gesture, not a transition",
+    uses: { "chat-message-actions": ["320ms"], "code-block": ["320ms"], "copy-button": ["320ms"] },
+  },
+  { reason: "a wait, not a motion: a spinner for something that is usually there at once", uses: { "story-viewer": ["0.4s"], "ticket-stub": ["0.4s"] } },
   { reason: "MASONRY lane owns masonry.css (bento item hover; to migrate to the state role there)", uses: { masonry: ["150ms"] } },
   {
     reason:
@@ -46,6 +127,10 @@ const EXCEPTIONS: { reason: string; uses: Record<string, string[]> }[] = [
     reason:
       "pointer-tracked tilt: an 80 ms follow while the pointer moves, a slow 400–500 ms settle / glare fade on leave (physical feel, longer than --duration-slow)",
     uses: { "holo-card": ["500ms", "80ms", "400ms"] },
+  },
+  {
+    reason: "app shell: colours and arrow go with the sprung way of its panels (`TRAVEL` 280, `ARRIVE` 240 in cdk/app-shell), bones light up one after another",
+    uses: { "app-layout": ["280ms", "260ms"], navbar: ["240ms"], sidebar: ["90ms", "180ms", "270ms"] },
   },
 ];
 
@@ -83,13 +168,11 @@ const OVERLAYS: Record<string, RegExp> = {
   modal: /[\s\S]*/,
   "alert-dialog": /[\s\S]*/,
   command: /[\s\S]*/,
-  // Sidebar mobile sheet = a Drawer on the same side; navbar mobile menu; Lightbox (backdrop fade).
-  sidebar: /\.sidebar__sheet[\s\S]*/,
-  navbar: /\.navbar__menu \{[\s\S]*?\n\}/,
+  // Backdrop fade. The menu and the aside of `AppLayout` over a phone are moved by springs of `@rivetjs/cdk/app-shell`, not by CSS.
   lightbox: /\.lightbox__backdrop \{[\s\S]*?\n\}/,
 };
 
-test("overlay panels (Drawer / Sheet / Modal / AlertDialog / Command / sidebar sheet / navbar menu / Lightbox) take their timing from the overlay tokens only", () => {
+test("overlay panels (Drawer / Sheet / Modal / AlertDialog / Command / Lightbox) take their timing from the overlay tokens only", () => {
   for (const [name, part] of Object.entries(OVERLAYS)) {
     const css = readFileSync(new URL(`${name}.css`, dir), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const block = css.match(part)?.[0] ?? "";
@@ -139,7 +222,8 @@ const PRIMITIVE_EXCEPTIONS: { reason: string; uses: Record<string, string[]> }[]
   {
     reason: "checkmark / check draws: a linear stroke reveal (the fill animates on the role tokens around it)",
     uses: {
-      checkbox: ["var(--duration-fast) linear", "var(--duration-fast) var(--ease-linear)", "var(--duration-base) var(--ease-linear)"],
+      checkbox: ["var(--ease-linear"],
+      "checkbox-button-group": ["var(--ease-linear"],
       "list-box-item": ["var(--duration-base) linear"],
       "menu-item": ["var(--duration-fast) linear"],
       stepper: ["var(--duration-slow) var(--ease-out", "ease-out"],
@@ -150,16 +234,43 @@ const PRIMITIVE_EXCEPTIONS: { reason: string; uses: Record<string, string[]> }[]
   {
     reason: "looping indicators: a period + its curve, not a transition",
     uses: {
-      "chain-of-thought": ["1s linear"],
+      "run-mark": ["0.9s linear"],
       "chat-loader": ["var(--ease-in-out", "ease-in-out"],
-      "chat-tool": ["1s linear"],
+      "door-lock": ["ease-in-out"],
+      "morph-button": ["720ms linear"],
+      "action-button": ["720ms linear"],
+      "search-field": ["800ms linear"],
+      switch: ["800ms linear"],
       "progress-circle": ["1s linear"],
-      "prompt-input": ["1s linear"],
       "progress-bar": ["cubic-bezier"],
       "qr-code": ["1.6s linear", "ease-in-out"],
+      waveform: ["ease-in-out"],
+      "input-otp": ["ease-in-out"],
+      "slide-to-confirm": ["ease-in-out"],
       status: ["cubic-bezier"],
-      markdown: ["var(--ease-out", "ease-out"],
+      sidebar: ["ease-in-out"],
+      "streaming-text": ["var(--ease-smooth"],
+      "transaction-row": ["900ms linear"],
     },
+  },
+  { reason: "the card fades with the canvas on it, which draws this curve itself", uses: { "home-plan": ["var(--duration-slow)", "ease-in-out"] } },
+  {
+    reason: "what fades or turns along with the spring of the menu (timing of the approved shell mock)",
+    uses: { sidebar: ["ease-out", "cubic-bezier"], "app-layout": ["ease-out"] },
+  },
+  { reason: "a motor moves at an even speed", uses: { "blind-control": ["0ms) linear"] } },
+  { reason: "power drifts at an even speed, then comes to rest (the curve is in the keyframes)", uses: { "energy-flow": ["6.3s linear"] } },
+  {
+    reason: "light effects: looping drift and the status flash / cross-fade curves",
+    uses: { "border-beam": ["ease-in-out", "var(--ease-out", "cubic-bezier", "1.4s linear"] },
+  },
+  {
+    reason: "a refused copy shakes its icon once (it slows down like a real shake)",
+    uses: { "chat-message-actions": ["ease-out"], "code-block": ["ease-out"], "copy-button": ["ease-out"] },
+  },
+  {
+    reason: "small round things arrive with a hop",
+    uses: { "artifact-card": ["cubic-bezier"], "effort-slider": ["cubic-bezier"], "model-picker": ["cubic-bezier"], "selection-actions": ["cubic-bezier"] },
   },
   { reason: "MASONRY lane owns masonry.css", uses: { masonry: ["var(--ease-out", "ease-out"] } },
   {
@@ -290,9 +401,8 @@ const SAME_ROLE: { role: string; files: string[]; must: RegExp[] }[] = [
   {
     role: "selection indicator",
     files: ["tabs", "segment"],
-    must: [
-      /transition-duration: var\(--motion-indicator-duration\);\s*transition-property: translate, width, height;\s*transition-timing-function: var\(--motion-indicator-ease\);/,
-    ],
+    // Moved by the cdk (`selection-mark`), so CSS must not move it too.
+    must: [/__indicator \{[^}]*\btransition: none;/],
   },
   {
     role: "entrance (toast / action bar)",

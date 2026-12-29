@@ -1,15 +1,9 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/radio-group/radio-group.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/RadioGroup` → `@rivetjs/cdk/radio-group` `RadioGroup`
-//   (compound form, accessor render props); `@heroui/styles` → vendored `styles/`.
-// - Live `class` / `variant` → render-prop class function (the composed class is a local: it reaches cdk `RadioGroup` as a plain value).
-// - Children: upstream's `(values) => typeof children === "function" ? children(values) : children` = what the cdk group does
-//   with `children` itself (passed through).
-// - Rivet addition (identity spec §4.2): shorthand `label` / `description` / `errorMessage` (Label + Description before the
-//   children, FieldError after) and `items` (one `<Radio value label description isDisabled />` each, a keyed `<For>` by
-//   `value`: live). Explicit `children` win: the shorthand props are ignored (dev warning, `utils/shorthand.ts`).
 import { RadioGroup as RadioGroupPrimitive } from "@rivetjs/cdk/radio-group";
-import type { RadioGroupPartsProps as RadioGroupPrimitiveProps, RadioGroupRenderProps } from "@rivetjs/cdk/radio-group";
+import type {
+  RadioGroupPartsProps as RadioGroupPrimitiveProps,
+  RadioGroupRenderProps,
+} from "@rivetjs/cdk/radio-group";
 import { For } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
@@ -21,47 +15,80 @@ import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { LabelRoot } from "../label/label.tsx";
 import { RadioRoot } from "../radio/radio.tsx";
+import { radioMotion } from "./radio-motion.ts";
 import { DEV } from "#dev";
 
-/* -------------------------------------------------------------------------------------------------
- * Radio Group Root
- * -----------------------------------------------------------------------------------------------*/
-/** One radio of the `items` shorthand. */
+/** One radio as data, for `items` of the group. */
 interface RadioGroupItem {
+  /** Which choice this radio is: the value of the group once it is chosen, also what the form sends. */
   value: string;
+  /** The words beside the circle. */
   label: Content;
+  /** A line of help under the words. */
   description?: Content;
+  /** This radio cannot be chosen, the others still can. */
   isDisabled?: boolean;
 }
 
+/** Props of the whole group: what can be chosen, what is chosen, and what happens on a change. */
 interface RadioGroupRootProps extends RadioGroupPrimitiveProps, RadioGroupVariants {
-  /** Shorthand: the group's Label (rendered before the children). */
+  /** The words over the group. Only without `children`. */
   label?: Content;
-  /** Shorthand: the group's Description (after the Label). */
+  /** A line of help under the words of the group. Only without `children`. */
   description?: Content;
-  /** Shorthand: a FieldError after the radios (shown while the group is invalid). */
+  /** What a person reads under the radios while the group is invalid. Only without `children`. */
   errorMessage?: FieldErrorRootProps["children"];
-  /** Shorthand: one Radio per item instead of children (live, keyed by `value`). Ignored when children are given. */
+  /**
+   * The radios as data. They come and go with the data, told apart by `value`. Ignored when there are
+   * `children`.
+   */
   items?: readonly RadioGroupItem[];
 }
 
+/** The whole group. One radio is chosen at a time, and the arrow keys move the choice. */
 const RadioGroupRoot = (props: RadioGroupRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "description", "errorMessage", "items", "label", "variant"]);
-  if (DEV && local.children !== undefined) DEV.shorthandIgnored("RadioGroup", local, ["label", "description", "errorMessage", "items"]);
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "description",
+    "errorMessage",
+    "items",
+    "label",
+    "onChange",
+    "ref",
+    "variant",
+  ]);
+  if (DEV && local.children !== undefined)
+    DEV.shorthandIgnored("RadioGroup", local, ["label", "description", "errorMessage", "items"]);
+  /** The class of the group, ours and the app's together. */
   const classOf = (): string | ((values: RadioGroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, radioGroupVariants({ variant: local.variant }));
-  const cls = hasLiveProp(local, ["class", "variant"]) ? (values: RadioGroupRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = hasLiveProp(local, ["class", "variant"])
+    ? (values: RadioGroupRenderProps) => renderClass(classOf(), values)
+    : classOf();
 
   const shorthand = local.children === undefined;
+  const motion = radioMotion(local);
   return (
-    <RadioGroupPrimitive data-slot="radio-group" {...(rest as Omit<RadioGroupPrimitiveProps, "children" | "class">)} class={cls as never}>
+    <RadioGroupPrimitive
+      data-slot="radio-group"
+      {...(rest as Omit<RadioGroupPrimitiveProps, "children" | "class">)}
+      class={cls as never}
+      ref={motion.ref as never}
+      onChange={motion.onChange}
+    >
       {shorthand ? (
         <>
           {local.label !== undefined && <LabelRoot>{local.label}</LabelRoot>}
           {local.description !== undefined && <DescriptionRoot>{local.description}</DescriptionRoot>}
           <For each={() => local.items ?? []} by={(item: RadioGroupItem) => item.value}>
             {(item: () => RadioGroupItem) => (
-              <RadioRoot value={item().value} isDisabled={item().isDisabled} label={item().label} description={item().description} />
+              <RadioRoot
+                value={item().value}
+                isDisabled={item().isDisabled}
+                label={item().label}
+                description={item().description}
+              />
             )}
           </For>
           {local.errorMessage !== undefined && <FieldErrorRoot>{local.errorMessage}</FieldErrorRoot>}
@@ -73,8 +100,5 @@ const RadioGroupRoot = (props: RadioGroupRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { RadioGroupRoot };
 export type { RadioGroupItem, RadioGroupRootProps };

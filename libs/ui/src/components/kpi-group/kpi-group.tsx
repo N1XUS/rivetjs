@@ -1,10 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no KPI group). Feature set inspired by commercial UI kits' public KPI Group
-// docs (several KPI cards on one shared surface, horizontal / vertical, separators); independent implementation,
-// Rivet-authored styles on HeroUI tokens.
-// - `KpiGroup` is a `div role="group"`; the `Kpi` cards inside drop their own surface (CSS) and share the width.
-// - `KpiGroup.Separator` is a decorative 1 px line (`aria-hidden`), vertical in a horizontal group and horizontal in a
-//   vertical one (CSS from the group's orientation modifier).
-// - Pure markup: no state, no script.
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { KpiGroupVariants } from "../../../styles/src/components/kpi-group/index.ts";
@@ -14,10 +7,13 @@ import { splitLive } from "../../utils/live.tsx";
 
 const SLOTS = kpiGroupVariants();
 
+/** Props of the shared surface under several `Kpi` cards. */
 interface KpiGroupRootProps extends Omit<JSX.IntrinsicElements["div"], "class">, KpiGroupVariants {
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** One surface for several `Kpi` cards, which share its width and wrap on a narrow screen. */
 const KpiGroupRoot = (props: KpiGroupRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "orientation"]);
   return (
@@ -33,11 +29,23 @@ const KpiGroupRoot = (props: KpiGroupRootProps): JSX.Element => {
   );
 };
 
-type KpiGroupSeparatorProps = Omit<JSX.IntrinsicElements["span"], "class"> & { class?: string };
+/** Props of the line between two cards. */
+type KpiGroupSeparatorProps = Omit<JSX.IntrinsicElements["span"], "class"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+};
 
+/** A thin line between two cards, across the direction of the group. Screen readers skip it. */
 const KpiGroupSeparator = (props: KpiGroupSeparatorProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
-  return <span aria-hidden="true" class={composeSlotClassName(SLOTS.separator, local.class)} data-slot="kpi-group-separator" {...rest} />;
+  return (
+    <span
+      aria-hidden="true"
+      class={composeSlotClassName(SLOTS.separator, local.class)}
+      data-slot="kpi-group-separator"
+      {...rest}
+    />
+  );
 };
 
 export { KpiGroupRoot, KpiGroupSeparator };

@@ -22,18 +22,16 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     background-color: var(--radio-control-bg);
     --radio-control-bg: var(--default);
-    --radio-control-bg-hover: var(--default-hover);
+    --radio-control-bg-hover: var(--default-hover, var(--default));
   }
 
-  .radio:has([data-slot="radio-content"][data-hovered="true"]) :is(.radio-group--secondary .radio__control), .radio [data-slot="radio-content"][data-hovered="true"] :is(.radio-group--secondary .radio__control) {
-    border-color: var(--field-border-hover);
+  @supports (color: color-mix(in lab, red, red)) {
+    .radio-group--secondary .radio__control {
+      --radio-control-bg-hover: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
   }
 
-  .radio:not([data-selected]):not(:has(input:checked)) :is(.radio-group--secondary .radio__control) .radio__indicator:empty:before {
-    background-color: var(--radio-control-bg);
-  }
-
-  .radio:has([data-slot="radio-content"][data-hovered="true"]):not([data-selected]):not(:has(input:checked)) :is(.radio-group--secondary .radio__control) .radio__indicator:empty:before {
+  .radio:has([data-slot="radio-content"][data-hovered="true"]):not([data-selected]):not(:has(input:checked)) :is(.radio-group--secondary .radio__control) {
     background-color: var(--radio-control-bg-hover);
   }
 }

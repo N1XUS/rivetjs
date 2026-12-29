@@ -1,38 +1,46 @@
-// Rivet-authored ChatMessageActions demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { Icon } from "@rivetjs/kit/icon";
 import { signal } from "@rivetjs/reactivity";
+import { ChatMessage } from "@rivetjs/ui/chat-message";
 import { ChatMessageActions } from "@rivetjs/ui/chat-message-actions";
-import { RotateCcw, Share2, ThumbsDown, ThumbsUp } from "lucide";
+import { StreamingText } from "@rivetjs/ui/streaming-text";
+import { RotateCcw } from "lucide";
 
 export const head = { title: "ChatMessageActions: Usage" };
 
 // #region demo
-const ANSWER = "The library opens at 9:00 on weekdays and 10:00 on Saturdays.";
+const ANSWER = "Ferries to Vis leave Split at 9:00 and 14:30. The crossing takes 2 h 20 min, so take the early one for a day at the beach.";
 
 export function Basic() {
-  const feedback = signal("");
+  const text = signal(ANSWER);
+  const isRunning = signal(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const again = () => {
+    clearTimeout(timer);
+    isRunning.set(true);
+    text.set("");
+    const words = ANSWER.split(/(?<= )/);
+    const next = () => {
+      text.set(text() + words.splice(0, 3).join(""));
+      if (words.length) timer = setTimeout(next, 160);
+      else isRunning.set(false);
+    };
+    timer = setTimeout(next, 300);
+  };
   return (
-    <div class="flex w-96 flex-col gap-2">
-      <p class="text-sm">{ANSWER}</p>
-      <ChatMessageActions>
-        <ChatMessageActions.Copy text={ANSWER} />
-        <ChatMessageActions.Action aria-label="Regenerate" onPress={() => feedback.set("Regenerating…")}>
-          <Icon icon={RotateCcw} size={16} />
-        </ChatMessageActions.Action>
-        <ChatMessageActions.Action aria-label="Good response" onPress={() => feedback.set("Thanks for the feedback.")}>
-          <Icon icon={ThumbsUp} size={16} />
-        </ChatMessageActions.Action>
-        <ChatMessageActions.Action aria-label="Bad response" onPress={() => feedback.set("Sorry about that. We will do better.")}>
-          <Icon icon={ThumbsDown} size={16} />
-        </ChatMessageActions.Action>
-        <ChatMessageActions.Action aria-label="Share" onPress={() => feedback.set("Link ready to share.")}>
-          <Icon icon={Share2} size={16} />
-        </ChatMessageActions.Action>
-      </ChatMessageActions>
-      <p id="feedback" class="min-h-5 text-xs text-muted" aria-live="polite">
-        {feedback()}
-      </p>
-    </div>
+    <ChatMessage.Assistant isStreaming={isRunning()} class="w-80">
+      <ChatMessage.Body>
+        <StreamingText class="min-h-24" content={text} isStreaming={isRunning} />
+        <ChatMessage.Actions>
+          <ChatMessageActions>
+            <ChatMessageActions.Copy text={ANSWER} />
+            <ChatMessageActions.Feedback />
+            <ChatMessageActions.Action aria-label="Answer again" onPress={again}>
+              <Icon icon={RotateCcw} size={16} />
+            </ChatMessageActions.Action>
+          </ChatMessageActions>
+        </ChatMessage.Actions>
+      </ChatMessage.Body>
+    </ChatMessage.Assistant>
   );
 }
 // #endregion

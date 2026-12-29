@@ -19,9 +19,9 @@ const FAMILIES = [
     name: "default",
     tiles: [
       { token: "--default", fg: "--default-foreground", class: "bg-default text-default-foreground" },
-      { token: "--default-hover", fg: "--default-foreground", class: "bg-default-hover text-default-foreground" },
-      { token: "--default-soft", fg: "--default-soft-foreground", class: "bg-default-soft text-default-soft-foreground" },
-      { token: "--default-soft-hover", fg: "--default-soft-foreground", class: "bg-default-soft-hover text-default-soft-foreground" },
+      { token: "--color-default-hover", fg: "--default-foreground", class: "bg-default-hover text-default-foreground" },
+      { token: "--color-default-soft", fg: "--default-soft-foreground", class: "bg-default-soft text-default-soft-foreground" },
+      { token: "--color-default-soft-hover", fg: "--default-soft-foreground", class: "bg-default-soft-hover text-default-soft-foreground" },
     ],
   },
   {

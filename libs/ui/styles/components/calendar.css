@@ -14,6 +14,12 @@
   @apply w-63 max-w-63;
 
   container-type: inline-size;
+
+  /* Rivet: seven columns of 44 px for a finger, less where the screen is narrower (24 px on each side for the box it stands in). */
+  @media (pointer: coarse) {
+    width: min(19.25rem, 100vw - 3rem);
+    max-width: 100%;
+  }
 }
 
 /* Week view – visibleDuration={{ weeks: n }} */
@@ -29,60 +35,26 @@
   .calendar__cell {
     @apply aspect-square size-auto w-full place-self-center;
   }
-
-  /*
-   * Isolate header and body into separate 7-column grids. With display:contents
-   * on the root grid, fewer than 7 weekday headers flow into the same row as dates.
-   */
-  .calendar__grid {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .calendar__grid-header {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    @apply w-full;
-
-    & > tr {
-      display: contents;
-    }
-  }
-
-  .calendar__grid-body {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    @apply mt-1 w-full;
-
-    & > tr {
-      display: contents;
-    }
-
-    & > tr:first-child > td {
-      @apply mt-0;
-    }
-  }
 }
 
 /* -----------------------------------------------------------------------------
  * Calendar Header
  * -------------------------------------------------------------------------- */
 .calendar__header {
-  @apply flex items-center justify-between px-0.5 pb-4;
+  @apply flex items-center justify-between pb-1.5;
 
-  &:has(.calendar-year-picker__trigger[data-open="true"]) {
-    .calendar__nav-button {
-      @apply pointer-events-none opacity-0;
-    }
+  .calendar[data-year-picker-open] &:has(.calendar-year-picker__trigger[data-open="true"]) .calendar__nav-button {
+    @apply pointer-events-none opacity-0;
   }
 }
 
 .calendar__heading {
-  @apply flex-1 text-sm font-medium;
+  @apply flex-1 text-sm font-medium tabular-nums;
 }
 
 .calendar__nav-button {
-  @apply flex size-6 items-center justify-center rounded-2xl text-accent-soft-foreground;
+  /* `self-start`: a title in two lines (a large font) leaves the arrows where they are. */
+  @apply relative flex self-start size-9 touch-target items-center justify-center rounded-full text-accent-soft-foreground;
 
   /* Rivet (WILL-CHANGE, TW-179): no permanent `will-change: scale` (wrong property: the press animates `transform`). */
 
@@ -135,10 +107,10 @@
  * Calendar Grid
  * -------------------------------------------------------------------------- */
 .calendar__grid {
-  /* Override table display with CSS Grid for easier customization */
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  @apply w-full;
+  /* Rivet: header and body are boxes of their own, one above the other: the month moves under the weekdays (`@rivetjs/cdk/calendar/motion`). */
+  @apply relative flex w-full flex-col select-none;
+  /* The page keeps its own scrolling, sideways belongs to the months. */
+  touch-action: pan-y pinch-zoom;
 
   &[aria-readonly="true"] {
     .calendar__cell {
@@ -147,32 +119,22 @@
   }
 }
 
-.calendar__grid-header {
-  /* Grid header (thead) styles */
-  display: contents;
+.calendar__grid-header,
+.calendar__grid-body {
+  @apply grid w-full grid-cols-7;
 
   & > tr {
     display: contents;
   }
 }
 
+/* Space between the weekdays and the first week. */
 .calendar__grid-body {
-  /* Grid body (tbody) styles */
-  display: contents;
-
-  & > tr {
-    display: contents;
-  }
-
-  /* Add top spacing between header and first body row */
-  & > tr:first-child > td {
-    @apply mt-1;
-  }
+  @apply pt-1;
 }
 
 .calendar__grid-row {
-  /* Use 'contents' so cells participate directly in grid */
-  /* Note: This class can be used for custom row styling if needed */
+  /* Cells take part in the grid of the body. */
   display: contents;
 }
 
@@ -185,6 +147,8 @@
  * Calendar Cells
  * -------------------------------------------------------------------------- */
 .calendar__cell {
+  @apply tabular-nums;
+
   /* Cell (td) wrapper styles - margins now work with grid layout */
   @apply relative flex aspect-square size-full items-center justify-center rounded-3xl text-center text-sm font-medium outline-none no-highlight;
 
@@ -198,7 +162,8 @@
     background-color var(--motion-state-duration) var(--motion-state-ease),
     color var(--motion-state-duration) var(--motion-state-ease),
     box-shadow var(--motion-state-duration) var(--motion-state-ease);
-  @apply transform-gpu motion-reduce:transition-none;
+  /* No `transform-gpu`: a layer per day would make a sliding month up to 84 layers. */
+  @apply motion-reduce:transition-none;
 
   cursor: var(--cursor-interactive);
 
@@ -253,17 +218,35 @@
     @apply bg-default;
   }
 
-  /* Unavailable dates */
+  /* Unavailable dates: taken, so struck through */
   &[data-unavailable="true"] {
-    @apply status-disabled;
-  }
-
-  /* Disabled state */
-  &:disabled:not([data-outside-month="true"]),
-  &[data-disabled="true"]:not([data-outside-month="true"]) {
     @apply status-disabled;
 
     text-decoration: line-through;
+  }
+
+  /* Disabled state: out of reach (past, outside `minValue` / `maxValue`), only pale */
+  &:disabled:not([data-outside-month="true"]),
+  &[data-disabled="true"]:not([data-outside-month="true"]) {
+    @apply status-disabled;
+  }
+
+  /* A finger: rows of 44 px, the mark 40 px, everything up to the neighbours can be hit */
+  @media (pointer: coarse) {
+    .calendar & {
+      @apply size-auto w-full max-w-10;
+
+      &::after {
+        content: "";
+        @apply absolute -inset-0.5;
+      }
+    }
+  }
+}
+
+.calendar__grid-body > tr > td {
+  @media (pointer: coarse) {
+    @apply grid h-11 place-items-center;
   }
 }
 

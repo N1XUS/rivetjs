@@ -8,6 +8,8 @@
 // - render props are accessors (`isDragging()`, `color()`); `class` / `style` may be functions of them.
 // - Rivet addition: `isSnapping()` render prop + `data-snapping` (ColorSlider: the thumb animates to its step after a
 //   free drag, `@rivetjs/cdk/slider` `snap="release"`; always false in ColorArea / ColorWheel).
+// - Rivet addition: `index` (ColorArea `values`: which color this thumb stands for) and `isMerged()` + `data-merged` (ColorArea
+//   `soloIndex`: it rests on another thumb, its inputs are disabled).
 // - hover / focus ring: react-aria useHover on the thumb, useFocusRing on the inputs (signals; nothing runs
 //   before the first interaction).
 // `render` (RAC DOMRenderProps): given, the attributes object (reactive entries are accessors) goes to `render(attrs, renderProps)` instead of the default element.
@@ -44,6 +46,14 @@ export interface InternalColorThumbContextValue {
   yInputProps?: () => Record<string, unknown>;
   /** The parent's `isDisabled`: a value, or an accessor while the parent's prop is live (live props P5). */
   isDisabled?: MaybeAccessor<boolean | undefined>;
+  /** Rivet: whether the thumb rests on another one (ColorArea `soloIndex`; accessor). */
+  isMerged?: () => boolean;
+  /** Rivet: where the thumb is seen, 0 to 1 from the left and the top (ColorArea; accessor). */
+  place?: () => { x: number; y: number };
+  /** Rivet: the same for one color of a list (ColorArea `values`). */
+  at?: (index: number) => InternalColorThumbContextValue;
+  /** Rivet: how many colors the list has (ColorArea `values`; accessor). */
+  count?: () => number;
 }
 
 /** @internal RAC `InternalColorThumbContext`. */
@@ -64,6 +74,12 @@ export interface ColorThumbRenderProps {
    * @selector [data-snapping]
    */
   isSnapping: () => boolean;
+  /**
+   * Rivet: whether the thumb rests on another one and is out of reach (ColorArea `soloIndex`).
+   *
+   * @selector [data-merged]
+   */
+  isMerged: () => boolean;
   /**
    * Whether the thumb is currently hovered with a mouse.
    *
@@ -98,11 +114,13 @@ export interface ColorThumbProps
    * @default 'rv-ColorThumb'
    */
   class?: RenderProps<ColorThumbRenderProps>["class"];
+  /** Rivet: which color of a ColorArea with `values` this thumb stands for. Read once at mount. @default 0 */
+  index?: number;
   ref?: RefValue<HTMLDivElement>;
 }
 
 /** Global events the thumb handles itself (chained through `mergeProps`). */
-const OWNED = ["style", "id", "render"] as const;
+const OWNED = ["style", "id", "render", "index"] as const;
 
 /** `data-disabled` of a live parent `isDisabled` (a returned arrow: resumable symbol; goes into the spread bag). */
 function liveDisabledAttr(flag: () => boolean | undefined): () => "true" | undefined {
@@ -114,12 +132,14 @@ function liveDisabledAttr(flag: () => boolean | undefined): () => "true" | undef
  * the color value.
  */
 export function ColorThumb(props: ColorThumbProps) {
-  const ctx = useContext(InternalColorThumbContext);
-  if (!ctx) throw new Error("ColorThumb must be rendered inside a ColorArea, ColorSlider or ColorWheel.");
+  const parent = useContext(InternalColorThumbContext);
+  if (!parent) throw new Error("ColorThumb must be rendered inside a ColorArea, ColorSlider or ColorWheel.");
+  const ctx = parent.at ? parent.at(untrack(() => props.index) ?? 0) : parent;
   const {
     displayColor,
     isDragging,
     isSnapping: snapping,
+    isMerged: merging,
     thumbProps,
     thumbStyle,
     inputStyle,
@@ -139,6 +159,7 @@ export function ColorThumb(props: ColorThumbProps) {
     isDragging,
     // Rivet: an inline arrow (a destructuring-default arrow is not resume-compiled); ColorArea / ColorWheel give none.
     isSnapping: () => (snapping ? snapping() : false),
+    isMerged: () => (merging ? merging() : false),
     isFocused,
     isFocusVisible,
     isDisabled: () => !!read(isDisabled),
@@ -169,6 +190,7 @@ export function ColorThumb(props: ColorThumbProps) {
       "data-hovered": () => (isHovered() ? "true" : undefined),
       "data-dragging": () => (isDragging() ? "true" : undefined),
       "data-snapping": () => (values.isSnapping() ? "true" : undefined),
+      "data-merged": () => (values.isMerged() ? "true" : undefined),
       "data-focused": () => (isFocused() ? "true" : undefined),
       "data-focus-visible": () => (isFocusVisible() ? "true" : undefined),
       "data-disabled": disabledAttr,
@@ -189,6 +211,7 @@ export function ColorThumb(props: ColorThumbProps) {
       data-hovered={isHovered() ? "true" : undefined}
       data-dragging={isDragging() ? "true" : undefined}
       data-snapping={values.isSnapping() ? "true" : undefined}
+      data-merged={values.isMerged() ? "true" : undefined}
       data-focused={isFocused() ? "true" : undefined}
       data-focus-visible={isFocusVisible() ? "true" : undefined}
     >

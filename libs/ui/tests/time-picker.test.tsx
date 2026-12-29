@@ -146,6 +146,21 @@ test("time-picker: a disabled field disables the trigger", () => {
   unmount();
 });
 
+test("time-picker: a field that is switched off or on later takes the trigger with it", async () => {
+  const off = signal(false);
+  const { unmount } = render(() => <Picker isDisabled={off} defaultValue="07:30:00" />);
+  const button = trigger() as HTMLButtonElement;
+  assert.equal(button.disabled, false);
+  off.set(true);
+  await flush();
+  assert.equal(trigger(), button);
+  assert.equal(button.disabled, true);
+  off.set(false);
+  await flush();
+  assert.equal(button.disabled, false);
+  unmount();
+});
+
 test("time-picker: parts outside a picker get only their own class; Wheels keep their slot classes", () => {
   const { unmount } = render(() => (
     <div>
@@ -158,4 +173,25 @@ test("time-picker: parts outside a picker get only their own class; Wheels keep 
   assert.equal(slot("time-picker-trigger-indicator")!.className, "x");
   assert.match(document.querySelector<HTMLElement>("[role=group].time-picker__wheels")!.className, /time-picker__wheels w/);
   unmount();
+});
+
+test("time-picker: the panel comes out of the field; `isAnimated={false}` leaves the CSS fade", async () => {
+  const moves = async (popover: object) => {
+    const Panel = TimePicker.Popover as (props: object) => never;
+    const { unmount } = render(() => (
+      <TimePicker aria-label="Alarm">
+        <TimePicker.Trigger aria-label="Choose time" />
+        <Panel {...popover} />
+      </TimePicker>
+    ));
+    trigger().click();
+    await flush();
+    const panel = slot("time-picker-popover")!;
+    assert.equal(panel.hasAttribute("isanimated"), false);
+    const is = panel.hasAttribute("data-motion");
+    unmount();
+    return is;
+  };
+  assert.equal(await moves({}), true);
+  assert.equal(await moves({ isAnimated: false }), false);
 });

@@ -18,7 +18,7 @@ const INTEGRATIONS = [
 ];
 
 export function GridActions() {
-  const opened = signal("none");
+  const opened = signal("");
 
   return (
     <div class="flex w-full max-w-2xl flex-col gap-3">
@@ -44,8 +44,8 @@ export function GridActions() {
           </ItemCard>
         )}
       </ItemCardGroupCollection>
-      <p id="icgc-opened" class="text-sm text-muted">
-        Opened: {opened()}
+      <p id="icgc-opened" class="min-h-5 text-sm text-muted">
+        {opened() && `Opened: ${opened()}`}
       </p>
     </div>
   );

@@ -26,7 +26,7 @@ test("native-select SSR: field, trigger wrapper, select, default indicator, sele
     </NativeSelect>
   ));
   const root = /<div[^>]*data-slot="native-select"[^>]*>/.exec(html)?.[0] ?? "";
-  assert.match(root, /class="native-select native-select--primary"/);
+  assert.match(root, /class="native-select"/);
   assert.match(html, /<div class="native-select__trigger" data-slot="native-select-trigger">(?:<!--[^>]*-->)*<select/);
   const select = /<select[^>]*>/.exec(html)?.[0] ?? "";
   assert.match(select, /class="native-select__select"/);

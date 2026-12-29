@@ -42,7 +42,7 @@ Options of `rivetRouter`:
 | `styles` | `[]` | Stylesheets to build and link on every page |
 | `mode` | `"server"` | `"server"`: render on each request. `"static"`: render to files at build time. `"csr"`: single-page app rendered in the browser |
 | `resume` | | Resume options, see below. Route files are added to `modules` for you |
-| `images` | off | Image processing, see [Images](../assets/images.md) |
+| `images` | off | Image processing, see [Images](../assets/images.md). The bars of a recording (`?peaks`) need no option, see [Audio](../assets/audio.md) |
 | `devtools` | `true` | Rivet DevTools on the dev server, see [DevTools](devtools.md) |
 | `outDir` | `".rivet"` | Folder for generated code |
 | `adapter` | node only | Deploy target: `"vercel"`, `"netlify"`, `"cloudflare"`, `"bun"`, `"deno"`, `"electron"` or `"fetch"`. See [Deploy](../deploy/overview.md) |

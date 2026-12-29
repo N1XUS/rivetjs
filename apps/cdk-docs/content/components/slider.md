@@ -16,7 +16,7 @@ related: [components/number-field, components/label, foundations/i18n, foundatio
 <div role="group" class="rv-Slider" aria-labelledby="l1" data-orientation="horizontal">
   <label id="l1" for="s1-0" class="rv-Label">Volume</label>
   <output for="s1-0" aria-live="off" class="rv-SliderOutput">30</output>
-  <div class="rv-SliderTrack" style="position:relative;touch-action:none">
+  <div class="rv-SliderTrack" style="position:relative;touch-action:pan-y">
     <div class="rv-SliderFill" style="position:absolute;inset-inline-start:0%;width:30%"></div>
     <div class="rv-SliderThumb" style="position:absolute;left:30%;transform:translate(-50%, -50%)">
       <div style="/* visually hidden */"><input id="s1-0" type="range" min="0" max="100" step="1" value="30" aria-labelledby="l1" /></div>
@@ -53,9 +53,11 @@ import { Label } from "@rivetjs/cdk/label";
 | `minValue` / `maxValue` | `number` | `0` / `100` | |
 | `step` | `number` | `1` | Values snap to `minValue + n * step`. |
 | `snap` | `"release" \| "drag"` | `"release"` | When a dragged thumb snaps to a step. `"release"` lets the thumb follow the pointer and animates it to the closest step on release. `"drag"` is the React Aria behaviour. See [Snapping](#snapping). |
+| `motion` | `SliderMotion` | none | Rivet: thumbs travel to a new place, the value stands beside the finger. See [Motion](#motion). Read once at mount. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | |
 | `isDisabled` | `boolean` | `false` | |
 | `formatOptions` | `Intl.NumberFormatOptions` | none | Formats the output and each thumb's `aria-valuetext` in the current locale. |
+| `valueLabel` | `(value: number) => string` | none | The words for a value, in the output and as `aria-valuetext`: `"Off"` for 0. Wins over `formatOptions`. |
 | `id`, `slot` | `string` | generated id | Thumb input ids are `<id>-<index>`. |
 | `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details` | `string` | none | Needed when there is no `<Label>`. |
 | `class` / `style` | value or `(rp) => value` | `rv-Slider` | |
@@ -101,6 +103,7 @@ With a `step`, the value always stays on a step. By default (`snap="release"`) t
 
 ::example{id=slider-snap}
 
+- With `motion` the thumb settles with its spring instead, off the main thread.
 - The release animation runs on [`@rivetjs/cdk/motion`](../foundations/motion.md) (embla's motion: the same feel as the carousel). It moves the thumb's `left` / `top` and the fill frame by frame. No CSS transition is set.
 - Starting a new drag during the animation stops it.
 - `[data-snapping]` is on the thumb and the fill while it runs (`isSnapping()` render prop on the thumb).
@@ -108,6 +111,56 @@ With a `step`, the value always stays on a step. By default (`snap="release"`) t
 - The free position is client-only. The server renders the stepped positions.
 
 This deviates from React Aria on purpose. Pass `snap="drag"` to get the upstream behaviour.
+
+## Motion
+
+Without `motion` the thumbs stand at their new places at once, and none of this is loaded. `sliderMotion()` gives:
+
+- a press on the track: the thumb travels to the finger and then stays under it;
+- a value from outside: thumb and fill travel, the digits of the output roll;
+- a pulled thumb: its value beside the finger, inside the screen, away from the value of the next thumb;
+- a pull past the end: the track gives up to 10 px and comes back.
+
+::example{id=slider-motion}
+
+| Option of `sliderMotion` | Default | |
+| --- | --- | --- |
+| `hasBubble` | `true` | The value beside a pulled thumb. A thumb with content of its own has none. |
+| `bubbleClass` | `rv-SliderBubble` | Its class. |
+| `fill` | `.rv-SliderFill` | Finds the coloured part inside the track, when it has another class. |
+
+One `sliderMotion()` serves any number of sliders: keep it outside the component. The places stay percentages in `left` and `width`; the motion is a `translate` and a `transform` that are gone at rest. Do not give the thumb a `translate` or the fill and the track a `transform` of their own. With `prefers-reduced-motion: reduce` everything is there at once, and the value beside the finger fades in.
+
+## Touch
+
+- A finger that scrolls the page over a slider changes nothing. The page keeps the direction across the track; the slider takes a movement along it.
+- A tap moves the closest thumb when the finger lifts. A drag starts after 6 px along the track and moves the thumb from where it was grabbed, exactly under the finger, also on a track with borders. On the thumb a finger may move at an angle; beside it the way has to be clearer.
+- A drag keeps the finger when it drifts up or down: the page does not start to scroll halfway.
+- When the browser takes a touch away (`pointercancel`), the value stays and nothing is left pressed.
+- Mouse, pen and keyboard work as in React Aria.
+
+### Without a jump
+
+A press on the track moves the thumb to the finger. For a tile that is its own slider, `attachSliderGrab` of `@rivetjs/cdk/slider/grab` takes the value from where it is, and leaves the tap to you:
+
+```ts
+import { attachSliderGrab } from "@rivetjs/cdk/slider/grab";
+import { createSliderState } from "@rivetjs/cdk/slider/state";
+
+const state = createSliderState({ defaultValue: 60 });
+const track = document.querySelector<HTMLElement>("#track")!;
+const grab = attachSliderGrab(track, state, { startsBelow: 0.04, onTap: () => console.log("on or off") });
+track.addEventListener("pointerdown", (event) => grab.press(event));
+```
+
+| Option        | Default | Behavior                                                                 |
+| ------------- | ------- | ------------------------------------------------------------------------ |
+| `onTap()`     | -       | Pressed and let go in place.                                             |
+| `onGrab()`    | -       | A drag begins.                                                           |
+| `startsBelow` | `0`     | Let go below this share of the way, the slider goes to its start.        |
+| `body`        | -       | An element that follows the finger a little past an end and comes back.  |
+
+It is for one thumb on a horizontal track with `touch-action: pan-y`.
 
 ## State
 
@@ -120,10 +173,12 @@ This deviates from React Aria on purpose. Pass `snap="drag"` to get the upstream
 | `.rv-Slider`, `.rv-SliderOutput`, `.rv-SliderTrack`, `.rv-SliderFill`, `.rv-SliderThumb` | default classes |
 | `[data-orientation="vertical"]` | vertical slider (root, output, track, fill) |
 | `.rv-SliderThumb[data-dragging]` | thumb being dragged |
+| `.rv-SliderThumb[data-touched]` | a finger is on the thumb and has not decided yet |
+| `.rv-SliderBubble` | the value beside the finger (`motion`) |
 | `.rv-SliderThumb[data-snapping]`, `.rv-SliderFill[data-snapping]` | release animation to the closest step (`snap="release"`) |
 | `.rv-SliderThumb[data-focus-visible]` | keyboard focus |
 
-Behaviour styles are inline and do not depend on a class: the track is `position: relative; touch-action: none`, and the thumb is absolutely positioned (`left` / `top` percent, `translate(-50%, -50%)`). Give the track a size and set the thumb's other axis (`top: 50%` for horizontal sliders).
+Behaviour styles are inline and do not depend on a class: the track is `position: relative` with `touch-action: pan-y` (`pan-x` when vertical), and the thumb is absolutely positioned (`left` / `top` percent, `translate(-50%, -50%)`). A thumb in server markup has `touch-action: none`, so the first touch drags it even before any script has loaded; once the slider is awake the thumb has the same value as the track. Give the track a size and set the thumb's other axis (`top: 50%` for horizontal sliders).
 
 ### Tailwind
 
@@ -162,5 +217,5 @@ The first two examples on this page use Tailwind utilities (`data-[dragging]:`, 
 | `sliderProps`, `sliderThumbProps` + `sliderTrack*` / `sliderThumb*` handlers (`@rivetjs/cdk/slider/behaviour`) | react-aria `useSlider`, `useSliderThumb` |
 | `createSliderState` (`@rivetjs/cdk/slider/state`) | react-stately `useSliderState` |
 
-Deviations: `className` is `class`; render props are accessors; `value` takes a two-way signal; the state is plain data with free functions; stepped thumbs drag freely and animate to the step on release by default (`snap="release"`; `snap="drag"` is the RAC behaviour).
+Deviations: `className` is `class`; render props are accessors; `value` takes a two-way signal; the state is plain data with free functions; stepped thumbs drag freely and animate to the step on release by default (`snap="release"`; `snap="drag"` is the RAC behaviour); a scroll that starts on the track or a thumb belongs to the page (`touch-action: pan-y` / `pan-x`, upstream `none`) and a touch counts from the movement along the track or the lift.
 

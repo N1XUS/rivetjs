@@ -1,4 +1,3 @@
-// Rivet-authored ChatSource demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { ChatSource } from "@rivetjs/ui/chat-source";
 
 export const head = { title: "ChatSource: Usage" };

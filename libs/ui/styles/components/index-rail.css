@@ -1,0 +1,89 @@
+/* -------------------------------------------------------------------------------------------------
+ * IndexRail Component Styles
+ * Block: index-rail > (__letter > __dot, __label), __watch
+ * State: [data-open] on the block, [data-active] while a thumb or a spring moves the letters, [data-shown="true" | "false" | "none"] on a letter while a thumb or the focus is on the rail
+ * Variables: --index-rail-count on the block, --index-rail-index on a letter (both written by the component)
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Safari takes 100cqh inside atan2() for 0. A registered length is in px by the time it gets there. */
+@property --index-rail-height {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* On the end edge of the nearest positioned box. No higher than its letters need. */
+.index-rail {
+  @apply absolute inset-y-4 end-0 z-2 my-auto flex w-11 flex-col text-accent-soft-foreground select-none;
+
+  height: min(100% - 32px, var(--index-rail-count) * 28px);
+  container-type: size;
+  touch-action: none;
+  -webkit-touch-callout: none;
+
+  &[data-active] {
+    will-change: transform;
+  }
+
+  &[data-disabled] {
+    @apply pointer-events-none opacity-(--disabled-opacity);
+  }
+}
+
+/* Letters that are 26px apart or more stay letters: every one, every second, every third, always the first and the last. The
+   others are dots. tan(atan2()) is the number of times one length fits into another. */
+.index-rail__letter {
+  --index-rail-height: 100cqh;
+  --fits: round(down, tan(atan2(var(--index-rail-height), 26px)), 1);
+  --step: round(up, calc((var(--index-rail-count) - 1) / max(1, var(--fits))), 1);
+  --left: calc(var(--index-rail-count) - 1 - var(--index-rail-index));
+  --in-step: calc(1 - min(1, mod(var(--index-rail-index), max(1, var(--step)))));
+  --letter: max(var(--in-step) * clamp(0, var(--left) - var(--step) + 1, 1), 1 - min(1, var(--left)));
+  --dot: calc(1 - var(--letter));
+
+  @apply grid min-h-0 flex-1 cursor-pointer place-items-center text-sm leading-none font-semibold outline-none;
+
+  & > * {
+    grid-area: 1 / 1;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+
+    @apply motion-reduce:transition-none;
+  }
+
+  &[data-shown="true"],
+  &:focus-visible {
+    --letter: 1;
+  }
+
+  &[data-shown="false"]:not(:focus-visible) {
+    --letter: 0;
+  }
+
+  /* No room for a dot either. */
+  &[data-shown="none"] {
+    --letter: 0;
+    --dot: 0;
+  }
+
+  &:focus-visible .index-rail__label {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+}
+
+.index-rail__label {
+  @apply grid h-4 min-w-4 place-items-center rounded-sm;
+
+  opacity: var(--letter);
+}
+
+.index-rail__dot {
+  @apply size-[3px] rounded-full bg-current;
+
+  opacity: calc(0.45 * var(--dot));
+}
+
+/* Nothing to see: it tells the script when the rail comes into view. */
+.index-rail__watch {
+  @apply pointer-events-none absolute inset-0;
+}

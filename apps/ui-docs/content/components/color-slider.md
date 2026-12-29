@@ -14,6 +14,7 @@ Notes:
 - A controlled `value` is a two-way signal of the color string (`signal("#0485F7")`; no `onChange` setter needed; the component writes back a lossless string such as `hsla(200, 100%, 50%, 1)`). `Color` objects in props (`defaultValue={parseColor("…")}`) reach the cdk part as strings so the page resumes; a `Color` held in a component local and read by resumable code must be its string form.
 - `channel` / `colorSpace` are read once (re-create the slider to switch them, ColorPicker With Sliders demo). An invalid pair (`channel="red" colorSpace="hsl"`) is auto-corrected as upstream; the console warning is development-only.
 - The thumb follows the pointer freely while dragging and animates to the closest channel step (1° of hue, 1% of the percentage channels) on release, like the Rivet Slider; `snap="drag"` gives React Aria's step-by-step drag. The value is always stepped.
+- Rivet: the thumb travels to where you press and to a color set from outside. It shows its color, so there is no value beside the finger. `isAnimated={false}` leaves the motion out.
 - Render props are accessors (`({ color }) => color().toString("css")`, `({ isDragging }) => isDragging()`).
 
 ## Usage
@@ -163,6 +164,7 @@ Inherits from [cdk ColorSlider](site:cdk/components/color-slider/).
 | `onChangeEnd`  | `(value: Color) => void`                                                 | -              | Handler called when dragging ends                                                                               |
 | `orientation`  | `"horizontal" \| "vertical"`                                             | `"horizontal"` | The orientation of the slider                                                                                   |
 | `isDisabled`   | `boolean`                                                                | -              | Whether the slider is disabled                                                                                  |
+| `isAnimated`   | `boolean`                                                                | `true`         | Rivet: the thumb travels to a new place, digits roll, the track gives at its end. Read once                     |
 | `name`         | `string`                                                                 | -              | The name of the input element for form submission                                                               |
 | `aria-label`   | `string`                                                                 | -              | Accessibility label for the slider                                                                              |
 | `class`        | `string`                                                                 | -              | Additional CSS classes                                                                                          |
@@ -216,6 +218,7 @@ The ColorSlider component implements the ARIA slider pattern and provides:
 - Support for disabled states
 - HTML form integration via hidden input elements
 - Internationalization support with locale-aware value formatting
+- A scroll that starts on the slider scrolls the page and changes nothing; a tap counts when the finger lifts
 
 For more information, see the [cdk ColorSlider page](site:cdk/components/color-slider/).
 

@@ -103,6 +103,10 @@
       "types": "./props.ts",
       "default": "./props.ts"
     },
+    "./dom-events": {
+      "types": "./dom-events.ts",
+      "default": "./dom-events.ts"
+    },
     "./dom-derived": {
       "types": "./dom-derived-abi.ts",
       "default": "./dom-derived-abi.ts"

@@ -1,8 +1,9 @@
-// Rivet-authored Sidebar demo (Rivet addition: `contained` provider mode, own demo content).
 import { Icon } from "@rivetjs/kit/icon";
 import { Card } from "@rivetjs/ui/card";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
-import { Archive, Inbox, Send, Star } from "lucide";
+import { Anchor, Archive, Inbox, Send, Star } from "lucide";
 
 export const head = { title: "Sidebar: Contained in a panel" };
 
@@ -16,16 +17,24 @@ const FOLDERS = [
 
 export function Contained() {
   return (
-    <Card id="sbc-panel" class="h-80 w-full max-w-3xl overflow-hidden p-0">
-      <Sidebar.Provider contained class="h-full">
-        <Sidebar collapsible="icon">
+    <Card id="sbc-panel" class="h-80 w-full max-w-4xl overflow-hidden p-0">
+      <AppLayout contained>
+        <Navbar>
+          <Sidebar.Trigger id="sbc-trigger" />
+          <Navbar.Brand href="#">
+            <Icon icon={Anchor} size={16} />
+            <span>Harbour</span>
+          </Navbar.Brand>
+          <AppLayout.Title>Inbox</AppLayout.Title>
+        </Navbar>
+        <Sidebar>
           <Sidebar.Content>
             <Sidebar.Group>
               <Sidebar.GroupLabel>Mail</Sidebar.GroupLabel>
               <Sidebar.Menu>
                 {FOLDERS.map((folder, i) => (
                   <Sidebar.MenuItem>
-                    <Sidebar.MenuButton id={`sbc-${folder.id}`} href={`#${folder.id}`} isActive={i === 0} tooltip={folder.label}>
+                    <Sidebar.MenuButton id={`sbc-${folder.id}`} href={`#${folder.id}`} isCurrent={i === 0}>
                       <Icon icon={folder.icon} size={16} />
                       <span>{folder.label}</span>
                     </Sidebar.MenuButton>
@@ -36,14 +45,10 @@ export function Contained() {
             </Sidebar.Group>
           </Sidebar.Content>
         </Sidebar>
-        <Sidebar.Inset>
-          <header class="flex h-12 items-center gap-2 border-b border-separator px-3">
-            <Sidebar.Trigger id="sbc-trigger" />
-            <span class="text-sm font-medium">Inbox</span>
-          </header>
-          <p class="p-4 text-sm text-muted">The sidebar fills the card's height and collapses inside it.</p>
-        </Sidebar.Inset>
-      </Sidebar.Provider>
+        <AppLayout.Page class="p-6">
+          <p class="text-sm text-muted">The sidebar fills the card's height and collapses inside it.</p>
+        </AppLayout.Page>
+      </AppLayout>
     </Card>
   );
 }

@@ -1,5 +1,3 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no stepper). Compound API `Stepper.*`; feature set inspired by
-// commercial UI kits' public Stepper docs, independent implementation. Behaviour = `@rivetjs/cdk/stepper` (Angular CDK port).
 import {
   StepperContent,
   StepperDescription,
@@ -11,11 +9,15 @@ import {
   StepperTitle,
   useStepperStep,
 } from "./stepper.tsx";
-import type { StepperIndicatorProps, StepperRootProps, StepperSeparatorProps, StepperStepProps, StepperTextProps } from "./stepper.tsx";
+import type {
+  StepperIndicatorProps,
+  StepperRootProps,
+  StepperSeparatorProps,
+  StepperStepProps,
+  StepperTextProps,
+} from "./stepper.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A list of steps that shows how far one has come. */
 export const Stepper = Object.assign(StepperRoot, {
   Root: StepperRoot,
   Step: StepperStep,
@@ -27,6 +29,7 @@ export const Stepper = Object.assign(StepperRoot, {
   Separator: StepperSeparator,
 });
 
+/** The props of all parts by name, such as `Stepper["StepProps"]`. */
 export type Stepper = {
   Props: StepperRootProps;
   RootProps: StepperRootProps;
@@ -39,10 +42,17 @@ export type Stepper = {
   SeparatorProps: StepperSeparatorProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { StepperRoot, StepperStep, StepperIndicator, StepperIcon, StepperContent, StepperTitle, StepperDescription, StepperSeparator, useStepperStep };
+export {
+  StepperRoot,
+  StepperStep,
+  StepperIndicator,
+  StepperIcon,
+  StepperContent,
+  StepperTitle,
+  StepperDescription,
+  StepperSeparator,
+  useStepperStep,
+};
 
 export type {
   StepperRootProps,
@@ -55,9 +65,6 @@ export type {
   StepperStepState,
 } from "./stepper.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { stepperVariants } from "../../../styles/src/components/stepper/index.ts";
 
 export type { StepperVariants } from "../../../styles/src/components/stepper/index.ts";

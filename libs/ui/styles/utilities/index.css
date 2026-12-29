@@ -2,9 +2,9 @@
 /* Rivet: modified, see TWEAKS.md */
 /* === Focus Ring === */
 @utility focus-ring {
-  @apply ring-2 ring-focus ring-offset-0 ring-offset-background outline-none;
-  /* Overrides the ring offset from the theme variables */
-  --tw-ring-offset-width: var(--ring-offset-width);
+  /* An outline, not two shadows: the gap is empty on any ground, and no blue comes out from under its edge */
+  outline: 2px solid var(--focus);
+  outline-offset: var(--ring-offset-width);
 }
 
 @utility focus-field-ring {
@@ -35,6 +35,34 @@
 }
 
 /**
+ * Rivet: the one mark under the pointer of a list of rows (cdk `@rivetjs/cdk/row-mark`, TWEAKS.md TW-212): `@apply row-mark` on the
+ * list. It lies behind the rows, whatever their order; the rows drop their own hover background under `[data-row-mark]`.
+ */
+@utility row-mark {
+  &[data-row-mark] {
+    position: relative;
+    isolation: isolate;
+  }
+  &[data-row-mark]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: var(--rv-row-mark-top, 0);
+    left: var(--rv-row-mark-left, 0);
+    width: var(--rv-row-mark-width, 0);
+    height: var(--rv-row-mark-height, 0);
+    pointer-events: none;
+    opacity: 0;
+    background: var(--default);
+    border-radius: var(--rv-row-mark-radius, 0);
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  }
+  &[data-row-mark="on"]::before {
+    opacity: 1;
+  }
+}
+
+/**
  * Widens the pressable area of a control smaller than the minimum target size with a transparent
  * overlay, leaving its size, its visible content and the surrounding layout untouched: 24 x 24 on
  * fine pointers (WCAG 2.5.8), 44 x 44 on coarse pointers (Rivet: identity spec §3.2, TWEAKS.md TW-138).
@@ -52,6 +80,26 @@
     position: absolute;
     inset-block: min(0px, calc(50% - var(--touch-target) / 2));
     inset-inline: min(0px, calc(50% - var(--touch-target) / 2));
+  }
+}
+
+/**
+ * On the label of a checkbox, radio or switch, after `touch-target`: with help text below it, the pressable area is the whole field,
+ * so a press on the help text is a press on the label. Links and buttons in the help text stay above it. The field establishes the
+ * containing block (`relative`), the label gives its own up (Rivet: TWEAKS.md TW-292).
+ */
+@utility help-target {
+  &:has(~ [data-slot="description"]) {
+    position: static;
+
+    &::after {
+      inset: 0;
+    }
+
+    & ~ * :where(a, button, input, select, textarea, [tabindex]) {
+      position: relative;
+      z-index: 1;
+    }
   }
 }
 
@@ -94,6 +142,88 @@
   @apply pointer-events-none;
 }
 
+/**
+ * Rivet: the svg of `components/checkbox/check-mark.tsx`: two lines that hang together at the bend. `data-mark`: `on` a tick,
+ * `some` a flat line, `off` nothing. A tick is drawn along its way and runs back along it; between tick and line it bends.
+ * Lengths are units of the 24 box: 7.07 and 15.56, a little more so that no round end is left as a dot.
+ * `--mark-wait` is the wait of one in a row of boxes that change together.
+ */
+@utility drawn-mark {
+  overflow: visible;
+
+  & g {
+    transform: translate(9px, 17px);
+    /* Keeps the shape it had until the lines are gone */
+    transition: transform 0ms var(--ease-linear) var(--duration-base);
+    @apply motion-reduce:transition-none;
+  }
+
+  & line {
+    stroke-dasharray: 7.07 40;
+    stroke-dashoffset: 8.5;
+    transform: rotate(45deg);
+    transition:
+      transform 0ms var(--ease-linear) var(--duration-base),
+      stroke-dashoffset calc(var(--duration-base) * 0.3) var(--ease-linear) calc(var(--duration-base) * 0.6 + var(--mark-wait, 0ms));
+    @apply motion-reduce:transition-none;
+  }
+
+  & line + line {
+    stroke-dasharray: 15.56 40;
+    stroke-dashoffset: 17;
+    transform: rotate(-45deg);
+    transition-duration: 0ms, calc(var(--duration-base) * 0.6);
+    transition-delay: var(--duration-base), var(--mark-wait, 0ms);
+  }
+}
+
+/** Rivet: ticked, for `drawn-mark`. */
+@utility drawn-mark-on {
+  & g,
+  & line {
+    transition:
+      transform calc(var(--duration-base) * 1.2) var(--motion-move-ease),
+      stroke-dashoffset calc(var(--duration-base) * 0.3) var(--ease-linear) calc(var(--duration-base) * 0.2 + var(--mark-wait, 0ms));
+    @apply motion-reduce:transition-none;
+  }
+
+  & line {
+    stroke-dashoffset: 0;
+  }
+
+  & line + line {
+    stroke-dashoffset: 0;
+    transition-duration: calc(var(--duration-base) * 1.2), calc(var(--duration-base) * 0.7);
+    transition-delay: 0ms, calc(var(--duration-base) * 0.5 + var(--mark-wait, 0ms));
+  }
+}
+
+/** Rivet: partly ticked, for `drawn-mark`: 5 to 19, as lucide's `Minus`. */
+@utility drawn-mark-some {
+  & g,
+  & line {
+    transition: calc(var(--duration-base) * 1.2) var(--motion-move-ease);
+    transition-property: transform, stroke-dashoffset;
+    @apply motion-reduce:transition-none;
+  }
+
+  & g {
+    transform: translate(12.07px, 12px);
+  }
+
+  & line {
+    stroke-dashoffset: 0;
+    transform: none;
+  }
+
+  & line + line {
+    stroke-dashoffset: 8.63;
+    transform: none;
+    transition-duration: calc(var(--duration-base) * 1.2);
+    transition-delay: 0ms;
+  }
+}
+
 /* === Scrollbars (standards-only; apply per scroll slot in component CSS) === */
 @utility scrollbar {
   scrollbar-width: var(--scrollbar-width);
@@ -119,4 +249,82 @@
   scrollbar-color: auto;
   scrollbar-gutter: auto;
   -ms-overflow-style: none;
+}
+
+/**
+ * Rivet: grounds (TWEAKS.md TW-337). Whatever stands on a ground takes its grey from it: `ground-*` hands `--default` down.
+ * `--ground-white` is empty on white grounds and unset elsewhere, `field-ground` reads it as a switch.
+ */
+@utility ground-surface {
+  --default: var(--default-on-surface);
+  --default-muted-step: 0%;
+  --ground-white: ;
+}
+
+@utility ground-secondary {
+  --default: var(--default-on-secondary);
+  --default-muted-step: 5%;
+  --ground-white: initial;
+}
+
+@utility ground-tertiary {
+  --default: var(--default-on-tertiary);
+  --default-muted-step: 9%;
+  --ground-white: initial;
+}
+
+@utility ground-background {
+  --default: var(--default-on-background);
+  --default-muted-step: 0%;
+  --ground-white: initial;
+}
+
+@utility ground-background-secondary {
+  --default: var(--default-on-background-secondary);
+  --default-muted-step: 9%;
+  --ground-white: initial;
+}
+
+/** Tailwind paints these backgrounds, a second definition of the same name hands the grey down, in sheets and in app markup. */
+@utility bg-surface {
+  @apply ground-surface;
+}
+
+@utility bg-overlay {
+  @apply ground-surface;
+}
+
+@utility bg-surface-secondary {
+  @apply ground-secondary;
+}
+
+@utility bg-surface-tertiary {
+  @apply ground-tertiary;
+}
+
+@utility bg-background {
+  @apply ground-background;
+}
+
+@utility bg-background-secondary {
+  @apply ground-background-secondary;
+}
+
+/** Rivet: the fill of a field: grey without shadow on a white ground, white on the page and on grey grounds. */
+@utility field-ground {
+  --field-fill: var(--ground-white) var(--default);
+  --field-fill-hover: var(--ground-white) --theme(--color-default-hover);
+  --field-fill-shadow: var(--ground-white) 0 0 #0000;
+  @apply bg-field-fill shadow-[var(--field-fill-shadow,var(--field-shadow))];
+}
+
+/** Rivet: a field with parts in it (a key, a clear button, tags): they get one step on in a grey field, the grey of white in a white one. */
+@utility field-ground-parts {
+  --field-inner: var(--ground-white) --theme(--color-default-inner);
+
+  & > * {
+    --default: var(--field-inner, var(--default-on-surface));
+    --default-muted-step: 9%;
+    --ground-white: initial;
+  }
 }

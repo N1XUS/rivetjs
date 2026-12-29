@@ -1,12 +1,18 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/date-picker/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`; `DatePickerContext` exported (resumable
-// token for parts outside the root).
-import { DatePickerPopover, DatePickerRoot, DatePickerTrigger, DatePickerTriggerIndicator } from "./date-picker.tsx";
-import type { DatePickerPopoverProps, DatePickerRootProps, DatePickerTriggerIndicatorProps, DatePickerTriggerProps } from "./date-picker.tsx";
+import {
+  DatePickerPopover,
+  DatePickerRoot,
+  DatePickerTrigger,
+  DatePickerTriggerIndicator,
+} from "./date-picker.tsx";
+import type {
+  DatePickerPopoverProps,
+  DatePickerRootProps,
+  DatePickerTriggerIndicatorProps,
+  DatePickerTriggerProps,
+} from "./date-picker.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A date to type or to pick from a calendar that opens at the field. */
 export const DatePicker = Object.assign(DatePickerRoot, {
   Root: DatePickerRoot,
   Trigger: DatePickerTrigger,
@@ -14,6 +20,7 @@ export const DatePicker = Object.assign(DatePickerRoot, {
   Popover: DatePickerPopover,
 });
 
+/** The props of all parts by name, such as `DatePicker["TriggerProps"]`. */
 export type DatePicker = {
   Props: DatePickerRootProps;
   RootProps: DatePickerRootProps;
@@ -22,10 +29,13 @@ export type DatePicker = {
   PopoverProps: DatePickerPopoverProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { DatePickerContext, DatePickerRoot, DatePickerTrigger, DatePickerTriggerIndicator, DatePickerPopover } from "./date-picker.tsx";
+export {
+  DatePickerContext,
+  DatePickerRoot,
+  DatePickerTrigger,
+  DatePickerTriggerIndicator,
+  DatePickerPopover,
+} from "./date-picker.tsx";
 
 export type {
   DatePickerRootProps,
@@ -35,9 +45,6 @@ export type {
   DatePickerPopoverProps,
 } from "./date-picker.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { datePickerVariants } from "../../../styles/src/components/date-picker/index.ts";
 
 export type { DatePickerVariants } from "../../../styles/src/components/date-picker/index.ts";

@@ -29,7 +29,7 @@ export function Variants() {
   ] as const;
 
   return (
-    <div class="flex flex-col gap-4">
+    <div class="flex max-w-full flex-col gap-4 overflow-x-auto">
       {/* Color labels header */}
       <div class="flex items-center gap-3">
         <div class="w-24 shrink-0" />

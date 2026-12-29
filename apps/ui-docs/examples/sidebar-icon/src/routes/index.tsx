@@ -1,5 +1,7 @@
 import { Icon } from "@rivetjs/kit/icon";
-import { Calendar, House, Inbox, Settings } from "lucide";
+import { Anchor, Calendar, House, Inbox, Settings } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: collapsible to icons" };
@@ -7,32 +9,40 @@ export const head = { title: "Sidebar: collapsible to icons" };
 // #region demo
 export default function SidebarIcon() {
   return (
-    <Sidebar.Provider>
-      <Sidebar collapsible="icon">
+    <AppLayout collapsible="icon">
+      <Navbar>
+        <Sidebar.Trigger id="sbi-trigger" />
+        <Navbar.Brand href="#">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+        <AppLayout.Title>Home</AppLayout.Title>
+      </Navbar>
+      <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
             <Sidebar.GroupLabel>Application</Sidebar.GroupLabel>
             <Sidebar.Menu>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#home" isActive tooltip="Home">
+                <Sidebar.MenuButton href="#home" isCurrent>
                   <Icon icon={House} size={16} />
                   <span>Home</span>
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton id="sbi-inbox" href="#inbox" tooltip="Inbox">
+                <Sidebar.MenuButton id="sbi-inbox" href="#inbox">
                   <Icon icon={Inbox} size={16} />
                   <span>Inbox</span>
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#calendar" tooltip="Calendar">
+                <Sidebar.MenuButton href="#calendar">
                   <Icon icon={Calendar} size={16} />
                   <span>Calendar</span>
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#settings" tooltip="Settings">
+                <Sidebar.MenuButton href="#settings">
                   <Icon icon={Settings} size={16} />
                   <span>Settings</span>
                 </Sidebar.MenuButton>
@@ -40,15 +50,12 @@ export default function SidebarIcon() {
             </Sidebar.Menu>
           </Sidebar.Group>
         </Sidebar.Content>
-        <Sidebar.Rail />
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 px-4">
-          <Sidebar.Trigger id="sbi-trigger" />
-          <span class="text-sm text-muted">Collapse the sidebar, then hover an icon.</span>
-        </header>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <h1 class="text-xl font-semibold">Home</h1>
+        <p class="mt-2 text-sm text-muted">Fold the menu, then rest on an icon: its name comes out beside it.</p>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

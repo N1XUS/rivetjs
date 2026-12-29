@@ -8,7 +8,6 @@ import {tv} from "../../utils/tv.ts";
 export const dateInputGroupVariants = tv({
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   slots: {
     base: "date-input-group",

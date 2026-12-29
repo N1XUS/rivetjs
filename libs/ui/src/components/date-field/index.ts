@@ -1,5 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/date-field/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`.
 import {
   DateInputGroupInput,
   DateInputGroupInputContainer,
@@ -20,9 +19,7 @@ import type {
 import { DateFieldRoot } from "./date-field.tsx";
 import type { DateFieldRootProps } from "./date-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A date to type part by part: day, month and year. */
 export const DateField = Object.assign(DateFieldRoot, {
   Root: DateFieldRoot,
   Group: DateInputGroupRoot,
@@ -33,6 +30,7 @@ export const DateField = Object.assign(DateFieldRoot, {
   Suffix: DateInputGroupSuffix,
 });
 
+/** The props of all parts by name, such as `DateField["GroupProps"]`. */
 export type DateField = {
   Props: DateFieldRootProps;
   RootProps: DateFieldRootProps;
@@ -44,16 +42,10 @@ export type DateField = {
   SuffixProps: DateInputGroupSuffixProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { DateFieldRoot };
 
 export type { DateFieldRootProps, DateFieldRootProps as DateFieldProps } from "./date-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { dateFieldVariants } from "../../../styles/src/components/date-field/index.ts";
 
 export type { DateFieldVariants } from "../../../styles/src/components/date-field/index.ts";

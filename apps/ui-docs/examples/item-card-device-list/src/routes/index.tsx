@@ -17,7 +17,7 @@ export function DeviceList() {
         </ItemCard.Icon>
         <ItemCard.Content>
           <ItemCard.Title>MacBook Pro</ItemCard.Title>
-          <ItemCard.Description>Lisbon · Chrome</ItemCard.Description>
+          <ItemCard.Description>Chrome in Lisbon</ItemCard.Description>
         </ItemCard.Content>
         <ItemCard.Action>
           <Chip size="sm" color="success" variant="soft">
@@ -31,7 +31,7 @@ export function DeviceList() {
         </ItemCard.Icon>
         <ItemCard.Content>
           <ItemCard.Title>Pixel 9</ItemCard.Title>
-          <ItemCard.Description>Porto · App · 2 hours ago</ItemCard.Description>
+          <ItemCard.Description>App in Porto, 2 hours ago</ItemCard.Description>
         </ItemCard.Content>
         <ItemCard.Action>
           <Button size="sm" variant="tertiary">
@@ -45,7 +45,7 @@ export function DeviceList() {
         </ItemCard.Icon>
         <ItemCard.Content>
           <ItemCard.Title>iPad Air</ItemCard.Title>
-          <ItemCard.Description>Madrid · Safari · 3 days ago</ItemCard.Description>
+          <ItemCard.Description>Safari in Madrid, 3 days ago</ItemCard.Description>
         </ItemCard.Content>
         <ItemCard.Action>
           <Button size="sm" variant="tertiary">

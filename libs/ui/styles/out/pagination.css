@@ -24,6 +24,8 @@
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     color: var(--muted);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     align-self: flex-start;
     display: flex;
   }
@@ -36,7 +38,9 @@
 
   .pagination__content {
     align-items: center;
-    gap: var(--spacing, .25rem);
+    column-gap: var(--spacing, .25rem);
+    row-gap: calc(var(--spacing, .25rem) * 2);
+    flex-wrap: wrap;
     align-self: flex-start;
     display: flex;
   }
@@ -62,6 +66,8 @@
     --tw-font-weight: var(--font-weight-medium, 500);
     font-weight: var(--font-weight-medium, 500);
     white-space: nowrap;
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     --tw-outline-style: none;
     -webkit-user-select: none;
     user-select: none;
@@ -82,7 +88,7 @@
 
   .pagination__link {
     cursor: var(--cursor-interactive);
-    transition: transform var(--motion-move-duration) var(--motion-move-ease), background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
+    transition: transform var(--motion-move-duration) var(--motion-move-ease), background-color var(--motion-state-duration) var(--motion-state-ease), color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease), opacity var(--motion-state-duration) var(--motion-state-ease);
     transform: translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
   }
 
@@ -96,24 +102,50 @@
     }
   }
 
+  @media (pointer: coarse) {
+    .pagination__link {
+      width: calc(var(--spacing, .25rem) * 9);
+      height: calc(var(--spacing, .25rem) * 9);
+    }
+
+    .pagination__link:after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, 50% - 22px);
+      inset-inline: -2px;
+    }
+  }
+
   .pagination__link {
     --pagination-link-bg: transparent;
-    --pagination-link-bg-hover: var(--default-hover);
-    --pagination-link-bg-pressed: var(--default-hover);
+    --pagination-link-bg-hover: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .pagination__link {
+      --pagination-link-bg-hover: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
+  }
+
+  .pagination__link {
+    --pagination-link-bg-pressed: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .pagination__link {
+      --pagination-link-bg-pressed: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
+  }
+
+  .pagination__link {
     --pagination-link-fg: var(--default-foreground);
     background-color: var(--pagination-link-bg);
     color: var(--pagination-link-fg);
   }
 
   .pagination__link:focus-visible, .pagination__link[data-focus-visible="true"] {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .pagination__link:disabled, .pagination__link[aria-disabled="true"] {
@@ -135,8 +167,23 @@
 
   .pagination__link[data-active="true"] {
     --pagination-link-bg: var(--default);
-    --pagination-link-bg-hover: var(--default-hover);
-    --pagination-link-bg-pressed: var(--default-hover);
+    --pagination-link-bg-hover: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .pagination__link[data-active="true"] {
+      --pagination-link-bg-hover: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
+  }
+
+  .pagination__link[data-active="true"] {
+    --pagination-link-bg-pressed: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .pagination__link[data-active="true"] {
+      --pagination-link-bg-pressed: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
   }
 
   .pagination__ellipsis {
@@ -159,13 +206,26 @@
     }
   }
 
+  @media (pointer: coarse) {
+    .pagination__ellipsis {
+      width: calc(var(--spacing, .25rem) * 9);
+      height: calc(var(--spacing, .25rem) * 9);
+    }
+  }
+
   .pagination__link--nav {
     gap: calc(var(--spacing, .25rem) * 1.5);
     width: auto;
     padding-inline: calc(var(--spacing, .25rem) * 2.5);
   }
 
-  :is(.pagination__link--nav [data-slot="pagination-previous-icon"], .pagination__link--nav [data-slot="pagination-next-icon"]):where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+  @media (pointer: coarse) {
+    .pagination__link--nav {
+      width: auto;
+    }
+  }
+
+  :is(.pagination__link--nav [data-slot="pagination-previous-icon"], .pagination__link--nav [data-slot="pagination-next-icon"]):where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
     rotate: 180deg;
   }
 
@@ -183,6 +243,13 @@
     }
   }
 
+  @media (pointer: coarse) {
+    .pagination--sm .pagination__link {
+      width: calc(var(--spacing, .25rem) * 8);
+      height: calc(var(--spacing, .25rem) * 8);
+    }
+  }
+
   .pagination--sm .pagination__link:active, .pagination--sm .pagination__link[data-pressed="true"] {
     transform: scale(.98);
   }
@@ -190,6 +257,12 @@
   .pagination--sm .pagination__link--nav {
     width: auto;
     padding-inline: calc(var(--spacing, .25rem) * 2);
+  }
+
+  @media (pointer: coarse) {
+    .pagination--sm .pagination__link--nav {
+      width: auto;
+    }
   }
 
   .pagination--sm .pagination__ellipsis {
@@ -203,6 +276,13 @@
     .pagination--sm .pagination__ellipsis {
       width: calc(var(--spacing, .25rem) * 7);
       height: calc(var(--spacing, .25rem) * 7);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .pagination--sm .pagination__ellipsis {
+      width: calc(var(--spacing, .25rem) * 8);
+      height: calc(var(--spacing, .25rem) * 8);
     }
   }
 
@@ -225,6 +305,13 @@
     }
   }
 
+  @media (pointer: coarse) {
+    .pagination--lg .pagination__link {
+      width: calc(var(--spacing, .25rem) * 10);
+      height: calc(var(--spacing, .25rem) * 10);
+    }
+  }
+
   .pagination--lg .pagination__link:active, .pagination--lg .pagination__link[data-pressed="true"] {
     transform: scale(.96);
   }
@@ -232,6 +319,12 @@
   .pagination--lg .pagination__link--nav {
     width: auto;
     padding-inline: calc(var(--spacing, .25rem) * 3);
+  }
+
+  @media (pointer: coarse) {
+    .pagination--lg .pagination__link--nav {
+      width: auto;
+    }
   }
 
   .pagination--lg .pagination__ellipsis {
@@ -248,12 +341,239 @@
     }
   }
 
+  @media (pointer: coarse) {
+    .pagination--lg .pagination__ellipsis {
+      width: calc(var(--spacing, .25rem) * 10);
+      height: calc(var(--spacing, .25rem) * 10);
+    }
+  }
+
   .pagination--lg .pagination__summary {
     font-size: var(--text-base, 1rem);
     line-height: var(--tw-leading, var(--text-base--line-height, calc(1.5 / 1)));
   }
+
+  .pagination--auto {
+    contain-intrinsic-inline-size: 30rem;
+    container: pagination / inline-size;
+  }
+
+  .pagination--auto.pagination--sm {
+    contain-intrinsic-inline-size: 26.5rem;
+  }
+
+  .pagination--auto.pagination--lg {
+    contain-intrinsic-inline-size: 32.5rem;
+  }
+
+  .pagination--auto.pagination--long {
+    contain-intrinsic-inline-size: 42rem;
+  }
+
+  .pagination--auto .pagination__content {
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pagination--auto .pagination__item, .pagination--auto .pagination__link {
+    min-width: 0;
+  }
+
+  .pagination--auto .pagination__link--nav > span:not([data-slot]) {
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .pagination--auto .pagination__link--jump {
+    color: var(--muted);
+  }
+
+  .pagination--auto .pagination__item[data-only="narrow"] {
+    display: none;
+  }
+
+  .pagination--long .pagination__link:not(.pagination__link--nav, .pagination__link--jump) {
+    min-width: calc(5ch + .5rem);
+  }
+
+  @container pagination (max-width: 30rem) {
+    .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__content {
+      margin-inline: auto;
+    }
+  }
+
+  @container pagination not (min-width: 30rem) {
+    .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__content {
+      gap: 2px;
+    }
+
+    .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__link--nav {
+      aspect-ratio: 1;
+      padding-inline: 0;
+    }
+
+    .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__link--nav > span:not([data-slot]) {
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      position: absolute;
+      overflow: hidden;
+    }
+  }
+
+  @container pagination (max-width: 26.5rem) {
+    .pagination--sm:not(.pagination--long) .pagination__content {
+      margin-inline: auto;
+    }
+  }
+
+  @container pagination not (min-width: 26.5rem) {
+    .pagination--sm:not(.pagination--long) .pagination__content {
+      gap: 2px;
+    }
+
+    .pagination--sm:not(.pagination--long) .pagination__link--nav {
+      aspect-ratio: 1;
+      padding-inline: 0;
+    }
+
+    .pagination--sm:not(.pagination--long) .pagination__link--nav > span:not([data-slot]) {
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      position: absolute;
+      overflow: hidden;
+    }
+  }
+
+  @container pagination (max-width: 32.5rem) {
+    .pagination--lg:not(.pagination--long) .pagination__content {
+      margin-inline: auto;
+    }
+  }
+
+  @container pagination not (min-width: 32.5rem) {
+    .pagination--lg:not(.pagination--long) .pagination__content {
+      gap: 2px;
+    }
+
+    .pagination--lg:not(.pagination--long) .pagination__link--nav {
+      aspect-ratio: 1;
+      padding-inline: 0;
+    }
+
+    .pagination--lg:not(.pagination--long) .pagination__link--nav > span:not([data-slot]) {
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      position: absolute;
+      overflow: hidden;
+    }
+  }
+
+  @container pagination (max-width: 42rem) {
+    .pagination--long .pagination__content {
+      margin-inline: auto;
+    }
+  }
+
+  @container pagination not (min-width: 42rem) {
+    .pagination--long .pagination__content {
+      gap: 2px;
+    }
+
+    .pagination--long .pagination__link--nav {
+      aspect-ratio: 1;
+      padding-inline: 0;
+    }
+
+    .pagination--long .pagination__link--nav > span:not([data-slot]) {
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      position: absolute;
+      overflow: hidden;
+    }
+  }
+
+  @container pagination not (min-width: 21.25rem) {
+    .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__item[data-only="wide"] {
+      display: none;
+    }
+
+    .pagination--auto:not(.pagination--sm, .pagination--lg, .pagination--long) .pagination__item[data-only="narrow"] {
+      display: inline-flex;
+    }
+  }
+
+  @container pagination not (min-width: 19rem) {
+    .pagination--sm:not(.pagination--long) .pagination__item[data-only="wide"] {
+      display: none;
+    }
+
+    .pagination--sm:not(.pagination--long) .pagination__item[data-only="narrow"] {
+      display: inline-flex;
+    }
+  }
+
+  @container pagination not (min-width: 23.5rem) {
+    .pagination--lg:not(.pagination--long) .pagination__item[data-only="wide"] {
+      display: none;
+    }
+
+    .pagination--lg:not(.pagination--long) .pagination__item[data-only="narrow"] {
+      display: inline-flex;
+    }
+  }
+
+  @container pagination not (min-width: 30rem) {
+    .pagination--long .pagination__item[data-only="wide"] {
+      display: none;
+    }
+
+    .pagination--long .pagination__item[data-only="narrow"] {
+      display: inline-flex;
+    }
+  }
 }
 @property --tw-leading {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-fraction {
   syntax: "*";
   inherits: false
 }
@@ -285,47 +605,4 @@
 @property --tw-skew-y {
   syntax: "*";
   inherits: false
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }

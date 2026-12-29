@@ -1,5 +1,6 @@
 // Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no lightbox): tv() slots of @rivetjs/ui/lightbox in the
 // vendored format. Behaviour = yet-another-react-lightbox 3.32.2 port (MIT, © Igor Danchenko) via @rivetjs/cdk/lightbox.
+import "../../../out/button.css";
 import "../../../out/lightbox.css";
 import type {VariantProps} from "tailwind-variants";
 

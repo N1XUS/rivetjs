@@ -8,6 +8,7 @@ import {tv} from "../../utils/tv.ts";
 export const avatarVariants = tv({
   defaultVariants: {
     color: "default",
+    isNamed: false,
     size: "md",
   },
   slots: {
@@ -31,6 +32,11 @@ export const avatarVariants = tv({
       },
       warning: {
         fallback: "avatar__fallback--warning",
+      },
+    },
+    isNamed: {
+      true: {
+        fallback: "avatar__fallback--named",
       },
     },
     size: {

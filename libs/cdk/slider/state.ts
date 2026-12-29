@@ -15,6 +15,7 @@
 //   steps; on release the thumb animates to the stepped position on `@rivetjs/cdk/motion` `Motion1D` (embla's
 //   ease-out; `dragPercents` carries the animated position, `snappings` / `isThumbSnapping` flag it; no CSS transition).
 //   `snap: "drag"` = upstream behaviour (no free position).
+import type { SliderMotion } from "./motion.ts";
 import { signal, untrack, type Signal } from "@rivetjs/reactivity";
 import { clamp, snapValueToStep } from "@rivetjs/cdk/utils";
 import { Motion1D, type Motion1DType } from "../motion/Motion1D.ts";
@@ -79,6 +80,11 @@ export interface SliderProps<T = number | number[]> {
    * @default 'release'
    */
   snap?: SliderSnap;
+  /**
+   * Rivet: how thumbs travel to a new place, the bubble beside the finger, digits that roll: `sliderMotion()`. The value is there at
+   * once either way. Without it a thumb set from outside stands at its new place at once. Read once at mount.
+   */
+  motion?: SliderMotion;
 }
 
 export interface SliderStateOptions<T> extends SliderProps<T> {
@@ -86,9 +92,13 @@ export interface SliderStateOptions<T> extends SliderProps<T> {
   locale?: string;
   /** Rivet: number format options of the value labels (live: read by every label). */
   formatOptions?: Intl.NumberFormatOptions;
+  /** Rivet: the words for a value, in the output and for screen readers: `(value) => (value ? `${value}%` : "Off")`. Wins over `formatOptions`. */
+  valueLabel?: (value: number) => string;
 }
 
 export interface SliderState {
+  /** Rivet: moves what the state only places (`SliderProps.motion`). */
+  readonly motion?: SliderMotion;
   /** Value source (see `SliderProps.value`; an accessor only in transient views); read through `sliderValues(state)`. */
   readonly value: Signal<number | number[]> | (() => number | number[]);
   /** Whether the state writes `value` (uncontrolled or two-way signal). */
@@ -200,7 +210,8 @@ export function createSliderState<T extends number | number[]>(props: SliderStat
 
   const initialValues = restrict(convertValue(untrack(value))!);
   const count = initialValues.length;
-  return {
+  const { valueLabel } = props;
+  const state: SliderState = {
     value,
     writable,
     scalar: typeof (typeof input === "function" ? untrack(input as () => unknown) : input) === "number" || typeof props.defaultValue === "number",
@@ -222,8 +233,21 @@ export function createSliderState<T extends number | number[]>(props: SliderStat
     locale: props.locale ?? "en-US",
     formatOptions,
     ...(live ? { live: live as SliderLive } : {}),
+    ...(props.motion ? { motion: props.motion } : {}),
+    ...(valueLabel
+      ? {
+          format: {
+            formattedValue: () =>
+              sliderValues(state)
+                .map((value) => valueLabel(value))
+                .join(" – "),
+            thumbValueLabel: (index: number) => valueLabel(getThumbValue(state, index)),
+          },
+        }
+      : {}),
     refs: { values: initialValues, draggings: new Array(count).fill(false), editables: new Array(count).fill(true) },
   };
+  return state;
 }
 
 /** Page step: at least the step and always a multiple of it. */
@@ -431,6 +455,12 @@ function releaseThumbPosition(state: SliderState, index: number): void {
   const free = current[index];
   if (free == null) return;
   const stepped = untrack(() => getThumbPercent(state, index));
+  if (state.motion) {
+    // Its place is the step from now on; the motion takes the thumb there and says when it has arrived.
+    if (Math.abs(free - stepped) > 1e-9) state.snappings.set(replaceIndex(untrack(state.snappings), index, true));
+    state.dragPercents.set(replaceIndex(current, index, null));
+    return;
+  }
   // A second release (thumb move end + the global pointerup) retargets the running snap instead of restarting it.
   const running = snapMotions.get(state.refs)?.[index];
   if (running) {

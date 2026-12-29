@@ -5,7 +5,7 @@
 import { test, afterAll, beforeAll } from "vitest";
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
-import { assertFades, stories, traceFade, watch, type Stories } from "./harness.ts";
+import { stories, traceFade, watch, type FadeSample, type Stories } from "./harness.ts";
 
 let s: Stories;
 beforeAll(async () => (s = await stories()));
@@ -48,7 +48,8 @@ test("modal (upstream browser): focus trap, scroll lock, Escape focus restore", 
       await page.keyboard.press("Tab");
       assert.ok(await page.evaluate(() => document.getElementById("mo-dialog")!.contains(document.activeElement)), `tab ${i} left the dialog`);
     }
-    // HeroUI CSS: backdrop fixed + tinted, dialog surface.
+    // Backdrop fixed + tinted (by a layer of its own while the dialog opens), dialog surface.
+    await page.waitForFunction(() => !document.querySelector("[data-dialog-page]"));
     assert.equal(await page.$eval("[data-slot=modal-backdrop]", (el) => getComputedStyle(el).position), "fixed");
     assert.notEqual(await page.$eval("[data-slot=modal-backdrop]", (el) => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
     assert.notEqual(await page.$eval("#mo-dialog", (el) => getComputedStyle(el).borderTopLeftRadius), "0px");
@@ -121,26 +122,40 @@ test("modal: isDismissable={false} ignores a backdrop press", () =>
     await page.waitForSelector("#mo-nddialog", { state: "detached" });
   }));
 
-// BACKDROP-FIX (2026-10-08): backdrop + dialog keyframe fades (`modal.css` `animate-in fade-in-0` / `animate-out fade-out-0`) on open
-// and close, the first open of the resumed page and a later browser-created open.
-test("modal: backdrop and dialog fade in and out (first open + reopen)", () =>
+// BACKDROP-FIX (2026-10-08), dialogs (2026-12-24): the dimmed page and the dialog fade on open and close, on the first open of the
+// resumed page and on a later browser-created one. The dimmed page is a layer of its own (`[data-dialog-page]`) while something moves.
+test("modal: dimmed page and dialog fade in and out (first open + reopen)", () =>
   onPage(async (page) => {
     const seen = watch(page);
     await page.goto(s.origin + "/modal");
     for (const round of ["first open", "reopen"]) {
-      const backdrop = await traceFade(page, "[data-slot=modal-backdrop]");
-      const dialog = await traceFade(page, "[data-slot=modal-container]");
+      const dimmed = await traceFade(page, "[data-dialog-page]");
+      const dialog = await traceFade(page, "#mo-dialog");
       await page.click("#mo-trigger");
       await page.waitForSelector("#mo-dialog");
       await inDialog(page, "mo-dialog");
-      // Panel enter = `--overlay-duration` (500 ms, TW-146): let it settle before closing.
       await page.waitForTimeout(650);
-      const closedAt = await backdrop.now();
+      // At rest the overlay dims the page itself, and nothing is left of the motion.
+      assert.equal(await page.locator("[data-dialog-page], [data-panel-shadow]").count(), 0);
+      const closedAt = await dimmed.now();
       await page.keyboard.press("Escape");
       await page.waitForSelector("[data-slot=modal-backdrop]", { state: "detached" });
       await page.waitForTimeout(100);
-      assertFades(await backdrop.samples(), closedAt, `modal backdrop (${round})`);
-      assertFades(await dialog.samples(), closedAt, `modal dialog (${round})`);
+      for (const [name, samples] of [
+        ["dimmed page", await dimmed.samples()],
+        ["dialog", await dialog.samples()],
+      ] as const) {
+        const isHalf = (sample: FadeSample) => !sample.gone && sample.running > 0 && sample.opacity > 0.02 && sample.opacity < 0.98;
+        assert.ok(
+          samples.some((sample) => sample.t < closedAt && isHalf(sample)),
+          `${name} fades in (${round})`,
+        );
+        assert.ok(
+          samples.some((sample) => sample.t >= closedAt && isHalf(sample)),
+          `${name} fades out (${round})`,
+        );
+        assert.ok(samples.at(-1)!.gone, `${name} is gone (${round})`);
+      }
       await page.waitForFunction(() => document.activeElement?.id === "mo-trigger");
     }
     assert.deepEqual(seen.errors, []);

@@ -79,14 +79,28 @@ export function uiSubpaths(repo = REPO): string[] {
     .sort();
 }
 
+/** The names with those that share a first word in one group: `date-field date-picker` → `date-{field,picker}`. */
+export function groupNames(names: readonly string[]): string {
+  const groups = new Map<string, string[]>();
+  for (const name of names) {
+    const first = name.split("-")[0]!;
+    groups.set(first, [...(groups.get(first) ?? []), name]);
+  }
+  return [...groups]
+    .map(([first, group]) => {
+      const rest = group.filter((name) => name !== first).map((name) => name.slice(first.length + 1));
+      return rest.length < 2 ? group.join(" ") : `${group.includes(first) ? `${first} ` : ""}${first}-{${rest.join(",")}}`;
+    })
+    .join(" ");
+}
+
 /** `agents.md` with `{{ui-components}}` filled from the ui package exports. */
 export function agentsText(repo = REPO): string {
   const source = readFileSync(join(HERE, "agents.md"), "utf8");
   const text = source.replace(
     "{{ui-components}}",
-    uiSubpaths(repo)
-      .map((name) => `\`${name}\``)
-      .join(", "),
+    // One code span of grouped names, so the list stays small under the byte cap.
+    `\`${groupNames(uiSubpaths(repo))}\``,
   );
   return text;
 }

@@ -40,7 +40,7 @@ Surface comes in semantic variants that describe their prominence level:
 
 ### With Form Components
 
-When using form components inside a Surface, use the `variant="secondary"` prop to apply the lower emphasis variant suitable for surface backgrounds.
+A surface hands down the grey that reads on it (`--default`), so switches, buttons, chips, tabs and tracks inside need no option. Text fields turn grey without a shadow on a white surface and stay white on a grey one. A `variant` or class of your own on a control always wins. `class="bg-surface"`, `bg-surface-secondary`, `bg-surface-tertiary`, `bg-overlay` and `bg-background` on an element of your app do the same; details in [Colors](/start/colors/#grounds).
 
 ::example{id=surface-with-form-components}
 

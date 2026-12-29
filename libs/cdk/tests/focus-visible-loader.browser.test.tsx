@@ -46,6 +46,22 @@ describe("focus-visible: resume loader modality", () => {
     expect(isFocusVisible()).toBe(true);
   });
 
+  // The first tap on a resumed page opens a list and moves the focus before anything has installed the listeners.
+  it("asks the record also before the first install, and keeps nothing of it", () => {
+    _setInteractionModality(null);
+    const win = window as LoaderWindow;
+    try {
+      win.__rvIM = "touch";
+      expect(isFocusVisible()).toBe(false);
+      expect(getInteractionModality()).toBe(null);
+      win.__rvIM = "keyboard";
+      expect(isFocusVisible()).toBe(true);
+    } finally {
+      delete win.__rvIM;
+    }
+    expect(isFocusVisible()).toBe(true);
+  });
+
   it("no record (client render) or an unknown value: the modality stays unknown", () => {
     _setInteractionModality(null);
     setupGlobalFocusEvents(freshWindow().document.body);

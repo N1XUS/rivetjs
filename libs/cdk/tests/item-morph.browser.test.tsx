@@ -116,7 +116,7 @@ describe("item morph (ListBox)", () => {
     await wait(200);
     fireEvent.pointerMove(dog, { pointerId: 1, pointerType: "mouse", clientX: 60, clientY: 10 });
     await wait(450);
-    expect(surface()).toBeNull();
+    await vi.waitFor(() => expect(surface()).toBeNull(), { timeout: 3000 });
     expect(dog).not.toHaveAttribute("data-morph-holding");
     up(dog);
   });

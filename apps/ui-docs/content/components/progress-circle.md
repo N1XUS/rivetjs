@@ -38,6 +38,8 @@ export default () => (
 );
 ```
 
+Two more parts: `ProgressCircle.Output`, the number in the middle, and `ProgressCircle.Check`, a tick inside the `Track` that is drawn once the end is reached.
+
 Additional exported parts: `ProgressCircle.Root`.
 
 ## Examples
@@ -49,6 +51,12 @@ Additional exported parts: `ProgressCircle.Root`.
 ### Colors
 
 ::example{id=progress-circle-colors}
+
+### An Upload That Fails And Goes On
+
+::example{id=progress-circle-upload}
+
+Ring and number run on one clock, and a new value takes over from where they are. At the end the number makes room for the tick. `isFailed` stops a loading ring and turns it red; the words and the button beside it are yours.
 
 ### Indeterminate
 
@@ -95,7 +103,7 @@ To customize the ProgressCircle component classes, you can use the `@layer compo
 
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `progress-circle-track`, `progress-circle-track-circle`, `progress-circle-fill-circle`.
+The component’s parts emit these additional `data-slot` values: `progress-circle-track`, `progress-circle-track-circle`, `progress-circle-fill-circle`, `progress-circle-check`, `progress-circle-output`. The root has `[data-complete]` at the end, `[data-failed]` with `isFailed` and `[data-moving]` while it is on its way.
 
 Rivet UI follows the [BEM](https://getbem.com/) methodology to ensure component variants and states are reusable and easy to customize.
 
@@ -109,6 +117,10 @@ The ProgressCircle component uses these CSS classes ([View source styles](https:
 - `.progress-circle__track` - SVG element
 - `.progress-circle__track-circle` - Background circle
 - `.progress-circle__fill-circle` - Progress arc
+- `.progress-circle__check` - Tick at the end
+- `.progress-circle__output` - Number in the middle
+
+`--progress-circle-size` is the diameter; the number follows it.
 
 #### Size Classes
 
@@ -132,16 +144,18 @@ See the [full module API](/api/rivetjs/ui/progress-circle/) for every named expo
 
 Inherits from [React Aria ProgressBar](https://react-spectrum.adobe.com/react-aria/ProgressBar.html).
 
-| Prop              | Type                                                          | Default              | Description                         |
-| ----------------- | ------------------------------------------------------------- | -------------------- | ----------------------------------- |
-| `value`           | `number`                                                      | `0`                  | The current value                   |
-| `minValue`        | `number`                                                      | `0`                  | The minimum value                   |
-| `maxValue`        | `number`                                                      | `100`                | The maximum value                   |
-| `isIndeterminate` | `boolean \| (() => boolean)`                                  | `false`              | Whether progress is indeterminate   |
-| `size`            | `"sm" \| "md" \| "lg"`                                        | `"md"`               | Size of the circle                  |
-| `color`           | `"default" \| "accent" \| "success" \| "warning" \| "danger"` | `"accent"`           | Color of the progress arc           |
-| `formatOptions`   | `Intl.NumberFormatOptions`                                    | `{style: 'percent'}` | Number format for the value display |
-| `children`        | `Content \| (values: ProgressBarRenderProps) => Content`      | -                    | Content or render prop              |
+| Prop              | Type                                                          | Default              | Description                          |
+| ----------------- | ------------------------------------------------------------- | -------------------- | ------------------------------------ |
+| `value`           | `number`                                                      | `0`                  | The current value                    |
+| `minValue`        | `number`                                                      | `0`                  | The minimum value                    |
+| `maxValue`        | `number`                                                      | `100`                | The maximum value                    |
+| `isIndeterminate` | `boolean \| (() => boolean)`                                  | `false`              | Whether progress is indeterminate    |
+| `size`            | `"sm" \| "md" \| "lg"`                                        | `"md"`               | Size of the circle                   |
+| `color`           | `"default" \| "accent" \| "success" \| "warning" \| "danger"` | `"accent"`           | Color of the progress arc            |
+| `isFailed`        | `boolean`                                                     | `false`              | Stopped before the end: red, no loop |
+| `isAnimated`      | `boolean`                                                     | `true`               | Moves to a new value                 |
+| `formatOptions`   | `Intl.NumberFormatOptions`                                    | `{style: 'percent'}` | Number format for the value display  |
+| `children`        | `Content \| (values: ProgressBarRenderProps) => Content`      | -                    | Content or render prop               |
 
 ### Render Props
 

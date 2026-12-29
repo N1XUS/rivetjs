@@ -51,7 +51,9 @@
 
 /* Similar to select popover styles */
 .dropdown__popover {
-  @apply max-w-[48svw] origin-(--trigger-anchor-point) scroll-py-1 scrollbar overflow-y-auto overscroll-contain bg-overlay p-0 text-sm md:min-w-55;
+  /* As wide as its longest row, on a phone up to the edge distance of popovers (TWEAKS.md TW-248) */
+  @apply w-max max-w-[calc(100svw-24px)] md:max-w-[48svw];
+  @apply origin-(--trigger-anchor-point) scroll-py-1 scrollbar overflow-y-auto overscroll-contain bg-overlay p-0 text-sm md:min-w-55;
   border-radius: min(32px, var(--radius-3xl));
   box-shadow: var(--overlay-shadow);
 
@@ -62,7 +64,7 @@
   }
 
   /* Entering animations */
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-90;
 
     /* Placement-specific translations */
@@ -84,14 +86,14 @@
   }
 
   /* Exiting animations */
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
     /* Stays non-interactive while closing, even if the exit animation is interrupted. */
     @apply pointer-events-none;
   }
 
-  &[data-exiting="true"],
-  &[data-entering="true"] {
+  &[data-exiting="true"]:not([data-motion]),
+  &[data-entering="true"]:not([data-motion]) {
     @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
   }
 
@@ -114,28 +116,56 @@
   }
 
   /* Menu styles */
-  [data-slot="dropdown-menu"] {
-    @apply p-1.5 outline-none;
+  [data-slot="dropdown-menu"],
+  [data-slot="context-menu-menu"] {
+    @apply p-1 outline-none;
     /* Rivet: item radius = popover radius − menu padding (TWEAKS.md TW-123) */
-    --r-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing) * 1.5));
+    --r-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing)));
   }
 
   [data-slot="menu-item"] {
-    @apply pe-2.5;
+    @apply pe-3;
   }
 
   /* Rivet: menu-item.css's start padding next to an indicator wins whatever order the per-component files load in
      (`:where`: specificity unchanged; TWEAKS.md TW-120) */
   [data-slot="menu-item"]:where(:not(:has(.menu-item__indicator))) {
-    @apply ps-2.5;
+    @apply ps-3;
+  }
+
+  /* A row with a submenu begins where its neighbours do. */
+  [data-slot="menu-item"][data-has-submenu="true"]:has(.menu-item__indicator) {
+    @apply ps-3;
   }
 }
 
 .dropdown__menu {
-  @apply relative flex w-full flex-col gap-0.5 overflow-clip p-1 outline-none; /* Rivet: TW-167 */
+  @apply relative flex w-full flex-col gap-0.5 overflow-clip p-1 outline-none row-mark; /* Rivet: TW-167, TW-212 */
 
   /* This makes the separator take up 94% of the width and be centered */
   [data-slot="separator"] {
     @apply ms-[3%] w-[94%];
   }
+}
+
+/* The mark under the pointer (utility `row-mark`) instead of a background on each row. */
+.dropdown__menu[data-row-mark] {
+  .menu-item:hover:not(:active, [data-pressed="true"]),
+  .menu-item[data-hovered="true"]:not(:active, [data-pressed="true"]) {
+    background: transparent;
+  }
+}
+
+/* A submenu in the panel of its parent: the row on top leads back. */
+.dropdown__popover[data-drilled-in] .dropdown__menu::before {
+  opacity: 0;
+}
+
+.dropdown__menu [data-slot="submenu-indicator"] {
+  transition: rotate var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.menu-item[data-drilled] [data-slot="submenu-indicator"] {
+  rotate: 180deg;
 }

@@ -1,12 +1,12 @@
 ---
 title: ChatMessageActions
-description: "A row of icon buttons under a message: copy, regenerate, rating, share or your own."
+description: "Small buttons under a message: copy it, say if it helped, or an action of your own."
 template: reference
 status: experimental
-related: [components/chat-message, components/toolbar]
+related: [components/chat-message, components/button]
 ---
 
-`ChatMessageActions` is a compact toolbar for one message. `Action` is a ghost, small, icon-only [Button](/components/button/); `Copy` writes `text` to the clipboard and swaps its icon to a check for a moment.
+`ChatMessageActions` is the row under an answer. `Copy` puts the text on the clipboard and shows that it worked, `Feedback` asks if the answer helped, `Action` is a button for anything else.
 
 ## Usage
 
@@ -19,19 +19,32 @@ import { ChatMessageActions } from "@rivetjs/ui/chat-message-actions";
 ## Anatomy
 
 ```tsx
-<ChatMessageActions>
-  <ChatMessageActions.Copy text={answer} />
-  <ChatMessageActions.Action aria-label="Regenerate">
-    <Icon icon={RotateCcw} size={16} />
-  </ChatMessageActions.Action>
-</ChatMessageActions>
+import { ChatMessageActions } from "@rivetjs/ui/chat-message-actions";
+import { Icon } from "@rivetjs/kit/icon";
+import { RotateCcw } from "lucide";
+
+export default () => (
+  <ChatMessageActions>
+    <ChatMessageActions.Copy text="The ferry leaves at 7:40." />
+    <ChatMessageActions.Feedback />
+    <ChatMessageActions.Action aria-label="Write it again">
+      <Icon icon={RotateCcw} size={16} />
+    </ChatMessageActions.Action>
+  </ChatMessageActions>
+);
 ```
 
-Additional exported parts: `ChatMessageActions.Root`.
+`ChatMessageActions.Root` is the same component as `ChatMessageActions`.
 
 ## Examples
 
-### Minimal
+### Did it help
+
+`value` takes a signal, so the app can ask what was wrong after a thumb down. A second press takes the word back: `onChange` gets `null`.
+
+::example{id=chat-message-actions-feedback}
+
+### Copy only
 
 ::example{id=chat-message-actions-minimal}
 
@@ -39,41 +52,79 @@ Additional exported parts: `ChatMessageActions.Root`.
 
 ::example{id=chat-message-actions-custom-icons}
 
-### Resumability
+## Customization
 
-Buttons resume on first press; `Copy` uses `@rivetjs/cdk/clipboard` and writes its feedback as DOM attributes (no signal at load).
+### Tailwind CSS
+
+::example{id=chat-message-actions-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .chat-message-actions {
+    gap: 4px;
+  }
+  .chat-message-actions__action {
+    color: var(--foreground);
+  }
+}
+```
+
+## Decisions
+
+- If the browser refuses the clipboard, the text of the message is selected instead, ready for Ctrl+C or Cmd+C, and `failedLabel` is spoken.
+- `text` may be a function: it is read at the press, so it can be the whole answer of a message that is still growing.
 
 ## Styling Reference
 
 ### CSS Classes
 
-| Class                                               | Applied                                              |
-| --------------------------------------------------- | ---------------------------------------------------- |
-| `chat-message-actions`                              | root (`role=group`)                                  |
-| `chat-message-actions__action`                      | every action button                                  |
-| `chat-message-actions__copy-icon` / `__copied-icon` | Copy icons; `data-copied` on the button while copied |
+- `.chat-message-actions` - The row.
+- `.chat-message-actions__action` - Every button.
+- `.chat-message-actions__copy-icon`, `.chat-message-actions__copied-icon` - The two icons of `Copy`.
+- `.chat-message-actions__feedback` - The two thumbs.
+
+### Data Attributes
+
+- `.chat-message-actions__action[data-copied]` - `Copy` has just worked.
+- `.chat-message-actions__feedback[data-value]` - `up` or `down`.
 
 ## API Reference
 
-See the [full module API](/api/rivetjs/ui/chat-message-actions/) for every named export and part prop type.
+See the [full module API](/api/rivetjs/ui/chat-message-actions/) for every named export.
 
-| Prop                   | Type                        | Default             |
-| ---------------------- | --------------------------- | ------------------- |
-| `aria-label` (root)    | `string`                    | `"Message actions"` |
-| `text` (`Copy`)        | `string \| () => string`    | required            |
-| `copiedLabel` (`Copy`) | `string`                    | `"Copied"`          |
-| `onCopy` (`Copy`)      | `(copied: boolean) => void` | —                   |
-| `iconSize` (`Copy`)    | `number`                    | `16`                |
-
-`Action` takes every [Button](/components/button/) prop (`variant` ghost, `size` sm, `isIconOnly` by default).
+### ChatMessageActions.Copy
 
 ::api{symbol="@rivetjs/ui/chat-message-actions#ChatMessageCopyProps"}
 
+### ChatMessageActions.Feedback
+
+::api{symbol="@rivetjs/ui/chat-message-actions#ChatMessageFeedbackProps"}
+
+### ChatMessageActions.Action
+
+Takes every [Button](/components/button/) prop. It is a small ghost button for one icon unless you say otherwise.
+
+### Labels
+
+`labels` of `Feedback`:
+
+| Label   | Default                |
+| ------- | ---------------------- |
+| `group` | `"Did this help?"`     |
+| `up`    | `"Good answer"`        |
+| `down`  | `"Bad answer"`         |
+
 ## Accessibility
 
-the row is a `group` (default name "Message actions"); give every icon-only `Action` an `aria-label`. `Copy` is named "Copy", then "Copied" while the check shows.
+- The row is a group named "Message actions"; change it with `aria-label`.
+- The thumbs are toggle buttons with `aria-pressed` in a group of their own.
+- Give every `Action` with an icon an `aria-label`. `Copy` is named "Copy", then "Copied" while the check shows.
+- With reduced motion the icons change without a hop.
 
 ## Related Components
 
-- [ChatMessage](/components/chat-message/)
-- [Toolbar](/components/toolbar/)
+- [ChatMessage](/components/chat-message/): the message above the row.
+- [AnswerVersions](/components/answer-versions/): steps between several answers to one question.
+- [CopyButton](/components/copy-button/): the same copy for a value outside a chat.

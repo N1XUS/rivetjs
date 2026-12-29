@@ -43,7 +43,9 @@ export function CustomTooltip() {
             ))}
             <ChartTooltip.Item class="border-t border-separator pt-1">
               <ChartTooltip.Label>Target {TARGET_MS} ms</ChartTooltip.Label>
-              <ChartTooltip.Value class={p95 <= TARGET_MS ? "text-success" : "text-danger"}>{p95 <= TARGET_MS ? "Met" : "Missed"}</ChartTooltip.Value>
+              <ChartTooltip.Value class={p95 <= TARGET_MS ? "text-success-soft-foreground" : "text-danger-soft-foreground"}>
+                {p95 <= TARGET_MS ? "Met" : "Missed"}
+              </ChartTooltip.Value>
             </ChartTooltip.Item>
           </ChartTooltip>
         );

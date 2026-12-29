@@ -2,6 +2,7 @@
 import { Icon } from "@rivetjs/kit/icon";
 import { signal } from "@rivetjs/reactivity";
 import { Picture } from "@rivetjs/runtime/image";
+import { AppLayout } from "@rivetjs/ui/app-layout";
 import { Button } from "@rivetjs/ui/button";
 import { Card } from "@rivetjs/ui/card";
 import { ItemCard } from "@rivetjs/ui/item-card";
@@ -166,26 +167,26 @@ export default function MusicShowcase() {
 
   return (
     <div class="grid h-dvh grid-rows-[1fr_auto] overflow-hidden">
-      {/* The library sidebar lives in the top row (`contained`): an icon rail when collapsed, a sheet below 768 px. */}
-      <Sidebar.Provider contained class="min-h-0">
-        <Sidebar id="library" collapsible="icon" aria-label="Library">
+      {/* The library stands in the top row (`contained`): icons when folded, over the page below 768 px. */}
+      <AppLayout id="music" contained labels={{ menu: "Library" }} class="min-h-0">
+        <Sidebar id="library" resizable>
           <Sidebar.Content>
             <Sidebar.Group>
               <Sidebar.Menu>
                 <Sidebar.MenuItem>
-                  <Sidebar.MenuButton href="#listen" isCurrent tooltip="Listen now">
+                  <Sidebar.MenuButton href="#listen" isCurrent>
                     <Icon icon={House} size={16} />
                     <span>Listen now</span>
                   </Sidebar.MenuButton>
                 </Sidebar.MenuItem>
                 <Sidebar.MenuItem>
-                  <Sidebar.MenuButton href="#listen" tooltip="Browse">
+                  <Sidebar.MenuButton href="#listen">
                     <Icon icon={Compass} size={16} />
                     <span>Browse</span>
                   </Sidebar.MenuButton>
                 </Sidebar.MenuItem>
                 <Sidebar.MenuItem>
-                  <Sidebar.MenuButton href="#listen" tooltip="Radio">
+                  <Sidebar.MenuButton href="#listen">
                     <Icon icon={Radio} size={16} />
                     <span>Radio</span>
                   </Sidebar.MenuButton>
@@ -197,7 +198,7 @@ export default function MusicShowcase() {
               <Sidebar.Menu>
                 {PLAYLISTS.map((name) => (
                   <Sidebar.MenuItem>
-                    <Sidebar.MenuButton href="#listen" tooltip={name}>
+                    <Sidebar.MenuButton href="#listen">
                       <Icon icon={ListMusic} size={16} />
                       <span>{name}</span>
                     </Sidebar.MenuButton>
@@ -206,123 +207,124 @@ export default function MusicShowcase() {
               </Sidebar.Menu>
             </Sidebar.Group>
           </Sidebar.Content>
-          <Sidebar.Rail />
         </Sidebar>
 
-        <Sidebar.Inset class="min-w-0">
-          <main id="listen" class="flex h-full min-w-0 flex-col gap-8 overflow-y-auto p-4 sm:p-8">
-            <section aria-labelledby="made-for-you" class="flex flex-col gap-3">
-              <div class="flex items-start gap-2">
-                <Sidebar.Trigger id="library-toggle" aria-label="Toggle library" class="-ms-1 mt-0.5" />
-                <div>
-                  <h1 id="made-for-you" class="text-2xl font-semibold">
-                    Listen now
-                  </h1>
-                  <p class="text-sm text-muted">Albums picked from what you played this week.</p>
-                </div>
+        <AppLayout.Page id="listen" class="gap-8 p-4 sm:p-8">
+          <section aria-labelledby="made-for-you" class="flex flex-col gap-3">
+            <div class="flex items-start gap-2">
+              <Sidebar.Trigger id="library-toggle" aria-label="Toggle library" class="-ms-1 mt-0.5" />
+              <div>
+                <h1 id="made-for-you" class="text-2xl font-semibold">
+                  Listen now
+                </h1>
+                <p class="text-sm text-muted">Albums picked from what you played this week.</p>
               </div>
-              {/* The row scrolls on its own (edge shadows while there is more); the page never scrolls sideways. */}
-              <ScrollShadow orientation="horizontal" class="-mx-4 sm:-mx-1">
-                <ul class="flex snap-x scroll-px-4 gap-4 px-4 pt-1 pb-2 sm:scroll-px-1 sm:px-1">
-                  {ALBUMS.map((a) => (
-                    <li class="w-36 shrink-0 snap-start sm:w-40">
-                      <Card variant="transparent" class="album-card relative gap-2 p-0">
-                        <span class="album-card__cover overflow-hidden rounded-2xl">
-                          <Picture image={a.cover} alt="" sizes="10rem" class="aspect-square w-full object-cover transition-transform" />
-                        </span>
-                        <Card.Header class="gap-0">
-                          <Card.Title class="truncate text-sm">{a.title}</Card.Title>
-                          <Card.Description class="truncate text-xs">{a.artist}</Card.Description>
-                        </Card.Header>
-                        {/* The press target covers the card (stretched toggle): one tab stop, pressed = the open album. */}
-                        <ToggleButton
-                          id={`album-${a.id}`}
-                          variant="ghost"
-                          aria-label={`${a.title} by ${a.artist}`}
-                          isSelected={albumId() === a.id}
-                          onChange={() => albumId.set(a.id)}
-                          class="album-card__press"
-                        />
-                      </Card>
-                    </li>
-                  ))}
-                </ul>
-              </ScrollShadow>
-            </section>
-
-            {/* The picked album's page: its texts update in place, the track rows are one keyed collection (a new album swaps every row). */}
-            <section id="album-page" aria-label={album().title} class="flex flex-col gap-4">
-              <div class="flex items-end gap-4">
-                <Picture image={album().cover} alt="" sizes="10rem" class="size-24 shrink-0 rounded-2xl object-cover shadow-surface sm:size-40" />
-                <div class="flex min-w-0 flex-col gap-2">
-                  <p class="text-xs font-medium tracking-wide text-muted uppercase">Album</p>
-                  <h2 class="album-title text-2xl font-semibold">{album().title}</h2>
-                  <p class="text-sm text-muted">
-                    {album().artist} · {album().year} · {album().tracks.length} songs
-                  </p>
-                  <div class="flex gap-2">
-                    <Button id="play-album" onPress={() => playAt(albumId(), 0)}>
-                      <Icon icon={Play} size={16} />
-                      Play
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onPress={() => {
-                        shuffle.set(true);
-                        playAt(albumId(), Math.floor(Math.random() * album().tracks.length));
-                      }}
-                    >
-                      <Icon icon={Shuffle} size={16} />
-                      Shuffle
-                    </Button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tracks: an interactive ItemCardGroup (arrow keys between rows; Enter / click plays; the like toggle is its own tab stop). */}
-              <ItemCardGroupCollection
-                id="album-tracks"
-                aria-label={`${album().title} tracks`}
-                variant="transparent"
-                items={rows}
-                onAction={(key) => {
-                  const row = rows().find((r) => r.key === key);
-                  if (row) playAt(row.album, row.index);
-                }}
-              >
-                {(row: Row) => (
-                  <ItemCard id={row.key} textValue={row.title} isCurrent={isCurrent(row)} class="music-track py-1.5">
-                    <span class="w-5 text-right text-xs text-muted tabular-nums">{row.index + 1}</span>
-                    <ItemCard.Content>
-                      <ItemCard.Title>{row.title}</ItemCard.Title>
-                    </ItemCard.Content>
-                    <ItemCard.Action>
-                      {/* Every row keeps its indicator and the playing one shows it (`hidden` toggles): rows adopt lazily, so
-                          a structural change in a row not yet adopted when playback moves would not match its server nodes. */}
-                      <ItemCard.Indicator hidden={!isCurrent(row)} aria-label={isPlaying() ? "Playing" : "Paused"}>
-                        <Status color="accent" size="sm" pulse={isCurrent(row) && isPlaying()} />
-                      </ItemCard.Indicator>
-                      <span class="text-xs text-muted tabular-nums">{clock(row.seconds)}</span>
+            </div>
+            {/* The row scrolls on its own (edge shadows while there is more); the page never scrolls sideways. */}
+            <ScrollShadow orientation="horizontal" class="-mx-4 sm:-mx-1">
+              <ul class="flex snap-x scroll-px-4 gap-4 px-4 pt-1 pb-2 sm:scroll-px-1 sm:px-1">
+                {ALBUMS.map((a) => (
+                  <li class="w-36 shrink-0 snap-start sm:w-40">
+                    <Card variant="transparent" class="album-card relative gap-2 p-0">
+                      <span class="album-card__cover overflow-hidden rounded-2xl">
+                        <Picture image={a.cover} alt="" sizes="10rem" class="aspect-square w-full object-cover transition-transform" />
+                      </span>
+                      <Card.Header class="gap-0">
+                        <Card.Title class="truncate text-sm">{a.title}</Card.Title>
+                        <Card.Description class="truncate text-xs">{a.artist}</Card.Description>
+                      </Card.Header>
+                      {/* The press target covers the card (stretched toggle): one tab stop, pressed = the open album. */}
                       <ToggleButton
-                        id={`like-${row.key}`}
-                        isIconOnly
-                        size="sm"
+                        id={`album-${a.id}`}
                         variant="ghost"
-                        aria-label={`Like ${row.title}`}
-                        isSelected={liked().includes(row.key)}
-                        onChange={(on: boolean) => setLike(row.key, on)}
-                        class="music-like"
-                      >
-                        <Icon icon={Heart} size={16} />
-                      </ToggleButton>
-                    </ItemCard.Action>
-                  </ItemCard>
-                )}
-              </ItemCardGroupCollection>
-            </section>
-          </main>
-        </Sidebar.Inset>
-      </Sidebar.Provider>
+                        aria-label={`${a.title} by ${a.artist}`}
+                        isSelected={albumId() === a.id}
+                        onChange={() => albumId.set(a.id)}
+                        class="album-card__press"
+                      />
+                    </Card>
+                  </li>
+                ))}
+              </ul>
+            </ScrollShadow>
+          </section>
+
+          {/* The picked album's page: its texts update in place, the track rows are one keyed collection (a new album swaps every row). */}
+          <section id="album-page" aria-label={album().title} class="flex flex-col gap-4">
+            <div class="flex items-start gap-4">
+              <div class="shrink-0">
+                <Picture image={album().cover} alt="" sizes="10rem" class="size-28 rounded-2xl object-cover shadow-surface sm:size-40" />
+              </div>
+              {/* One height with the cover: capitals at its top edge, buttons at its bottom edge. */}
+              <div class="flex min-h-28 min-w-0 flex-col justify-between gap-3 sm:min-h-40">
+                <div>
+                  <h2 class="album-title text-2xl font-semibold">{album().title}</h2>
+                  <p class="mt-1 text-sm text-muted">
+                    {album().artist}, {album().tracks.length} songs
+                  </p>
+                </div>
+                <div class="flex gap-2">
+                  <Button id="play-album" onPress={() => playAt(albumId(), 0)}>
+                    <Icon icon={Play} size={16} />
+                    Play
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onPress={() => {
+                      shuffle.set(true);
+                      playAt(albumId(), Math.floor(Math.random() * album().tracks.length));
+                    }}
+                  >
+                    <Icon icon={Shuffle} size={16} />
+                    Shuffle
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Tracks: an interactive ItemCardGroup (arrow keys between rows; Enter / click plays; the like toggle is its own tab stop). */}
+            <ItemCardGroupCollection
+              id="album-tracks"
+              aria-label={`${album().title} tracks`}
+              variant="transparent"
+              items={rows}
+              onAction={(key) => {
+                const row = rows().find((r) => r.key === key);
+                if (row) playAt(row.album, row.index);
+              }}
+            >
+              {(row: Row) => (
+                <ItemCard id={row.key} textValue={row.title} isCurrent={isCurrent(row)} class="music-track py-1.5">
+                  <span class="w-5 text-right text-xs text-muted tabular-nums">{row.index + 1}</span>
+                  <ItemCard.Content>
+                    <ItemCard.Title>{row.title}</ItemCard.Title>
+                  </ItemCard.Content>
+                  <ItemCard.Action>
+                    {/* Every row keeps its indicator and the playing one shows it (`hidden` toggles): rows adopt lazily, so
+                          a structural change in a row not yet adopted when playback moves would not match its server nodes. */}
+                    <ItemCard.Indicator hidden={!isCurrent(row)} aria-label={isPlaying() ? "Playing" : "Paused"}>
+                      <Status color="accent" size="sm" pulse={isCurrent(row) && isPlaying()} />
+                    </ItemCard.Indicator>
+                    <span class="text-xs text-muted tabular-nums">{clock(row.seconds)}</span>
+                    <ToggleButton
+                      id={`like-${row.key}`}
+                      isIconOnly
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Like ${row.title}`}
+                      isSelected={liked().includes(row.key)}
+                      onChange={(on: boolean) => setLike(row.key, on)}
+                      class="music-like"
+                    >
+                      <Icon icon={Heart} size={16} />
+                    </ToggleButton>
+                  </ItemCard.Action>
+                </ItemCard>
+              )}
+            </ItemCardGroupCollection>
+          </section>
+        </AppLayout.Page>
+      </AppLayout>
 
       <footer aria-label="Player" class="flex flex-col gap-2 border-t border-separator bg-surface px-4 py-3 sm:px-6">
         <div class="flex items-center gap-3">

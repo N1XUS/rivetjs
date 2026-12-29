@@ -21,7 +21,7 @@ export interface PopoverOverlayOptions {
   offset?: number;
   crossOffset?: number;
   containerPadding?: number;
-  shouldFlip?: boolean;
+  shouldFlip?: boolean | "always";
   maxHeight?: number;
   arrowBoundaryOffset?: number;
   /** Id of the boundary element. */

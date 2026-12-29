@@ -204,3 +204,90 @@ test("prompt-input: Send honours isDisabled as a value and as an accessor; a dis
   assert.equal(b.container.querySelector<HTMLButtonElement>("#chip")!.disabled, false);
   b.unmount();
 });
+
+test("prompt-input: a live placeholder follows its signal, in the field and in the default name", async () => {
+  const listening = signal(false);
+  const r = render(() => (
+    <PromptInput>
+      <PromptInput.TextArea placeholder={listening() ? "Listening…" : "Ask anything"} />
+    </PromptInput>
+  ));
+  const field = r.container.querySelector("textarea")!;
+  assert.equal(field.getAttribute("placeholder"), "Ask anything");
+  listening.set(true);
+  await flush();
+  assert.equal(field.getAttribute("placeholder"), "Listening…");
+  assert.equal(field.getAttribute("aria-label"), "Listening…");
+  r.unmount();
+});
+
+test("prompt-input: flight gets the composer before onSubmit, from Enter and from Send; a compact composer goes back to one row", async () => {
+  const seen: string[] = [];
+  const { container, unmount } = render(() => (
+    <PromptInput
+      layout="compact"
+      flight={(composer) => seen.push(`flight ${(composer as HTMLElement).dataset.slot} ${composer.querySelector("textarea")!.value}`)}
+      onSubmit={(text) => seen.push(text)}
+    >
+      <PromptInput.Shell>
+        <PromptInput.TextArea />
+        <PromptInput.Send />
+      </PromptInput.Shell>
+    </PromptInput>
+  ));
+  const root = container.querySelector("[data-slot=prompt-input]")!;
+  const field = container.querySelector("textarea")!;
+  type(field, "a\nb");
+  await flush();
+  assert.equal(root.hasAttribute("data-expanded"), true);
+  key(field, "Enter");
+  await flush();
+  assert.equal(root.hasAttribute("data-expanded"), false);
+  type(field, "c");
+  await flush();
+  press(container.querySelector("[data-slot=prompt-input-send]")!);
+  await flush();
+  key(field, "Enter");
+  assert.deepEqual(seen, ["flight prompt-input a\nb", "a\nb", "flight prompt-input c", "c"]);
+  unmount();
+});
+
+test("prompt-input: handlers of the app run first and can refuse a key", async () => {
+  const seen: string[] = [];
+  const submitted: string[] = [];
+  const r = render(() => (
+    <PromptInput defaultValue="Go" onSubmit={(v) => submitted.push(v)} style={{ color: "red" }}>
+      <PromptInput.TextArea
+        onKeyDown={(event: KeyboardEvent) => {
+          seen.push(event.key);
+          if (seen.length === 1) event.preventDefault();
+        }}
+      />
+    </PromptInput>
+  ));
+  const root = r.container.querySelector("[data-slot=prompt-input]") as HTMLElement;
+  assert.equal(root.style.getPropertyValue("--prompt-input-max-height"), "240px");
+  assert.equal(root.style.color, "red");
+  const field = r.container.querySelector("textarea")!;
+  key(field, "Enter");
+  assert.equal(submitted.length, 0);
+  key(field, "Enter");
+  assert.equal(submitted.join(), "Go");
+  r.unmount();
+});
+
+test("prompt-input: files in the row", async () => {
+  const files = signal([{ id: 1, name: "a.pdf" }]);
+  const r = render(() => (
+    <PromptInput>
+      <PromptInput.Attachments items={files()}>{(file: { name: string }) => <span>{file.name}</span>}</PromptInput.Attachments>
+    </PromptInput>
+  ));
+  const list = r.container.querySelector("[data-attachment-list]")!;
+  const first = list.firstElementChild;
+  files.set([...files(), { id: 2, name: "b.png" }]);
+  await flush();
+  assert.equal(list.textContent, "a.pdfb.png");
+  assert.ok(list.firstElementChild === first);
+  r.unmount();
+});

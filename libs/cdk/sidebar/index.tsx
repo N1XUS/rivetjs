@@ -37,7 +37,7 @@
 // `SidebarMenuAction` writes `data-show-on-hover` and `SidebarMenuButton` `data-variant` (upstream: Tailwind
 // classes) so CSS can key on them; the desktop root stays in the DOM on mobile (empty, CSS-hidden) so `SidebarInset`'s sibling selectors keep working.
 import { createContext, provide, signal, useContext, type Signal } from "@rivetjs/reactivity";
-import { Show, clientEffect, clientEvent, ref as createRef } from "@rivetjs/runtime/dom";
+import { Show, _windowKeys, clientEffect, clientEvent, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 import { visuallyHidden } from "../a11y/index.ts";
 import { Button, type ButtonProps } from "../button/index.tsx";
@@ -211,8 +211,8 @@ export function SidebarProvider(props: SidebarProviderProps) {
   // A literal: `media:` + MOBILE_QUERY. `standalone: false`: these listeners never boot the page (a standalone
   // `clientEvent` sets the idle trigger on the derived server, TOAST-ACTIVE).
   clientEvent("media:(max-width: 767px)", "change", () => updateSidebarIsMobile(state), { preload: "interaction", standalone: false });
-  // Adds a keyboard shortcut to toggle the sidebar: window-wide once the runtime runs; cold, the wrapper's
-  // delegated keydown below (an event is handled once).
+  // Adds a keyboard shortcut to toggle the sidebar: window-wide once the runtime runs. Cold: the wrapper's
+  // delegated keydown below, and `data-wk` for a press while focus is on the body (an event is handled once).
   clientEvent(window, "keydown", (event: KeyboardEvent) => sidebarShortcutKeyDown(event, state), { preload: "interaction", standalone: false });
   const rp = renderProps({ class: cls, children, values: NONE, defaultClassName: "rv-SidebarProvider" });
   // `navigate`: a router for the subtree (cdk Link / menu buttons); default = the native router.
@@ -228,6 +228,7 @@ export function SidebarProvider(props: SidebarProviderProps) {
       class: () => rp.class(),
       style: wrapperStyle,
       "data-reduce-motion": reduce,
+      "data-wk": _windowKeys(state.shortcut),
       onKeyDown: (event: KeyboardEvent) => {
         onKeyDown?.(event);
         sidebarShortcutKeyDown(event, state);
@@ -244,6 +245,7 @@ export function SidebarProvider(props: SidebarProviderProps) {
       class={rp.class()}
       style={wrapperStyle}
       data-reduce-motion={reduce}
+      data-wk={_windowKeys(state.shortcut)}
       preload="visible"
       onKeyDown={(event: KeyboardEvent) => {
         onKeyDown?.(event);

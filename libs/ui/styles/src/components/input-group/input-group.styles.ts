@@ -8,11 +8,12 @@ import {tv} from "../../utils/tv.ts";
 export const inputGroupVariants = tv({
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   slots: {
     base: "input-group",
     input: "input-group__input",
+    passwordEye: "input-group__password-eye",
+    passwordToggle: "input-group__password-toggle",
     prefix: "input-group__prefix",
     suffix: "input-group__suffix",
   },

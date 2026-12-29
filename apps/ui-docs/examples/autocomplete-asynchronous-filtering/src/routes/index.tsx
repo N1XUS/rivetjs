@@ -32,8 +32,8 @@ export function AsynchronousFiltering() {
   });
 
   return (
-    <Autocomplete allowsEmptyCollection class="w-[256px]" placeholder="Search..." selectionMode="single">
-      <Label>Search a Star Wars characters</Label>
+    <Autocomplete allowsEmptyCollection class="w-[256px]" placeholder="Search" selectionMode="single">
+      <Label>Search for a character</Label>
       <Autocomplete.Trigger>
         <Autocomplete.Value />
         <Autocomplete.ClearButton />
@@ -44,7 +44,7 @@ export function AsynchronousFiltering() {
           <SearchField autoFocus aria-label="Search characters" class="sticky top-0 z-10" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search characters..." />
+              <SearchField.Input placeholder="Search" />
               <Spinner
                 size="sm"
                 class={cn("absolute end-2 top-1/2 -translate-y-1/2", {

@@ -1,5 +1,6 @@
 // Avatar on a resumed page: the server renders the fallback only; the client probe (`clientEffect`, started on resume) loads the image
 // without any user event, then the `<img>` replaces the fallback. A broken image keeps the fallback; `delayMs` hides it until the timer.
+// `#a-name`: initials and colours follow a name that changes.
 // `#a-swap`: an accessor `src` (signal) re-probes on change (image → broken → image).
 import { signal } from "@rivetjs/reactivity";
 import { Button } from "@rivetjs/ui/button";
@@ -10,6 +11,7 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
 
 export default function AvatarStories() {
   const src = signal(PNG);
+  const name = signal("Ines Halloran");
   return (
     <main>
       <Avatar id="a-swap">
@@ -35,6 +37,12 @@ export default function AvatarStories() {
           DL
         </Avatar.Fallback>
       </Avatar>
+      <Avatar id="a-name">
+        <Avatar.Fallback id="a-name-fb" name={name()} />
+      </Avatar>
+      <Button id="a-name-next" onPress={() => name.set("Tom Wells")}>
+        rename
+      </Button>
     </main>
   );
 }

@@ -7,5 +7,5 @@ export default defineExample({
   status: "experimental",
   frame: { height: 240 },
   show: ["src/routes/index.tsx"],
-  test: [{ hover: "[aria-label='Status chip']" }, { expect: ["[role=tooltip]", "Jane is currently online"] }],
+  test: [{ hover: "[aria-label='Status chip']" }, { expect: ["[role=tooltip]", "Nadia is currently online"] }],
 });

@@ -1,10 +1,20 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/input-group/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-import { InputGroupInput, InputGroupPrefix, InputGroupRoot, InputGroupSuffix, InputGroupTextArea } from "./input-group.tsx";
-import type { InputGroupInputProps, InputGroupPrefixProps, InputGroupRootProps, InputGroupSuffixProps, InputGroupTextAreaProps } from "./input-group.tsx";
+import {
+  InputGroupInput,
+  InputGroupPrefix,
+  InputGroupRoot,
+  InputGroupSuffix,
+  InputGroupTextArea,
+} from "./input-group.tsx";
+import type {
+  InputGroupInputProps,
+  InputGroupPrefixProps,
+  InputGroupRootProps,
+  InputGroupSuffixProps,
+  InputGroupTextAreaProps,
+} from "./input-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** One field with something before or after the text: an icon, a unit, a button. */
 export const InputGroup = Object.assign(InputGroupRoot, {
   Root: InputGroupRoot,
   Input: InputGroupInput,
@@ -13,6 +23,7 @@ export const InputGroup = Object.assign(InputGroupRoot, {
   Suffix: InputGroupSuffix,
 });
 
+/** The props of all parts by name, such as `InputGroup["PrefixProps"]`. */
 export type InputGroup = {
   Props: InputGroupRootProps;
   RootProps: InputGroupRootProps;
@@ -22,9 +33,6 @@ export type InputGroup = {
   SuffixProps: InputGroupSuffixProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { InputGroupInput, InputGroupPrefix, InputGroupRoot, InputGroupSuffix, InputGroupTextArea };
 
 export type {
@@ -35,10 +43,14 @@ export type {
   InputGroupPrefixProps,
   InputGroupSuffixProps,
 } from "./input-group.tsx";
+// Not a member of `InputGroup`: a page with a plain group would load button and eye too.
+export { InputGroupPasswordToggle } from "./password-toggle.tsx";
+export type {
+  InputGroupPasswordToggleProps,
+  PasswordToggleLabels,
+  PasswordToggleState,
+} from "./password-toggle.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { inputGroupVariants } from "../../../styles/src/components/input-group/index.ts";
 
 export type { InputGroupVariants } from "../../../styles/src/components/input-group/index.ts";

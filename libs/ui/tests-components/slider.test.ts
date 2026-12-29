@@ -90,7 +90,7 @@ test("slider: stepped thumb drags freely, value stays stepped, Motion1D snap on 
     await page.mouse.move(inner.x + inner.width * 0.37, y, { steps: 6 });
     await waitText(page, "#step-state", "40");
     const free = await page.locator(thumbSel).evaluate((el) => parseFloat((el as HTMLElement).style.left));
-    assert.ok(Math.abs(free - 37) < 2, `free position ${free}% follows the pointer`);
+    assert.ok(Math.abs(free - 37) < 0.5, `free position ${free}% follows the pointer`);
     await page.mouse.up();
     await page.waitForFunction((sel) => document.querySelector(sel)?.hasAttribute("data-snapping"), thumbSel);
     await page.waitForFunction((sel) => (document.querySelector(sel) as HTMLElement).style.left === "40%", thumbSel);
@@ -167,11 +167,11 @@ test("slider steps + marks (UI-SLIDER): filled states follow the free drag on a 
     await page.mouse.move(thumb.x + thumb.width / 2, y);
     await page.mouse.down();
     await page.waitForFunction((sel) => document.querySelector(sel)?.hasAttribute("data-dragging"), thumbSel);
-    await page.mouse.move(inner.x + inner.width * 0.7, y, { steps: 6 });
-    // Free position just short of 70 % (the drag start eats a few px): stepped value 70, dot 70 not filled until the snap.
+    await page.mouse.move(inner.x + inner.width * 0.68, y, { steps: 6 });
+    // The thumb is just short of 70 %: stepped value 70, dot 70 not filled until it has settled.
     await waitText(page, "#marks-state", "70");
     const free = await page.locator(thumbSel).evaluate((el) => parseFloat((el as HTMLElement).style.left));
-    assert.ok(free > 65 && free < 70, `free position ${free}%`);
+    assert.ok(Math.abs(free - 68) < 0.5, `free position ${free}%`);
     await page.waitForSelector(filled(60));
     assert.equal(await page.locator(filled(70)).count(), 0);
     await page.mouse.up();

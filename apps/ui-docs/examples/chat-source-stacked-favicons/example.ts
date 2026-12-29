@@ -2,10 +2,10 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "ChatSource: Stacked Favicons",
-  summary: "`ChatSources.Favicons` stacks the source icons (favicon or domain initial) in the trigger.",
+  summary: "Your own line, and a function that draws each source.",
   tags: ["chat-source"],
   status: "experimental",
-  frame: { height: 300 },
+  frame: { height: 320 },
   show: ["src/routes/index.tsx"],
   test: [
     { matches: ".chat-sources__favicons" },

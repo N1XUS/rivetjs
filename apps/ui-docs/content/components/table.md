@@ -77,7 +77,7 @@ Columns can be made sortable using the `allowsSorting` prop on `Table.Column`. U
 
 ### Selection
 
-Enable row selection with `selectionMode` on `Table.Content`. Use `Checkbox` with `slot="selection"` for select-all and per-row checkboxes.
+Enable row selection with `selectionMode` on `Table.Content`. Use `Checkbox` with `slot="selection"` for select-all and per-row checkboxes, in the rows with `variant="secondary"`: the default box has the colour of a row in dark themes.
 
 ::example{id=table-selection}
 
@@ -216,11 +216,17 @@ The table is one tab stop (a grid, as in React Aria): Tab enters at the focused 
 - Enter runs the row action (`onRowAction`) when the table has one.
 - A row context menu (right click, Shift+F10, the context-menu key): see [ContextMenu: Table and List Rows](/components/context-menu/#table-and-list-rows).
 
+### Motion
+
+Rows move to their new places when `items` change (a sort, a delete, an undo) and when a row unfolds. Only rows in view move. `isAnimated={false}` on `Table` turns it off. Another page and new data are there at once. A row that comes by itself is tinted for a moment.
+
+Rows written by hand (no `items`) move only with `isAnimated`. The code for it (about 7 KB) loads with the table's own, when the page is idle or at the first input; [static tables](#static-tables-zero-javascript) and tables with `isAnimated={false}` never load it.
+
 ### Static tables (zero JavaScript)
 
 A table that only shows data renders as a plain HTML table and ships no JavaScript, before or after an interaction ([Usage](#usage), [Secondary Variant](#secondary-variant) and [Tailwind CSS](#tailwind-css) above are static). The build proves the call site: the root and every part inside it pass only these props, with plain values (literals, module constants, `.map` items):
 
-- `Table`: `class`, `variant`, `id`, `aria-*` / `data-*`; the data form's `columns` (none with `allowsSorting`), `items` (an array) and `footer`.
+- `Table`: `class`, `variant`, `id`, `isAnimated`, `aria-*` / `data-*`; the data form's `columns` (none with `allowsSorting`), `items` (an array) and `footer`.
 - `Table.ScrollContainer`, `Table.Footer`: `class`, `id`. `Table.Content`: `class`, `id`, `aria-label` / `aria-labelledby` / `aria-describedby`. `Table.Header`, `Table.Body`: `class`.
 - `Table.Column`: `class`, `isRowHeader`, `id`, `textValue`. `Table.Row`: `class`, `id`, `textValue`. `Table.Cell`: `class`, `colSpan`, `id`, `textValue`.
 - Other components inside only when they read no context and have no state of their own (an `Icon`); cell text may come from the calling component's signals (that component keeps it live).
@@ -320,19 +326,20 @@ See the [full module API](/api/rivetjs/ui/table/) for every named export and par
 
 ### Table
 
-| Prop                                               | Type                                                               | Default     | Description                                                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------ |
-| `variant`                                          | `"primary" \| "secondary"`                                         | `"primary"` | Visual variant. Primary has a gray background container; secondary is flat with transparent rows.            |
-| `class`                                            | `string`                                                           | -           | Additional CSS classes for the root container                                                                |
-| `children`                                         | `Content \| (item: T) => Content`                                  | -           | Table content (ScrollContainer, Footer, etc.); data form: the header + body (no `columns`) or a row renderer |
-| `columns`                                          | `Iterable<{ id; name; isRowHeader?; allowsSorting?; textValue? }>` | -           | Data form: the columns (header + default cells)                                                              |
-| `items`                                            | `Iterable<T>`                                                      | -           | Data form: the rows                                                                                          |
-| `footer`                                           | `Content`                                                          | -           | Data form: `Table.Footer` content                                                                            |
-| `aria-label`, `sortDescriptor`, `selectionMode`, … | cdk Table props                                                    | -           | Data form: passed to `Table.Content`                                                                         |
-| `virtualized` | `boolean` | `false` | Window rows using a dynamically loaded CDK TableLayout helper. |
-| `rowHeight` | `number` | `48` | Fixed row height in px when virtualized. |
-| `headingHeight` | `number` | `48` | Fixed header height in px when virtualized. |
-| `initialSize` | `{ width: number; height: number }` | `{ width: 800, height: 600 }` | Server window and default scroll viewport dimensions in px. |
+| Prop                                               | Type                                                               | Default                       | Description                                                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `variant`                                          | `"primary" \| "secondary"`                                         | `"primary"`                   | Visual variant. Primary has a gray background container; secondary is flat with transparent rows.            |
+| `isAnimated`                                       | `boolean`                                                          | `true`                        | Rows move to their new places when they change; `false`: they jump                                           |
+| `class`                                            | `string`                                                           | -                             | Additional CSS classes for the root container                                                                |
+| `children`                                         | `Content \| (item: T) => Content`                                  | -                             | Table content (ScrollContainer, Footer, etc.); data form: the header + body (no `columns`) or a row renderer |
+| `columns`                                          | `Iterable<{ id; name; isRowHeader?; allowsSorting?; textValue? }>` | -                             | Data form: the columns (header + default cells)                                                              |
+| `items`                                            | `Iterable<T>`                                                      | -                             | Data form: the rows                                                                                          |
+| `footer`                                           | `Content`                                                          | -                             | Data form: `Table.Footer` content                                                                            |
+| `aria-label`, `sortDescriptor`, `selectionMode`, … | cdk Table props                                                    | -                             | Data form: passed to `Table.Content`                                                                         |
+| `virtualized`                                      | `boolean`                                                          | `false`                       | Window rows using a dynamically loaded CDK TableLayout helper.                                               |
+| `rowHeight`                                        | `number`                                                           | `48`                          | Fixed row height in px when virtualized.                                                                     |
+| `headingHeight`                                    | `number`                                                           | `48`                          | Fixed header height in px when virtualized.                                                                  |
+| `initialSize`                                      | `{ width: number; height: number }`                                | `{ width: 800, height: 600 }` | Server window and default scroll viewport dimensions in px.                                                  |
 
 ### Table.ScrollContainer
 

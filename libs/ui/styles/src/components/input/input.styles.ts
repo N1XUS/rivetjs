@@ -9,7 +9,6 @@ export const inputVariants = tv({
   base: "input",
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   variants: {
     fullWidth: {

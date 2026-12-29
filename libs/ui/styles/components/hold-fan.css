@@ -1,0 +1,174 @@
+/* -------------------------------------------------------------------------------------------------
+ * HoldFan Component Styles
+ * Block: hold-fan (a point the actions stand around); elements: __trigger | __area, __button, __layer > __backdrop, __dot, __word, __item > __item-label
+ * State: layer [data-waiting], [data-open], [data-marking]; item [data-marked], [data-picked]
+ * `@rivetjs/cdk/hold-menu` writes `translate` on the dot and the items, and the place of the word.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* A long touch would select text or open the preview of the system. */
+.hold-fan__trigger,
+.hold-fan__area {
+  @apply relative block text-start outline-none select-none no-highlight;
+
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  & :is(img, a) {
+    -webkit-user-drag: none;
+  }
+}
+
+.hold-fan__trigger {
+  @apply cursor-pointer;
+}
+
+/* The visible way to the actions. */
+.hold-fan__button {
+  @apply grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted outline-none select-none no-highlight pointer-coarse:size-11;
+
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-4 pointer-coarse:size-5;
+  }
+
+  &[aria-expanded="true"] {
+    @apply bg-default;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default;
+    }
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+}
+
+.hold-fan__backdrop {
+  @apply absolute inset-0 bg-backdrop opacity-0;
+
+  transition: opacity var(--overlay-exit-duration) var(--overlay-ease);
+
+  @apply motion-reduce:transition-none;
+
+  [data-open] > & {
+    @apply opacity-100;
+  }
+}
+
+/* Under the finger while the hold is counted. White in both themes; the shadow on both sides shows it on a white card too. */
+.hold-fan__dot {
+  @apply pointer-events-none absolute top-0 left-0 -m-7 size-14 rounded-full border-2 border-white opacity-0;
+
+  box-shadow:
+    0 0 5px rgb(0 0 0 / 0.35),
+    inset 0 0 5px rgb(0 0 0 / 0.35);
+  scale: 0.4;
+  transition:
+    scale var(--motion-enter-duration) var(--motion-enter-ease),
+    opacity var(--motion-exit-duration) var(--motion-enter-ease);
+
+  @apply motion-reduce:transition-none;
+
+  [data-waiting] > & {
+    @apply opacity-90;
+
+    scale: 1;
+  }
+
+  [data-open] > & {
+    @apply opacity-50;
+
+    scale: 0.8;
+  }
+}
+
+.hold-fan__word {
+  @apply pointer-events-none absolute flex h-9 items-center rounded-full bg-overlay px-4 text-sm font-semibold whitespace-nowrap text-overlay-foreground opacity-0;
+
+  box-shadow: var(--overlay-shadow);
+  translate: -50% -8px;
+  transition:
+    opacity var(--motion-exit-duration) var(--motion-enter-ease),
+    translate var(--motion-exit-duration) var(--motion-enter-ease);
+
+  @apply motion-reduce:transition-none;
+
+  [data-open][data-marking] > & {
+    @apply opacity-100;
+
+    translate: -50% 0;
+  }
+}
+
+.hold-fan {
+  @apply absolute top-0 left-0 size-0 outline-none;
+}
+
+.hold-fan__item {
+  @apply pointer-events-none absolute top-0 left-0 -m-6.5 grid size-13 cursor-pointer place-items-center rounded-full bg-overlay text-overlay-foreground opacity-0 outline-none select-none no-highlight;
+
+  box-shadow: var(--overlay-shadow), 0 4px 16px rgb(0 0 0 / 0.18);
+  scale: 0.3;
+  transition:
+    translate var(--motion-enter-duration) var(--motion-enter-ease),
+    scale var(--motion-enter-duration) var(--motion-enter-ease),
+    opacity var(--motion-exit-duration) var(--motion-enter-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease);
+
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-5;
+  }
+
+  [data-open] & {
+    @apply pointer-events-auto opacity-100;
+
+    scale: 1;
+  }
+
+  /* With one action under the finger the others step back. */
+  [data-open][data-marking] & {
+    scale: 0.9;
+    transition-duration: var(--motion-state-duration);
+  }
+
+  [data-open][data-marking] &[data-marked] {
+    @apply bg-accent text-accent-foreground;
+
+    scale: 1.22;
+  }
+
+  &[data-picked] {
+    @apply bg-accent text-accent-foreground;
+
+    scale: 1.6;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    filter: opacity(0.5);
+  }
+}
+
+.hold-fan__item-label {
+  @apply sr-only;
+}

@@ -38,7 +38,7 @@ export function CustomAnimations() {
       description:
         "Physics-based elastic scaling. Simulates a high-damping spring system with fast transient response and prolonged settling time. Ideal for Alert Dialogs and Modals.",
       icon: "gravity-ui:sparkles" as const,
-      name: "Kinematic Scale",
+      name: "Kinematic scale",
     },
     {
       classNames: {
@@ -64,7 +64,7 @@ export function CustomAnimations() {
       description:
         "Simulates movement through a medium with fluid resistance. Eliminates mechanical linearity for a natural, grounded feel. Perfect for Bottom Sheets or Toasts.",
       icon: "gravity-ui:arrow-up-from-line" as const,
-      name: "Fluid Slide",
+      name: "Fluid slide",
     },
   ];
 
@@ -82,7 +82,7 @@ export function CustomAnimations() {
                   <AlertDialog.CloseTrigger />
                   <AlertDialog.Header>
                     <AlertDialog.Icon status="accent">{!!IconComponent && <Icon icon={IconComponent} class="size-5" />}</AlertDialog.Icon>
-                    <AlertDialog.Heading>{name} Animation</AlertDialog.Heading>
+                    <AlertDialog.Heading>{name} animation</AlertDialog.Heading>
                   </AlertDialog.Header>
                   <AlertDialog.Body>
                     <p class="mt-1">{description}</p>
@@ -91,7 +91,7 @@ export function CustomAnimations() {
                     <Button slot="close" variant="tertiary">
                       Close
                     </Button>
-                    <Button slot="close">Try Again</Button>
+                    <Button slot="close">Try again</Button>
                   </AlertDialog.Footer>
                 </AlertDialog.Dialog>
               </AlertDialog.Container>

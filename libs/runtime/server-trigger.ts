@@ -12,6 +12,11 @@ export const EFFECT = 0,
 /**
  * @internal Set by `server-derived`. `on`: a client trigger (`when`, kind). `ev`: a listener prop (`onScroll`) a server
  * spread dropped — its event type joins the loader's delegated types (`data-events`) when not a default one; `""` = a
- * spread `ref` (D5: the unit listens to any type).
+ * spread `ref` (D5: the unit listens to any type). `keys`: an element names window shortcuts (`_windowKeys`), so the page's
+ * loader keeps the part that answers them.
  */
-export const _trigger: { on: ((when: unknown, kind: number) => void) | null; ev: ((key: string) => void) | null } = { on: null, ev: null };
+export const _trigger: { on: ((when: unknown, kind: number) => void) | null; ev: ((key: string) => void) | null; keys: (() => void) | null } = {
+  on: null,
+  ev: null,
+  keys: null,
+};

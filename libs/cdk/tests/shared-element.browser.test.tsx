@@ -2,7 +2,7 @@
 // Upstream (react-spectrum) has no test suite for these components; the cases follow
 // packages/react-aria-components/src/SharedElementTransition.tsx behaviour branch by branch.
 import { afterEach, describe, expect, it } from "vitest";
-import { signal } from "@rivetjs/reactivity";
+import { _dispatch, signal } from "@rivetjs/reactivity";
 import { cleanup, render } from "@rivetjs/runtime/testing";
 import { SharedElement, SharedElementTransition } from "../shared-element-transition/index.tsx";
 import { SelectionIndicator } from "../selection-indicator/index.tsx";
@@ -58,6 +58,22 @@ function twoSlots(className = "se", name = "x") {
 describe("SharedElement", () => {
   it("throws outside a SharedElementTransition", () => {
     expect(() => render(() => <SharedElement name="x" />)).toThrow("<SharedElement> must be rendered inside a <SharedElementTransition>");
+  });
+
+  it("hidden by the first click while it still enters: it goes and does not come back", async () => {
+    // The first mouse click of a document delivers its updates one task later (`_dispatch`). An element that mounts in the same
+    // task (a resumed page wakes on that click) starts to enter in between.
+    css();
+    const isShown = signal(true);
+    const { container } = render(() => (
+      <SharedElementTransition>
+        <SharedElement name="x" class="se" isVisible={isShown} />
+      </SharedElementTransition>
+    ));
+    _dispatch(null, () => isShown.set(false), undefined, { type: "click", isTrusted: true, pointerType: "mouse", view: {} } as unknown as Event);
+    expect(container.querySelector(".se")).not.toBeNull();
+    await wait(120);
+    expect(container.querySelector(".se")).toBeNull();
   });
 
   it("mount without a snapshot: data-entering for one frame", async () => {

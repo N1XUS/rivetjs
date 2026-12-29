@@ -150,6 +150,52 @@ Global DOM events and attributes (`GlobalDOMAttributes` from `@rivetjs/cdk/dom-p
 
 `on…Capture` handlers work on resumed pages too, the first event included.
 
+## Pulling the thumb
+
+`attachSwitchDrag` lets a finger pull the thumb over or flick it. A press that does not start on the track (12 px around it count) stays a press.
+
+```ts
+import { attachSwitchDrag } from "@rivetjs/cdk/switch/drag";
+
+const gesture = attachSwitchDrag(label, {
+  parts: () => ({ track, thumb }),
+  isSelected: () => isOn(),
+  onChange: (isSelected) => isOn.set(isSelected),
+});
+```
+
+While it is pulled, the track has `data-dragging`, `data-at="on"` or `"off"` (the nearer end) and `--switch-at` from 0 to 1. When the finger lets go, `onChange` runs, and until the thumb is at its end the track has `data-released` instead: a spring takes `--switch-at` there with the speed of the finger. Then all of it is removed.
+
+Draw the place of the thumb and the colour of the track from `--switch-at`, and they stay together. Registered with `@property`, the same number can have the transition for a tap:
+
+```css
+@property --switch-at {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.track {
+  --switch-at: 0;
+  background: color-mix(in oklab, royalblue calc(var(--switch-at) * 100%), lightgray);
+  transition: --switch-at 180ms ease-out;
+}
+
+[data-selected] .track {
+  --switch-at: 1;
+}
+
+.track:is([data-dragging], [data-released]) {
+  transition: none;
+}
+
+.thumb {
+  translate: calc(var(--switch-at) * 24px);
+}
+```
+
+Return `undefined` from `parts` for a switch that is disabled now.
+
 ## Styling
 
 | Selector | When |

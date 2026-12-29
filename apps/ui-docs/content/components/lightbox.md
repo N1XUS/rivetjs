@@ -37,6 +37,7 @@ export default function Gallery() {
 
 - `isOpen` / `index`: a value, an accessor or a two-way signal; the lightbox writes the signal when it moves or closes.
 - `slides`: plain data. Image slides take `src`, `alt`, `width`, `height`, `srcSet`, `title`, `description`; `type: "video"` takes `sources` and `poster`; `type: "embed"` takes `provider` (`youtube`, `vimeo`, `iframe`) and `id` or `src`; `type: "pdf"` takes `src`.
+- A picture grows out of its small version on the page and goes back into the one of the picture shown last. Nothing to set up: the lightbox finds the `<img>` with the same address as the slide's `thumbnail`, `src` or `srcSet`.
 - Without children the lightbox renders `Lightbox.Slides`, `Lightbox.Close` and `Lightbox.Previous` / `Lightbox.Next`.
 
 ## Anatomy
@@ -58,7 +59,7 @@ export default function Gallery() {
 
 | Part                                                   | What                                                                                           |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `Lightbox` (`Lightbox.Root`)                           | modal root: `backdrop` `opaque` (default) / `blur`, `class`, `backdropClass`, `containerClass` |
+| `Lightbox` (`Lightbox.Root`)                           | modal root: `backdrop` `opaque` (default) / `blur`, `isAnimated`, `origin`, `class`, `backdropClass`, `containerClass` |
 | `Lightbox.Slides`                                      | the carousel; its render function draws a slide (default `Lightbox.Media`)                     |
 | `Lightbox.Media`                                       | the slide by type: image, video, embed, PDF; `fallback` for your own types                     |
 | `Lightbox.Image`                                       | image slide only                                                                               |
@@ -74,6 +75,21 @@ The parts are a render function (`{() => …}`): they are created when the light
 ```tsx
 import { Lightbox, LightboxCounter, LightboxThumbnails, LightboxZoom, LightboxZoomIn } from "@rivetjs/ui/lightbox";
 ```
+
+### Small and large pictures
+
+Show small files on the page and give each slide both: `thumbnail` is the small one, `src` the large one. A large picture is loaded only when its slide is open. The small one stands in its place, the large one is laid over it when it is decoded and nothing moves, then the pictures next to it are loaded. Set `width` and `height` of the large file, so the place is right from the start.
+
+::example{id=lightbox-large-pictures}
+
+```tsx
+<Lightbox isOpen={open} index={index} slides={photos.map((photo) => ({ src: photo.large, thumbnail: photo.small, width: 1600, height: 1067, alt: photo.alt }))} />
+```
+
+- Slow network: after half a second a circle turns beside the numbers of `LightboxCounter`, or on the picture when there is no counter.
+- A file that fails: the small picture stays, with a mark in its corner. It is tried again the next time the slide is shown.
+- `origin={(index) => element}` says which element a slide comes out of, when the page shows another picture than the slide knows of. With no element, or one that is out of sight, the lightbox fades.
+- `isAnimated={false}`: a short fade, no flight.
 
 ### Plugins
 
@@ -95,7 +111,9 @@ Plugin parts are separate named exports (an unused one adds no bytes): `Lightbox
 
 ### Options
 
-Every `@rivetjs/cdk/lightbox` setting passes through: `carousel` (`finite`, `preload`, `padding`, `spacing`, `imageFit`), `animation` (`fade`, `swipe`, `navigation`, `zoom`), `controller` (`closeOnBackdropClick`, `closeOnPullDown`, `closeOnPullUp`, `closeOnEscape`, `touchAction`, …), `labels`, and the events `onView`, `onClick`, `onEntering`, `onEntered`, `onExiting`, `onExited`, `onIndexChange`, `onOpenChange`. See the [cdk page](site:cdk/components/lightbox/) for each option.
+A finger moves the whole page. Buttons, arrow keys and thumbnails turn it the short way: one picture fades out as it leaves, the next one comes from the other side.
+
+Pull the picture down to close it, or press beside it: `closeOnPullDown` and `closeOnBackdropClick` are on here (`controller={{ closeOnPullDown: false }}` turns one off). Every `@rivetjs/cdk/lightbox` setting passes through: `carousel` (`finite`, `preload`, `padding`, `spacing`, `imageFit`), `animation` (`fade`, `swipe`, `navigation`, `zoom`), `controller` (`closeOnBackdropClick`, `closeOnPullDown`, `closeOnPullUp`, `closeOnEscape`, `touchAction`, …), `labels`, and the events `onView`, `onClick`, `onEntering`, `onEntered`, `onExiting`, `onExited`, `onIndexChange`, `onOpenChange`. See the [cdk page](site:cdk/components/lightbox/) for each option.
 
 ## Styling Reference
 
@@ -112,17 +130,18 @@ The component’s parts emit these additional `data-slot` values: `lightbox-load
 | `.lightbox__counter`, `.lightbox__captions`, `.lightbox__thumbnails`, `.lightbox__thumbnail`     | plugin parts                                          |
 | `.lightbox__inline`                                                                              | inline root                                           |
 
-Controls use `--lightbox-control-bg` / `--lightbox-control-fg`. State is in attributes: `[data-current]` on the current slide, `[aria-pressed]` on toggles, `[data-zoomed]` on the container.
+Controls use `--lightbox-control-bg` / `--lightbox-control-fg`. The ground behind the pictures is `--lightbox-backdrop` (`backdropClass`), solid black by default. State is in attributes: `[data-motion]` on the backdrop and the dialog while the flight is in charge (CSS animations of your own win over it), `[data-current]` on the current slide, `[aria-pressed]` on toggles, `[data-zoomed]` on the container.
 
 ## API Reference
 
 See the [full module API](/api/rivetjs/ui/lightbox/) for every named export and part prop type.
 
-Props and options: the [cdk Lightbox page](site:cdk/components/lightbox/) (every cdk prop passes through) plus `backdrop`, `backdropClass` and `containerClass` on the root.
+Props and options: the [cdk Lightbox page](site:cdk/components/lightbox/) (every cdk prop passes through) plus `backdrop`, `isAnimated`, `backdropClass` and `containerClass` on the root.
 
 ## Accessibility
 
-- The container is a `role="dialog"` with `aria-modal` and the `aria-label` you pass. Focus moves into it on open and returns to the trigger on close.
+- The container is a `role="dialog"` with `aria-modal` and the `aria-label` you pass. Focus moves into it on open. On close it returns to the thumbnail of the slide shown last, or to the trigger when no thumbnail opened the lightbox.
+- With reduced motion set in the system, pictures fade and slides change at once.
 - Slides are groups labelled "2 of 4"; slides that are not current are inert.
 - :kbd[ArrowLeft] / :kbd[ArrowRight] move between slides (pan while zoomed), :kbd[Escape] closes, :kbd[+] / :kbd[-] zoom with `LightboxZoom`.
 

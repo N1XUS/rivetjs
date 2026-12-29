@@ -5,10 +5,10 @@ import { merge } from "@rivetjs/ui/styles/src/utils/merge-on.ts";
 import { provideMerge, tv } from "@rivetjs/ui/styles/src/utils/tv.ts";
 
 test("focus-ring utilities accept a width override while preserving color, offset, and keyboard gating", () => {
-  const classes = merge(focusRingClasses, "focus-visible:ring-4")!.split(" ");
-  assert.ok(classes.includes("focus-visible:ring-4"));
-  assert.ok(!classes.includes("focus-visible:ring-2"));
-  for (const token of ["ring-focus", "ring-offset-background", "outline-none", "ring-offset-2"]) assert.ok(classes.includes(`focus-visible:${token}`));
+  const classes = merge(focusRingClasses, "focus-visible:outline-4")!.split(" ");
+  assert.ok(classes.includes("focus-visible:outline-4"));
+  assert.ok(!classes.includes("focus-visible:outline-2"));
+  for (const token of ["outline-focus", "outline-offset-2"]) assert.ok(classes.includes(`focus-visible:${token}`));
   assert.ok(classes.every((token) => token.startsWith("focus-visible:")));
 });
 

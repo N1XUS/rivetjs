@@ -1,0 +1,373 @@
+/* -------------------------------------------------------------------------------------------------
+ * CollapsibleHeader Component Styles
+ * Block: collapsible-header (--cover, --large-title)
+ * Elements: __cover > __picture, __shade, __tint; __avatar, __title, __subtitle; __background; __search > __search-content; __actions
+ * State: [data-folded]
+ * Variables: --collapsible-header-height (open), --collapsible-header-length (px of scroll until folded, follows from the height),
+ *   --collapsible-header-progress (0 open, 1 folded; written where the browser has no scroll timeline and inside [data-header-progress]),
+ *   --collapsible-header-tint, --collapsible-header-background
+ * -----------------------------------------------------------------------------------------------*/
+
+@property --collapsible-header-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Registered: the script reads it, and a formula would come as text. */
+@property --collapsible-header-length {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 40px;
+}
+
+/* Sticky and 0 high inside what scrolls: a drag may begin on it, and a pull takes it along. The margin holds its open height free. */
+.collapsible-header {
+  --collapsible-header-side: 1;
+  /* What is left is the bar, 56px. */
+  --collapsible-header-length: calc(var(--collapsible-header-height) - 56px);
+
+  @apply pointer-events-none sticky top-0 z-3 h-0;
+
+  margin-bottom: var(--collapsible-header-height);
+  container-type: inline-size;
+  /* Text on its way must not make the page wider. */
+  overflow-x: clip;
+
+  @variant rtl {
+    --collapsible-header-side: -1;
+  }
+
+  & > * {
+    @apply absolute;
+  }
+}
+
+/* One set of keyframes, two clocks: the scroll itself, or the progress the code writes. */
+.collapsible-header__cover,
+.collapsible-header__picture,
+.collapsible-header__shade,
+.collapsible-header__tint,
+.collapsible-header__avatar,
+.collapsible-header__title,
+.collapsible-header__subtitle,
+.collapsible-header__background,
+.collapsible-header__search,
+.collapsible-header__search-content,
+.collapsible-header [data-header-progress] {
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+
+  /* Stopped at the moment that belongs to the progress. */
+  @supports not (animation-timeline: scroll()) {
+    animation-duration: var(--motion-move-duration);
+    animation-delay: calc(var(--collapsible-header-progress) * -1 * var(--motion-move-duration));
+    animation-play-state: paused;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    animation-timeline: scroll(nearest block);
+    animation-range: 0px var(--collapsible-header-length);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .collapsible-header [data-header-progress] {
+    animation-name: collapsible-header-progress;
+  }
+}
+
+/* The header lets the finger through to the page; a link in it does not. */
+:is(.collapsible-header__cover, .collapsible-header__avatar, .collapsible-header__title, .collapsible-header__subtitle) :is(a, button) {
+  @apply pointer-events-auto;
+}
+
+.collapsible-header__title {
+  @apply start-0 top-0 m-0 overflow-hidden text-ellipsis whitespace-nowrap;
+
+  max-width: calc(100cqw - var(--collapsible-header-from) - 16px);
+  transform-origin: 0 0;
+
+  @variant rtl {
+    transform-origin: 100% 0;
+  }
+}
+
+.collapsible-header__actions {
+  /* As high as the folded bar, so a button of any size is on the line of the title. */
+  @apply top-0 z-1 flex h-14 items-center gap-1;
+
+  &[data-side="start"] {
+    @apply start-1.5;
+  }
+
+  &[data-side="end"] {
+    @apply end-1.5;
+  }
+
+  & > * {
+    @apply pointer-events-auto;
+  }
+}
+
+/* Cover -------------------------------------------------------------------------------------------*/
+.collapsible-header--cover {
+  --collapsible-header-height: 176px;
+  --collapsible-header-tint: rgb(0 0 0 / 62%);
+  /* Where the title begins, at 55 % of the way, and folded. */
+  --collapsible-header-from: 16px;
+  --collapsible-header-via: 24px;
+  --collapsible-header-to: 16px;
+  --collapsible-header-avatar-via: 24px;
+  --collapsible-header-avatar-to: 16px;
+
+  @apply text-white;
+
+  &:has([data-side="start"]) {
+    --collapsible-header-via: 54px;
+    --collapsible-header-to: 58px;
+    --collapsible-header-avatar-via: 54px;
+    --collapsible-header-avatar-to: 58px;
+  }
+
+  &:has(.collapsible-header__avatar) {
+    --collapsible-header-from: 86px;
+    --collapsible-header-via: 78px;
+    --collapsible-header-to: 58px;
+  }
+
+  &:has(.collapsible-header__avatar):has([data-side="start"]) {
+    --collapsible-header-via: 108px;
+    --collapsible-header-to: 100px;
+  }
+
+  & .collapsible-header__title {
+    @apply text-2xl font-semibold;
+
+    font-size: 26px;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    animation-name: collapsible-header-cover-title;
+  }
+}
+
+.collapsible-header__cover {
+  @apply inset-x-0 top-0 overflow-clip bg-default;
+
+  height: var(--collapsible-header-height);
+  transform-origin: 50% 100%;
+  animation-name: collapsible-header-cover;
+
+  & > * {
+    @apply absolute inset-0;
+  }
+}
+
+.collapsible-header__picture {
+  animation-name: collapsible-header-picture;
+
+  & > :is(img, picture, video),
+  & > picture > img {
+    @apply size-full object-cover;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: none;
+  }
+}
+
+/* Clear at the top edge: Safari takes the colour of its status bar from there. */
+.collapsible-header__shade {
+  background: linear-gradient(transparent 28%, rgb(0 0 0 / 68%) 78%);
+  animation-name: collapsible-header-out;
+}
+
+.collapsible-header__tint {
+  background: var(--collapsible-header-tint);
+  animation-name: collapsible-header-in;
+}
+
+.collapsible-header__avatar {
+  @apply start-0 top-0 size-14 overflow-hidden rounded-full ring-2 ring-white;
+
+  transform-origin: 0 0;
+  animation-name: collapsible-header-avatar;
+
+  @variant rtl {
+    transform-origin: 100% 0;
+  }
+
+  & > *,
+  & > picture > img {
+    @apply size-full;
+  }
+}
+
+.collapsible-header__subtitle {
+  @apply end-4 m-0 truncate;
+
+  inset-inline-start: var(--collapsible-header-from);
+  top: calc(var(--collapsible-header-height) - 42px);
+  font-size: 15px;
+  line-height: 20px;
+  animation-name: collapsible-header-subtitle;
+}
+
+/* Large title --------------------------------------------------------------------------------------*/
+.collapsible-header--large-title {
+  --collapsible-header-height: 96px;
+  --collapsible-header-from: 16px;
+
+  @apply text-foreground;
+
+  &:has(.collapsible-header__search) {
+    --collapsible-header-height: 144px;
+  }
+
+  & .collapsible-header__title {
+    @apply font-bold;
+
+    font-size: 34px;
+    line-height: 40px;
+    letter-spacing: -0.03em;
+    animation-name: collapsible-header-title;
+  }
+
+  &:has(.collapsible-header__search) .collapsible-header__title {
+    animation-name: collapsible-header-title-after-search;
+  }
+}
+
+.collapsible-header__background {
+  @apply inset-x-0 top-0 border-b border-separator;
+
+  height: var(--collapsible-header-height);
+  background: var(--collapsible-header-background, var(--background));
+  animation-name: collapsible-header-background;
+}
+
+.collapsible-header__search {
+  @apply pointer-events-auto inset-x-4;
+
+  top: calc(var(--collapsible-header-height) - 52px);
+  transform-origin: 50% 0;
+  animation-name: collapsible-header-search;
+}
+
+.collapsible-header[data-folded] .collapsible-header__search {
+  @apply pointer-events-none;
+}
+
+.collapsible-header__search-content {
+  animation-name: collapsible-header-search-content;
+}
+
+@keyframes collapsible-header-progress {
+  from {
+    --collapsible-header-progress: 0;
+  }
+  to {
+    --collapsible-header-progress: 1;
+  }
+}
+
+@keyframes collapsible-header-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes collapsible-header-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes collapsible-header-cover {
+  to {
+    transform: translateY(calc(var(--collapsible-header-length) * -1));
+  }
+}
+
+@keyframes collapsible-header-picture {
+  to {
+    transform: translateY(calc(var(--collapsible-header-length) * 0.6));
+  }
+}
+
+/* Avatar and title: from their place at the lower edge to their place in the bar. Halfway they are a little ahead. */
+@keyframes collapsible-header-avatar {
+  from {
+    transform: translate(calc(var(--collapsible-header-side) * 16px), calc(var(--collapsible-header-height) - 72px));
+  }
+  55% {
+    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-avatar-via)), calc(12px + (var(--collapsible-header-height) - 84px) * 38 / 92)) scale(0.8);
+  }
+  to {
+    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-avatar-to)), 12px) scale(0.5715);
+  }
+}
+
+@keyframes collapsible-header-cover-title {
+  from {
+    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-from)), calc(var(--collapsible-header-height) - 74px));
+  }
+  55% {
+    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-via)), calc(17px + (var(--collapsible-header-height) - 91px) * 39 / 85)) scale(0.82);
+  }
+  to {
+    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-to)), 17px) scale(0.6924);
+  }
+}
+
+@keyframes collapsible-header-subtitle {
+  45%,
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--collapsible-header-side) * 28px), -44px);
+  }
+}
+
+@keyframes collapsible-header-background {
+  to {
+    transform: translateY(calc(var(--collapsible-header-length) * -1));
+  }
+}
+
+@keyframes collapsible-header-search {
+  42% {
+    opacity: 1;
+    transform: scaleY(0.12);
+  }
+  46%,
+  to {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes collapsible-header-search-content {
+  16%,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes collapsible-header-title {
+  from {
+    transform: translate(calc(var(--collapsible-header-side) * 16px), calc(var(--collapsible-header-height) - 50px));
+  }
+  to {
+    transform: translate(calc(var(--collapsible-header-side) * (50cqw - 25%)), 18px) scale(0.5);
+  }
+}
+
+@keyframes collapsible-header-title-after-search {
+  from,
+  42% {
+    transform: translate(calc(var(--collapsible-header-side) * 16px), calc(var(--collapsible-header-height) - 98px));
+  }
+  to {
+    transform: translate(calc(var(--collapsible-header-side) * (50cqw - 25%)), 18px) scale(0.5);
+  }
+}

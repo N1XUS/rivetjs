@@ -12,8 +12,8 @@ export function Controlled() {
 
   return (
     <div class="flex w-[280px] flex-col gap-2">
-      <Label>Verify account</Label>
-      <InputOTP maxLength={6} value={value}>
+      <Label for="code">Verify account</Label>
+      <InputOTP id="code" maxLength={6} value={value}>
         <InputOTP.Group>
           <InputOTP.Slot index={0} />
           <InputOTP.Slot index={1} />
@@ -29,7 +29,7 @@ export function Controlled() {
       <Description>
         {value().length > 0 ? (
           <>
-            Value: {value()} ({value().length}/6) •{" "}
+            Value: {value()} ({value().length}/6){" "}
             <button class="font-medium text-foreground underline" onClick={() => value.set("")}>
               Clear
             </button>

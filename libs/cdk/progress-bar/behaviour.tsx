@@ -81,6 +81,8 @@ export interface ProgressBarAria {
   progressBarProps: ProgressBarAttrs;
   /** Props for the progress bar's visual label element (if any). */
   labelProps: { id?: string };
+  /** The text of a value on the way, by its percentage: for what counts up to the value. Undefined when `valueLabel` says something else. */
+  textAt: (percentage: number) => string | undefined;
 }
 
 /** The resolved range of `props`: `[value (clamped), minValue, maxValue]`. */
@@ -110,13 +112,24 @@ export function progressBarProps(props: AriaProgressBarProps, locale: string = u
     if (isIndeterminate()) return undefined;
     const valueLabel = read(props.valueLabel);
     if (valueLabel) return valueLabel;
-    const [value, minValue, maxValue] = rangeOf(props);
+    return textOf(rangeOf(props)[0]);
+  };
+  const textOf = (value: number): string => {
+    const [, minValue, maxValue] = rangeOf(props);
     const range = maxValue - minValue;
     const percentage = range === 0 ? 0 : (value - minValue) / range;
     const formatOptions: NumberFormatOptions = read(props.formatOptions) ?? { style: "percent" };
     // Created per read (the Intl formatter is cached per locale + options): a captured NumberFormatter
     // instance would not serialize into the resumable accessor.
     return new NumberFormatter(locale, formatOptions).format(formatOptions.style === "percent" ? percentage : value);
+  };
+
+  const textAt = (percentage: number): string | undefined => {
+    if (read(props.valueLabel)) return undefined;
+    const [value, minValue, maxValue] = rangeOf(props);
+    // No more decimals on the way than the value has at the end.
+    const decimals = String(value).split(".")[1]?.length ?? 0;
+    return textOf(Number((minValue + ((maxValue - minValue) * percentage) / 100).toFixed(decimals)));
   };
 
   const barProps: ProgressBarAttrs = {
@@ -129,7 +142,7 @@ export function progressBarProps(props: AriaProgressBarProps, locale: string = u
   };
   if (props["aria-describedby"]) barProps["aria-describedby"] = props["aria-describedby"];
   if (props["aria-details"]) barProps["aria-details"] = props["aria-details"];
-  return { progressBarProps: barProps, labelProps: { id: labelProps.id } };
+  return { progressBarProps: barProps, labelProps: { id: labelProps.id }, textAt };
 }
 
 /** RAC ProgressBar / Meter render value: the value as a percentage (0–100) of the range; 0 for an empty range. */

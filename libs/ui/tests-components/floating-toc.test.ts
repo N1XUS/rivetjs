@@ -30,3 +30,49 @@ test("floating toc: cold hover open, item press, press mode", async () => {
   await page.waitForSelector("#toc-press-content", { state: "detached" });
   await page.close();
 });
+
+test("floating toc: the box and the rows of a Dropdown, one mark that follows the pointer", async () => {
+  const page = await s.browser.newPage({ viewport: { width: 1000, height: 900 }, reducedMotion: "reduce" });
+  const look = (panel: string, list: string, row: string) =>
+    page.evaluate(
+      ([p, l, r]) => {
+        const [box, rows, item] = [p, l, r].map((selector) => getComputedStyle(document.querySelector(selector!)!));
+        return {
+          corner: box!.borderTopLeftRadius,
+          shadow: box!.boxShadow,
+          padding: rows!.paddingTop,
+          gap: rows!.rowGap,
+          rowCorner: item!.borderTopLeftRadius,
+          rowHeight: document.querySelector<HTMLElement>(r!)!.offsetHeight,
+          rowStart: item!.paddingInlineStart,
+          rowEnd: item!.paddingInlineEnd,
+          font: item!.fontSize,
+        };
+      },
+      [panel, list, row] as const,
+    );
+  await page.goto(s.origin + "/visual/dropdown", { waitUntil: "networkidle" });
+  await page.click("button");
+  await page.waitForSelector(".dropdown__popover .menu-item");
+  const dropdown = await look(".dropdown__popover", ".dropdown__menu", ".menu-item");
+  await page.goto(s.origin + "/floating-toc", { waitUntil: "networkidle" });
+  await page.click("#toc-press");
+  await page.waitForSelector("#toc-press-content .floating-toc__item");
+  assert.deepEqual(await look(".floating-toc__content", ".floating-toc__list", ".floating-toc__item"), dropdown);
+  const marked = () =>
+    page.evaluate(() => {
+      const list = document.querySelector<HTMLElement>(".floating-toc__list")!;
+      const row = list.querySelector<HTMLElement>(".floating-toc__item:hover")!;
+      const mark = getComputedStyle(list, "::before");
+      return { on: list.dataset.rowMark, off: Math.abs(parseFloat(mark.top) - row.offsetTop), own: getComputedStyle(row).backgroundColor };
+    });
+  for (const row of [0, 2]) {
+    await page.locator("#toc-press-content .floating-toc__item").nth(row).hover();
+    await page.waitForTimeout(250);
+    const mark = await marked();
+    assert.equal(mark.on, "on");
+    assert.ok(mark.off <= 1, `mark ${mark.off} px off row ${row}`);
+    assert.equal(mark.own, "rgba(0, 0, 0, 0)");
+  }
+  await page.close();
+});

@@ -123,7 +123,7 @@ test("combo-box (upstream): exposes data-slots and BEM block", async () => {
   assert.ok(group.contains(input()) && group.contains(trigger()));
   assert.ok(q('[data-slot="combo-box-trigger-default-icon"]'));
   assert.equal(input().getAttribute("data-slot"), "input");
-  assert.equal(input().className, "input input--primary");
+  assert.equal(input().className, "input");
   r.unmount();
 });
 

@@ -1,5 +1,11 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/search-field/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-import { SearchFieldClearButton, SearchFieldGroup, SearchFieldInput, SearchFieldRoot, SearchFieldSearchIcon } from "./search-field.tsx";
+import {
+  SearchFieldClearButton,
+  SearchFieldGroup,
+  SearchFieldInput,
+  SearchFieldRoot,
+  SearchFieldSearchIcon,
+} from "./search-field.tsx";
 import type {
   SearchFieldClearButtonProps,
   SearchFieldGroupProps,
@@ -8,9 +14,7 @@ import type {
   SearchFieldSearchIconProps,
 } from "./search-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A field for a search, with a glass before the words and a button that clears them. */
 export const SearchField = Object.assign(SearchFieldRoot, {
   Root: SearchFieldRoot,
   Group: SearchFieldGroup,
@@ -19,6 +23,7 @@ export const SearchField = Object.assign(SearchFieldRoot, {
   ClearButton: SearchFieldClearButton,
 });
 
+/** The props of all parts by name, such as `SearchField["InputProps"]`. */
 export type SearchField = {
   Props: SearchFieldRootProps;
   RootProps: SearchFieldRootProps;
@@ -28,9 +33,6 @@ export type SearchField = {
   ClearButtonProps: SearchFieldClearButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { SearchFieldClearButton, SearchFieldGroup, SearchFieldInput, SearchFieldRoot, SearchFieldSearchIcon };
 
 export type {
@@ -42,9 +44,6 @@ export type {
   SearchFieldClearButtonProps,
 } from "./search-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { searchFieldVariants } from "../../../styles/src/components/search-field/index.ts";
 
 export type { SearchFieldVariants } from "../../../styles/src/components/search-field/index.ts";

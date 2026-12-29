@@ -93,6 +93,27 @@
   @apply absolute inset-0 flex items-stretch;
 }
 
+/* `cqw` of a tooltip = the plot. The categories run from left to right in every language, like the line and the labels below. */
+.chart__bars,
+.chart__slots {
+  container-type: inline-size;
+
+  .chart:not(.chart--horizontal) & {
+    direction: ltr;
+  }
+
+  &:is(:hover, :focus-within) {
+    @apply z-10;
+  }
+}
+
+/* Only what the tooltip says is read from right to left, not its place beside the point. */
+.chart__tooltip > * {
+  @variant rtl {
+    direction: rtl;
+  }
+}
+
 .chart__bar-group {
   @apply relative flex min-w-0 flex-1 items-end justify-center gap-[3px] px-0.5 outline-none;
 }
@@ -149,9 +170,16 @@
     opacity var(--motion-state-duration) var(--motion-state-ease),
     display var(--motion-state-duration) allow-discrete;
   box-shadow: var(--overlay-shadow);
+  /* Beside the point, on the side with more room (`data-side`). `--chart-x`: the point in % of the plot. A tooltip wider than that room
+     moves over the point, up to 12 px past the plot: that much is around it on any page. */
+  --_room: calc((100 - var(--chart-x, 0)) * 1cqw);
+  --_way: 1;
   inset-inline-start: calc(var(--chart-anchor, 50%) + 10px);
+  translate: calc(var(--_way) * min(0px, var(--_room) + 2px - 100%)) var(--_y, 0);
 
   [data-side="start"] > & {
+    --_room: calc(var(--chart-x, 100) * 1cqw);
+    --_way: -1;
     inset-inline-start: auto;
     inset-inline-end: calc(100% - var(--chart-anchor, 50%) + 10px);
   }
@@ -206,8 +234,17 @@
 .chart__x-label {
   @apply absolute top-2 -translate-x-1/2 whitespace-nowrap;
 
-  &:dir(rtl) {
+  @variant rtl {
     @apply translate-x-1/2;
+  }
+}
+
+/* The highest value stands at the very end of the plot: its label ends there too, a long one would make a phone page scroll sideways. */
+.chart--horizontal .chart__x-label:last-child {
+  @apply -translate-x-full;
+
+  @variant rtl {
+    @apply translate-x-full;
   }
 }
 
@@ -333,10 +370,11 @@
 
 .chart__anchor {
   @apply pointer-events-none absolute size-0;
+  direction: ltr;
 
   > .chart__tooltip {
+    --_y: -50%;
     top: 0;
-    translate: 0 -50%;
   }
 }
 
@@ -403,7 +441,7 @@
   }
 
   .chart__grid-line {
-    @apply inset-x-auto inset-y-0 border-t-0 border-s border-dashed;
+    @apply inset-x-auto inset-y-0 -ms-px border-t-0 border-s border-dashed;
 
     &[data-baseline] {
       @apply border-solid;
@@ -435,8 +473,18 @@
   }
 
   .chart__bar-group > .chart__tooltip {
+    --_y: -50%;
     top: 50%;
-    translate: 0 -50%;
+
+    @variant rtl {
+      --_way: -1;
+    }
+  }
+
+  .chart__bar-group[data-side="start"] > .chart__tooltip {
+    @variant rtl {
+      --_way: 1;
+    }
   }
 }
 

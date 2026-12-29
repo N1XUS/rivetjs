@@ -12,7 +12,7 @@ export function Colors() {
     <div class="flex flex-col items-start gap-3">
       <TextShimmer class="text-sm text-muted">Searching the web…</TextShimmer>
       <TextShimmer class="text-base font-medium text-accent">Drafting a plan</TextShimmer>
-      <TextShimmer class="text-lg font-semibold text-success" isActive={() => active()}>
+      <TextShimmer class="text-lg font-semibold text-success-soft-foreground" isActive={() => active()}>
         Running tests
       </TextShimmer>
       <Button id="shimmer-toggle" size="sm" variant="secondary" onPress={() => active.set(!active())}>

@@ -8,70 +8,70 @@ export function Disabled() {
   return (
     <div class="flex w-full flex-col items-center gap-8">
       <div class="w-full max-w-md space-y-2">
-        <h3 class="text-sm font-medium text-muted">Entire accordion disabled</h3>
+        <h3 class="text-sm font-medium text-muted">All items disabled</h3>
         <Accordion isDisabled class="w-full max-w-md">
           <Accordion.Item>
             <Accordion.Heading>
               <Accordion.Trigger>
-                Disabled Item 1
+                Change the delivery address
                 <Accordion.Indicator />
               </Accordion.Trigger>
             </Accordion.Heading>
             <Accordion.Panel>
-              <Accordion.Body>This content cannot be accessed when the accordion is disabled.</Accordion.Body>
+              <Accordion.Body>This is no longer possible once the parcel is on its way.</Accordion.Body>
             </Accordion.Panel>
           </Accordion.Item>
 
           <Accordion.Item>
             <Accordion.Heading>
               <Accordion.Trigger>
-                Disabled Item 2
+                Cancel the order
                 <Accordion.Indicator />
               </Accordion.Trigger>
             </Accordion.Heading>
             <Accordion.Panel>
-              <Accordion.Body>This content cannot be accessed when the accordion is disabled.</Accordion.Body>
+              <Accordion.Body>This is no longer possible once the parcel is on its way.</Accordion.Body>
             </Accordion.Panel>
           </Accordion.Item>
         </Accordion>
       </div>
 
       <div class="w-full max-w-md space-y-2">
-        <h3 class="text-sm font-medium text-muted">Individual items disabled</h3>
+        <h3 class="text-sm font-medium text-muted">One item disabled</h3>
         <Accordion class="w-full max-w-md">
           <Accordion.Item>
             <Accordion.Heading>
               <Accordion.Trigger>
-                Active Item
+                Where is my parcel?
                 <Accordion.Indicator />
               </Accordion.Trigger>
             </Accordion.Heading>
             <Accordion.Panel>
-              <Accordion.Body>This item is active and can be toggled normally.</Accordion.Body>
+              <Accordion.Body>It left the warehouse on Tuesday and arrives on Thursday.</Accordion.Body>
             </Accordion.Panel>
           </Accordion.Item>
 
           <Accordion.Item isDisabled>
             <Accordion.Heading>
               <Accordion.Trigger>
-                Disabled Item
+                Change the delivery address
                 <Accordion.Indicator />
               </Accordion.Trigger>
             </Accordion.Heading>
             <Accordion.Panel>
-              <Accordion.Body>This content cannot be accessed when the item is disabled.</Accordion.Body>
+              <Accordion.Body>This is no longer possible once the parcel is on its way.</Accordion.Body>
             </Accordion.Panel>
           </Accordion.Item>
 
           <Accordion.Item>
             <Accordion.Heading>
               <Accordion.Trigger>
-                Another Active Item
+                How do I send something back?
                 <Accordion.Indicator />
               </Accordion.Trigger>
             </Accordion.Heading>
             <Accordion.Panel>
-              <Accordion.Body>This item is also active and can be toggled.</Accordion.Body>
+              <Accordion.Body>Use the label in the box. You have 30 days.</Accordion.Body>
             </Accordion.Panel>
           </Accordion.Item>
         </Accordion>

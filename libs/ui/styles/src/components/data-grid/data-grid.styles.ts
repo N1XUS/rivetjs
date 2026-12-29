@@ -4,8 +4,8 @@
 // `data-grid*` BEM classes (`styles/components/data-grid.css`).
 // Rivet: the stylesheets of the classes these slots compose (TWEAKS.md TW-122), in components/index.css order.
 import "../../../out/table.css";
-import "../../../out/data-grid.css";
 import "../../../out/checkbox.css";
+import "../../../out/data-grid.css";
 import type {VariantProps} from "tailwind-variants";
 
 import {tv} from "../../utils/tv.ts";

@@ -47,7 +47,7 @@ export function Form() {
         </Switch>
       </SwitchGroup>
       <Button class="mt-4" size="sm" type="submit" variant="primary">
-        Submit
+        Save
       </Button>
     </form>
   );

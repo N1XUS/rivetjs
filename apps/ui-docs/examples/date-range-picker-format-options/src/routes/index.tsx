@@ -50,9 +50,9 @@ function PopoverTimes(props: { state: DateRangePickerState; formats: Formats }) 
   return (
     <div class="flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <Label>Start Time</Label>
+        <Label>Start time</Label>
         <TimeField
-          aria-label="Start Time"
+          aria-label="Start time"
           granularity={granularity}
           hideTimeZone={formats.hideTimeZone}
           hourCycle={formats.hourCycle}
@@ -67,9 +67,9 @@ function PopoverTimes(props: { state: DateRangePickerState; formats: Formats }) 
         </TimeField>
       </div>
       <div class="flex items-center justify-between">
-        <Label>End Time</Label>
+        <Label>End time</Label>
         <TimeField
-          aria-label="End Time"
+          aria-label="End time"
           granularity={granularity}
           hideTimeZone={formats.hideTimeZone}
           hourCycle={formats.hourCycle}
@@ -105,7 +105,7 @@ export function FormatOptions() {
       <Show keyed when={formats()}>
         {(f) => (
           <DateRangePicker
-            class="w-max min-w-80"
+            class="w-max max-w-full min-w-80"
             defaultValue={
               f().granularity === "day"
                 ? { end: parseDate("2025-02-10").toString(), start: parseDate("2025-02-03").toString() }
@@ -172,7 +172,7 @@ export function FormatOptions() {
 
       <Separator class="my-5" />
 
-      <Label class="text-xs font-medium text-muted">Format Options</Label>
+      <Label class="text-xs font-medium text-muted">Format options</Label>
 
       {/* Rivet: uncontrolled Selects (`defaultValue` + `onChange`) feed the format signal (upstream: useState values). */}
       <div class="flex flex-wrap gap-4">
@@ -223,7 +223,7 @@ export function FormatOptions() {
         </div>
       </div>
 
-      <div class="flex min-w-[529px] flex-col gap-2">
+      <div class="flex flex-col gap-2 md:min-w-[529px]">
         <Switch onChange={(isSelected: boolean) => update({ hideTimeZone: isSelected })}>
           <Switch.Content>
             <Switch.Control>

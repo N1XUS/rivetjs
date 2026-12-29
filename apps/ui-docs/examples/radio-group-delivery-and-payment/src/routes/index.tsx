@@ -28,7 +28,7 @@ export function DeliveryAndPayment() {
     {
       description: "1 business day",
       price: "$25.00",
-      title: "Super Fast",
+      title: "Super fast",
       value: "super-fast",
     },
   ];
@@ -72,7 +72,7 @@ export function DeliveryAndPayment() {
           <div class="grid gap-x-4 md:grid-cols-3">
             {deliveryOptions.map((option) => (
               <Radio value={option.value}>
-                <Radio.Content class="group relative flex w-full flex-col gap-6 rounded-xl border border-transparent bg-surface px-5 py-4 transition-all data-[selected=true]:border-accent data-[selected=true]:bg-accent/10 data-[focus-visible=true]:border-accent data-[focus-visible=true]:bg-accent/10">
+                <Radio.Content class="group relative flex w-full flex-col gap-6 rounded-xl border border-transparent bg-surface px-5 py-4 transition-colors data-[selected=true]:border-accent data-[selected=true]:bg-accent/10 data-[focus-visible=true]:border-accent data-[focus-visible=true]:bg-accent/10">
                   <Radio.Control class="absolute end-4 top-3 size-5">
                     <Radio.Indicator />
                   </Radio.Control>
@@ -80,7 +80,7 @@ export function DeliveryAndPayment() {
                     <span>{option.title}</span>
                     <Description>{option.description}</Description>
                   </div>
-                  <span class="text-sm font-semibold">{option.price}</span>
+                  <span class="text-sm font-semibold tabular-nums">{option.price}</span>
                 </Radio.Content>
               </Radio>
             ))}
@@ -95,7 +95,7 @@ export function DeliveryAndPayment() {
           <div class="grid gap-x-4 md:grid-cols-2">
             {paymentOptions.map((option) => (
               <Radio value={option.value}>
-                <Radio.Content class="group relative flex w-full flex-row items-start justify-start gap-4 rounded-xl border border-transparent bg-surface px-5 py-4 transition-all data-[selected=true]:border-accent data-[selected=true]:bg-accent/10">
+                <Radio.Content class="group relative flex w-full flex-row items-start justify-start gap-4 rounded-xl border border-transparent bg-surface px-5 py-4 transition-colors data-[selected=true]:border-accent data-[selected=true]:bg-accent/10">
                   <Radio.Control class="absolute end-4 top-3 size-5">
                     <Radio.Indicator />
                   </Radio.Control>

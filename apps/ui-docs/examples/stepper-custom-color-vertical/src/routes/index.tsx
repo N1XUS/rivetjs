@@ -17,7 +17,7 @@ export function StepperCustomColorVertical() {
       aria-label="Release"
       orientation="vertical"
       defaultStep={2}
-      class="w-72 [--stepper-active-color:var(--warning)] [--stepper-complete-color:var(--warning)] [--stepper-complete-fg:var(--warning-foreground)]"
+      class="w-72 [--stepper-active-color:var(--warning-soft-foreground)] [--stepper-complete-color:var(--warning)] [--stepper-complete-fg:var(--warning-foreground)]"
     >
       {steps.map((item) => (
         <Stepper.Step>

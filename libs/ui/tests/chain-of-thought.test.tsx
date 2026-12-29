@@ -1,5 +1,4 @@
-// DOM-target suite (happy-dom): `ChainOfThought` (Rivet-authored; feature set inspired by HeroUI Pro's public
-// ChainOfThought docs): exports, trigger toggles the panel, `isStreaming` accessor → `data-streaming`, step statuses (live `status`).
+// `ChainOfThought` in happy-dom: folding by hand and by itself, live words, seconds and statuses.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { installOverlayDom } from "./install-overlay-dom.ts";
@@ -44,10 +43,12 @@ test("chain-of-thought: toggle + streaming", async () => {
   const root = r.container.querySelector("[data-chain-of-thought]")!;
   assert.equal(root.getAttribute("data-streaming"), "true");
   const trigger = r.container.querySelector("[data-slot=chain-of-thought-trigger]") as HTMLElement;
+  assert.equal(trigger.getAttribute("aria-expanded"), "true", "open while it goes on");
+  press(trigger);
+  await flush();
   assert.equal(trigger.getAttribute("aria-expanded"), "false");
   press(trigger);
   await flush();
-  assert.equal(trigger.getAttribute("aria-expanded"), "true");
   streaming.set(false);
   await flush();
   assert.equal(root.getAttribute("data-streaming"), null);
@@ -55,7 +56,7 @@ test("chain-of-thought: toggle + streaming", async () => {
   r.unmount();
 });
 
-test("chain-of-thought: a step's status is live (attribute + status icon follow a signal)", async () => {
+test("chain-of-thought: a step's status is live (attribute and mark follow a signal)", async () => {
   const done = signal(0);
   const r = render(() => (
     <ChainOfThought defaultExpanded>
@@ -69,17 +70,56 @@ test("chain-of-thought: a step's status is live (attribute + status icon follow 
     </ChainOfThought>
   ));
   const step = (id: string) => r.container.querySelector(`#${id}`)!;
-  const icon = (id: string) => step(id).querySelector("svg")!.innerHTML;
+  const mark = (id: string) => step(id).querySelector(".run-mark")!.getAttribute("data-status");
   assert.equal(step("s0").getAttribute("data-status"), "active");
   assert.equal(step("s1").getAttribute("data-status"), "pending");
-  const pendingIcon = icon("s1");
+  assert.equal(mark("s1"), "pending");
   done.set(1);
   await flush();
   assert.equal(step("s0").getAttribute("data-status"), "complete");
   assert.equal(step("s1").getAttribute("data-status"), "active");
-  assert.notEqual(icon("s1"), pendingIcon);
+  assert.equal(mark("s0"), "done");
+  assert.equal(mark("s1"), "running");
   done.set(2);
   await flush();
   assert.equal(step("s1").getAttribute("data-status"), "complete");
+  r.unmount();
+});
+
+test("chain-of-thought: folds after its end, unless somebody has pressed it; words and seconds are live", async () => {
+  const streaming = signal(false);
+  const time = signal(900);
+  const changes: boolean[] = [];
+  const r = render(() => (
+    <ChainOfThought isStreaming={streaming} onExpandedChange={(isOpen) => changes.push(isOpen)}>
+      <ChainOfThought.Trigger label={streaming() ? "Thinking" : "Found it in"} duration={time()} />
+      <ChainOfThought.Content>
+        <ChainOfThought.Steps>
+          <ChainOfThought.Step label="Search" detail={streaming() ? "Searching" : "12 found"} />
+        </ChainOfThought.Steps>
+      </ChainOfThought.Content>
+    </ChainOfThought>
+  ));
+  const trigger = r.container.querySelector("[data-slot=chain-of-thought-trigger]") as HTMLElement;
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  assert.equal(trigger.querySelector("[data-slot=chain-of-thought-duration]")!.textContent, "", "less than a second is not worth a number");
+  streaming.set(true);
+  await flush();
+  assert.equal(trigger.getAttribute("aria-expanded"), "true");
+  time.set(72_400);
+  streaming.set(false);
+  await flush();
+  assert.match(trigger.querySelector("[data-slot=chain-of-thought-duration]")!.textContent!, /1 min 12 s/);
+  assert.equal(r.container.querySelector("[data-words='12 found']") !== null, true);
+  await wait(1500);
+  assert.equal(trigger.getAttribute("aria-expanded"), "false");
+  streaming.set(true);
+  await flush();
+  press(trigger);
+  press(trigger);
+  streaming.set(false);
+  await wait(1500);
+  assert.equal(trigger.getAttribute("aria-expanded"), "true", "somebody reads it");
+  assert.deepEqual(changes, [true, false, true, false, true]);
   r.unmount();
 });

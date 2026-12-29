@@ -44,22 +44,43 @@ The default role is the neutral fill for everything that should not draw attenti
 
 | Token                   | Value                                                                   |
 | ----------------------- | ----------------------------------------------------------------------- |
-| `--default`             | `oklch(94% 0.001 286.375)`                                              |
+| `--default`             | the grey of the ground, see below                                       |
 | `--color-default-hover` | `color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%)` |
+| `--color-default-inner` | one step on, for a track or a button inside a grey thing                |
+| `--color-default-muted` | quiet text on a grey thing                                              |
 | `--default-foreground`  | `var(--eclipse)`                                                        |
+
+### Grounds
+
+One fixed grey reads well on one background only. So every ground hands down its own `--default`, and what stands on it follows: a switch on a white card and the same switch on the page keep the same distance to what is behind them (about 1.19 : 1 in light, 1.27 : 1 in dark).
+
+| Ground                                        | Token                               | Light   | Dark    |
+| --------------------------------------------- | ----------------------------------- | ------- | ------- |
+| Page (`bg-background`)                        | `--default-on-background`           | `91.5%` | `27.4%` |
+| `bg-background-secondary`                     | `--default-on-background-secondary` | `88.3%` | `27.4%` |
+| `bg-surface`, `bg-overlay`                    | `--default-on-surface`              | `94%`   | `29.5%` |
+| `bg-surface-secondary`                        | `--default-on-secondary`            | `89.5%` | `32.5%` |
+| `bg-surface-tertiary`                         | `--default-on-tertiary`             | `87.9%` | `34%`   |
+| Inside a grey thing (`--color-default-inner`) | `--default-step`, share of the text | `7.8%`  | `9.2%`  |
+
+- The classes above work on any element of your app, not only on `Card` or `Surface`. A background of your own hands nothing down: add `ground-surface`, `ground-secondary`, `ground-tertiary` or `ground-background` beside it.
+- Text fields follow too: grey without a shadow on a white surface, white on the page and on grey surfaces. `variant="primary"` or `"secondary"` fixes the look.
+- A theme that changes `--default` changes the other tokens of the table with it, or its surfaces keep the greys of the base theme. `deriveTheme` and the [theme builder](/themes/) write all of them.
 
 ## Success
 
-Status colors carry meaning, so use each one only for its state. Success marks a positive outcome: a saved form, a passed check, a completed step.
+Status colors carry meaning, so use each one only for its state. Success marks a positive outcome: a saved form, a passed check, a completed step. A solid green with a white tick or white words on it is `success-strong`: the plain `success` is too light to carry white.
 
-| Token                             | Value                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| `--success`                       | `oklch(0.7329 0.1935 150.81)`                                            |
-| `--color-success-hover`           | `color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%)` |
-| `--success-foreground`            | `var(--eclipse)`                                                         |
-| `--color-success-soft`            | `color-mix(in oklab, var(--success) 15%, transparent)`                   |
-| `--color-success-soft-hover`      | `color-mix(in oklab, var(--success) 20%, transparent)`                   |
-| `--color-success-soft-foreground` | `color-mix(in oklab, var(--success) 80%, var(--foreground) 60%)`         |
+| Token                               | Value                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| `--success`                         | `oklch(0.7329 0.1935 150.81)`                                            |
+| `--color-success-hover`             | `color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%)` |
+| `--success-foreground`              | `var(--eclipse)`                                                         |
+| `--color-success-strong`            | `oklch(from var(--success) min(l, 0.54) min(c, 0.145) h)`                |
+| `--color-success-strong-foreground` | `white`                                                                  |
+| `--color-success-soft`              | `color-mix(in oklab, var(--success) 15%, transparent)`                   |
+| `--color-success-soft-hover`        | `color-mix(in oklab, var(--success) 20%, transparent)`                   |
+| `--color-success-soft-foreground`   | `color-mix(in oklab, var(--success) 80%, var(--foreground) 60%)`         |
 
 ## Warning
 
@@ -97,7 +118,7 @@ Foreground tokens color text and icons. Use the token rather than a fixed color 
 | ---------- | -------------- | ----------------------------- | ----------------------------- |
 | Foreground | `--foreground` | `var(--eclipse)`              | `var(--snow)`                 |
 | Muted      | `--muted`      | `oklch(0.5517 0.0138 285.94)` | `oklch(70.5% 0.015 286.067)`  |
-| Segment    | `--segment`    | `var(--white)`                | `oklch(0.3964 0.01 285.93)`   |
+| Segment    | `--segment`    | `var(--white)`                | `oklch(100% 0 0 / 0.145)`     |
 | Overlay    | `--overlay`    | `var(--white)`                | `oklch(0.2103 0.0059 285.89)` |
 | Link       | `--link`       | `var(--foreground)`           | `var(--foreground)`           |
 
@@ -162,7 +183,7 @@ Utility roles that do not fit the groups above:
 | Border   | `--border`   | `oklch(90% 0.004 286.32)` | `oklch(28% 0.006 286.033)`    |
 | Backdrop | `--backdrop` | `rgba(0, 0, 0, 0.5)`      | `rgba(0, 0, 0, 0.6)`          |
 | Overlay  | `--overlay`  | `var(--white)`            | `oklch(0.2103 0.0059 285.89)` |
-| Segment  | `--segment`  | `var(--white)`            | `oklch(0.3964 0.01 285.93)`   |
+| Segment  | `--segment`  | `var(--white)`            | `oklch(100% 0 0 / 0.145)`     |
 | Focus    | `--focus`    | `var(--accent)`           | `var(--accent)`               |
 
 `--border` has two stronger levels, `--border-secondary` and `--border-tertiary` (mixes of `--surface` with 22% and 34% `--surface-foreground`).
@@ -269,7 +290,13 @@ The light and dark blocks each set the base colors first and then the **Calculat
     --surface: var(--white);
     --overlay: var(--white);
     --muted: oklch(0.5517 0.0138 285.94);
-    --default: oklch(94% 0.001 286.375);
+    --default: oklch(91.5% 0.001 286.375);
+    --default-on-background: oklch(91.5% 0.001 286.375);
+    --default-on-background-secondary: oklch(88.3% 0.001 286.375);
+    --default-on-surface: oklch(94% 0.001 286.375);
+    --default-on-secondary: oklch(89.5% 0.001 286.375);
+    --default-on-tertiary: oklch(87.9% 0.001 286.375);
+    --default-step: 7.8%;
     --field-background: var(--white);
     --warning: oklch(0.7819 0.1585 72.33);
     --danger: oklch(0.6532 0.2328 25.74);
@@ -294,6 +321,12 @@ The light and dark blocks each set the base colors first and then the **Calculat
     --overlay: oklch(0.2103 0.0059 285.89);
     --muted: oklch(70.5% 0.015 286.067);
     --default: oklch(27.4% 0.006 286.033);
+    --default-on-background: oklch(27.4% 0.006 286.033);
+    --default-on-background-secondary: oklch(27.4% 0.006 286.033);
+    --default-on-surface: oklch(29.5% 0.006 286.033);
+    --default-on-secondary: oklch(32.5% 0.006 286.033);
+    --default-on-tertiary: oklch(34% 0.006 286.033);
+    --default-step: 9.2%;
     --field-background: oklch(0.2103 0.0059 285.89);
     --warning: oklch(0.8203 0.1388 76.34);
     --danger: oklch(0.594 0.1967 24.63);

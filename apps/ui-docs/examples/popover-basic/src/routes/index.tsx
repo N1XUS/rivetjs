@@ -9,9 +9,9 @@ export function PopoverBasic() {
   return (
     <div class="flex items-center gap-4">
       <Popover>
-        <Button>Click me</Button>
-        <Popover.Content class="max-w-64" title="Popover Title">
-          <p class="mt-2 text-sm text-muted">This is the popover content. You can put any content here.</p>
+        <Button>Opening hours</Button>
+        <Popover.Content class="max-w-64" title="Opening hours">
+          <p class="mt-2 text-sm text-muted">Tuesday to Sunday, 10:00 to 18:00. Closed on Monday.</p>
         </Popover.Content>
       </Popover>
     </div>

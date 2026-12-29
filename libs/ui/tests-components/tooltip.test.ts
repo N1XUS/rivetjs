@@ -94,3 +94,71 @@ test("tooltip: Tooltip.Trigger opens on hover and on keyboard focus", () =>
     await page.waitForFunction(() => document.activeElement?.id === "tt-trigger");
     await page.waitForSelector("#tt-trigger-tip");
   }));
+
+/** Every look at a tooltip from its first frame on: opacity, whether it lies in the boxes of its motion. */
+const record = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const seen: { opacity: number; isMoving: boolean }[] = ((window as never as { seen: unknown }).seen = []);
+    const look = () => {
+      const tip = document.getElementById(id);
+      if (tip)
+        seen.push({
+          opacity: Number(getComputedStyle(tip).opacity),
+          isMoving: !!tip.closest("[data-panel-frame]") || !!tip.querySelector("[data-panel-frame]"),
+        });
+      requestAnimationFrame(look);
+    };
+    look();
+  }, id);
+const seenOf = (page: Page) => page.evaluate(() => (window as never as { seen: { opacity: number; isMoving: boolean }[] }).seen);
+
+test("tooltip: the code of its motion comes with the first hover, and that tooltip already moves", () =>
+  onPage(async (page) => {
+    const files: string[] = [];
+    await page.goto(s.origin + "/tooltip-cold", { waitUntil: "networkidle" });
+    page.on("request", (request) => void (request.resourceType() === "script" && files.push(request.url())));
+    await record(page, "tc-hover-tip");
+    await page.hover("#tc-hover");
+    await page.waitForSelector("#tc-hover-tip");
+    await page.waitForTimeout(500);
+    const seen = await seenOf(page);
+    // How much: `scripts/size-report/frames.mjs`.
+    assert.ok(files.length > 0, "nothing of it was there before");
+    assert.ok(
+      seen.some((look) => look.isMoving),
+      "moves",
+    );
+    assert.equal(seen.at(-1)!.opacity, 1);
+    assert.equal(await page.$eval("#tc-hover-tip", (tip) => (tip as HTMLElement).style.opacity), "");
+  }));
+
+test("tooltip: on a slow network it fades instead, and one that closes before it was seen never flashes", () =>
+  onPage(async (page) => {
+    await page.goto(s.origin + "/tooltip-cold", { waitUntil: "networkidle" });
+    await page.route("**/*.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await route.continue().catch(() => {});
+    });
+    await record(page, "tc-hover-tip");
+    await page.hover("#tc-hover");
+    await page.waitForFunction(() => Number(getComputedStyle(document.getElementById("tc-hover-tip") ?? document.body).opacity) === 0);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#tc-hover-tip", { state: "detached" });
+    assert.ok(
+      (await seenOf(page)).every((look) => look.opacity === 0),
+      "never seen",
+    );
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(100);
+    await page.hover("#tc-hover");
+    await page.waitForSelector("#tc-hover-tip");
+    await page.waitForTimeout(400);
+    const seen = await seenOf(page);
+    assert.deepEqual(seen.at(-1), { opacity: 1, isMoving: false });
+    assert.ok(
+      seen.some((look) => look.opacity > 0 && look.opacity < 1),
+      "fades",
+    );
+    await page.mouse.move(5, 5);
+    await page.waitForSelector("#tc-hover-tip", { state: "detached" });
+  }));

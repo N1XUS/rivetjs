@@ -1,11 +1,13 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/color-slider/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`.
 import { ColorSliderOutput, ColorSliderRoot, ColorSliderThumb, ColorSliderTrack } from "./color-slider.tsx";
-import type { ColorSliderOutputProps, ColorSliderRootProps, ColorSliderThumbProps, ColorSliderTrackProps } from "./color-slider.tsx";
+import type {
+  ColorSliderOutputProps,
+  ColorSliderRootProps,
+  ColorSliderThumbProps,
+  ColorSliderTrackProps,
+} from "./color-slider.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A slider that changes one channel of a color, such as its hue or how opaque it is. */
 export const ColorSlider = Object.assign(ColorSliderRoot, {
   Root: ColorSliderRoot,
   Output: ColorSliderOutput,
@@ -13,6 +15,7 @@ export const ColorSlider = Object.assign(ColorSliderRoot, {
   Thumb: ColorSliderThumb,
 });
 
+/** The props of all parts by name, such as `ColorSlider["TrackProps"]`. */
 export type ColorSlider = {
   Props: ColorSliderRootProps;
   RootProps: ColorSliderRootProps;
@@ -21,9 +24,6 @@ export type ColorSlider = {
   ThumbProps: ColorSliderThumbProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { ColorSliderRoot, ColorSliderOutput, ColorSliderTrack, ColorSliderThumb };
 
 export type {
@@ -32,7 +32,6 @@ export type {
   ColorSliderOutputProps,
   ColorSliderTrackProps,
   ColorSliderThumbProps,
-  // Channel types for type-safe usage
   HSLChannel,
   HSBChannel,
   RGBChannel,
@@ -41,9 +40,6 @@ export type {
   ColorSliderChannelProps,
 } from "./color-slider.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { colorSliderVariants } from "../../../styles/src/components/color-slider/index.ts";
 
 export type { ColorSliderVariants } from "../../../styles/src/components/color-slider/index.ts";

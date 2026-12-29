@@ -11,7 +11,7 @@ export function StepperFreeTrialTimeline() {
   const events = [
     { title: "Today: full access", description: "Every Pro feature unlocks right away.", icon: LockOpen },
     { title: "Day 12: reminder", description: "We email you two days before the trial ends.", icon: Bell },
-    { title: "Day 14: trial ends", description: "You are billed $12 / month. Cancel any time before.", icon: CreditCard },
+    { title: "Day 14: trial ends", description: "You pay $12 a month from then on. Cancel any time before.", icon: CreditCard },
   ];
   return (
     <div class="flex w-96 flex-col gap-6 rounded-3xl bg-surface p-6 shadow-surface">

@@ -85,3 +85,7 @@ Docs site of `@rivetjs/cdk` (headless components + foundations), second site on 
 - [apps/docs/CLAUDE.md](../docs/CLAUDE.md) (main site, same structure), [libs/docs-kit/CLAUDE.md](../../libs/docs-kit/CLAUDE.md), [libs/docs-kit/tools/content/CLAUDE.md](../../libs/docs-kit/tools/content/CLAUDE.md) (Markdown features).
 
 - ID-RESUME (2026-10-27): `content/foundations/ids.md` distinguishes document-unique `createId` / `useId` from keyed `resumedId` roots and describes independent-part adoption. `idSignal` retains generated roots through the same helper. The existing `ids-create-id` example now demonstrates `resumedId` while retaining its URL.
+
+- Voice + effects (2026-12-23): foundations pages `effects`, `voice`, `audio-player`, `mic-selector`, `speech-input`, `approval`, `text-transition`, `relative-time`; live examples `effects-attach` and `effects-own-field`, the styled ones live in ui-docs.
+- Touch (2026-12-23): nav group "Touch", foundations pages `gestures` (base) + one per behaviour module; live examples are the styled ones in ui-docs.
+- Message flight (2026-12-24): section in `foundations/chat.md` + example `chat-message-flight`.

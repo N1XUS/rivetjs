@@ -12,9 +12,9 @@ export function Disabled() {
         <Checkbox.Control>
           <Checkbox.Indicator />
         </Checkbox.Control>
-        Premium Feature
+        Monthly summary
       </Checkbox.Content>
-      <Description>This feature is coming soon</Description>
+      <Description>Part of the Team plan</Description>
     </Checkbox>
   );
 }

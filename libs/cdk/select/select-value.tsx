@@ -18,11 +18,12 @@
 //   (RAC createHideableComponent); the content clears `TextContext` (an item's `<Text slot="description">` must not
 //   take the Select's description id).
 // Deviation (items preset): `selectedItems` are the data items (`{ key, label, textValue, … }`).
-import { createContext } from "@rivetjs/reactivity";
-import { Show } from "@rivetjs/runtime/dom";
+import { createContext, untrack } from "@rivetjs/reactivity";
+import { clientEffect, ref as createRef, Show } from "@rivetjs/runtime/dom";
 import type { Content, Slot } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot, renderSlot } from "@rivetjs/runtime/slot";
 import { listFormatter } from "../i18n/list-formatter.ts";
+import { mergeRefs } from "../interactions/merge-props.tsx";
 import { useContext, contextProps, slottedContext, type ContextValue, type HTMLProps, type RefValue, type StyleObject } from "../slots/index.tsx";
 import { resolveLocale } from "../i18n/index.ts";
 import { formatMessage } from "../_adapters/intl.ts";
@@ -31,6 +32,7 @@ import { selectedItems, type BuiltItem, type Item, type SelectionMode, type Sele
 import { isHiddenPart } from "../collections/hidden.ts";
 import { slotProbing } from "#server";
 import { TextContext } from "../text/index.tsx";
+import type { ValueMotion } from "../value-motion/index.ts";
 import { Provider } from "../slots/index.tsx";
 import { strings } from "./intl.ts";
 
@@ -81,6 +83,8 @@ export interface SelectValueProps extends HTMLProps<"span"> {
   class?: string | ((values: SelectValueRenderProps & { defaultClassName: string | undefined }) => string | undefined);
   style?: StyleObject;
   ref?: RefValue<HTMLSpanElement>;
+  /** Rivet: another value comes with motion: `attachValueMotion` of `@rivetjs/cdk/value-motion`. Read once. */
+  motion?: ValueMotion | undefined;
   /** Content, or a function of the render props (`defaultChildren`: the default content). */
   children?: Content | ((values: SelectValueRenderProps & { defaultChildren: Content | undefined }) => Content);
 }
@@ -151,6 +155,17 @@ function placeholderBranch(text: () => string): () => () => string {
   return () => text;
 }
 
+/**
+ * What a Select says while nothing is chosen, for a value that is drawn by hand: a function when the app gives a live `placeholder`.
+ * Call it while a component inside the Select is made.
+ */
+export function selectPlaceholder(): string | (() => string) {
+  const { placeholder } = (slottedContext(SelectContext) ?? {}) as SelectContextValue;
+  const locale = resolveLocale();
+  // A live `placeholder` (accessor) stays text: the fallback branch binds it (static path: the string, unchanged).
+  return typeof placeholder === "function" ? livePlaceholder(placeholder, locale) : (placeholder ?? formatMessage(strings, locale, "selectPlaceholder"));
+}
+
 /** SelectValue renders the current value of a Select, or a placeholder if no value is selected. */
 export function SelectValue(props: SelectValueProps) {
   // RAC createHideableComponent: nothing in the Select's collection build pass.
@@ -159,14 +174,11 @@ export function SelectValue(props: SelectValueProps) {
   const state = useContext(SelectStateContext)!;
   const select = (slottedContext(SelectContext) ?? {}) as SelectContextValue;
   const locale = resolveLocale();
-  const placeholderProp = select.placeholder;
-  // A live `placeholder` (accessor) stays text: the fallback branch binds it (static path: the string, unchanged).
-  const placeholder =
-    typeof placeholderProp === "function" ? livePlaceholder(placeholderProp, locale) : (placeholderProp ?? formatMessage(strings, locale, "selectPlaceholder"));
+  const placeholder = selectPlaceholder();
   // `Show` calls a function fallback once as its branch: the live one returns the text accessor (a text binding).
   const fallback = typeof placeholder === "function" ? placeholderBranch(placeholder) : placeholder;
   const renderItem = select.renderItem;
-  const { children, class: className, style, ...domProps } = merged as SelectValueProps & Record<string, unknown>;
+  const { children, class: className, style, motion, ...domProps } = merged as SelectValueProps & Record<string, unknown>;
   // RAC parts mode: the items' object values (`item.value ?? null`); items preset: the data items.
   const parts = isParts(state);
   const values: SelectValueRenderProps = {
@@ -184,7 +196,18 @@ export function SelectValue(props: SelectValueProps) {
   // Split at component time (a render function vs content), never in a binding reading signals.
   const fn = typeof children === "function" && !isSlot(children) ? (children as Exclude<SelectValueProps["children"], Content>) : null;
   const content = fn ? null : (children as Content);
-  const r = ref as never;
+  const element = motion ? createRef<HTMLSpanElement>() : undefined;
+  if (motion)
+    clientEffect(
+      () => {
+        const el = element!();
+        if (!el) return;
+        const moving = untrack(() => motion(el));
+        return () => moving.destroy();
+      },
+      { when: "interaction" },
+    );
+  const r = (element ? (ref ? mergeRefs(ref as never, element as never) : element) : ref) as never;
   return (
     <span
       {...domProps}

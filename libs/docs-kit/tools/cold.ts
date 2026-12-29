@@ -68,20 +68,22 @@ export function shard<T>(list: readonly T[], spec: string | undefined): T[] {
   return list.filter((_, at) => at % n === i - 1);
 }
 
-const INPUT_KINDS = ["click", "fill", "press", "key", "dblclick", "rightclick", "contextmenu", "longpress", "hover", "wheel", "drag", "tap"];
+const INPUT_KINDS = ["click", "fill", "press", "key", "dblclick", "rightclick", "contextmenu", "longpress", "hover", "wheel", "drag", "swipe", "tap"];
 const isInput = (step: Step) => INPUT_KINDS.some((kind) => kind in step);
 
 /**
  * Why the steps cannot run in `cell` (null: they can). Touch cells need a first input step a finger can do (click, tap,
- * fill, press, key); a `tap` step needs a touch context (mouse cells skip it outside Chromium, whose CDP tap needs none);
+ * swipe, fill, press, key); a `tap` step needs a touch context (mouse cells skip it outside Chromium, whose CDP tap needs none);
+ * a `swipe` step runs in Chromium only (CDP);
  * Playwright's mobile WebKit has no mouse wheel (touch / phone cells skip `wheel` steps there).
  */
 export function skipReason(steps: readonly Step[], cell: Cell): string | null {
   const first = steps.find(isInput);
   if (!first) return "no input step";
-  if (cell.input !== "mouse" && !("click" in first || "tap" in first || "fill" in first || "press" in first || "key" in first))
+  if (cell.input !== "mouse" && !("click" in first || "tap" in first || "swipe" in first || "fill" in first || "press" in first || "key" in first))
     return `first input ${Object.keys(first)[0]} has no touch form`;
   if (cell.input === "mouse" && cell.engine !== "chromium" && steps.some((step) => "tap" in step)) return "tap step needs a touch context";
+  if (cell.engine !== "chromium" && steps.some((step) => "swipe" in step)) return "swipe step: touch input over CDP, Chromium only";
   if (cell.input !== "mouse" && cell.engine === "webkit" && steps.some((step) => "wheel" in step)) return "wheel step: no mouse wheel in mobile WebKit";
   return null;
 }
@@ -114,6 +116,17 @@ export function cellMatches(pattern: string | undefined, cell: Cell): boolean {
 /** The known red covering `id` in `cell`, if any. */
 export function knownRed(reds: readonly KnownRed[], id: string, cell: Cell): KnownRed | undefined {
   return reds.find((red) => red.id === id && cellMatches(red.cells, cell));
+}
+
+/**
+ * Clipboard init script: a copy stays inside the page, or a run on a developer's machine overwrites what they copied last. A refusal
+ * still works: an example takes `navigator.clipboard` away.
+ */
+function clipboardInit(): void {
+  if (typeof Clipboard === "undefined") return;
+  let copied = "";
+  Clipboard.prototype.writeText = async (text) => void (copied = text);
+  Clipboard.prototype.readText = async () => copied;
 }
 
 /** Storage init script (`page.addInitScript`; self-contained). */
@@ -156,6 +169,38 @@ export function storageInit(mode: Storage): void {
     });
     Object.defineProperty(window, name, { configurable: true, enumerable: true, get: () => proxy });
   }
+}
+
+/** Keeps the last input events of the page: a red row that no machine here repeats tells what the browser sent. */
+function trailInit(): void {
+  const trail: string[] = ((window as unknown as { __rvTrail: string[] }).__rvTrail = []);
+  const nameOf = (target: EventTarget | null): string => {
+    const el = target as Element | null;
+    return el?.localName ? el.localName + (el.id ? "#" + el.id : "") : "page";
+  };
+  for (const type of [
+    "touchstart",
+    "touchend",
+    "pointerover",
+    "pointerdown",
+    "pointerup",
+    "pointercancel",
+    "mousedown",
+    "click",
+    "keydown",
+    "focusin",
+    "contextmenu",
+  ])
+    addEventListener(
+      type,
+      (event) => {
+        const { pointerType, key, detail } = event as PointerEvent & KeyboardEvent;
+        const how = pointerType || key || (type === "click" ? detail : "");
+        trail.push(`${Math.round(event.timeStamp)} ${type}${how === "" ? "" : ":" + how}${event.isTrusted ? "" : " (script)"} ${nameOf(event.target)}`);
+        if (trail.length > 24) trail.shift();
+      },
+      true,
+    );
 }
 
 /** Error collector init script: `rivet:resume-error` details and uncaught errors go to the exposed `__rvCold` binding (survives a reload). */
@@ -228,12 +273,15 @@ async function one(
   try {
     await context.exposeFunction("__rvCold", (text: string) => errors.push(text));
     await context.addInitScript(storageInit, cell.storage);
+    await context.addInitScript(clipboardInit);
     await context.addInitScript(errorInit);
+    await context.addInitScript(trailInit);
     await context.addInitScript(() => performance.setResourceTimingBufferSize(100_000));
     const page = await context.newPage();
     page.on("console", (message) => {
       if (message.type() === "error" && !NOISE.some((re) => re.test(message.text()))) errors.push("console " + message.text());
     });
+    page.on("crash", () => errors.push("the page of the browser crashed"));
     page.on("pageerror", (error) => !NOISE.some((re) => re.test(error.message)) && errors.push("pageerror " + error.message));
     const traffic: Traffic = { inflight: 0, total: 0, resources: 0 };
     page.on("request", (request) => {
@@ -245,14 +293,14 @@ async function one(
     const settled = (request: import("playwright").Request) => new URL(request.url()).origin === origin && traffic.inflight--;
     page.on("requestfinished", settled);
     page.on("requestfailed", settled);
-    const url = origin + framePath(example.id);
+    const url = origin + (example.page ?? framePath(example.id));
     let loads = 0;
     const reloads: string[] = [];
     page.on("domcontentloaded", () => {
       if (loads++) reloads.push(page.url());
     });
     const response = await page.goto(url, { waitUntil: "load" });
-    if (response?.status() !== 200) throw new Error(`${framePath(example.id)} returned ${response?.status()}`);
+    if (response?.status() !== 200) throw new Error(`${example.page ?? framePath(example.id)} returned ${response?.status()}`);
     if (cell.timing === "idle") await quiet(page, traffic);
     const span = coldSpan(steps);
     const first = steps.findIndex(isInput);
@@ -272,8 +320,17 @@ async function one(
       await quiet(page, traffic);
     } catch (error) {
       const message = (error as Error).message.split("\n")[0]!;
+      const lost = () => ["the page does not answer"];
+      const trail = await Promise.race([
+        page.evaluate(() => (window as unknown as { __rvTrail: string[] }).__rvTrail).catch(lost),
+        new Promise<string[]>((done) => setTimeout(() => done(lost()), 2000)),
+      ]);
       return {
-        detail: message + (errors.length ? ` [${errors.slice(0, 2).join(" | ")}]` : "") + (reloads.length ? ` [reloaded ${reloads.length}×]` : ""),
+        detail:
+          message +
+          (errors.length ? ` [${errors.slice(0, 2).join(" | ")}]` : "") +
+          (reloads.length ? ` [reloaded ${reloads.length}×]` : "") +
+          ` [last events: ${trail.join(", ")}]`,
         cold: at <= span,
         reloads: reloads.length,
       };
@@ -443,12 +500,18 @@ export async function coldCommand(root: string, args: readonly string[]): Promis
   const out = resolve(root, flags.get("out") ?? COLD_DIST);
   const spec = flags.get("shard") ?? process.env.RIVET_COLD_SHARD;
   const only = flags.get("only")?.split(",").filter(Boolean);
+  // An example that shows a route of the site (`frame.page`) is not in a frames build: a site build covers it.
+  const casesOf = (examples: Readonly<Record<string, ExampleData>>): ExampleData[] =>
+    shard(
+      coldExamples(examples, only).filter((example) => !bools.has("frames") || !example.page),
+      spec,
+    );
   let client = resolve(root, flags.get("client") ?? "dist/client");
   let examples: Record<string, ExampleData>;
   if (bools.has("frames")) {
     const { generateExamples } = await import("./examples.ts");
     examples = (await generateExamples(root)).examples as Record<string, ExampleData>;
-    const ids = shard(coldExamples(examples, only), spec).map((example) => example.id);
+    const ids = casesOf(examples).map((example) => example.id);
     if (!ids.length) return console.log("cold: no examples in this shard");
     const { buildFrames } = await import("./check-examples.ts");
     const frames = await buildFrames(root, ids, { dist: resolve(out, "frames") });
@@ -463,7 +526,7 @@ export async function coldCommand(root: string, args: readonly string[]): Promis
     () => [],
   );
   for (const red of reds) if (!examples[red.id]) throw new Error(`${COLD_REDS}: unknown example ${red.id}`);
-  const todo = shard(coldExamples(examples, only), spec);
+  const todo = casesOf(examples);
   console.log(`cold: ${todo.length} example(s) × ${list.length} cell(s)${spec ? ` (shard ${spec})` : ""} against ${client}`);
   const results = await coldMatrix(root, client, todo, { cells: list });
   await mkdir(out, { recursive: true });

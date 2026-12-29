@@ -17,7 +17,7 @@ export function DismissBehavior() {
           explicit close action.
         </p>
         <Modal>
-          <Button variant="secondary">Open Modal</Button>
+          <Button variant="secondary">Open modal</Button>
           <Modal.Content isDismissable={false} class="sm:max-w-[360px]">
             <Modal.Header>
               <Modal.Icon class="bg-default text-foreground">
@@ -45,7 +45,7 @@ export function DismissBehavior() {
           actions.
         </p>
         <Modal>
-          <Button variant="secondary">Open Modal</Button>
+          <Button variant="secondary">Open modal</Button>
           <Modal.Content isKeyboardDismissDisabled class="sm:max-w-[360px]">
             <Modal.Header>
               <Modal.Icon class="bg-default text-foreground">

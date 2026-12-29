@@ -1,0 +1,89 @@
+/* -------------------------------------------------------------------------------------------------
+ * TypingPresence Component Styles
+ * Block: typing-presence; elements: __skin, __content, __dots > __dot
+ * State: [data-typing] the dots, [data-landing] while they fly into the first letters
+ * `@rivetjs/cdk/typing-presence` cuts the skin to the way from the small bubble to the large one.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* The size of a `ChatMessage.Bubble` with one line. */
+.typing-presence {
+  @apply relative isolate w-fit px-4 py-2.5 text-sm leading-relaxed text-default-foreground;
+
+  --typing-presence-background: var(--default);
+  --typing-presence-radius: 24px;
+  --typing-presence-height: calc(1.625em + 20px);
+
+  max-width: min(80%, 36rem);
+
+  &[data-typing] {
+    width: 64px;
+    height: var(--typing-presence-height);
+  }
+}
+
+.typing-presence__skin {
+  @apply absolute inset-0 -z-1;
+
+  border-radius: var(--typing-presence-radius);
+  background: var(--typing-presence-background);
+
+  /* In a grouped conversation the corners between messages of one person join, as on a bubble. */
+  .chat-message--assistant & {
+    border-start-start-radius: var(--chat-message-corner-before, var(--typing-presence-radius));
+    border-end-start-radius: var(--chat-message-corner-after, var(--typing-presence-radius));
+    transition: border-radius var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.typing-presence__content {
+  overflow-wrap: break-word;
+
+  .typing-presence[data-typing] > & {
+    display: none;
+  }
+}
+
+.typing-presence__dots {
+  @apply absolute hidden gap-[5px];
+
+  bottom: calc((var(--typing-presence-height) - 8px) / 2);
+  inset-inline-start: 15px;
+
+  .typing-presence:is([data-typing], [data-landing]) > & {
+    display: flex;
+  }
+}
+
+.typing-presence__dot {
+  @apply size-2 rounded-full bg-muted;
+
+  opacity: 0.45;
+
+  .typing-presence[data-typing] > .typing-presence__dots > & {
+    animation: typing-presence-hop 1.2s infinite;
+    @apply motion-reduce:animate-none;
+
+    &:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.28s;
+    }
+  }
+}
+
+@keyframes typing-presence-hop {
+  0%,
+  55%,
+  100% {
+    opacity: 0.45;
+    transform: none;
+  }
+
+  25% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+}

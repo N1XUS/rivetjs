@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join, resolve, sep } from "node:path";
+import { availableParallelism } from "node:os";
 import { brotliCompressSync } from "node:zlib";
 import type { Step } from "../define.ts";
 import type { ExampleData, ExampleMeasure } from "../components/types.ts";
@@ -18,19 +19,22 @@ import { buildCacheRoot } from "./build-cache.ts";
 /** Chromium launch flags (no keychain prompts on macOS). */
 export const CHROMIUM_ARGS = ["--use-mock-keychain", "--password-store=basic"];
 /** Steps that act on the page (the first one starts the "after the first interaction" window); the rest only wait. */
-const INPUT_STEPS = ["click", "fill", "press", "key", "dblclick", "rightclick", "contextmenu", "longpress", "hover", "wheel", "drag", "tap"] as const;
+const INPUT_STEPS = ["click", "fill", "press", "key", "dblclick", "rightclick", "contextmenu", "longpress", "hover", "wheel", "drag", "swipe", "tap"] as const;
 /**
  * Strict mode (env `DOCS_KIT_CHECK_STRICT=1`, for measure audits): the pre-2026-10-09 waits (Playwright `networkidle`
  * = 500 ms without any request + a 300 ms settle, before and after the steps) and one page at a time.
  */
 export const CHECK_STRICT = process.env.DOCS_KIT_CHECK_STRICT === "1";
 /**
- * Pages checked at once (env `DOCS_KIT_CHECK_CONCURRENCY`, default 6; strict mode: 1), one browser. Each page is
+ * Pages checked at once (env `DOCS_KIT_CHECK_CONCURRENCY`, default 6, on a machine of up to 4 cores 4, where more only
+ * takes memory; strict mode: 1), one browser. Each page is
  * ≈ 60 MB of Chromium. With the quiet detector (`quiet`) a measure does not depend on how many pages run at once
  * (250 ui-docs examples, 2026-10-09: two 6-page runs identical, 248 equal to the strict mode, whose post-step
  * `networkidle` undercounts the other 2 and varies run to run; 29 s vs 97 s with the old waits at 3 pages).
  */
-export const CHECK_CONCURRENCY = Math.max(1, Number(process.env.DOCS_KIT_CHECK_CONCURRENCY) || (CHECK_STRICT ? 1 : 6));
+export const CHECK_CONCURRENCY = Math.max(1, Number(process.env.DOCS_KIT_CHECK_CONCURRENCY) || (CHECK_STRICT ? 1 : availableParallelism() > 4 ? 6 : 4));
+/** Pages one browser shows before the checks go on in a new one, which starts without the memory of the old. */
+const PAGES_PER_BROWSER = 300;
 /**
  * Quiet detector: never quiet before the page's clock (`performance.now()`, from navigation start) reads this. The
  * resume loader defers preloads requested in its first 150 ms by 150 ms (`calm`), so its timers are due before 300 ms;
@@ -167,6 +171,7 @@ async function check(
   id: string,
   steps: readonly Step[],
   sizes: (path: string) => number,
+  path = framePath(id),
 ): Promise<{ measure: ExampleMeasure; requested: string[] }> {
   const page = await browser.newPage();
   // The quiet detector reads resource timing entries: never let the buffer (250 by default) fill up.
@@ -191,10 +196,10 @@ async function check(
   };
   page.on("requestfinished", settled);
   page.on("requestfailed", settled);
-  const url = origin + framePath(id);
+  const url = origin + path;
   try {
     const response = await page.goto(url, { waitUntil: "load" });
-    if (response?.status() !== 200) throw new Error(`example ${id}: ${framePath(id)} returned ${response?.status()}`);
+    if (response?.status() !== 200) throw new Error(`example ${id}: ${path} returned ${response?.status()}`);
     // Let idle-time prefetches happen: they count as "before the first interaction".
     if (CHECK_STRICT) {
       await page.waitForLoadState("networkidle");
@@ -252,6 +257,38 @@ async function tap(page: import("playwright").Page, selector: string): Promise<v
     await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } finally {
+    await cdp.detach();
+  }
+}
+
+/** Before a finger that swiped can tap again, in ms. */
+const AFTER_SWIPE = 150;
+
+/**
+ * One finger from the centre of `selector` by (dx, dy), in 16 ms steps, then lifted (CDP touch events, like `tap`). `hold`: rest
+ * that many ms before moving.
+ */
+async function swipe(page: import("playwright").Page, [selector, dx, dy, options]: [string, number, number, { hold?: number }?]): Promise<void> {
+  const target = page.locator(selector).first();
+  await target.scrollIntoViewIfNeeded({ timeout: 5000 });
+  const box = await target.boundingBox({ timeout: 5000 });
+  if (!box) throw new Error(`${selector} is not visible`);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    if (options?.hold) await page.waitForTimeout(options.hold);
+    const count = Math.max(8, Math.ceil(Math.hypot(dx, dy) / 12));
+    for (let i = 1; i <= count; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (dx * i) / count, y: y + (dy * i) / count }] });
+      await page.waitForTimeout(16);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // Chromium takes a tap right after a swipe for the finger that stops the scrolling, and sends no click.
+    await page.waitForTimeout(AFTER_SWIPE);
   } finally {
     await cdp.detach();
   }
@@ -340,10 +377,13 @@ export async function run(page: import("playwright").Page, step: Step, id: strin
       await page.hover(step.wheel[0], { timeout: 5000 });
       await page.mouse.wheel(0, step.wheel[1]);
     } else if ("drag" in step) await page.dragAndDrop(step.drag[0], step.drag[1], { timeout: 5000 });
+    else if ("swipe" in step) await swipe(page, step.swipe);
     else if ("tap" in step) await tap(page, step.tap);
     else if ("fill" in step) await page.fill(step.fill[0], step.fill[1], { timeout: 5000 });
-    else if ("press" in step) await page.press(step.press[0], step.press[1], { timeout: 5000 });
-    else if ("key" in step) await page.keyboard.press(step.key);
+    else if ("press" in step) {
+      await shown(page, step.press[0]);
+      await page.press(step.press[0], step.press[1], { timeout: 5000 });
+    } else if ("key" in step) await page.keyboard.press(step.key);
     else if ("expect" in step)
       await page.waitForFunction(([selector, text]) => document.querySelector(selector!)?.textContent?.includes(text!) ?? false, step.expect, {
         timeout: 5000,
@@ -381,8 +421,32 @@ export async function run(page: import("playwright").Page, step: Step, id: strin
     else if ("matches" in step) await page.waitForFunction((selector) => document.querySelector(selector) !== null, step.matches, { timeout: 5000 });
     else await page.waitForFunction((selector) => document.querySelector(selector) === null, step.absent, { timeout: 5000 });
   } catch (error) {
-    throw new Error(`${where} failed${await found(page, step)}: ${(error as Error).message.split("\n")[0]}`);
+    throw new Error(`${where} failed${await found(page, step)}: ${told((error as Error).message)}`);
   }
+}
+
+/**
+ * Waits until an element is shown. Some parts show only once their script runs: before that they take no focus, and a key
+ * meant for them would go to the page. A person cannot press what is not there yet either.
+ */
+async function shown(page: import("playwright").Page, selector: string): Promise<void> {
+  const end = Date.now() + 5000;
+  const isShown = () =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => el.checkVisibility({ visibilityProperty: true }), undefined, { timeout: 5000 });
+  while (!(await isShown())) {
+    if (Date.now() > end) throw new Error(`${selector} is not shown`);
+    await page.waitForTimeout(20);
+  }
+}
+
+/** The first line of a Playwright error, and the last thing it was doing: a click that times out says nothing else about why. */
+function told(message: string): string {
+  const [first, ...log] = message.split("\n");
+  const last = log.findLast((line) => /^\s+- /.test(line));
+  return last ? `${first} Last:${last.replace(/^\s+-/, "")}` : first!;
 }
 
 /** What the page held when an assertion step timed out (text, attribute or the focused element). */
@@ -445,8 +509,8 @@ export async function checkExamples(
   const persist = options.persist !== false;
   for (const example of Object.values(examples)) {
     if (example.codeOnly || (only && !only.has(example.id))) continue;
-    const html = await readFile(resolve(client, "." + framePath(example.id), "index.html"), "utf8").catch(() => null);
-    if (html === null) throw new Error(`example ${example.id}: no frame page in the build (${framePath(example.id)})`);
+    const html = await readFile(resolve(client, "." + (example.page ?? framePath(example.id)), "index.html"), "utf8").catch(() => null);
+    if (html === null) throw new Error(`example ${example.id}: no frame page in the build (${example.page ?? framePath(example.id)})`);
     const entry = previous[example.id];
     if (
       entry &&
@@ -470,14 +534,14 @@ export async function checkExamples(
       return size;
     };
     const { chromium } = await import("playwright");
-    const [server, browser] = await Promise.all([
-      serveClient(client),
+    const launch = () =>
       chromium.launch({
         headless: true,
         args: CHROMIUM_ARGS,
         ...(process.env.DOCS_KIT_CHROMIUM_PATH ? { executablePath: process.env.DOCS_KIT_CHROMIUM_PATH } : {}),
-      }),
-    ]);
+      });
+    const server = await serveClient(client);
+    let browser = await launch();
     // Every failing example is checked to the end and reported together (one build shows all of them).
     const failed: Error[] = [];
     let done = 0;
@@ -485,8 +549,8 @@ export async function checkExamples(
       // One example: record its measure, or report it (quarantined / failed) when `final`; false = failed, retry.
       const one = async (example: ExampleData, final: boolean): Promise<boolean> => {
         try {
-          const { measure, requested } = await check(browser, server.url, example.id, example.test ?? [], sizes);
-          const html = await readFile(resolve(client, "." + framePath(example.id), "index.html"), "utf8");
+          const { measure, requested } = await check(browser, server.url, example.id, example.test ?? [], sizes, example.page);
+          const html = await readFile(resolve(client, "." + (example.page ?? framePath(example.id)), "index.html"), "utf8");
           next[example.id] = { key: checkKey(html, new Set(requested), example.test), requested, measure };
           measures[example.id] = measure;
           if (quarantine[example.id]) log(`checks: quarantined example ${example.id} passed: remove it from ${QUARANTINE}`);
@@ -503,15 +567,24 @@ export async function checkExamples(
         }
       };
       let at = 0;
+      let end = 0;
       const retry: ExampleData[] = [];
       const lane = async () => {
-        while (at < todo.length) {
+        while (at < end) {
           const example = todo[at++]!;
           if (!(await one(example, CHECK_CONCURRENCY === 1))) if (CHECK_CONCURRENCY > 1) retry.push(example);
           if (++done % 50 === 0 || done === todo.length) log(`checks: ${done}/${todo.length}`);
         }
       };
-      await Promise.all(Array.from({ length: Math.min(CHECK_CONCURRENCY, todo.length) }, lane));
+      while (at < todo.length) {
+        // A browser that has shown many pages keeps memory of them: a new one goes on.
+        if (at) {
+          await browser.close();
+          browser = await launch();
+        }
+        end = Math.min(todo.length, at + PAGES_PER_BROWSER);
+        await Promise.all(Array.from({ length: Math.min(CHECK_CONCURRENCY, end - at) }, lane));
+      }
       // Concurrent pages shift timing (held first clicks, idle prefetches): a failure is re-checked once alone, and
       // reported with its result (a pass is logged, not hidden).
       for (const example of retry) if (await one(example, true)) log(`checks: ${example.id} failed with ${CHECK_CONCURRENCY} pages at once, passed alone`);

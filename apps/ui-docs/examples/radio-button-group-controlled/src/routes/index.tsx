@@ -12,7 +12,7 @@ export function Controlled() {
   const value = signal<string | null>("daily");
   return (
     <div class="flex w-[30rem] flex-col gap-4">
-      <RadioButtonGroup class="flex-col" value={value}>
+      <RadioButtonGroup value={value} layout="block">
         <Label>Backups</Label>
         <RadioButtonGroup.Item value="hourly">
           <RadioButtonGroup.Indicator />

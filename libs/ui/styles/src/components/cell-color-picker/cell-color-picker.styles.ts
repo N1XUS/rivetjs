@@ -1,6 +1,8 @@
 // Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no cell color picker). Feature set inspired by HeroUI
 // Pro's public Cell Color Picker docs (`variant` default / secondary on the trigger, `.cell-color-picker__*` parts); independent
 // implementation on HeroUI tokens.
+import "../../../out/label.css";
+import "../../../out/color-picker.css";
 import "../../../out/cell-color-picker.css";
 import type {VariantProps} from "tailwind-variants";
 

@@ -14,6 +14,7 @@ RAC Table family + RA useTable / useTableColumnHeader / useTableRow / useTableCe
 | `intl.ts` / `rac-intl.ts` | Generated RA table strings / RAC `tableResizer` string. |
 
 ## Invariants / gotchas
+- `beforeRowsChange` (Rivet, `../list-motion`): read once; without it nothing is added. `TableBody` hands `beforeRows` to `CollectionBranch`, which calls it in the `each` accessor of the rows' `For`; the order before is kept per collection, so a virtualized window that moves reports `from === to`.
 - Built collection (`collectionOf`, object-literal `build = { content, createCollection }`); parts render from `node.render(node)`; `CollectionBranch` gets `{ key }` (never the node instance: resumable capture); renderer via `(custom ?? DefaultCollectionRenderer)`.
 - Children inside providers are bindings: `{provide(Ctx, v, () => rp.children())}` (Column, Cell, ResizableTableContainer) — a JSX `<Provider>` child is not reactive / not provided.
 - Native table elements; hidden description divs are siblings after `<table>` (a div inside a table is foster-parented).

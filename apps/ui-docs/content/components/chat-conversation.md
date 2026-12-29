@@ -33,9 +33,29 @@ Additional exported parts: `ChatConversation.Root`, `ChatConversation.ScrollAnch
 
 ### Full Chat
 
-Every AI component together: a keyed `For` thread of [ChatMessage](/components/chat-message/) turns with [Markdown](/components/markdown/) answers, a [ChatLoader](/components/chat-loader/) until the first word, [ChatMessageActions](/components/chat-message-actions/), [PromptSuggestion](/components/prompt-suggestion/) pills and a [PromptInput](/components/prompt-input/) with Stop. Answers are canned and stream from a local timer (`simulateStream` from `@rivetjs/cdk/chat`): no network calls.
+Every AI component together: a keyed `For` thread of [ChatMessage](/components/chat-message/) turns with [Markdown](/components/markdown/) answers, a [ChatLoader](/components/chat-loader/) until the first word, [ChatMessageActions](/components/chat-message-actions/), [PromptSuggestion](/components/prompt-suggestion/) pills and a [PromptInput](/components/prompt-input/) with Stop. Answers are canned and stream from a local timer (`simulateStream` from `@rivetjs/cdk/chat`): no network calls. A question flies from the composer, or from its suggestion, to its place: [MessageFlight](/components/message-flight/).
 
 ::example{id=ai-chat}
+
+### Groups
+
+::example{id=chat-conversation-groups}
+
+With `isGrouped`, messages of one side that follow each other stand together: a small gap, joined corners, and one picture and one `ChatMessage.Meta` line at the last one. Send a few in a row, or put a reaction on one: it gets the room it needs.
+
+```tsx
+<ChatConversation.Content isGrouped>
+  <ChatMessage.Assistant>…</ChatMessage.Assistant>
+  <ChatConversation.Time>18:24</ChatConversation.Time>
+  <ChatMessage.User>…</ChatMessage.User>
+  <ChatMessage.User>…</ChatMessage.User>
+</ChatConversation.Content>
+```
+
+- The messages are direct children of `Content`. Who follows whom is read by the styles, so there is nothing to work out and no script.
+- Anything between two messages ends a group. After a pause that is `ChatConversation.Time`; when is yours to decide.
+- In a chat of more than two people, put `isGroupStart` on the message of another person.
+- [MessageFlight](/components/message-flight/#messages-of-others) moves the conversation when a message comes in.
 
 ### Scroll Button
 
@@ -47,7 +67,7 @@ Pinning is CSS. Without `scrollButton` the root has no handler: a conversation w
 
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `chat-conversation-content`, `chat-conversation-scroll-anchor`, `chat-conversation-scroll-button-container`.
+The component’s parts emit these additional `data-slot` values: `chat-conversation-content`, `chat-conversation-time`, `chat-conversation-scroll-anchor`, `chat-conversation-scroll-button-container`.
 
 ### CSS Classes
 
@@ -56,12 +76,16 @@ The component’s parts emit these additional `data-slot` values: `chat-conversa
 | `chat-conversation`                                              | root scroller (`role=log`); `data-at-bottom`, `data-chat-viewport`    |
 | `chat-conversation__stack`                                       | inner column (keeps the reversed scroller's content in reading order) |
 | `chat-conversation__content`                                     | `Content`                                                             |
+| `chat-conversation__content--grouped`                            | `Content isGrouped`                                                   |
+| `chat-conversation__time`                                        | `Time`                                                                |
 | `chat-conversation__scroll-anchor`                               | `ScrollAnchor`                                                        |
 | `chat-conversation__scroll-button-container` / `__scroll-button` | `ScrollButton` (sticky)                                               |
 
-| CSS variable                    | Default | What                 |
-| ------------------------------- | ------- | -------------------- |
-| `--chat-conversation-max-width` | `48rem` | content column width |
+| CSS variable                     | Default | What                          |
+| -------------------------------- | ------- | ----------------------------- |
+| `--chat-conversation-max-width`  | `48rem` | content column width          |
+| `--chat-conversation-group-gap`  | `1rem`  | between two groups            |
+| `--chat-conversation-joined-gap` | `3px`   | between messages of one group |
 
 ## API Reference
 
@@ -72,6 +96,7 @@ See the [full module API](/api/rivetjs/ui/chat-conversation/) for every named ex
 | `aria-label`                  | `string`                   | `"Conversation"`     |
 | `isStreaming`                 | `boolean \| () => boolean` | `false`              |
 | `scrollButton`                | `boolean`                  | `false`              |
+| `isGrouped` (`Content`)       | `boolean`                  | `false`              |
 | `aria-label` (`ScrollButton`) | `string`                   | `"Scroll to bottom"` |
 | `behavior` (`ScrollButton`)   | `ScrollBehavior`           | `"smooth"`           |
 
@@ -88,5 +113,6 @@ the root is a focusable `role="log"` (default name "Conversation"), so new messa
 ## Related Components
 
 - [ChatMessage](/components/chat-message/)
+- [TypingPresence](/components/typing-presence/): Someone types, then the message is there.
 - [PromptInput](/components/prompt-input/)
 - [ScrollShadow](/components/scroll-shadow/)

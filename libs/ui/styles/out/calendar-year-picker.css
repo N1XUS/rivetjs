@@ -3,37 +3,40 @@
 /* Rivet: modified, see TWEAKS.md */
 @layer properties, theme, base, components, utilities;
 @layer components {
-  .calendar:has(.calendar-year-picker__year-grid), .range-calendar:has(.calendar-year-picker__year-grid) {
+  .calendar, .range-calendar {
     position: relative;
   }
 
-  .calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"] {
+  .calendar[data-calendar-motion] .calendar__grid, .range-calendar[data-calendar-motion] .range-calendar__grid {
     transition: opacity var(--motion-state-duration) var(--motion-state-ease), visibility 0s linear;
   }
 
-  :is(.calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+  :is(.calendar[data-calendar-motion] .calendar__grid, .range-calendar[data-calendar-motion] .range-calendar__grid):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.calendar[data-calendar-motion] .calendar__grid, .range-calendar[data-calendar-motion] .range-calendar__grid):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.calendar[data-calendar-motion] .calendar__grid, .range-calendar[data-calendar-motion] .range-calendar__grid):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
     transition-property: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is(.calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+    :is(.calendar[data-calendar-motion] .calendar__grid, .range-calendar[data-calendar-motion] .range-calendar__grid):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.calendar[data-calendar-motion] .calendar__grid, .range-calendar[data-calendar-motion] .range-calendar__grid):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.calendar[data-calendar-motion] .calendar__grid, .range-calendar[data-calendar-motion] .range-calendar__grid):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       transition-property: none;
     }
   }
 
-  .calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="range-calendar-grid"] {
+  .calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid, .range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid {
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
+  }
+
+  :is(.calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid, .range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid):is([data-calendar-motion] *) {
     transition: opacity var(--motion-state-duration) var(--motion-state-ease), visibility 0s linear var(--motion-state-duration);
   }
 
-  :is(.calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="range-calendar-grid"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="range-calendar-grid"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="range-calendar-grid"]):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+  :is(.calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid, .range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid):is([data-calendar-motion] *):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid, .range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid):is([data-calendar-motion] *):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid, .range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid):is([data-calendar-motion] *):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
     transition-property: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is(.calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="range-calendar-grid"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="range-calendar-grid"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="range-calendar-grid"]):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+    :is(.calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid, .range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid):is([data-calendar-motion] *):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid, .range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid):is([data-calendar-motion] *):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid, .range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid):is([data-calendar-motion] *):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       transition-property: none;
     }
   }
@@ -43,6 +46,7 @@
     align-items: center;
     gap: var(--spacing, .25rem);
     border-radius: calc(var(--radius) * 1);
+    text-align: start;
     --tw-outline-style: none;
     cursor: var(--cursor-interactive);
     touch-action: manipulation;
@@ -52,14 +56,8 @@
   }
 
   .calendar-year-picker__trigger:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .calendar-year-picker__trigger-heading {
@@ -67,6 +65,8 @@
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     --tw-font-weight: var(--font-weight-medium, 500);
     font-weight: var(--font-weight-medium, 500);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     transition: color var(--motion-state-duration) var(--motion-state-ease);
   }
 
@@ -86,7 +86,7 @@
     color: var(--accent-soft-foreground);
   }
 
-  .calendar-year-picker__trigger-indicator:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+  .calendar-year-picker__trigger-indicator:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
     transform: rotate(180deg);
   }
 
@@ -119,8 +119,14 @@
     scrollbar-gutter: var(--scrollbar-gutter);
     align-content: flex-start;
     gap: var(--spacing, .25rem);
-    padding: var(--spacing, .25rem);
+    padding-inline: var(--spacing, .25rem);
     opacity: 0;
+    --year-fade: 1rem;
+    padding-block: var(--year-fade);
+    scroll-padding-block: var(--year-fade);
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--year-fade), #000 calc(100% - var(--year-fade)), transparent);
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--year-fade), #000 calc(100% - var(--year-fade)), transparent);
+    mask-image: linear-gradient(transparent, #000 var(--year-fade), #000 calc(100% - var(--year-fade)), transparent);
     --r-year: max(var(--r-min, 0px), calc(var(--r-inner) - var(--spacing)));
     grid-template-columns: repeat(3, 1fr);
     display: grid;
@@ -130,18 +136,27 @@
     overflow-y: auto;
   }
 
+  .calendar-year-picker__year-grid:not([data-open="true"], [data-moving]) {
+    visibility: hidden;
+    max-height: 0;
+    padding-block: 0;
+  }
+
   .calendar-year-picker__year-grid[data-open="true"] {
     pointer-events: auto;
     opacity: 1;
+  }
+
+  [data-calendar-motion] .calendar-year-picker__year-grid[data-open="true"] {
     transition: opacity var(--motion-state-duration) var(--motion-state-ease) 50ms;
   }
 
-  .calendar-year-picker__year-grid[data-open="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .calendar-year-picker__year-grid[data-open="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .calendar-year-picker__year-grid[data-open="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+  [data-calendar-motion] .calendar-year-picker__year-grid[data-open="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), [data-calendar-motion] .calendar-year-picker__year-grid[data-open="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, [data-calendar-motion] .calendar-year-picker__year-grid[data-open="true"]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
     transition-property: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .calendar-year-picker__year-grid[data-open="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .calendar-year-picker__year-grid[data-open="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .calendar-year-picker__year-grid[data-open="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+    [data-calendar-motion] .calendar-year-picker__year-grid[data-open="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), [data-calendar-motion] .calendar-year-picker__year-grid[data-open="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, [data-calendar-motion] .calendar-year-picker__year-grid[data-open="true"]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       transition-property: none;
     }
   }
@@ -153,20 +168,31 @@
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     --tw-font-weight: var(--font-weight-medium, 500);
     font-weight: var(--font-weight-medium, 500);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     --tw-outline-style: none;
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     border-radius: var(--r-year, var(--radius-3xl));
     touch-action: manipulation;
-    transition: color var(--motion-state-duration) var(--motion-state-ease), scale var(--motion-move-duration) var(--motion-move-ease), opacity var(--motion-state-duration) var(--motion-state-ease), background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
-    transform-origin: center;
-    transform: translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
     outline-style: none;
     justify-content: center;
     align-items: center;
     display: inline-flex;
     position: relative;
+  }
+
+  @media (pointer: coarse) {
+    .calendar-year-picker__year-cell {
+      height: calc(var(--spacing, .25rem) * 11);
+    }
+  }
+
+  .calendar-year-picker__year-cell {
+    transition: color var(--motion-state-duration) var(--motion-state-ease), scale var(--motion-move-duration) var(--motion-move-ease), opacity var(--motion-state-duration) var(--motion-state-ease), background-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease);
+    transform-origin: center;
+    transform: translateZ(0) var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
   }
 
   .calendar-year-picker__year-cell:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .calendar-year-picker__year-cell:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .calendar-year-picker__year-cell:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -202,14 +228,8 @@
   }
 
   .calendar-year-picker__year-cell:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 }
 @property --tw-outline-style {
@@ -217,54 +237,31 @@
   inherits: false;
   initial-value: solid;
 }
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
 @property --tw-leading {
   syntax: "*";
   inherits: false
 }
 @property --tw-font-weight {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-numeric-fraction {
   syntax: "*";
   inherits: false
 }

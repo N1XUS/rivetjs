@@ -12,7 +12,7 @@ export default defineExample({
     { matches: '[data-rv-event-id="sprint"][data-continues-after]' },
     { matches: '[data-rv-event-id="sprint"][data-continues-before]' },
     { press: ['.rv-SchedulerMonth-cell[data-rv-day-index="24"]', "Space"] },
-    { expect: ["#nav", "day · 2026-10-22"] },
+    { expect: ["#nav", "day, 2026-10-22"] },
     { matches: '[data-rv-event-id="demo"]' },
     { click: "#back-to-month" },
     { expect: ["#nav", "month"] },

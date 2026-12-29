@@ -1,5 +1,5 @@
 // Rivet additions on a resumed page (feature sets inspired by HeroUI Pro's public docs): `#rt` interactive Rating with a
-// two-way signal (`#rt-value`), `#rt-ro` read-only 4.3; `#kpi` Kpi with a Sparkline; `#area` AreaChart (6 months, 2 series),
+// two-way signal (`#rt-value`), `#rt-ro` read-only 4.3; `#live` figures that change with `#turn` (`#live-chip`, `#live-value`, `#live-trend`); `#kpi` Kpi with a Sparkline; `#area` AreaChart (6 months, 2 series),
 // `#bar` stacked BarChart, `#donut` DonutChart; `#tc` TrendChip.
 import { signal } from "@rivetjs/reactivity";
 import { AreaChart, BarChart, DonutChart, Sparkline } from "@rivetjs/ui/chart";
@@ -18,6 +18,7 @@ const MONTHS = [
 
 export default function DataDisplayPro() {
   const stars = signal(3);
+  const isLater = signal(false);
   return (
     <main class="flex flex-col gap-8 p-6">
       <section class="flex flex-wrap items-center gap-4">
@@ -27,6 +28,22 @@ export default function DataDisplayPro() {
         <TrendChip id="tc" trend="up">
           12.5%
         </TrendChip>
+      </section>
+      <section id="live" class="flex flex-wrap items-center gap-4">
+        <button id="turn" type="button" onClick={() => isLater.set(!isLater())}>
+          Turn
+        </button>
+        <TrendChip id="live-chip" trend={isLater() ? "down" : "up"}>
+          {isLater() ? 3.1 : 12.4}%
+        </TrendChip>
+        <Kpi isPending={isLater()}>
+          <Kpi.Body>
+            <Kpi.Value id="live-value" value={isLater() ? 980 : 1284} />
+            <Kpi.Trend id="live-trend" trend={isLater() ? "down" : "up"}>
+              {isLater() ? "4.2%" : "8.8%"}
+            </Kpi.Trend>
+          </Kpi.Body>
+        </Kpi>
       </section>
       <Kpi id="kpi" class="w-72">
         <Kpi.Header>

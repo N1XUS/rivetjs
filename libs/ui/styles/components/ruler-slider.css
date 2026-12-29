@@ -1,0 +1,158 @@
+/* -------------------------------------------------------------------------------------------------
+ * RulerSlider Component Styles
+ * Block: ruler-slider (--sm | --md); elements: __value > (__number, __unit), __scale > (__window > __tape > (__mark, __marks--minor,
+ * __marks--major, __label), __needle, __input)
+ * State: [data-active] while the ruler moves, [data-disabled]
+ * `@rivetjs/cdk/ruler-slider` moves the tape and sets --from / --marks / --at, all counted in marks from the needle.
+ * -----------------------------------------------------------------------------------------------*/
+
+.ruler-slider {
+  @apply relative flex w-full flex-col items-center gap-6 select-none;
+
+  --ruler-slider-gap: 20px;
+  --ruler-slider-mark: color-mix(in oklab, var(--foreground) 32%, transparent);
+  --ruler-slider-mark-major: var(--foreground);
+  --ruler-slider-needle: var(--accent);
+  --ruler-slider-line: 2px;
+  --ruler-slider-minor-height: 24px;
+  --ruler-slider-major-height: 40px;
+  --ruler-slider-number-size: 56px;
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.ruler-slider--sm {
+  @apply gap-3;
+
+  --ruler-slider-minor-height: 16px;
+  --ruler-slider-major-height: 26px;
+  --ruler-slider-number-size: 32px;
+}
+
+/* One width for every digit and no kerning: the turning digits and the text at rest take the same space. */
+.ruler-slider__value {
+  @apply flex items-baseline justify-center font-semibold whitespace-nowrap text-foreground tabular-nums;
+
+  column-gap: 0.12em;
+  font-kerning: none;
+  font-size: var(--ruler-slider-number-size);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.ruler-slider__number {
+  @apply relative inline-block;
+}
+
+.ruler-slider__unit {
+  @apply font-medium text-muted;
+
+  font-size: max(0.38em, 14px);
+  letter-spacing: 0;
+}
+
+/* Up and down stays with the page. */
+.ruler-slider__scale {
+  @apply relative w-full cursor-grab;
+
+  height: calc(var(--ruler-slider-major-height) + 36px);
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+/* Fades out at the sides. An element of its own, or the focus ring of the scale would fade too. */
+.ruler-slider__window {
+  @apply absolute inset-0 overflow-hidden;
+
+  mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+}
+
+.ruler-slider__tape {
+  @apply absolute inset-y-0 start-1/2 w-0;
+}
+
+.ruler-slider__marks {
+  --ruler-line: var(--ruler-slider-line);
+
+  @apply absolute top-0;
+
+  /* Both ends of a strip are marks, so it reads the same from either side. */
+  inset-inline-start: calc(var(--from) * var(--ruler-slider-gap) - var(--ruler-slider-line) / 2);
+  width: calc(var(--marks) * var(--ruler-slider-gap) + var(--ruler-slider-line));
+  background-repeat: repeat-x;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.ruler-slider__marks--minor {
+  height: var(--ruler-slider-minor-height);
+  background-image: linear-gradient(90deg, var(--ruler-slider-mark) var(--ruler-slider-line), transparent var(--ruler-slider-line));
+  background-size: var(--ruler-slider-gap) 100%;
+}
+
+.ruler-slider__marks--major {
+  height: var(--ruler-slider-major-height);
+  background-image: linear-gradient(90deg, var(--ruler-slider-mark-major) var(--ruler-slider-line), transparent var(--ruler-slider-line));
+  background-size: calc(var(--ruler-slider-gap) * var(--ruler-slider-label-every)) 100%;
+}
+
+/* A place of the app on the ruler, in marks from its start; `--base` is the mark the tape is counted from, the script writes it. */
+.ruler-slider__mark {
+  @apply absolute top-0 z-1 flex items-center justify-center whitespace-nowrap;
+
+  inset-inline-start: calc((var(--at) - var(--base, var(--first-base))) * var(--ruler-slider-gap) - var(--ruler-slider-line) / 2);
+  width: calc(var(--marks) * var(--ruler-slider-gap) + var(--ruler-slider-line));
+  height: var(--ruler-slider-major-height);
+  background: var(--ruler-slider-needle);
+
+  &[data-range] {
+    @apply z-0;
+
+    background: color-mix(in oklab, var(--ruler-slider-needle) 18%, transparent);
+  }
+}
+
+/* A box without width at its mark: the text stands in the middle of it in both writing directions. */
+.ruler-slider__label {
+  @apply absolute flex w-0 justify-center text-sm whitespace-nowrap text-muted tabular-nums;
+
+  top: calc(var(--ruler-slider-major-height) + 8px);
+  inset-inline-start: calc(var(--at) * var(--ruler-slider-gap));
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.ruler-slider__needle {
+  @apply pointer-events-none absolute top-0 left-1/2 z-2 w-1 rounded-full;
+
+  height: calc(var(--ruler-slider-major-height) + 4px);
+  margin-left: -2px;
+  background: var(--ruler-slider-needle);
+}
+
+.ruler-slider__input {
+  @apply pointer-events-none absolute inset-0 m-0 h-full w-full appearance-none opacity-0;
+}
+
+/* Inside the box: a ruler often goes from one edge of the screen to the other. */
+.ruler-slider__scale:has(> .ruler-slider__input:focus-visible) {
+  @apply rounded-xl;
+
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* A layer only while it moves. */
+.ruler-slider[data-active] .ruler-slider__tape {
+  will-change: transform;
+}

@@ -138,3 +138,10 @@ test("donut + sparkline SSR", async () => {
   assert.match(spark, /chart--sparkline/);
   assert.doesNotMatch(spark, /chart__x-axis|chart__y-axis|chart__slot/);
 });
+
+test("trend chip SSR: the color says whether the change is good", async () => {
+  const toneOf = async (trend: "up" | "down" | "neutral" | undefined, isInverted?: boolean) =>
+    /trend-chip--(positive|negative|neutral)/.exec(await renderToString(() => <TrendChip trend={trend} isInverted={isInverted} />))![1];
+  assert.deepEqual(await Promise.all([toneOf("up"), toneOf("down"), toneOf("neutral"), toneOf(undefined)]), ["positive", "negative", "neutral", "neutral"]);
+  assert.deepEqual(await Promise.all([toneOf("up", true), toneOf("down", true), toneOf("neutral", true)]), ["negative", "positive", "neutral"]);
+});

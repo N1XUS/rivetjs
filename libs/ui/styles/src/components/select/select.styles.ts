@@ -11,7 +11,6 @@ import {tv} from "../../utils/tv.ts";
 export const selectVariants = tv({
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   slots: {
     base: "select",

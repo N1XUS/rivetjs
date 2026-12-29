@@ -1,12 +1,12 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/badge/colors.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Badge } from "@rivetjs/ui/badge";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
 
 export const head = { title: "Badge: Colors" };
 
 // #region demo
-const AVATAR_URL = avatarGreenImage.src;
+const AVATAR_URL = nadiaPhoto.src;
 
 export function BadgeColors() {
   const colors = ["default", "accent", "success", "warning", "danger"] as const;
@@ -17,7 +17,7 @@ export function BadgeColors() {
         <Badge.Anchor>
           <Avatar>
             <Avatar.Image src={AVATAR_URL} />
-            <Avatar.Fallback>JD</Avatar.Fallback>
+            <Avatar.Fallback name="Nadia Cole" />
           </Avatar>
           <Badge color={color} size="sm" />
         </Badge.Anchor>

@@ -1,5 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/date-input-group/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`.
 import {
   DateInputGroupInput,
   DateInputGroupInputContainer,
@@ -17,9 +16,7 @@ import type {
   DateInputGroupSuffixProps,
 } from "./date-input-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The box of a date or time field, with the day, month, year or hour as places to type into. */
 export const DateInputGroup = Object.assign(DateInputGroupRoot, {
   Root: DateInputGroupRoot,
   Input: DateInputGroupInput,
@@ -29,6 +26,7 @@ export const DateInputGroup = Object.assign(DateInputGroupRoot, {
   Suffix: DateInputGroupSuffix,
 });
 
+/** The props of all parts by name, such as `DateInputGroup["SegmentProps"]`. */
 export type DateInputGroup = {
   Props: DateInputGroupRootProps;
   RootProps: DateInputGroupRootProps;
@@ -39,10 +37,14 @@ export type DateInputGroup = {
   SuffixProps: DateInputGroupSuffixProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { DateInputGroupInput, DateInputGroupInputContainer, DateInputGroupPrefix, DateInputGroupRoot, DateInputGroupSegment, DateInputGroupSuffix };
+export {
+  DateInputGroupInput,
+  DateInputGroupInputContainer,
+  DateInputGroupPrefix,
+  DateInputGroupRoot,
+  DateInputGroupSegment,
+  DateInputGroupSuffix,
+};
 
 export type {
   DateInputGroupRootProps,
@@ -54,9 +56,6 @@ export type {
   DateInputGroupSuffixProps,
 } from "./date-input-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { dateInputGroupVariants } from "../../../styles/src/components/date-input-group/index.ts";
 
 export type { DateInputGroupVariants } from "../../../styles/src/components/date-input-group/index.ts";

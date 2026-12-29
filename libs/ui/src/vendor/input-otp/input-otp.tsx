@@ -7,7 +7,8 @@
 // - one transparent `<input data-input-otp>` (absolute, `letter-spacing: -.5em`, `font-size: var(--root-height)`) over the
 //   container `div[data-input-otp-container][translate=no]` (`position: relative`, `pointer-events: none`); `autocomplete`
 //   `one-time-code` default, `inputmode` default (Rivet: `numeric`, or `text` when `pattern` accepts letters), `spellcheck` false default, `pattern` = the regexp source,
-//   `aria-placeholder` = `placeholder`, `data-input-otp-placeholder-shown` / `-mss` / `-mse` mirrors;
+//   `aria-placeholder` = `placeholder`, `data-input-otp-placeholder-shown` / `-mss` / `-mse` mirrors,
+//   `-selected` (Rivet: a digit is selected; iOS moves the unseen text away);
 // - typing: value sliced to `maxLength`, rejected (input keeps the old value) when it does not match `pattern`; a shorter value
 //   dispatches `selectionchange` on the document (cut / delete fire none); `onComplete(value)` when the value grows to
 //   `maxLength`; paste: `pasteTransformer` (any platform) or iOS → manual insert / replace at the selection;
@@ -87,6 +88,8 @@ export type OTPInputBaseProps = Omit<InputAttributes, "value" | "onChange" | "ma
   /** Safari `autocorrect` (not in the JSX attribute types). Default `"off"` when the pattern accepts letters, else unset. */
   autoCorrect?: "on" | "off";
   onComplete?: (...args: any[]) => unknown;
+  /** Rivet: the code is a result, no longer a field. The focus leaves (a phone puts its keyboard away), nothing can be typed, a tap goes past it. */
+  confirmed?: boolean;
   pushPasswordManagerStrategy?: "increase-width" | "none" | "experimental-no-flickering";
   pasteTransformer?: (pasted: string) => string;
   /** Class of the container `div` (upstream `containerClassName`). */
@@ -96,6 +99,8 @@ export type OTPInputBaseProps = Omit<InputAttributes, "value" | "onChange" | "ma
   nonce?: string;
   /** The hidden input element (upstream `forwardRef`). */
   ref?: ((element: HTMLInputElement) => void) | Signal<HTMLInputElement | undefined>;
+  /** Rivet: called with the container at the first interaction; what it returns runs when the field goes. */
+  onContainer?: (container: HTMLDivElement) => () => void;
 };
 
 export type InputOTPRenderFn = (props: RenderProps) => Content;
@@ -218,9 +223,11 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
     "autoCapitalize",
     "autoCorrect",
     "onComplete",
+    "confirmed",
     "pushPasswordManagerStrategy",
     "pasteTransformer",
     "containerClass",
+    "onContainer",
     "noScriptCSSFallback",
     "nonce",
     "render",
@@ -350,6 +357,15 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
     { when: "interaction" },
   );
 
+  // Rivet: motion of the boxes, which are not this component's own.
+  clientEffect(
+    () => {
+      const container = containerRef();
+      return container && untrack(() => local.onContainer?.(container));
+    },
+    { when: "interaction" },
+  );
+
   // Value / focus change: drop `:autofill` and re-read the selection (upstream effect `[value, isFocused]`).
   clientEffect(
     () => {
@@ -388,6 +404,14 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
         completedFrom.set(v);
         if (v !== previousValue && previousValue.length < maxLength() && v.length === maxLength()) local.onComplete?.(v);
       });
+    },
+    { when: "interaction" },
+  );
+
+  // Confirmed: a phone keeps its keyboard as long as the field has the focus, also a read-only one.
+  clientEffect(
+    () => {
+      if (local.confirmed) untrack(inputRef)?.blur();
     },
     { when: "interaction" },
   );
@@ -439,7 +463,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
   /** Render props (upstream `contextValue`). */
   const slots = computed<SlotProps[]>(() => {
     const v = value();
-    const focused = isFocused();
+    const focused = isFocused() && !local.confirmed;
     const mss = mirrorSelectionStart();
     const mse = mirrorSelectionEnd();
     const placeholder = local.placeholder;
@@ -480,7 +504,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
         translate="no"
         style={{
           position: "relative",
-          cursor: local.disabled ? "default" : "text",
+          cursor: local.disabled || local.confirmed ? "default" : "text",
           "user-select": "none",
           "-webkit-user-select": "none",
           "pointer-events": "none",
@@ -493,10 +517,12 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
             autoComplete={local.autoComplete || "one-time-code"}
             {...inputRest}
             disabled={local.disabled}
+            readOnly={local.confirmed || (inputRest as { readOnly?: boolean }).readOnly}
             data-input-otp
             data-input-otp-placeholder-shown={value().length === 0 || undefined}
             data-input-otp-mss={mirrorSelectionStart() ?? undefined}
             data-input-otp-mse={mirrorSelectionEnd() ?? undefined}
+            data-input-otp-selected={mirrorSelectionStart() !== mirrorSelectionEnd() || undefined}
             inputMode={local.inputMode ?? (acceptsLetters() ? "text" : "numeric")}
             autoCapitalize={local.autoCapitalize ?? (acceptsLetters() ? "off" : undefined)}
             {...({ autocorrect: local.autoCorrect ?? (acceptsLetters() ? "off" : undefined) } as {})}
@@ -512,7 +538,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
               "text-align": local.textAlign ?? "left",
               opacity: "1", // Mandatory for iOS hold-paste
               color: "transparent",
-              "pointer-events": "all",
+              "pointer-events": local.confirmed ? "none" : "all",
               background: "transparent",
               "caret-color": "transparent",
               border: "0 solid transparent",

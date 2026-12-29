@@ -17,7 +17,7 @@ export function WithDisabledItems() {
     <Surface class="w-[256px] rounded-3xl shadow-surface">
       <ListBox
         aria-label="File actions"
-        class="w-full p-2"
+        class="w-full [--list-box-padding:8px]"
         disabledKeys={["delete-file"]}
         selectionMode="none"
         onAction={(key) => alert(`Selected item: ${key}`)}

@@ -10,7 +10,7 @@ export function StepperCustomColor() {
       id="stepper-custom-color"
       aria-label="Onboarding"
       defaultStep={2}
-      class="w-[520px] [--stepper-active-color:var(--success)] [--stepper-complete-color:var(--success)] [--stepper-complete-fg:var(--success-foreground)]"
+      class="w-[520px] [--stepper-active-color:var(--success-soft-foreground)] [--stepper-complete-color:var(--success)] [--stepper-complete-fg:var(--success-foreground)]"
     >
       <Stepper.Step>
         <Stepper.Indicator />

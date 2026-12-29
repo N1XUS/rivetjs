@@ -494,8 +494,9 @@ async function run(
       if (urlR === urlC && new URL(urlR).pathname !== route) break; // both navigated away (a link): the route is done
       let diff = await compare();
       if (diff) {
-        // Timers / transitions finishing a little later on one side: one more settle before calling it a mismatch.
-        await Promise.all([settle(r, 400), settle(c, 400)]);
+        // Timers / transitions finishing a little later on one side: one more settle before calling it a mismatch. Longer
+        // than the 500 ms a table's spoken message stays, or a late page still has it when the other one is done.
+        await Promise.all([settle(r, 800), settle(c, 800)]);
         diff = await compare();
       }
       if (diff) comparing = await tolerate("mismatch", k, `after ${describeStep(step)}: `, diff);

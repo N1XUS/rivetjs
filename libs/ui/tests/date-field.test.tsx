@@ -55,7 +55,7 @@ test("date-field: index exports", () => {
   assert.equal(DateInputGroup, DateInputGroupRoot);
   assert.equal(DateField.Segment, DateInputGroup.Segment);
   assert.equal(dateFieldVariants(), "date-field");
-  assert.equal(dateInputGroupVariants().base(), "date-input-group date-input-group--primary");
+  assert.equal(dateInputGroupVariants().base(), "date-input-group");
 });
 
 test("date-field: renders segmented spinbuttons for month, day, and year", () => {

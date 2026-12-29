@@ -1,4 +1,4 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no command palette). Feature set inspired by HeroUI Pro's public docs; independent implementation on HeroUI tokens (--overlay, --overlay-shadow, --default, --separator, --muted, motion tokens). Behaviour = @rivetjs/cdk dialog trigger + modal overlay (div overlay layer) + autocomplete (search field drives the menu with virtual focus) + menu. Items also take the vendored menu-item rules. */
+/* Command: a palette over the page. A search field, the rows that match it, a header and a footer. Behaviour: `@rivetjs/cdk` dialog, modal, autocomplete and menu; its motion: `@rivetjs/cdk/modal/motion` and `/list-motion` (`data-motion`), the CSS fades here are for `isAnimated={false}`. The items also take the rules of `menu-item`. */
 /* -------------------------------------------------------------------------------------------------
  * Command Component Styles
  * Block: command (parts: backdrop / container / dialog / header / input-group / list / group / item / separator / footer / empty)
@@ -10,11 +10,11 @@
 .command__backdrop {
   @apply fixed inset-0 z-50 flex justify-center px-4;
 
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--overlay-fade-duration) ease-(--overlay-ease) fade-in-0 motion-reduce:animate-none;
   }
 
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--overlay-exit-duration) ease-(--overlay-ease) fade-out-0 motion-reduce:animate-none;
   }
 }
@@ -37,13 +37,14 @@
  */
 .command__container {
   @apply flex w-full justify-center outline-none;
-  padding-top: 15vh;
+  --command-top: 15vh;
+  padding-top: var(--command-top);
 
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--overlay-duration) ease-(--overlay-ease) fade-in-0 zoom-in-95 slide-in-from-top-2 motion-reduce:animate-none;
   }
 
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--overlay-exit-duration) ease-(--overlay-ease) fade-out-0 zoom-out-95 motion-reduce:animate-none;
   }
 }
@@ -53,9 +54,11 @@
  */
 .command__dialog {
   @apply flex h-fit w-full flex-col overflow-hidden bg-overlay text-sm outline-none;
-  border-radius: min(24px, var(--radius-2xl));
+  --command-radius: min(32px, var(--radius-3xl));
+  border-radius: var(--command-radius);
   box-shadow: var(--overlay-shadow);
-  max-height: var(--command-max-height);
+  /* Its end stays above the keyboard of a phone. */
+  max-height: min(var(--command-max-height), calc(var(--visual-viewport-height, 100dvh) - var(--command-top) - var(--spacing) * 2));
 }
 
 .command__dialog--sm {
@@ -115,7 +118,33 @@
  * Element: list - the scrolling command menu
  */
 .command__list {
-  @apply flex min-h-0 flex-1 scroll-py-2 flex-col overflow-y-auto overscroll-contain p-2 outline-none;
+  @apply row-mark relative flex min-h-0 flex-1 scroll-py-2 flex-col overflow-y-auto overscroll-contain p-2 outline-none;
+}
+
+/* One mark for all rows glides under the pointer (utility `row-mark`). Without a pointer the row itself is marked: the first hit, and where
+   the arrow keys are, at once. */
+.command__list[data-row-mark] {
+  .command__item[data-hovered="true"]:not(:active, [data-pressed="true"]) {
+    background-color: transparent;
+  }
+
+  .command__item[data-focused="true"] {
+    transition-property: transform, box-shadow;
+  }
+
+  .command__item[data-focused="true"]:not([data-hovered="true"], :active, [data-pressed="true"]) {
+    background-color: var(--default);
+  }
+
+  /* Somebody typed, and the first hit is another one than the row under the pointer. */
+  &:has(.command__item[data-focused="true"]:not([data-hovered="true"]))::before {
+    opacity: 0;
+    transition: none;
+  }
+}
+
+.command__list[data-row-mark=""] .command__item[data-focused="true"]:not(:active, [data-pressed="true"]) {
+  background-color: var(--default);
 }
 
 .command__group {
@@ -124,6 +153,11 @@
   & + & {
     @apply mt-2;
   }
+
+  /* All of its rows are filtered out: nobody needs its name. */
+  &:not(:has([role^="menuitem"])) {
+    @apply hidden;
+  }
 }
 
 .command__group-heading {
@@ -131,7 +165,7 @@
 }
 
 .command__item {
-  @apply rounded-xl;
+  border-radius: max(var(--r-min, 0px), calc(var(--command-radius, min(32px, var(--radius-3xl))) - var(--spacing) * 2));
   cursor: var(--cursor-interactive);
 
   &[data-hovered="true"],
@@ -140,7 +174,7 @@
   }
 
   &[data-pressed="true"] {
-    background-color: var(--default-hover);
+    background-color: --theme(--color-default-hover);
   }
 
   &[data-disabled="true"] {
@@ -151,6 +185,11 @@
 
 .command__separator {
   @apply my-2;
+
+  /* What is left while somebody searches is one list. */
+  .command__input-group:not([data-empty="true"]) ~ .command__list & {
+    @apply hidden;
+  }
 }
 
 /**

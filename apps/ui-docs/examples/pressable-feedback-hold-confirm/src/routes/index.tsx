@@ -11,7 +11,7 @@ export function HoldConfirm() {
   const deleted = signal(0);
   return (
     <div class="flex flex-col items-center gap-3">
-      <PressableFeedback id="pf-hold" class="flex items-center gap-2 rounded-xl bg-danger-soft px-5 py-2.5 text-sm font-medium text-danger">
+      <PressableFeedback id="pf-hold" class="flex items-center gap-2 rounded-xl bg-danger-soft px-5 py-2.5 text-sm font-medium text-danger-soft-foreground">
         <PressableFeedback.HoldConfirm
           duration={1200}
           releaseDuration={250}

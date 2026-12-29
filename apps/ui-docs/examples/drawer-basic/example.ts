@@ -10,7 +10,7 @@ export default defineExample({
   test: [
     { click: "button" },
     { matches: "[role=dialog][data-slot=drawer-dialog][data-placement=right]" },
-    { expect: ["[data-slot=drawer-heading]", "Drawer Title"] },
+    { expect: ["[data-slot=drawer-heading]", "Add to the shopping list"] },
     { click: "[data-slot=drawer-footer] button" },
     { absent: "[role=dialog]" },
   ],

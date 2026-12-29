@@ -1,6 +1,6 @@
 // Server-target suite (SHOWCASE-1 2026-10-27): ItemCardGroupCollection SSR (grid + rows with item-card classes,
 // current / selected state + the indicator slot in the server HTML), Kanban keyboard markup (focusable described cards, keyed lists,
-// hidden instructions) + Composer trigger, Sidebar.Provider contained wrapper class.
+// hidden instructions) + Composer trigger, AppLayout contained.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { renderToString } from "@rivetjs/runtime/testing/server";
@@ -8,7 +8,7 @@ import { ItemCard } from "../src/components/item-card/index.ts";
 import { ItemCardGroup } from "../src/components/item-card-group/index.ts";
 import { ItemCardGroupCollection } from "../src/components/item-card-group-collection/index.ts";
 import { Kanban, KanbanComposer } from "../src/components/kanban/index.ts";
-import { Sidebar } from "../src/components/sidebar/index.ts";
+import { AppLayout } from "../src/components/app-layout/index.ts";
 
 test("item card group SSR: collection mode renders a grid of item-card rows with state", async () => {
   const html = await renderToString(() => (
@@ -104,11 +104,11 @@ test("kanban SSR: onCardMove = focusable described keyed cards; Composer trigger
   assert.doesNotMatch(plain, /tabindex="0"|aria-describedby/);
 });
 
-test("sidebar SSR: Provider contained", async () => {
+test("app-layout SSR: contained", async () => {
   const html = await renderToString(() => (
-    <Sidebar.Provider contained>
-      <Sidebar.Inset />
-    </Sidebar.Provider>
+    <AppLayout contained>
+      <AppLayout.Page />
+    </AppLayout>
   ));
-  assert.match(html, /class="sidebar-wrapper sidebar-wrapper--contained"/);
+  assert.match(html, /<div[^>]*data-slot="app-layout"[^>]*data-scroll="contained"/);
 });

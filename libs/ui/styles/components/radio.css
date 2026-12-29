@@ -13,7 +13,14 @@
    ========================================================================== */
 
 .radio {
-  @apply flex flex-col items-start gap-1 outline-none no-highlight;
+  @apply relative flex flex-col items-start gap-1 outline-none no-highlight;
+
+  /* Rivet: one size for the circle and the indent of the help text; larger on touch (TW-279) */
+  --radio-size: 1rem;
+
+  @media (pointer: coarse) {
+    --radio-size: 1.375rem;
+  }
 
   cursor: var(--cursor-interactive);
 
@@ -28,7 +35,7 @@
   /* Field-level help text (siblings of the button), indented to align under the label */
   & > [data-slot="description"],
   & > [data-slot="field-error"] {
-    @apply w-full min-w-0 cursor-default ps-7 text-xs text-wrap wrap-break-word text-muted select-none;
+    @apply w-full min-w-0 ps-[calc(var(--radio-size)+0.75rem)] text-xs text-wrap wrap-break-word text-muted select-none;
   }
 
   /* Disabled state */
@@ -46,7 +53,7 @@
 
 /* Radio content — the clickable label (control + label text) */
 .radio__content {
-  @apply relative inline-flex touch-target cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+  @apply relative inline-flex touch-target help-target cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
 }
 
 /* ==========================================================================
@@ -54,7 +61,13 @@
    ========================================================================== */
 
 .radio__control {
-  @apply relative inline-flex size-4 shrink-0 items-center justify-center rounded-lg border [border-width:var(--border-width-field)] border-field-border bg-field shadow-field outline-none no-highlight;
+  @apply relative isolate inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border [border-width:var(--border-width-field)] border-field-border bg-field shadow-field outline-none no-highlight;
+  width: var(--radio-size);
+  height: var(--radio-size);
+
+  @media (pointer: coarse) {
+    border-radius: calc(var(--radius-lg) * 1.375);
+  }
 
   /**
    * Transitions
@@ -63,6 +76,7 @@
   transition:
     background-color var(--motion-state-duration) var(--motion-state-ease),
     border-color var(--motion-state-duration) var(--motion-state-ease),
+    box-shadow var(--motion-state-duration) var(--motion-state-ease),
     transform var(--motion-move-duration) var(--motion-move-ease),
     scale var(--motion-move-duration) var(--motion-move-ease);
   @apply motion-reduce:transition-none;
@@ -87,15 +101,14 @@
       :has(input:checked)
     )
     & {
-    .radio__indicator:empty::before {
-      @apply bg-field-hover;
-    }
+    @apply bg-field-hover;
   }
 
   /* Pressed */
   .radio:has([data-slot="radio-content"][data-pressed="true"]) &,
   .radio [data-slot="radio-content"][data-pressed="true"] & {
-    @apply scale-95;
+    scale: 0.92;
+    @apply motion-reduce:scale-none;
   }
 
   /* Selection states */
@@ -106,11 +119,16 @@
     @apply border-transparent bg-accent;
   }
 
-  /* Selected + Pressed */
-  .radio[data-selected]:has([data-slot="radio-content"][data-pressed="true"]) &,
-  .radio:has([data-slot="radio-content"][data-pressed="true"][aria-checked="true"]) &,
-  .radio:has(input:checked):has([data-slot="radio-content"][data-pressed="true"]) & {
-    @apply bg-accent-hover;
+  /* Rivet (TW-279): on the way of the dot both circles are empty ones, the colour comes and goes with it */
+  .radio.radio &:has(> [data-radio-dot="in"]),
+  .radio.radio &:has(> [data-radio-dot="out"]) {
+    @apply border-field-border;
+    background-color: var(--radio-control-bg, var(--field-background, var(--default)));
+    transition: none;
+  }
+
+  &:has(> [data-radio-dot="still"]) {
+    transition: none;
   }
 
   /* Validation states */
@@ -139,15 +157,14 @@
   pointer-events: none;
 }
 
-/* :empty pseudo-class ensures these styles only apply when the indicator has no custom children
-   (e.g., custom icon). When custom content is present, these default dot styles are not applied. */
+/* Only while the indicator has no content of the app's own (e.g. an icon) */
 .radio__indicator:empty::before {
   content: "";
-  @apply rounded-lg bg-field;
+  @apply rounded-[inherit] bg-accent-foreground opacity-0;
 
   width: 100%;
   height: 100%;
-  scale: 1;
+  scale: 0.2;
 
   /**
    * Transitions
@@ -155,15 +172,20 @@
    */
   transition:
     scale var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease),
     background-color var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
+}
+
+.radio__indicator {
+  border-radius: inherit;
 }
 
 /* Selected state */
 .radio[data-selected] .radio__indicator:empty::before,
 .radio:has([data-slot="radio-content"][aria-checked="true"]) .radio__indicator:empty::before,
 .radio:has(input:checked) .radio__indicator:empty::before {
-  @apply bg-accent-foreground;
+  opacity: 1;
   scale: 0.4286; /* 6px */
 }
 
@@ -175,4 +197,23 @@
 .radio:has(input:checked):has([data-slot="radio-content"][data-pressed="true"])
   .radio__indicator:empty::before {
   scale: 0.5714; /* 8px */
+}
+
+/* Rivet (TW-279): in a group the mark goes from circle to circle (cdk/radio-group/motion moves the indicator). On its way it is a
+   disc in the colour of the circle it left, with the dot in it; it looks the same as the circle at rest, so nothing is seen of the
+   hand-over. */
+.radio .radio__control .radio__indicator[data-radio-dot="in"]:empty::before,
+.radio .radio__control .radio__indicator[data-radio-dot="out"]:empty::before {
+  opacity: 1;
+  /* Also over classes of the app's own: the variables hold what they made of the circle that was left */
+  scale: 1 !important;
+  background-color: var(--radio-dot-color, var(--accent-foreground)) !important;
+  box-shadow:
+    inset 0 0 0 var(--radio-dot-edge, calc(var(--radio-size) * 0.2857)) var(--radio-dot-fill, var(--accent)),
+    0 0 0 var(--radio-dot-rim, 0px) var(--radio-dot-fill, var(--accent)),
+    0 0 0 4rem var(--radio-dot-ground, transparent);
+}
+
+.radio .radio__control .radio__indicator[data-radio-dot]:not([data-radio-dot=""]):empty::before {
+  transition: none;
 }

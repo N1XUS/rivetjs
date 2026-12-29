@@ -108,6 +108,7 @@ import { Button } from "@rivetjs/cdk/button";
 | --- | --- | --- | --- |
 | `children` | `Tag` children, or `(item) => Tag` with `items` | none | |
 | `items` | `Iterable<T> \| () => Iterable<T>` | none | Dynamic tags; each `Tag` gets the item's `id` (or `key`) and `value`. |
+| `beforeRowsChange` | `(change: RowsChange) => void` | none | Called right before tags come or go, for [list motion](../foundations/list-motion.md) (`attachWrapMotion`). |
 | `renderEmptyState` | `(props: TagListRenderProps) => content` | none | Shown while there are no tags; the grid becomes `role="group"`. |
 | `idScope` | `Key` | none | Prefix of the item ids (`<idScope>:<id>`). |
 | `dependencies` | `unknown[]` | none | RAC parity; ignored (signals re-render). |

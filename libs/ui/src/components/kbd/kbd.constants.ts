@@ -1,6 +1,5 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/kbd/kbd.constants.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: verbatim. The glyphs are the keyboard-key symbols upstream renders as text (⌘ ⇧ ⌃ …), not icons: kept as text
-// (icon rule: libs/ui/CLAUDE.md Known diffs).
+/** The keys that have a symbol or a name of their own. Letters go into `Kbd.Content`. */
 export type KbdKey =
   | "command"
   | "shift"
@@ -25,6 +24,7 @@ export type KbdKey =
   | "win"
   | "alt";
 
+/** The symbol of each key, as it is printed on keyboards. They are text and not icons. */
 export const kbdKeysMap: Record<KbdKey, string> = {
   command: "⌘",
   shift: "⇧",
@@ -50,6 +50,7 @@ export const kbdKeysMap: Record<KbdKey, string> = {
   alt: "⌥",
 };
 
+/** The name of each key, which the pointer and screen readers get with the symbol. */
 export const kbdKeysLabelMap: Record<KbdKey, string> = {
   command: "Command",
   shift: "Shift",

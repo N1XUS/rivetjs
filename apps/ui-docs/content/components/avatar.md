@@ -55,6 +55,18 @@ Additional exported parts: `Avatar.Root`.
 
 ::example{id=avatar-fallback}
 
+### Colours from a Name
+
+`name` gives the initials and a gradient. A function works both out, so nobody keeps a list of colours, and one person looks the same everywhere.
+
+::example{id=avatar-name}
+
+### Own Palette
+
+`palette` narrows what a name can get: `hues` are the allowed parts of the colour wheel, `drift` is how far the second hue lies from the first, `tilt` how much the gradient leans. Limits left out keep their default (`AVATAR_PALETTE`: every hue except yellow to olive). `nameColors(name, palette)` returns the numbers for other parts of an app.
+
+::example{id=avatar-name-palette}
+
 ## Customization
 
 ### Custom Image Component
@@ -115,6 +127,7 @@ The Avatar component uses these CSS classes ([View source styles](https://github
 - `.avatar__fallback--success` - Success text color
 - `.avatar__fallback--warning` - Warning text color
 - `.avatar__fallback--danger` - Danger text color
+- `.avatar__fallback--named` - Gradient out of `--avatar-hue`, `--avatar-deep-hue` and `--avatar-tilt`, set from `name`
 
 ## API Reference
 
@@ -146,11 +159,13 @@ See the [full module API](/api/rivetjs/ui/avatar/) for every named export and pa
 
 ### Avatar.Fallback
 
-| Prop      | Type                                                          | Default | Description                                    |
-| --------- | ------------------------------------------------------------- | ------- | ---------------------------------------------- |
-| `delayMs` | `number`                                                      | -       | Delay before showing fallback (prevents flash) |
-| `color`   | `'default' \| 'accent' \| 'success' \| 'warning' \| 'danger'` | -       | Override color from parent                     |
-| `class`   | `string`                                                      | -       | Additional CSS classes                         |
+| Prop      | Type                                                          | Default          | Description                                                   |
+| --------- | ------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| `name`    | `string`                                                      | -                | Name of the person: initials and a gradient. Own children win |
+| `palette` | `Partial<AvatarPalette>`                                      | `AVATAR_PALETTE` | Limits of the colours a name can get: `hues`, `drift`, `tilt` |
+| `delayMs` | `number`                                                      | -                | Delay before showing fallback (prevents flash)                |
+| `color`   | `'default' \| 'accent' \| 'success' \| 'warning' \| 'danger'` | -                | Override color from parent                                    |
+| `class`   | `string`                                                      | -                | Additional CSS classes                                        |
 
 ::api{symbol="@rivetjs/ui/avatar#AvatarRootProps"}
 

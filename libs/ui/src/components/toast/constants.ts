@@ -1,26 +1,28 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/toast/constants.ts (Apache-2.0, © 2025 NextUI Inc.).
-// Gap between toasts in pixels.
+
+/** Space between two toasts, in pixels. */
 export const DEFAULT_GAP = 12;
 
-// Visual cap on rendered toasts; older ones fade out but keep running.
+/** How many toasts are to be seen at once. Older ones fade out and keep counting down. */
 export const DEFAULT_MAX_VISIBLE_TOAST = 3;
 
-// The stately queue keeps every toast; visibility is applied per toast.
+/** How many toasts the queue keeps: all of them, as each toast hides itself when it is too many. */
 export const DEFAULT_RAC_MAX_VISIBLE_TOAST = Number.MAX_SAFE_INTEGER;
 
-// How much each toast behind the front one scales down.
+/** How much smaller each toast behind the front one is. */
 export const DEFAULT_SCALE_FACTOR = 0.05;
 
-// Toast width in pixels.
+/** Width of a toast, in pixels. */
 export const DEFAULT_TOAST_WIDTH = 460;
 
-// Auto-dismiss timeout in milliseconds.
+/** After how many milliseconds a toast closes by itself. */
 export const DEFAULT_TOAST_TIMEOUT = 4000;
 
-// Rivet: fallback for how long a closing toast stays mounted, in milliseconds, when no
-// rendered toast reports the end of its exit: a mounted Toast unmounts when its CSS exit
-// animations finish (MOTION-HARMONY: timing lives in toast.css only).
+/**
+ * How many milliseconds a closing toast stays when no `Toast` on the page reports the end of its exit. A toast on the page goes
+ * when its exit animations end: their timing is in `toast.css` alone.
+ */
 export const DEFAULT_EXIT_DURATION = 300;
 
-// Modifiers match KeyboardEvent boolean props; other keys match event.code.
+/** The keys that focus the toasts: names of modifiers in a `KeyboardEvent`, and `event.code` for the others. */
 export const DEFAULT_HOTKEY: string[] = ["altKey", "KeyT"];

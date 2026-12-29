@@ -41,7 +41,7 @@ Additional exported parts: `Fieldset.Root`.
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` on form controls (Input, TextArea, etc.) to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) text fields are grey without a shadow by themselves, no `variant` needed.
 
 ::example{id=fieldset-on-surface}
 

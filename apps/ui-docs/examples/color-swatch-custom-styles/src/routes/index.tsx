@@ -11,7 +11,7 @@ export function ColorSwatchCustomStyles() {
     <div class="flex flex-col gap-8">
       {/* Glow effect */}
       <div class="flex flex-col gap-2">
-        <span class="text-sm text-muted">Glow Effect</span>
+        <span class="text-sm text-muted">Glow effect</span>
         <div class="flex items-center gap-4">
           {colors.map((color) => (
             <ColorSwatch

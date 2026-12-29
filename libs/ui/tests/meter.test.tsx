@@ -1,6 +1,6 @@
 // DOM-target suite (happy-dom): `Meter` (upstream tests/components/meter/meter.test.tsx ported: role + name, data-slot, color modifier,
 // data-* passthrough, sub-part slots, formatted value text) + `valueText` formats (valueLabel, formatOptions) and live `value={v()}`
-// (fill width + output follow, same nodes), context `{ color, size, state }`.
+// (fill share + output follow, same nodes), context `{ color, size, state }`.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { installDom } from "./install-dom.ts";
@@ -37,7 +37,7 @@ test("meter: meter role named by the Label; data-slot + BEM block; output = form
     assert.equal(r.find(`[data-testid=${id}]`)!.getAttribute("class"), cls);
   }
   assert.equal(r.find("[data-testid=output]")!.textContent, "60%");
-  assert.equal((r.find("[data-testid=fill]") as HTMLElement).style.width, "60%");
+  assert.equal((r.find("[data-testid=fill]") as HTMLElement).style.getPropertyValue("--meter-value"), "60");
   r.unmount();
 });
 
@@ -72,11 +72,11 @@ test("meter: valueText formats — valueLabel, currency formatOptions, min / max
   assert.equal(r.find("#m1 [data-slot=meter-output]")!.textContent, "3 of 4");
   assert.equal(r.find("#m1")!.getAttribute("aria-valuetext"), "3 of 4");
   assert.equal(r.find("#m2 [data-slot=meter-output]")!.textContent, "$750.00");
-  assert.equal((r.find("#m2 [data-slot=meter-fill]") as HTMLElement).style.width, "75%");
+  assert.equal((r.find("#m2 [data-slot=meter-fill]") as HTMLElement).style.getPropertyValue("--meter-value"), "75");
   r.unmount();
 });
 
-test("meter: live value — fill width + output follow two changes, nodes kept; live color", () => {
+test("meter: live value — fill share + output follow two changes, nodes kept; live color", () => {
   const v = signal(20);
   const color = signal<"accent" | "warning">("accent");
   const r = render(() => (
@@ -91,7 +91,7 @@ test("meter: live value — fill width + output follow two changes, nodes kept; 
   const output = r.find("[data-slot=meter-output]")!;
   for (const value of [50, 75]) {
     v.set(value);
-    assert.equal(fill.style.width, `${value}%`);
+    assert.equal(fill.style.getPropertyValue("--meter-value"), String(value));
     assert.equal(output.textContent, `${value}%`);
   }
   assert.ok(r.find("[data-slot=meter-fill]") === fill && r.find("[data-slot=meter-output]") === output, "nodes kept");

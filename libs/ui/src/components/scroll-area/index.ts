@@ -1,12 +1,20 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no scroll area). Compound API in the HeroUI shape
-// (`ScrollArea.Viewport`, `ScrollArea.Scrollbar`, …) mapping 1:1 to the Radix UI ScrollArea parts (@radix-ui/react-scroll-area
-// 1.3.0, MIT, © 2022 WorkOS) of `@rivetjs/cdk/scroll-area`.
-import { ScrollAreaCorner, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from "./scroll-area.tsx";
-import type { ScrollAreaCornerProps, ScrollAreaRootProps, ScrollAreaScrollbarProps, ScrollAreaThumbProps, ScrollAreaViewportProps } from "./scroll-area.tsx";
+// Parts and behaviour of Radix UI ScrollArea (@radix-ui/react-scroll-area 1.3.0, MIT, © 2022 WorkOS).
+import {
+  ScrollAreaCorner,
+  ScrollAreaRoot,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "./scroll-area.tsx";
+import type {
+  ScrollAreaCornerProps,
+  ScrollAreaRootProps,
+  ScrollAreaScrollbarProps,
+  ScrollAreaThumbProps,
+  ScrollAreaViewportProps,
+} from "./scroll-area.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** An area that scrolls as the browser does, with thin scrollbars of ours drawn on top. */
 export const ScrollArea = Object.assign(ScrollAreaRoot, {
   Root: ScrollAreaRoot,
   Viewport: ScrollAreaViewport,
@@ -15,6 +23,7 @@ export const ScrollArea = Object.assign(ScrollAreaRoot, {
   Corner: ScrollAreaCorner,
 });
 
+/** The props of all parts by name, such as `ScrollArea["ScrollbarProps"]`. */
 export type ScrollArea = {
   Props: ScrollAreaRootProps;
   RootProps: ScrollAreaRootProps;
@@ -24,9 +33,6 @@ export type ScrollArea = {
   CornerProps: ScrollAreaCornerProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Components
- * -----------------------------------------------------------------------------------------------*/
 export { ScrollAreaCorner, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport };
 
 export type {
@@ -39,9 +45,6 @@ export type {
   ScrollAreaViewportProps,
 } from "./scroll-area.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { scrollAreaVariants } from "../../../styles/src/components/scroll-area/index.ts";
 
 export type { ScrollAreaVariants } from "../../../styles/src/components/scroll-area/index.ts";

@@ -37,7 +37,22 @@ import { _adoption, _delegateBelow, _for, _insert, _on } from "./dom-v2.ts";
 import { _delegated } from "./dom-events.ts";
 import type { AdoptedList, ForRow, InsertSlot } from "./dom-v2.ts";
 import { same } from "./dom-adopt.ts";
-import { _adoptRow, adopt, between, captureClasses, copyIn, describe, dirtyOf, gone, kids, mappedClasses, probeRow, save, textOf } from "./dom-adopt-run.ts";
+import {
+  _adoptRow,
+  adopt,
+  between,
+  captureClasses,
+  describe,
+  dirtyOf,
+  gone,
+  isFirstValue,
+  kids,
+  mappedClasses,
+  probeRow,
+  save,
+  takeRun,
+  textOf,
+} from "./dom-adopt-run.ts";
 import type { Align, Answers, Current, Probe, RowPlanCache } from "./dom-adopt-run.ts";
 import { _setUnrecorded, _tableDecoder } from "./resume-hooks.ts";
 import type { BoundaryTail, DerivedAsync, DerivedDom } from "./resume-format.ts";
@@ -420,7 +435,16 @@ function b<T>(name: string, body: () => T): T {
   if (!hole || hole.kind !== 0) throw Error(DIVERGED);
   hole.body = body;
   hole.owner = getOwner();
-  return hole.range.slice() as T;
+  // A slot above keeps the server's nodes (`keep`) and asks for them again (`n`) when it shows something else: until then the
+  // child may have grown (nothing on the server, rows after a press), and nodes nobody knows of would stay on the page.
+  const nodes = Object.assign(hole.range.slice(), { n: () => rangeNow(hole) });
+  _adoption.keep!.add(nodes);
+  return nodes as T;
+}
+/** The nodes of a boundary as they are now. Taken off the page they are the last ones it had there. */
+function rangeNow(hole: BHole): Node[] {
+  if (hole.start?.parentNode) hole.range = spanOf(hole.start, hole.end!);
+  return hole.range;
 }
 
 /** `_sig` (`dom-derived-abi.ts`) once this runtime is evaluated: keyed `signal(init)`; in an adopt run, the record's value. */
@@ -586,7 +610,7 @@ function forHook(props: { each: unknown; by: unknown; children: (item: () => nev
     bad: false,
     tick: signal(0),
     // Live: a slot that flattened the token reconciles against these nodes as they are (rows re-rendered since, NULL-SLOT).
-    token: { n: () => (hole.sole ? kids(hole.sole) : rowsSpan(hole.span!)) },
+    token: { n: () => (hole.sole ? listed(hole.sole) : rowsSpan(hole.span!)) },
     children: props.children as Lazy["children"],
     read: itemRead,
     owner: getOwner(),
@@ -1030,6 +1054,9 @@ const soleOf = (a: UnitAlign, n: Node): boolean => {
   const hole = a.holes.get(n);
   return hole !== undefined && ((LISTS && hole.kind === 1 && hole.sole !== null) || hole.kind === 2);
 };
+// A sole list's nodes, read while its unit may still adopt: `firstChild` / `nextSibling` of a claimed element then answer
+// the template's shape (`adopt`'s own properties), so `kids` found an empty list and its rows were never removed (SHOW-SLOT).
+const listed = (el: Node): Node[] => Array.from(el.childNodes);
 // A slot's current, captured on first use: row adoption may insert anchors and an Async
 // segment may replace its fallback before reconciliation. Freeze then, so DOM mutations cannot shift it.
 const snapshots = new WeakMap<Node[], () => Node[]>();
@@ -1089,7 +1116,7 @@ function runs(a: UnitAlign, fr: Node[], lr: Node[], at: Node, before: Node | nul
   let equal = fr.length === lr.length;
   for (let i = 0; equal && i < fr.length; i++)
     equal = fr[i]!.nodeType === lr[i]!.nodeType && (fr[i]!.nodeType === 8 || (fr[i] as CharacterData).data === (lr[i] as CharacterData).data);
-  if (equal) {
+  if (equal || isFirstValue(at, fr)) {
     for (let i = 0; i < fr.length; i++) a.map.set(fr[i]!, lr[i]!);
     return;
   }
@@ -1116,8 +1143,7 @@ function runs(a: UnitAlign, fr: Node[], lr: Node[], at: Node, before: Node | nul
   if (DEV && a.verify && textOf(fr) !== textOf(lr))
     a.first ??=
       "text " + JSON.stringify(lr.map((n) => (n.nodeType === 3 ? (n as Text).data : "")).join("")) + " where the browser renders " + JSON.stringify(textOf(fr));
-  for (const n of lr) at.removeChild(n);
-  for (const n of fr) at.insertBefore(copyIn(a, n), before);
+  takeRun(a, fr, lr, at, before);
 }
 // A hole takes its server range at `ll[j]`: a For its `n` row groups, a boundary its `<!--bN-->` range or `data-b` element.
 function claim(a: UnitAlign, hole: Hole, ll: Node[], j: number, at: Node): number {
@@ -1212,7 +1238,10 @@ function claim(a: UnitAlign, hole: Hole, ll: Node[], j: number, at: Node): numbe
     (hole as BHole).end = (hole as BHole).range[(hole as BHole).range.length - 1]!;
   } else if (id) return (mismatch(a, at, n, (hole as BHole).nodes[0]), j);
   // (No range: the server rendered nothing for it, a SILENT record; it stays inert.)
-  a.span.set((hole as BHole).nodes[0]!, (hole as BHole).range);
+  a.span.set(
+    hole.nodes[0]!,
+    lazyNodes(() => rangeNow(hole as BHole)),
+  );
   a.span.set((hole as BHole).nodes[1]!, []);
   return j;
 }
@@ -1281,7 +1310,7 @@ function alignUnit(a: UnitAlign, fl: Node[], ll: Node[], at: Node, ref: Node | n
       only.sole = l;
       a.span.set(
         only.nodes[0]!,
-        lazyNodes(() => kids(l)),
+        lazyNodes(() => listed(l)),
       );
       a.span.set(only.nodes[1]!, []);
     } else alignUnit(a, fk, kids(l), l, null, marked);
@@ -1409,7 +1438,7 @@ function adoptUnit(parent: Owner | null, run: () => unknown, start: Node, end: N
       : Array.isArray(current)
         ? current.length === 2 && soleOf(a, current[0]!) && a.holes.get(current[0]!)!.nodes[1] === current[1]
           ? a.span.get(current[0]!)!
-          : LISTS && current.some((n) => a.holes.get(n)?.kind === 1)
+          : current.some((n) => a.holes.has(n))
             ? lazyNodes(() => current.flatMap(one))
             : current.flatMap(one)
         : a.span.has(current)
@@ -1444,7 +1473,7 @@ function adoptUnit(parent: Owner | null, run: () => unknown, start: Node, end: N
   let owner: Owner | null;
   cur = au;
   try {
-    owner = adopt(parent, (fn) => fn(), run, end, answers, null, outer, false, dirty);
+    owner = followed(start, end, () => adopt(parent, (fn) => fn(), run, end, answers, null, outer, false, dirty));
   } finally {
     cur = previous;
   }
@@ -1491,11 +1520,10 @@ function client(parent: Owner | null, run: () => unknown, start: Node, end: Node
 const retargets = new WeakMap<Node, Node>();
 let live: Event | null = null,
   pressTo: HTMLInputElement | null = null;
-function addresses(old: Node[]): [Node, number[]][] | null {
+function addresses(old: Node[], focused: Node | null = null): [Node, number[]][] | null {
   let out: [Node, number[]][] | null = null;
   const tops = old.filter((n) => n.nodeType === 1);
-  for (const event of live ? [live, ...pending.map((item) => item[0])] : pending.map((item) => item[0])) {
-    const target = event.target as Node | null;
+  for (const target of [focused, live?.target as Node | undefined, ...pending.map((item) => item[0].target as Node | null)]) {
     if (!target || retargets.has(target)) continue;
     const steps: number[] = [];
     let el = (target.nodeType === 1 ? target : target.parentNode) as Element | null;
@@ -1527,10 +1555,36 @@ function resolve(held: [Node, number[]][], fresh: Node[]): void {
     if (el) retargets.set(target, el);
   }
 }
+/**
+ * Adopts what stands between `start` and `end`. An element an app made outside its components (an icon in a list of data) is
+ * put where the server's stood: a press held on the old one goes to the new one at its place, and so does the focus.
+ */
+function followed<T>(start: Node, end: Node, run: () => T): T {
+  const isIn = (node: EventTarget | null): boolean =>
+    node instanceof Node && !!(start.compareDocumentPosition(node) & 4) && !!(end.compareDocumentPosition(node) & 2);
+  const active = doc!.activeElement;
+  const focused = active !== doc!.body && isIn(active) ? active : null;
+  if (!focused && !(live && isIn(live.target)) && !pending.some(([event]) => isIn(event.target))) return run();
+  const held = addresses(between(start, end), focused);
+  const out = run();
+  const gone = held?.filter(([target]) => !target.isConnected);
+  if (gone?.length) resolve(gone, between(start, end));
+  if (focused && !focused.isConnected && doc!.activeElement === doc!.body) {
+    hide(1);
+    try {
+      (retargets.get(focused) as HTMLElement | undefined)?.focus({ preventScroll: true });
+    } finally {
+      hide(0);
+    }
+  }
+  return out;
+}
+/** The node above, out of a shadow tree too. Only a shadow root is asked for its `host`: that of a link is a part of its address. */
+const above = (n: Node): Node | null => n.parentNode ?? (n.nodeType === 11 ? ((n as ShadowRoot).host ?? null) : null);
 /** The propagation path of a node in the page (as `composedPath` lists it: node, ancestors, document, window). */
 function pathOf(n: Node): EventTarget[] {
   const out: EventTarget[] = [];
-  for (let x: Node | null = n; x !== null; x = x.parentNode ?? (x as unknown as ShadowRoot).host ?? null) out.push(x);
+  for (let x: Node | null = n; x !== null; x = above(x)) out.push(x);
   out.push(window);
   return out;
 }
@@ -1959,7 +2013,8 @@ function materialiseRow(row: LRow): void {
   if (row.start === row.end && !anchorRow(row)) return;
   const run = () => lazy.children!(lazy.read!.bind(row) as () => unknown, row.index as unknown as () => number);
   try {
-    if (lazy.plain) row.owner = _adoptRow(lazy.owner, (fn) => fn(), run, row.start!, row.end!, null, lazy.plain);
+    const { plain } = lazy;
+    if (plain) row.owner = followed(row.start!, row.end!, () => _adoptRow(lazy.owner, (fn) => fn(), run, row.start!, row.end!, null, plain));
     else {
       row.owner = adoptUnit(lazy.owner, run, row.start!, row.end!, lazy.rec, false, "row", lazy.at + row.at);
       if (lazy.plain === null) lazy.plain = shape === 0 ? {} : false;
@@ -2280,7 +2335,7 @@ const unitsOf = (event: Event): [kind: number, id: number, at: Node][] =>
 // units and are skipped by the caller).
 function enclosing(node: Node | null): [kind: number, id: number, at: Node][] {
   const out: [number, number, Node][] = [];
-  for (let n = node; n !== null && n.nodeType !== 9; n = n.parentNode ?? (n as unknown as ShadowRoot).host ?? null) {
+  for (let n = node; n !== null && n.nodeType !== 9; n = above(n)) {
     // (BCHAIN: a `data-b` list is innermost first, as `out` before its reversal.)
     if (n.nodeType === 1 && (n as Element).hasAttribute("data-b")) for (const id of (n as Element).getAttribute("data-b")!.split(" ")) out.push([0, +id, n]);
     if (LISTS && n.nodeType === 1 && bareRow(n, out)) continue;
@@ -2734,6 +2789,8 @@ function replay([event, path, again, state]: HeldEvent): Promise<void> | void {
   Object.defineProperty(event, "defaultPrevented", { configurable: true, get: () => canceled });
   Object.defineProperty(event, "preventDefault", { configurable: true, value: () => void (canceled = true) });
   if (wrote) ((target.value = state[0] as string), (target.checked = state[1] as boolean));
+  // As the control took it (a number field drops letters).
+  const put = control && [target.value, target.checked];
   replaying = true;
   replayed = event;
   const ran: Added[] = [];
@@ -2754,7 +2811,11 @@ function replay([event, path, again, state]: HeldEvent): Promise<void> | void {
     // Only a move this replay made (the live focus may sit where the user moved it after typing).
     const moved = doc!.activeElement;
     if (key && moved !== before) keyed = moved && moved !== doc!.body && moved !== sent ? [sent, moved] : undefined;
-    if (wrote && (target.value !== now![0] || target.checked !== now![1])) ((target.value = now![0] as string), (target.checked = now![1] as boolean));
+    // What the handlers made of the typed text stays (a code in capitals), and is what the next replays put back; later
+    // typing brings its own events.
+    if (put && canceled && key && target.type === "range") (answered(target), typed.set(target, [target.value, target.checked]));
+    else if (put && (target.value !== put[0] || target.checked !== put[1])) typed.set(target, [target.value, target.checked]);
+    else if (wrote && (target.value !== now![0] || target.checked !== now![1])) ((target.value = now![0] as string), (target.checked = now![1] as boolean));
   }
   const kept = canceled;
   if (pair && type === "pointerdown") pairCanceled = kept;
@@ -2776,6 +2837,19 @@ function replay([event, path, again, state]: HeldEvent): Promise<void> | void {
       replaying = false;
     }
   });
+}
+// A replayed key a handler answered itself (`preventDefault`) on a slider: nobody stopped the browser's own step while the
+// page slept. The `input` / `change` that step sent are dropped, and later held keys start from where the slider stands now.
+function answered(slider: HTMLInputElement): void {
+  for (let i = 1, own = true; i < pending.length; i++) {
+    const [{ type, target }, , , state] = pending[i]!;
+    if (target !== slider) continue;
+    if (/^(input|change)$/.test(type)) own && pending.splice(i--, 1);
+    else {
+      if (/down$/.test(type)) own = false;
+      state[0] = slider.value;
+    }
+  }
 }
 // A held event's default (the loader's `requestSubmit()`, a link's re-dispatched click): native listeners and the browser
 // see it, the handlers that just ran on the held event do not run again (RESUME-FIX A1: a cold `onSubmit` without
@@ -2808,11 +2882,15 @@ function defaulted(type: string, again: () => void, ran: Added[]): void {
 // enters (`pointerenter` / `mouseenter`: the loader holds them until the pointer rests, ZERO ONDEMAND) are not replayed
 // either: a run of them (one pointer move enters outermost first) adopts around the innermost target and gives the
 // synthetic enters over its path (`drain`) — one enter per element, in the browser's order, not a replayed one plus a
-// synthetic one on the next mouse event.
+// synthetic one on the next mouse event. The mouse events a browser makes up after a tap (no `pointerType`; the click of
+// WebKit says "mouse") enter nothing: a list that holds still under a mouse stayed still for good on a phone.
 const entered = new WeakSet<EventTarget>();
-let adopted = false;
+let adopted = false,
+  touchedAt = -Infinity;
 function enter(event: Event, path: EventTarget[]): void {
   const type = (event as PointerEvent).pointerType;
+  if (type === "touch") touchedAt = event.timeStamp;
+  if ((!type || event.type === "click") && event.timeStamp - touchedAt < 1000) return;
   if (!adopted || !/^(pointer|mouse)(down|over|move|up|enter)$|^click$/.test(event.type) || type === "touch") return;
   adopted = false;
   walked = null;
@@ -2883,13 +2961,23 @@ const runtime: DerivedRuntime = {
     // its recorder: its boundaries run their bodies (they register), its `signal()`s are plain (no key counted) and its
     // lists are client lists — a build pass run inside a probe left its items as holes and cached an empty collection
     // that the adopt run then rendered (collection-host recreate, DERIVED-C).
+    // Nothing it creates is a node of the page, so it does not count in the trial or the adopt run either: a pass cached by an
+    // outer unit's `computed` runs in the first of them only, and every answer after it was shifted (short lists, 2026-12-26).
     _setUnrecorded((fn) => {
-      const u = cur;
+      const u = cur,
+        { node, slot, live, classValue } = _adoption;
       cur = null;
+      _adoption.node = _adoption.slot = null;
+      _adoption.live = false;
+      _adoption.classValue = undefined;
       try {
         return fn();
       } finally {
         cur = u;
+        _adoption.node = node;
+        _adoption.slot = slot;
+        _adoption.live = live;
+        _adoption.classValue = classValue;
       }
     });
     _adoption.async = asyncHook as typeof _adoption.async;

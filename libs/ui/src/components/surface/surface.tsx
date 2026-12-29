@@ -1,11 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/surface/surface.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped (resume, no hydration pass); `className` → `class`; React types → Rivet JSX types.
-// - `createContext<SurfaceContext>({})` + `<SurfaceContext value>` → a context token (same `{}` default) + `Provider`;
-//   the value is data (`{ variant }`, serializes on resume) whose
-//   `variant` is a getter over the live prop (`React.useMemo` → that object; the body never re-runs).
-// - Props are read lazily (`splitLive` = runtime `splitProps`): a destructure would snapshot the live getters. The body casts `props` to the
-//   default-element shape (upstream casts `rest as any`): a split of the generic intersection is TS2590.
 import { createContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -16,32 +9,35 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { splitLive } from "../../utils/live.tsx";
 
-/* ------------------------------------------------------------------------------------------------
- * Surface Context
- * --------------------------------------------------------------------------------------------- */
+/** Says on which ground the components inside stand, for components that want to fit in with it. */
 type SurfaceContext = {
+  /** The ground of the nearest surface, from the main one to none. */
   variant?: SurfaceVariants["variant"];
 };
 
+/** Hands the ground to everything inside. Card, alert and overlays set it too. */
 const SurfaceContext = createContext<SurfaceContext>({});
 
-/* ------------------------------------------------------------------------------------------------
- * Surface Root
- * --------------------------------------------------------------------------------------------- */
-interface SurfaceRootProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the surface, a plain area with a ground. */
+interface SurfaceRootProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** What stands on the surface, in your order. */
   children: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
-  /** Visual variant. @default "default" */
+  /** The ground: the main one, two other shades to put on top of it, or none. @default "default" */
   variant?: SurfaceVariants["variant"];
 }
 
-/** `SurfaceRoot` props for the default element (`div`); `index.ts` types `Surface["Props"]` with it. */
+/** Props of the surface that is drawn as a `div`, the default. */
 type SurfaceRootDivProps = SurfaceRootProps & Omit<JSX.IntrinsicElements["div"], keyof SurfaceRootProps>;
 
-// Upstream `Omit<JSX.IntrinsicElements[E], keyof SurfaceRootProps<E>>`: an `Omit` of the generic indexed type is TS2590
-// (union too complex) at JSX sites passing a function-valued attribute (seen with `ref`, `onClick`) over Rivet's intrinsic
-// map, so the element props are intersected instead (the overlapping keys `class` / `children` narrow to ours).
-const SurfaceRoot = <E extends keyof JSX.IntrinsicElements = "div">(props: SurfaceRootProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** An area with a ground and the text color that goes with it. Padding and corners are yours. */
+const SurfaceRoot = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: SurfaceRootProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as SurfaceRootDivProps, ["children", "class", "variant"]);
   const contextValue: SurfaceContext = {
     get variant() {
@@ -51,16 +47,17 @@ const SurfaceRoot = <E extends keyof JSX.IntrinsicElements = "div">(props: Surfa
 
   return (
     <Provider token={SurfaceContext} value={contextValue}>
-      <dom.div class={surfaceVariants({ variant: contextValue.variant, class: local.class })} data-slot="surface" {...rest}>
+      <dom.div
+        class={surfaceVariants({ variant: contextValue.variant, class: local.class })}
+        data-slot="surface"
+        {...rest}
+      >
         {local.children}
       </dom.div>
     </Provider>
   );
 };
 
-/* ------------------------------------------------------------------------------------------------
- * Exports
- * --------------------------------------------------------------------------------------------- */
 export { SurfaceRoot, SurfaceContext };
 
 export type { SurfaceRootProps, SurfaceRootDivProps };

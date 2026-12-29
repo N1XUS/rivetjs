@@ -10,14 +10,14 @@ export function WithDescription() {
   return (
     <div class="flex flex-col gap-4">
       <ColorField class="w-[280px]" defaultValue="#3B82F6" name="color">
-        <Label>Primary Color</Label>
+        <Label>Primary color</Label>
         <ColorField.Group>
           <ColorField.Input />
         </ColorField.Group>
         <Description>Enter your brand's primary color</Description>
       </ColorField>
       <ColorField class="w-[280px]" defaultValue="#F59E0B" name="accent-color">
-        <Label>Accent Color</Label>
+        <Label>Accent color</Label>
         <ColorField.Group>
           <ColorField.Input />
         </ColorField.Group>

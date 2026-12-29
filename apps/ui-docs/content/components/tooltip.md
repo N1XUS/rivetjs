@@ -58,6 +58,16 @@ Additional exported parts: `Tooltip.Root`.
 
 ::example{id=tooltip-custom-trigger}
 
+### Toolbar
+
+The next tooltip takes over from the last one: one box slides to the next button and changes its width on the way. Needs nothing from you. It happens between tooltips on the same side and in one line, less than 320 px apart; others fade.
+
+::example{id=tooltip-toolbar}
+
+### Without Motion
+
+`isAnimated={false}` on `Tooltip.Content` keeps the short CSS fade. With reduced motion set in the system there is only a 100 ms fade either way.
+
 ### Render Function
 
 ::example{id=tooltip-render-function}
@@ -106,6 +116,7 @@ The component supports animation states:
 
 - **Entering**: `[data-entering]` - Applied during tooltip appearance
 - **Exiting**: `[data-exiting]` - Applied during tooltip disappearance
+- **Moved by script**: `[data-motion]` - Set unless `isAnimated={false}`. Keep CSS transitions of your own under `:not([data-motion])`
 - **Placement**: `[data-placement="*"]` - Applied based on tooltip position
 
 ## API Reference
@@ -125,14 +136,15 @@ See the [full module API](/api/rivetjs/ui/tooltip/) for every named export and p
 
 ### Tooltip.Content
 
-| Prop        | Type                                                    | Default            | Description                                                      |
-| ----------- | ------------------------------------------------------- | ------------------ | ---------------------------------------------------------------- |
-| `children`  | `Content`                                               | -                  | Content to display in the tooltip                                |
-| `showArrow` | `boolean`                                               | `false`            | Whether to show the arrow indicator                              |
-| `offset`    | `number`                                                | `3` (7 with arrow) | Distance from the trigger element                                |
-| `placement` | `"top" \| "bottom" \| "left" \| "right"` (and variants) | `"top"`            | Placement of the tooltip                                         |
-| `class`     | `string`                                                | -                  | Additional CSS classes                                           |
-| `render`    | `DOMRenderFunction<"div", TooltipRenderProps>`          | -                  | Overrides the default DOM element with a custom render function. |
+| Prop         | Type                                                    | Default            | Description                                                               |
+| ------------ | ------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------- |
+| `children`   | `Content`                                               | -                  | Content to display in the tooltip                                         |
+| `showArrow`  | `boolean`                                               | `false`            | Whether to show the arrow indicator                                       |
+| `offset`     | `number`                                                | `3` (7 with arrow) | Distance from the trigger element                                         |
+| `placement`  | `"top" \| "bottom" \| "left" \| "right"` (and variants) | `"top"`            | Placement of the tooltip                                                  |
+| `isAnimated` | `boolean`                                               | `true`             | Rivet: comes from the edge of its trigger. `false`: a CSS fade. Read once |
+| `class`      | `string`                                                | -                  | Additional CSS classes                                                    |
+| `render`     | `DOMRenderFunction<"div", TooltipRenderProps>`          | -                  | Overrides the default DOM element with a custom render function.          |
 
 ### Tooltip.Trigger
 

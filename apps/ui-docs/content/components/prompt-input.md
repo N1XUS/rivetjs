@@ -3,7 +3,7 @@ title: PromptInput
 description: "The chat composer: autosizing textarea, toolbar, Send / Stop, run states, attachments, a reorderable prompt queue and a token input for @mentions and /commands."
 template: reference
 status: experimental
-related: [components/chat-attachment, components/prompt-suggestion, components/text-area]
+related: [components/speech-input, components/chat-attachment, components/prompt-suggestion, components/text-area, components/aurora, components/border-beam]
 ---
 
 `PromptInput` is the box where users write prompts. The textarea grows with its text up to `maxHeight` (CSS `field-sizing: content`, with a script fallback); Enter sends, Shift+Enter adds a line, IME composition never sends. `status` (`ready`, `submitted`, `streaming`, `error`) turns Send into Stop and, with `lockInputOnRun`, locks the textarea while a response runs.
@@ -42,6 +42,8 @@ import { PromptInput } from "@rivetjs/ui/prompt-input";
 ```
 
 Uncontrolled composers clear after `onSubmit`; controlled ones (`value`) leave clearing to you.
+
+With `flight={flyMessage}` the text you send flies to its place in the conversation: see [MessageFlight](/components/message-flight/).
 
 With tokens, `PromptInputTokens` wraps the token field and its suggestions in place of `PromptInput.TextArea`. The token parts live in their own subpath `@rivetjs/ui/prompt-input-tokens` (not `PromptInput.*` parts), so a composer without tokens ships none of their code:
 
@@ -143,7 +145,7 @@ import { PromptInputQueueReorder } from "@rivetjs/ui/prompt-input-queue-reorder"
 
 ### With Attachments
 
-Wrap the shell in [ChatAttachmentInput](/components/chat-attachment/): the shell becomes the drop target and picked files render in `Attachments`.
+Wrap the shell in [ChatAttachmentInput](/components/chat-attachment/): the shell becomes the drop target. `PromptInput.Attachments` takes the files as `items` and a function that draws one; they are one row that scrolls sideways.
 
 ::example{id=chat-attachment-composer}
 
@@ -165,13 +167,32 @@ The segments are data: pass a Signal as `value` for two-way binding (or `default
 
 ::example{id=prompt-input-token-value}
 
-### Resumability
+### Voice look
 
-Server-rendered; typing, Enter and Send resume on first input. A reorderable queue renders its drag markup on the server; the first press or Alt+Arrow key on a row resumes it and moves the row. Autosizing is CSS where `field-sizing` is supported, so nothing measures at load. A token input renders its tokens on the server too (segments are plain data); its handlers resume on the first keystroke, focus or click, and the caret is measured only while the suggestions are open.
+::example{id=prompt-input-voice}
+
+Put [SpeechInput](/components/speech-input/) with `variant="composer"` into the toolbar, and the effects first inside `PromptInput.Shell`. [Aurora](/components/aurora/) follows the voice while someone dictates, [BorderBeam](/components/border-beam/) runs while the answer is on its way. Keep both in the markup and switch them with `isActive`, so one light fades into the other.
+
+With a real microphone, `onStart` of `SpeechInput` hands you the level: keep its `voice` and pass it to `Aurora`. The example uses a demo voice and opens no microphone.
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=prompt-input-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .prompt-input {
+    --prompt-input-radius: 12px;
+    --prompt-input-padding: 10px;
+  }
+}
+```
 
 ## Styling Reference
-
-The component’s parts emit these additional `data-slot` values: `prompt-input-footer`, `prompt-input-textarea`, `prompt-input-token-field`, `prompt-input-token-mirror`, `prompt-input-token-input`, `prompt-input-token-suggestions`, `prompt-input-token-suggestion`, `prompt-input-action`, `prompt-input-send`, `prompt-input-queue-list`, `prompt-input-queue-item`, `prompt-input-queue-item-handle`, `prompt-input-queue-item-icon`, `prompt-input-queue-item-attachments-overflow`, `prompt-input-queue-item-action`.
 
 ### CSS Classes
 
@@ -180,7 +201,7 @@ The component’s parts emit these additional `data-slot` values: `prompt-input-
 | `prompt-input`                                                                                                                                                                      | root; `data-layout`, `data-size`, `data-variant`, `data-status`, `data-disabled`, `data-expanded`                                                              |
 | `prompt-input__shell`                                                                                                                                                               | `Shell` (drop target with ChatAttachmentInput; `data-drop-target`)                                                                                             |
 | `prompt-input__content` / `__textarea`                                                                                                                                              | text area                                                                                                                                                      |
-| `prompt-input__attachments`                                                                                                                                                         | `Attachments`                                                                                                                                                  |
+| `prompt-input__attachments` / `__attachment-list`                                                                                                                                   | `Attachments`: the row that scrolls, the files in it                                                                                                           |
 | `prompt-input__toolbar` / `-start` / `-end`                                                                                                                                         | toolbar                                                                                                                                                        |
 | `prompt-input__action`                                                                                                                                                              | `Action`                                                                                                                                                       |
 | `prompt-input__send` / `__send-icon`                                                                                                                                                | `Send`; icon per `data-status`                                                                                                                                 |
@@ -196,6 +217,7 @@ The component’s parts emit these additional `data-slot` values: `prompt-input-
 | `--prompt-input-radius`                       | per size       | shell radius                                  |
 | `--prompt-input-padding`                      | per size       | shell padding                                 |
 | `--prompt-input-text`                         | per size       | font size                                     |
+| `--prompt-input-fade`                         | `1.75rem`      | shadow at the edge of the attachment row      |
 | `--prompt-input-token-x` / `-top` / `-bottom` | set while open | trigger box for `PromptInputTokenSuggestions` |
 
 ## API Reference
@@ -206,6 +228,7 @@ See the [full module API](/api/rivetjs/ui/prompt-input/) for every named export 
 | --------------------------------------------------------- | ------------------------------------------------------------- | --------------------------- |
 | `value` / `defaultValue` / `onValueChange`                | `string \| Signal \| () => string` / `string` / `(v) => void` | uncontrolled `""`           |
 | `onSubmit`                                                | `(value: string) => void`                                     | —                           |
+| `flight`                                                  | `(composer: Element) => unknown`, `flyMessage`                | —                           |
 | `onStop`                                                  | `() => void`                                                  | —                           |
 | `status`                                                  | `PromptInputStatus \| () => PromptInputStatus`                | `"ready"`                   |
 | `isDisabled`                                              | `boolean \| () => boolean`                                    | `false`                     |
@@ -246,12 +269,16 @@ Token input:
 
 ::api{symbol="@rivetjs/ui/prompt-input#PromptInputTextAreaProps"}
 
+::api{symbol="@rivetjs/ui/prompt-input#PromptInputAttachmentsProps"}
+
 ## Accessibility
 
 the textarea is named by its placeholder unless you pass `aria-label`; Send is "Send message" and "Stop generating" while running, disabled while there is no text; toolbar `Action`s are icon buttons with optional tooltips. Reorderable queue rows are focusable list items with `aria-keyshortcuts` for their Alt+Arrow moves. The token input is a list autocomplete: the textarea keeps focus and points at the `role="listbox"` panel (`aria-controls`, `aria-autocomplete="list"`, `aria-activedescendant` = the highlighted `role="option"`); ↑ / ↓ move the highlight, Enter picks it, Escape closes the panel; tokens are plain text in the textarea, so screen readers read them as typed (`@ana`), and the pill layer is `aria-hidden`.
 
 ## Related Components
 
-- [ChatAttachment](/components/chat-attachment/)
-- [PromptSuggestion](/components/prompt-suggestion/)
-- [TextArea](/components/text-area/)
+- [ChatAttachment](/components/chat-attachment/): the files in it.
+- [MessageFlight](/components/message-flight/): the way of a message into the conversation.
+- [PromptSuggestion](/components/prompt-suggestion/): first questions to press.
+- [SpeechInput](/components/speech-input/): speaking instead of typing.
+- [TextArea](/components/text-area/): a plain field for long text.

@@ -12,7 +12,10 @@ Notes:
 
 - `class`, not `className`.
 - `isSelected` takes a two-way signal (`isSelected={on}`) or a value; render props are accessors (`({ isSelected }) => isSelected()`).
+- The thumb can be pulled over with the finger or flicked. A switch the build turns into plain HTML (nothing listens to it) has no script: it is pressed, not pulled.
+- On touch the switch is larger (52 × 28 px for `md`).
 - Shorthand (Rivet addition): `label` / `description` without children render the Content / Control / Thumb / Description parts.
+- With a `Description` the whole of the field is pressable, the help text too. Links and buttons in the help text keep their own press.
 
 ## Usage
 
@@ -87,7 +90,15 @@ Rivet addition: without children, `label` and `description` render the Content, 
 
 ### With Icons
 
+Give `Switch.Icon` a `when`: the icon of the old state turns away and the one of the new state turns in, halfway along the pull. An icon without `when` is always there.
+
 ::example{id=switch-with-icons}
+
+### Waiting for the answer
+
+`isPending` is for a change that somebody else has to accept. The thumb is over at once, the track is pale, and after a moment a ring turns in the thumb. When the answer is no, set `isSelected` back: the thumb returns. The switch is not blocked meanwhile.
+
+::example{id=switch-waiting}
 
 ### Disabled
 
@@ -138,6 +149,10 @@ Rivet addition: without children, `label` and `description` render the Content, 
 ### Tailwind CSS
 
 ::example{id=switch-custom-styles}
+
+### Sizes of your own
+
+`--switch-width`, `--switch-height`, `--switch-radius`, `--switch-thumb`, `--switch-thumb-height` and `--switch-thumb-radius` on the root set the measures; the way of the thumb and the indent of the help text follow. `--switch-control-bg` and `--switch-control-bg-checked` on `Switch.Control` set the colours of the track. The shades for a mouse over it and for a press come from those two; `--switch-control-bg-hover`, `--switch-control-bg-pressed` and `--switch-control-bg-checked-hover` replace them.
 
 ### Global CSS
 

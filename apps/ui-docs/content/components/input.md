@@ -38,14 +38,16 @@ Use the composition in the live example above; the API reference below describes
 
 The Input component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=input-variants}
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=input-on-surface}
 
@@ -119,27 +121,27 @@ See the [full module API](/api/rivetjs/ui/input/) for every named export and par
 
 Input accepts all standard HTML `<input>` attributes plus the following:
 
-| Prop           | Type                                        | Default     | Description                                                                                                                                                        |
-| -------------- | ------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `class`        | `string`                                    | -           | Tailwind classes merged with the component styles.                                                                                                                 |
-| `type`         | `string`                                    | `"text"`    | Input type (text, email, password, number, etc.).                                                                                                                  |
-| `value`        | `string`                                    | -           | Controlled value.                                                                                                                                                  |
-| `defaultValue` | `string`                                    | -           | Uncontrolled initial value.                                                                                                                                        |
-| `onInput`      | `JSX.IntrinsicElements["input"]["onInput"]` | -           | Fires while the user edits. Read `event.currentTarget.value`.                                                                                                      |
-| `placeholder`  | `string`                                    | -           | Placeholder text.                                                                                                                                                  |
-| `disabled`     | `boolean`                                   | `false`     | Disables the input.                                                                                                                                                |
-| `readOnly`     | `boolean`                                   | `false`     | Makes the input read-only.                                                                                                                                         |
-| `required`     | `boolean`                                   | `false`     | Marks the input as required.                                                                                                                                       |
-| `name`         | `string`                                    | -           | Name for form submission.                                                                                                                                          |
-| `autoComplete` | `string`                                    | -           | Autocomplete hint for the browser.                                                                                                                                 |
-| `maxLength`    | `number`                                    | -           | Maximum number of characters.                                                                                                                                      |
-| `minLength`    | `number`                                    | -           | Minimum number of characters.                                                                                                                                      |
-| `pattern`      | `string`                                    | -           | Regex pattern for validation.                                                                                                                                      |
-| `min`          | `number \| string`                          | -           | Minimum value (for number/date inputs).                                                                                                                            |
-| `max`          | `number \| string`                          | -           | Maximum value (for number/date inputs).                                                                                                                            |
-| `step`         | `number \| string`                          | -           | Stepping interval (for number inputs).                                                                                                                             |
-| `fullWidth`    | `boolean`                                   | `false`     | Whether the input should take full width of its container                                                                                                          |
-| `variant`      | `"primary" \| "secondary"`                  | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| Prop           | Type                                        | Default   | Description                                                                                                                                          |
+| -------------- | ------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `class`        | `string`                                    | -         | Tailwind classes merged with the component styles.                                                                                                   |
+| `type`         | `string`                                    | `"text"`  | Input type (text, email, password, number, etc.).                                                                                                    |
+| `value`        | `string`                                    | -         | Controlled value.                                                                                                                                    |
+| `defaultValue` | `string`                                    | -         | Uncontrolled initial value.                                                                                                                          |
+| `onInput`      | `JSX.IntrinsicElements["input"]["onInput"]` | -         | Fires while the user edits. Read `event.currentTarget.value`.                                                                                        |
+| `placeholder`  | `string`                                    | -         | Placeholder text.                                                                                                                                    |
+| `disabled`     | `boolean`                                   | `false`   | Disables the input.                                                                                                                                  |
+| `readOnly`     | `boolean`                                   | `false`   | Makes the input read-only.                                                                                                                           |
+| `required`     | `boolean`                                   | `false`   | Marks the input as required.                                                                                                                         |
+| `name`         | `string`                                    | -         | Name for form submission.                                                                                                                            |
+| `autoComplete` | `string`                                    | -         | Autocomplete hint for the browser.                                                                                                                   |
+| `maxLength`    | `number`                                    | -         | Maximum number of characters.                                                                                                                        |
+| `minLength`    | `number`                                    | -         | Minimum number of characters.                                                                                                                        |
+| `pattern`      | `string`                                    | -         | Regex pattern for validation.                                                                                                                        |
+| `min`          | `number \| string`                          | -         | Minimum value (for number/date inputs).                                                                                                              |
+| `max`          | `number \| string`                          | -         | Maximum value (for number/date inputs).                                                                                                              |
+| `step`         | `number \| string`                          | -         | Stepping interval (for number inputs).                                                                                                               |
+| `fullWidth`    | `boolean`                                   | `false`   | Whether the input should take full width of its container                                                                                            |
+| `variant`      | `"primary" \| "secondary"`                  | by ground | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
 
 > For validation props like `isInvalid`, `isRequired`, and error handling, use **[TextField](/components/text-field/)** with Input as a child component.
 

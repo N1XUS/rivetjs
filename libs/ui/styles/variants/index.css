@@ -105,3 +105,10 @@
     }
   }
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * rtl — Right to left
+ * Tailwind's own variant also matches what sits in a `dir="ltr"` inside a `dir="rtl"`: a code block or a chart on an Arabic page.
+ * `:dir()` alone is not enough: production builds lower it to a list of languages.
+ * ------------------------------------------------------------------------------------------------- */
+@custom-variant rtl (&:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)));

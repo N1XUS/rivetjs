@@ -1,5 +1,4 @@
-// DOM-target suite (happy-dom): `ChatTool` / `ChatToolGroup` (Rivet-authored; feature set inspired by HeroUI Pro's public
-// ChatTool docs): exports, approval buttons call onApprove / onReject, argsText wins over input, composable parts.
+// `ChatTool` and `ChatToolGroup` in happy-dom: asking, answering, live state, parts.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { installOverlayDom } from "./install-overlay-dom.ts";
@@ -88,4 +87,63 @@ test("chat-tool: composable", () => {
   assert.equal(r.container.querySelector("[data-slot=chat-tool-status-icon]")!.getAttribute("aria-label"), "Failed");
   assert.equal(r.container.querySelector("[role=alert]")!.textContent, "Nope");
   r.unmount();
+});
+
+test("chat-tool: asks, folds with the answer and goes on in its line", async () => {
+  const { signal } = await import("@rivetjs/reactivity");
+  type State = "requires-action" | "input-available" | "output-available" | "output-error" | "output-denied";
+  const state = signal<State>("input-available");
+  const count = signal(0);
+  const changes: boolean[] = [];
+  const r = render(() => (
+    <ChatTool
+      state={state()}
+      title={state() === "requires-action" ? "Delete old exports?" : `Deleted ${count()} of 214`}
+      detail={`${count()} MB`}
+      facts={[{ label: "From", value: "/tmp/exports" }]}
+      errorText="Disk is locked."
+      isDestructive
+      labels={{ approve: "Delete", reject: "Keep them", denied: "Kept" }}
+      onExpandedChange={(isOpen) => changes.push(isOpen)}
+      onApprove={() => state.set("input-available")}
+      onReject={() => state.set("output-denied")}
+    />
+  ));
+  document.body.append(r.container);
+  const trigger = r.container.querySelector("[data-slot=chat-tool-trigger]") as HTMLElement;
+  const buttons = () => [...r.container.querySelectorAll<HTMLButtonElement>("[data-slot=chat-tool-approval] button")];
+  const isOpen = () => trigger.getAttribute("aria-expanded");
+  assert.equal(isOpen(), "false");
+  assert.equal(buttons().length, 0, "nothing to answer yet");
+  state.set("requires-action");
+  await flush();
+  assert.equal(isOpen(), "true");
+  assert.deepEqual(
+    buttons().map((button) => button.textContent),
+    ["Keep them", "Delete"],
+  );
+  assert.match(r.container.querySelector("dl")!.textContent!, /From.*\/tmp\/exports/s);
+  const first = buttons()[1]!;
+  first.focus();
+  press(first);
+  await flush();
+  assert.equal(isOpen(), "false");
+  assert.equal(document.activeElement === trigger, true, "focus does not go away with the buttons");
+  assert.equal(first.isConnected && first.closest("[inert]") !== null, true, "the buttons fold, they are not taken away");
+  count.set(23);
+  await flush();
+  assert.equal(r.container.querySelector("[data-slot=chat-tool-title] [data-words]")!.getAttribute("data-words"), "Deleted 23 of 214");
+  assert.equal(r.container.querySelector("[data-slot=chat-tool-detail]")!.getAttribute("data-words"), "23 MB");
+  state.set("output-error");
+  await flush();
+  assert.equal(r.container.querySelector("[role=alert]")!.textContent, "Disk is locked.");
+  state.set("requires-action");
+  await flush();
+  press(buttons()[0]!);
+  await flush();
+  assert.equal(r.container.querySelector("[role=img]")!.getAttribute("aria-label"), "Kept");
+  assert.equal(r.container.querySelector(".run-mark")!.getAttribute("data-status"), "stopped");
+  assert.deepEqual(changes, [true, false, true, false]);
+  r.unmount();
+  (r.container as HTMLElement).remove();
 });

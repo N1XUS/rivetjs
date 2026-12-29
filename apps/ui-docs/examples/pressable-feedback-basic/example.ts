@@ -9,7 +9,7 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     {
-      name: ["#pf-basic", "Press me"],
+      name: ["#pf-basic", "Add to list"],
     },
     {
       click: "#pf-basic",

@@ -1,11 +1,14 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/typography/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the props interfaces (the parts are not generic); `@heroui/styles` → vendored `styles/`.
 import { Code, Heading, Paragraph, Prose, TypographyRoot } from "./typography.tsx";
-import type { CodeProps, HeadingProps, ParagraphProps, ProseProps, TypographyRootProps } from "./typography.tsx";
+import type {
+  CodeProps,
+  HeadingProps,
+  ParagraphProps,
+  ProseProps,
+  TypographyRootProps,
+} from "./typography.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Text in the sizes of the theme: headings, paragraphs, inline code and whole articles. */
 export const Typography = Object.assign(TypographyRoot, {
   Code,
   Heading,
@@ -14,6 +17,7 @@ export const Typography = Object.assign(TypographyRoot, {
   Root: TypographyRoot,
 });
 
+/** The props of the parts by name, such as `Typography["HeadingProps"]`. */
 export type Typography = {
   CodeProps: CodeProps;
   HeadingProps: HeadingProps;
@@ -23,16 +27,17 @@ export type Typography = {
   RootProps: TypographyRootProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { Code, Heading, Paragraph, Prose, TypographyRoot };
 
-export type { CodeProps, HeadingProps, ParagraphProps, ProseProps, TypographyRootProps, TypographyRootProps as TypographyProps } from "./typography.tsx";
+export type {
+  CodeProps,
+  HeadingProps,
+  ParagraphProps,
+  ProseProps,
+  TypographyRootProps,
+  TypographyRootProps as TypographyProps,
+} from "./typography.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { typographyVariants } from "../../../styles/src/components/typography/index.ts";
 
 export type { TypographyVariants } from "../../../styles/src/components/typography/index.ts";

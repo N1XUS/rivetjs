@@ -1,23 +1,18 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no lightbox): compound `Lightbox` in the HeroUI index.ts shape over
-// `@rivetjs/cdk/lightbox` (yet-another-react-lightbox 3.32.2 port, MIT, © Igor Danchenko); styles Rivet-authored in `styles/`.
-// Plugin parts (`LightboxZoomIn`, `LightboxThumbnails`, …) are named exports only, not compound statics: an unused plugin
-// tree-shakes (a compound static would keep every plugin alive with the root).
+// Behaviour: yet-another-react-lightbox 3.32.2 (MIT, © Igor Danchenko), ported in `@rivetjs/cdk/lightbox`.
 import {
   LightboxButton,
   LightboxClose,
-  LightboxImage,
-  LightboxMedia,
   LightboxNext,
   LightboxPrevious,
-  LightboxRoot,
-  LightboxSlides,
   LightboxToolbar,
-} from "./lightbox.tsx";
-import type { LightboxButtonProps, LightboxImageProps, LightboxMediaProps, LightboxRootProps, LightboxSlidesProps, LightboxToolbarProps } from "./lightbox.tsx";
+} from "./buttons.tsx";
+import type { LightboxButtonProps, LightboxToolbarProps } from "./buttons.tsx";
+import { LightboxRoot } from "./root.tsx";
+import type { LightboxRootProps } from "./root.tsx";
+import { LightboxImage, LightboxMedia, LightboxSlides } from "./slides.tsx";
+import type { LightboxImageProps, LightboxMediaProps, LightboxSlidesProps } from "./slides.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Pictures, videos and documents over the page. The extras are exports of their own, so a page loads only those it uses. */
 export const Lightbox = Object.assign(LightboxRoot, {
   Root: LightboxRoot,
   Slides: LightboxSlides,
@@ -30,6 +25,7 @@ export const Lightbox = Object.assign(LightboxRoot, {
   Next: LightboxNext,
 });
 
+/** The props of all parts by name, such as `Lightbox["RootProps"]`. */
 export type Lightbox = {
   Props: LightboxRootProps;
   RootProps: LightboxRootProps;
@@ -40,56 +36,6 @@ export type Lightbox = {
   ButtonProps: LightboxButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { LightboxButton, LightboxClose, LightboxImage, LightboxMedia, LightboxNext, LightboxPrevious, LightboxRoot, LightboxSlides, LightboxToolbar };
-
-export type {
-  LightboxButtonProps,
-  LightboxImageProps,
-  LightboxMediaProps,
-  LightboxRootProps,
-  LightboxRootProps as LightboxProps,
-  LightboxSlidesProps,
-  LightboxToolbarProps,
-} from "./lightbox.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Plugin parts (named only)
- * -----------------------------------------------------------------------------------------------*/
-export {
-  LightboxCaptions,
-  LightboxCaptionsToggle,
-  LightboxCounter,
-  LightboxDownload,
-  LightboxFullscreen,
-  LightboxInline,
-  LightboxShare,
-  LightboxSlideshow,
-  LightboxThumbnails,
-  LightboxThumbnailsToggle,
-  LightboxZoom,
-  LightboxZoomIn,
-  LightboxZoomOut,
-} from "./plugins.tsx";
-
-export type {
-  LightboxCaptionsProps,
-  LightboxCaptionsToggleProps,
-  LightboxCounterProps,
-  LightboxDownloadProps,
-  LightboxFullscreenProps,
-  LightboxInlineProps,
-  LightboxShareProps,
-  LightboxSlideshowProps,
-  LightboxThumbnailsProps,
-  LightboxThumbnailsToggleProps,
-  LightboxZoomButtonProps,
-  LightboxZoomProps,
-} from "./plugins.tsx";
-
-/* Slide data + state helpers (cdk) */
 export type {
   LightboxSlide,
   LightboxSlideCustom,
@@ -99,10 +45,11 @@ export type {
   LightboxSlideVideo,
   LightboxState,
 } from "@rivetjs/cdk/lightbox";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { lightboxVariants } from "../../../styles/src/components/lightbox/index.ts";
-
 export type { LightboxVariants } from "../../../styles/src/components/lightbox/index.ts";
+export * from "./buttons.tsx";
+export * from "./plugin-buttons.tsx";
+export * from "./plugin-parts.tsx";
+export * from "./root.tsx";
+export type { LightboxRootProps as LightboxProps } from "./root.tsx";
+export * from "./slides.tsx";

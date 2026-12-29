@@ -117,7 +117,28 @@ function registry(bundle: Root) {
     if (rule.name === "property") properties.set(rule.params, rule.toString());
     else if (isKeyframes(rule)) keyframes.set(rule.params, rule.toString());
   });
+  for (const [name, own] of Object.entries(OWN_KEYFRAMES)) {
+    const original = keyframes.get(name);
+    if (!original) continue;
+    const rule = postcss.parse(original).first as AtRule;
+    rule.params = own;
+    rule.walkDecls("filter", (decl) => void decl.remove());
+    keyframes.set(own, rule.toString());
+  }
   return { properties, keyframes };
+}
+
+/**
+ * tw-animate-css keyframes the components use under a name of their own, without the `filter: blur(0)` step: a blur in the
+ * keyframes keeps the whole animation on the main thread, also at radius 0. The app's `animate-in` keeps the original.
+ */
+const OWN_KEYFRAMES: Readonly<Record<string, string>> = { enter: "ui-enter", exit: "ui-exit" };
+
+/** Points `animation` declarations at the own keyframes. */
+function useOwnKeyframes(root: Root): void {
+  root.walkDecls(/^animation(-name)?$/, (decl) => {
+    for (const [name, own] of Object.entries(OWN_KEYFRAMES)) decl.value = decl.value.replace(new RegExp(`(^|[\\s,])${name}(?=[\\s,]|$)`, "g"), `$1${own}`);
+  });
 }
 
 /** `animation` / `animation-name` naming the keyframes `name` (one RegExp per name; the name is matched literally). */
@@ -157,6 +178,8 @@ export async function generateCss(): Promise<Record<string, string>> {
     // Tailwind's banner, `@layer properties` (statement + fallback block) and `@property` rules come from the registry.
     root.walkComments((c) => void c.remove());
     for (const node of [...root.nodes]) if (isProperty(node) || isPropertiesLayer(node) || isKeyframes(node)) node.remove();
+    useOwnKeyframes(root);
+    if (/--tw-(enter|exit)-blur:/.test(root.toString())) throw new Error(`build-css: ${name} uses blur-in / blur-out, which ui-enter / ui-exit leave out`);
     const body = root.toString().trim();
     const { vars, frames } = uses(body, keyframes.keys());
     allRules.push(body);

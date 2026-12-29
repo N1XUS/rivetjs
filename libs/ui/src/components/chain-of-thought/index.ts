@@ -1,6 +1,10 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): collapsible reasoning / agent trace; feature set inspired by commercial UI kits'
-// public ChainOfThought docs, independent implementation (see `chain-of-thought.tsx`).
-import { ChainOfThoughtContent, ChainOfThoughtRoot, ChainOfThoughtStep, ChainOfThoughtSteps, ChainOfThoughtTrigger } from "./chain-of-thought.tsx";
+import {
+  ChainOfThoughtContent,
+  ChainOfThoughtRoot,
+  ChainOfThoughtStep,
+  ChainOfThoughtSteps,
+  ChainOfThoughtTrigger,
+} from "./chain-of-thought.tsx";
 import type {
   ChainOfThoughtContentProps,
   ChainOfThoughtRootProps,
@@ -9,9 +13,10 @@ import type {
   ChainOfThoughtTriggerProps,
 } from "./chain-of-thought.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/**
+ * The steps behind an answer in one line that opens. It plays while the agent works and folds when it is
+ * done.
+ */
 export const ChainOfThought = Object.assign(ChainOfThoughtRoot, {
   Root: ChainOfThoughtRoot,
   Trigger: ChainOfThoughtTrigger,
@@ -20,6 +25,7 @@ export const ChainOfThought = Object.assign(ChainOfThoughtRoot, {
   Step: ChainOfThoughtStep,
 });
 
+/** The props of all parts by name, such as `ChainOfThought["StepProps"]`. */
 export type ChainOfThought = {
   Props: ChainOfThoughtRootProps;
   RootProps: ChainOfThoughtRootProps;
@@ -29,10 +35,13 @@ export type ChainOfThought = {
   StepProps: ChainOfThoughtStepProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { ChainOfThoughtRoot, ChainOfThoughtTrigger, ChainOfThoughtContent, ChainOfThoughtSteps, ChainOfThoughtStep } from "./chain-of-thought.tsx";
+export {
+  ChainOfThoughtRoot,
+  ChainOfThoughtTrigger,
+  ChainOfThoughtContent,
+  ChainOfThoughtSteps,
+  ChainOfThoughtStep,
+} from "./chain-of-thought.tsx";
 export type {
   ChainOfThoughtRootProps,
   ChainOfThoughtRootProps as ChainOfThoughtProps,
@@ -43,9 +52,6 @@ export type {
   ChainOfThoughtStepStatus,
 } from "./chain-of-thought.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { chainOfThoughtVariants } from "../../../styles/src/components/chain-of-thought/index.ts";
 
 export type { ChainOfThoughtVariants } from "../../../styles/src/components/chain-of-thought/index.ts";

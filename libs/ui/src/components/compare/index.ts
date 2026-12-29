@@ -1,6 +1,12 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): before / after comparison with a draggable divider on
-// `@rivetjs/cdk/compare` (see `compare.tsx`).
-import { CompareAfter, CompareBefore, CompareDivider, CompareHandle, CompareLabel, CompareRoot, CompareThumb } from "./compare.tsx";
+import {
+  CompareAfter,
+  CompareBefore,
+  CompareDivider,
+  CompareHandle,
+  CompareLabel,
+  CompareRoot,
+  CompareThumb,
+} from "./compare.tsx";
 import type {
   CompareAfterProps,
   CompareBeforeProps,
@@ -11,9 +17,7 @@ import type {
   CompareThumbProps,
 } from "./compare.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Two versions of one thing over each other, with a divider to drag between them. */
 export const Compare = Object.assign(CompareRoot, {
   Root: CompareRoot,
   Before: CompareBefore,
@@ -24,6 +28,7 @@ export const Compare = Object.assign(CompareRoot, {
   Label: CompareLabel,
 });
 
+/** The props of all parts by name, such as `Compare["LabelProps"]`. */
 export type Compare = {
   Props: CompareRootProps;
   RootProps: CompareRootProps;
@@ -35,10 +40,15 @@ export type Compare = {
   LabelProps: CompareLabelProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { CompareRoot, CompareBefore, CompareAfter, CompareHandle, CompareDivider, CompareThumb, CompareLabel } from "./compare.tsx";
+export {
+  CompareRoot,
+  CompareBefore,
+  CompareAfter,
+  CompareHandle,
+  CompareDivider,
+  CompareThumb,
+  CompareLabel,
+} from "./compare.tsx";
 export type {
   CompareRootProps,
   CompareRootProps as CompareProps,
@@ -49,11 +59,14 @@ export type {
   CompareThumbProps,
   CompareLabelProps,
 } from "./compare.tsx";
-export { CompareContext, createCompareState, type CompareState, type CompareOrientation, type CompareMotionOptions } from "@rivetjs/cdk/compare";
+export {
+  CompareContext,
+  createCompareState,
+  type CompareState,
+  type CompareOrientation,
+  type CompareMotionOptions,
+} from "@rivetjs/cdk/compare";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { compareVariants } from "../../../styles/src/components/compare/index.ts";
 
 export type { CompareVariants } from "../../../styles/src/components/compare/index.ts";

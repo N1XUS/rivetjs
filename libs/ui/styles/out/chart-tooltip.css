@@ -13,6 +13,9 @@
     font-size: var(--text-xs, .75rem);
     line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
     color: var(--foreground);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     border-width: 1px;
     border-color: var(--border, var(--separator));
     box-shadow: var(--overlay-shadow);

@@ -63,7 +63,7 @@ export function FormExample() {
             Processing...
           </>
         ) : (
-          "Place Order"
+          "Place order"
         )}
       </Button>
     </Form>

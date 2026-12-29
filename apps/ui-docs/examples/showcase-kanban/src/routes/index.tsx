@@ -61,7 +61,7 @@ export default function KanbanShowcase() {
     <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 text-sm sm:p-6">
       <header class="flex flex-wrap items-end gap-4">
         <div class="min-w-0 flex-1">
-          <p class="text-xs font-medium text-muted">Fieldnote · Autumn drop</p>
+          <p class="text-xs font-medium text-muted">Fieldnote, autumn drop</p>
           <h1 class="text-2xl font-semibold">Launch board</h1>
         </div>
         <AvatarGroup size="sm">

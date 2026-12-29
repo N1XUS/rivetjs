@@ -24,8 +24,8 @@
 
   /* Default tokens (unselected state) */
   --toggle-button-bg: var(--default);
-  --toggle-button-bg-hover: var(--default-hover);
-  --toggle-button-bg-pressed: var(--default-hover);
+  --toggle-button-bg-hover: --theme(--color-default-hover);
+  --toggle-button-bg-pressed: --theme(--color-default-hover);
   --toggle-button-fg: currentColor;
 
   /* Selected state tokens */
@@ -60,12 +60,15 @@
   /* Active / pressed */
   &:active,
   &[data-pressed="true"] {
+    --button-rise: 0.34;
     background-color: var(--toggle-button-bg-pressed);
-    transform: scale(0.97);
+    transform: var(--button-press, scale(0.97));
   }
 
-  /* Selected state */
+  /* Selected state: in a raised theme it stays down (Rivet, TW-305) */
   &[data-selected="true"] {
+    --button-rise: 0.34;
+    --button-side: color-mix(in oklab, var(--accent) 30%, var(--surface));
     background-color: var(--toggle-button-bg-selected);
     color: var(--toggle-button-fg-selected);
 
@@ -87,6 +90,24 @@
     /* Rivet: 16 px at text 14 on every breakpoint, no margins (TWEAKS.md TW-140) */
     @apply pointer-events-none size-4 shrink-0 self-center;
   }
+}
+
+/* Rivet (TW-305): the button stands up from the page in a theme that sets `--button-depth`. Without it the button is flat: the shadow falls
+   back to none (without the fallback the whole `box-shadow` would be lost, the focus ring with it). `:where`: a shadow of any other class wins. */
+:where(.toggle-button) {
+  --button-rise: 1;
+  /* 0: the side goes straight down, for one that has a neighbour */
+  --button-slant: 1;
+  --button-side: color-mix(in oklab, var(--default) 84%, black);
+  --button-cast: oklch(0% 0 0 / 14%);
+  --button-light: oklch(100% 0 0 / 60%);
+  --button-lift: calc(var(--button-depth) * var(--button-rise));
+  --button-shadow:
+    inset 0 calc(var(--button-depth) / 3) 0 var(--button-light), calc(var(--button-lift) * var(--button-slant) / 6) calc(var(--button-lift) / 3) 0 var(--button-side),
+    calc(var(--button-lift) * var(--button-slant) / 3) calc(var(--button-lift) * 2 / 3) 0 var(--button-side), calc(var(--button-lift) * var(--button-slant) / 2) var(--button-lift) 0 var(--button-side),
+    var(--button-lift) calc(var(--button-lift) * 2) calc(var(--button-lift) * 2) var(--button-cast),
+    calc(var(--button-lift) * 2.7) calc(var(--button-lift) * 4.7) calc(var(--button-lift) * 6.7) calc(var(--button-lift) * -2) var(--button-cast);
+  @apply shadow-[var(--button-shadow,0_0_#0000)];
 }
 
 /* ==========================================================================
@@ -121,8 +142,8 @@
 
 .toggle-button--default {
   --toggle-button-bg: var(--default);
-  --toggle-button-bg-hover: var(--default-hover);
-  --toggle-button-bg-pressed: var(--default-hover);
+  --toggle-button-bg-hover: --theme(--color-default-hover);
+  --toggle-button-bg-pressed: --theme(--color-default-hover);
 }
 
 .toggle-button--ghost {
@@ -130,6 +151,8 @@
   --toggle-button-bg-hover: var(--default);
   --toggle-button-bg-pressed: var(--default);
   --toggle-button-fg: var(--default-foreground);
+  --button-depth: initial;
+  --button-press: initial;
 }
 
 /* ==========================================================================

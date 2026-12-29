@@ -511,3 +511,90 @@ test("parts outside a provider render without the slot classes", () => {
   assert.ok(slot("toast-default-icon"));
   assert.equal(slot("toast-title")?.getAttribute("class"), "t");
 });
+
+const point = (type: string) => region()!.dispatchEvent(new w.PointerEvent(type, { pointerType: "mouse" }));
+const setPageHidden = (isHidden: boolean) => {
+  Object.defineProperty(document, "hidden", { configurable: true, value: isHidden });
+  document.dispatchEvent(new w.Event("visibilitychange"));
+};
+
+test("Escape folds the stack under a resting pointer, and the next move opens it again", async () => {
+  const queue = new ToastQueue();
+  mount(() => <Toast.Provider queue={queue} />);
+  queue.add({ title: "First" }, { timeout: 1_000 });
+  queue.add({ title: "Second" }, { timeout: 0 });
+  await tick();
+  point("pointerenter");
+  await tick();
+  assert.equal(region()!.getAttribute("data-expanded"), "true");
+  key(region()!, { key: "Escape", code: "Escape" });
+  await tick();
+  assert.equal(region()!.hasAttribute("data-expanded"), false);
+  point("pointermove");
+  await advance(2_000);
+  assert.equal(region()!.getAttribute("data-expanded"), "true");
+  assert.equal(document.querySelector("[data-exiting]"), null, "open again, so the timers wait again");
+  key(region()!, { key: "Escape", code: "Escape" });
+  await advance(2_000);
+  assert.equal(region()!.hasAttribute("data-expanded"), false);
+  assert.equal(document.querySelector("[data-exiting]"), null, "folded, but the pointer still rests on it");
+  point("pointerleave");
+  await advance(1_100);
+  assert.ok(document.querySelector("[data-exiting]")?.textContent?.includes("First"), "nobody uses it, so the timer went on");
+});
+
+test("a region that empties under the pointer lets the next toasts start folded and count down", async () => {
+  const queue = new ToastQueue();
+  mount(() => <Toast.Provider queue={queue} />);
+  const first = queue.add({ title: "First" });
+  await tick();
+  point("pointerenter");
+  queue.close(first);
+  await advance(DEFAULT_EXIT_DURATION + 50);
+  assert.equal(region(), null);
+  queue.add({ title: "Second" }, { timeout: 1_000 });
+  queue.add({ title: "Third" }, { timeout: 0 });
+  await tick();
+  assert.equal(region()!.hasAttribute("data-expanded"), false);
+  await advance(1_050);
+  assert.ok(document.querySelector("[data-exiting]")?.textContent?.includes("Second"));
+});
+
+test("timers wait until the page is visible and the pointer has left, and take a new timeout meanwhile", async () => {
+  const queue = new ToastQueue();
+  mount(() => <Toast.Provider queue={queue} />);
+  const id = queue.add({ title: "First" }, { timeout: 500 });
+  await tick();
+  point("pointerenter");
+  setPageHidden(true);
+  point("pointerleave");
+  queue.update(id, { title: "Longer" }, { timeout: 1_000 });
+  await advance(3_000);
+  assert.equal(toasts()[0]!.hasAttribute("data-exiting"), false, "the page is still hidden");
+  setPageHidden(false);
+  await advance(700);
+  assert.equal(toasts()[0]!.hasAttribute("data-exiting"), false, "the new timeout counts");
+  await advance(400);
+  assert.equal(toasts()[0]!.getAttribute("data-exiting"), "true");
+  Reflect.deleteProperty(document, "hidden");
+});
+
+test("the toasts around an exiting one close up, and it keeps its own place", async () => {
+  const queue = new ToastQueue();
+  mount(() => <Toast.Provider queue={queue} />);
+  queue.add({ title: "First" }, { timeout: 0 });
+  const middle = queue.add({ title: "Second" }, { timeout: 0 });
+  queue.add({ title: "Third" }, { timeout: 0 });
+  await tick();
+  queue.close(middle);
+  await tick();
+  assert.deepEqual(
+    toasts().map((t) => [t.getAttribute("data-index"), styleOf(t, "--offset-collapsed"), styleOf(t, "z-index")]),
+    [
+      ["0", "0px", "3"],
+      ["1", "12px", "0"],
+      ["1", "12px", "1"],
+    ],
+  );
+  assert.equal(queue.update(middle, { title: "Too late" }), false, "an exiting toast takes no update");
+});

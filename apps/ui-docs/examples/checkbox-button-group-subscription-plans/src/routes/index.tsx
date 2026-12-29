@@ -10,7 +10,7 @@ export const head = { title: "CheckboxButtonGroup: Subscription Plans" };
 // #region demo
 export function SubscriptionPlans() {
   return (
-    <CheckboxButtonGroup class="w-[30rem] flex-col" defaultValue={["pro"]}>
+    <CheckboxButtonGroup class="w-[30rem]" defaultValue={["pro"]} layout="block">
       <Label>Add-ons</Label>
       <CheckboxButtonGroup.Item value="starter">
         <CheckboxButtonGroup.Indicator />

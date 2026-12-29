@@ -1,0 +1,371 @@
+/* -------------------------------------------------------------------------------------------------
+ * AudioPlayer Component Styles
+ * Block: audio-player (parts: meta > title / description / actions, controls > play-button / waveform / time / extra /
+ *   speed-button / volume-button, error > error-icon / error-text > error-title / error-description, retry-button)
+ * Modifiers: --card, --compact (a 48 px pill)
+ * States on the root: [data-status="idle" | "playing" | "paused" | "ended" | "error"], [data-playing], [data-buffering],
+ *   [data-muted], [data-short] (under 10 s), [data-disabled="true"], [data-color="accent" | "default" | "current"]
+ * Variables: --audio-player-inset, --audio-player-play-size, --audio-player-radius
+ * -----------------------------------------------------------------------------------------------*/
+
+.audio-player {
+  @apply relative w-full min-w-0 bg-surface text-sm text-foreground;
+
+  border-radius: var(--audio-player-radius);
+  box-shadow: var(--surface-shadow);
+  container: audio-player / inline-size;
+}
+
+.audio-player audio {
+  @apply hidden;
+}
+
+.audio-player--card {
+  @apply flex flex-col gap-3;
+
+  --audio-player-inset: 16px;
+  --audio-player-play-size: 48px;
+  --audio-player-radius: min(32px, var(--radius-3xl));
+
+  /* A shrink-to-fit parent gives a container no width of its own. */
+  min-width: 15rem;
+  padding: var(--audio-player-inset);
+}
+
+/* The round button fits the round end of the pill: outer radius = button radius + inset. */
+.audio-player--compact {
+  --audio-player-inset: 8px;
+  --audio-player-play-size: 32px;
+  --audio-player-radius: calc(var(--audio-player-play-size) / 2 + var(--audio-player-inset));
+
+  min-width: 10rem;
+}
+
+/* Meta ------------------------------------------------------------------------------------------ */
+
+.audio-player__meta {
+  @apply grid items-start gap-x-2;
+
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.audio-player__title {
+  @apply m-0 text-sm leading-5 font-medium;
+
+  grid-column: 1;
+  overflow-wrap: anywhere;
+}
+
+.audio-player__description {
+  @apply m-0 text-sm leading-5 text-muted;
+
+  grid-column: 1;
+  overflow-wrap: anywhere;
+}
+
+.audio-player__actions {
+  @apply flex items-center gap-1;
+
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+/* Controls -------------------------------------------------------------------------------------- */
+
+.audio-player--card .audio-player__controls {
+  @apply grid items-center gap-x-1 gap-y-2;
+
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.audio-player--card .audio-player__waveform {
+  @apply ms-2;
+
+  grid-column: 2 / -1;
+}
+
+.audio-player--card .audio-player__time {
+  grid-column: 1 / span 2;
+}
+
+.audio-player--compact .audio-player__controls {
+  @apply grid items-center gap-x-2;
+
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: calc(var(--audio-player-radius) * 2);
+  padding: var(--audio-player-inset) calc(var(--audio-player-inset) * 2) var(--audio-player-inset) var(--audio-player-inset);
+}
+
+.audio-player--compact .audio-player__controls {
+  @variant rtl {
+    padding: var(--audio-player-inset) var(--audio-player-inset) var(--audio-player-inset) calc(var(--audio-player-inset) * 2);
+  }
+}
+
+/* Little room: the time moves under the bars, which keep the width. */
+@container audio-player (width < 360px) {
+  .audio-player--compact .audio-player__play-button {
+    grid-row: 1 / span 2;
+  }
+
+  .audio-player--compact .audio-player__time {
+    @apply text-xs;
+
+    grid-column: 2;
+  }
+}
+
+/* Buttons of the app: the row gets one more column where they stand, only when they are there. Too narrow, they get a row. */
+.audio-player__extra {
+  @apply flex items-center gap-1;
+}
+
+@container audio-player (width >= 320px) {
+  .audio-player--card .audio-player__controls:has(> .audio-player__extra) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+
+    & > :not(.audio-player__play-button, .audio-player__waveform) {
+      grid-row: 2;
+    }
+
+    & > .audio-player__extra {
+      grid-column: 3;
+    }
+  }
+
+  /* Before the time. The first column stays as wide as the play button. */
+  .audio-player--card .audio-player__controls:has(> .audio-player__extra[data-placement="start"]) {
+    grid-template-columns: var(--audio-player-play-size) auto minmax(0, 1fr) auto auto auto;
+
+    & > .audio-player__extra {
+      grid-column: 4;
+    }
+
+    & > .audio-player__extra[data-placement="start"] {
+      grid-column: 1 / span 2;
+    }
+
+    & > .audio-player__time {
+      grid-column: 3;
+    }
+  }
+}
+
+@container audio-player (width < 320px) {
+  .audio-player--card .audio-player__extra {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .audio-player--card .audio-player__controls:has(> .audio-player__extra[data-placement="start"]) > .audio-player__extra[data-placement="end"] {
+    justify-self: end;
+  }
+}
+
+.audio-player--compact .audio-player__controls:has(> .audio-player__extra) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.audio-player--compact .audio-player__controls:has(> .audio-player__extra[data-placement="start"]) {
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+}
+
+/* A round button at the end stands as far from it as the play button from the start. */
+.audio-player--compact .audio-player__controls:has(> .audio-player__extra[data-placement="end"]) {
+  padding-inline-end: var(--audio-player-inset);
+}
+
+@container audio-player (width < 360px) {
+  /* Named columns: whoever has a row of its own is placed first and would take the column of the bars. */
+  .audio-player--compact .audio-player__extra {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+
+  .audio-player--compact .audio-player__controls:has(> .audio-player__extra) > .audio-player__waveform {
+    grid-column: 2;
+  }
+
+  .audio-player--compact .audio-player__controls:has(> .audio-player__extra[data-placement="start"]) {
+    & > .audio-player__waveform {
+      grid-column: 3;
+    }
+
+    & > .audio-player__time {
+      grid-column: 3;
+    }
+
+    & > .audio-player__extra[data-placement="start"] {
+      grid-column: 2;
+    }
+
+    & > .audio-player__extra[data-placement="end"] {
+      grid-column: 4;
+    }
+  }
+}
+
+.audio-player .audio-player__play-button {
+  @apply min-w-0 rounded-full p-0;
+
+  width: var(--audio-player-play-size);
+  height: var(--audio-player-play-size);
+}
+
+.audio-player .audio-player__volume-button,
+.audio-player .audio-player__speed-button {
+  @apply min-w-0 text-muted;
+
+  @media (hover: hover) {
+    &:hover {
+      @apply text-foreground;
+    }
+  }
+}
+
+.audio-player .audio-player__speed-button {
+  @apply tabular-nums;
+
+  /* "1.25×" and "1×" take the same room. */
+  min-width: 3.5rem;
+}
+
+.audio-player[data-short] .audio-player__speed-button {
+  @apply hidden;
+}
+
+.audio-player__time {
+  @apply text-muted tabular-nums whitespace-nowrap;
+}
+
+/* On a coloured parent: no surface of its own, everything in the text colour around it. */
+.audio-player[data-color="current"] {
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+.audio-player[data-color="current"] .audio-player__time,
+.audio-player[data-color="current"] .audio-player__description,
+.audio-player[data-color="current"] .audio-player__volume-button,
+.audio-player[data-color="current"] .audio-player__speed-button {
+  color: inherit;
+}
+
+.audio-player[data-color="current"] .audio-player__play-button,
+.audio-player[data-color="current"] .audio-player__retry-button {
+  --button-bg: color-mix(in oklab, currentColor 18%, transparent);
+  --button-bg-hover: color-mix(in oklab, currentColor 28%, transparent);
+  --button-bg-pressed: color-mix(in oklab, currentColor 28%, transparent);
+  --button-fg: currentColor;
+
+  color: inherit;
+}
+
+.audio-player[data-color="current"] .audio-player__volume-button,
+.audio-player[data-color="current"] .audio-player__speed-button {
+  --button-bg-hover: color-mix(in oklab, currentColor 18%, transparent);
+  --button-bg-pressed: color-mix(in oklab, currentColor 28%, transparent);
+}
+
+.audio-player[data-color="current"] .audio-player__error-icon {
+  color: inherit;
+}
+
+/* The icons of one button lie on top of each other and hand over. */
+.audio-player__icon {
+  @apply inline-grid place-items-center;
+}
+
+.audio-player__icon > * {
+  @apply grid place-items-center;
+
+  grid-area: 1 / 1;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+
+  @apply motion-reduce:transition-none;
+}
+
+/* A spinner nobody sees would keep the screen busy. */
+.audio-player__icon > :not([data-shown="true"]) > .spinner {
+  animation-play-state: paused;
+}
+
+.audio-player__icon > [data-shown="true"] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Error ----------------------------------------------------------------------------------------- */
+
+.audio-player[data-status="error"] .audio-player__controls {
+  @apply hidden;
+}
+
+.audio-player__error {
+  @apply flex animate-in items-center gap-3 duration-(--motion-enter-duration) ease-(--motion-enter-ease) fade-in-0 motion-reduce:animate-none;
+}
+
+/* As high as the controls it stands in for. */
+.audio-player--card .audio-player__error {
+  min-height: calc(var(--audio-player-play-size) + 40px);
+}
+
+/* Two buttons and little room: the text keeps the first row, the buttons take the next one. */
+@container audio-player (width < 400px) {
+  .audio-player--card .audio-player__error:has(> .audio-player__error-text + * + *) {
+    @apply flex-wrap justify-end;
+
+    & > .audio-player__error-text {
+      flex-basis: calc(100% - 28px);
+    }
+  }
+}
+
+.audio-player--compact .audio-player__error {
+  @apply gap-2;
+
+  min-height: calc(var(--audio-player-radius) * 2);
+  padding-inline: calc(var(--audio-player-inset) * 2) var(--audio-player-inset);
+}
+
+.audio-player__error-icon {
+  @apply flex-none text-danger;
+
+  & > svg {
+    @apply block size-4;
+  }
+}
+
+.audio-player__error-text {
+  @apply min-w-0 flex-1;
+}
+
+.audio-player__error-title {
+  @apply m-0 leading-5 font-medium;
+}
+
+.audio-player__error-description {
+  @apply m-0 leading-5 text-muted;
+}
+
+.audio-player[data-color="current"] .audio-player__error-description {
+  color: inherit;
+}
+
+.audio-player.audio-player--compact .audio-player__retry-button {
+  height: var(--audio-player-play-size);
+}
+
+.audio-player--compact .audio-player__error-description {
+  @apply sr-only;
+}
+
+.audio-player[data-disabled="true"] {
+  cursor: var(--cursor-disabled);
+}

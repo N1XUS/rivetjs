@@ -1,18 +1,9 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/textfield/textfield.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/TextField` → `@rivetjs/cdk/text-field` (RAC parts, accessor render
-//   props); `@heroui/styles` → vendored `styles/`.
-// - `TextFieldContext` is a resumable token (`rv-ui-textfield`, same `{}` default); its `variant` is a getter over a live prop, plain data otherwise (upstream:
-//   `useMemo({ variant })`), so `Input` / `TextArea` / `InputGroup` readers follow a changed `variant` in place.
-// - Live props (`splitLive`): `class` / `fullWidth` live → the cdk `class` is a render-prop function (`renderClass`); static props keep the
-//   string path. Function children: `typeof children === "function"` → `!isSlot(children)` (Rivet JSX children are compiler slots).
-// - Rivet addition (identity spec §4.2): shorthand `label` / `description` / `errorMessage` / `placeholder` when no children are
-//   given → Label + Input (placeholder) + Description + FieldError, the same parts as the compound form (live, like any prop).
-// - Rivet (T20): inside a `<Form form>` (`@rivetjs/forms`, `FormFieldsContext`) a named field without `value` / `defaultValue`
-//   starts from the store's echoed / initial value, and the shorthand form always has a FieldError (the store's issues reach
-//   it through the cdk Form's `validationErrors`).
 import { TextField as TextFieldPrimitive } from "@rivetjs/cdk/text-field";
-import type { TextFieldProps as TextFieldPrimitiveProps, TextFieldRenderProps } from "@rivetjs/cdk/text-field";
+import type {
+  TextFieldProps as TextFieldPrimitiveProps,
+  TextFieldRenderProps,
+} from "@rivetjs/cdk/text-field";
 import { useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -30,34 +21,53 @@ import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils
 import { DEV } from "#dev";
 import { TextFieldContext, type TextFieldContextValue } from "./textfield-context.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * TextField Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the whole field: what is typed, what is allowed, and what happens on a change. */
 interface TextFieldRootProps extends TextFieldPrimitiveProps, TextFieldVariants {
   /**
-   * The variant of the text field.
-   * @default "primary"
+   * The colour of the field: `primary` is white with a shadow, `secondary` grey without one.
+   * @default by ground: grey on a white surface, white elsewhere
    */
   variant?: "primary" | "secondary";
-  /** Shorthand (no children): the field's Label content. */
+  /** The words over the field. Only without `children`. */
   label?: Content;
-  /** Shorthand (no children): a Description under the input. */
+  /** A line of help under the field. Only without `children`. */
   description?: Content;
-  /** Shorthand (no children): the FieldError content (text, or a function of the validation result); shown while invalid. */
+  /**
+   * What a person reads under the field while it is invalid, or a function of what the check found. Only
+   * without `children`.
+   */
   errorMessage?: FieldErrorRootProps["children"];
-  /** Shorthand (no children): the Input's placeholder. */
+  /** Stands in the empty field, as an example of what to type. Only without `children`. */
   placeholder?: string;
 }
 
+/** The props that change the class of the field. */
 const STYLE_PROPS = ["class", "fullWidth"] as const;
 
+/**
+ * The whole field. It connects label, help and message with the input, and checks what was typed. In a `Form`
+ * with a store a field with a `name` starts with the value of the store.
+ */
 const TextFieldRoot = (props: TextFieldRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "description", "errorMessage", "fullWidth", "label", "placeholder", "variant"]);
-  if (DEV && local.children !== undefined) DEV.shorthandIgnored("TextField", local, ["label", "description", "errorMessage", "placeholder"]);
-  // A body const (compiler-registered resumable symbol), see `../../../CLAUDE.md` Gotchas.
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "description",
+    "errorMessage",
+    "fullWidth",
+    "label",
+    "placeholder",
+    "variant",
+  ]);
+  if (DEV && local.children !== undefined)
+    DEV.shorthandIgnored("TextField", local, ["label", "description", "errorMessage", "placeholder"]);
+  // A constant of the body, not inline: the build can send only such a function with a page from the server.
+  /** The class of the field, ours and the app's together. */
   const classOf = (): string | ((values: TextFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, textFieldVariants({ fullWidth: local.fullWidth }));
-  const cls = hasLiveProp(local, STYLE_PROPS) ? (values: TextFieldRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = hasLiveProp(local, STYLE_PROPS)
+    ? (values: TextFieldRenderProps) => renderClass(classOf(), values)
+    : classOf();
   const fields = useContext(FormFieldsContext);
   const name = fields && rest.value === undefined && rest.defaultValue === undefined ? rest.name : undefined;
   const echo = name !== undefined ? { defaultValue: fields!.defaultValue(name) } : undefined;
@@ -65,9 +75,10 @@ const TextFieldRoot = (props: TextFieldRootProps): JSX.Element => {
   return (
     <TextFieldPrimitive data-slot="textfield" {...rest} {...echo} class={cls as never}>
       {(values: TextFieldRenderProps) => {
-        // Getter only when `variant` is live (readers then take the render-prop class path), plain data otherwise.
+        // A getter only when `variant` is live, so the input of a plain field keeps its class as plain text.
         const contextValue: TextFieldContextValue = hasLiveProp(local, ["variant"])
           ? {
+              /** Read by the input when asked, so a live prop changes it in place. */
               get variant() {
                 return local.variant;
               },
@@ -80,7 +91,9 @@ const TextFieldRoot = (props: TextFieldRootProps): JSX.Element => {
                 {local.label !== undefined && <LabelRoot>{local.label}</LabelRoot>}
                 <InputRoot placeholder={local.placeholder} />
                 {local.description !== undefined && <DescriptionRoot>{local.description}</DescriptionRoot>}
-                {(local.errorMessage !== undefined || fields !== undefined) && <FieldErrorRoot>{local.errorMessage}</FieldErrorRoot>}
+                {(local.errorMessage !== undefined || fields !== undefined) && (
+                  <FieldErrorRoot>{local.errorMessage}</FieldErrorRoot>
+                )}
               </>
             ) : (
               renderChildren(local.children, values)
@@ -92,9 +105,6 @@ const TextFieldRoot = (props: TextFieldRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { TextFieldRoot, TextFieldContext };
 
 export type { TextFieldRootProps };

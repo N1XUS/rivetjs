@@ -9,7 +9,7 @@
   box-shadow: var(--overlay-shadow);
 
   /* Entering animations */
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-90;
 
     /* Placement-specific translations */
@@ -31,14 +31,14 @@
   }
 
   /* Exiting animations */
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
     /* Stays non-interactive while closing, even if the exit animation is interrupted. */
     @apply pointer-events-none;
   }
 
-  &[data-exiting="true"],
-  &[data-entering="true"] {
+  &[data-exiting="true"]:not([data-motion]),
+  &[data-entering="true"]:not([data-motion]) {
     @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
   }
 

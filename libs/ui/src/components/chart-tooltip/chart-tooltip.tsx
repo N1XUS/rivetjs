@@ -1,11 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no charts). Feature set inspired by commercial UI kits' public Chart Tooltip
-// docs (a tooltip card for chart data points: parts `.Header`, `.Item`, `.Indicator` (dot / line), `.Label`, `.Value`;
-// `active`, `indicator`; an auto `.Content` with `hideHeader`, `labelFormatter`, `valueFormatter`); independent
-// implementation, Rivet-authored styles on HeroUI tokens.
-// - Plain markup, no state: the Rivet charts render their tooltips on the server and show them with CSS (`:hover` /
-//   `:focus-visible`), so a chart's `tooltip` render function returns a `ChartTooltip` (see `../chart/chart.tsx`
-//   `ChartPoint`). `.Content` takes that point (`label` + `payload`) and lays out the default rows.
-// - Context `rv-ui-chart-tooltip` `{ indicator }` (plain data) lets `.Indicator` pick its shape from the root.
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -13,31 +5,52 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { chartTooltipVariants } from "../../../styles/src/components/chart-tooltip/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 
-type DivProps = Omit<JSX.IntrinsicElements["div"], "children" | "class"> & { class?: string; children?: Content };
-type SpanProps = Omit<JSX.IntrinsicElements["span"], "children" | "class"> & { class?: string; children?: Content };
+/** Props of a plain part: the attributes of a `div`. */
+type DivProps = Omit<JSX.IntrinsicElements["div"], "children" | "class"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+  /** What stands in this part, in your order. */
+  children?: Content;
+};
+/** Props of a part that is a piece of text: the attributes of a `span`. */
+type SpanProps = Omit<JSX.IntrinsicElements["span"], "children" | "class"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+  /** What stands in this part, in your order. */
+  children?: Content;
+};
 
+/** The shape of the color mark in front of a series: a dot or a short upright line. */
 type Indicator = "dot" | "line";
 
-const ChartTooltipContext = createContext<{ indicator?: Indicator }>({});
+/** Hands the shape of the color marks from the tooltip to its rows. */
+const ChartTooltipContext = createContext<{
+  /** The shape of the color marks, a dot when nothing is given. */
+  indicator?: Indicator;
+}>({});
 
 const SLOTS = chartTooltipVariants();
 
-/* -------------------------------------------------------------------------------------------------
- * ChartTooltip Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the card that names the values at one point of a chart. */
 interface ChartTooltipRootProps extends DivProps {
-  /** Render the card (false renders nothing). @default true */
+  /** Whether the card is there at all. With `false` nothing is drawn. @default true */
   active?: boolean;
-  /** Shape of the colour marker next to each series. @default "dot" */
+  /** The shape of the color mark in front of each series. @default "dot" */
   indicator?: Indicator;
 }
 
+/** The card with the values at one point of a chart. The charts show it by hover and by keyboard focus. */
 const ChartTooltipRoot = (props: ChartTooltipRootProps): JSX.Element => {
   const { active, indicator, class: cls, children, ...rest } = props;
   if (active === false) return null as unknown as JSX.Element;
-  // A function: the parts must render inside the provider.
+  /** The card itself, made inside of the provider so that its rows find the context. */
   const content = () => (
-    <div class={composeSlotClassName(SLOTS.base, cls)} data-slot="chart-tooltip" data-indicator={indicator ?? "dot"} {...rest}>
+    <div
+      class={composeSlotClassName(SLOTS.base, cls)}
+      data-slot="chart-tooltip"
+      data-indicator={indicator ?? "dot"}
+      {...rest}
+    >
       {children}
     </div>
   );
@@ -48,9 +61,7 @@ const ChartTooltipRoot = (props: ChartTooltipRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Parts
- * -----------------------------------------------------------------------------------------------*/
+/** The line at the top, which says what the point is, such as a month. */
 const ChartTooltipHeader = (props: DivProps): JSX.Element => {
   const { class: cls, children, ...rest } = props;
   return (
@@ -60,6 +71,7 @@ const ChartTooltipHeader = (props: DivProps): JSX.Element => {
   );
 };
 
+/** One row of the card: the color, the name and the value of a series. */
 const ChartTooltipItem = (props: DivProps): JSX.Element => {
   const { class: cls, children, ...rest } = props;
   return (
@@ -69,13 +81,15 @@ const ChartTooltipItem = (props: DivProps): JSX.Element => {
   );
 };
 
+/** Props of the color mark in front of a series. */
 interface ChartTooltipIndicatorProps extends Omit<SpanProps, "children"> {
-  /** Any CSS colour (the series colour). */
+  /** The color of the series, any CSS color. Without it the accent color. */
   color?: string;
-  /** Shape (default: the root's `indicator`). */
+  /** The shape of this mark. @default the one of the tooltip */
   indicator?: Indicator;
 }
 
+/** The small mark in the color of the series, so that a row is found again in the chart. */
 const ChartTooltipIndicator = (props: ChartTooltipIndicatorProps): JSX.Element => {
   const { class: cls, color, indicator, style, ...rest } = props;
   const context = useContext(ChartTooltipContext);
@@ -91,6 +105,7 @@ const ChartTooltipIndicator = (props: ChartTooltipIndicatorProps): JSX.Element =
   );
 };
 
+/** The name of the series in a row. */
 const ChartTooltipLabel = (props: SpanProps): JSX.Element => {
   const { class: cls, children, ...rest } = props;
   return (
@@ -100,6 +115,7 @@ const ChartTooltipLabel = (props: SpanProps): JSX.Element => {
   );
 };
 
+/** The value of the series, at the end of the row. */
 const ChartTooltipValue = (props: SpanProps): JSX.Element => {
   const { class: cls, children, ...rest } = props;
   return (
@@ -109,39 +125,46 @@ const ChartTooltipValue = (props: SpanProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ChartTooltip Content (auto rows)
- * -----------------------------------------------------------------------------------------------*/
+/** One series at the point: its name, value and color. */
 interface ChartTooltipPayloadEntry {
-  /** Series name. */
+  /** The name of the series, as people read it. */
   name: string;
+  /** The value of the series at this point. */
   value: number | string;
-  /** Any CSS colour. */
+  /** The color of the series, any CSS color. */
   color?: string;
 }
 
+/** Props of the card that builds its rows out of data. */
 interface ChartTooltipContentProps extends Omit<ChartTooltipRootProps, "children"> {
-  /** The header (the index value of the point). */
+  /** What the point is, such as a month. Stands at the top of the card. */
   label?: string | number;
-  /** One entry per series. */
+  /** The series at this point. Each entry becomes a row. */
   payload?: ChartTooltipPayloadEntry[];
-  /** No header row. */
+  /** Leaves out the line at the top, which says what `label` holds, such as the month. @default false */
   hideHeader?: boolean;
+  /** Turns `label` into what stands at the top, for example a date into a weekday. */
   labelFormatter?: (label: string | number) => Content;
+  /** Turns a value into what stands in its row, for example a number into a price. */
   valueFormatter?: (value: number | string) => Content;
 }
 
+/** The whole card out of data: a header from `label` and a row for every entry of `payload`. */
 const ChartTooltipContent = (props: ChartTooltipContentProps): JSX.Element => {
   const { label, payload, hideHeader, labelFormatter, valueFormatter, ...rest } = props;
   const rows = payload ?? [];
   return (
     <ChartTooltipRoot {...rest}>
-      {hideHeader || label == null ? null : <ChartTooltipHeader>{labelFormatter ? labelFormatter(label) : String(label)}</ChartTooltipHeader>}
+      {hideHeader || label == null ? null : (
+        <ChartTooltipHeader>{labelFormatter ? labelFormatter(label) : String(label)}</ChartTooltipHeader>
+      )}
       {rows.map((entry) => (
         <ChartTooltipItem>
           <ChartTooltipIndicator color={entry.color} />
           <ChartTooltipLabel>{entry.name}</ChartTooltipLabel>
-          <ChartTooltipValue>{valueFormatter ? valueFormatter(entry.value) : String(entry.value)}</ChartTooltipValue>
+          <ChartTooltipValue>
+            {valueFormatter ? valueFormatter(entry.value) : String(entry.value)}
+          </ChartTooltipValue>
         </ChartTooltipItem>
       ))}
     </ChartTooltipRoot>
@@ -158,4 +181,9 @@ export {
   ChartTooltipContent,
   ChartTooltipContext,
 };
-export type { ChartTooltipRootProps, ChartTooltipIndicatorProps, ChartTooltipContentProps, ChartTooltipPayloadEntry };
+export type {
+  ChartTooltipRootProps,
+  ChartTooltipIndicatorProps,
+  ChartTooltipContentProps,
+  ChartTooltipPayloadEntry,
+};

@@ -13,6 +13,7 @@ const { render } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
 const P = await import("../src/components/pagination/index.ts");
 const { Pagination } = P;
+const { paginationPlaces } = await import("../src/components/pagination/places.ts");
 
 const flush = () => new Promise((r) => setTimeout(r, 20));
 const W = window as unknown as { PointerEvent: typeof PointerEvent; MouseEvent: typeof MouseEvent };
@@ -397,4 +398,59 @@ test("pagination: auto form uncontrolled (defaultPage + onPageChange), labels", 
   press(buttonNamed("Back"));
   await flush();
   assert.deepEqual(changes, [3, 2]);
+});
+
+test("pagination: every page has as many places as every other one, in a wide and in a narrow row, in order", () => {
+  for (let total = 1; total <= 30; total++) {
+    const lengths = new Set<string>();
+    for (let page = 1; page <= total; page++) {
+      const { all, wide, narrow } = paginationPlaces(page, total);
+      const at = `page ${page} / ${total}: ${JSON.stringify(all)}`;
+      lengths.add(`${wide.length} ${narrow.length}`);
+      assert.ok(wide.length <= 7 && narrow.length <= 5, at);
+      assert.equal(new Set(all).size, all.length, at);
+      assert.deepEqual(
+        all.filter((item) => wide.includes(item)),
+        wide,
+        at,
+      );
+      assert.deepEqual(
+        all.filter((item) => narrow.includes(item)),
+        narrow,
+        at,
+      );
+    }
+    assert.equal(lengths.size, 1, `total ${total}`);
+  }
+});
+
+test("pagination: the gaps go five pages, never past an end; the number that stays keeps its element", async () => {
+  const page = signal(6);
+  mount(() => <Pagination total={12} page={page} />);
+  const jump = (name: string) => q(`[aria-label="${name}"]`)!;
+  const six = buttonNamed("6");
+  press(buttonNamed("Next"));
+  await flush();
+  assert.equal(page(), 7);
+  assert.equal(buttonNamed("6"), six);
+  press(jump("Five pages back"));
+  await flush();
+  assert.equal(page(), 2);
+  press(jump("Five pages forward"));
+  await flush();
+  assert.equal(page(), 7);
+  press(jump("Five pages forward"));
+  await flush();
+  assert.equal(page(), 12);
+});
+
+test("pagination: a gap that is gone gives its focus to the current page", async () => {
+  const page = signal(6);
+  mount(() => <Pagination total={12} page={page} />);
+  const gap = q('[aria-label="Five pages back"]')!;
+  gap.focus();
+  press(gap);
+  await new Promise((resolve) => setTimeout(resolve, 90));
+  assert.equal(page(), 1);
+  assert.equal(document.activeElement, buttonNamed("1"));
 });

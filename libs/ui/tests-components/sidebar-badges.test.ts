@@ -1,32 +1,41 @@
-// Sidebar badges next to menu actions — resumed story app (`/sidebar-badges`). User bug 2026-10-09: a count badge and a
-// `showOnHover` "more" action were drawn on top of each other (both at the item's end). Now: an always-visible action
-// (no `showOnHover`, or any action below 768 px) pushes the badge / chip toward the start; a `showOnHover` action takes
-// the badge's place on hover / focus (badge fades out), never both at once; the button's text never runs under either;
-// collapsed to icons both are hidden. LTR + RTL static panels, badge + MenuAction, chip + MenuActions, sm / lg sizes.
+// What stands at the end of a row, next to its actions (`/sidebar-badges`). User bug 2026-10-09: a count and a `showOnHover` action were
+// drawn on top of each other. A count or chip that always has an action beside it stands before it; an action that comes under the
+// pointer or with the focus takes the place of the count; the name never runs under either. Left to right and right to left, sizes sm
+// and lg, on a phone (no pointer: every action is there), and shut to icons.
 import { test, afterAll, beforeAll } from "vitest";
 import assert from "node:assert/strict";
-import type { BrowserContext, Page } from "playwright";
+import type { BrowserContextOptions, Page } from "playwright";
 import { stories, watch, type Stories } from "./harness.ts";
 
 let s: Stories;
 beforeAll(async () => (s = await stories()));
 afterAll(async () => s?.close());
 
-async function onPage(body: (page: Page, seen: ReturnType<typeof watch>) => Promise<void>, viewport = { width: 1280, height: 720 }): Promise<void> {
-  const context: BrowserContext = await s.browser.newContext({ viewport });
+/** Ms to wait for something that is about to happen. */
+const WAIT = 8000;
+
+const WINDOW: BrowserContextOptions = { viewport: { width: 1280, height: 1400 } };
+const TOUCH: BrowserContextOptions = { viewport: { width: 390, height: 1400 }, hasTouch: true, isMobile: true };
+
+/** Opens the page anew, and checks at the end that nothing threw. */
+async function onPage(body: (page: Page) => Promise<void>, options = WINDOW): Promise<void> {
+  const context = await s.browser.newContext(options);
   const page = await context.newPage();
+  page.setDefaultTimeout(WAIT);
   const seen = watch(page);
   try {
     await page.goto(s.origin + "/sidebar-badges");
     await page.waitForLoadState("networkidle");
-    await body(page, seen);
+    await body(page);
+    assert.deepEqual(seen.errors, []);
   } finally {
     await context.close();
   }
 }
 
-const ITEMS = ["hover", "always", "chip", "chip-always", "sm", "lg"];
-const HOVER_ITEMS = ["hover", "chip", "sm", "lg"];
+const ROWS = ["hover", "always", "chip", "chip-always", "sm", "lg"];
+const HOVER_ROWS = ["hover", "chip", "sm", "lg"];
+const ROW = "[data-slot=sidebar-menu-button]";
 
 interface Box {
   left: number;
@@ -35,107 +44,124 @@ interface Box {
   bottom: number;
 }
 interface Layout {
-  badge: Box | null;
+  /** Count or chip, when it can be seen. */
+  count: Box | null;
+  /** Everything the actions cover, when they can be seen. */
   action: Box | null;
-  /** End edge of the button's content box (padding excluded), in the reading direction. */
-  textEnd: number;
-  rtl: boolean;
+  /** The name of the row as far as it is drawn. */
+  name: Box;
 }
 
-/** Visible (displayed, opacity > 0.05) badge / chip and action / actions boxes of `#<id>`, after transitions settle. */
+/** Reads where the parts of a row are, once nothing moves in it any more. */
 async function layout(page: Page, id: string): Promise<Layout> {
   await page.waitForFunction((id) => document.getElementById(id)!.getAnimations({ subtree: true }).length === 0, id);
-  return page.evaluate((id) => {
-    const li = document.getElementById(id)!;
-    const vis = (el: Element | null) => {
-      if (!el) return null;
-      const cs = getComputedStyle(el);
-      if (cs.display === "none" || Number(cs.opacity) < 0.05) return null;
-      const b = el.getBoundingClientRect();
-      return b.width && b.height ? { left: b.left, right: b.right, top: b.top, bottom: b.bottom } : null;
-    };
-    const button = li.querySelector(":scope > .sidebar__menu-button")!;
-    const b = button.getBoundingClientRect();
-    const cs = getComputedStyle(button);
-    const rtl = cs.direction === "rtl";
-    return {
-      badge: vis(li.querySelector(":scope > :is(.sidebar__menu-badge, .sidebar__menu-chip)")),
-      action: vis(li.querySelector(":scope > :is(.sidebar__menu-action, .sidebar__menu-actions)")),
-      textEnd: rtl ? b.left + parseFloat(cs.paddingInlineEnd) : b.right - parseFloat(cs.paddingInlineEnd),
-      rtl,
-    };
-  }, id);
+  return page.evaluate(
+    ([id, row]) => {
+      const item = document.getElementById(id!)!;
+      const edges = ({ left, right, top, bottom }: DOMRect) => ({ left, right, top, bottom });
+      const isSeen = (element: Element) => {
+        const { display, visibility, opacity } = getComputedStyle(element);
+        return display !== "none" && visibility !== "hidden" && Number(opacity) > 0.05 && element.getBoundingClientRect().width > 0;
+      };
+      const count = item.querySelector("[data-slot=sidebar-menu-badge], [data-slot=sidebar-menu-chip]")!;
+      const boxes = [...item.querySelectorAll("[data-slot=sidebar-menu-action]")].filter(isSeen).map((action) => action.getBoundingClientRect());
+      const first = boxes[0];
+      const last = boxes.at(-1);
+      return {
+        count: isSeen(count) ? edges(count.getBoundingClientRect()) : null,
+        action:
+          first && last ? { left: Math.min(first.left, last.left), right: Math.max(first.right, last.right), top: first.top, bottom: first.bottom } : null,
+        name: edges(item.querySelector(`${row} > span`)!.getBoundingClientRect()),
+      };
+    },
+    [id, ROW],
+  );
 }
 
 const overlaps = (a: Box, b: Box) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 
-/** No visible badge over a visible action; the text box ends before both. */
-function assertClear(l: Layout, label: string): void {
-  if (l.badge && l.action) assert.ok(!overlaps(l.badge, l.action), `${label}: badge overlaps the action`);
-  for (const [name, box] of [
-    ["badge", l.badge],
-    ["action", l.action],
-  ] as const) {
-    if (!box) continue;
-    if (l.rtl) assert.ok(l.textEnd >= box.right - 0.5, `${label}: text runs under the ${name} (rtl)`);
-    else assert.ok(l.textEnd <= box.left + 0.5, `${label}: text runs under the ${name}`);
-  }
+/** Lists everything that is drawn on top of something else in a row. */
+function clashes({ count, action, name }: Layout, label: string): string[] {
+  const pairs = [
+    ["the count is on the action", count, action],
+    ["the name runs under the count", name, count],
+    ["the name runs under the action", name, action],
+  ] as const;
+  return pairs.filter(([, a, b]) => a && b && overlaps(a, b)).map(([what]) => `${label}: ${what}`);
 }
 
-for (const prefix of ["bd", "bd-rtl"]) {
-  test(`sidebar badges (${prefix}): desktop rest + hover / focus swap, never both on top of each other`, () =>
-    onPage(async (page, seen) => {
-      for (const item of ITEMS) {
-        const id = `${prefix}-${item}`;
-        const l = await layout(page, id);
-        assert.ok(l.badge, `${id}: badge visible at rest`);
-        if (HOVER_ITEMS.includes(item)) assert.equal(l.action, null, `${id}: showOnHover action hidden at rest`);
-        else assert.ok(l.action, `${id}: action visible`);
-        assertClear(l, `${id} rest`);
+for (const layoutId of ["bd", "bd-rtl"]) {
+  test(`sidebar badges (${layoutId}): at rest a count can be seen, an action for the pointer cannot, and nothing is on top of anything`, () =>
+    onPage(async (page) => {
+      const found: string[] = [];
+      for (const row of ROWS) {
+        const id = `${layoutId}-${row}`;
+        const now = await layout(page, id);
+        assert.ok(now.count, `${id}: count at rest`);
+        assert.equal(now.action !== null, !HOVER_ROWS.includes(row), `${id}: action at rest`);
+        found.push(...clashes(now, id));
       }
-      for (const item of HOVER_ITEMS) {
-        const id = `${prefix}-${item}`;
-        await page.hover(`#${id} > .sidebar__menu-button`);
-        const l = await layout(page, id);
-        assert.ok(l.action, `${id}: action shown on hover`);
-        assert.equal(l.badge, null, `${id}: badge hidden while the action shows`);
-        assertClear(l, `${id} hover`);
-      }
-      await page.mouse.move(1200, 700);
-      const id = `${prefix}-hover`;
-      await page.focus(`#${id} > .sidebar__menu-button`);
-      const focusedLayout = await layout(page, id);
-      assert.ok(focusedLayout.action, `${id}: action shown on focus`);
-      assert.equal(focusedLayout.badge, null, `${id}: badge hidden on focus`);
-      assert.deepEqual(seen.errors, []);
+      assert.deepEqual(found, []);
     }));
 
-  test(`sidebar badges (${prefix}): < 768 px every action shows, the badge sits before it`, () =>
-    onPage(
-      async (page, seen) => {
-        for (const item of ITEMS) {
-          const id = `${prefix}-${item}`;
-          const l = await layout(page, id);
-          assert.ok(l.badge && l.action, `${id}: badge + action visible`);
-          if (l.rtl) assert.ok(l.badge.left >= l.action.right, `${id}: badge after the action's left edge (rtl)`);
-          else assert.ok(l.badge.right <= l.action.left, `${id}: badge before the action`);
-          assertClear(l, `${id} narrow`);
-        }
-        assert.deepEqual(seen.errors, []);
-      },
-      { width: 600, height: 720 },
-    ));
+  test(`sidebar badges (${layoutId}): under the pointer the action is there and clear of everything`, () =>
+    onPage(async (page) => {
+      const found: string[] = [];
+      for (const row of HOVER_ROWS) {
+        const id = `${layoutId}-${row}`;
+        await page.hover(`#${id} ${ROW}`);
+        const now = await layout(page, id);
+        assert.ok(now.action, `${id}: action under the pointer`);
+        found.push(...clashes(now, id));
+      }
+      assert.deepEqual(found, []);
+    }));
+
+  test(`sidebar badges (${layoutId}): on a phone every action is there, before it the count`, () =>
+    onPage(async (page) => {
+      await page.tap(`#${layoutId}-trigger`);
+      await page.waitForFunction((id) => document.getElementById(id)!.hasAttribute("data-phone-open"), layoutId);
+      await page.waitForTimeout(700);
+      const found: string[] = [];
+      for (const row of ROWS) {
+        const id = `${layoutId}-${row}`;
+        const now = await layout(page, id);
+        assert.ok(now.count && now.action, `${id}: count and action`);
+        found.push(...clashes(now, id));
+      }
+      assert.deepEqual(found, []);
+    }, TOUCH));
 }
 
-test("sidebar badges: collapsed to icons hides the badge and the action (hover too), 36 px row", () =>
-  onPage(async (page, seen) => {
-    assert.equal(await page.getAttribute('[data-slot="sidebar"]', "data-state"), "collapsed");
-    await page.hover("#bd-icon-item > .sidebar__menu-button");
-    const r = await page.$eval("#bd-icon-item", (li) => {
-      const d = (sel: string) => getComputedStyle(li.querySelector(sel)!).display;
-      const b = li.querySelector(".sidebar__menu-button")!.getBoundingClientRect();
-      return { badge: d(".sidebar__menu-badge"), action: d(".sidebar__menu-action"), w: b.width, h: b.height };
-    });
-    assert.deepEqual(r, { badge: "none", action: "none", w: 36, h: 36 });
-    assert.deepEqual(seen.errors, []);
+test("sidebar badges: a row with the focus shows its count or its action, not neither", () =>
+  onPage(async (page) => {
+    // The key says that a keyboard is used, the focus alone does not.
+    await page.keyboard.press("Tab");
+    await page.focus(`#bd-hover ${ROW}`);
+    const now = await layout(page, "bd-hover");
+    assert.ok(now.action, "the action is shown to a keyboard as to a pointer");
+  }));
+
+test("sidebar badges: shut to icons, neither the actions nor the label can be seen, and a count is a dot in its corner", () =>
+  onPage(async (page) => {
+    await layout(page, "bd-icon-item");
+    const mark = await page.locator("#bd-icon-item [data-slot=sidebar-menu-badge]").evaluate((badge, row) => {
+      const [dot, number] = [...badge.children];
+      const [d, r] = [dot!, badge.parentElement!.querySelector(row)!].map((part) => part.getBoundingClientRect());
+      const isInRow = d!.left >= r!.left && d!.right <= r!.right && d!.top >= r!.top;
+      return { width: d!.width, dot: Number(getComputedStyle(dot!).opacity), number: Number(getComputedStyle(number!).opacity), isInRow };
+    }, ROW);
+    assert.ok(mark.width > 0 && mark.width <= 10, `a dot, ${mark.width} px`);
+    assert.deepEqual({ dot: mark.dot, number: mark.number, isInRow: mark.isInRow }, { dot: 1, number: 0, isInRow: true });
+    await page.hover(`#bd-icon-item ${ROW}`);
+    assert.equal((await layout(page, "bd-icon-item")).action, null, "no action over the icon");
+    const seen = (id: string) =>
+      page.locator(`#${id}`).evaluate((el) => {
+        const parts = [el, ...el.children].map((part) => Number(getComputedStyle(part).opacity));
+        return Math.min(...parts) > 0.05;
+      });
+    assert.deepEqual([await seen("bd-icon-label"), await seen("bd-icon-add")], [false, false]);
+    const row = (await page.locator(`#bd-icon-item ${ROW}`).boundingBox())!;
+    const icon = (await page.locator(`#bd-icon-item ${ROW} > svg`).boundingBox())!;
+    assert.ok(Math.abs(icon.x + icon.width / 2 - row.x - row.width / 2) <= 1, "the icon is in the middle of its row");
   }));

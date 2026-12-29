@@ -4,8 +4,8 @@
  * Calendar Year Picker Component Styles
  *
  * Internal component used inside Calendar / RangeCalendar to provide a
- * toggleable year selector. Uses CSS :has() on the parent .calendar to
- * drive crossfade transitions.
+ * toggleable year selector. `data-year-picker-open` on the parent .calendar
+ * drives crossfade transitions.
  *
  * The year grid is absolutely positioned and sized via JS to match the
  * day grid's exact area. This keeps the calendar's original block layout
@@ -17,8 +17,8 @@
 /* -----------------------------------------------------------------------------
  * Positioning Context
  * -------------------------------------------------------------------------- */
-.calendar:has(.calendar-year-picker__year-grid),
-.range-calendar:has(.calendar-year-picker__year-grid) {
+.calendar,
+.range-calendar {
   position: relative;
 }
 
@@ -32,9 +32,10 @@
  *
  * -------------------------------------------------------------------------- */
 
-/* Day grid – default visible */
-.calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"],
-.range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"] {
+/* Day grid – default visible. No `:has()` on a calendar at rest: with it every node added to a calendar restyles the calendar, and a month
+   change adds 200 (TW-215). While the list is open the attribute comes first, so `:has()` is not even looked at before. */
+.calendar[data-calendar-motion] .calendar__grid,
+.range-calendar[data-calendar-motion] .range-calendar__grid {
   /* Rivet (WILL-CHANGE, TW-179): no permanent `will-change: opacity` on the day grid / year grid — the hidden year grid's
      hint kept 200 year-cell layers alive while closed; the crossfade promotes itself while it runs. */
   transition:
@@ -44,22 +45,25 @@
 }
 
 /* Day grid – hidden when year picker is open (fade + blur out) */
-.calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"],
-.range-calendar:has(.calendar-year-picker__year-grid[data-open="true"])
-  > [data-slot="range-calendar-grid"] {
+.calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .calendar__grid,
+.range-calendar[data-year-picker-open]:has(.calendar-year-picker__year-grid[data-open="true"]) .range-calendar__grid {
   @apply pointer-events-none opacity-0;
   visibility: hidden;
-  transition:
-    opacity var(--motion-state-duration) var(--motion-state-ease),
-    visibility 0ms linear var(--motion-state-duration);
-  @apply motion-reduce:transition-none;
+
+  &:is([data-calendar-motion] *) {
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      visibility 0ms linear var(--motion-state-duration);
+    @apply motion-reduce:transition-none;
+  }
 }
 
 /* -----------------------------------------------------------------------------
  * Trigger Button
  * -------------------------------------------------------------------------- */
 .calendar-year-picker__trigger {
-  @apply flex flex-1 items-center justify-start gap-1 rounded-lg outline-none;
+  /* `text-start`: words of another length begin where the last ones did (a button centres them). */
+  @apply flex flex-1 items-center justify-start gap-1 rounded-lg text-start outline-none;
 
   cursor: var(--cursor-interactive);
   touch-action: manipulation;
@@ -71,7 +75,7 @@
 }
 
 .calendar-year-picker__trigger-heading {
-  @apply text-sm font-medium;
+  @apply text-sm font-medium tabular-nums;
 
   transition: color var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
@@ -100,7 +104,13 @@
  * are set via JS to match the sibling day grid element.
  * -------------------------------------------------------------------------- */
 .calendar-year-picker__year-grid {
-  @apply pointer-events-none absolute start-0 end-0 grid scrollbar content-start gap-1 overflow-y-auto p-1 opacity-0;
+  @apply pointer-events-none absolute start-0 end-0 grid scrollbar content-start gap-1 overflow-y-auto px-1 opacity-0;
+  /* Rivet: years fade out at both edges (they were cut). The first and the last row stand as far from the edge as the fade is long, so at
+     either end nothing is pale, and a year that gets the focus is scrolled clear of it. */
+  --year-fade: 1rem;
+  padding-block: var(--year-fade);
+  scroll-padding-block: var(--year-fade);
+  mask-image: linear-gradient(transparent, #000 var(--year-fade), #000 calc(100% - var(--year-fade)), transparent);
   /* Rivet: year cells concentric with a padded parent (date picker popover, Card): its inner radius − this padding (TWEAKS.md TW-123) */
   --r-year: max(var(--r-min, 0px), calc(var(--r-inner) - var(--spacing)));
   grid-template-columns: repeat(3, 1fr);
@@ -108,22 +118,37 @@
   /* When closing: instant (no transition) */
 }
 
+/* Rivet: a closed list takes no room and is not drawn. It kept its full height below a shorter panel, so one could scroll the month away into
+   nothing, and Safari made its 200 cells in the middle of an opening. */
+.calendar-year-picker__year-grid:not([data-open="true"], [data-moving]) {
+  visibility: hidden;
+  max-height: 0;
+  padding-block: 0;
+}
+
 .calendar-year-picker__year-grid[data-open="true"] {
   @apply pointer-events-auto opacity-100;
 
   /* When opening: slight delay so the day grid starts fading out first */
-  transition: opacity var(--motion-state-duration) var(--motion-state-ease) 50ms;
-  @apply motion-reduce:transition-none;
+  [data-calendar-motion] & {
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease) 50ms;
+    @apply motion-reduce:transition-none;
+  }
 }
 
 /* -----------------------------------------------------------------------------
  * Year Cell
  * -------------------------------------------------------------------------- */
 .calendar-year-picker__year-cell {
-  @apply relative inline-flex h-8 items-center justify-center px-2.5 text-sm font-medium outline-none select-none no-highlight;
+  @apply relative inline-flex h-8 items-center justify-center px-2.5 text-sm font-medium outline-none select-none no-highlight tabular-nums;
   /* Rivet: `--r-year` in a padded parent (non-pill), else HeroUI's pill (TWEAKS.md TW-123) */
   border-radius: var(--r-year, var(--radius-3xl));
   touch-action: manipulation;
+
+  /* Rivet: as high as a fingertip. */
+  @media (pointer: coarse) {
+    @apply h-11;
+  }
 
   /**
    * Transitions – same as .tag

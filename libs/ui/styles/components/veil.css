@@ -1,0 +1,10 @@
+/* -------------------------------------------------------------------------------------------------
+ * Veil Component Styles
+ * Block: veil (an `.effect` layer, see effect.css; the field is drawn on a canvas inside it)
+ * States: [data-look], [data-fade="start" | "end" | "top" | "bottom" | "none"], [data-active="false"], [data-paused="true"]
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Its canvas repaints many times a second: keep that work inside the layer. */
+.veil {
+  contain: strict;
+}

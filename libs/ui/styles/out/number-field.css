@@ -17,37 +17,128 @@
     width: fit-content;
   }
 
+  .number-field[data-scrubbable="true"] [data-slot="label"] {
+    --touch-target: 24px;
+  }
+
+  @media (pointer: coarse) {
+    .number-field[data-scrubbable="true"] [data-slot="label"] {
+      --touch-target: 44px;
+    }
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"]:after {
+    content: "";
+    inset-block: min(0px, calc(50% - var(--touch-target) / 2));
+    inset-inline: min(0px, calc(50% - var(--touch-target) / 2));
+    position: absolute;
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"] {
+    cursor: ew-resize;
+    --tw-pan-y: pan-y;
+    touch-action: var(--tw-pan-x, ) var(--tw-pan-y, ) var(--tw-pinch-zoom, );
+    align-items: center;
+    gap: calc(var(--spacing, .25rem) * 1.5);
+    -webkit-user-select: none;
+    user-select: none;
+    display: inline-flex;
+    position: relative;
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"] > svg {
+    color: var(--muted);
+    transition: color var(--motion-state-duration) var(--motion-state-ease);
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"] > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .number-field[data-scrubbable="true"] [data-slot="label"] > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .number-field[data-scrubbable="true"] [data-slot="label"] > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .number-field[data-scrubbable="true"] [data-slot="label"] > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .number-field[data-scrubbable="true"] [data-slot="label"] > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .number-field[data-scrubbable="true"] [data-slot="label"] > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
+  .number-field[data-scrubbable="true"] [data-slot="label"][data-pulling] > svg {
+    color: var(--accent);
+  }
+
+  @media (hover: hover) {
+    .number-field[data-scrubbable="true"] [data-slot="label"]:hover > svg {
+      color: var(--accent);
+    }
+  }
+
   .number-field__group {
+    --number-field-button: 40px;
     height: calc(var(--spacing, .25rem) * 9);
     border-radius: var(--field-radius, calc(var(--radius) * 1.5));
     border-style: var(--tw-border-style);
-    background-color: var(--field-background, var(--default));
+    --field-fill: var(--ground-white) var(--default);
+    --field-fill-hover: var(--ground-white) var(--default-hover, var(--default));
+    border-width: 1px;
+    align-items: center;
+    display: grid;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .number-field__group {
+      --field-fill-hover: var(--ground-white) var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
+  }
+
+  .number-field__group {
+    --field-fill-shadow: var(--ground-white) 0 0 #0000;
+    background-color: var(--field-fill, var(--field-background, var(--default)));
+    --tw-shadow: var(--field-fill-shadow, var(--field-shadow));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     color: var(--field-foreground, var(--foreground));
-    --tw-shadow: var(--field-shadow);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --field-inner: var(--ground-white) var(--default);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .number-field__group {
+      --field-inner: var(--ground-white) color-mix(in oklab, var(--default), var(--default-foreground) var(--default-step));
+    }
+  }
+
+  .number-field__group > * {
+    --default: var(--field-inner, var(--default-on-surface));
+    --default-muted-step: 9%;
+    --ground-white: initial;
+  }
+
+  .number-field__group {
     --tw-outline-style: none;
-    border-width: 1px;
     border-width: var(--border-width-field);
     border-color: var(--field-border);
     outline-style: none;
     grid-template-columns: 1fr;
-    align-items: center;
-    display: grid;
-    overflow: hidden;
+  }
+
+  @media (pointer: coarse) {
+    .number-field__group {
+      --number-field-button: 44px;
+      height: calc(var(--spacing, .25rem) * 11);
+    }
   }
 
   .number-field__group:has([slot="decrement"]) {
-    grid-template-columns: 40px 1fr;
+    grid-template-columns: var(--number-field-button) 1fr;
   }
 
   .number-field__group:has([slot="increment"]) {
-    grid-template-columns: 1fr 40px;
+    grid-template-columns: 1fr var(--number-field-button);
   }
 
   .number-field__group:has([slot="decrement"]):has([slot="increment"]) {
-    grid-template-columns: 40px 1fr 40px;
+    grid-template-columns: var(--number-field-button) 1fr var(--number-field-button);
   }
 
   .number-field__group {
@@ -66,7 +157,7 @@
 
   @media (hover: hover) {
     .number-field__group:hover:not(:focus-within), .number-field__group[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--field-hover);
+      background-color: var(--field-fill-hover, var(--field-hover));
       border-color: var(--field-border-hover);
     }
   }
@@ -79,7 +170,7 @@
     --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
     --tw-outline-style: none;
     border-color: var(--field-border-focus);
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     outline-style: none;
   }
 
@@ -101,7 +192,7 @@
   }
 
   .number-field__group[data-invalid="true"] {
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     border-color: var(--color-field-border-invalid);
   }
 
@@ -112,12 +203,12 @@
   }
 
   :-webkit-any(.number-field__group:has([data-slot="number-field-input"]:-webkit-autofill), .number-field__group:has([data-slot="number-field-input"]:autofill)) {
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     border-color: var(--field-border-focus);
   }
 
   :is(.number-field__group:has([data-slot="number-field-input"]:autofill), .number-field__group:has([data-slot="number-field-input"]:autofill)) {
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     border-color: var(--field-border-focus);
   }
 
@@ -146,6 +237,7 @@
     --tw-shadow: 0 0 #0000;
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     --tw-outline-style: none;
+    font-kerning: none;
     outline-style: none;
   }
 
@@ -201,9 +293,13 @@
 
   .number-field__increment-button, .number-field__decrement-button {
     height: 100%;
-    width: calc(var(--spacing, .25rem) * 10);
+    width: var(--number-field-button);
     color: var(--field-foreground, var(--foreground));
     --tw-outline-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
     border-width: var(--border-width-field);
     border-color: var(--field-border);
     transition: background-color var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease), transform var(--motion-move-duration) var(--motion-move-ease), opacity var(--motion-state-duration) var(--motion-state-ease);
@@ -293,63 +389,34 @@
     border-end-start-radius: max(0px, calc(var(--radius-field) - var(--border-width-field)));
   }
 
-  .number-field--secondary .number-field__group {
-    --tw-shadow: 0 0 #0000;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    background-color: var(--number-field-group-bg);
-    --number-field-group-bg: var(--default);
-    --number-field-group-bg-hover: var(--default-hover);
-    --number-field-group-bg-focus: var(--default);
+  .number-field--primary {
+    --ground-white: initial;
   }
 
-  @media (hover: hover) {
-    .number-field--secondary .number-field__group:hover:not(:focus-within), .number-field--secondary .number-field__group[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--number-field-group-bg-hover);
-    }
-  }
-
-  .number-field--secondary .number-field__group:focus-within, .number-field--secondary .number-field__group[data-focus-within="true"] {
-    background-color: var(--number-field-group-bg-focus);
-  }
-
-  .number-field--secondary .number-field__group[data-invalid="true"] {
-    outline-style: var(--tw-outline-style);
-    outline-width: 1px;
-    outline-color: var(--danger);
-    --tw-outline-style: solid;
-    --tw-ring-offset-width: 3px;
-    outline-style: solid;
-  }
-
-  .number-field--secondary .number-field__group[data-invalid="true"]:focus, .number-field--secondary .number-field__group[data-invalid="true"]:focus-visible, .number-field--secondary .number-field__group[data-invalid="true"][data-focused="true"], .number-field--secondary .number-field__group[data-invalid="true"][data-focus-visible="true"], .number-field--secondary .number-field__group[data-invalid="true"]:focus-within, .number-field--secondary .number-field__group[data-invalid="true"][data-focus-within="true"] {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--danger);
-    --tw-ring-offset-width: 0px;
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-  }
-
-  .number-field--secondary .number-field__group[data-invalid="true"] {
-    border-color: var(--color-field-border-invalid);
-    background-color: var(--number-field-group-bg-focus);
-  }
-
-  .number-field--secondary .number-field__group [data-slot="number-field-input"] {
-    background-color: #0000;
+  .number-field--secondary {
+    --ground-white: ;
   }
 
   .number-field--full-width, .number-field__group--full-width {
     width: 100%;
   }
 }
+@property --tw-pan-y {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-pan-x {
+  syntax: "*";
+  inherits: false
+}
+@property --tw-pinch-zoom {
+  syntax: "*";
+  inherits: false
+}
 @property --tw-border-style {
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-leading {
-  syntax: "*";
-  inherits: false
 }
 @property --tw-shadow {
   syntax: "*";
@@ -375,6 +442,10 @@
   syntax: "*";
   inherits: false;
   initial-value: 0 0 #0000;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false
 }
 @property --tw-outline-style {
   syntax: "*";

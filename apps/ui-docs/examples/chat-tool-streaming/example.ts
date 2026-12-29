@@ -2,7 +2,7 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 
 export default defineExample({
   title: "ChatTool: Streaming",
-  summary: "A call moving through its states (input streaming, input ready, output) on a local timer; a keyed `Show` re-creates the tool per state.",
+  summary: "A call moving through its states (input streaming, input ready, output) while it is open.",
   tags: ["chat-tool"],
   status: "experimental",
   frame: { height: 420 },

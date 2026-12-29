@@ -2,27 +2,20 @@
 import { SwitchGroupRoot } from "./switch-group.tsx";
 import type { SwitchGroupRootProps } from "./switch-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Several switches in one column or row, with even gaps. */
 export const SwitchGroup = Object.assign(SwitchGroupRoot, {
   Root: SwitchGroupRoot,
 });
 
+/** The props of the group by name, as `SwitchGroup["Props"]`. */
 export type SwitchGroup = {
   Props: SwitchGroupRootProps;
   RootProps: SwitchGroupRootProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { SwitchGroupRoot };
 export type { SwitchGroupRootProps, SwitchGroupRootProps as SwitchGroupProps } from "./switch-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { switchGroupVariants } from "../../../styles/src/components/switch-group/index.ts";
 
 export type { SwitchGroupVariants } from "../../../styles/src/components/switch-group/index.ts";

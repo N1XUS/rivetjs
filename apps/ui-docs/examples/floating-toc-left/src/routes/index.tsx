@@ -37,7 +37,7 @@ export function LeftPlacement() {
 
 export default function Demo() {
   return (
-    <div class="flex min-h-dvh items-center justify-center p-6">
+    <div class="flex min-h-dvh items-center justify-start p-6 sm:justify-center">
       <LeftPlacement />
     </div>
   );

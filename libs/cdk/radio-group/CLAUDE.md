@@ -45,6 +45,8 @@
 - `RadioItem` focus/key handlers go on the input, global DOM props on the label - keep the split (RAC `<Radio>` props)
 - Item label `onMouseDown` = user handler then `preventDefault()` (RA useRadio labelProps, RAC merge order): label mousedown keeps focus in the group. Cold page: the first mousedown default lands before the chunk loads (loader holds only clicks) — `tests-components/dom-events-forms.test.ts` documents it
 
+- `motion.ts` `moveRadio(group, value, { ring? })` (2026-12-26): dot goes out towards the new choice and in from the old one (real positions, so any layout / RTL), `ring` = frame gliding between cards. Call before the DOM shows the value (`onChange` runs batched). Parts `data-radio-dot` / `data-radio-card` = `out` / `in` / `still` on the way, `""` at rest. Tests `tests/radio-motion.browser.test.tsx`.
+
 ## See also
 - [../CLAUDE.md](../CLAUDE.md)
 - `apps/cdk-docs/content/components/radio-group.md`

@@ -60,13 +60,15 @@ test("hit targets: ≥ 24 × 24 on fine pointers, visual size unchanged", () =>
     }
   }));
 
-test("hit targets: ≥ 44 × 44 on coarse pointers (hasTouch), visual size unchanged", () =>
+test("hit targets: ≥ 44 × 44 on coarse pointers (hasTouch), the other sizes unchanged", () =>
   onPage(true, async (page) => {
     assert.equal(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), true);
     const m = await probe(page, 21.5);
     for (const [name, t] of Object.entries(m)) {
       assert.ok(t.hits.every(Boolean), `${name}: ${JSON.stringify(t)}`);
-      assert.ok(t.w <= 40 && t.h <= 24, `${name} visual ${t.w}×${t.h}`);
+      // The switch is larger under a finger, on purpose (`switch.css`).
+      const [width, height] = name === "switch" ? [52, 28] : [40, 24];
+      assert.ok(t.w <= width && t.h <= height, `${name} visual ${t.w}×${t.h}`);
     }
   }));
 

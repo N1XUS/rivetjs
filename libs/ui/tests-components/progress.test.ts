@@ -26,7 +26,10 @@ const mark = (page: Page, selector: string) => page.$eval(selector, (el) => void
 const marked = (page: Page, selector: string) => page.$eval(selector, (el) => (el as unknown as Record<string, boolean>).__rvMark === true);
 
 const C = 2 * Math.PI * 16;
-const width = (page: Page, sel: string) => page.$eval(sel, (el) => (el as HTMLElement).style.width);
+/** The fill share in percent: `--progress-bar-value` / `--meter-value`, "" while indeterminate. */
+const share = (page: Page, sel: string) =>
+  page.$eval(sel, (el) => ["--progress-bar-value", "--meter-value"].map((name) => (el as HTMLElement).style.getPropertyValue(name)).join(""));
+const says = (page: Page, sel: string, text: string) => page.waitForFunction(([at, words]) => document.querySelector(at!)?.textContent === words, [sel, text]);
 const offset = (page: Page, sel: string) => page.$eval(sel, (el) => Number(el.getAttribute("stroke-dashoffset")));
 
 test("progress: SSR markup, classes per story, CSS applied; no ui JS before interaction", () =>
@@ -44,8 +47,8 @@ test("progress: SSR markup, classes per story, CSS applied; no ui JS before inte
     assert.equal(await page.textContent("#pb-default [data-slot=progress-bar-output]"), "60%");
     assert.equal(await page.textContent("#pb-custom [data-slot=progress-bar-output]"), "$750.00");
     assert.equal(await page.textContent("#m-custom [data-slot=meter-output]"), "$750.00");
-    assert.equal(await width(page, "#pb-default [data-slot=progress-bar-fill]"), "60%");
-    assert.equal(await width(page, "#pb-indeterminate [data-slot=progress-bar-fill]"), "");
+    assert.equal(await share(page, "#pb-default [data-slot=progress-bar-fill]"), "60");
+    assert.equal(await share(page, "#pb-indeterminate [data-slot=progress-bar-fill]"), "");
     assert.equal(await page.getAttribute("#pb-indeterminate", "aria-valuenow"), null);
     assert.ok(Math.abs((await offset(page, "#pc-default [data-slot=progress-circle-fill-circle]")) - 0.4 * C) < 1e-6);
     assert.ok(Math.abs((await offset(page, "#pc-indeterminate [data-slot=progress-circle-fill-circle]")) - 0.75 * C) < 1e-6);
@@ -57,22 +60,29 @@ test("progress: SSR markup, classes per story, CSS applied; no ui JS before inte
     assert.deepEqual(seen.errors, []);
   }));
 
-// Live props (P1/P2): every change updates fill width / output / ring in place. The FIRST change on a resumed page re-creates the
+// Live props (P1/P2): every change updates fill share / output / ring in place. The FIRST change on a resumed page re-creates the
 // component region (live-props P3 resume recipes not landed: card.test.ts `test.fails`), so node identity is asserted from the second
 // change on.
 test("progress: resumed live value — bar fill + output, ring offset, meter follow every change; nodes kept after the first", () =>
   onPage(async (page) => {
     const seen = watch(page);
     await page.goto(s.origin + "/progress");
-    assert.equal(await width(page, "#pb-live-fill"), "25%");
+    assert.equal(await share(page, "#pb-live-fill"), "25");
     let first = true;
     for (const v of [50, 75, 100, 25]) {
       await page.click("#p-next");
-      await page.waitForFunction(([sel, w]) => (document.querySelector(sel) as HTMLElement | null)?.style.width === w, ["#pb-live-fill", `${v}%`] as const);
-      assert.equal(await page.textContent("#pb-live-output"), `${v}%`);
+      await page.waitForFunction(([sel, w]) => (document.querySelector(sel) as HTMLElement | null)?.style.getPropertyValue("--progress-bar-value") === w, [
+        "#pb-live-fill",
+        String(v),
+      ] as const);
+      // The number counts there with the bar.
+      await says(page, "#pb-live-output", `${v}%`);
       assert.equal(await page.getAttribute("#pb-live", "aria-valuenow"), String(v));
-      await page.waitForFunction(([sel, w]) => (document.querySelector(sel) as HTMLElement | null)?.style.width === w, ["#m-live-fill", `${v}%`] as const);
-      assert.equal(await page.textContent("#m-live-output"), `${v}%`);
+      await page.waitForFunction(([sel, w]) => (document.querySelector(sel) as HTMLElement | null)?.style.getPropertyValue("--meter-value") === w, [
+        "#m-live-fill",
+        String(v),
+      ] as const);
+      await says(page, "#m-live-output", `${v}%`);
       assert.ok(Math.abs((await offset(page, "#pc-live-fill")) - (C - (v / 100) * C)) < 1e-6, `ring at ${v}`);
       const nodes = ["#pb-live", "#pb-live-fill", "#pb-live-output", "#pc-live-fill", "#m-live-fill"];
       if (first) first = false;
@@ -88,10 +98,10 @@ test("progress: resumed live isIndeterminate + color toggle both ways", () =>
     await page.goto(s.origin + "/progress");
     await page.click("#p-ind");
     await page.waitForFunction(() => document.querySelector("#pb-live")?.getAttribute("aria-valuenow") === null);
-    assert.equal(await width(page, "#pb-live-fill"), "");
+    assert.equal(await share(page, "#pb-live-fill"), "");
     await page.waitForFunction((o) => Math.abs(Number(document.querySelector("#pc-live-fill")?.getAttribute("stroke-dashoffset")) - o) < 1e-6, 0.75 * C);
     await page.click("#p-ind");
-    await page.waitForFunction(() => (document.querySelector("#pb-live-fill") as HTMLElement | null)?.style.width === "25%");
+    await page.waitForFunction(() => (document.querySelector("#pb-live-fill") as HTMLElement | null)?.style.getPropertyValue("--progress-bar-value") === "25");
     await page.click("#p-color");
     await page.waitForFunction((c) => document.querySelector("#pb-live")?.getAttribute("class") === c, progressBarVariants({ color: "danger" }).base());
     await page.waitForFunction((c) => document.querySelector("#pc-live")?.getAttribute("class") === c, progressCircleVariants({ color: "danger" }).base());

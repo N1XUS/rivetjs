@@ -1,12 +1,12 @@
 ---
 title: ChainOfThought
-description: "Collapsible reasoning or agent trace: a summary trigger over a list of steps, with a shimmer while it streams."
+description: "The steps behind an answer in one line that opens: it plays while the agent works and folds when it is done."
 template: reference
 status: experimental
 related: [components/chat-tool, components/text-shimmer, components/disclosure, components/streaming-text]
 ---
 
-`ChainOfThought` shows the reasoning or the actions behind an answer without crowding it: a trigger with a summary ("Thought for 4 seconds") opens a list of steps. It is the ui [Disclosure](/components/disclosure/) (`defaultExpanded`, `isExpanded`, `onExpandedChange`), so it opens with the keyboard and animates like every disclosure.
+`ChainOfThought` keeps the steps behind an answer out of the way: one line says what happened and how long it took, a press shows the steps. While the agent works it is open, and a moment after the end it folds by itself.
 
 ## Usage
 
@@ -19,83 +19,122 @@ import { ChainOfThought } from "@rivetjs/ui/chain-of-thought";
 ## Anatomy
 
 ```tsx
-<ChainOfThought isStreaming={() => streaming()}>
-  <ChainOfThought.Trigger>Thinking…</ChainOfThought.Trigger>
-  <ChainOfThought.Content>
-    <ChainOfThought.Steps>
-      <ChainOfThought.Step label="Search" status="active" />
-    </ChainOfThought.Steps>
-  </ChainOfThought.Content>
-</ChainOfThought>
+import { ChainOfThought } from "@rivetjs/ui/chain-of-thought";
+
+export default () => (
+  <ChainOfThought>
+    <ChainOfThought.Trigger label="Found two venues in" duration={5000} />
+    <ChainOfThought.Content>
+      <ChainOfThought.Steps>
+        <ChainOfThought.Step label="Searched the map" detail="12 found" status="complete" />
+      </ChainOfThought.Steps>
+    </ChainOfThought.Content>
+  </ChainOfThought>
+);
 ```
 
-Additional exported parts: `ChainOfThought.Root`.
+`ChainOfThought.Root` is the same component as `ChainOfThought`.
 
 ## Examples
 
-### Streaming
+### While it works
 
-`isStreaming` (value or accessor) sets `data-streaming`: the trigger label shimmers ([TextShimmer](/components/text-shimmer/)). Steps rendered from a signal list arrive in place; new steps fade in without expanding their height. The demo uses [StreamingText](/components/streaming-text/) to reveal each label letter by letter (immediate under reduced motion).
-
-::example{id=chain-of-thought-streaming}
-
-### Agent Trace
-
-Each `Step` has a `status` (`complete` default, `active`, `pending`, `error`) and an optional lucide `icon` replacing the status icon. Children are the step details.
-
-::example{id=chain-of-thought-agent-trace}
-
-### Agent Trace Streaming
-
-The same trace while the agent works: `isStreaming` on the running block, and each step's `status` (a live prop: an expression over a signal) moves from `pending` to `active` to `complete`.
+Change `isStreaming`, `label`, `duration` and the `status` of the steps from your own state. The words and the seconds change in place.
 
 ::example{id=chain-of-thought-agent-trace-streaming}
 
-### Resumability
+### Step Status
 
-Server-rendered collapsed or open; the Disclosure resumes on the first toggle. `isStreaming` is an attribute binding.
+A step is `complete`, `active`, `pending` or `error`. `icon` puts a lucide icon in the ring, and children stand under the label.
+
+::example{id=chain-of-thought-agent-trace}
+
+### Streamed Words
+
+[StreamingText](/components/streaming-text/) as the label writes a step letter by letter.
+
+::example{id=chain-of-thought-streaming}
+
+### Controlled
+
+`isExpanded` takes a value, an accessor or a signal.
+
+::example{id=chain-of-thought-controlled}
+
+## Customization
+
+### Tailwind CSS
+
+::example{id=chain-of-thought-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .chain-of-thought {
+    --chain-of-thought-marker: 24px;
+  }
+  .chain-of-thought__step-detail {
+    font-variant-numeric: tabular-nums;
+  }
+}
+```
+
+## Decisions
+
+- It opens when `isStreaming` starts and folds 1.3 seconds after it ends. Once a person has opened or folded it, it stays the way they left it. `isAutoFolding={false}` turns this off.
+- `duration` is shown from one second on, so a quick answer does not say "0 s".
+- The first picture does not move, also when it comes from the server in the middle of a run.
 
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `chain-of-thought-trigger`, `chain-of-thought-content`, `chain-of-thought-steps`, `chain-of-thought-step`.
-
 ### CSS Classes
 
-| Class                                                             | Applied                                                |
-| ----------------------------------------------------------------- | ------------------------------------------------------ |
-| `chain-of-thought`                                                | root (`disclosure`); `data-expanded`, `data-streaming` |
-| `chain-of-thought__heading` / `__trigger`                         | heading + trigger button                               |
-| `chain-of-thought__trigger-icon` / `__label` / `__indicator`      | icon (lucide `Brain`), label, chevron                  |
-| `chain-of-thought__body`                                          | disclosure body                                        |
-| `chain-of-thought__steps`                                         | `Steps` (ordered list)                                 |
-| `chain-of-thought__step`                                          | `Step`; `data-status`                                  |
-| `chain-of-thought__step-marker` / `__step-icon`                   | rail marker + status icon                              |
-| `chain-of-thought__step-body` / `__step-label` / `__step-content` | step text                                              |
+- `.chain-of-thought` - The root.
+- `.chain-of-thought__heading`, `.chain-of-thought__trigger`, `.chain-of-thought__trigger-icon`, `.chain-of-thought__label`, `.chain-of-thought__duration`, `.chain-of-thought__indicator` - The line that is pressed.
+- `.chain-of-thought__content`, `.chain-of-thought__body`, `.chain-of-thought__steps` - The part that folds.
+- `.chain-of-thought__step`, `.chain-of-thought__step-marker`, `.chain-of-thought__step-icon` - A step and its mark.
+- `.chain-of-thought__step-body`, `.chain-of-thought__step-label`, `.chain-of-thought__step-detail`, `.chain-of-thought__step-content` - The words of a step.
+
+### CSS Variables
+
+| Variable                    | Default | Description       |
+| --------------------------- | ------- | ----------------- |
+| `--chain-of-thought-marker` | `28px`  | Size of the marks |
+
+### Data Attributes
+
+- `.chain-of-thought[data-streaming="true"]` - It works.
+- `.chain-of-thought[data-expanded="true"]` - It is open.
+- `.chain-of-thought__step[data-status]` - `complete`, `active`, `pending` or `error`.
 
 ## API Reference
 
-See the [full module API](/api/rivetjs/ui/chain-of-thought/) for every named export and part prop type.
+See the [full module API](/api/rivetjs/ui/chain-of-thought/) for every named export.
 
-| Prop                                                  | Type                                             | Default        |
-| ----------------------------------------------------- | ------------------------------------------------ | -------------- |
-| `isStreaming`                                         | `boolean \| () => boolean`                       | `false`        |
-| `defaultExpanded` / `isExpanded` / `onExpandedChange` | Disclosure props                                 | collapsed      |
-| `icon` (`Trigger`)                                    | `IconNode \| null`                               | lucide `Brain` |
-| `level` (`Trigger`)                                   | `number`                                         | `3`            |
-| `label` (`Step`)                                      | `Content`                                        | —              |
-| `status` (`Step`)                                     | `"complete" \| "active" \| "pending" \| "error"` | `"complete"`   |
-| `icon` (`Step`)                                       | `IconNode`                                       | status icon    |
+### ChainOfThought
 
 ::api{symbol="@rivetjs/ui/chain-of-thought#ChainOfThoughtRootProps"}
 
+### ChainOfThought.Trigger
+
+::api{symbol="@rivetjs/ui/chain-of-thought#ChainOfThoughtTriggerProps"}
+
+### ChainOfThought.Step
+
 ::api{symbol="@rivetjs/ui/chain-of-thought#ChainOfThoughtStepProps"}
+
+`Content` and `Steps` take `class` and `children`; `Steps` also takes `div` attributes.
 
 ## Accessibility
 
-the trigger is a button inside a heading (`level`, default 3) with `aria-expanded`; `Steps` is a list. Step status icons are decorative (`data-status` styles them): say the status in the label when it matters.
+- The line is a button inside a heading (`level`, default 3) with `aria-expanded`. Enter and Space open it.
+- The steps are a list. The marks are hidden from assistive technology: say in the label or the detail that a step failed.
+- With reduced motion the words change at once and nothing slides.
 
 ## Related Components
 
-- [ChatTool](/components/chat-tool/)
-- [TextShimmer](/components/text-shimmer/)
-- [Disclosure](/components/disclosure/)
+- [ChatTool](/components/chat-tool/): one call with its input and its result.
+- [AgentPlan](/components/agent-plan/): the steps of a longer job, with a way to try again.
+- [StreamingText](/components/streaming-text/): the answer that comes after.
+- [Disclosure](/components/disclosure/): any other part that folds.

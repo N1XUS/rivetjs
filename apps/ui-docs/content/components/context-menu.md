@@ -8,6 +8,8 @@ related: [components/dropdown, components/command]
 
 `ContextMenu` replaces the browser's right-click menu on an area with your own menu, opened where the pointer is. It is the cdk `MenuTrigger` with `trigger="contextMenu"` and the `Dropdown` surface, so items, sections, selection and submenus work the same as in a [Dropdown](/components/dropdown/). On iOS, where browsers fire no `contextmenu` event, a long press opens it. Nothing loads before the first right click.
 
+The menu comes out of the point that was pressed. On touch screens a submenu opens in the same panel, as in a Dropdown.
+
 ## Usage
 
 ```tsx
@@ -144,6 +146,10 @@ export default function OrdersTable() {
 }
 ```
 
+### Without Motion
+
+`isAnimated={false}` on `ContextMenu.Popover` keeps the short CSS fade. With reduced motion set in the system there is only a 100 ms fade either way.
+
 ## Styling Reference
 
 ### CSS Classes
@@ -158,7 +164,7 @@ export default function OrdersTable() {
 
 - `[data-slot]`: `context-menu-trigger`, `context-menu-popover`, `context-menu-menu`.
 - `[data-disabled="true"]` on the trigger when `isDisabled`.
-- `[data-entering]` / `[data-exiting]` and `[data-placement]` on the popover.
+- `[data-entering]` / `[data-exiting]`, `[data-placement]` and `[data-motion]` (unless `isAnimated={false}`) on the popover.
 
 ## API Reference
 
@@ -180,10 +186,11 @@ A `div` that receives the right click and the iOS long press. Not focusable unle
 
 ### ContextMenu.Popover
 
-| Prop        | Type        | Default          | Description               |
-| ----------- | ----------- | ---------------- | ------------------------- |
-| `placement` | `Placement` | `"bottom start"` | Side of the pointer       |
-| `offset`    | `number`    | `0`              | Distance from the pointer |
+| Prop         | Type        | Default          | Description                                                      |
+| ------------ | ----------- | ---------------- | ---------------------------------------------------------------- |
+| `placement`  | `Placement` | `"bottom start"` | Side of the pointer                                              |
+| `offset`     | `number`    | `0`              | Distance from the pointer                                        |
+| `isAnimated` | `boolean`   | `true`           | Comes out of the pointer's place. `false`: a CSS fade. Read once |
 
 Also takes the cdk Popover props, except the open state ones and `triggerRef`.
 

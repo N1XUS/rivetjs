@@ -11,6 +11,13 @@
   .date-input-group__prefix {
     @apply pointer-events-auto;
   }
+
+  /* Rivet: 44 px for a finger, like the days (TWEAKS.md TW-225) */
+  @media (pointer: coarse) {
+    .date-input-group {
+      @apply h-auto min-h-11;
+    }
+  }
 }
 
 .date-picker__trigger {
@@ -35,6 +42,16 @@
   &[aria-disabled="true"] {
     @apply status-disabled;
   }
+
+  /* As large as a fingertip, whatever its own size is. */
+  @media (pointer: coarse) {
+    @apply relative;
+
+    &::after {
+      content: "";
+      @apply absolute top-1/2 left-1/2 size-full min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2;
+    }
+  }
 }
 
 .date-picker__trigger-indicator {
@@ -55,35 +72,38 @@
     @apply outline-none;
   }
 
-  &[data-entering="true"] {
-    @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
+  /* Without `isAnimated` (the panel that comes out of the field moves by script). */
+  &:not([data-motion]) {
+    &[data-entering="true"] {
+      @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
 
-    &[data-placement^="top"] {
-      @apply slide-in-from-bottom-1;
+      &[data-placement^="top"] {
+        @apply slide-in-from-bottom-1;
+      }
+
+      &[data-placement^="bottom"] {
+        @apply slide-in-from-top-1;
+      }
+
+      &[data-placement^="left"] {
+        @apply slide-in-from-right-1;
+      }
+
+      &[data-placement^="right"] {
+        @apply slide-in-from-left-1;
+      }
     }
 
-    &[data-placement^="bottom"] {
-      @apply slide-in-from-top-1;
+    &[data-exiting="true"] {
+      @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
+      /* Stays non-interactive while closing, even if the exit animation is interrupted. */
+      @apply pointer-events-none;
     }
 
-    &[data-placement^="left"] {
-      @apply slide-in-from-right-1;
+    &[data-exiting="true"],
+    &[data-entering="true"] {
+      @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
     }
-
-    &[data-placement^="right"] {
-      @apply slide-in-from-left-1;
-    }
-  }
-
-  &[data-exiting="true"] {
-    @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
-    /* Stays non-interactive while closing, even if the exit animation is interrupted. */
-    @apply pointer-events-none;
-  }
-
-  &[data-exiting="true"],
-  &[data-entering="true"] {
-    @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
   }
 }
 

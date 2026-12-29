@@ -1,0 +1,204 @@
+/* -------------------------------------------------------------------------------------------------
+ * MoneyPots Component Styles
+ * Block: money-pots
+ * Elements: __hint, __pots > __pot > (__tank > (__water, __canvas, __goal, __inside), __name > (__word, __check), __amount, __of), __drops > __size,
+ *   __drop > __body > __carried, __hidden
+ * State: [data-held], [data-falling] on the block; [data-over], [data-done], [data-waiting], aria-pressed on a pot; [data-moving] on a tank
+ * Variables: --money-pots-height, --money-pots-drop-color (written by the cdk on __body)
+ * `@rivetjs/cdk/money-pots` moves __body by transform and draws moving water on __canvas; water at rest is __water.
+ * -----------------------------------------------------------------------------------------------*/
+
+.money-pots {
+  @apply relative flex w-full flex-col gap-4 text-foreground select-none no-highlight;
+
+  --money-pots-height: 212px;
+
+  -webkit-touch-callout: none;
+
+  &[data-disabled="true"] {
+    @apply status-disabled;
+  }
+}
+
+.money-pots__hint {
+  @apply m-0 min-h-6 text-center text-sm leading-6 text-muted;
+}
+
+.money-pots__pots {
+  @apply flex gap-3;
+}
+
+/* Sideways takes a drop, up and down is the page's. */
+.money-pots__pot {
+  @apply flex min-w-0 flex-1 basis-0 cursor-grab flex-col items-center rounded-3xl text-center outline-none;
+
+  touch-action: pan-y;
+
+  &:disabled {
+    @apply cursor-default;
+  }
+
+  .money-pots[data-held] & {
+    @apply cursor-grabbing;
+  }
+}
+
+.money-pots__tank {
+  @apply relative block w-full overflow-hidden rounded-3xl bg-surface-secondary;
+
+  height: var(--money-pots-height);
+
+  .money-pots__pot[data-over] &,
+  .money-pots__pot[aria-pressed="true"] & {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .money-pots__pot:focus-visible & {
+    @apply focus-ring;
+  }
+}
+
+/* The surface has a paler layer behind it, like the waves. */
+.money-pots__water {
+  @apply absolute inset-x-0 bottom-0;
+
+  &::before {
+    @apply absolute inset-0;
+
+    top: -2px;
+    content: "";
+    opacity: 0.4;
+    background: currentcolor;
+  }
+
+  &::after {
+    @apply absolute inset-0;
+
+    top: 2px;
+    content: "";
+    background: currentcolor;
+  }
+
+  .money-pots__tank[data-moving] > & {
+    @apply invisible;
+  }
+}
+
+.money-pots__canvas {
+  @apply invisible absolute inset-0 size-full;
+
+  .money-pots__tank[data-moving] > & {
+    @apply visible;
+  }
+}
+
+/* The goal: a short line at each side, so it is no surface. */
+.money-pots__goal {
+  @apply absolute inset-x-0;
+
+  bottom: 88%;
+  height: 2px;
+  opacity: 0.4;
+  background: linear-gradient(to right, var(--foreground) 14px, transparent 14px calc(100% - 14px), var(--foreground) calc(100% - 14px));
+}
+
+/* Content of an app in the glass. A press on it is one on the pot. */
+.money-pots__inside {
+  @apply pointer-events-none absolute inset-0 grid place-items-center;
+}
+
+.money-pots__name {
+  @apply mt-3 flex max-w-full items-center justify-center text-sm leading-5 text-muted;
+}
+
+.money-pots__word {
+  @apply min-w-0 truncate;
+}
+
+.money-pots__check {
+  @apply grid h-4 w-0 flex-none place-items-center overflow-hidden text-success-soft-foreground opacity-0;
+
+  scale: 0.4;
+
+  & > svg {
+    @apply size-4 flex-none;
+
+    stroke-width: 3;
+  }
+
+  .money-pots__pot[data-done] & {
+    @apply ms-1 w-4 opacity-100;
+
+    scale: 1;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.money-pots__amount {
+  @apply inline-block text-base font-semibold tabular-nums;
+
+  font-kerning: none;
+  unicode-bidi: plaintext;
+}
+
+.money-pots__of {
+  @apply text-xs leading-5 text-muted tabular-nums;
+}
+
+.money-pots__drops {
+  @apply flex gap-2;
+}
+
+.money-pots__size {
+  @apply h-11 flex-1 cursor-(--cursor-interactive) rounded-full bg-default px-2 text-sm font-medium tabular-nums outline-none;
+
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  &[aria-pressed="true"] {
+    @apply bg-accent text-accent-foreground;
+  }
+}
+
+/* A point without size; the drop hangs around it. Places are counted from the left in every language. */
+.money-pots__drop {
+  @apply pointer-events-none invisible absolute top-0 z-2 size-0;
+
+  left: 0;
+
+  .money-pots[data-held] > &,
+  .money-pots[data-falling] > & {
+    @apply visible;
+  }
+}
+
+.money-pots__body {
+  @apply absolute grid size-16 place-items-center rounded-full;
+
+  top: -32px;
+  left: -32px;
+  background: var(--money-pots-drop-color);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+}
+
+/* Black or white, whichever can be read on the colour of the pot. */
+.money-pots__carried {
+  @apply text-sm font-semibold tabular-nums;
+
+  color: oklch(from var(--money-pots-drop-color, black) clamp(0, (0.62 - l) * 1000, 1) 0 h);
+}
+
+.money-pots__hidden {
+  @apply sr-only;
+}

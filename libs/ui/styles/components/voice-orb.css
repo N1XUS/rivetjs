@@ -1,0 +1,26 @@
+/* -------------------------------------------------------------------------------------------------
+ * VoiceOrb Component Styles
+ * Block: voice-orb (a square with a name); element: __canvas (the engine draws in it, see effect.css)
+ * States: [data-state="idle" | "listening" | "thinking" | "speaking" | "ended"], [data-paused="true"]
+ * Variables: --voice-orb-size
+ * -----------------------------------------------------------------------------------------------*/
+
+.voice-orb {
+  @apply relative max-w-full shrink-0;
+
+  aspect-ratio: 1;
+  width: var(--voice-orb-size, 240px);
+}
+
+.voice-orb__canvas {
+  transition:
+    opacity var(--motion-enter-duration) var(--motion-enter-ease),
+    scale var(--motion-enter-duration) var(--motion-enter-ease);
+
+  @apply motion-reduce:transition-none;
+}
+
+.voice-orb[data-state="ended"] .voice-orb__canvas {
+  opacity: 0.55;
+  scale: 0.92;
+}

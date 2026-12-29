@@ -20,15 +20,15 @@ export function Required() {
       data[key] = value.toString();
     });
 
-    alert("Form submitted successfully!");
+    alert("Saved");
   };
 
   return (
     <Form class="flex w-[256px] flex-col gap-4" onSubmit={onSubmit}>
       <ComboBox isRequired class="w-full" name="animal">
-        <Label>Favorite Animal</Label>
+        <Label>Favorite animal</Label>
         <ComboBox.InputGroup>
-          <Input placeholder="Search animals..." />
+          <Input placeholder="Search" />
           <ComboBox.Trigger />
         </ComboBox.InputGroup>
         <ComboBox.Popover>
@@ -61,7 +61,7 @@ export function Required() {
         </ComboBox.Popover>
         <FieldError />
       </ComboBox>
-      <Button type="submit">Submit</Button>
+      <Button type="submit">Save</Button>
     </Form>
   );
 }

@@ -9,6 +9,8 @@ export const head = { title: "CellSwitch / HoverCard / EmojiReactionButton" };
 // reaction toggle — each resumes on its first input.
 export default function CellsOverlaysPro() {
   const wifi = signal(false);
+  const mine = signal(false);
+  const others = signal(9);
   return (
     <main class="flex flex-col gap-8 bg-background p-6 text-foreground">
       <section class="flex max-w-sm flex-col gap-2">
@@ -45,6 +47,13 @@ export default function CellsOverlaysPro() {
           <EmojiReactionButton.Emoji>👍</EmojiReactionButton.Emoji>
           <EmojiReactionButton.Count>3</EmojiReactionButton.Count>
         </EmojiReactionButton>
+        <EmojiReactionButton id="erb-live" isSelected={mine} aria-label="Eyes">
+          <EmojiReactionButton.Emoji>👀</EmojiReactionButton.Emoji>
+          <EmojiReactionButton.Count>{others() + (mine() ? 1 : 0)}</EmojiReactionButton.Count>
+        </EmojiReactionButton>
+        <button id="erb-others" type="button" onClick={() => others.set(others() + 1)}>
+          Others
+        </button>
         <EmojiReactionButton id="erb-ro" isReadOnly isSelected aria-label="Party">
           <EmojiReactionButton.Emoji>🎉</EmojiReactionButton.Emoji>
           <EmojiReactionButton.Count>9</EmojiReactionButton.Count>

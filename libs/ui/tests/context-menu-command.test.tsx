@@ -12,6 +12,7 @@ const { ContextMenu } = await import("../src/components/context-menu/index.ts");
 const { Command } = await import("../src/components/command/index.ts");
 const { Button } = await import("../src/components/button/index.ts");
 const { signal } = await import("@rivetjs/reactivity");
+const { isFocusVisible, setInteractionModality } = await import("@rivetjs/cdk/interactions/focus-visible");
 
 const flush = () => new Promise((r) => setTimeout(r, 20));
 const W = window as unknown as {
@@ -218,6 +219,87 @@ test("command: opens from the button, parts + defaults, filters, empty state, a 
   assert.equal(document.querySelector("[role=dialog]"), null);
 });
 
+const palette = (isAnimated?: boolean) => (
+  <Command>
+    <Button id="open">Open</Button>
+    <Command.Backdrop isAnimated={isAnimated}>
+      <Command.Container>
+        <Command.Dialog>
+          <Command.InputGroup>
+            <Command.InputGroup.Prefix>
+              <i />
+            </Command.InputGroup.Prefix>
+            <Command.InputGroup.Input />
+          </Command.InputGroup>
+          <Command.List>
+            <Command.Item id="one">One</Command.Item>
+          </Command.List>
+        </Command.Dialog>
+      </Command.Container>
+    </Command.Backdrop>
+  </Command>
+);
+
+test("command: opened with Enter, the field has the focus before the next frame", async () => {
+  const r = render(() => palette());
+  const button = document.querySelector<HTMLElement>("#open")!;
+  button.focus();
+  // What a browser does with Enter on a button: the click has no pointer, which looks like a screen reader.
+  button.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  button.dispatchEvent(new W.MouseEvent("click", { bubbles: true, cancelable: true, button: 0, detail: 0 }));
+  let isFrame = false;
+  requestAnimationFrame(() => (isFrame = true));
+  for (let i = 0; i < 40 && !isFrame && document.activeElement?.localName !== "input"; i++) await Promise.resolve();
+  // Not the elements themselves: a failing comparison prints the whole window.
+  assert.equal(isFrame, false);
+  assert.equal(document.activeElement?.getAttribute("data-slot"), "command-input");
+  await flush();
+  cleanup(r);
+  await flush();
+});
+
+test("command: the keyboard of a phone brings no focus ring, arrow keys do", async () => {
+  const media = globalThis.matchMedia;
+  globalThis.matchMedia = ((query: string) => ({ matches: query === "(pointer: coarse)", addEventListener() {}, removeEventListener() {} })) as never;
+  const r = render(() => palette());
+  press(document.querySelector("#open")!);
+  await flush();
+  const input = document.querySelector<HTMLInputElement>("[data-slot=command-input]")!;
+  key(input, "o");
+  assert.equal(isFocusVisible(), false);
+  // The list notes the key once more, then the letter comes and the first hit is marked.
+  key(input, "o");
+  setInteractionModality("keyboard");
+  input.dispatchEvent(new W.InputEvent("beforeinput", { bubbles: true, inputType: "insertText", data: "o" }));
+  assert.equal(isFocusVisible(), false);
+  key(input, "ArrowDown");
+  assert.equal(isFocusVisible(), true);
+  // "Go" of the keyboard closes it: the key comes up on the trigger.
+  input.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  document.querySelector("#open")!.dispatchEvent(new W.KeyboardEvent("keyup", { key: "Enter", bubbles: true, cancelable: true }));
+  assert.equal(isFocusVisible(), false);
+  key(input, "Escape");
+  key(input, "Escape");
+  await flush();
+  cleanup(r);
+  globalThis.matchMedia = media;
+  await flush();
+});
+
+test("command: the icon is shared with the trigger's, isAnimated={false} leaves the motion out", async () => {
+  for (const isAnimated of [undefined, false]) {
+    const r = render(() => palette(isAnimated));
+    press(document.querySelector("#open")!);
+    await flush();
+    assert.equal(document.querySelector("[data-slot=command-input-group-prefix]")!.getAttribute("data-shared"), "search");
+    assert.equal(document.querySelectorAll("[data-list-motion]").length, isAnimated === false ? 0 : 1);
+    key(document.activeElement!, "Escape");
+    await flush();
+    cleanup(r);
+    await flush();
+  }
+});
+
 test("context menu: trigger props stay on .Trigger, nested pressables keep their own (ClearPressResponder, B4)", async () => {
   const { Checkbox } = await import("../src/components/checkbox/index.ts");
   const pressed: string[] = [];
@@ -264,4 +346,68 @@ test("context menu: trigger props stay on .Trigger, nested pressables keep their
   await flush();
   assert.ok(document.querySelector("[role=menu]"), "menu open");
   cleanup(r as never);
+});
+
+test("command: parts of the field have names, classes of the app are added", async () => {
+  const r = render(() => (
+    <Command defaultOpen>
+      <Button id="open">Open</Button>
+      <Command.Backdrop>
+        <Command.Container>
+          <Command.Dialog aria-label="Go to" class="mine">
+            <Command.InputGroup class="group">
+              <Command.InputGroup.Input placeholder="Where to?" class="field" />
+              <Command.InputGroup.ClearButton class="empty" />
+              <Command.InputGroup.Suffix class="end">esc</Command.InputGroup.Suffix>
+            </Command.InputGroup>
+            <Command.List>
+              <Command.Item id="one">One</Command.Item>
+            </Command.List>
+          </Command.Dialog>
+        </Command.Container>
+      </Command.Backdrop>
+    </Command>
+  ));
+  await flush();
+  const find = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+  assert.equal(find("[role=dialog]").getAttribute("aria-label"), "Go to");
+  assert.match(find("[role=dialog]").className, /command__dialog .*mine/);
+  assert.match(find("[data-slot=command-input-group]").className, /command__input-group group/);
+  assert.match(find("[data-slot=command-input]").className, /command__input field/);
+  assert.equal(find("[data-slot=command-input]").getAttribute("placeholder"), "Where to?");
+  assert.equal(find(".empty").getAttribute("aria-label"), "Clear search");
+  assert.match(find(".empty").className, /command__input-group-clear-button/);
+  assert.equal(find(".end").textContent, "esc");
+  cleanup(r);
+  await flush();
+});
+
+test("command: the filter of the app replaces ours", async () => {
+  const r = render(() => (
+    <Command defaultOpen>
+      <Button id="open">Open</Button>
+      <Command.Backdrop>
+        <Command.Container>
+          <Command.Dialog filter={(text: string, typed: string) => text.endsWith(typed)}>
+            <Command.InputGroup>
+              <Command.InputGroup.Input />
+            </Command.InputGroup>
+            <Command.List>
+              <Command.Item id="one">One</Command.Item>
+              <Command.Item id="two">Two</Command.Item>
+            </Command.List>
+          </Command.Dialog>
+        </Command.Container>
+      </Command.Backdrop>
+    </Command>
+  ));
+  await flush();
+  type(document.querySelector<HTMLInputElement>("[data-slot=command-input]")!, "ne");
+  await flush();
+  assert.deepEqual(
+    items().map((item) => item.getAttribute("data-key")),
+    ["one"],
+  );
+  cleanup(r);
+  await flush();
 });

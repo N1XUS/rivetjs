@@ -48,6 +48,7 @@ import {
 } from "../collections/components.tsx";
 import { LoaderNode } from "../collections/base.ts";
 import type { GridNode } from "../collections/grid.ts";
+import type { RowsChange } from "../list-motion/index.ts";
 import type { DisabledBehavior, Key, Node, Selection, SelectionBehavior, SelectionMode, SortDescriptor, SortDirection } from "../collections/types.ts";
 import type { Signal } from "@rivetjs/reactivity";
 import { createTableState, tableState, type TableState, type TableStateData } from "../state/table.ts";
@@ -1330,6 +1331,11 @@ export interface TableBodyProps<T> extends CollectionProps<T>, StyleRenderProps<
   /** Provides content to display when there are no rows in the table. */
   renderEmptyState?: ((props: TableBodyRenderProps) => unknown) | undefined;
   ref?: RefValue<HTMLTableSectionElement> | undefined;
+  /**
+   * Rivet: called right before the elements of the rows change, with the order before and after. Hand it to `before` of
+   * `attachListMotion` (`@rivetjs/cdk/list-motion`) and the rows move to their new places.
+   */
+  beforeRowsChange?: ((change: RowsChange) => void) | undefined;
 }
 
 /** The body of a `<Table>`, containing the table rows. */
@@ -1350,12 +1356,35 @@ export const TableBody = /* @__PURE__ */ createBranchComponent(TableBodyNode, fu
   const renderEmptyState = props.renderEmptyState;
   const numColumns = () => internal.collection().columnCount;
   const dom = globalDOMProps(props, ["style", "id"]);
+  const beforeRowsChange = props.beforeRowsChange;
+  const body = elementRef<HTMLTableSectionElement>();
+  const bodyRef = beforeRowsChange
+    ? mergeRefValues<HTMLTableSectionElement>(body as RefValue<HTMLTableSectionElement>, ref as RefValue<HTMLTableSectionElement> | undefined)
+    : ref;
+  // The order the rows were rendered in last: a virtualized body asks again for every window, with the same one.
+  let rendered: { collection: TableCollection<unknown>; order: Iterable<Node<unknown>> } | undefined;
+  const beforeRows = beforeRowsChange
+    ? (): void => {
+        // Read on purpose: a virtualized body hears of a new collection before its rows do, while they are still what they were.
+        const collection = internal.collection();
+        const last = rendered;
+        if (last?.collection !== collection) rendered = { collection, order: { [Symbol.iterator]: () => collection.getChildren(node.key)[Symbol.iterator]() } };
+        const rows = untrack(body);
+        if (last && rows) untrack(() => beforeRowsChange({ rows, from: last.order, to: rendered!.order }));
+      }
+    : undefined;
   // TODO (upstream): TableBody doesn't support being the scrollable body of the table yet.
   if (internal.isVirtualized) {
     // Virtualized (RAC useElementType): `div` row group; the virtualizer renders the row views.
     return (
-      <div {...dom} role="rowgroup" ref={ref as never} class={rp.class()} style={rp.style()} data-empty={dataBool(isEmpty())}>
-        {(customBranch ?? DefaultCollectionRenderer).CollectionBranch({ collection: internal.collection as never, parent: branchParent as never }) as never}
+      <div {...dom} role="rowgroup" ref={bodyRef as never} class={rp.class()} style={rp.style()} data-empty={dataBool(isEmpty())}>
+        {
+          (customBranch ?? DefaultCollectionRenderer).CollectionBranch({
+            collection: internal.collection as never,
+            parent: branchParent as never,
+            beforeRows,
+          }) as never
+        }
         {renderEmptyState ? (
           <Show when={isEmpty}>
             {() => (
@@ -1371,8 +1400,14 @@ export const TableBody = /* @__PURE__ */ createBranchComponent(TableBodyNode, fu
     );
   }
   return (
-    <tbody {...dom} role="rowgroup" ref={ref as never} class={rp.class()} style={rp.style()} data-empty={dataBool(isEmpty())}>
-      {(customBranch ?? DefaultCollectionRenderer).CollectionBranch({ collection: internal.collection as never, parent: branchParent as never }) as never}
+    <tbody {...dom} role="rowgroup" ref={bodyRef as never} class={rp.class()} style={rp.style()} data-empty={dataBool(isEmpty())}>
+      {
+        (customBranch ?? DefaultCollectionRenderer).CollectionBranch({
+          collection: internal.collection as never,
+          parent: branchParent as never,
+          beforeRows,
+        }) as never
+      }
       {renderEmptyState ? (
         <Show when={isEmpty}>
           {() => (

@@ -1,5 +1,6 @@
 // Ported from HeroUI v3.2.6 packages/styles/src/components/number-field/number-field.styles.ts (Apache-2.0, © 2025 NextUI Inc.).
 // Rivet: modified, see TWEAKS.md
+import "../../../out/value-bubble.css";
 import "../../../out/number-field.css";
 import type {VariantProps} from "tailwind-variants";
 
@@ -8,7 +9,6 @@ import {tv} from "../../utils/tv.ts";
 export const numberFieldVariants = tv({
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   slots: {
     base: "number-field",

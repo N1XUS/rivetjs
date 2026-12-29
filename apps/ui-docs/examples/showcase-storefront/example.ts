@@ -3,12 +3,13 @@ import { defineExample } from "@rivetjs/docs-kit/define.ts";
 export default defineExample({
   title: "Showcase: Storefront",
   summary:
-    "A small shop: category and sort filters over a product grid, one drawer with a cart step (NumberStepper quantities, remove) and a validated checkout step, and a bag pill that morphs into the order summary.",
+    "A small shop: a promo card with the season of the day, category and sort filters over a product grid, one drawer with a cart step (NumberStepper quantities, remove) and a validated checkout step, and a bag pill that morphs into the order summary.",
   tags: ["showcase", "morph", "drawer", "number-stepper", "segment", "native-select", "rating", "form"],
   status: "experimental",
   frame: { height: 820 },
-  show: ["src/routes/index.tsx"],
+  show: ["src/routes/index.tsx", "src/components/season-card.tsx", "src/season.ts", "src/styles.css"],
   test: [
+    { matches: ".season-card[data-season] .season-card__picture" },
     { expect: ["#bag-count", "1 item"] },
     { click: "[data-product='halo-lamp'] [data-add]" },
     { expect: ["#bag-count", "2 items"] },

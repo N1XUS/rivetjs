@@ -9,7 +9,7 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     { click: "text=Clear" },
-    { expect: ["[data-slot=description]", "(empty)"] },
+    { expect: ["[data-slot=description]", "none"] },
     { click: "text=Set today" },
     { expect: ["[data-slot=description]", "Current value: 20"] },
   ],

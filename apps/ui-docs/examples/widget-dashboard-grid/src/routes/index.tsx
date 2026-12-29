@@ -28,7 +28,7 @@ export function DashboardGrid() {
             <Widget.Title>{kpi.title}</Widget.Title>
           </Widget.Header>
           <Widget.Content class="text-2xl font-semibold">
-            <NumberValue value={kpi.value} isTabular />
+            <NumberValue value={kpi.value} />
           </Widget.Content>
         </Widget>
       ))}

@@ -53,7 +53,7 @@ test("pagination SSR: auto form (total) = compound form", async () => {
   await assertSameHtml(
     () => <Pagination total={3} defaultPage={2} />,
     () => (
-      <Pagination>
+      <Pagination class="pagination--auto" data-pages-motion="">
         <Pagination.Content>
           <Pagination.Item>
             <Pagination.Previous isDisabled={false}>
@@ -80,4 +80,41 @@ test("pagination SSR: auto form (total) = compound form", async () => {
       </Pagination>
     ),
   );
+});
+
+const placesIn = (html: string) =>
+  [...html.matchAll(/<li([^>]*)>([^]*?)<\/li>/g)].slice(1, -1).map(([, attributes, content]) => {
+    const only = /data-only="(\w+)"/.exec(attributes!)?.[1];
+    return (only ? `${only}:` : "") + (/aria-label="([^"]*)"/.exec(content!)?.[1] ?? content!.replace(/<[^>]*>/g, ""));
+  });
+
+test("pagination SSR: the places of a wide and of a narrow row, gaps are buttons with a name", async () => {
+  assert.deepEqual(placesIn(await renderToString(() => <Pagination total={12} defaultPage={6} />)), [
+    "1",
+    "Five pages back",
+    "wide:5",
+    "6",
+    "wide:7",
+    "Five pages forward",
+    "12",
+  ]);
+  assert.deepEqual(placesIn(await renderToString(() => <Pagination total={12} defaultPage={4} jumpBackLabel="Zurück" jumpForwardLabel="Weiter" />)), [
+    "1",
+    "narrow:Zurück",
+    "wide:2",
+    "wide:3",
+    "4",
+    "wide:5",
+    "Weiter",
+    "12",
+  ]);
+});
+
+test("pagination SSR: isAnimated and long rows are said in the markup", async () => {
+  const nav = async (props: object) => /<nav[^>]*>/.exec(await renderToString(() => <Pagination total={12} {...props} />))![0];
+  assert.match(await nav({}), /data-pages-motion/);
+  assert.doesNotMatch(await nav({ isAnimated: false }), /data-pages-motion/);
+  assert.doesNotMatch(await nav({}), /pagination--long/);
+  assert.match(await nav({ total: 1000 }), /pagination--auto pagination--long/);
+  assert.match(await nav({ siblings: 2, class: "mine" }), /pagination--auto pagination--long mine/);
 });

@@ -1,4 +1,3 @@
-// Rivet-authored ChainOfThought demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { signal } from "@rivetjs/reactivity";
 import { For } from "@rivetjs/runtime/dom";
 import { Button } from "@rivetjs/ui/button";
@@ -34,14 +33,21 @@ export function Streaming() {
       <Button id="cot-run" size="sm" variant="secondary" isDisabled={() => running()} onPress={() => run()}>
         Think again
       </Button>
-      <ChainOfThought class="w-full" defaultExpanded isStreaming={() => running()}>
-        <ChainOfThought.Trigger>{running() ? "Thinking…" : "Thought for 2 seconds"}</ChainOfThought.Trigger>
+      <ChainOfThought class="w-full" defaultExpanded isAutoFolding={false} isStreaming={() => running()}>
+        <ChainOfThought.Trigger label={running() ? "Thinking" : "Thought for 2 s"} />
         <ChainOfThought.Content>
           <ChainOfThought.Steps>
             <For each={() => STEPS.slice(0, shown())} by={(label: string) => label}>
               {(label: () => string, index: () => number) => (
                 <ChainOfThought.Step
-                  label={() => <StreamingText content={() => (running() && index() === shown() - 1 ? currentText() : label())} isStreaming={() => running()} />}
+                  status={running() && index() === shown() - 1 ? "active" : "complete"}
+                  label={() => (
+                    <StreamingText
+                      content={() => (running() && index() === shown() - 1 ? currentText() : label())}
+                      isStreaming={() => running()}
+                      showCaret={false}
+                    />
+                  )}
                 />
               )}
             </For>

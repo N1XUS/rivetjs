@@ -14,7 +14,7 @@ export function WithSections() {
     <ComboBox class="w-[256px]">
       <Label>Country</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search countries..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

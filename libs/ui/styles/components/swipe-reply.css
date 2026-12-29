@@ -1,0 +1,331 @@
+/* -------------------------------------------------------------------------------------------------
+ * SwipeReply Component Styles
+ * Block: swipe-reply (--own); elements: __content > __arrow, __badge > __badge-spot or __counts > (__pill, __count > (__plate, __count-icon));
+ * __actions > __action; __bar > __reaction; __icon (an emoji or a picture in place of a lucide icon)
+ * Block of the composer: swipe-reply__quote > __quote-box > __quote-icon, __quote-body > __quote-author, __quote-text; __quote-dismiss
+ * State on the block: [data-swiping], [data-armed], [data-reacting]; on the quote: [data-open]
+ * -----------------------------------------------------------------------------------------------*/
+
+/* As wide as its message. Inside a ChatMessage the bubble gives up its own limit: a share of a box that fits it would shrink it. */
+.swipe-reply {
+  @apply relative w-fit min-w-0;
+
+  max-width: var(--chat-message-bubble-max-width, min(80%, 36rem));
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+
+  @apply select-none;
+
+  &[data-selectable] {
+    @media (hover: hover) {
+      @apply select-text;
+    }
+  }
+
+  &[data-reacting] {
+    @apply z-2;
+  }
+}
+
+.swipe-reply__content {
+  @apply relative;
+
+  --chat-message-bubble-max-width: 100%;
+}
+
+.swipe-reply[data-swiping] > .swipe-reply__content {
+  will-change: transform;
+}
+
+.swipe-reply__arrow {
+  @apply pointer-events-none absolute end-full top-1/2 me-2 -mt-4 grid size-8 place-items-center rounded-full bg-default text-default-foreground opacity-0;
+
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease);
+
+  & svg {
+    @apply size-4 rtl:-scale-x-100;
+  }
+}
+
+.swipe-reply[data-armed] .swipe-reply__arrow {
+  @apply bg-accent text-accent-foreground;
+}
+
+/* The reaction on the message ---------------------------------------------------------------------*/
+.swipe-reply__badge {
+  @apply pointer-events-none absolute -end-2 -bottom-3 grid size-7 place-items-center;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+
+  & svg {
+    @apply relative size-4;
+  }
+
+  & [data-reaction-spark] {
+    @apply size-1 rounded-full bg-current opacity-0;
+  }
+}
+
+.swipe-reply--own .swipe-reply__badge {
+  @apply -start-2 end-auto;
+}
+
+.swipe-reply__badge-spot {
+  @apply size-7 rounded-full bg-surface shadow-surface;
+}
+
+/* Several people: the same disc, as wide as the reactions and their numbers in it. `@rivetjs/cdk/swipe-reply` moves pill and plate. */
+.swipe-reply__counts {
+  @apply absolute isolate -end-2 -bottom-3 flex h-7 w-max rounded-full p-0.5 text-surface-foreground;
+}
+
+.swipe-reply__pill {
+  @apply absolute inset-0 -z-2 rounded-full bg-surface shadow-surface;
+}
+
+.swipe-reply--own .swipe-reply__pill {
+  @apply origin-left rtl:origin-right;
+}
+
+.swipe-reply:not(.swipe-reply--own) .swipe-reply__pill {
+  @apply origin-right rtl:origin-left;
+}
+
+.swipe-reply__plate {
+  @apply pointer-events-none absolute inset-0 -z-1 rounded-full bg-default opacity-0;
+
+  [aria-pressed="true"] > & {
+    @apply opacity-100;
+  }
+}
+
+.swipe-reply--own .swipe-reply__counts {
+  @apply -start-2 end-auto;
+}
+
+.swipe-reply__count {
+  @apply touch-target relative flex cursor-pointer items-center gap-1 rounded-full px-1.5 text-xs text-muted tabular-nums outline-none;
+
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & [data-reaction-spark] {
+    @apply absolute start-3 top-2.5 size-1 rounded-full bg-current opacity-0;
+  }
+
+  &[aria-pressed="true"] {
+    @apply font-medium text-default-foreground;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @apply text-default-foreground;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    @apply cursor-default;
+  }
+}
+
+.swipe-reply__count-icon {
+  @apply grid size-4 shrink-0 place-items-center;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* An emoji or a picture: as large as an icon would be there. */
+.swipe-reply__icon {
+  @apply relative grid size-4 place-items-center text-[length:1rem] leading-none;
+
+  & > :is(img, picture, video),
+  & > picture > img {
+    @apply size-full object-contain;
+  }
+
+  .swipe-reply__reaction & {
+    @apply size-6 text-[length:1.5rem];
+  }
+}
+
+/* Bar ---------------------------------------------------------------------------------------------*/
+.swipe-reply__bar {
+  @apply absolute z-1 flex rounded-full bg-overlay p-1 shadow-overlay;
+}
+
+.swipe-reply__reaction {
+  @apply grid size-11 cursor-pointer place-items-center rounded-full outline-none;
+
+  & svg {
+    @apply size-6;
+
+    stroke-width: 1.75;
+  }
+
+  &[aria-pressed="true"] {
+    background: color-mix(in oklab, currentColor 16%, transparent);
+  }
+
+  @media (hover: hover) {
+    &:hover:not([aria-pressed="true"]) {
+      background: var(--default);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
+.swipe-reply__reaction,
+.swipe-reply__count-icon,
+.swipe-reply__badge {
+  &[data-color="default"] {
+    color: var(--foreground);
+  }
+
+  &[data-color="accent"] {
+    color: var(--accent-soft-foreground);
+  }
+
+  &[data-color="danger"] {
+    color: var(--danger);
+  }
+
+  &[data-color="warning"] {
+    color: var(--chart-4);
+  }
+
+  &[data-color="success"] {
+    color: var(--chart-6);
+  }
+
+  &[data-color="violet"] {
+    color: var(--chart-3);
+  }
+
+  &[data-filled] svg {
+    fill: currentColor;
+  }
+}
+
+/* Buttons for a mouse, a keyboard and a screen reader. A pointer that cannot hover pulls and holds instead. ------------------*/
+.swipe-reply__actions {
+  @apply pointer-events-none absolute start-2 z-1 flex rounded-full bg-overlay p-1 opacity-0 shadow-overlay;
+
+  bottom: calc(100% - 12px);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+
+  @apply motion-reduce:transition-none;
+}
+
+.swipe-reply--own .swipe-reply__actions {
+  @apply start-auto end-2;
+}
+
+.swipe-reply:not([data-swiping], [data-reacting]) {
+  @media (hover: hover) {
+    &:hover > .swipe-reply__actions {
+      @apply pointer-events-auto opacity-100;
+    }
+  }
+
+  & > .swipe-reply__actions:has(:focus-visible) {
+    @apply pointer-events-auto opacity-100;
+  }
+}
+
+.swipe-reply__action {
+  @apply grid size-8 cursor-pointer place-items-center rounded-full text-muted outline-none;
+
+  & svg {
+    @apply size-4;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @apply bg-default text-default-foreground;
+    }
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+
+  &:focus-visible {
+    @apply text-foreground;
+
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  &[data-reply-button] svg {
+    @apply rtl:-scale-x-100;
+  }
+}
+
+/* What is being answered, above the composer --------------------------------------------------------*/
+
+/* Closed it has no height. `@rivetjs/cdk/swipe-reply` plays the way between the two; the box hangs on the bottom edge. */
+.swipe-reply__quote {
+  @apply invisible relative h-0 shrink-0;
+
+  &[data-open] {
+    @apply visible h-13;
+  }
+}
+
+.swipe-reply__quote-box {
+  @apply absolute inset-x-0 bottom-1 flex h-12 items-center gap-3 rounded-2xl bg-default ps-4 pe-1.5 text-default-foreground;
+}
+
+.swipe-reply__quote-icon {
+  @apply shrink-0 text-accent-soft-foreground;
+
+  & svg {
+    @apply size-4 rtl:-scale-x-100;
+  }
+}
+
+.swipe-reply__quote-body {
+  @apply min-w-0 flex-1;
+}
+
+.swipe-reply__quote-author {
+  @apply block truncate text-xs leading-4 font-medium;
+}
+
+.swipe-reply__quote-text {
+  @apply block truncate text-sm leading-5 text-muted;
+}
+
+.swipe-reply__quote-dismiss {
+  @apply touch-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted outline-none;
+
+  & svg {
+    @apply size-4;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply text-default-foreground;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}

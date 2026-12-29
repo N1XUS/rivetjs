@@ -1,11 +1,19 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): highlighted code with a language label and a copy button; feature set
-// scoped from public docs of commercial UI kits, independent implementation (see `code-block.tsx`).
-import { CodeBlockCode, CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguage, CodeBlockRoot } from "./code-block.tsx";
-import type { CodeBlockCodeProps, CodeBlockCopyButtonProps, CodeBlockHeaderProps, CodeBlockLanguageProps, CodeBlockRootProps } from "./code-block.tsx";
+import {
+  CodeBlockCode,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockLanguage,
+  CodeBlockRoot,
+} from "./code-block.tsx";
+import type {
+  CodeBlockCodeProps,
+  CodeBlockCopyButtonProps,
+  CodeBlockHeaderProps,
+  CodeBlockLanguageProps,
+  CodeBlockRootProps,
+} from "./code-block.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Code in colours, with the name of its language and a button that copies it. */
 export const CodeBlock = Object.assign(CodeBlockRoot, {
   Root: CodeBlockRoot,
   Header: CodeBlockHeader,
@@ -14,6 +22,7 @@ export const CodeBlock = Object.assign(CodeBlockRoot, {
   CopyButton: CodeBlockCopyButton,
 });
 
+/** The props of the parts by name, such as `CodeBlock["CodeProps"]`. */
 export type CodeBlock = {
   Props: CodeBlockRootProps;
   RootProps: CodeBlockRootProps;
@@ -23,10 +32,13 @@ export type CodeBlock = {
   CopyButtonProps: CodeBlockCopyButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { CodeBlockRoot, CodeBlockHeader, CodeBlockLanguage, CodeBlockCode, CodeBlockCopyButton } from "./code-block.tsx";
+export {
+  CodeBlockRoot,
+  CodeBlockHeader,
+  CodeBlockLanguage,
+  CodeBlockCode,
+  CodeBlockCopyButton,
+} from "./code-block.tsx";
 export type {
   CodeBlockRootProps,
   CodeBlockRootProps as CodeBlockProps,
@@ -36,9 +48,6 @@ export type {
   CodeBlockCopyButtonProps,
 } from "./code-block.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { codeBlockVariants } from "../../../styles/src/components/code-block/index.ts";
 
 export type { CodeBlockVariants } from "../../../styles/src/components/code-block/index.ts";

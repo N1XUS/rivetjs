@@ -10,7 +10,7 @@ export function StandaloneRipple() {
     <div class="flex flex-wrap justify-center gap-3">
       <Button id="pf-standalone-ripple" variant="secondary">
         <PressableFeedback.Ripple />
-        Click me
+        Add to list
       </Button>
       <Button>
         <PressableFeedback.Ripple pressedOpacity={0.2} />

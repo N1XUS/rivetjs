@@ -9,26 +9,26 @@ export const head = { title: "CheckboxGroup: Disabled" };
 // #region demo
 export function Disabled() {
   return (
-    <CheckboxGroup isDisabled name="disabled-features">
-      <Label>Features</Label>
-      <Description>Feature selection is temporarily disabled</Description>
-      <Checkbox value="feature1">
+    <CheckboxGroup isDisabled name="reports">
+      <Label>Reports</Label>
+      <Description>Part of the Team plan</Description>
+      <Checkbox value="summary">
         <Checkbox.Content>
           <Checkbox.Control>
             <Checkbox.Indicator />
           </Checkbox.Control>
-          Feature 1
+          Monthly summary
         </Checkbox.Content>
-        <Description>This feature is coming soon</Description>
+        <Description>Sent on the first of each month</Description>
       </Checkbox>
-      <Checkbox value="feature2">
+      <Checkbox value="export">
         <Checkbox.Content>
           <Checkbox.Control>
             <Checkbox.Indicator />
           </Checkbox.Control>
-          Feature 2
+          Export as a table
         </Checkbox.Content>
-        <Description>This feature is coming soon</Description>
+        <Description>For your bookkeeper</Description>
       </Checkbox>
     </CheckboxGroup>
   );

@@ -61,11 +61,27 @@ Additional exported parts: `Pagination.Root`.
 
 ### Shorthand
 
-Rivet addition: with `total` and no children, the root renders Previous, one link per page with an ellipsis per gap (`boundaries` pages at each end, `siblings` around the current page; the item count stays the same while paging) and Next, with the compound parts' markup. `page` is a number with `onPageChange`, a two-way Signal or an accessor; `defaultPage` starts it uncontrolled. `previousLabel` / `nextLabel` replace the "Previous" / "Next" text. `paginationRange(page, total, siblings, boundaries)` returns the same list for a custom layout. Explicit children win: next to children `total` is ignored, with a development warning.
+Rivet addition: with `total` and no children, the root renders Previous, one link per page with a button per gap (`boundaries` pages at each end, `siblings` around the current page) and Next, with the compound parts' markup. `page` is a number with `onPageChange`, a two-way Signal or an accessor; `defaultPage` starts it uncontrolled. `previousLabel` / `nextLabel` replace the "Previous" / "Next" text. `paginationRange(page, total, siblings, boundaries)` returns the same list for a custom layout. Explicit children win: next to children `total` is ignored, with a development warning.
 
 A `page` outside 1…`total` is clamped (the last / first page is active; Previous / Next step from it). `paginationRange` floors fractional numbers, clamps `page` and returns `[]` for a non-finite `total`. The form is decided once, at render: adding or removing `total` / children later does not switch it.
 
 ::example{id=pagination-shorthand}
+
+What stays where it is:
+
+- The number of places never changes while paging, so Previous and Next stay under the pointer. 7 places, 5 in a narrow pagination, already in the first picture (a container query, no script). Own `siblings` / `boundaries` that need more than 7 get them from 30 rem up.
+- Where "Previous" and "Next" do not fit they become arrows and keep their names.
+- A gap is a button: five pages back or on. `jumpBackLabel` / `jumpForwardLabel` are its names.
+- The mark glides to the new page, numbers slide to their new places, also when the next press comes on the way. `isAnimated={false}` or `prefers-reduced-motion`: at once.
+- The pagination takes the width it is given; in a parent that is as wide as its content it asks for 30 rem.
+
+With your own `Pagination.Link`s nothing of this applies: the parts change where they are. A row that does not fit goes on in a second line.
+
+### Pages from a server
+
+The page changes at once, the rows when they arrive. The old rows stay and get pale after a moment, so the height does not jump; when another page is pressed on the way, the last one wins.
+
+::example{id=pagination-waiting}
 
 ### Sizes
 
@@ -136,7 +152,7 @@ To customize the Pagination component classes, you can use the `@layer component
 
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `pagination-summary`, `pagination-content`, `pagination-item`, `pagination-link`, `pagination-previous`, `pagination-previous-icon`, `pagination-next`, `pagination-next-icon`, `pagination-ellipsis`.
+The component’s parts emit these additional `data-slot` values: `pagination-summary`, `pagination-content`, `pagination-item`, `pagination-link`, `pagination-previous`, `pagination-previous-icon`, `pagination-next`, `pagination-next-icon`, `pagination-ellipsis`, `pagination-jump`.
 
 Rivet UI follows the [BEM](https://getbem.com/) methodology to ensure component variants and states are reusable and easy to customize.
 
@@ -153,6 +169,10 @@ The Pagination component uses these CSS classes ([View source styles](https://gi
 - `.pagination__link` - Page number button (ghost button style)
 - `.pagination__link--nav` - Navigation button modifier (Previous/Next)
 - `.pagination__ellipsis` - Ellipsis indicator
+- `.pagination--auto` - Shorthand: fixed places by width (container `pagination`)
+- `.pagination--long` - Shorthand with more than 7 places or more than 999 pages: numbers of one width
+- `.pagination__link--jump` - Shorthand: button in a gap
+- `.pagination__item[data-only="wide"]` / `[data-only="narrow"]` - Shorthand: a place of the row of 7 or of 5 only
 
 #### Size Classes
 
@@ -187,7 +207,10 @@ See the [full module API](/api/rivetjs/ui/pagination/) for every named export an
 | `onPageChange`                | `(page: number) => void`                   | -                       | Rivet shorthand: called with the new page                                  |
 | `siblings`                    | `number`                                   | `1`                     | Rivet shorthand: pages on each side of the current one                     |
 | `boundaries`                  | `number`                                   | `1`                     | Rivet shorthand: pages always shown at each end                            |
-| `previousLabel` / `nextLabel` | `Content`                                  | `"Previous"` / `"Next"` | Rivet shorthand: text next to the icons                                    |
+| `previousLabel` / `nextLabel` | `Content`                                  | `"Previous"` / `"Next"` | Rivet shorthand: text next to the icons, their names as arrows             |
+| `jumpBackLabel`               | `string`                                   | `"Five pages back"`     | Rivet shorthand: name of the button in the first gap                       |
+| `jumpForwardLabel`            | `string`                                   | `"Five pages forward"`  | Rivet shorthand: name of the button in the last gap                        |
+| `isAnimated`                  | `boolean`                                  | `true`                  | Rivet shorthand: the mark glides, the numbers slide                        |
 
 ### Pagination.Summary
 
@@ -253,7 +276,8 @@ The Pagination component is built on the [cdk Button](site:cdk/components/button
 - Keyboard navigation via Tab key through all interactive elements
 - Press events handled across mouse, touch, and keyboard interactions via the cdk Button
 - Focus ring on keyboard navigation via `:focus-visible`
-- Ellipsis marked with `aria-hidden="true"` to avoid screen reader confusion
+- Ellipsis marked with `aria-hidden="true"` to avoid screen reader confusion; in the shorthand it is inside a button with a name
+- Under a finger every button can be hit on a height of 44 px
 - Disabled states properly communicated to assistive technology via `isDisabled`
 
 ## Related Components

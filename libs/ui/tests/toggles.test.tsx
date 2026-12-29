@@ -179,14 +179,27 @@ test("checkbox upstream: supports disabled state and blocks interaction", async 
   r.unmount();
 });
 
-test("checkbox: default checkmark draws on selection (stroke-dashoffset 72 → 48)", async () => {
-  const r = renderCheckbox();
-  const mark = () => q(r.container, '[data-slot="checkbox-default-indicator--checkmark"]');
-  assert.ok(mark());
-  assert.equal(mark().getAttribute("stroke-dasharray"), "24");
-  assert.equal(mark().getAttribute("stroke-dashoffset"), "72");
+test("checkbox: one drawing for empty, partly and fully ticked, so that the mark can bend", async () => {
+  const some = signal(false);
+  const r = render(() => (
+    <Checkbox isIndeterminate={some()}>
+      <Checkbox.Content>
+        <Checkbox.Control>
+          <Checkbox.Indicator />
+        </Checkbox.Control>
+      </Checkbox.Content>
+    </Checkbox>
+  ));
+  const mark = q(r.container, ".check-mark");
+  const slot = () => mark.getAttribute("data-slot");
+  assert.deepEqual([mark.getAttribute("data-mark"), slot()], ["off", "checkbox-default-indicator--checkmark"]);
   await click(inputs(r.container)[0]);
-  assert.equal(mark().getAttribute("stroke-dashoffset"), "48");
+  assert.equal(mark.getAttribute("data-mark"), "on");
+  some.set(true);
+  assert.deepEqual([mark.getAttribute("data-mark"), slot()], ["some", "checkbox-default-indicator--indeterminate"]);
+  some.set(false);
+  assert.equal(mark.getAttribute("data-mark"), "on");
+  assert.equal(q(r.container, ".check-mark"), mark);
   r.unmount();
 });
 
@@ -784,5 +797,68 @@ test("radio-group items: append / remove / reorder / edit after mount, unchanged
   await flush();
   assert.equal(nameOf(q(r.container, 'input[value="a"]')), "Alpha");
   assert.equal(radio("a"), a, "an edit updates the row in place");
+  r.unmount();
+});
+
+test("switch: waits for an answer, one icon for each state", async () => {
+  const isPending = signal(false);
+  const r = render(() => (
+    <Switch isPending={isPending()} aria-label="S">
+      <Switch.Content>
+        <Switch.Control>
+          <Switch.Thumb>
+            <Switch.Icon when="off">off</Switch.Icon>
+            <Switch.Icon when="on">on</Switch.Icon>
+          </Switch.Thumb>
+        </Switch.Control>
+      </Switch.Content>
+    </Switch>
+  ));
+  const root = q(r.container, '[data-slot="switch"]');
+  assert.equal(root.getAttribute("data-pending"), null);
+  isPending.set(true);
+  await flush();
+  assert.equal(root.getAttribute("data-pending"), "true");
+  assert.equal(q(r.container, "input").hasAttribute("disabled"), false);
+  assert.deepEqual(
+    [...r.container.querySelectorAll('[data-slot="switch-icon"]')].map((icon) => icon.getAttribute("data-when")),
+    ["off", "on"],
+  );
+  r.unmount();
+});
+
+test("checkbox group: boxes that change together wait for each other, one alone does not", async () => {
+  const value = signal<string[]>(["b"]);
+  const r = render(() => <CheckboxGroup aria-label="G" value={value} items={["a", "b", "c", "d"].map((id) => ({ value: id, label: id }))} />);
+  await flush();
+  const waits = () => [...r.container.querySelectorAll("label")].map((label) => label.style.getPropertyValue("--mark-wait"));
+  value.set(["a", "b", "c", "d"]);
+  await flush();
+  assert.deepEqual(waits(), ["30ms", "", "60ms", "90ms"]);
+  value.set(["a", "b", "c"]);
+  await flush();
+  assert.deepEqual(waits(), ["", "", "", ""]);
+  r.unmount();
+});
+
+test("radio group: the app's own ref and onChange still work, once each", async () => {
+  const calls: string[] = [];
+  let element: HTMLElement | null = null;
+  const r = render(() => (
+    <RadioGroup
+      aria-label="R"
+      defaultValue="a"
+      items={[
+        { value: "a", label: "A" },
+        { value: "b", label: "B" },
+      ]}
+      onChange={(value: string) => calls.push(value)}
+      ref={(node: HTMLElement | null) => (element = node)}
+    />
+  ));
+  assert.equal((element as HTMLElement | null)?.getAttribute("role"), "radiogroup");
+  r.container.querySelectorAll("input")[1]!.click();
+  await flush();
+  assert.deepEqual(calls, ["b"]);
   r.unmount();
 });

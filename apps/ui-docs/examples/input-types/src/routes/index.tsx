@@ -10,7 +10,7 @@ export function Types() {
     <div class="flex w-80 flex-col gap-4">
       <div class="flex flex-col gap-1">
         <Label for="input-type-email">Email</Label>
-        <Input id="input-type-email" placeholder="jane@example.com" type="email" />
+        <Input id="input-type-email" placeholder="ines@example.com" type="email" />
       </div>
       <div class="flex flex-col gap-1">
         <Label for="input-type-number">Age</Label>

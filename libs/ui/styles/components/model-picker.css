@@ -1,0 +1,149 @@
+/* -------------------------------------------------------------------------------------------------
+ * ModelPicker Component Styles
+ * Block: model-picker (parts: trigger > name + level + flag > flag-icon + indicator / popover > panel > list > item > item-text,
+ *        effort, option)
+ * States: trigger [aria-expanded="true"]; flag [data-shown="true"]; level [data-tone="ultra"]
+ * -----------------------------------------------------------------------------------------------*/
+
+.model-picker__trigger.model-picker__trigger {
+  @apply max-w-full min-w-0 gap-1.5;
+}
+
+.model-picker__name {
+  @apply shrink-0 font-medium;
+}
+
+.model-picker__level {
+  @apply shrink-0 font-normal text-muted;
+}
+
+/* An icon that takes its place in the button and gives it back. */
+.model-picker__flag {
+  @apply grid;
+
+  grid-template-columns: 0fr;
+  margin-inline-start: calc(var(--spacing) * -1.5);
+  transition:
+    grid-template-columns var(--motion-move-duration) var(--motion-move-ease) 60ms,
+    margin var(--motion-move-duration) var(--motion-move-ease) 60ms;
+  @apply motion-reduce:transition-none;
+
+  &[data-shown="true"] {
+    grid-template-columns: 1fr;
+    margin-inline-start: 0;
+    transition-delay: 0ms;
+  }
+}
+
+.model-picker__flag-icon {
+  @apply grid min-w-0 place-items-center overflow-clip text-muted opacity-0;
+
+  scale: 0.5;
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  [data-shown="true"] > & {
+    opacity: 1;
+    scale: 1;
+    transition-delay: 90ms;
+    transition-duration: var(--motion-enter-duration);
+    transition-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  & > svg {
+    @apply size-4;
+  }
+}
+
+.model-picker__indicator {
+  @apply -me-1 size-4 shrink-0 text-muted;
+
+  transition: rotate var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  [aria-expanded="true"] > & {
+    rotate: 180deg;
+  }
+}
+
+/* As wide as its content, not narrower than a line of effort needs, not wider than the screen. */
+.model-picker__popover {
+  @apply w-max;
+
+  --model-picker-pad: calc(var(--spacing) * 1.5);
+
+  min-width: min(18rem, calc(100vw - 2rem));
+  max-width: min(24rem, calc(100vw - 2rem));
+
+  .popover__dialog {
+    padding: var(--model-picker-pad);
+    --r-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--model-picker-pad)));
+  }
+}
+
+/* The dust of the last level falls behind the words, over the ground of the panel. */
+.model-picker__panel {
+  @apply relative isolate grid;
+
+  margin: calc(var(--model-picker-pad) * -1);
+  padding: var(--model-picker-pad);
+  border-radius: min(32px, var(--radius-3xl));
+}
+
+.model-picker__item.model-picker__item {
+  @apply isolate min-h-14;
+}
+
+/* The ground of the chosen row. It goes to the next one. */
+.model-picker__mark {
+  @apply pointer-events-none absolute inset-0 bg-accent-soft;
+
+  z-index: -1;
+  border-radius: inherit;
+
+  :not([data-selected="true"]) > & {
+    visibility: hidden;
+  }
+}
+
+.model-picker__item-text {
+  @apply flex min-w-0 flex-col;
+}
+
+/* Under a hairline that ends where the words of the rows begin. */
+.model-picker__effort,
+.model-picker__option {
+  @apply relative mx-(--model-picker-inset) py-2.5;
+
+  --model-picker-inset: calc(var(--spacing) * 2.5);
+
+  @media (pointer: coarse) {
+    --model-picker-inset: calc(var(--spacing) * 3);
+  }
+
+  &:not(:first-child) {
+    @apply mt-1.5 border-t border-separator;
+  }
+}
+
+.model-picker__effort + .model-picker__option {
+  @apply mt-0;
+}
+
+/* Words first, the switch at the end of the row. */
+.model-picker__option {
+  .switch,
+  .switch__content {
+    @apply w-full;
+  }
+
+  .switch__content {
+    @apply flex-row-reverse justify-between;
+  }
+
+  .switch > [data-slot="description"] {
+    @apply ps-0;
+  }
+}

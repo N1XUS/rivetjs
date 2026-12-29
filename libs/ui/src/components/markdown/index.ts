@@ -1,27 +1,17 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): safe, streaming-friendly Markdown for AI responses; feature set inspired
-// by commercial UI kits' public Markdown docs, independent implementation (see `markdown.tsx`).
-import { MarkdownRoot } from "./markdown.tsx";
-import type { MarkdownProps } from "./markdown.tsx";
+import { MarkdownRoot } from "./root.tsx";
+import type { MarkdownProps } from "./root.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Shows Markdown of a model or a person safely, also while it arrives. */
 export const Markdown = Object.assign(MarkdownRoot, { Root: MarkdownRoot });
 
+/** The props by name, such as `Markdown["RootProps"]`. */
 export type Markdown = {
   Props: MarkdownProps;
   RootProps: MarkdownProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { MarkdownRoot } from "./markdown.tsx";
-export type { MarkdownProps, MarkdownProps as MarkdownRootProps, MarkdownComponents, MarkdownElementProps } from "./markdown.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { markdownVariants } from "../../../styles/src/components/markdown/index.ts";
-
 export type { MarkdownVariants } from "../../../styles/src/components/markdown/index.ts";
+export type { MarkdownComponents, MarkdownElementProps } from "./overrides.ts";
+export { MarkdownRoot } from "./root.tsx";
+export type { MarkdownProps, MarkdownProps as MarkdownRootProps } from "./root.tsx";

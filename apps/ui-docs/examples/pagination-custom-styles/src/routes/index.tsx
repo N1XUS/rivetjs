@@ -14,7 +14,7 @@ export function CustomStyles() {
 
   return (
     <Pagination class="justify-center">
-      <Pagination.Content class="gap-1 rounded-xl bg-default p-1">
+      <Pagination.Content class="gap-1 rounded-full bg-default p-1">
         <Pagination.Item>
           <Pagination.Previous class={linkClass} isDisabled={page() === 1} onPress={() => page.update((p) => p - 1)}>
             <Pagination.PreviousIcon />

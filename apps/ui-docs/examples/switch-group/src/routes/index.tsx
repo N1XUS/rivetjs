@@ -13,7 +13,7 @@ export function Group() {
           <Switch.Control>
             <Switch.Thumb />
           </Switch.Control>
-          Allow Notifications
+          Allow notifications
         </Switch.Content>
       </Switch>
       <Switch name="marketing">

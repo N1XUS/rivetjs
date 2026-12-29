@@ -9,7 +9,7 @@ export function RenderFunction() {
     <Tabs class="w-full max-w-md" render={(props: Record<string, any>) => <div {...props} data-custom="foo" />}>
       <Tabs.List aria-label="Options">
         <Tabs.Tab href="/docs/react/getting-started" id="getting-started" render={(domProps: Record<string, any>) => <a {...domProps} />}>
-          Getting Started
+          Getting started
         </Tabs.Tab>
         <Tabs.Tab href="/docs/react/components" id="components" render={(domProps: Record<string, any>) => <a {...domProps} />}>
           Components

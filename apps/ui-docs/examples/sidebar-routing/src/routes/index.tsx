@@ -1,6 +1,8 @@
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
-import { CreditCard, ExternalLink, Globe, House } from "lucide";
+import { Anchor, CreditCard, ExternalLink, Globe, House } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar: client-side routing" };
@@ -10,7 +12,14 @@ export default function SidebarRouting() {
   // Stand-in for a router's location; with @rivetjs/router you can omit `navigate`.
   const path = signal("/");
   return (
-    <Sidebar.Provider navigate={(href) => path.set(href)}>
+    <AppLayout navigate={(href) => path.set(href)}>
+      <Navbar>
+        <Sidebar.Trigger />
+        <Navbar.Brand href="#">
+          <Icon icon={Anchor} size={16} />
+          <span>Harbour</span>
+        </Navbar.Brand>
+      </Navbar>
       <Sidebar>
         <Sidebar.Content>
           <Sidebar.Group>
@@ -43,15 +52,12 @@ export default function SidebarRouting() {
           </Sidebar.Group>
         </Sidebar.Content>
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 px-4 text-sm text-muted">
-          <Sidebar.Trigger />
-          <span>
-            Path: <code id="srt-path">{path()}</code>
-          </span>
-        </header>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      <AppLayout.Page class="p-6">
+        <p class="text-sm text-muted">
+          Path: <code id="srt-path">{path()}</code>
+        </p>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }
 // #endregion

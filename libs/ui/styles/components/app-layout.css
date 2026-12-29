@@ -1,235 +1,862 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no app layout). Feature set (class / CSS variable names) inspired by HeroUI Pro's public AppLayout docs; independent implementation on HeroUI tokens and the Rivet-authored sidebar styles. */
-/* -------------------------------------------------------------------------------------------------
- * AppLayout Component Styles
- * Block: app-layout (on the sidebar wrapper: data-scroll-mode / data-sidebar-side / data-aside-mobile / data-reduce-motion)
- * -----------------------------------------------------------------------------------------------*/
-
-/**
- * Block: app-layout - the scaffold (sidebar + body)
+/* The frame of an app: bar, menu, page and aside in one grid cell, each with its own place in it.
+ *
+ * Blocks: .app-layout, __page-ground, __page, __toolbar, __status, __aside, __aside-inner, __aside-ground, __menu-ground, __edge,
+ * __trigger, __title, __title-text, __title-icon, __title-name, __trigger-icon, __rim, __dim, __scrollbar, __flyout, __flyout-name.
+ * State on the root: data-variant (plain | cards | inset), data-links (side | top), data-collapsible (icon | offcanvas | none),
+ * data-side, data-size, data-scroll (page | content | contained), data-open, data-phone-open, data-aside, data-phone-aside; from the
+ * script data-resizing, data-glance, data-read, data-strip-away, data-changing-look (colours, corners and shadows go over to another look).
+ * Variables an app may set: --shell-bar, --shell-row, --shell-menu-width, --shell-aside-width, --shell-ground, --shell-frame.
+ * Every state stands here in full: the script only plays the way from one to the next.
  */
 .app-layout {
-  --app-layout-aside-width: 320px;
-  --app-layout-aside-duration: var(--motion-collapse-duration);
-  --app-layout-header-height: 3.5rem;
+  --shell-bar: 56px;
+  --shell-row: 36px;
+  --shell-gap: 0px;
+  --shell-frame: 28px;
+  --shell-card: calc(var(--shell-frame) - 8px);
+  --shell-near: var(--shell-frame);
+  --shell-menu-closed: 56px;
+  --shell-menu-usual: 240px;
+  --shell-menu-width: 240px;
+  --shell-aside-usual: 272px;
+  --shell-aside-width: 272px;
+  --shell-tall: 100dvh;
+  /* How far below the top of the window the shell begins, written when a panel opens over the page. */
+  --shell-away: 0px;
+  --shell-ground: var(--background);
+  /* The grey under the page one is on, light on every ground. */
+  --shell-current: var(--default-on-surface);
+  --shell-quiet: color-mix(in oklab, var(--foreground) 76%, var(--background));
 
-  @apply bg-background text-foreground;
-  /* Panel sizes given as numbers are `cqw` of the layout (also inside the fixed sidebar container and the aside). */
+  @apply relative isolate grid w-full text-foreground;
+
+  grid-template: minmax(100dvh, auto) / minmax(0, 1fr);
   container-type: inline-size;
+  background: var(--shell-ground);
+  /* The page moves the name in the bar, which stands outside of it. */
+  timeline-scope: --shell-page;
+  anchor-scope: --shell-free, --shell-name;
 
-  /* A right sidebar sits after the body (DOM order stays sidebar-first for the inset sibling rules). */
-  &[data-sidebar-side="right"] > .sidebar {
-    order: 2;
+  &[data-size="sm"] {
+    --shell-bar: 48px;
+    --shell-row: 32px;
+  }
+
+  &[data-variant="cards"] {
+    --shell-gap: 8px;
+    --shell-near: var(--shell-card);
+    --shell-menu-closed: 64px;
+    --shell-menu-min: 192px;
+  }
+
+  &[data-variant="inset"] {
+    --shell-ground: color-mix(in oklab, var(--background) 96.5%, var(--foreground));
+  }
+
+  &[data-scroll="content"] {
+    @apply h-dvh overflow-clip;
+
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  &[data-scroll="contained"] {
+    /* It lies in a card of the app, whose ground and edge stay in sight. */
+    --shell-tall: 100%;
+    --shell-ground: var(--surface);
+
+    @apply h-full overflow-clip bg-transparent;
+
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  &[data-scroll="page"] {
+    overflow-x: clip;
+  }
+
+  &:not(:has(> [data-shell-strip])) {
+    --shell-bar: 0px;
   }
 }
 
-/* Scroll mode "content": the layout fills the viewport, main scrolls */
-.app-layout--scroll-content {
-  @apply h-svh max-h-svh overflow-hidden;
+/* Room that the panels take from the page. */
+.app-layout > * {
+  --shell-menu-room: var(--shell-menu-closed);
+  --shell-aside-room: 0px;
+  --shell-start: var(--shell-menu-room);
+  --shell-end: var(--shell-aside-room);
 
-  & .app-layout__body {
-    @apply min-h-0 overflow-hidden;
-  }
-
-  & .app-layout__content {
-    @apply min-h-0 flex-1;
-  }
-
-  & .app-layout__main {
-    @apply min-h-0 overflow-y-auto;
-  }
-
-  & .app-layout__aside {
-    @apply static max-h-none self-stretch;
-  }
+  grid-area: 1 / 1;
 }
 
-/**
- * Element: body - the page next to the sidebar (also `sidebar__inset`)
- */
-.app-layout__body {
-  @apply relative min-w-0;
+.app-layout[data-side="right"] > * {
+  --shell-start: var(--shell-aside-room);
+  --shell-end: var(--shell-menu-room);
 }
 
-/**
- * Element: header - the sticky navbar
- */
-.app-layout__header {
-  @apply sticky top-0 z-20 flex shrink-0 items-center gap-2 border-b border-separator bg-background/80 px-4 backdrop-blur;
-  min-height: var(--app-layout-header-height);
+.app-layout[data-collapsible="offcanvas"] > * {
+  --shell-menu-room: 0px;
+}
 
-  .sidebar[data-variant="inset"] ~ .app-layout__body & {
-    @apply bg-transparent backdrop-blur-none;
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
-  }
+.app-layout:is([data-open], [data-collapsible="none"]) > * {
+  --shell-menu-room: var(--shell-menu-width);
+}
 
-  &:empty {
-    @apply hidden;
+.app-layout:is([data-links="top"], :not(:has(> [data-shell-menu]))) > * {
+  --shell-menu-room: 0px;
+}
+
+.app-layout[data-aside]:has(> [data-shell-aside]) > * {
+  --shell-aside-room: var(--shell-aside-width);
+}
+
+@container (max-width: 931.98px) {
+  .app-layout > * {
+    --shell-aside-room: 0px !important;
   }
 }
 
-/**
- * Element: toolbar - a bar under the navbar
- */
-.app-layout__toolbar {
-  @apply flex shrink-0 items-center gap-2 border-b border-separator px-4 py-2;
+@container (max-width: 767.98px) {
+  .app-layout > * {
+    --shell-menu-room: 0px !important;
+    --shell-row: 44px;
+    --shell-frame: 32px;
+  }
 }
 
-/**
- * Element: content - main + aside row
- */
-.app-layout__content {
-  @apply relative flex min-w-0 flex-1;
-}
+/* A shape with round ends that gets wider and narrower without squeezing them: a middle and two ends. Each is cut 2px inside where they
+   meet, so that a shadow drawn on the inner edge (dark theme) leaves no line there. */
+.app-layout :where([data-shell-box]) {
+  @apply pointer-events-none absolute start-0 top-0 block;
 
-/**
- * Element: main - the page content
- */
-.app-layout__main {
-  @apply min-w-0 flex-1;
-}
+  > i {
+    @apply absolute start-0 top-0 block h-full;
 
-/**
- * Element: aside - the right panel (data-state open / closed)
- */
-.app-layout__aside {
-  @apply sticky shrink-0 overflow-hidden border-s border-separator bg-background;
-  top: var(--app-layout-header-height);
-  width: var(--app-layout-aside-width);
-  max-height: calc(100svh - var(--app-layout-header-height));
-  transition:
-    width var(--app-layout-aside-duration) var(--motion-collapse-ease),
-    transform var(--app-layout-aside-duration) var(--motion-collapse-ease),
-    border-color var(--app-layout-aside-duration) var(--motion-collapse-ease);
-  @apply motion-reduce:transition-none;
+    background: var(--shell-box-fill);
+    box-shadow: var(--shell-box-shadow, 0 0 #0000);
+    transform-origin: 0 50%;
+  }
 
-  &[data-state="closed"] {
-    @apply w-0 border-s-0;
-    transform: translateX(100%);
+  > i:nth-child(1) {
+    inset-inline: calc(var(--shell-box-radius) - 2px);
+    width: auto;
+    clip-path: inset(-30px 2px);
+    /* It is scaled from where its cut begins (`data-shell-cut`), so the cut does not open while it grows. */
+    transform-origin: 2px 50%;
+  }
 
-    &:dir(rtl) {
-      transform: translateX(-100%);
+  > i:nth-child(2) {
+    width: calc(var(--shell-box-radius) + 3px);
+    border-start-start-radius: var(--shell-box-radius);
+    border-end-start-radius: var(--shell-box-radius);
+    clip-path: inset(-30px 2px -30px -30px);
+  }
+
+  > i:nth-child(3) {
+    @apply start-auto end-0;
+
+    width: calc(var(--shell-box-radius) + 3px);
+    border-start-end-radius: var(--shell-box-radius);
+    border-end-end-radius: var(--shell-box-radius);
+    clip-path: inset(-30px -30px -30px 2px);
+  }
+
+  @variant rtl {
+    > i {
+      transform-origin: 100% 50%;
+    }
+
+    > i:nth-child(1) {
+      transform-origin: calc(100% - 2px) 50%;
+    }
+
+    > i:nth-child(2) {
+      clip-path: inset(-30px -30px -30px 2px);
+    }
+
+    > i:nth-child(3) {
+      clip-path: inset(-30px 2px -30px -30px);
     }
   }
+}
 
-  /* Below 1024 px the column is hidden (asideMobile "hidden" or "sheet": the sheet takes over). */
-  @media (width < 1024px) {
-    @apply hidden;
+/* Under the page: a card in the inset look, nothing in the others. */
+.app-layout__page-ground {
+  @apply pointer-events-none relative -z-2 block;
+
+  margin-block: calc(var(--shell-gap) + var(--shell-bar)) 8px;
+  margin-inline: max(8px, var(--shell-start)) max(8px, var(--shell-end));
+
+  --shell-box-radius: var(--shell-card);
+  --shell-box-fill: var(--surface);
+  --shell-box-shadow: var(--surface-shadow);
+
+  .app-layout:not([data-variant="inset"]) > & {
+    opacity: 0;
+  }
+}
+
+/* A page that scrolls in its frame does not squeeze what has a height of its own. No weight, so `flex-1` of an app wins. */
+:where(.app-layout__page) > * {
+  flex-shrink: 0;
+}
+
+.app-layout__page {
+  @apply relative -z-1 flex min-w-0 flex-col outline-none;
+
+  margin-top: calc(var(--shell-gap) + var(--shell-bar));
+  margin-inline: var(--shell-start) var(--shell-end);
+
+  .app-layout[data-variant="inset"] > & {
+    margin-bottom: 8px;
+    margin-inline: max(8px, var(--shell-start)) max(8px, var(--shell-end));
+  }
+
+  .app-layout:not([data-scroll="page"]) > & {
+    @apply min-h-0 overflow-x-clip overflow-y-auto overscroll-contain;
+
+    scroll-timeline: --shell-page block;
+  }
+
+  .app-layout[data-variant="inset"]:not([data-scroll="page"]) > & {
+    border-radius: var(--shell-card);
+  }
+}
+
+/* Rows of the page that stay while the rest scrolls. */
+.app-layout__toolbar {
+  @apply sticky z-2 flex h-12 shrink-0 items-center gap-1 px-4;
+
+  top: 0;
+  background: inherit;
+  box-shadow: inset 0 -1px var(--separator);
+
+  .app-layout[data-scroll="page"] & {
+    top: calc(var(--shell-gap) + var(--shell-bar));
+  }
+}
+
+.app-layout__status {
+  @apply sticky bottom-0 z-2 mt-auto flex h-9 shrink-0 items-center gap-3 px-6 text-[13px] text-muted;
+
+  box-shadow: inset 0 1px var(--separator);
+}
+
+.app-layout__toolbar,
+.app-layout__status {
+  background: var(--background);
+
+  .app-layout[data-variant="inset"] & {
+    background: var(--surface);
+  }
+}
+
+/* The panel on the other side. */
+.app-layout__aside {
+  @apply sticky z-3 self-start justify-self-end;
+
+  top: 0;
+  width: var(--shell-aside-width);
+  height: var(--shell-tall);
+  padding-top: calc(var(--shell-gap) + var(--shell-bar));
+
+  .app-layout[data-side="right"] > & {
+    @apply justify-self-start;
+  }
+
+  &::before {
+    @apply absolute bottom-0 start-0 w-px bg-separator opacity-0 content-[""];
+
+    top: var(--shell-bar);
+  }
+
+  .app-layout[data-variant="plain"] > &::before {
+    @apply opacity-100;
+  }
+
+  /* Only where it stands beside the page: narrower, another attribute says whether it is open. */
+  @container (min-width: 932px) {
+    .app-layout:not([data-aside]) > & {
+      margin-inline-end: calc(var(--shell-aside-width) * -1);
+    }
+
+    .app-layout:not([data-aside]) > &:not([data-moving]) {
+      @apply invisible;
+    }
   }
 }
 
 .app-layout__aside-inner {
-  @apply h-full overflow-y-auto;
-  width: var(--app-layout-aside-width);
-  min-width: var(--app-layout-aside-width);
-}
+  @apply h-full overflow-y-auto overscroll-contain px-5 py-6;
 
-/**
- * Element: footer
- */
-.app-layout__footer {
-  @apply shrink-0 border-t border-separator px-4 py-3 text-sm text-muted;
-}
-
-/**
- * Element: menu-toggle - mobile only (opens the sidebar sheet)
- */
-.app-layout .app-layout__menu-toggle {
-  @apply md:hidden;
-}
-
-/**
- * Element: aside-trigger - CSS selects desktop / sheet state without booting the runtime
- */
-/* The sheet is portaled outside .app-layout; its triggers need the same visibility rules. */
-.app-layout__aside-trigger[data-viewport="desktop"] {
-  @media (width < 1024px) {
-    @apply hidden;
+  @container (max-width: 767.98px) {
+    @apply pt-3;
   }
 }
 
-.app-layout__aside-trigger[data-viewport="mobile"] {
-  @media (width >= 1024px) {
-    @apply hidden;
+.app-layout__aside-ground,
+.app-layout__menu-ground {
+  @apply h-auto;
+
+  inset: 8px;
+  z-index: -1;
+  opacity: 0;
+
+  --shell-box-radius: var(--shell-card);
+  --shell-box-fill: var(--surface);
+  --shell-box-shadow: var(--surface-shadow);
+}
+
+.app-layout[data-variant="cards"] .app-layout__menu-ground {
+  inset-inline-end: 0;
+}
+
+/* No heavier than the rule above: a glance at the hidden menu lays its ground out by itself. */
+.app-layout[data-variant="cards"]:where([data-side="right"]) .app-layout__menu-ground {
+  inset-inline: 0 8px;
+}
+
+/* Links read as text on the ground of the app, so the panel of a phone brings its own. */
+@container (max-width: 767.98px) {
+  .app-layout__menu-ground {
+    inset: 0;
+    opacity: 1;
+
+    --shell-box-fill: var(--overlay);
+    --shell-box-shadow: var(--overlay-shadow);
+    --shell-box-radius: var(--shell-frame);
+  }
+
+  .app-layout[data-variant="cards"] .app-layout__menu-ground {
+    inset: 8px 0;
+  }
+
+  /* Square where it meets the window. */
+  .app-layout:not([data-variant="cards"]) .app-layout__menu-ground > i:nth-child(2) {
+    border-radius: 0;
   }
 }
 
-/**
- * Element: resize-handle - WAI-ARIA window splitter on a panel edge
- */
-.app-layout__resize-handle {
-  @apply absolute inset-y-0 z-30 w-2 cursor-col-resize touch-none outline-none select-none;
+@container (max-width: 931.98px) {
+  .app-layout__aside {
+    @apply z-9;
+
+    top: 0;
+    width: min(290px, calc(100cqw - 56px));
+    margin-top: calc(var(--shell-away) * -1);
+    padding-top: calc(var(--shell-away) + var(--shell-gap) + var(--shell-bar));
+
+    .app-layout > & {
+      margin-inline-end: -290px;
+    }
+
+    .app-layout[data-side="right"] > & {
+      margin-inline: -290px 0;
+    }
+
+    .app-layout:not([data-phone-aside]) > &:not([data-moving]) {
+      @apply invisible;
+    }
+
+    .app-layout[data-phone-aside] > & {
+      @apply visible;
+
+      margin-inline: 0;
+    }
+
+    .app-layout[data-variant="plain"] > &::before {
+      @apply hidden;
+    }
+
+    &[data-phone="hidden"] {
+      @apply hidden;
+    }
+  }
+
+  /* A panel that is left out here takes its button along. */
+  .app-layout:has(> [data-phone="hidden"]) [data-shell-trigger="aside"] {
+    @apply hidden;
+  }
+
+  .app-layout__aside-ground {
+    inset: 0;
+    opacity: 1;
+
+    --shell-box-fill: var(--overlay);
+    --shell-box-shadow: var(--overlay-shadow);
+    --shell-box-radius: var(--shell-frame);
+  }
+}
+
+@container (max-width: 767.98px) {
+  .app-layout:not([data-variant="cards"]) .app-layout__aside-ground > i:nth-child(3) {
+    border-radius: 0;
+  }
+
+  .app-layout[data-variant="cards"] .app-layout__aside-ground {
+    inset: 8px 8px 8px 0;
+  }
+}
+
+/* On a tablet the panel hangs under the bar as a card, and the page stays in use. */
+@container (min-width: 768px) and (max-width: 931.98px) {
+  .app-layout > .app-layout__dim {
+    @apply hidden;
+  }
+
+  .app-layout > .app-layout__aside {
+    @apply z-7 mt-0;
+
+    top: calc(var(--shell-gap) + var(--shell-bar) + 4px);
+    width: var(--shell-aside-width);
+    height: calc(var(--shell-tall) - var(--shell-gap) - var(--shell-bar) - 12px);
+    padding-top: 0;
+  }
+
+  .app-layout[data-phone-aside] > .app-layout__aside {
+    margin-inline-end: 8px;
+  }
+
+  .app-layout .app-layout__aside-ground {
+    inset: 0;
+
+    --shell-box-radius: var(--shell-card);
+  }
+}
+
+/* Inset on a phone: the panels lie on the ground, and the page slides off them. */
+@container (max-width: 767.98px) {
+  .app-layout[data-variant="inset"] {
+    > * {
+      --shell-slide: 0px;
+    }
+
+    &[data-phone-open] > * {
+      --shell-slide: min(290px, 100cqw - 74px);
+    }
+
+    &[data-phone-aside] > *,
+    &[data-side="right"][data-phone-open] > * {
+      --shell-slide: calc(min(290px, 100cqw - 74px) * -1);
+    }
+
+    &[data-side="right"][data-phone-aside] > * {
+      --shell-slide: min(290px, 100cqw - 74px);
+    }
+
+    > .app-layout__page,
+    > .app-layout__page-ground {
+      margin-inline: calc(8px + var(--shell-slide)) calc(8px - var(--shell-slide));
+    }
+
+    > .app-layout__aside,
+    > .sidebar.sidebar {
+      z-index: -3;
+    }
+
+    /* Shut, a panel lies a little aside of its place: it comes forward while the page uncovers it. */
+    &:not([data-phone-open]) > .sidebar.sidebar {
+      margin-inline-start: -28px;
+    }
+
+    &[data-side="right"]:not([data-phone-open]) > .sidebar.sidebar {
+      margin-inline: 0 -28px;
+    }
+
+    &:not([data-phone-aside]) > .app-layout__aside {
+      margin-inline-end: -28px;
+    }
+
+    &[data-side="right"]:not([data-phone-aside]) > .app-layout__aside {
+      margin-inline: -28px 0;
+    }
+
+    :is(.app-layout__menu-ground, .app-layout__aside-ground) {
+      opacity: 0;
+    }
+
+    > .app-layout__dim {
+      background: none;
+      margin-inline: var(--shell-slide) calc(var(--shell-slide) * -1);
+    }
+  }
+}
+
+/* On the way to another look: places are led by the script, colours and corners go over here. The script takes the mark off again. */
+.app-layout[data-changing-look] {
+  &,
+  .app-layout__toolbar,
+  .app-layout__status,
+  .app-layout__page,
+  .app-layout__aside::before,
+  .sidebar__line,
+  [data-shell-box="ground"],
+  [data-shell-box="ground"] > i {
+    transition: 280ms var(--overlay-ease);
+    transition-property: background-color, border-radius, box-shadow, opacity;
+    @apply motion-reduce:transition-none;
+  }
+}
+
+/* The panel with an arrow: it points where the panel will go. */
+.app-layout__trigger-icon {
+  .app-layout[data-side="right"] [data-shell-trigger="menu"] > &,
+  .app-layout[data-side="right"] [data-shell-trigger="aside"] > & {
+    transform: scaleX(-1);
+  }
+
+  @variant rtl {
+    transform: scaleX(-1);
+
+    .app-layout[data-side="right"] [data-shell-trigger="menu"] > &,
+    .app-layout[data-side="right"] [data-shell-trigger="aside"] > & {
+      transform: none;
+    }
+  }
+
+  > path:last-child {
+    transform: scaleX(-1);
+    transform-origin: 15.5px 12px;
+    transition: transform 260ms var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  [data-shell-trigger="aside"] > & > path:last-child {
+    transform-origin: 8.5px 12px;
+  }
+
+  .app-layout[data-open] [data-shell-trigger="menu"] > & > path:last-child,
+  .app-layout[data-aside] [data-shell-trigger="aside"] > & > path:last-child {
+    transform: none;
+  }
+
+  @container (max-width: 767.98px) {
+    .app-layout:not([data-phone-open]) [data-shell-trigger="menu"] > & > path:last-child {
+      transform: scaleX(-1);
+    }
+
+    .app-layout[data-phone-open] [data-shell-trigger="menu"] > & > path:last-child {
+      transform: none;
+    }
+  }
+
+  @container (max-width: 931.98px) {
+    .app-layout:not([data-phone-aside]) [data-shell-trigger="aside"] > & > path:last-child {
+      transform: scaleX(-1);
+    }
+
+    .app-layout[data-phone-aside] [data-shell-trigger="aside"] > & > path:last-child {
+      transform: none;
+    }
+  }
+}
+
+/* The edge between a panel and the page: pull it, press it, or use the arrow keys. */
+.app-layout__edge {
+  @apply absolute z-6 w-3 cursor-col-resize touch-none outline-none no-highlight;
+
+  inset-block: 0;
+  inset-inline-end: -6px;
 
   &::after {
-    @apply absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-transparent;
-    content: "";
-    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+    @apply absolute w-0.5 rounded-full bg-accent opacity-0 content-[""];
+
+    inset-block: 0;
+    inset-inline-start: 5px;
+    transition: opacity 140ms ease-out;
+    @apply motion-reduce:transition-none;
   }
 
   @media (hover: hover) {
     &:hover::after {
-      @apply bg-accent;
+      opacity: 1;
     }
   }
 
-  &[data-dragging]::after,
-  &:focus-visible::after {
-    @apply w-0.5 bg-accent;
+  &:focus-visible::after,
+  .app-layout[data-resizing] &:active::after {
+    opacity: 1;
+  }
+
+  .app-layout__aside > &,
+  .app-layout[data-side="right"] .sidebar > & {
+    inset-inline: -6px auto;
+  }
+
+  .app-layout[data-side="right"] .app-layout__aside > & {
+    inset-inline: auto -6px;
+  }
+
+  @container (max-width: 767.98px) {
+    @apply hidden;
+  }
+
+  .app-layout__aside > & {
+    @container (max-width: 931.98px) {
+      @apply hidden;
+    }
+  }
+}
+
+.app-layout[data-resizing] {
+  @apply cursor-col-resize select-none;
+}
+
+.app-layout__trigger {
+  @apply relative inline-grid size-10 shrink-0 cursor-(--cursor-interactive) place-items-center border-0 bg-transparent p-0 text-(--shell-quiet) outline-none no-highlight;
+
+  border-radius: calc(var(--shell-near) - 8px);
+  transition:
+    color var(--motion-state-duration) var(--motion-state-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &::after {
+    @apply absolute -inset-0.5 content-[""];
+  }
+
+  > * {
+    transition: scale 160ms var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:active > * {
+    scale: 0.94;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply text-foreground;
+
+      background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    }
   }
 
   &:focus-visible {
     @apply status-focused;
   }
 
-  /* Sidebar handle: on the body's edge next to the sidebar */
-  &[data-panel="sidebar"] {
-    @apply -start-1;
+  @container (max-width: 767.98px) {
+    @apply size-11;
 
-    &[data-side="right"] {
-      @apply start-auto -end-1;
+    border-radius: calc(var(--shell-near) - 6px);
+  }
+}
+
+/* The name of the page. It rises into the bar with the scroll itself, without a script where the browser can. */
+.app-layout__title {
+  @apply pointer-events-none flex min-w-0 items-center overflow-hidden whitespace-nowrap;
+
+  height: var(--shell-bar);
+
+  /* Nothing stands before it: it begins where the words of a page do. */
+  &:first-child {
+    margin-inline-start: 16px;
+  }
+}
+
+/* On a phone it stands where the name of the app stood, up to the buttons. */
+@supports (anchor-name: --a) {
+  @container (max-width: 767.98px) {
+    .navbar__brand:not([data-name="open"]):has(> :nth-child(2), > * > :nth-child(2)) + .app-layout__title {
+      position: absolute;
+      inset-inline: anchor(--shell-name start) anchor(--shell-free end, 56px);
+    }
+  }
+}
+
+/* Links in the bar are always there, so nothing is left to open or shut; on a phone the button opens the menu. */
+@container (min-width: 768px) {
+  .app-layout[data-links="top"] .app-layout__trigger[data-shell-trigger="menu"] {
+    @apply hidden;
+  }
+}
+
+/* Links in the bar tell which page is open: its name would only push them away from the brand. */
+@container (min-width: 768px) {
+  .app-layout[data-links="top"]:has(> .sidebar) .app-layout__title[data-show="scroll"] {
+    @apply hidden;
+  }
+}
+
+.app-layout__title-name {
+  @apply min-w-0 truncate font-medium;
+}
+
+/* The arrow after the name of the app: only where no open menu stands between that name and the page. */
+.app-layout__title-icon {
+  @apply me-1 size-4 shrink-0 text-muted;
+
+  transition: opacity 240ms var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @container (min-width: 768px) {
+    .app-layout[data-open] & {
+      opacity: 0;
     }
   }
 
-  /* Aside handle: on the aside's start edge (positioned by the content row) */
-  &[data-panel="aside"] {
-    @apply sticky top-(--app-layout-header-height) -me-2 h-[calc(100svh-var(--app-layout-header-height))];
-    position: relative;
-    inset: auto;
-  }
-
-  .app-layout__content:has(> .app-layout__aside[data-state="closed"]) > &[data-panel="aside"] {
+  @container (max-width: 767.98px) {
     @apply hidden;
   }
 
-  @media (width < 1024px) {
-    &[data-panel="aside"] {
-      @apply hidden;
-    }
+  .app-layout__title:first-child & {
+    @apply hidden;
   }
 
-  @media (width < 768px) {
-    &[data-panel="sidebar"] {
-      @apply hidden;
-    }
+  @variant rtl {
+    scale: -1 1;
   }
 }
 
-/* The sidebar collapsed to icons / offcanvas: no resizing */
-.sidebar[data-state="collapsed"] ~ .app-layout__body > .app-layout__resize-handle[data-panel="sidebar"] {
-  @apply hidden;
+.app-layout__title-text {
+  @apply flex min-w-0 items-center text-sm;
+
+  @container (max-width: 767.98px) {
+    @apply text-base;
+  }
+
+  .app-layout__title[data-show="scroll"] > & {
+    opacity: 0;
+    translate: 0 22px;
+    transition:
+      opacity 240ms var(--motion-state-ease),
+      translate 240ms var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .app-layout[data-read] .app-layout__title[data-show="scroll"] > & {
+    opacity: 1;
+    translate: 0;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .app-layout .app-layout__title[data-show="scroll"] > & {
+      animation: app-layout-title linear both;
+      animation-range: 14px 48px;
+      animation-timeline: scroll(root block);
+      transition: none;
+    }
+
+    .app-layout:not([data-scroll="page"]) .app-layout__title[data-show="scroll"] > & {
+      animation-timeline: --shell-page;
+    }
+  }
 }
 
-/**
- * Element: sheet - the mobile aside (a right drawer)
- */
-.app-layout__sheet {
-  width: min(var(--app-layout-aside-width), 85vw);
+@keyframes app-layout-title {
+  0% {
+    opacity: 0;
+    translate: 0 22px;
+  }
+
+  28% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0;
+  }
 }
 
-/* reduceMotion */
-.app-layout[data-reduce-motion] {
-  & .app-layout__aside,
-  & .app-layout__resize-handle::after {
+/* The strip at the edge of the window that lets a hidden menu look in. */
+.app-layout__rim {
+  @apply sticky z-3 hidden w-2 self-start;
+
+  top: 0;
+  height: var(--shell-tall);
+
+  .app-layout[data-collapsible="offcanvas"]:not([data-open], [data-links="top"]) > & {
+    @apply block;
+  }
+
+  @container (max-width: 767.98px) {
+    display: none !important;
+  }
+}
+
+.app-layout__dim {
+  @apply sticky z-8 self-start bg-backdrop opacity-0;
+
+  top: 0;
+  height: var(--shell-tall);
+  pointer-events: none;
+
+  @container (max-width: 767.98px) {
+    margin-top: calc(var(--shell-away) * -1);
+
+    .app-layout[data-phone-open] > & {
+      @apply pointer-events-auto opacity-100;
+    }
+  }
+
+  @container (max-width: 931.98px) {
+    .app-layout[data-phone-aside] > & {
+      @apply pointer-events-auto opacity-100;
+    }
+  }
+}
+
+/* How far the menu, the page or the side panel is scrolled. It lies over the content and takes no room; the script lays it out. */
+.app-layout__scrollbar {
+  @apply absolute top-0 left-0 z-11 h-0 w-2.5 touch-none px-0.5 opacity-0;
+
+  visibility: hidden;
+  transition:
+    opacity 160ms,
+    visibility 160ms;
+  @apply motion-reduce:transition-none;
+
+  &[data-on] {
+    @apply visible opacity-100;
+  }
+
+  > i {
+    @apply block w-1.5 rounded-full;
+
+    background: color-mix(in oklab, var(--foreground) 18%, transparent);
+    transition: background-color var(--motion-state-duration);
+  }
+
+  &:is(:hover, [data-held]) > i {
+    background: color-mix(in oklab, var(--foreground) 32%, transparent);
+  }
+}
+
+/* A finger, and a page without scripts, keep the scrollbar of the browser. */
+@media (hover: hover) and (scripting: enabled) {
+  .app-layout__aside-inner,
+  .app-layout:not([data-scroll="page"]) > .app-layout__page {
+    scrollbar-width: none;
+  }
+}
+
+/* What opens beside a row of a narrow menu. The script lays it out and moves the pages of the row over it. */
+.app-layout__flyout {
+  @apply invisible fixed start-0 top-0 z-12 rounded-[min(32px,var(--radius-3xl))] bg-overlay shadow-overlay;
+
+  &[data-on] {
+    @apply visible;
+  }
+}
+
+.app-layout__flyout-name {
+  @apply block truncate px-4 pb-0.5 pt-3 text-xs leading-4 font-medium text-muted;
+}
+
+/* A menu that cannot be folded needs no button beside it. */
+@container (min-width: 768px) {
+  .app-layout[data-collapsible="none"] > .navbar [data-shell-trigger="menu"] {
+    @apply hidden;
+  }
+}
+
+/* An app that asks for no motion gets none from the frame, whatever the system says. */
+.app-layout[data-reduce-motion] :is([class*="app-layout__"], [class*="navbar"], [class*="sidebar"], .morph-burger, .morph-burger *) {
+  &,
+  &::before,
+  &::after {
     transition: none;
+    animation: none;
   }
 }

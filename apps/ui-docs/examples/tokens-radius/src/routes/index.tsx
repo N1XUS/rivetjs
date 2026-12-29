@@ -47,7 +47,7 @@ export function Radius() {
             .map((n) => {
               const style = getComputedStyle((n.dataset.target && n.querySelector(n.dataset.target)) || n);
               const props = (n.dataset.prop ?? "background-color").split(" ");
-              return [n.dataset.token!, props.map((p) => tidy(style.getPropertyValue(p))).join(" · ")];
+              return [n.dataset.token!, props.map((p) => tidy(style.getPropertyValue(p))).join(", ")];
             }),
         ),
       );
@@ -95,7 +95,7 @@ export function Radius() {
           </Card.Footer>
         </Card>
         <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt class="text-muted">Card radius · padding (inset)</dt>
+          <dt class="text-muted">Card radius and padding (inset)</dt>
           <dd class="m-0">{value("outer")}</dd>
           <dt class="text-muted">Inner radius</dt>
           <dd class="m-0">

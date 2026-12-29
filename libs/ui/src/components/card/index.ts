@@ -1,12 +1,15 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/card/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof CardX>` → the default-element prop types (`CardRootDivProps`, …; `Parameters<…>[0]`
-// of a generic part resolves `E` to its whole constraint); `@heroui/styles` → vendored `styles/`.
-import type { CardContentDivProps, CardDescriptionPProps, CardFooterDivProps, CardHeaderDivProps, CardRootDivProps, CardTitleH3Props } from "./card.tsx";
+import type {
+  CardContentDivProps,
+  CardDescriptionPProps,
+  CardFooterDivProps,
+  CardHeaderDivProps,
+  CardRootDivProps,
+  CardTitleH3Props,
+} from "./card.tsx";
 import { CardContent, CardDescription, CardFooter, CardHeader, CardRoot, CardTitle } from "./card.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A box for things that belong together, with title, content and a row of buttons. */
 export const Card = Object.assign(CardRoot, {
   Root: CardRoot,
   Header: CardHeader,
@@ -16,6 +19,7 @@ export const Card = Object.assign(CardRoot, {
   Footer: CardFooter,
 });
 
+/** The props of all parts by name, such as `Card["HeaderProps"]`. */
 export type Card = {
   Props: CardRootDivProps;
   RootProps: CardRootDivProps;
@@ -26,9 +30,6 @@ export type Card = {
   FooterProps: CardFooterDivProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { CardRoot, CardHeader, CardTitle, CardDescription, CardContent, CardFooter };
 
 export type {
@@ -41,9 +42,6 @@ export type {
   CardFooterProps,
 } from "./card.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { cardVariants } from "../../../styles/src/components/card/index.ts";
 
 export type { CardVariants } from "../../../styles/src/components/card/index.ts";

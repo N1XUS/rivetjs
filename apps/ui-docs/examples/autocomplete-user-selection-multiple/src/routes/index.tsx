@@ -5,17 +5,14 @@ import { Autocomplete } from "@rivetjs/ui/autocomplete";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Description } from "@rivetjs/ui/description";
 import { EmptyState } from "@rivetjs/ui/empty-state";
-import { selectedKeys as keysOf, type Key } from "@rivetjs/cdk/select";
+import type { Key } from "@rivetjs/cdk/select";
 import { Label } from "@rivetjs/ui/label";
 import { ListBox } from "@rivetjs/ui/list-box";
 import { SearchField } from "@rivetjs/ui/search-field";
-import { Tag } from "@rivetjs/ui/tag";
-import { TagGroup } from "@rivetjs/ui/tag-group";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
-import avatarOrangeImage from "../assets/avatar-orange.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
-import avatarRedImage from "../assets/avatar-red.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
+import omarPhoto from "../assets/avatar-person-3.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
+import larsPhoto from "../assets/avatar-person-16.jpg?image";
 
 export const head = { title: "Autocomplete: User Selection Multiple" };
 
@@ -25,84 +22,55 @@ const { contains } = createFilter({ sensitivity: "base" });
 export function UserSelectionMultiple() {
   const users = [
     {
-      avatarUrl: avatarBlueImage.src,
-      email: "bob@acme.com",
-      fallback: "B",
+      avatarUrl: larsPhoto.src,
+      email: "bob@example.com",
       id: "1",
       name: "Bob",
     },
     {
-      avatarUrl: avatarGreenImage.src,
-      email: "fred@acme.com",
-      fallback: "F",
+      email: "fred@example.com",
       id: "2",
       name: "Fred",
     },
     {
-      avatarUrl: avatarPurpleImage.src,
-      email: "martha@acme.com",
-      fallback: "M",
+      avatarUrl: marthaPhoto.src,
+      email: "martha@example.com",
       id: "3",
       name: "Martha",
     },
     {
-      avatarUrl: avatarRedImage.src,
-      email: "john@acme.com",
-      fallback: "J",
+      avatarUrl: omarPhoto.src,
+      email: "omar@example.com",
       id: "4",
-      name: "John",
+      name: "Omar",
     },
     {
-      avatarUrl: avatarOrangeImage.src,
-      email: "jane@acme.com",
-      fallback: "J",
+      avatarUrl: nadiaPhoto.src,
+      email: "nadia@example.com",
       id: "5",
-      name: "Jane",
+      name: "Nadia",
     },
   ];
 
   const selectedKeys = signal<readonly Key[]>([]);
-
-  const onRemoveTags = (keys: Set<Key>) => {
-    selectedKeys.update((prev) => prev.filter((key) => !keys.has(key)));
-  };
 
   return (
     <Autocomplete class="w-[256px]" defaultValue={["1", "2"]} placeholder="Select your teammates" selectionMode="multiple" value={selectedKeys}>
       <Label>Users</Label>
       <Autocomplete.Trigger>
         <Autocomplete.Value>
-          {({ defaultChildren, isPlaceholder, state }) => {
-            if (isPlaceholder() || keysOf(state).length === 0) {
-              return defaultChildren;
-            }
-
-            const selectedItemsKeys = keysOf(state);
-
-            return (
-              <TagGroup size="sm" onRemove={onRemoveTags}>
-                <TagGroup.List>
-                  {selectedItemsKeys.map((selectedItemKey) => {
-                    const selectedItem = users.find((user) => user.id === selectedItemKey);
-
-                    if (!selectedItem) {
-                      return null;
-                    }
-
-                    return (
-                      <Tag id={selectedItem.id}>
-                        <Avatar class="size-4" size="sm">
-                          <Avatar.Image src={selectedItem.avatarUrl} />
-                          <Avatar.Fallback>{selectedItem.fallback}</Avatar.Fallback>
-                        </Avatar>
-                        <span>{selectedItem.name}</span>
-                      </Tag>
-                    );
-                  })}
-                </TagGroup.List>
-              </TagGroup>
-            );
-          }}
+          <Autocomplete.Tags>
+            {(tag) => (
+              <Autocomplete.Tag>
+                <Avatar class="-ms-1 size-5" size="sm">
+                  <Avatar.Image src={users.find((user) => user.id === tag.key)?.avatarUrl} />
+                  <Avatar.Fallback name={tag.text()} />
+                </Avatar>
+                <Autocomplete.TagText />
+                <Autocomplete.TagRemove />
+              </Autocomplete.Tag>
+            )}
+          </Autocomplete.Tags>
         </Autocomplete.Value>
         <Autocomplete.ClearButton />
         <Autocomplete.Indicator />
@@ -112,7 +80,7 @@ export function UserSelectionMultiple() {
           <SearchField autoFocus aria-label="Search users" name="search" variant="secondary">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search users..." />
+              <SearchField.Input placeholder="Search" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>
@@ -121,7 +89,7 @@ export function UserSelectionMultiple() {
               <ListBox.Item id={user.id} textValue={user.name}>
                 <Avatar size="sm">
                   <Avatar.Image src={user.avatarUrl} />
-                  <Avatar.Fallback>{user.fallback}</Avatar.Fallback>
+                  <Avatar.Fallback name={user.name} />
                 </Avatar>
                 <div class="flex flex-col">
                   <Label>{user.name}</Label>

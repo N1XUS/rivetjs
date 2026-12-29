@@ -25,28 +25,19 @@ export function CustomPortal() {
       >
         <PortalProvider container="#alert-dialog-portal-container">
           <AlertDialog>
-            <Button>Open Alert Dialog</Button>
+            <Button>Open alert dialog</Button>
             <AlertDialog.Backdrop class="h-full">
               <AlertDialog.Container class="h-full max-h-full">
                 <AlertDialog.Dialog class="h-full max-h-full sm:max-w-md">
                   <AlertDialog.CloseTrigger />
                   <AlertDialog.Header>
                     <AlertDialog.Icon status="accent" />
-                    <AlertDialog.Heading>Custom Portal</AlertDialog.Heading>
+                    <AlertDialog.Heading>Custom portal</AlertDialog.Heading>
                   </AlertDialog.Header>
                   <AlertDialog.Body>
-                    <p class="text-sm text-muted">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                    </p>
-                    <p class="text-sm text-muted">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                    </p>
-                    <p class="text-sm text-muted">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                    </p>
+                    <p class="text-sm text-muted">This dialog is drawn inside the box around it, not at the end of the page.</p>
+                    <p class="text-sm text-muted">It covers and dims only that box. The rest of the page stays as it is.</p>
+                    <p class="text-sm text-muted">Use it for a preview, a phone frame, or a panel with its own dialogs.</p>
                   </AlertDialog.Body>
                   <AlertDialog.Footer>
                     <Button slot="close" variant="tertiary">

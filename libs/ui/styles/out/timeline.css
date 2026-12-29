@@ -71,7 +71,16 @@
 
   .timeline__item[data-status="muted"], .timeline__marker[data-status="muted"] {
     --timeline-tone: var(--separator);
-    --timeline-tone-soft: var(--default-soft);
+    --timeline-tone-soft: var(--default-soft, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .timeline__item[data-status="muted"], .timeline__marker[data-status="muted"] {
+      --timeline-tone-soft: var(--default-soft, color-mix(in oklab, var(--default) 50%, transparent));
+    }
+  }
+
+  .timeline__item[data-status="muted"], .timeline__marker[data-status="muted"] {
     --timeline-tone-foreground: var(--muted);
   }
 

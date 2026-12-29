@@ -8,7 +8,7 @@ export const head = { title: "PressableFeedback: With Highlight" };
 
 // #region demo
 export function WithHighlight() {
-  const opened = signal("None");
+  const opened = signal("");
   const rows = [
     { id: "pf-row-account", title: "Account", text: "Name, email, photo", icon: UserRound },
     { id: "pf-row-notifications", title: "Notifications", text: "Email and push", icon: Bell },
@@ -29,8 +29,8 @@ export function WithHighlight() {
           </PressableFeedback>
         ))}
       </div>
-      <p id="pf-with-highlight-status" class="text-sm text-muted">
-        Opened: {opened()}
+      <p id="pf-with-highlight-status" class="min-h-5 text-sm text-muted">
+        {opened() && `Opened: ${opened()}`}
       </p>
     </div>
   );

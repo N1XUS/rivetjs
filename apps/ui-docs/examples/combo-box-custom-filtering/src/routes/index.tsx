@@ -27,7 +27,7 @@ export function CustomFiltering() {
     >
       <Label>Animal (custom filter)</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

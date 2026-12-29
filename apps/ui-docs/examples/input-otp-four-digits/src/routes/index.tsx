@@ -8,8 +8,8 @@ export const head = { title: "InputOTP: Four Digits" };
 export function FourDigits() {
   return (
     <div class="flex w-[280px] flex-col gap-2">
-      <Label>Enter PIN</Label>
-      <InputOTP maxLength={4}>
+      <Label for="code">Enter the PIN</Label>
+      <InputOTP id="code" maxLength={4}>
         <InputOTP.Group>
           <InputOTP.Slot index={0} />
           <InputOTP.Slot index={1} />

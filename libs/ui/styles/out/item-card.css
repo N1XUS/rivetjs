@@ -43,40 +43,55 @@
   }
 
   .item-card:is(a, button, [data-pressable]):focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .item-card--default {
     background-color: var(--surface);
     --tw-shadow: var(--surface-shadow);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
   }
 
-  .item-card--default:is(a, button, [data-pressable]):hover {
-    background-color: var(--surface-hover);
+  @media (hover: hover) {
+    .item-card--default:is(a, button, [data-pressable]):hover {
+      background-color: var(--surface-hover);
+    }
   }
 
   .item-card--secondary {
     background-color: var(--surface-secondary);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
   }
 
-  .item-card--secondary:is(a, button, [data-pressable]):hover {
-    background-color: var(--default);
+  @media (hover: hover) {
+    .item-card--secondary:is(a, button, [data-pressable]):hover {
+      background-color: var(--default);
+    }
   }
 
   .item-card--tertiary {
     background-color: var(--surface-tertiary);
+    --default: var(--default-on-tertiary);
+    --default-muted-step: 9%;
+    --ground-white: initial;
   }
 
-  .item-card--tertiary:is(a, button, [data-pressable]):hover {
-    background-color: var(--default-hover);
+  @media (hover: hover) {
+    .item-card--tertiary:is(a, button, [data-pressable]):hover {
+      background-color: var(--default-hover, var(--default));
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .item-card--tertiary:is(a, button, [data-pressable]):hover {
+        background-color: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+      }
+    }
   }
 
   .item-card--outline {
@@ -86,16 +101,32 @@
     background-color: #0000;
   }
 
-  .item-card--outline:is(a, button, [data-pressable]):hover {
-    background-color: var(--default-soft);
+  @media (hover: hover) {
+    .item-card--outline:is(a, button, [data-pressable]):hover {
+      background-color: var(--default-soft, var(--default));
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .item-card--outline:is(a, button, [data-pressable]):hover {
+        background-color: var(--default-soft, color-mix(in oklab, var(--default) 50%, transparent));
+      }
+    }
   }
 
   .item-card--transparent {
     background-color: #0000;
   }
 
-  .item-card--transparent:is(a, button, [data-pressable]):hover {
-    background-color: var(--default-soft);
+  @media (hover: hover) {
+    .item-card--transparent:is(a, button, [data-pressable]):hover {
+      background-color: var(--default-soft, var(--default));
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .item-card--transparent:is(a, button, [data-pressable]):hover {
+        background-color: var(--default-soft, color-mix(in oklab, var(--default) 50%, transparent));
+      }
+    }
   }
 
   .item-card__icon {
@@ -103,6 +134,8 @@
     height: calc(var(--spacing, .25rem) * 10);
     background-color: var(--default);
     color: var(--foreground);
+    --tw-shadow: var(--track-shadow, 0 0 #0000);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     border-radius: max(var(--radius-sm), calc(var(--item-card-radius) - var(--item-card-padding)));
     flex-shrink: 0;
     justify-content: center;
@@ -175,23 +208,10 @@
   syntax: "*";
   inherits: false
 }
-@property --tw-ring-shadow {
+@property --tw-shadow {
   syntax: "*";
   inherits: false;
   initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
 }
 @property --tw-inset-shadow {
   syntax: "*";
@@ -208,20 +228,10 @@
   inherits: false;
   initial-value: 0 0 #0000;
 }
-@property --tw-shadow {
+@property --tw-ring-shadow {
   syntax: "*";
   inherits: false;
   initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-outline-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
 }
 @property --tw-border-style {
   syntax: "*";

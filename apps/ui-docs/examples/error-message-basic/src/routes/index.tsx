@@ -17,7 +17,7 @@ export function ErrorMessageBasic() {
 
   return (
     <TagGroup selectedKeys={selected} selectionMode="multiple">
-      <Label>Required Categories</Label>
+      <Label>Required categories</Label>
       <TagGroup.List>
         <Tag id="news">News</Tag>
         <Tag id="travel">Travel</Tag>
@@ -25,7 +25,7 @@ export function ErrorMessageBasic() {
         <Tag id="shopping">Shopping</Tag>
       </TagGroup.List>
       <Description>Select at least one category</Description>
-      <ErrorMessage>{isInvalid() ? "Please select at least one category" : null}</ErrorMessage>
+      <ErrorMessage>{isInvalid() ? "Select at least one category" : null}</ErrorMessage>
     </TagGroup>
   );
 }

@@ -1,0 +1,148 @@
+/* -------------------------------------------------------------------------------------------------
+ * The map of WateringZones and RoverMap: a home and its garden from one side
+ * Block: home-map; elements: __picture (first picture, SVG) > (__floor, __side, __body, __wall, __glass, __cap), __canvas, __top (over the buttons), __part > __part-name, __marker
+ * State: [data-live] the canvas draws; on __part [aria-pressed], [data-away]; on __marker [data-away]
+ * The component around it says --home-plan-accent and --home-plan-lost. Colors of yours: --home-plan-card, -floor, -walls, -furniture, -grass, -leaf, -soil, -water, -accent, -lost
+ * -----------------------------------------------------------------------------------------------*/
+
+.home-map {
+  @apply relative w-full select-none no-highlight;
+
+  /* What the canvas works with when nothing is given. */
+  --home-map-floor: var(--home-plan-floor, #fff);
+  --home-map-walls: var(--home-plan-walls, #d3d3d9);
+  --home-map-furniture: var(--home-plan-furniture, #e2e2e7);
+  --home-map-edge: #000;
+
+  touch-action: manipulation;
+
+  .dark &,
+  [data-theme="dark"] & {
+    --home-map-floor: var(--home-plan-floor, #34343a);
+    --home-map-walls: var(--home-plan-walls, #4a4a54);
+    --home-map-furniture: var(--home-plan-furniture, #53535d);
+    --home-map-edge: #aaa;
+  }
+}
+
+.home-map__canvas,
+.home-map__picture {
+  @apply absolute inset-0 block size-full;
+}
+
+/* Over the buttons: a robot is never hidden by a name. */
+.home-map__top {
+  @apply pointer-events-none;
+
+  z-index: 2;
+}
+
+.home-map__picture {
+  [data-live] > & {
+    display: none;
+  }
+
+  [style*="--light"] {
+    fill: var(--light);
+  }
+
+  .dark & [style*="--light"],
+  [data-theme="dark"] & [style*="--light"] {
+    fill: var(--dark);
+  }
+
+  [data-line] {
+    fill: none;
+    stroke: var(--light);
+  }
+
+  .dark & [data-line],
+  [data-theme="dark"] & [data-line] {
+    fill: none;
+    stroke: var(--dark);
+  }
+}
+
+.home-map__floor {
+  fill: var(--home-map-floor);
+}
+
+.home-map__wall {
+  fill: var(--home-map-walls);
+}
+
+.home-map__glass {
+  fill: color-mix(in srgb, #5b9cf0 35%, var(--home-map-floor));
+}
+
+.home-map__side {
+  fill: color-mix(in srgb, var(--home-map-furniture) 88%, #000);
+}
+
+.home-map__body {
+  fill: var(--home-map-furniture);
+}
+
+.home-map__cap {
+  fill: color-mix(in srgb, var(--home-map-walls) 62%, var(--home-map-edge));
+}
+
+/* A part of the map to press. The ground of the room or the zone is pressed as well: this is what keys and assistive technology get. */
+.home-map__part {
+  @apply absolute grid cursor-(--cursor-interactive) place-items-center rounded-full outline-none;
+
+  min-width: 44px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--foreground);
+  transform: translate(-50%, -50%);
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    visibility var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+
+  &:focus-visible .home-map__part-name {
+    @apply status-focused;
+  }
+
+  &[data-away] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Something of the app at a place of the plan. */
+.home-map__marker {
+  @apply absolute;
+
+  transform: translate(-50%, -50%);
+
+  &[data-away] {
+    visibility: hidden;
+  }
+}
+
+.home-map__part-name {
+  @apply flex items-center rounded-full whitespace-nowrap;
+
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 9px;
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  [aria-pressed="true"] > & {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}

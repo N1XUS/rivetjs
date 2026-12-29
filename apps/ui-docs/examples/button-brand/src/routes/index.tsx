@@ -10,14 +10,14 @@ export function Brand() {
   return (
     <div class="flex flex-wrap items-center gap-3">
       <Button variant="brand" size="sm">
-        Get started
+        Book a table
       </Button>
       <Button variant="brand">
-        Get started
+        Book a table
         <Icon icon={ArrowRight} />
       </Button>
       <Button variant="brand" size="lg">
-        Get started
+        Book a table
       </Button>
       <Button variant="brand" isDisabled>
         Disabled

@@ -14,15 +14,24 @@
   .surface--default {
     background-color: var(--surface);
     color: var(--surface-foreground);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
   }
 
   .surface--secondary {
     background-color: var(--surface-secondary);
     color: var(--surface-secondary-foreground);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
   }
 
   .surface--tertiary {
     background-color: var(--surface-tertiary);
     color: var(--surface-tertiary-foreground);
+    --default: var(--default-on-tertiary);
+    --default-muted-step: 9%;
+    --ground-white: initial;
   }
 }

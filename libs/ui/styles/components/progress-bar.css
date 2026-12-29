@@ -36,17 +36,36 @@
     @apply h-2;
   }
 
+  /* As wide as the track and shifted out by the missing share: a `translate` runs off the main thread, a width does not. */
   .progress-bar__fill {
-    @apply absolute start-0 top-0 h-full rounded-sm;
+    @apply absolute start-0 top-0 size-full rounded-sm;
 
+    --progress-bar-dir: 1;
+    translate: calc((var(--progress-bar-value, 0) - 100) * 1% * var(--progress-bar-dir));
     background-color: var(--progress-bar-fill);
 
-    /**
-     * Transitions
-     * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-     */
-    transition: width var(--motion-indicator-duration) var(--motion-indicator-ease);
+    @variant rtl {
+      --progress-bar-dir: -1;
+    }
+
+    /* A value moves by script (cdk `progressMotion`), so that the number counts on the same clock. */
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
     @apply motion-reduce:transition-none;
+
+    /* The value got known: the piece that ran goes to the start. The fill is the window that ends at the value, this is its paint. */
+    &[data-settling] {
+      overflow: hidden;
+      /* Paints nothing (there is no text in it) and keeps its colour: a colour taken away would fade in again at the end. */
+      background-clip: text;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--progress-paint);
+      }
+    }
   }
 
   /* Indeterminate state - when no aria-valuenow is set */
@@ -54,10 +73,16 @@
     .progress-bar__fill {
       @apply w-2/5;
 
+      translate: none;
       animation: progress-bar-indeterminate 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 
       @apply motion-reduce:animate-none;
     }
+  }
+
+  /* It stopped before its end, whatever colour it has */
+  &[data-failed="true"] {
+    --progress-bar-fill: var(--danger);
   }
 
   /* Disabled state */

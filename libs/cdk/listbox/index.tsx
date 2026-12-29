@@ -45,6 +45,8 @@ import {
   type CollectionInput,
   type SectionProps,
 } from "../collections/components.tsx";
+import type { RowsChange } from "../list-motion/index.ts";
+import type { RowMark } from "../row-mark/index.ts";
 import { createListState, type ListProps, type ListState } from "../collections/list-state.ts";
 import type { Collection as ICollection, Key, Node, Orientation, SelectionBehavior, SelectionMode } from "../collections/types.ts";
 import { HeaderContext, Header } from "../header/index.tsx";
@@ -147,6 +149,13 @@ export interface ListBoxProps<T = object>
   /** The CSS class of the element (a function of the render props). @default "rv-ListBox" */
   class?: StyleRenderProps<ListBoxRenderProps>["class"];
   style?: StyleRenderProps<ListBoxRenderProps>["style"];
+  /**
+   * Rivet: called right before the elements of the options change (items, a filter). Hand it to `before` of `attachListMotion`
+   * (`@rivetjs/cdk/list-motion`, a grid: `attachWrapMotion` of `/wrap`) and the options move to their new places.
+   */
+  beforeRowsChange?: ((change: RowsChange) => void) | undefined;
+  /** Rivet: one mark under the pointer that glides from option to option: `attachRowMark` of `@rivetjs/cdk/row-mark`. Its look is the styles'. */
+  rowMark?: RowMark | undefined;
 }
 
 /** RAC `ListBoxContext`: props for the ListBox inside a component (Select, ComboBox, Autocomplete…), optionally per slot. */
@@ -389,6 +398,33 @@ function ListBoxInner<T>(input: ListBoxInnerInput<T>) {
   };
   const scrolled = virtualScroll ? virtualScrolled : onScroll;
   const sharedElements: SharedElementScope = {};
+  const rowMark = props.rowMark;
+  if (rowMark)
+    clientEffect(
+      () => {
+        const el = root();
+        if (!el) return;
+        const mark = untrack(() => rowMark(el));
+        return () => mark.destroy();
+      },
+      { when: "interaction" },
+    );
+  const beforeRowsChange = props.beforeRowsChange;
+  // The order of a virtualized list: its options are not all in the page.
+  let rendered: ICollection<Node<unknown>> | undefined;
+  const beforeRows = beforeRowsChange
+    ? (): void => {
+        const current = isVirtualized ? builtCollection() : undefined;
+        const last = rendered;
+        rendered = current;
+        const element = untrack(root);
+        if (!element) return;
+        if (!isVirtualized) untrack(() => beforeRowsChange({ rows: element }));
+        else if (last && element.firstElementChild)
+          untrack(() => beforeRowsChange({ rows: element.firstElementChild as HTMLElement, from: last, to: current! }));
+      }
+    : undefined;
+  data.beforeRows = beforeRows;
   if (props.render) {
     // The body is a compiled `<Provider>` binding (resumable, as Menu; the default path below uses the same one): a render
     // closure capturing an eager `provide()` chain's result cannot be serialized.
@@ -402,7 +438,7 @@ function ListBoxInner<T>(input: ListBoxInnerInput<T>) {
           [SharedElementContext, sharedElements],
         ]}
       >
-        {(customRenderer ?? DefaultCollectionRenderer).CollectionRoot({ collection, content, scrollRef: root, focusedKey }) as never}
+        {(customRenderer ?? DefaultCollectionRenderer).CollectionRoot({ collection, content, scrollRef: root, focusedKey, beforeRows }) as never}
       </Provider>
     );
     const attrs = {
@@ -594,7 +630,7 @@ function ListBoxInner<T>(input: ListBoxInnerInput<T>) {
           [SharedElementContext, sharedElements],
         ]}
       >
-        {(customRenderer ?? DefaultCollectionRenderer).CollectionRoot({ collection, content, scrollRef: root, focusedKey }) as never}
+        {(customRenderer ?? DefaultCollectionRenderer).CollectionRoot({ collection, content, scrollRef: root, focusedKey, beforeRows }) as never}
       </Provider>
       {renderEmptyState ? (
         <Show when={isEmpty}>
@@ -627,6 +663,7 @@ export interface ListBoxSectionProps<T = object>
 function ListBoxSectionInner<T>(props: ListBoxSectionProps<T>, ref: unknown, section: Node<T>, className = "rv-ListBoxSection") {
   const state = useContext(ListStateContext)!;
   const { CollectionBranch } = useContext(CollectionRendererContext);
+  const beforeRows = useContext(ListBoxDataContext)?.beforeRows;
   // RA useSlot: the heading id is kept while a Header consumes it. The children are built before the section's
   // attributes (below), so on the server a Header has already marked the id: `slotIdRef(heading, false)` writes
   // `aria-labelledby` only when the section has one (RAC's hydrated DOM; no IDREF to a missing element).
@@ -637,7 +674,9 @@ function ListBoxSectionInner<T>(props: ListBoxSectionProps<T>, ref: unknown, sec
   const style = props.style;
   const label = groupProps["aria-label"] as string | undefined;
   const collection = state.collection ? (state.collection as CollectionInput) : null;
-  const children = provide(HeaderContext, { ...headingProps, id: heading } as never, () => CollectionBranch({ collection, parent: section as Node<unknown> }));
+  const children = provide(HeaderContext, { ...headingProps, id: heading } as never, () =>
+    CollectionBranch({ collection, parent: section as Node<unknown>, beforeRows }),
+  );
   if (props.render) {
     const attrs = {
       ...dom,
@@ -744,7 +783,14 @@ export const ListBoxItem = /*#__PURE__*/ createLeafComponent(
     if (filter) {
       const itemText = item.textValue,
         itemValue = item.value;
-      const visible = () => filter(itemText, { key, type: "item", textValue: itemText, value: itemValue } as unknown as Node<unknown>);
+      let was: boolean | undefined;
+      const visible = () => {
+        const isThere = filter(itemText, { key, type: "item", textValue: itemText, value: itemValue } as unknown as Node<unknown>);
+        // The rows are asked for their places while they all still stand there.
+        if (was !== undefined && was !== isThere) data.beforeRows?.();
+        was = isThere;
+        return isThere;
+      };
       // Server: the option renders right away, inside the collection row's resume region (a function child runs
       // later, outside it: its bindings would outlive the row when filtering re-creates it; runtime gap).
       return <Show when={visible}>{typeof document === "undefined" ? (visible() ? option() : null) : option}</Show>;

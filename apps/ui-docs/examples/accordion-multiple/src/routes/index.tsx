@@ -10,57 +10,48 @@ export function Multiple() {
       <Accordion.Item>
         <Accordion.Heading>
           <Accordion.Trigger>
-            Getting Started
+            Hours
             <Accordion.Indicator />
           </Accordion.Trigger>
         </Accordion.Heading>
         <Accordion.Panel>
-          <Accordion.Body>
-            Learn the basics of Rivet UI and how to integrate it into your Rivet app. This section covers installation, setup, and your first component.
-          </Accordion.Body>
+          <Accordion.Body>Tuesday to Sunday from 10:00 to 18:00. On Thursday until 21:00.</Accordion.Body>
         </Accordion.Panel>
       </Accordion.Item>
 
       <Accordion.Item>
         <Accordion.Heading>
           <Accordion.Trigger>
-            Core Concepts
+            Tickets
             <Accordion.Indicator />
           </Accordion.Trigger>
         </Accordion.Heading>
         <Accordion.Panel>
-          <Accordion.Body>
-            Understand the fundamental concepts behind Rivet UI, including the compound component pattern, styling with Tailwind CSS, and accessibility
-            features.
-          </Accordion.Body>
+          <Accordion.Body>At the desk or online. Under 18 and over 65 the entrance is free.</Accordion.Body>
         </Accordion.Panel>
       </Accordion.Item>
 
       <Accordion.Item>
         <Accordion.Heading>
           <Accordion.Trigger>
-            Advanced Usage
+            Bags and coats
             <Accordion.Indicator />
           </Accordion.Trigger>
         </Accordion.Heading>
         <Accordion.Panel>
-          <Accordion.Body>
-            Explore advanced features like custom variants, theme customization, and integration with other libraries in your React ecosystem.
-          </Accordion.Body>
+          <Accordion.Body>Leave them in the lockers on the left. You need a one euro coin, and you get it back.</Accordion.Body>
         </Accordion.Panel>
       </Accordion.Item>
 
       <Accordion.Item>
         <Accordion.Heading>
           <Accordion.Trigger>
-            Best Practices
+            Children
             <Accordion.Indicator />
           </Accordion.Trigger>
         </Accordion.Heading>
         <Accordion.Panel>
-          <Accordion.Body>
-            Follow our recommended best practices for building performant, accessible, and maintainable applications with Rivet UI components.
-          </Accordion.Body>
+          <Accordion.Body>There is a drawing table on the second floor, and the café has high chairs.</Accordion.Body>
         </Accordion.Panel>
       </Accordion.Item>
     </Accordion>

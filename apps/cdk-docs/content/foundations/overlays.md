@@ -79,7 +79,7 @@ A `<Portal>` (see [Portal](portal.md)) with a `FocusScope restoreFocus contain={
 | --- | --- |
 | `Placement` | `bottom`, `top`, `left`, `right`, `start`, `end`, optionally followed by a cross side (`bottom start`, `top end`, `left top`, `end bottom`, …). |
 | `overlayPosition(props)` | React Aria `useOverlayPosition`. Returns `{ placement, triggerAnchorPoint, position, updatePosition(), dispose() }` (the first three are signals). |
-| props | `target`, `overlay` (elements or accessors, `ref()` works), `placement` (`"bottom"`), `offset` (`0`), `crossOffset` (`0`), `containerPadding` (`12`), `shouldFlip` (`true`), `boundaryElement` (`document.body`), `maxHeight`, `arrow`, `arrowSize`, `arrowBoundaryOffset` (`0`), `scroll`, `getTargetRect(target)`, `direction`, `zIndex` (`100000`; `null` writes none), `isOpen`, `shouldUpdatePosition` (`true`), `onClose`. |
+| props | `target`, `overlay` (elements or accessors, `ref()` works), `placement` (`"bottom"`), `offset` (`0`), `crossOffset` (`0`), `containerPadding` (`12`), `shouldFlip` (`true`: the side is kept while the content changes; `"always"`: chosen anew at every change), `shouldPush` (`false`), `boundaryElement` (`document.body`), `maxHeight`, `arrow`, `arrowSize`, `arrowBoundaryOffset` (`0`), `scroll`, `getTargetRect(target)`, `direction`, `zIndex` (`100000`; `null` writes none), `isOpen`, `shouldUpdatePosition` (`true`), `onClose`. |
 | `calculatePosition(opts)` | The pure geometry: `{ position, placement, maxHeight, arrowOffsetLeft, arrowOffsetTop, triggerAnchorPoint }`. |
 | `getRect(node, ignoreScale)` | Offset rectangle used by the engine. |
 | `compute(…)`, `position(floating, anchor, placement?)` | Deprecated (cdk 0.x). |

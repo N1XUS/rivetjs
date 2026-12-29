@@ -22,7 +22,7 @@ export function PlannerDemo() {
           Back to month
         </Button>
         <output id="nav">
-          {view()} · {String(date())}
+          {view()}, {String(date())}
         </output>
       </div>
       <Scheduler

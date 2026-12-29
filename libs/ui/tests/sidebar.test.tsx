@@ -1,254 +1,422 @@
-// DOM-target suite: `Sidebar` (Rivet addition: shadcn/ui Sidebar behaviour from `@rivetjs/cdk/sidebar`, HeroUI look) on
-// happy-dom: index exports + compound parts, HeroUI-style BEM classes on every part (wrapper / sidebar / container / gap / inner,
-// menu, menu-button sizes + outline, sub buttons, badge, action, skeleton, group parts, input, separator, trigger), `class`
-// merged, trigger toggles `data-state` expanded <-> collapsed with the default lucide PanelLeft icon + visually hidden label, controlled
-// `open` signal. Resumed behaviour (cookie, keyboard shortcut, mobile sheet, collapsed tooltips): `tests-components/sidebar.test.ts`.
-import { test } from "vitest";
+// DOM-target suite of `Sidebar` on happy-dom, inside an `AppLayout`: rows as links and buttons, the row of the page one is on, what
+// stands at the end of a row, a tree by `MenuTrigger` and by `MenuExpand` (signal both ways, accessor, disabled), guide lines, the stack
+// of pages, the group at the end, "More" for links on top. Icons, names beside them, the phone panel and the marks need a real layout:
+// `tests-components/sidebar*.test.ts`.
+import { afterEach, beforeEach, test } from "vitest";
 import assert from "node:assert/strict";
+import type { Content } from "@rivetjs/runtime/jsx-runtime";
+import type { SidebarMenuItemProps } from "../src/components/sidebar/index.ts";
 import { installOverlayDom } from "./install-overlay-dom.ts";
 
-installOverlayDom();
+const window = installOverlayDom();
 
-const { render } = await import("@rivetjs/runtime/testing");
+const { cleanup, render } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
-const { Sidebar, SidebarRoot, SidebarProvider, SidebarMenuButton, sidebarVariants, useSidebar } = await import("../src/components/sidebar/index.ts");
+const { AppLayout } = await import("../src/components/app-layout/index.ts");
+const parts = await import("../src/components/sidebar/index.ts");
+const { Sidebar, useSidebarPages } = parts;
+
+/** happy-dom lays nothing out: every element says it is as wide as a window. */
+Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 1280 });
 
 const flush = () => new Promise((r) => setTimeout(r, 20));
+const q = (sel: string) => document.querySelector(sel) as HTMLElement | null;
+const press = async (sel: string) => {
+  q(sel)!.click();
+  await flush();
+};
 
-const Fixture = (props: { open?: ReturnType<typeof signal<boolean>>; variant?: "sidebar" | "floating" | "inset" }) => (
-  <Sidebar.Provider open={props.open} class="custom-wrapper">
-    <Sidebar variant={props.variant} collapsible="icon" class="custom-panel">
-      <Sidebar.Header>
-        <Sidebar.Input placeholder="Search" />
-      </Sidebar.Header>
-      <Sidebar.Separator />
+/** A menu with these rows. */
+const Rows = (props: { children?: Content }) => (
+  <AppLayout>
+    <Sidebar>
       <Sidebar.Content>
-        <Sidebar.Group>
-          <Sidebar.GroupLabel>Application</Sidebar.GroupLabel>
-          <Sidebar.GroupAction aria-label="Add project">+</Sidebar.GroupAction>
-          <Sidebar.GroupContent>
-            <Sidebar.Menu>
-              <Sidebar.MenuItem>
-                <Sidebar.MenuButton id="home" isActive>
-                  <span>Home</span>
-                </Sidebar.MenuButton>
-                <Sidebar.MenuBadge>24</Sidebar.MenuBadge>
-                <Sidebar.MenuAction aria-label="More" showOnHover>
-                  ...
-                </Sidebar.MenuAction>
-              </Sidebar.MenuItem>
-              <Sidebar.MenuItem>
-                <Sidebar.MenuButton id="large" size="lg" variant="outline">
-                  <span>Large</span>
-                </Sidebar.MenuButton>
-                <Sidebar.MenuSub>
-                  <Sidebar.MenuSubItem>
-                    <Sidebar.MenuSubButton id="sub" href="#sub" size="sm">
-                      Sub
-                    </Sidebar.MenuSubButton>
-                  </Sidebar.MenuSubItem>
-                </Sidebar.MenuSub>
-              </Sidebar.MenuItem>
-              <Sidebar.MenuItem>
-                <Sidebar.MenuSkeleton showIcon />
-              </Sidebar.MenuItem>
-            </Sidebar.Menu>
-          </Sidebar.GroupContent>
-        </Sidebar.Group>
+        <Sidebar.Menu>{props.children}</Sidebar.Menu>
       </Sidebar.Content>
-      <Sidebar.Footer>Footer</Sidebar.Footer>
-      <Sidebar.Rail />
     </Sidebar>
-    <Sidebar.Inset>
-      <Sidebar.Trigger id="trigger" />
-    </Sidebar.Inset>
-  </Sidebar.Provider>
+  </AppLayout>
 );
 
-const q = (root: ParentNode, selector: string) => root.querySelector(selector) as HTMLElement;
-const cls = (root: ParentNode, slot: string) => q(root, `[data-slot="${slot}"]`)?.className ?? "";
-
-test("sidebar: index exports", () => {
-  assert.equal(Sidebar, SidebarRoot);
-  assert.equal(Sidebar.Root, SidebarRoot);
-  assert.equal(Sidebar.Provider, SidebarProvider);
-  assert.equal(Sidebar.MenuButton, SidebarMenuButton);
-  assert.equal(typeof useSidebar, "function");
-  assert.equal(sidebarVariants().root(), "sidebar");
-  assert.equal(sidebarVariants().wrapper(), "sidebar-wrapper");
-  assert.equal(sidebarVariants({ size: "lg" }).menuButton(), "sidebar__menu-button sidebar__menu-button--lg");
-  assert.equal(sidebarVariants({ variant: "outline" }).menuButton(), "sidebar__menu-button sidebar__menu-button--outline");
+/** A test that failed half way leaves its layout, and that one would hear the keys of the next test. */
+afterEach(() => cleanup());
+beforeEach(() => {
+  document.body.innerHTML = "";
 });
 
-test("sidebar: HeroUI-style classes on every part, class merged", async () => {
-  const r = render(() => <Fixture />);
-  await flush();
-  const c = r.container;
-  assert.match(cls(c, "sidebar-wrapper"), /^sidebar-wrapper custom-wrapper/);
-  const root = q(c, '[data-slot="sidebar"]');
-  assert.match(root.className, /^sidebar\b/);
-  assert.equal(root.getAttribute("data-state"), "expanded");
-  assert.equal(root.getAttribute("data-collapsible"), "");
-  assert.equal(root.getAttribute("data-variant"), "sidebar");
-  assert.match(cls(c, "sidebar-gap"), /sidebar__gap/);
-  assert.match(cls(c, "sidebar-container"), /^sidebar__container custom-panel/);
-  assert.match(cls(c, "sidebar-inner"), /sidebar__inner/);
-  assert.match(cls(c, "sidebar-header"), /sidebar__header/);
-  assert.match(cls(c, "sidebar-input"), /sidebar__input/);
-  assert.match(cls(c, "sidebar-input"), /\binput\b/);
-  assert.match(cls(c, "sidebar-separator"), /sidebar__separator/);
-  assert.match(cls(c, "sidebar-content"), /sidebar__content/);
-  assert.match(cls(c, "sidebar-group"), /sidebar__group/);
-  assert.match(cls(c, "sidebar-group-label"), /sidebar__group-label/);
-  assert.match(cls(c, "sidebar-group-action"), /sidebar__group-action/);
-  assert.match(cls(c, "sidebar-group-content"), /sidebar__group-content/);
-  assert.match(cls(c, "sidebar-menu"), /sidebar__menu/);
-  assert.match(cls(c, "sidebar-menu-item"), /sidebar__menu-item/);
-  assert.match(cls(c, "sidebar-menu-badge"), /sidebar__menu-badge/);
-  assert.match(cls(c, "sidebar-menu-action"), /sidebar__menu-action/);
-  assert.match(cls(c, "sidebar-menu-sub"), /sidebar__menu-sub/);
-  assert.match(cls(c, "sidebar-menu-sub-item"), /sidebar__menu-sub-item/);
-  assert.match(cls(c, "sidebar-menu-skeleton"), /sidebar__menu-skeleton/);
-  assert.match(cls(c, "sidebar-footer"), /sidebar__footer/);
-  assert.match(cls(c, "sidebar-rail"), /sidebar__rail/);
-  assert.match(cls(c, "sidebar-inset"), /sidebar__inset/);
-
-  const home = q(c, "#home");
-  assert.equal(home.className, "sidebar__menu-button");
-  assert.equal(home.getAttribute("data-active"), "true");
-  assert.equal(home.getAttribute("data-size"), "default");
-  const large = q(c, "#large");
-  assert.equal(large.className, "sidebar__menu-button sidebar__menu-button--lg sidebar__menu-button--outline");
-  assert.equal(large.getAttribute("data-size"), "lg");
-  assert.equal(large.getAttribute("data-active"), null);
-  const sub = q(c, "#sub");
-  assert.equal(sub.tagName, "A");
-  assert.match(sub.className, /sidebar__menu-sub-button sidebar__menu-sub-button--sm/);
-  r.unmount();
-});
-
-test("sidebar: trigger toggles expanded <-> collapsed; default PanelLeft icon + visually hidden label", async () => {
-  const r = render(() => <Fixture variant="floating" />);
-  await flush();
-  const c = r.container;
-  const trigger = q(c, "#trigger");
-  assert.match(trigger.className, /sidebar__trigger/);
-  assert.ok(trigger.querySelector('svg[data-slot="sidebar-trigger-icon"]'));
-  const label = q(trigger, "span");
-  assert.equal(label.textContent, "Toggle Sidebar");
-  assert.equal(label.style.position, "absolute");
-  assert.equal(label.style.width, "1px");
-  const root = q(c, '[data-slot="sidebar"]');
-  assert.equal(root.getAttribute("data-variant"), "floating");
-  trigger.click();
-  await flush();
-  assert.equal(root.getAttribute("data-state"), "collapsed");
-  assert.equal(root.getAttribute("data-collapsible"), "icon");
-  trigger.click();
-  await flush();
-  assert.equal(root.getAttribute("data-state"), "expanded");
-  r.unmount();
-});
-
-test("sidebar: controlled open signal both ways", async () => {
-  const open = signal(true);
-  const r = render(() => <Fixture open={open} />);
-  await flush();
-  const root = q(r.container, '[data-slot="sidebar"]');
-  open.set(false);
-  await flush();
-  assert.equal(root.getAttribute("data-state"), "collapsed");
-  q(r.container, "#trigger").click();
-  await flush();
-  assert.equal(open(), true);
-  assert.equal(root.getAttribute("data-state"), "expanded");
-  r.unmount();
-});
-
-test("sidebar: collapsible none renders the static panel with the root class", async () => {
+test("sidebar: every region is in the menu, in the order it was written, with the class of the app", () => {
   const r = render(() => (
-    <Sidebar.Provider>
-      <Sidebar collapsible="none" class="w-64">
-        <Sidebar.Content>x</Sidebar.Content>
-      </Sidebar>
-    </Sidebar.Provider>
-  ));
-  await flush();
-  const root = q(r.container, '[data-slot="sidebar"]');
-  assert.equal(root.className, "sidebar w-64");
-  assert.equal(r.container.querySelector('[data-slot="sidebar-container"]'), null);
-  r.unmount();
-});
-
-test("sidebar extensions: tree trigger / indicator / sub panel, actions, chip, pages, guide lines", async () => {
-  const r = render(() => (
-    <Sidebar.Provider>
-      <Sidebar>
-        <Sidebar.Content>
-          <Sidebar.Pages>
-            <Sidebar.Page value="main">
-              <Sidebar.Menu showGuideLines="hover">
-                <Sidebar.MenuItem id="tree" defaultExpanded>
-                  <Sidebar.MenuTrigger id="tree-trigger">
-                    <span>Projects</span>
-                    <Sidebar.MenuIndicator />
-                  </Sidebar.MenuTrigger>
-                  <Sidebar.MenuSub>
-                    <Sidebar.MenuSubItem>
-                      <Sidebar.MenuSubButton href="#a" isCurrent>
-                        A
-                      </Sidebar.MenuSubButton>
-                    </Sidebar.MenuSubItem>
-                  </Sidebar.MenuSub>
-                </Sidebar.MenuItem>
+    <AppLayout>
+      <Sidebar id="menu" class="own-menu">
+        <Sidebar.Header class="own-header">
+          <Sidebar.Input placeholder="Search" aria-label="Search" />
+        </Sidebar.Header>
+        <Sidebar.Separator />
+        <Sidebar.Content class="own-content">
+          <Sidebar.Group>
+            <Sidebar.GroupLabel>Projects</Sidebar.GroupLabel>
+            <Sidebar.GroupAction aria-label="Add project">+</Sidebar.GroupAction>
+            <Sidebar.GroupContent>
+              <Sidebar.Menu>
                 <Sidebar.MenuItem>
-                  <Sidebar.MenuButton>Inbox</Sidebar.MenuButton>
-                  <Sidebar.MenuChip id="chip" color="success">
-                    New
-                  </Sidebar.MenuChip>
-                </Sidebar.MenuItem>
-                <Sidebar.MenuItem>
-                  <Sidebar.MenuButton>Item</Sidebar.MenuButton>
-                  <Sidebar.MenuActions id="actions" showOnHover>
-                    <Sidebar.MenuAction aria-label="Edit">e</Sidebar.MenuAction>
-                    <Sidebar.MenuAction aria-label="Delete">d</Sidebar.MenuAction>
-                  </Sidebar.MenuActions>
+                  <Sidebar.MenuSkeleton showIcon width="40%" />
                 </Sidebar.MenuItem>
               </Sidebar.Menu>
+            </Sidebar.GroupContent>
+          </Sidebar.Group>
+        </Sidebar.Content>
+        <Sidebar.Footer class="own-footer">Ada</Sidebar.Footer>
+      </Sidebar>
+    </AppLayout>
+  ));
+  const menu = q("#menu")!;
+  assert.ok(menu.classList.contains("own-menu"));
+  const regions = [".own-header", "hr", ".own-content", ".own-footer"].map((sel) => menu.querySelector(sel)!);
+  assert.ok(regions.every(Boolean));
+  for (const [i, region] of regions.slice(1).entries())
+    assert.ok(regions[i]!.compareDocumentPosition(region) & window.Node.DOCUMENT_POSITION_FOLLOWING, `region ${i + 1} follows`);
+  assert.equal(menu.querySelector("nav"), regions[2]);
+  assert.equal(menu.querySelector("input")!.placeholder, "Search");
+  const group = menu.querySelector("[role=group]")!;
+  assert.match(group.textContent!, /Projects/);
+  assert.equal(group.querySelector("button")!.getAttribute("aria-label"), "Add project");
+  const bone = menu.querySelector("[data-slot=sidebar-menu-skeleton]")!;
+  assert.equal(bone.getAttribute("aria-hidden"), "true");
+  assert.equal(bone.children.length, 2, "a place for the icon and one for the words");
+  assert.equal((bone.children[1] as HTMLElement).style.width, "40%");
+  r.unmount();
+});
+
+test("sidebar: a row with an address is a link, one without a button, and a press reaches the app", async () => {
+  let pressed = 0;
+  const r = render(() => (
+    <Rows>
+      <Sidebar.MenuItem>
+        <Sidebar.MenuButton id="link" href="/home">
+          Home
+        </Sidebar.MenuButton>
+      </Sidebar.MenuItem>
+      <Sidebar.MenuItem>
+        <Sidebar.MenuButton id="button" size="lg" variant="outline" onPress={() => pressed++}>
+          Sync
+        </Sidebar.MenuButton>
+      </Sidebar.MenuItem>
+      <Sidebar.MenuItem>
+        <Sidebar.MenuButton id="outside" href="https://example.com">
+          Help
+        </Sidebar.MenuButton>
+      </Sidebar.MenuItem>
+      <Sidebar.MenuItem>
+        <Sidebar.MenuButton id="reload" href="/old" forceReload>
+          Old
+        </Sidebar.MenuButton>
+      </Sidebar.MenuItem>
+    </Rows>
+  ));
+  assert.equal(q("#link")!.tagName, "A");
+  assert.equal(q("#link")!.getAttribute("href"), "/home");
+  assert.equal(q("#link")!.getAttribute("data-size"), "default");
+  assert.equal(q("#button")!.tagName, "BUTTON");
+  assert.deepEqual([q("#button")!.getAttribute("data-size"), q("#button")!.getAttribute("data-variant")], ["lg", "outline"]);
+  assert.deepEqual([q("#outside")!.getAttribute("target"), q("#outside")!.getAttribute("rel")], ["_blank", "noopener noreferrer"]);
+  assert.ok(q("#reload")!.hasAttribute("data-rivet-reload"));
+  await press("#button");
+  assert.equal(pressed, 1);
+  r.unmount();
+});
+
+test("sidebar: the page one is on is said aloud and is live; isActive only marks the row", async () => {
+  const page = signal("home");
+  const r = render(() => (
+    <Rows>
+      <Sidebar.MenuItem>
+        <Sidebar.MenuButton id="home" href="/home" isCurrent={() => page() === "home"}>
+          Home
+        </Sidebar.MenuButton>
+      </Sidebar.MenuItem>
+      <Sidebar.MenuItem>
+        <Sidebar.MenuButton id="inbox" href="/inbox" isCurrent={page() === "inbox"}>
+          Inbox
+        </Sidebar.MenuButton>
+      </Sidebar.MenuItem>
+      <Sidebar.MenuItem>
+        <Sidebar.MenuButton id="tools" isActive>
+          Tools
+        </Sidebar.MenuButton>
+      </Sidebar.MenuItem>
+    </Rows>
+  ));
+  const current = () => [...document.querySelectorAll("[aria-current=page]")].map((row) => row.id);
+  assert.deepEqual(current(), ["home"]);
+  assert.ok(q("#tools")!.hasAttribute("data-active"));
+  page.set("inbox");
+  await flush();
+  assert.deepEqual(current(), ["inbox"]);
+  r.unmount();
+});
+
+test("sidebar: badge and actions stand beside the row, never in the link", () => {
+  const r = render(() => (
+    <Rows>
+      <Sidebar.MenuItem id="item">
+        <Sidebar.MenuButton id="row" href="/inbox">
+          <span>Inbox</span>
+          <Sidebar.MenuChip id="chip" color="success">
+            New
+          </Sidebar.MenuChip>
+        </Sidebar.MenuButton>
+        <Sidebar.MenuBadge id="badge" color="danger">
+          24
+        </Sidebar.MenuBadge>
+        <Sidebar.MenuActions id="actions" aria-label="Inbox actions">
+          <Sidebar.MenuAction aria-label="Edit">e</Sidebar.MenuAction>
+          <Sidebar.MenuAction aria-label="Delete" showOnHover>
+            d
+          </Sidebar.MenuAction>
+        </Sidebar.MenuActions>
+      </Sidebar.MenuItem>
+    </Rows>
+  ));
+  const row = q("#row")!;
+  assert.equal(row.querySelector("button, [data-slot=sidebar-menu-badge]"), null);
+  assert.equal(q("#badge")!.textContent, "24");
+  assert.equal(q("#badge")!.getAttribute("data-color"), "danger");
+  assert.match(q("#chip")!.className, /chip--success/);
+  assert.equal(q("#actions")!.getAttribute("role"), "group");
+  assert.deepEqual(
+    [...q("#actions")!.querySelectorAll("button")].map((button) => [button.getAttribute("aria-label"), button.hasAttribute("data-on-hover")]),
+    [
+      ["Edit", false],
+      ["Delete", true],
+    ],
+  );
+  r.unmount();
+});
+
+/** An item with one page below it. */
+const Tree = (props: SidebarMenuItemProps) => (
+  <Sidebar.MenuItem id="tree" {...props}>
+    <Sidebar.MenuTrigger id="tree-row">
+      <span>Projects</span>
+      <Sidebar.MenuIndicator id="arrow" />
+    </Sidebar.MenuTrigger>
+    <Sidebar.MenuSub>
+      <Sidebar.MenuSubItem>
+        <Sidebar.MenuSubButton id="page" href="/atlas" isCurrent>
+          Atlas
+        </Sidebar.MenuSubButton>
+      </Sidebar.MenuSubItem>
+    </Sidebar.MenuSub>
+  </Sidebar.MenuItem>
+);
+const treeState = () => [q("#tree")!.hasAttribute("data-open"), q("#tree-row")!.getAttribute("aria-expanded")];
+
+test("sidebar tree: a row folds and unfolds its pages", async () => {
+  const calls: boolean[] = [];
+  const r = render(() => (
+    <Rows>
+      <Tree defaultExpanded onExpandedChange={(isExpanded) => calls.push(isExpanded)} />
+    </Rows>
+  ));
+  assert.deepEqual(treeState(), [true, "true"], "open at first");
+  assert.ok(q("#arrow")!.querySelector("svg"), "our arrow");
+  assert.equal(q("#arrow")!.getAttribute("aria-hidden"), "true");
+  assert.equal(q("#page")!.getAttribute("aria-current"), "page");
+  await press("#tree-row");
+  assert.deepEqual(treeState(), [false, "false"], "folded");
+  await press("#tree-row");
+  assert.deepEqual(treeState(), [true, "true"], "unfolded");
+  assert.deepEqual(calls, [false, true]);
+  r.unmount();
+});
+
+test("sidebar tree: shut at first, follows a signal both ways, and an accessor only when the app says so", async () => {
+  const isExpanded = signal(false);
+  const r = render(() => (
+    <Rows>
+      <Tree isExpanded={isExpanded} />
+    </Rows>
+  ));
+  assert.deepEqual(treeState(), [false, "false"]);
+  isExpanded.set(true);
+  await flush();
+  assert.deepEqual(treeState(), [true, "true"]);
+  await press("#tree-row");
+  assert.equal(isExpanded(), false);
+  r.unmount();
+  const asked: boolean[] = [];
+  const o = render(() => (
+    <Rows>
+      <Tree isExpanded={() => isExpanded()} onExpandedChange={(next) => asked.push(next)} />
+    </Rows>
+  ));
+  await press("#tree-row");
+  assert.deepEqual(asked, [true]);
+  assert.deepEqual(treeState(), [false, "false"]);
+  o.unmount();
+});
+
+test("sidebar tree: a disabled item keeps its pages as they are", async () => {
+  const r = render(() => (
+    <Rows>
+      <Tree defaultExpanded isDisabled />
+    </Rows>
+  ));
+  assert.equal((q("#tree-row") as HTMLButtonElement).disabled, true);
+  await press("#tree-row");
+  assert.deepEqual(treeState(), [true, "true"]);
+  r.unmount();
+});
+
+test("sidebar tree: with MenuExpand the row leads to its page and the arrow unfolds the others", async () => {
+  const r = render(() => (
+    <Rows>
+      <Sidebar.MenuItem id="team" expandable>
+        <Sidebar.MenuButton id="team-row" href="#team">
+          Team
+        </Sidebar.MenuButton>
+        <Sidebar.MenuExpand id="team-arrow" />
+        <Sidebar.MenuSub>
+          <Sidebar.MenuSubItem>
+            <Sidebar.MenuSubButton href="#ada">Ada</Sidebar.MenuSubButton>
+          </Sidebar.MenuSubItem>
+        </Sidebar.MenuSub>
+      </Sidebar.MenuItem>
+    </Rows>
+  ));
+  const state = () => [q("#team")!.hasAttribute("data-open"), q("#team-arrow")!.getAttribute("aria-expanded")];
+  assert.equal(q("#team-arrow")!.tagName, "BUTTON");
+  assert.equal(q("#team-arrow")!.getAttribute("aria-label"), "Show pages");
+  assert.deepEqual(state(), [false, "false"]);
+  await press("#team-row");
+  assert.deepEqual(state(), [false, "false"], "the row is a link and nothing else");
+  await press("#team-arrow");
+  assert.deepEqual(state(), [true, "true"]);
+  r.unmount();
+});
+
+test("sidebar tree: pages that nobody may fold are there from the start", () => {
+  const r = render(() => (
+    <Rows>
+      <Sidebar.MenuItem id="fixed">
+        <Sidebar.MenuButton href="#a">A</Sidebar.MenuButton>
+        <Sidebar.MenuSub>
+          <Sidebar.MenuSubItem>
+            <Sidebar.MenuSubButton href="#b">B</Sidebar.MenuSubButton>
+          </Sidebar.MenuSubItem>
+        </Sidebar.MenuSub>
+      </Sidebar.MenuItem>
+    </Rows>
+  ));
+  assert.ok(q("#fixed")!.hasAttribute("data-open"));
+  r.unmount();
+});
+
+test("sidebar: guide lines always, under the pointer, or never", () => {
+  const linesOf = (shown?: boolean | "hover") => {
+    const r = render(() => (
+      <AppLayout>
+        <Sidebar.Menu id="lines" showGuideLines={shown}>
+          <Sidebar.MenuItem />
+        </Sidebar.Menu>
+      </AppLayout>
+    ));
+    const value = q("#lines")!.getAttribute("data-guide-lines");
+    r.unmount();
+    return value;
+  };
+  assert.deepEqual([linesOf(), linesOf(true), linesOf("hover"), linesOf(false)], [null, null, "hover", "none"]);
+});
+
+test("sidebar: a group is pushed to the end only when asked", () => {
+  const r = render(() => (
+    <AppLayout>
+      <Sidebar.Group id="top" />
+      <Sidebar.Group id="end" atEnd />
+    </AppLayout>
+  ));
+  assert.deepEqual([q("#top")!.hasAttribute("data-at-end"), q("#end")!.hasAttribute("data-at-end")], [false, true]);
+  r.unmount();
+});
+
+/** A row that goes to another menu of the stack. */
+const Go = (props: { to: string }) => {
+  const pages = useSidebarPages();
+  const to = props.to;
+  return (
+    <button id={`to-${to}`} onClick={() => pages.setActiveValue(to)}>
+      {to}
+    </button>
+  );
+};
+
+test("sidebar pages: one menu of the stack is seen, a row goes to another one", async () => {
+  const page = signal("main");
+  const r = render(() => (
+    <AppLayout>
+      <Sidebar>
+        <Sidebar.Content>
+          <Sidebar.Pages value={page}>
+            <Sidebar.Page value="main">
+              <Go to="settings" />
             </Sidebar.Page>
-            <Sidebar.Page value="settings">Settings</Sidebar.Page>
+            <Sidebar.Page value="settings">
+              <Go to="main" />
+            </Sidebar.Page>
           </Sidebar.Pages>
         </Sidebar.Content>
       </Sidebar>
-    </Sidebar.Provider>
+    </AppLayout>
   ));
+  const shown = () =>
+    [...document.querySelectorAll<HTMLElement>("[data-slot=sidebar-page]")].filter((menu) => !menu.hasAttribute("hidden")).map((menu) => menu.dataset.value);
+  assert.deepEqual(shown(), ["main"]);
+  await press("#to-settings");
+  assert.equal(page(), "settings");
+  page.set("main");
   await flush();
-  const trigger = q(r.container, "#tree-trigger");
-  assert.match(trigger.className, /sidebar__menu-button/);
-  assert.equal(trigger.getAttribute("aria-expanded"), "true");
-  const indicator = q(r.container, '[data-slot="sidebar-menu-indicator"]');
-  assert.equal(indicator.className, "sidebar__menu-indicator");
-  assert.ok(indicator.querySelector("svg"), "default lucide ChevronRight");
-  const panel = q(r.container, '[data-slot="sidebar-menu-sub-panel"]');
-  assert.equal(panel.className, "sidebar__menu-sub-panel");
-  assert.equal(q(r.container, '[data-slot="sidebar-menu"]').getAttribute("data-guide-lines"), "hover");
-  const chip = q(r.container, "#chip");
-  assert.equal(chip.getAttribute("data-slot"), "sidebar-menu-badge");
-  assert.match(chip.className, /\bchip\b/);
-  assert.match(chip.className, /chip--success/);
-  assert.match(chip.className, /sidebar__menu-chip/);
-  const actions = q(r.container, "#actions");
-  assert.equal(actions.className, "sidebar__menu-actions");
-  assert.equal(actions.querySelectorAll("button").length, 2);
-  const pages = q(r.container, '[data-slot="sidebar-pages"]');
-  assert.equal(pages.className, "sidebar__pages");
-  const [main, settings] = Array.from(pages.querySelectorAll<HTMLElement>('[data-slot="sidebar-page"]'));
-  assert.equal(main!.className, "sidebar__page");
-  assert.equal(main!.hasAttribute("hidden"), false);
-  assert.equal(settings!.hasAttribute("hidden"), true);
-  assert.equal(q(r.container, '[aria-current="page"]').textContent?.trim(), "A");
-  trigger.click();
-  await flush();
-  assert.equal(trigger.getAttribute("aria-expanded"), "false");
+  assert.equal(q('[data-slot=sidebar-page][data-value="main"]')!.hasAttribute("hidden"), false);
   r.unmount();
+});
+
+test("sidebar: links on top have a last item for those without room, a menu at the side has none", async () => {
+  const links = signal<"side" | "top">("side");
+  const r = render(() => (
+    <AppLayout links={links()} labels={{ more: "Ще" }}>
+      <Sidebar>
+        <Sidebar.Content>
+          <Sidebar.Menu>
+            <Sidebar.MenuItem>
+              <Sidebar.MenuButton href="/a">A</Sidebar.MenuButton>
+            </Sidebar.MenuItem>
+          </Sidebar.Menu>
+        </Sidebar.Content>
+      </Sidebar>
+    </AppLayout>
+  ));
+  assert.equal(q("[data-shell-more]"), null);
+  links.set("top");
+  await flush();
+  assert.equal(q("[data-shell-more] button")!.textContent, "Ще");
+  r.unmount();
+});
+
+test("sidebar: a part in the wrong place says which one", () => {
+  assert.throws(() => render(() => <Sidebar>x</Sidebar>), /Sidebar outside AppLayout/);
+  assert.throws(
+    () =>
+      render(() => (
+        <AppLayout>
+          <Sidebar.MenuTrigger>x</Sidebar.MenuTrigger>
+        </AppLayout>
+      )),
+    /Sidebar\.MenuTrigger outside Sidebar\.MenuItem/,
+  );
+});
+
+test("sidebar: parts by name and by dot are the same", () => {
+  assert.equal(Sidebar.Root, Sidebar);
+  assert.equal(parts.SidebarRoot, Sidebar);
+  assert.equal(Sidebar.MenuButton, parts.SidebarMenuButton);
+  assert.equal(Sidebar.MenuExpand, parts.SidebarMenuExpand);
+  assert.equal(Sidebar.MenuSubItem, Sidebar.MenuItem);
 });

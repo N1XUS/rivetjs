@@ -9,6 +9,7 @@
 // Deviation: `snap` (Slider free drag + animated snap on release, default `"release"`) passes through to the slider state.
 import { untrack } from "@rivetjs/reactivity";
 import { createSliderState, isThumbDragging, type Orientation, type SliderSnap, type SliderState } from "../slider/state.ts";
+import type { SliderMotion } from "../slider/motion.ts";
 import { normalizeColor, parseColor, type Color, type ColorChannel, type ColorSpace } from "./color.ts";
 import { colorCell, writeColor, type ColorCell, type ColorInput } from "./value.ts";
 
@@ -44,6 +45,8 @@ export interface ColorSliderProps {
    * @default 'release'
    */
   snap?: SliderSnap;
+  /** Rivet: moves the thumb to a new place and rolls the digits, as for `Slider`: `sliderMotion({ hasBubble: false })`. Read once at mount. */
+  motion?: SliderMotion;
 }
 
 export interface ColorSliderStateOptions extends ColorSliderProps {

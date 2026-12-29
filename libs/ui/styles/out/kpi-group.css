@@ -7,6 +7,9 @@
     --tw-shadow: var(--surface-shadow);
     min-width: 0;
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     border-radius: min(28px, var(--radius-3xl));
     display: flex;
   }
@@ -20,6 +23,8 @@
 
   .kpi-group--horizontal {
     flex-flow: wrap;
+    position: relative;
+    overflow: clip;
   }
 
   .kpi-group--horizontal > .kpi {
@@ -38,7 +43,19 @@
 
   .kpi-group--horizontal > .kpi-group__separator {
     margin-block: calc(var(--spacing, .25rem) * 4);
+    align-items: flex-end;
     width: 1px;
+    margin-inline-end: -1px;
+    display: flex;
+  }
+
+  .kpi-group--horizontal > .kpi-group__separator:after {
+    content: "";
+    inset-inline: calc(var(--spacing, .25rem) * 4);
+    height: 1px;
+    margin-bottom: calc(calc(var(--spacing, .25rem) * -4) - 1px);
+    background: inherit;
+    position: absolute;
   }
 
   .kpi-group--vertical > .kpi-group__separator {

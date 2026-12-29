@@ -20,7 +20,7 @@ export function Required() {
       data[key] = value.toString();
     });
 
-    alert("Form submitted successfully!");
+    alert("Saved");
   };
 
   return (
@@ -97,7 +97,7 @@ export function Required() {
         </Select.Popover>
         <FieldError />
       </Select>
-      <Button type="submit">Submit</Button>
+      <Button type="submit">Save</Button>
     </Form>
   );
 }

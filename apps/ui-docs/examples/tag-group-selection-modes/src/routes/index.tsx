@@ -16,7 +16,7 @@ export function TagGroupSelectionModes() {
   return (
     <div class="flex flex-col gap-8">
       <TagGroup selectedKeys={singleSelected} selectionMode="single">
-        <Label>Single Selection</Label>
+        <Label>Single selection</Label>
         <TagGroup.List>
           <Tag>News</Tag>
           <Tag>Travel</Tag>
@@ -27,7 +27,7 @@ export function TagGroupSelectionModes() {
       </TagGroup>
 
       <TagGroup selectedKeys={multipleSelected} selectionMode="multiple">
-        <Label>Multiple Selection</Label>
+        <Label>Multiple selection</Label>
         <TagGroup.List>
           <Tag>News</Tag>
           <Tag>Travel</Tag>

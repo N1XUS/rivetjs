@@ -8,7 +8,7 @@ export default defineExample({
   frame: { height: 300 },
   show: ["src/routes/index.tsx"],
   test: [
-    { expect: [".inline-select__value", "Acme Inc."] },
+    { expect: [".inline-select__value", "Harbour"] },
     { click: "[data-slot=inline-select-trigger]" },
     { click: "[role=option][data-key=globex]" },
     { expect: [".inline-select__value", "Globex"] },

@@ -1,0 +1,175 @@
+/* -------------------------------------------------------------------------------------------------
+ * LivePill Component Styles
+ * Block: live-pill; elements: __part > __clip > __clip > __scene > __press, __item,
+ * __action (--default | --accent | --success | --danger) > __surface; __shapes, __status
+ * State: [data-scene="name"], [data-moving] on the block
+ * Every scene is laid out as it looks at rest. `@rivetjs/cdk/scenes` moves everything by transform, and draws the shapes in
+ * __shapes from the background, radius and shadow of the scenes.
+ * -----------------------------------------------------------------------------------------------*/
+
+.live-pill {
+  --live-pill-background: var(--foreground);
+  --live-pill-foreground: var(--background);
+  --live-pill-radius: 2.25rem;
+
+  @apply relative isolate flex flex-wrap items-start justify-center gap-3 text-sm;
+
+  @variant dark {
+    --live-pill-background: var(--surface-tertiary);
+    --live-pill-foreground: var(--foreground);
+  }
+}
+
+.live-pill__shapes {
+  @apply pointer-events-none absolute inset-0;
+}
+
+.live-pill__status {
+  @apply sr-only;
+}
+
+.live-pill__part {
+  @apply relative select-none;
+
+  -webkit-tap-highlight-color: transparent;
+
+  /* A part without a scene for the moment takes no room. */
+  &:not(:has(> * > * > .live-pill__scene:not([hidden]))) {
+    display: none;
+  }
+
+  /* A pull belongs to the pill from the very first touch. */
+  &[data-scene-pull] {
+    touch-action: pan-x;
+  }
+}
+
+.live-pill__scene {
+  @apply relative flex min-h-10 min-w-10 items-center gap-3 p-1.5;
+
+  /* What is inside reads the theme the other way round: the pill is dark on a light page. */
+  --foreground: var(--live-pill-foreground);
+  --muted: color-mix(in oklab, var(--live-pill-foreground) 68%, var(--live-pill-background));
+  --default: color-mix(in oklab, var(--live-pill-foreground) 18%, var(--live-pill-background));
+  --default-hover: color-mix(in oklab, var(--live-pill-foreground) 24%, var(--live-pill-background));
+  --default-foreground: var(--live-pill-foreground);
+  --separator: color-mix(in oklab, var(--live-pill-foreground) 20%, var(--live-pill-background));
+
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  border-radius: var(--live-pill-radius);
+  background: var(--live-pill-background);
+  color: var(--live-pill-foreground);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* The whole scene is a button, under the buttons it holds. */
+.live-pill__press {
+  @apply absolute inset-0 cursor-(--cursor-interactive) outline-none;
+
+  border-radius: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  & ~ * {
+    @apply pointer-events-none;
+
+    & :is(button, a, input, [tabindex]),
+    &:is(button, a, input, [tabindex]) {
+      @apply pointer-events-auto;
+    }
+  }
+}
+
+/* The clip around a moving scene would cut a ring in pieces. It is back at rest. */
+.live-pill[data-moving] :focus-visible {
+  outline-color: transparent;
+}
+
+.live-pill__scene:has(> .live-pill__press) {
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+
+  &:has(> .live-pill__press:active) {
+    scale: 0.97;
+  }
+
+  @apply motion-reduce:transition-none;
+}
+
+.live-pill__item {
+  @apply relative;
+
+  width: fit-content;
+}
+
+/* A text that changes has its new width at once: the pill goes there on its own spring, and so does what stands beside the text. */
+.live-pill__scene :is(.swap-text, .animated-number__value):has(> [data-text-stage]) {
+  width: auto !important;
+
+  /* The last text may be the longer one: only what rolls out at the top and the bottom is cut. */
+  & > [data-text-stage] {
+    overflow-x: visible !important;
+    mask-clip: no-clip !important;
+  }
+}
+
+/* The last icon, while the next one grows into its place. */
+.live-pill__scene [data-icon-was] {
+  @apply inset-0 m-auto;
+}
+
+.live-pill__action {
+  @apply relative isolate flex h-11 min-w-11 cursor-(--cursor-interactive) items-center justify-center gap-2 px-3 font-medium whitespace-nowrap outline-none;
+
+  border-radius: 1.375rem;
+  background: var(--live-pill-action-background);
+  color: var(--live-pill-action-foreground);
+
+  &:focus-visible {
+    outline: 2px solid var(--live-pill-foreground);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    @apply cursor-(--cursor-disabled) opacity-50;
+  }
+
+  & svg {
+    @apply size-5;
+  }
+}
+
+.live-pill__action > [data-scene-item] {
+  @apply relative;
+}
+
+/* Where the background is drawn while the action changes its size. */
+.live-pill__surface {
+  @apply pointer-events-none absolute inset-0 -z-1;
+}
+
+.live-pill__action--default {
+  --live-pill-action-background: var(--default);
+  --live-pill-action-foreground: var(--default-foreground);
+}
+
+.live-pill__action--accent {
+  --live-pill-action-background: var(--accent);
+  --live-pill-action-foreground: var(--accent-foreground);
+}
+
+.live-pill__action--success {
+  --live-pill-action-background: --theme(--color-success-strong);
+  --live-pill-action-foreground: --theme(--color-success-strong-foreground);
+}
+
+.live-pill__action--danger {
+  --live-pill-action-background: var(--danger);
+  --live-pill-action-foreground: var(--danger-foreground);
+}

@@ -11,7 +11,7 @@ export const head = { title: "RadioButtonGroup: Delivery And Payment" };
 export function DeliveryAndPayment() {
   return (
     <div class="flex w-[30rem] flex-col gap-6">
-      <RadioButtonGroup class="flex-col" defaultValue="standard" name="delivery">
+      <RadioButtonGroup defaultValue="standard" name="delivery" layout="block">
         <Label>Delivery</Label>
         <RadioButtonGroup.Item value="standard">
           <RadioButtonGroup.Indicator />
@@ -47,7 +47,7 @@ export function DeliveryAndPayment() {
           <span class="ms-auto text-sm font-semibold tabular-nums">Free</span>
         </RadioButtonGroup.Item>
       </RadioButtonGroup>
-      <RadioButtonGroup defaultValue="card" name="payment" layout="grid">
+      <RadioButtonGroup defaultValue="card" name="payment">
         <Label>Payment</Label>
         <RadioButtonGroup.Item value="card">
           <RadioButtonGroup.Indicator />

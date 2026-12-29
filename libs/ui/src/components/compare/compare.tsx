@@ -1,12 +1,3 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no compare / image-compare component). Before /
-// after comparison in the HeroUI visual language: two overlapped layers (images or any content), a divider line and a
-// round surface handle with a lucide grip icon, optional "Before" / "After" label badges; Rivet-authored styles on HeroUI
-// tokens (`styles/components/compare.css`).
-// - Behaviour + motion = `@rivetjs/cdk/compare` (headless parts; house motion for keyed / jump settles, 1:1 drag): every
-//   part here is the cdk part with the BEM class of its slot, so state / ARIA / resumability are the cdk's (nothing runs
-//   before the first pointer / key event; the root carries `preload="visible"`).
-// - `Compare.Handle` without children renders `Compare.Divider` + `Compare.Thumb` (lucide `ChevronsLeftRight`, vertical
-//   `ChevronsUpDown`); any children replace them (custom handles).
 import {
   Compare as CdkCompare,
   CompareAfter as CdkCompareAfter,
@@ -30,44 +21,68 @@ import { compareVariants } from "../../../styles/src/components/compare/index.ts
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 
-/** Module-level slots (tv slot functions are pure; no variants). */
+/** The classes of all parts, made once. */
 const slots = compareVariants();
 
-/* -------------------------------------------------------------------------------------------------
- * Compare Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the frame that holds both versions and the divider. */
 type CompareRootProps = CompareProps;
 
+/** Lays two versions of one thing over each other, with a divider that people drag to see more of one. */
 const CompareRoot = (props: CompareRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
-  return <CdkCompare data-slot="compare" {...(rest as CompareProps)} class={composeSlotClassName(slots.base, local.class)} />;
+  return (
+    <CdkCompare
+      data-slot="compare"
+      {...(rest as CompareProps)}
+      class={composeSlotClassName(slots.base, local.class)}
+    />
+  );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Before / After
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the layer at the start side of the divider. */
 type CompareBeforeProps = CompareLayerProps;
+/** Props of the layer at the end side of the divider. */
 type CompareAfterProps = CompareLayerProps;
 
+/** The first version, seen before the divider. It gives the frame its size. */
 const CompareBefore = (props: CompareBeforeProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
-  return <CdkCompareBefore data-slot="compare-before" {...(rest as CompareLayerProps)} class={composeSlotClassName(slots.before, local.class)} />;
+  return (
+    <CdkCompareBefore
+      data-slot="compare-before"
+      {...(rest as CompareLayerProps)}
+      class={composeSlotClassName(slots.before, local.class)}
+    />
+  );
 };
 
+/** The second version, seen behind the divider. It covers the whole frame, so give both the same size. */
 const CompareAfter = (props: CompareAfterProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
-  return <CdkCompareAfter data-slot="compare-after" {...(rest as CompareLayerProps)} class={composeSlotClassName(slots.after, local.class)} />;
+  return (
+    <CdkCompareAfter
+      data-slot="compare-after"
+      {...(rest as CompareLayerProps)}
+      class={composeSlotClassName(slots.after, local.class)}
+    />
+  );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Handle (+ default divider + thumb)
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the part that people drag. */
 type CompareHandleProps = CdkCompareHandleProps;
 
+/**
+ * What people drag, a slider for the keyboard and for screen readers. Without children it draws the line and
+ * the round button.
+ */
 const CompareHandle = (props: CompareHandleProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children"]);
   return (
-    <CdkCompareHandle data-slot="compare-handle" {...(rest as CdkCompareHandleProps)} class={composeSlotClassName(slots.handle, local.class)}>
+    <CdkCompareHandle
+      data-slot="compare-handle"
+      {...(rest as CdkCompareHandleProps)}
+      class={composeSlotClassName(slots.handle, local.class)}
+    >
       {local.children ?? (
         <>
           <CompareDivider />
@@ -78,58 +93,93 @@ const CompareHandle = (props: CompareHandleProps): JSX.Element => {
   );
 };
 
+/** Props of the line between both versions. */
 type CompareDividerProps = CdkCompareDividerProps;
 
+/** The line between both versions, for a handle with children of yours. */
 const CompareDivider = (props: CompareDividerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
-  return <CdkCompareDivider data-slot="compare-divider" {...(rest as CdkCompareDividerProps)} class={composeSlotClassName(slots.divider, local.class)} />;
+  return (
+    <CdkCompareDivider
+      data-slot="compare-divider"
+      {...(rest as CdkCompareDividerProps)}
+      class={composeSlotClassName(slots.divider, local.class)}
+    />
+  );
 };
 
+/** Props of the round button on the line. */
 interface CompareThumbProps extends Omit<JSX.IntrinsicElements["span"], "children" | "class"> {
+  /** Added to our classes, and wins over them. */
   class?: string;
-  /** Replaces the default lucide grip icon. */
+  /** An icon of yours in the button. @default two arrows that point along the way it moves */
   children?: Content;
 }
 
-/** The round surface button on the divider (decorative: the handle is the slider). */
+/** The round button on the line. It is only to be looked at: the handle around it is the slider. */
 const CompareThumb = (props: CompareThumbProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children"]);
   const vertical = useContext(CompareContext)?.orientation === "vertical";
   return (
-    <span data-slot="compare-thumb" aria-hidden="true" class={composeSlotClassName(slots.thumb, local.class)} {...rest}>
+    <span
+      data-slot="compare-thumb"
+      aria-hidden="true"
+      class={composeSlotClassName(slots.thumb, local.class)}
+      {...rest}
+    >
       {local.children ?? <Icon icon={vertical ? ChevronsUpDown : ChevronsLeftRight} size={20} />}
     </span>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Label
- * -----------------------------------------------------------------------------------------------*/
+/** Props of a small label in a corner of a version. */
 interface CompareLabelProps extends Omit<JSX.IntrinsicElements["span"], "children" | "class"> {
   /**
-   * Corner of the layer: `start` (top start) or `end` (top end; vertical: bottom start). Put the "before" label in
-   * `Compare.Before` with `start` and the "after" label in `Compare.After` with `end`: each is clipped with its layer.
-   *
+   * The corner: `start` at the top start, `end` at the top end, or at the bottom start when the divider lies
+   * flat. Put `start` in `Compare.Before` and `end` in `Compare.After`: each label is cut off with its
+   * version.
    * @default "start"
    */
   placement?: "start" | "end";
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** A word for the version, such as "Before". */
   children?: Content;
 }
 
+/** A small label in a corner that says which version this is. */
 const CompareLabel = (props: CompareLabelProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children", "placement"]);
   const orientation = useContext(CompareContext)?.orientation;
   const placement = local.placement ?? "start";
   return (
-    <span data-slot="compare-label" data-placement={placement} data-orientation={orientation} class={composeSlotClassName(slots.label, local.class)} {...rest}>
+    <span
+      data-slot="compare-label"
+      data-placement={placement}
+      data-orientation={orientation}
+      class={composeSlotClassName(slots.label, local.class)}
+      {...rest}
+    >
       {local.children}
     </span>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
-export { CompareRoot, CompareBefore, CompareAfter, CompareHandle, CompareDivider, CompareThumb, CompareLabel };
-export type { CompareRootProps, CompareBeforeProps, CompareAfterProps, CompareHandleProps, CompareDividerProps, CompareThumbProps, CompareLabelProps };
+export {
+  CompareRoot,
+  CompareBefore,
+  CompareAfter,
+  CompareHandle,
+  CompareDivider,
+  CompareThumb,
+  CompareLabel,
+};
+export type {
+  CompareRootProps,
+  CompareBeforeProps,
+  CompareAfterProps,
+  CompareHandleProps,
+  CompareDividerProps,
+  CompareThumbProps,
+  CompareLabelProps,
+};

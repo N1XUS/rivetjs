@@ -15,7 +15,7 @@ export const head = { title: "ListBox: With Sections" };
 export function WithSections() {
   return (
     <Surface class="w-[256px] rounded-3xl shadow-surface">
-      <ListBox aria-label="File actions" class="w-full p-2" selectionMode="none" onAction={(key) => alert(`Selected item: ${key}`)}>
+      <ListBox aria-label="File actions" class="w-full [--list-box-padding:8px]" selectionMode="none" onAction={(key) => alert(`Selected item: ${key}`)}>
         <ListBox.Section>
           <Header>Actions</Header>
           <ListBox.Item id="new-file" textValue="New file">

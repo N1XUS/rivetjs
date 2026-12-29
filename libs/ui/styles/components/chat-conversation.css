@@ -1,9 +1,9 @@
 /* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no conversation view). Feature set inspired by HeroUI Pro's public ChatConversation docs; independent implementation (CSS stick-to-bottom: column-reverse scroller). */
 /* -------------------------------------------------------------------------------------------------
  * ChatConversation Component Styles
- * Block: chat-conversation (parts: stack / content / scroll-anchor / scroll-button-container / scroll-button)
+ * Block: chat-conversation (parts: stack / content (--grouped) / time / scroll-anchor / scroll-button-container / scroll-button)
  * States: [data-at-bottom="true"] (scroll button hidden)
- * Variables: --chat-conversation-max-width (content column)
+ * Variables: --chat-conversation-max-width (content column), --chat-conversation-group-gap, --chat-conversation-joined-gap
  * -----------------------------------------------------------------------------------------------*/
 
 .chat-conversation {
@@ -28,6 +28,81 @@
 .chat-conversation__content {
   @apply mx-auto flex w-full flex-col gap-6 px-4 py-6;
   max-width: var(--chat-conversation-max-width);
+}
+
+/* Several messages of one person stand together. Who follows whom is read from the page: nothing to work out, nothing to run. */
+.chat-conversation__content--grouped {
+  --chat-conversation-group-gap: 1rem;
+  --chat-conversation-joined-gap: 3px;
+  /* 1 a moment after the page is there: from then on a message that comes is new. */
+  --chat-conversation-shown: 0;
+
+  gap: var(--chat-conversation-joined-gap);
+  animation: chat-conversation-shown 1ms 0.3s forwards;
+
+  & > :not(:first-child) {
+    margin-top: calc(var(--chat-conversation-group-gap) - var(--chat-conversation-joined-gap));
+  }
+
+  & > .chat-message--user + .chat-message--user:not([data-group-start]),
+  & > .chat-message--assistant + .chat-message--assistant:not([data-group-start]) {
+    --chat-message-corner-before: var(--chat-message-joint-radius);
+
+    margin-top: 0;
+  }
+
+  & > .chat-message--user:has(+ .chat-message--user:not([data-group-start])),
+  & > .chat-message--assistant:has(+ .chat-message--assistant:not([data-group-start])) {
+    --chat-message-corner-after: var(--chat-message-joint-radius);
+    --chat-message-reaction-room: calc(var(--chat-conversation-group-gap) - var(--chat-conversation-joined-gap));
+
+    /* One line and one picture for all of them, at the last one. The name of the picture is still read. */
+    & .chat-message__meta {
+      @apply hidden;
+    }
+
+    & > .chat-message__avatar {
+      @apply opacity-0;
+    }
+  }
+
+  & > .chat-message {
+    transition: margin-bottom var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  /* What hangs over the lower edge gets room. */
+  & > .chat-message:has([data-reaction-badge]) {
+    margin-bottom: var(--chat-message-reaction-room, 0.375rem);
+
+    & .chat-message__meta {
+      margin-top: 0.75rem;
+    }
+  }
+
+  & > .chat-message > .chat-message__avatar {
+    @apply items-end self-stretch pt-0;
+
+    transition: translate var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  /* As high as its message, so its own height is the way from the message before. */
+  & > .chat-message--assistant + .chat-message--assistant:not([data-group-start]) > .chat-message__avatar {
+    @starting-style {
+      translate: 0 calc((-100% - var(--chat-conversation-joined-gap)) * var(--chat-conversation-shown));
+    }
+  }
+}
+
+@keyframes chat-conversation-shown {
+  to {
+    --chat-conversation-shown: 1;
+  }
+}
+
+.chat-conversation__time {
+  @apply py-1 text-center text-xs text-muted tabular-nums;
 }
 
 .chat-conversation__scroll-anchor {

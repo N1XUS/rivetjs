@@ -103,7 +103,7 @@ function docsModules(): Plugin {
 }
 
 /** The `ExampleData` fields `components/Example.tsx` renders (`ExampleView`). */
-const VIEW_FIELDS = ["title", "height", "auto", "phone", "codeOnly", "files"] as const;
+const VIEW_FIELDS = ["title", "height", "auto", "phone", "codeOnly", "page", "files"] as const;
 /** examples.json parsed once per (path, mtime): every generated page's `examples?ids=` module reads it (client build). */
 const examplesCache = new Map<string, { mtime: number; data: Record<string, unknown> }>();
 function examplesOnDisk(file: string): Record<string, unknown> {

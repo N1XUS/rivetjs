@@ -1,11 +1,10 @@
 // Port of HeroUI v3.2.6 `apps/docs/src/demos/en/avatar-group/max.tsx` (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { Avatar } from "@rivetjs/ui/avatar";
 import { AvatarGroup } from "@rivetjs/ui/avatar-group";
-import avatarBlueImage from "../assets/avatar-blue.jpg?image";
-import avatarGreenImage from "../assets/avatar-green.jpg?image";
-import avatarOrangeImage from "../assets/avatar-orange.jpg?image";
-import avatarPurpleImage from "../assets/avatar-purple.jpg?image";
-import avatarRedImage from "../assets/avatar-red.jpg?image";
+import marthaPhoto from "../assets/avatar-person-1.jpg?image";
+import omarPhoto from "../assets/avatar-person-3.jpg?image";
+import nadiaPhoto from "../assets/avatar-person-4.jpg?image";
+import larsPhoto from "../assets/avatar-person-16.jpg?image";
 
 export const head = { title: "AvatarGroup: Max" };
 
@@ -13,28 +12,27 @@ export const head = { title: "AvatarGroup: Max" };
 const users = [
   {
     id: 1,
-    image: avatarBlueImage.src,
-    name: "John Doe",
+    image: omarPhoto.src,
+    name: "Omar Haddad",
   },
   {
     id: 2,
-    image: avatarGreenImage.src,
-    name: "Kate Wilson",
+    image: marthaPhoto.src,
+    name: "Martha Kelly",
   },
   {
     id: 3,
-    image: avatarPurpleImage.src,
-    name: "Emily Chen",
+    name: "Ines Halloran",
   },
   {
     id: 4,
-    image: avatarOrangeImage.src,
-    name: "Michael Brown",
+    image: larsPhoto.src,
+    name: "Lars Winther",
   },
   {
     id: 5,
-    image: avatarRedImage.src,
-    name: "Olivia Davis",
+    image: nadiaPhoto.src,
+    name: "Nadia Cole",
   },
 ];
 
@@ -44,12 +42,7 @@ export function Max() {
       {users.map((user) => (
         <Avatar>
           <Avatar.Image alt={user.name} src={user.image} />
-          <Avatar.Fallback>
-            {user.name
-              .split(" ")
-              .map((n) => n[0])
-              .join("")}
-          </Avatar.Fallback>
+          <Avatar.Fallback name={user.name} />
         </Avatar>
       ))}
     </AvatarGroup>

@@ -10,7 +10,7 @@ export const head = { title: "CheckboxButtonGroup: With Icons" };
 // #region demo
 export function WithIcons() {
   return (
-    <CheckboxButtonGroup class="w-[30rem] flex-col" defaultValue={["cloud"]}>
+    <CheckboxButtonGroup class="w-[30rem]" defaultValue={["cloud"]} layout="block">
       <Label>Sync targets</Label>
       <CheckboxButtonGroup.Item value="cloud">
         <CheckboxButtonGroup.Indicator />

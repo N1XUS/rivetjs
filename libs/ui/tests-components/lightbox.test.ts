@@ -38,6 +38,8 @@ test("lightbox: open at slide 2, HeroUI CSS, keys / thumbnails / captions toggle
     await page.click("#lb-open");
     await page.waitForSelector(`${root} [role=dialog]`);
     await page.waitForFunction((r) => document.querySelector(`${r} .lightbox__counter`)?.textContent === "2 / 4", root);
+    // The dimmed page is a layer of its own while the picture flies; the overlay has its paint back at rest.
+    await page.waitForFunction(() => !document.querySelector("[data-dialog-page]"));
     const css = await page.evaluate(() => {
       const backdrop = getComputedStyle(document.querySelector("[data-lightbox-overlay]")!);
       const button = getComputedStyle(document.querySelector("[data-lightbox-root] .lightbox__next")!);

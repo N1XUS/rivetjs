@@ -6,46 +6,92 @@ status: experimental
 related: [components/markdown, components/chain-of-thought, components/text-shimmer]
 ---
 
-`StreamingText` reveals appended text one visible character at a time. Incoming network chunks can contain partial words or several words: a frame queue smooths their arrival, and new letters fade in without sliding or expanding a container. Text remains inline and wraps naturally. Emoji and combining marks are kept together.
+`StreamingText` writes text that arrives in bursts letter by letter. New letters fade in where they will stay, so the text wraps like any other and nothing slides.
 
 ## Usage
 
 ```tsx
 import { StreamingText } from "@rivetjs/ui/streaming-text";
-
-<StreamingText content={() => text()} isStreaming={() => streaming()} />;
 ```
 
 ::example{id=streaming-text-basic}
 
-Fill the source signal with `streamText(text, response.body)` from `@rivetjs/cdk/chat`. Initial content renders in full; subsequent appends are paced while `isStreaming`. When input ends, queued letters finish revealing. Replacing or clearing the source discards the previous queue.
+## Anatomy
 
-## Pacing
+```tsx
+import { StreamingText } from "@rivetjs/ui/streaming-text";
+import { signal } from "@rivetjs/reactivity";
 
-`speed` defaults to 80 visible characters per second. Large bursts accelerate to catch up within 240ms. Set `speed={0}` for immediate updates. A hidden tab catches up on its next frame; no frames run when the queue is empty. Unmounting cancels the queue.
+const text = signal("");
+const isWriting = signal(true);
 
-For formatted model answers, [Markdown](/components/markdown/) uses the same internal character renderer, pacing and animation styles automatically and exposes `streamingSpeed`.
+export default () => <StreamingText content={text} isStreaming={isWriting} />;
+```
 
-## API Reference
+Fill the signal with `streamText(text, response.body)` from `@rivetjs/cdk/chat`. `StreamingText.Root` is the same component.
 
-| Prop          | Type                       | Default  |
-| ------------- | -------------------------- | -------- |
-| `content`     | `string \| () => string`   | required |
-| `isStreaming` | `boolean \| () => boolean` | `false`  |
-| `speed`       | `number`                   | `80`     |
-| `class`       | `string`                   | —        |
+## Examples
 
-Other `span` attributes pass to the root. Also exported: `StreamingText.Root`, `StreamingTextRoot`, `streamingTextVariants`.
+### In a list of steps
 
-::api{symbol="@rivetjs/ui/streaming-text#StreamingTextProps"}
+::example{id=chain-of-thought-streaming}
+
+## Customization
+
+### Tailwind CSS
+
+`speed` sets the pace, `showCaret={false}` leaves out the line behind the last letter.
+
+::example{id=streaming-text-custom-styles}
+
+### Global CSS
+
+```css
+@layer components {
+  .streaming-text__caret {
+    color: var(--foreground);
+  }
+}
+```
+
+## Decisions
+
+- Text that is there at the start is shown whole. Only what is added while `isStreaming` is paced.
+- A large burst speeds up, so the text is never more than about 240 ms behind. A hidden tab catches up when it is shown again.
+- When `isStreaming` ends, the waiting letters are still written. Text that is replaced or cleared starts anew.
+- Emoji and letters with marks stay whole.
+- The line stands in the middle of the letters, whatever the font, and takes no room.
+
+[Markdown](/components/markdown/) uses the same letters and the same line for formatted answers.
 
 ## Styling Reference
 
-| Class                       | Applied                                                           |
-| --------------------------- | ----------------------------------------------------------------- |
-| `streaming-text`            | root; `data-slot="streaming-text"`, `data-revealing` while queued |
-| `streaming-text__character` | one visible character; `data-new` on appended characters          |
+### CSS Classes
 
-## Accessibility and server rendering
+- `.streaming-text` - The root.
+- `.streaming-text__character` - One letter.
+- `.streaming-text__caret` - The line behind the last letter.
 
-Server output contains the complete initial text. No timer or component code boots at rest; a source update wakes the component. There is one copy of the text and no per-letter live-region announcement. Put announcements at the message or conversation level. Reduced motion displays updates immediately and disables character fades.
+### Data Attributes
+
+- `.streaming-text[data-revealing]` - Letters are still waiting.
+- `.streaming-text__character[data-new]` - The letter was added after the first picture.
+
+## API Reference
+
+See the [full module API](/api/rivetjs/ui/streaming-text/) for every named export.
+
+::api{symbol="@rivetjs/ui/streaming-text#StreamingTextProps"}
+
+## Accessibility
+
+- The text is in the page once, and letters are not announced one by one. Announce a finished answer at the conversation.
+- The line is hidden from assistive technology.
+- With reduced motion the text is there at once and the line does not blink.
+- The server sends the whole text it has. Nothing runs until the text changes.
+
+## Related Components
+
+- [Markdown](/components/markdown/): answers with headings, lists and code.
+- [TextShimmer](/components/text-shimmer/): a word while there is no text yet.
+- [ChainOfThought](/components/chain-of-thought/): the steps before the answer.

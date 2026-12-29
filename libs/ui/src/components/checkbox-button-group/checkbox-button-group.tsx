@@ -1,17 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): a checkbox group drawn as selectable cards. Feature set inspired by commercial UI kits'
-//  public docs (CheckboxButtonGroup: `layout` flex / grid; parts `.Item` (Checkbox props), `.Indicator`, `.ItemContent`,
-// `.ItemIcon`; render-prop item children); independent implementation, Rivet-authored styles on HeroUI tokens.
-// - Root = cdk `CheckboxGroup` (`role="group"`, native checkboxes sharing a `name`: Tab per item, Space toggles, form submission
-//   without JS; value / defaultValue (string[]) / two-way Signal / onChange, isRequired / isInvalid / validate, Label /
-//   Description / FieldError children). Context `rv-ui-checkbox-button-group` `{ inGroup, layout }`.
-// - Item = cdk `CheckboxField` (`div.checkbox-button-group__field`, item description slot) + `CheckboxButton` (the card: `label`
-//   with the visually hidden native checkbox, `data-selected` / `data-hovered` / `data-pressed` / `data-focus-visible` /
-//   `data-disabled`). Labels inside render as `span` (`LabelContext`). A function child gets the CheckboxButton render props.
-// - Indicator: decorative check box in the card corner (lucide `Check`, shown by CSS from the card's `data-selected`); children
-//   replace it, a function child gets the item render props. Omit it for cards without a mark.
-// - Shorthand (identity spec §4.2): `label` / `description` / `errorMessage` (Label + Description before the cards, FieldError
-//   after) and `items` (one card each: Indicator, optional ItemIcon, ItemContent with Label + Description), a
-//   keyed `<For>` by `value` (live). Explicit `children` win: the shorthand props are ignored (dev warning, `utils/shorthand.ts`).
 import {
   CheckboxButton as CheckboxButtonPrimitive,
   CheckboxField as CheckboxFieldPrimitive,
@@ -24,18 +10,17 @@ import type {
   CheckboxGroupRenderProps,
 } from "@rivetjs/cdk/checkbox";
 import { LabelContext } from "@rivetjs/cdk/label";
-import { Icon } from "@rivetjs/kit/icon";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { For, Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
-import { Check } from "lucide";
 
 import type { CheckboxButtonGroupVariants } from "../../../styles/src/components/checkbox-button-group/index.ts";
 import { checkboxButtonGroupVariants } from "../../../styles/src/components/checkbox-button-group/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { CheckMark } from "../checkbox/check-mark.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { LabelRoot } from "../label/label.tsx";
@@ -43,69 +28,111 @@ import { DEV } from "#dev";
 
 const LABEL_SPAN_CONTEXT = { elementType: "span" as const };
 
-/* -------------------------------------------------------------------------------------------------
- * Contexts
- * -----------------------------------------------------------------------------------------------*/
+/**
+ * What the root shares with the cards inside. Empty for parts that stand outside of a `CheckboxButtonGroup`.
+ */
 interface CheckboxButtonGroupContext {
-  /** Set inside a CheckboxButtonGroup. */
+  /** Set inside of a `CheckboxButtonGroup`, so a part can tell that it has a group around it. */
   inGroup?: true;
+  /** How the cards stand: side by side, or as rows over the full width. */
   layout?: CheckboxButtonGroupVariants["layout"];
 }
 
+/** Connects the root with the cards inside. */
 const CheckboxButtonGroupContext = createContext<CheckboxButtonGroupContext>({});
 
-/** The enclosing item's render props (accessors), for Indicator function children. */
-const CheckboxButtonGroupItemContext = createContext<{ state?: CheckboxButtonRenderProps }>({});
+/** Hands the state of a card to its corner mark, which may draw itself from it. */
+const CheckboxButtonGroupItemContext = createContext<{
+  /** What the card knows of itself: chosen, pressed, under the pointer, in focus. */
+  state?: CheckboxButtonRenderProps;
+}>({});
 
+/** The functions that give the class of each part. */
 type Slots = ReturnType<typeof checkboxButtonGroupVariants>;
 
-/** Module-level memo per `layout` (tv slot functions are pure). */
+/** The classes of all parts for one look, made once. */
 const SLOTS: Record<string, Slots> = {};
-const slotsFor = (layout: CheckboxButtonGroupVariants["layout"]): Slots => (SLOTS[String(layout)] ??= checkboxButtonGroupVariants({ layout }));
+/** Gives the classes of all parts for a `layout`, and makes them the first time it is asked. */
+const slotsFor = (layout: CheckboxButtonGroupVariants["layout"]): Slots =>
+  (SLOTS[String(layout)] ??= checkboxButtonGroupVariants({ layout }));
+/** Gives a part its classes. Outside of a group they are the ones of the default layout. */
 const slotsOf = (context: CheckboxButtonGroupContext): Slots => slotsFor(context.layout);
 
-/* -------------------------------------------------------------------------------------------------
- * CheckboxButtonGroup Root
- * -----------------------------------------------------------------------------------------------*/
-/** One card of the `items` shorthand. */
+/** One card as data, for `items` of the group. */
 interface CheckboxButtonGroupItemData {
+  /**
+   * Which choice this card is: stands in the value of the group while it is chosen, also what the form sends.
+   */
   value: string;
+  /** The main words of the card, which also name its checkbox for screen readers. */
   label: Content;
+  /** A line of help under the words of the card. */
   description?: Content;
-  /** Content of an ItemIcon before the text (e.g. `<Icon icon={Cloud} />`). */
+  /** An icon before the words, on a small tile, such as `<Icon icon={Cloud} />`. */
   icon?: Content;
+  /** This card cannot be chosen, the others still can. */
   isDisabled?: boolean;
 }
 
+/** Props of the whole group: which cards it has, what is chosen, and what happens on a change. */
 interface CheckboxButtonGroupRootProps extends CheckboxGroupPrimitiveProps, CheckboxButtonGroupVariants {
-  /** Shorthand: the group's Label (before the cards). */
+  /**
+   * How the cards stand: `inline` = equal columns side by side for short choices, `block` = rows over the
+   * full width.
+   * @default "inline"
+   */
+  layout?: CheckboxButtonGroupVariants["layout"];
+  /** The words over the group. Only without `children`. */
   label?: Content;
-  /** Shorthand: the group's Description (after the Label). */
+  /** A line of help under the words of the group. Only without `children`. */
   description?: Content;
-  /** Shorthand: a FieldError after the cards (shown while the group is invalid). */
+  /** What a person reads under the cards while the group is invalid. Only without `children`. */
   errorMessage?: FieldErrorRootProps["children"];
-  /** Shorthand: one card (Indicator, ItemIcon, ItemContent with Label + Description) per item instead of children (live, keyed by `value`). Ignored when children are given. */
+  /**
+   * The cards as data: corner mark, icon, words and help. Cards come and go with the data, told apart by
+   * `value`. Ignored when there are `children`.
+   */
   items?: readonly CheckboxButtonGroupItemData[];
 }
 
+/** The whole group. Any number of cards can be chosen, each with Tab and Space. */
 const CheckboxButtonGroupRoot = (props: CheckboxButtonGroupRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "description", "errorMessage", "items", "label", "layout"]);
-  if (DEV && local.children !== undefined) DEV.shorthandIgnored("CheckboxButtonGroup", local, ["label", "description", "errorMessage", "items"]);
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "description",
+    "errorMessage",
+    "items",
+    "label",
+    "layout",
+  ]);
+  if (DEV && local.children !== undefined)
+    DEV.shorthandIgnored("CheckboxButtonGroup", local, ["label", "description", "errorMessage", "items"]);
   const contextValue: CheckboxButtonGroupContext = hasLiveProp(local, ["layout"])
     ? {
         inGroup: true,
+        /** Read by the parts when asked, so a live prop changes them in place. */
         get layout() {
           return local.layout;
         },
       }
     : { inGroup: true, layout: local.layout };
-  const classOf = (): string | ((values: CheckboxGroupRenderProps) => string) => composeTwRenderProps(local.class as never, slotsFor(local.layout).base());
-  const cls = hasLiveProp(local, ["class", "layout"]) ? (values: CheckboxGroupRenderProps) => renderClass(classOf(), values) : classOf();
+  /** The class of the group, ours and the app's together. */
+  const classOf = (): string | ((values: CheckboxGroupRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, slotsFor(local.layout).base());
+  const cls = hasLiveProp(local, ["class", "layout"])
+    ? (values: CheckboxGroupRenderProps) => renderClass(classOf(), values)
+    : classOf();
 
   const shorthand = local.children === undefined;
-  // A function: Rivet JSX builds nodes eagerly, so the group is created inside the provider.
+  // A function: JSX makes its elements at once, and the cards need the provider around them.
+  /** The group with its cards, made inside the provider. */
   const content = () => (
-    <CheckboxGroupPrimitive data-slot="checkbox-button-group" {...(rest as Omit<CheckboxGroupPrimitiveProps, "children" | "class">)} class={cls as never}>
+    <CheckboxGroupPrimitive
+      data-slot="checkbox-button-group"
+      {...(rest as Omit<CheckboxGroupPrimitiveProps, "children" | "class">)}
+      class={cls as never}
+    >
       {shorthand ? (
         <>
           {local.label !== undefined && <LabelRoot>{local.label}</LabelRoot>}
@@ -114,10 +141,14 @@ const CheckboxButtonGroupRoot = (props: CheckboxButtonGroupRootProps): JSX.Eleme
             {(item: () => CheckboxButtonGroupItemData) => (
               <CheckboxButtonGroupItem value={item().value} isDisabled={item().isDisabled}>
                 <CheckboxButtonGroupIndicator />
-                {item().icon !== undefined && <CheckboxButtonGroupItemIcon>{item().icon}</CheckboxButtonGroupItemIcon>}
+                {item().icon !== undefined && (
+                  <CheckboxButtonGroupItemIcon>{item().icon}</CheckboxButtonGroupItemIcon>
+                )}
                 <CheckboxButtonGroupItemContent>
                   <LabelRoot>{item().label}</LabelRoot>
-                  {item().description !== undefined && <DescriptionRoot>{item().description}</DescriptionRoot>}
+                  {item().description !== undefined && (
+                    <DescriptionRoot>{item().description}</DescriptionRoot>
+                  )}
                 </CheckboxButtonGroupItemContent>
               </CheckboxButtonGroupItem>
             )}
@@ -136,26 +167,37 @@ const CheckboxButtonGroupRoot = (props: CheckboxButtonGroupRootProps): JSX.Eleme
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * CheckboxButtonGroup Item
- * -----------------------------------------------------------------------------------------------*/
-interface CheckboxButtonGroupItemProps extends Omit<CheckboxFieldPrimitiveProps, "children" | "class" | "value"> {
-  /** The item's value in the group selection (submitted with the form). */
+/** Props of one card: which choice it is, and what stands in it. */
+interface CheckboxButtonGroupItemProps extends Omit<
+  CheckboxFieldPrimitiveProps,
+  "children" | "class" | "value"
+> {
+  /**
+   * Which choice this card is: stands in the value of the group while it is chosen, also what the form sends.
+   */
   value: string;
-  /** Indicator / ItemIcon / ItemContent, or a function of the item render props (accessors). */
+  /**
+   * What stands in the card: `Indicator`, `ItemIcon`, `ItemContent`, or a function that gets the state of the
+   * card and returns them.
+   */
   children?: Content | ((values: CheckboxButtonRenderProps) => Content);
-  /** Classes of the card (the `label`); a function of the item render props may be given. */
+  /** Added to our classes of the card, and wins over them. A function gets the state of the card. */
   class?: string | ((values: CheckboxButtonRenderProps) => string);
-  /** Classes of the field wrapper (`div`). */
+  /** Added to our classes of the box around the card, which holds the place in the group. */
   fieldClass?: string;
 }
 
+/** One card. All of it can be pressed, and a hidden checkbox in it is what the form sends. */
 const CheckboxButtonGroupItem = (props: CheckboxButtonGroupItemProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "fieldClass"]);
   const context = useContext(CheckboxButtonGroupContext);
-  const classOf = (): string | ((values: CheckboxButtonRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context).item());
+  /** The class of the card, ours and the app's together. */
+  const classOf = (): string | ((values: CheckboxButtonRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, slotsOf(context).item());
   const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout"]) ? (values: CheckboxButtonRenderProps) => renderClass(classOf(), values) : classOf();
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout"])
+      ? (values: CheckboxButtonRenderProps) => renderClass(classOf(), values)
+      : classOf();
   const children = local.children;
 
   return (
@@ -177,25 +219,30 @@ const CheckboxButtonGroupItem = (props: CheckboxButtonGroupItemProps): JSX.Eleme
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * CheckboxButtonGroup Indicator / ItemContent / ItemIcon
- * -----------------------------------------------------------------------------------------------*/
+/** Props of our own for the mark in the corner of a card. */
 interface CheckboxButtonGroupIndicatorProps {
-  /** Replaces the default check mark; a function gets the item render props (accessors). */
+  /** A mark of yours in place of ours. A function gets the state of the card. @default a box with a tick */
   children?: Content | ((values: CheckboxButtonRenderProps) => Content);
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type CheckboxButtonGroupIndicatorSpanProps = CheckboxButtonGroupIndicatorProps & Omit<JSX.IntrinsicElements["span"], keyof CheckboxButtonGroupIndicatorProps>;
+/** Props of the corner mark, together with everything a `span` takes. */
+type CheckboxButtonGroupIndicatorSpanProps = CheckboxButtonGroupIndicatorProps &
+  Omit<JSX.IntrinsicElements["span"], keyof CheckboxButtonGroupIndicatorProps>;
 
+/** The mark in the corner that shows whether the card is chosen. Leave it out for cards without a mark. */
 const CheckboxButtonGroupIndicator = (props: CheckboxButtonGroupIndicatorSpanProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(CheckboxButtonGroupContext);
   const item = useContext(CheckboxButtonGroupItemContext);
   const children = local.children;
+  /** The mark of the app, or what its function gives for the state of the card. */
   const content = () =>
     typeof children === "function" && !isSlot(children)
-      ? (children as (v: CheckboxButtonRenderProps) => Content)(item.state ?? ({} as CheckboxButtonRenderProps))
+      ? (children as (v: CheckboxButtonRenderProps) => Content)(
+          item.state ?? ({} as CheckboxButtonRenderProps),
+        )
       : (children as Content);
 
   return (
@@ -206,28 +253,46 @@ const CheckboxButtonGroupIndicator = (props: CheckboxButtonGroupIndicatorSpanPro
       data-slot="checkbox-button-group-indicator"
       data-custom={children != null || undefined}
     >
-      {children != null ? content() : <Icon icon={Check} data-slot="checkbox-button-group-default-indicator" />}
+      {children != null ? (
+        content()
+      ) : (
+        <CheckMark
+          slot={() => "checkbox-button-group-default-indicator"}
+          state={() => (item.state?.isSelected() ? "on" : "off")}
+        />
+      )}
     </dom.span>
   );
 };
 
+/** Props of our own for the icon and the words of a card. */
 interface CheckboxButtonGroupPartProps {
+  /** What stands in this part: an icon in `ItemIcon`, `Label` and `Description` in `ItemContent`. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type CheckboxButtonGroupPartSpanProps = CheckboxButtonGroupPartProps & Omit<JSX.IntrinsicElements["span"], keyof CheckboxButtonGroupPartProps>;
+/** Props of the icon or the words, together with everything a `span` takes. */
+type CheckboxButtonGroupPartSpanProps = CheckboxButtonGroupPartProps &
+  Omit<JSX.IntrinsicElements["span"], keyof CheckboxButtonGroupPartProps>;
 
+/** The words of the card: its `Label`, and a `Description` under it. */
 const CheckboxButtonGroupItemContent = (props: CheckboxButtonGroupPartSpanProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(CheckboxButtonGroupContext);
   return (
-    <dom.span {...(rest as {})} class={composeSlotClassName(slotsOf(context).itemContent, local.class)} data-slot="checkbox-button-group-item-content">
+    <dom.span
+      {...(rest as {})}
+      class={composeSlotClassName(slotsOf(context).itemContent, local.class)}
+      data-slot="checkbox-button-group-item-content"
+    >
       {local.children}
     </dom.span>
   );
 };
 
+/** The small tile for an icon before the words. Screen readers skip it. */
 const CheckboxButtonGroupItemIcon = (props: CheckboxButtonGroupPartSpanProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(CheckboxButtonGroupContext);
@@ -243,9 +308,6 @@ const CheckboxButtonGroupItemIcon = (props: CheckboxButtonGroupPartSpanProps): J
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export {
   CheckboxButtonGroupRoot,
   CheckboxButtonGroupItem,

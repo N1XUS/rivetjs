@@ -6,7 +6,7 @@ export const head = { title: "NumberStepper: Sizes" };
 // #region demo
 export function Sizes() {
   return (
-    <div class="flex items-center gap-6">
+    <div class="flex flex-wrap items-center justify-center gap-6">
       {(["sm", "md", "lg"] as const).map((size) => (
         <NumberStepper aria-label={`Size ${size}`} defaultValue={5} size={size}>
           <NumberStepper.Group>

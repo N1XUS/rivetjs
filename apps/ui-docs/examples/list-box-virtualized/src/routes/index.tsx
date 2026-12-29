@@ -4,7 +4,7 @@ import { ListBox } from "@rivetjs/ui/list-box";
 export const head = { title: "ListBox: Virtualized" };
 
 // #region demo
-const items = Array.from({ length: 10000 }, (_, index) => ({ id: String(index), name: `Item ${index + 1}` }));
+const items = Array.from({ length: 10000 }, (_, index) => ({ id: String(index), name: `Invoice ${index + 1}` }));
 
 export function Virtualized() {
   return (

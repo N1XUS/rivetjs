@@ -1,5 +1,6 @@
 // Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no drop zone). Feature set inspired by HeroUI Pro's
 // public Drop Zone docs (upload area + file list, `.drop-zone__*` parts); independent implementation on HeroUI tokens.
+import "../../../out/button.css";
 import "../../../out/drop-zone.css";
 import type {VariantProps} from "tailwind-variants";
 

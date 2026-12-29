@@ -3,6 +3,7 @@ import type { Selection } from "@rivetjs/cdk/collections/types";
 import { Icon } from "@rivetjs/kit/icon";
 import { computed, signal } from "@rivetjs/reactivity";
 import { AlertDialog } from "@rivetjs/ui/alert-dialog";
+import { AppLayout } from "@rivetjs/ui/app-layout";
 import { Avatar } from "@rivetjs/ui/avatar";
 import { Button } from "@rivetjs/ui/button";
 import { Chip } from "@rivetjs/ui/chip";
@@ -255,13 +256,13 @@ export default function MailShowcase() {
   return (
     <div class="mx-auto h-[760px] max-w-6xl">
       <Toast.Provider />
-      {/* A card-sized app shell: `contained` keeps the sidebar inside the bordered box (an icon rail when collapsed, a sheet below 768 px). */}
-      <Sidebar.Provider contained class="h-full rounded-2xl border border-separator bg-surface text-sm">
-        <Sidebar id="mail-folders" collapsible="icon" aria-label="Folders">
+      {/* A card-sized app shell: `contained` keeps the menu inside the bordered box (icons when folded, over the page below 768 px). */}
+      <AppLayout id="mail" contained labels={{ menu: "Folders" }} class="h-full rounded-2xl border border-separator bg-surface text-sm">
+        <Sidebar id="mail-folders" resizable>
           <Sidebar.Header>
             <Sidebar.Menu>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton size="lg" tooltip="Theo Varga">
+                <Sidebar.MenuButton size="lg">
                   <Avatar size="sm" color="accent">
                     <Avatar.Fallback>TV</Avatar.Fallback>
                   </Avatar>
@@ -272,7 +273,7 @@ export default function MailShowcase() {
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton id="compose" variant="outline" tooltip="Compose" onPress={() => compose()}>
+                <Sidebar.MenuButton id="compose" variant="outline" onPress={() => compose()}>
                   <Icon icon={PenLine} size={16} />
                   <span>Compose</span>
                 </Sidebar.MenuButton>
@@ -284,7 +285,7 @@ export default function MailShowcase() {
               <Sidebar.Menu>
                 {FOLDERS.map((f) => (
                   <Sidebar.MenuItem>
-                    <Sidebar.MenuButton id={`folder-${f.key}`} tooltip={f.label} isCurrent={() => folder() === f.key} onPress={() => pickFolder(f.key)}>
+                    <Sidebar.MenuButton id={`folder-${f.key}`} isCurrent={() => folder() === f.key} onPress={() => pickFolder(f.key)}>
                       <Icon icon={f.icon} size={16} />
                       <span>{f.label}</span>
                     </Sidebar.MenuButton>
@@ -298,10 +299,9 @@ export default function MailShowcase() {
               </Sidebar.Menu>
             </Sidebar.Group>
           </Sidebar.Content>
-          <Sidebar.Rail />
         </Sidebar>
 
-        <Sidebar.Inset class="min-w-0">
+        <AppLayout.Page>
           <ResizablePanelGroup id="mail-panes" defaultLayout={defaultLayout} onLayoutChanged={onLayoutChanged} class="mail-panes h-full min-h-0">
             {/* Message list */}
             <ResizablePanel id="mail-list" data-pane="list" defaultSize="42%" minSize="280px" class="flex flex-col">
@@ -470,8 +470,8 @@ export default function MailShowcase() {
               </article>
             </ResizablePanel>
           </ResizablePanelGroup>
-        </Sidebar.Inset>
-      </Sidebar.Provider>
+        </AppLayout.Page>
+      </AppLayout>
 
       <AlertDialog.Backdrop isOpen={confirmOpen} isDismissable isKeyboardDismissDisabled={false}>
         <AlertDialog.Container>

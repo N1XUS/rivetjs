@@ -34,6 +34,8 @@ export const ok = () => (
       class="x"
       backdropClass="y"
       containerClass="z"
+      isAnimated={false}
+      origin={(i) => document.querySelector(`#thumb-${i}`)}
       carousel={{ finite: true, preload: 1 }}
       animation={{ swipe: 300 }}
       controller={{ closeOnBackdropClick: true }}

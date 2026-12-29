@@ -1,21 +1,13 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): a minimal inline dropdown that flows with the surrounding text (team / project
-// switchers, sentence pickers, breadcrumb item switchers). Feature set scoped from public docs of commercial UI kits (InlineSelect: parts
-// `.Trigger`, `.Value`, `.Indicator`, `.Popover` with `placement` default "bottom end"; CSS variables
-// `--inline-select-value-max-width` / `--inline-select-indicator-size`); independent implementation, Rivet-authored styles.
-// - Root = the cdk Select parts form (`@rivetjs/cdk/select/parts`): single / multiple selection, value / two-way Signal,
-//   `onChange`, `isDisabled`, `name`, keyboard + typeahead. Context `rv-ui-inline-select` `{ inInline }` (plain data). The root
-//   is a `span` (cdk `render`; the cdk hidden select container is a `span` too), so it is valid inside a `<p>`.
-// - Trigger = cdk `Button` (ghost, inherits the font); Value = cdk `SelectValue` (truncated); Indicator = lucide `ChevronsUpDown`
-//   or a custom child in a span; Popover = cdk `Popover` with the vendored `select__popover` look.
-// - Auto form (identity spec §4.2, plan T22): a root with `items` renders Trigger (Value + Indicator) + Popover + ListBox around
-//   its render-function children; `InlineSelect.Item` = ListBox.Item + ItemIndicator, `textValue` from string children.
-// - In `@rivetjs/ui/breadcrumbs`: a function child of `Breadcrumbs.Item` gets `{ isCurrent, separator }`; render the InlineSelect
-//   and `separator()` there (the item's Link would otherwise wrap the trigger button).
 import { Button } from "@rivetjs/cdk/button";
 import type { ButtonProps, ButtonRenderProps } from "@rivetjs/cdk/button";
+import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
-import { Select as SelectPrimitive, SelectStateContext, SelectValue as SelectValuePrimitive } from "@rivetjs/cdk/select/parts";
+import {
+  Select as SelectPrimitive,
+  SelectStateContext,
+  SelectValue as SelectValuePrimitive,
+} from "@rivetjs/cdk/select/parts";
 import type {
   SelectPartsProps,
   SelectPartsRenderProps,
@@ -39,58 +31,96 @@ import { ListBoxItemWithIndicator, type ListBoxItemRootProps } from "../list-box
 import { SurfaceContext } from "../surface/index.ts";
 import { isSlot } from "@rivetjs/runtime/slot";
 import { DEV } from "#dev";
+import { ListMotionContext, motionOf } from "../../utils/motion-context.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
+import { moveValue } from "../../utils/value-motion.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * InlineSelect Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the root shares with the parts inside. Empty for parts that stand outside of an `InlineSelect`. */
 interface InlineSelectContext {
-  /** Set inside an InlineSelect. */
+  /** Set inside of an `InlineSelect`: parts outside of one take only the classes of the app. */
   inInline?: true;
 }
 
+/** Connects the root with the trigger, the value and the panel inside. */
 const InlineSelectContext = createContext<InlineSelectContext>({});
 
+/** The functions that give the class of each part. */
 type Slots = ReturnType<typeof inlineSelectVariants>;
 
-/** One module-level slots object (no variants; tv slot functions are pure). */
+/** The classes of all parts, made once for the first select of the page. */
 let SLOTS: Slots | undefined;
+/** Gives the classes of all parts, and makes them the first time it is asked. */
 const slots = (): Slots => (SLOTS ??= inlineSelectVariants());
-/** `undefined` outside an InlineSelect (only the caller's `class`). */
+/** Gives a part its classes, or `undefined` when it stands outside of an `InlineSelect`. */
 const slotsOf = (context: InlineSelectContext): Slots | undefined => (context.inInline ? slots() : undefined);
 
+/** What the panel tells the parts inside: they stand on a plain surface. */
 const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
 
-/* -------------------------------------------------------------------------------------------------
- * InlineSelect Root
- * -----------------------------------------------------------------------------------------------*/
-type InlineSelectRootProps<M extends "single" | "multiple" = "single", T extends object = object> = Omit<SelectPartsProps<M>, "children"> &
-  (
-    | { items?: undefined; children?: SelectPartsProps<M>["children"] }
+/** Props of the whole select: what can be chosen, what is chosen, and what happens on a change. */
+type InlineSelectRootProps<M extends "single" | "multiple" = "single", T extends object = object> = Omit<
+  SelectPartsProps<M>,
+  "children"
+> & {
+  /**
+   * `false` turns all motion off: the panel that comes out of the field, the value that changes, the options
+   * that move to their new places, the mark under the pointer. `true` also lets options written by hand move
+   * when some come or go. The panel and the value read it once.
+   * @default true, options only for `items` of the list
+   */
+  isAnimated?: boolean;
+} & (
     | {
-        /** Auto form: the ListBox items; `children` is then a render function of one item. */
+        /** Left out: the options stand in `children`. */
+        items?: undefined;
+        /** The parts of the select in your order. */
+        children?: SelectPartsProps<M>["children"];
+      }
+    | {
+        /**
+         * The options as data. The root then makes trigger, panel and list itself. Ignored when `children`
+         * are parts.
+         */
         items: Iterable<T>;
+        /** Gives the `InlineSelect.Item` for one entry of `items`. */
         children?: (item: T) => Content;
       }
   );
 
+/** What every `InlineSelect` shares, the same for all because it has no choices. */
 const CONTEXT_VALUE: InlineSelectContext = { inInline: true };
 
-function InlineSelectRoot<M extends "single" | "multiple" = "single", T extends object = object>(props: InlineSelectRootProps<M, T>): JSX.Element {
-  const [local, rest] = splitLive(props as InlineSelectRootProps, ["children", "class", "items"]);
-  const classOf = () => composeTwRenderProps(local.class as never, slots().base()) as string | ((v: SelectPartsRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: SelectPartsRenderProps) => renderClass(classOf(), values) : classOf();
-  // `items` next to compound (slot) children: the children win, `items` is ignored (dev warning). Decided once.
+/**
+ * The whole select, drawn as a `span` so it can stand in the middle of a sentence. It keeps what is chosen,
+ * and knows whether the list is open.
+ */
+function InlineSelectRoot<M extends "single" | "multiple" = "single", T extends object = object>(
+  props: InlineSelectRootProps<M, T>,
+): JSX.Element {
+  const [local, rest] = splitLive(props as InlineSelectRootProps, [
+    "children",
+    "class",
+    "isAnimated",
+    "items",
+  ]);
+  /** The class of the select, ours and the app's together. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slots().base()) as
+      string | ((v: SelectPartsRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: SelectPartsRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  // Parts as children win over `items`. Decided once: a later change of either does not switch the form.
   const compound = local.items !== undefined && isSlot(local.children);
   if (DEV && compound) DEV.itemsIgnored("InlineSelect");
   const auto = !compound && local.items !== undefined;
-  // A function: Rivet JSX builds nodes eagerly, so the select is created inside the provider.
+  /** The select with its parts, made inside the providers because JSX makes its elements at once. */
   const content = () => (
     <SelectPrimitive
       data-slot="inline-select"
       {...(rest as SelectPartsProps)}
       class={cls as never}
-      // A `span` root (cdk `render`): an InlineSelect sits inside phrasing content (`<p>`), where a `<div>` would close the paragraph.
+      // A `span`: a `div` would close the paragraph around it.
       render={(attrs: object) => <span {...attrs} />}
     >
       {auto ? (
@@ -100,7 +130,9 @@ function InlineSelectRoot<M extends "single" | "multiple" = "single", T extends 
             <InlineSelectIndicator />
           </InlineSelectTrigger>
           <InlineSelectPopover>
-            <ListBoxRoot items={accessorIfLive(local, "items") as Iterable<object> | undefined}>{local.children as never}</ListBoxRoot>
+            <ListBoxRoot items={accessorIfLive(local, "items") as Iterable<object> | undefined}>
+              {local.children as never}
+            </ListBoxRoot>
           </InlineSelectPopover>
         </>
       ) : (
@@ -111,53 +143,80 @@ function InlineSelectRoot<M extends "single" | "multiple" = "single", T extends 
 
   return (
     <Provider token={InlineSelectContext} value={CONTEXT_VALUE}>
-      {content()}
+      <Provider token={ListMotionContext} value={motionOf(local, false)}>
+        {content()}
+      </Provider>
     </Provider>
   );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * InlineSelect Trigger
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button that shows the value and opens the list. */
 interface InlineSelectTriggerProps extends ButtonProps {}
 
+/**
+ * The button between the words of the text. It shows what is chosen, in the font of the text, and opens the
+ * list.
+ */
 const InlineSelectTrigger = (props: InlineSelectTriggerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
   const context = useContext(InlineSelectContext);
-  const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as string | ((v: ButtonRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: ButtonRenderProps) => renderClass(classOf(), values) : classOf();
+  /** The class of the trigger, ours and the app's together. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
+      string | ((v: ButtonRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
+    : classOf();
   return <Button class={cls as never} data-slot="inline-select-trigger" {...(rest as ButtonProps)} />;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * InlineSelect Value
- * -----------------------------------------------------------------------------------------------*/
-interface InlineSelectValueProps extends SelectValuePrimitiveProps {}
+/** Props of the text of what is chosen. `children` may be a function that draws it another way. */
+interface InlineSelectValueProps extends Omit<SelectValuePrimitiveProps, "motion"> {}
 
+/**
+ * What is chosen, or the placeholder while nothing is. A long one is cut off at
+ * `--inline-select-value-max-width`.
+ */
 const InlineSelectValue = (props: InlineSelectValueProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(InlineSelectContext);
-  const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as string | ((v: SelectValueRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: SelectValueRenderProps) => renderClass(classOf(), values) : classOf();
+  const isStill = useContext(ListMotionContext).isAnimated === false;
+  /** The class of the value, ours and the app's together. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as
+      string | ((v: SelectValueRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: SelectValueRenderProps) => renderClass(classOf(), values)
+    : classOf();
   return (
-    <SelectValuePrimitive class={cls as never} data-slot="inline-select-value" {...(rest as SelectValuePrimitiveProps)}>
+    <SelectValuePrimitive
+      class={cls as never}
+      data-slot="inline-select-value"
+      motion={isStill ? undefined : moveValue}
+      {...(rest as SelectValuePrimitiveProps)}
+    >
       {local.children as never}
     </SelectValuePrimitive>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * InlineSelect Indicator
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the arrows after the value. */
 interface InlineSelectIndicatorProps {
+  /**
+   * An icon of yours in place of the arrows. It gets `data-open` around it while the list is open.
+   * @default an arrow up and an arrow down
+   */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** The small arrows after the value, which say that there is a list. Screen readers skip them. */
 const InlineSelectIndicator = (props: InlineSelectIndicatorProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(InlineSelectContext);
   const state = useContext(SelectStateContext) as SelectState<any> | null;
+  /** Whether the list is open now. Outside of an `InlineSelect` it never is. */
   const isOpen = (): boolean => state?.isOpen() ?? false;
   if (local.children) {
     return (
@@ -183,21 +242,44 @@ const InlineSelectIndicator = (props: InlineSelectIndicatorProps): JSX.Element =
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * InlineSelect Popover
- * -----------------------------------------------------------------------------------------------*/
-interface InlineSelectPopoverProps extends Omit<PopoverPrimitiveProps, "children"> {
+/** Props of the panel with the list, which opens at the trigger. */
+interface InlineSelectPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
+  /** What stands in the panel, as a rule a `ListBox` with the options. */
   children: Content;
+  /**
+   * The panel comes out of the text and goes back into it. `false`: a short fade, as styles alone can do it.
+   * Read once.
+   * @default `isAnimated` of the InlineSelect, else true
+   */
+  isAnimated?: boolean;
 }
 
+/**
+ * The panel with the list. It comes out of the text, below the end of the trigger unless `placement` says
+ * otherwise.
+ */
 const InlineSelectPopover = (props: InlineSelectPopoverProps): JSX.Element => {
   portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "placement"]);
+  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(InlineSelectContext);
-  const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
+  const field = useContext(ListMotionContext);
+  const motion = (local.isAnimated ?? field.isAnimated) === false ? undefined : attachPanelMotion;
+  /** The class of the panel, ours and the app's together. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as
+      string | ((v: PopoverRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  /** The panel, made inside the provider: a `Card` or an `Accordion` in it knows it is on a surface. */
   const content = () => (
-    <PopoverPrimitive {...(rest as PopoverPrimitiveProps)} class={cls as never} data-slot="inline-select-popover" placement={local.placement ?? "bottom end"}>
+    <PopoverPrimitive
+      {...(rest as PopoverPrimitiveProps)}
+      class={cls as never}
+      data-slot="inline-select-popover"
+      motion={motion}
+      placement={local.placement ?? "bottom end"}
+    >
       {local.children}
     </PopoverPrimitive>
   );
@@ -208,18 +290,23 @@ const InlineSelectPopover = (props: InlineSelectPopoverProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * InlineSelect Item
- * -----------------------------------------------------------------------------------------------*/
+/** Props of one option of the list. */
 interface InlineSelectItemProps<T extends object = object> extends ListBoxItemRootProps<T> {}
 
-/** `ListBox.Item` + `ListBox.ItemIndicator`; `textValue` defaults to string / number children. */
-const InlineSelectItem = ListBoxItemWithIndicator as <T extends object = object>(props: InlineSelectItemProps<T>) => JSX.Element;
+/** One option with the mark of what is chosen. Its text for typing ahead comes from plain text children. */
+const InlineSelectItem = ListBoxItemWithIndicator as <T extends object = object>(
+  props: InlineSelectItemProps<T>,
+) => JSX.Element;
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
-export { InlineSelectRoot, InlineSelectTrigger, InlineSelectValue, InlineSelectIndicator, InlineSelectPopover, InlineSelectItem, InlineSelectContext };
+export {
+  InlineSelectRoot,
+  InlineSelectTrigger,
+  InlineSelectValue,
+  InlineSelectIndicator,
+  InlineSelectPopover,
+  InlineSelectItem,
+  InlineSelectContext,
+};
 
 export type {
   InlineSelectRootProps,

@@ -8,16 +8,15 @@
 //   one cell, the slide is clipped) > `div[data-slot=sidebar-page][data-value]` (inline `grid-area: 1 / 1`). Inactive
 //   pages: `hidden`, `inert`, `aria-hidden="true"`; the active one `data-active="true"`.
 // - Nothing runs at load: the page's `hidden` binding (re-run on a change) starts the transition in a microtask (once
-//   per container): the entering page slides in from the side of its order (DOM order of the pages; RTL flips), the
-//   leaving page slides out and gets `hidden` when the motion settles. Motion = `@rivetjs/cdk/motion` `Motion1D`
-//   (embla physics, the house motion); `reduceMotion` (pages → menu / group options → provider) or
+//   per container): the leaving page steps aside and pales (90 ms), then the entering page steps in from the side of its
+//   order (260 ms; DOM order of the pages, RTL flips). A change on the way goes on from what is seen. Motion = Web
+//   Animations of opacity and transform; `reduceMotion` (pages → menu / group options → provider) or
 //   `prefers-reduced-motion` → instant switch. Focus inside the leaving page moves to the entering page's first
 //   focusable element.
-import { createContext, provide, signal, untrack, useContext, type Signal } from "@rivetjs/reactivity";
-import { ref as createRef } from "@rivetjs/runtime/dom";
+import { createContext, signal, untrack, useContext, type Signal } from "@rivetjs/reactivity";
+import { Provider, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 import { controllable, controlledValue, setControlledValue, type ControlledState } from "../interactions/controllable.ts";
-import { Motion1D } from "../motion/index.ts";
 import { dataBool } from "../utils/data-attrs.tsx";
 import { mergeRefValues, renderProps, type ClassNameOrFunction, type RefValue, type StyleObject } from "../slots/index.tsx";
 import { SidebarContext, SidebarMenuOptionsContext, sidebarReducedMotion } from "./state.ts";
@@ -93,7 +92,7 @@ export interface SidebarPagesProps {
   defaultValue?: string;
   /** Called with the new page value on every switch. */
   onValueChange?: (value: string) => void;
-  /** No slide animation (instant switch). @default inherited from the menu / group / provider */
+  /** No motion between pages (instant switch). @default inherited from the menu / group / provider */
   reduceMotion?: boolean;
   /** @default "rv-SidebarPages" */
   class?: ClassNameOrFunction<{}>;
@@ -130,7 +129,10 @@ export function SidebarPages(props: SidebarPagesProps) {
       class={rp.class()}
       style={{ display: "grid", overflow: "hidden", ...style }}
     >
-      {provide(SidebarPagesContext, state, () => rp.children())}
+      {/* An element, not `provide(…, fn)`: on the server that ends before the content of nested parts is rendered. */}
+      <Provider token={SidebarPagesContext} value={state}>
+        {rp.children()}
+      </Provider>
     </div>
   );
 }
@@ -188,14 +190,13 @@ export function SidebarPage(props: SidebarPageProps) {
 // Transition
 // =================================================================================================
 
-// Last shown page per container (initialised from the DOM on the first change), scheduled containers, running motions.
+// Last shown page per container (initialised from the DOM on the first change), scheduled containers.
 const shown = new WeakMap<Element, string | undefined>();
 const scheduled = new WeakSet<Element>();
-const running = new WeakMap<Element, () => void>();
 
 /**
  * The page's `hidden` value (binding): static on the server / first read; on a change in the browser the leaving page
- * stays visible while it slides out (the transition hides it), and the transition is scheduled.
+ * stays visible while it goes (the transition hides it), and the transition is scheduled.
  */
 export function sidebarPageHidden(state: SidebarPagesState, value: string, pageRef: () => HTMLElement | null | undefined): true | undefined {
   const active = sidebarPagesValue(state) === value;
@@ -217,57 +218,105 @@ export function sidebarPageHidden(state: SidebarPagesState, value: string, pageR
     });
   }
   if (active) return undefined;
-  // The page shown so far slides out first (the transition sets `hidden` when it settles).
+  // The page shown so far goes first (the transition sets `hidden` when it settles).
   return value === shown.get(container) && !page.hasAttribute("hidden") ? undefined : true;
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Runs the page switch of `container`: slide (Motion1D) or an instant switch. */
+/** How long the page before takes to go, and the next one to come after it, in ms. */
+const GO = 90;
+const COME = 260;
+/** How far they stand aside when they are out of sight, in pixels: a step, not the whole width. */
+const GO_BY = 16;
+const COME_BY = 24;
+
+/** Where a page stands on its way and how clear it is. */
+interface PagePose {
+  /** Opacity from 0 to 1, as the browser writes it. */
+  opacity: string;
+  /** Its way aside, as the browser writes it. */
+  transform: string;
+}
+
+/** A page that is all there. */
+const AT_REST: PagePose = { opacity: "1", transform: "none" };
+
+/** What moves each page at the moment, to take it over or to stop it. */
+const motions = new WeakMap<HTMLElement, Animation>();
+
+/** Reads where a moving page is seen; one that does not move, or is not seen yet, has no pose. */
+function poseOf(page: HTMLElement): PagePose | undefined {
+  if (!motions.has(page)) return undefined;
+  const { opacity, transform } = getComputedStyle(page);
+  return Number(opacity) > 0 ? { opacity, transform } : undefined;
+}
+
+/** Takes the motion off a page. */
+function letGo(page: HTMLElement): void {
+  motions.get(page)?.cancel();
+  motions.delete(page);
+}
+
+/**
+ * Lets the page before step aside, then the next one step in, both from where they are seen. `towards` is 1 when the next page
+ * comes from the right, else -1.
+ */
+function stepOver(enter: HTMLElement, leave: HTMLElement, towards: number, onEnd: () => void): void {
+  const from = poseOf(leave) ?? AT_REST;
+  const start = poseOf(enter) ?? { opacity: "0", transform: `translateX(${towards * COME_BY}px)` };
+  letGo(enter);
+  letGo(leave);
+  const wait = GO * Number(from.opacity);
+  const gone = { opacity: "0", transform: `translateX(${-towards * GO_BY}px)` };
+  motions.set(leave, leave.animate([{ ...from }, gone], { duration: wait, easing: "ease-out", fill: "forwards" }));
+  const come = enter.animate([{ ...start }, { ...AT_REST }], {
+    duration: COME,
+    delay: wait,
+    easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    fill: "backwards",
+  });
+  motions.set(enter, come);
+  come.onfinish = () => {
+    onEnd();
+    letGo(enter);
+    letGo(leave);
+  };
+}
+
+/** Puts the focus into a page, on the first thing that takes it. */
+const focusPage = (page: HTMLElement): void => (page.querySelector<HTMLElement>(FOCUSABLE) ?? page).focus({ preventScroll: true });
+
+/** Runs the page switch of `container`: one page goes, the next one comes, or both at once for people who want less motion. */
 function sidebarPagesTransition(container: HTMLElement, state: SidebarPagesState): void {
   const now = untrack(() => sidebarPagesValue(state));
   const previous = shown.get(container);
+  if (previous === now) return;
   shown.set(container, now);
-  running.get(container)?.();
   const pages = pageElements(container);
-  const enter = pages.find((p) => p.getAttribute("data-value") === now);
-  const leave = previous !== now ? pages.find((p) => p.getAttribute("data-value") === previous) : undefined;
-  for (const page of pages) if (page !== enter && page !== leave && !page.hasAttribute("hidden")) page.setAttribute("hidden", "");
-  if (!enter) return leave?.setAttribute("hidden", "");
-  const doc = container.ownerDocument;
-  const hadFocus = !!leave && leave.contains(doc.activeElement);
-  enter.removeAttribute("hidden");
-  const moveFocus = () => hadFocus && (enter.querySelector<HTMLElement>(FOCUSABLE) ?? enter).focus({ preventScroll: true });
-  if (!leave) return;
-  const width = container.getBoundingClientRect().width || enter.offsetWidth;
-  if (state.reduceMotion || sidebarReducedMotion(false) || width <= 0) {
-    leave.setAttribute("hidden", "");
-    moveFocus();
-    return;
+  /** Finds the page with a value. */
+  const pageOf = (value: string | undefined) => pages.find((page) => page.getAttribute("data-value") === value);
+  const enter = pageOf(now);
+  const leave = pageOf(previous);
+  for (const page of pages) {
+    if (page === enter || page === leave) continue;
+    letGo(page);
+    page.setAttribute("hidden", "");
   }
-  const rtl = doc.defaultView?.getComputedStyle(container).direction === "rtl";
-  const dir = (pages.indexOf(enter) > pages.indexOf(leave) ? 1 : -1) * (rtl ? -1 : 1);
-  leave.style.pointerEvents = "none";
-  const render = (v: number): void => {
-    // The sub-pixel tail of the settle is invisible: done within half a pixel.
-    if (width - v < 0.5) return finish();
-    enter.style.transform = `translateX(${dir * (width - v)}px)`;
-    leave.style.transform = `translateX(${-dir * v}px)`;
-  };
-  let done = false;
-  const finish = (): void => {
-    if (done) return;
-    done = true;
-    motion.stop();
-    running.delete(container);
-    enter.style.transform = "";
-    leave.style.transform = "";
-    leave.style.pointerEvents = "";
-    if (untrack(() => sidebarPagesValue(state)) !== leave.getAttribute("data-value")) leave.setAttribute("hidden", "");
-  };
-  const motion = Motion1D({ value: 0, render, onSettle: finish });
-  running.set(container, finish);
-  render(0);
-  motion.to(width);
-  moveFocus();
+  if (!enter) return leave?.setAttribute("hidden", "");
+  enter.removeAttribute("hidden");
+  if (!leave) return;
+  const hadFocus = leave.contains(container.ownerDocument.activeElement);
+  /** Hides the page that has gone. */
+  const end = (): void => leave.setAttribute("hidden", "");
+  if (state.reduceMotion || sidebarReducedMotion(false) || !container.getClientRects().length) {
+    letGo(enter);
+    letGo(leave);
+    end();
+  } else {
+    const isRtl = getComputedStyle(container).direction === "rtl";
+    const isForward = pages.indexOf(enter) > pages.indexOf(leave);
+    stepOver(enter, leave, isForward === isRtl ? -1 : 1, end);
+  }
+  if (hadFocus) focusPage(enter);
 }

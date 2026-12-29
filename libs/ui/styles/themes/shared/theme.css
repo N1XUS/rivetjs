@@ -51,6 +51,10 @@
   /* Form Field Tokens */
   --color-field: var(--field-background, var(--default));
   --color-field-hover: var(--field-hover);
+  /* Rivet: what a field fills itself with, grey on a white ground (utility `field-ground`, TW-337) */
+  --color-field-fill: var(--field-fill, var(--field-background, var(--default)));
+  --color-field-fill-hover: var(--field-fill-hover, var(--field-hover));
+  --color-field-fill-focus: var(--field-fill, var(--field-focus));
   --color-field-foreground: var(--field-foreground, var(--foreground));
   --color-field-placeholder: var(--field-placeholder, var(--muted));
   --color-field-border: var(--field-border, var(--border));
@@ -62,9 +66,17 @@
   --color-background-tertiary: var(--background-tertiary);
   --color-background-inverse: var(--background-inverse);
 
-  --color-default-hover: var(--default-hover);
+  /* Rivet: worked out where they are used, so they follow the grey each ground hands down (TW-337); an app's own value wins */
+  --color-default-hover: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+  /* Rivet: a grey thing inside a grey thing (the track in a cell) */
+  /* Rivet: quiet text on a grey thing; the darker grounds ask for a little more of the text colour (`ground-*`) */
+  --color-default-muted: color-mix(in oklab, var(--muted), var(--default-foreground) var(--default-muted-step, 0%));
+  --color-default-inner: color-mix(in oklab, var(--default), var(--default-foreground) var(--default-step));
   --color-accent-hover: var(--accent-hover);
   --color-success-hover: var(--success-hover);
+  /* Rivet: green that carries white marks and words (4.5:1), from the theme's own green (TW-222). */
+  --color-success-strong: oklch(from var(--success) min(l, 0.54) min(c, 0.145) h);
+  --color-success-strong-foreground: white;
   --color-warning-hover: var(--warning-hover);
   --color-danger-hover: var(--danger-hover);
 
@@ -74,9 +86,9 @@
   --color-field-border-focus: var(--field-border-focus);
 
   /* Soft Colors */
-  --color-default-soft: var(--default-soft);
+  --color-default-soft: var(--default-soft, color-mix(in oklab, var(--default) 50%, transparent));
   --color-default-soft-foreground: var(--default-soft-foreground);
-  --color-default-soft-hover: var(--default-soft-hover);
+  --color-default-soft-hover: var(--default-soft-hover, color-mix(in oklab, var(--default) 60%, transparent));
 
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-foreground: var(--accent-soft-foreground);

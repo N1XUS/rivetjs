@@ -17,7 +17,7 @@
 }
 
 .select__trigger {
-  @apply relative isolate inline-flex min-h-9 rounded-field border bg-field px-3 py-2 text-sm text-field-foreground shadow-field outline-none select-none no-highlight;
+  @apply relative isolate inline-flex min-h-9 rounded-field border field-ground field-ground-parts px-3 py-2 text-sm text-field-foreground outline-none select-none no-highlight;
 
   /**
    * Transitions
@@ -40,11 +40,16 @@
     @apply pe-7;
   }
 
+  /* Rivet: 44 px for a finger, like the options (TWEAKS.md TW-224) */
+  @media (pointer: coarse) {
+    @apply min-h-11 items-center;
+  }
+
   /* Hover state - exclude when clear button is hovered to prevent double hover effect */
   @media (hover: hover) {
     &:hover:not(:has(.select__clear-button:hover)),
     &[data-hovered="true"]:not(:has(.select__clear-button:hover)) {
-      @apply bg-field-hover;
+      @apply bg-field-fill-hover;
       border-color: var(--field-border-hover);
     }
   }
@@ -54,7 +59,7 @@
   &[data-focus-visible="true"] {
     @apply status-focused;
     border-color: var(--field-border-focus);
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
   }
 
   /* Focus state */
@@ -66,7 +71,7 @@
   .select[data-invalid="true"] &,
   .select[aria-invalid="true"] & {
     @apply status-invalid-field;
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
   }
 
   /* Disabled state */
@@ -79,41 +84,23 @@
 
 /* Variant property definitions */
 .select--primary {
-  /* Default styles */
+  /* An own `variant` wins over the ground: always white */
+  --ground-white: initial;
 }
 
-.select--secondary .select__trigger {
-  @apply shadow-none;
-  background-color: var(--select-trigger-bg);
+.select--secondary {
+  /* Always the grey of the ground, without shadow */
+  --ground-white: ;
+}
 
-  --select-trigger-bg: var(--default);
-  --select-trigger-bg-hover: var(--default-hover);
-  --select-trigger-bg-focus: var(--default);
-
-  /* Exclude when clear button is hovered to prevent double hover effect */
-  @media (hover: hover) {
-    &:hover:not(:has(.select__clear-button:hover)),
-    &[data-hovered="true"]:not(:has(.select__clear-button:hover)) {
-      background-color: var(--select-trigger-bg-hover);
-    }
-  }
-
-  &:focus-visible:not([data-focused]),
-  &[data-focus-visible="true"] {
-    background-color: var(--select-trigger-bg-focus);
-  }
-
-  &:focus,
-  &[data-focus="true"] {
-  }
-
-  .select[data-invalid="true"] &,
-  .select[aria-invalid="true"] & {
-    background-color: var(--select-trigger-bg-focus);
-  }
+/* Tags stand as far from the edge as from the top. */
+.select__trigger:has(.selected-tags) {
+  --selected-tags-radius: max(0px, calc(var(--field-radius) - var(--spacing) * 1.5));
+  --selected-tags-start: calc(var(--spacing) * -1.5);
 }
 
 .select__value {
+  min-width: 0;
   @apply flex-1 text-start text-base wrap-break-word text-current sm:text-sm;
 
   &[data-placeholder="true"] {
@@ -200,7 +187,7 @@
   }
 
   /* Entering animations */
-  &[data-entering="true"] {
+  &[data-entering="true"]:not([data-motion]) {
     @apply animate-in duration-(--popup-duration) ease-(--popup-ease) fade-in-0 zoom-in-95;
 
     /* Placement-specific translations */
@@ -222,14 +209,14 @@
   }
 
   /* Exiting animations */
-  &[data-exiting="true"] {
+  &[data-exiting="true"]:not([data-motion]) {
     @apply animate-out duration-(--popup-exit-duration) ease-(--popup-ease) zoom-out-95 fade-out;
     /* Stays non-interactive while closing, even if the exit animation is interrupted. */
     @apply pointer-events-none;
   }
 
-  &[data-exiting="true"],
-  &[data-entering="true"] {
+  &[data-exiting="true"]:not([data-motion]),
+  &[data-entering="true"]:not([data-motion]) {
     @apply transition-[opacity,transform] duration-(--popup-duration) ease-(--popup-ease) will-change-[opacity,transform];
   }
 
@@ -258,10 +245,6 @@
     --r-inner: max(var(--r-min, 0px), calc(min(32px, var(--radius-3xl)) - var(--spacing) * 1.5));
   }
 
-  [data-slot="list-box-item"] {
-    @apply px-2.5;
-  }
-
   /* As the popover closes fast in single-select mode, the default item indicator transition is not even visible - so we disable it only for single-select */
   [data-slot="list-box"]:not([aria-multiselectable="true"]) [data-slot="list-box-item-indicator"],
   [data-slot="list-box"]:not([aria-multiselectable="true"])
@@ -284,4 +267,7 @@
    padding one scale step; a `data-density="comfortable"` ancestor restores the default. */
 .select__trigger:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
   @apply min-h-8 py-1.5;
+  @media (pointer: coarse) {
+    @apply min-h-10;
+  }
 }

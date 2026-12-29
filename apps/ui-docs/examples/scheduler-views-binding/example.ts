@@ -24,7 +24,7 @@ export default defineExample({
       click: "#add-event",
     },
     {
-      expect: ["#binding", "Events: 5"],
+      expect: ["#binding", "events: 5"],
     },
     {
       matches: '[data-rv-event-id="added-4"]',

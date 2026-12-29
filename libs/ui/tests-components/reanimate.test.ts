@@ -1,6 +1,6 @@
 // Enter animations play once per new node (`/reanimate`): typing into InputOTP rolls in only the new slot value, a
-// NumberStepper change (controlled `#r-nst` and uncontrolled `#r-nsu`; none at load on the resumed page, none with reduced
-// motion) rolls only the changed characters, a Stepper step change draws the check only on the newly completed
+// NumberStepper change (controlled `#r-nst` and uncontrolled `#r-nsu`; none at load, none with reduced motion) rolls the number once
+// (`number-stepper-roll` = a roll that opened, counted by its stage, `[data-text-stage]`) and typing never does, a Stepper step change draws the check only on the newly completed
 // step. Resumed (server-rendered) page and client-created mount (`#r-mount`): node identity (expando marks) + counted
 // `animationstart` events per animation name.
 import { test, afterAll, beforeAll } from "vitest";
@@ -28,6 +28,12 @@ async function onPage(body: (page: Page) => Promise<void>, reducedMotion: "reduc
         },
         true,
       );
+      new MutationObserver((records) => {
+        for (const record of records)
+          for (const node of record.addedNodes)
+            if (node instanceof Element && node.matches("[data-text-stage]"))
+              w.__anims.push(`${(record.target as Element).closest("[data-probe]")?.getAttribute("data-probe")}:number-stepper-roll`);
+      }).observe(document, { childList: true, subtree: true });
     });
     await page.goto(s.origin + "/reanimate");
     await page.waitForLoadState("networkidle");
@@ -41,7 +47,11 @@ async function onPage(body: (page: Page) => Promise<void>, reducedMotion: "reduc
 const anims = (page: Page, key: string) => page.evaluate((k) => (window as unknown as { __anims: string[] }).__anims.filter((a) => a === k).length, key);
 // Finite animations done (the fake caret blinks forever).
 const settled = (page: Page) =>
-  page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+  page.waitForFunction(
+    () =>
+      !document.querySelector("[data-text-stage]") &&
+      document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+  );
 const markAll = (page: Page, sel: string) => page.$$eval(sel, (els) => els.forEach((el) => ((el as unknown as Record<string, boolean>).__rvMark = true)));
 const marks = (page: Page, sel: string) => page.$$eval(sel, (els) => els.map((el) => (el as unknown as Record<string, boolean>).__rvMark === true));
 const texts = (page: Page, sel: string) => page.$$eval(sel, (els) => els.map((el) => el.textContent));
@@ -67,24 +77,15 @@ async function otp(page: Page, root: string): Promise<void> {
 }
 
 async function numberStepper(page: Page, root: string): Promise<void> {
-  const chars = `#${root} [data-slot=number-stepper-char]`;
   const inc = `#${root} [data-slot=number-stepper-increment-button]`;
-  assert.deepEqual(await texts(page, chars), ["1", "1", "8"]);
-  await markAll(page, chars);
+  await shown(page, root, "118");
   const before = await anims(page, `${root}:number-stepper-roll`);
-  await page.click(inc);
-  await page.waitForFunction((sel) => Array.from(document.querySelectorAll(sel), (e) => e.textContent).join("") === "119", chars);
-  await settled(page);
-  // 118 → 119: the two leading characters are kept, only the last one rolls.
-  assert.deepEqual(await marks(page, chars), [true, true, false]);
-  assert.equal(await anims(page, `${root}:number-stepper-roll`), before + 1);
-  await markAll(page, chars);
-  await page.click(inc);
-  await page.waitForFunction((sel) => Array.from(document.querySelectorAll(sel), (e) => e.textContent).join("") === "120", chars);
-  await settled(page);
-  // 119 → 120: the leading "1" is kept.
-  assert.deepEqual(await marks(page, chars), [true, false, false]);
-  assert.equal(await anims(page, `${root}:number-stepper-roll`), before + 3);
+  for (const [i, text] of ["119", "120"].entries()) {
+    await page.click(inc);
+    await shown(page, root, text);
+    await settled(page);
+    assert.equal(await anims(page, `${root}:number-stepper-roll`), before + i + 1, text);
+  }
 }
 
 // Raw input vs animated display (user bug 2026-10-09: a stepper press focuses the input, as React Aria, and the display
@@ -101,11 +102,16 @@ const view = (page: Page, root: string) =>
       raw: getComputedStyle(input).color !== "rgba(0, 0, 0, 0)",
     };
   }, root);
+/** The text of the display: there from the first moment of a roll on (its own text node, without the stage). */
 const shown = (page: Page, root: string, text: string) =>
-  page.waitForFunction(([sel, t]) => Array.from(document.querySelectorAll(sel!), (e) => e.textContent).join("") === t, [
-    `#${root} [data-slot=number-stepper-char]`,
-    text,
-  ] as const);
+  page.waitForFunction(
+    ([sel, t]) => {
+      const display = document.querySelector(sel!)?.cloneNode(true) as Element | undefined;
+      display?.querySelector("[data-text-stage]")?.remove();
+      return display?.textContent === t;
+    },
+    [`#${root} [data-slot=number-stepper-display]`, text] as const,
+  );
 
 async function focusedSteps(page: Page, root: string, rolls = true): Promise<void> {
   const inc = `#${root} [data-slot=number-stepper-increment-button]`;
@@ -121,14 +127,14 @@ async function focusedSteps(page: Page, root: string, rolls = true): Promise<voi
   await page.click(inc);
   await shown(page, root, "120");
   await settled(page);
-  // The press focused the input; the display still shows the value and the changed characters rolled.
+  // The press focused the input; the display still shows the value and the number rolled.
   assert.deepEqual(await view(page, root), { focused: true, display: true, raw: false }, "after the second +");
-  assert.equal(await anims(page, roll), expect(3));
+  assert.equal(await anims(page, roll), expect(2));
   await page.keyboard.press("ArrowUp");
   await shown(page, root, "121");
   await settled(page);
   assert.deepEqual(await view(page, root), { focused: true, display: true, raw: false }, "after ArrowUp");
-  assert.equal(await anims(page, roll), expect(4));
+  assert.equal(await anims(page, roll), expect(3));
   // A press in the text places the caret: raw input text while editing; the display keeps the committed value.
   await page.click(`#${root} input`);
   assert.deepEqual(await view(page, root), { focused: true, display: false, raw: true }, "caret placed");
@@ -137,14 +143,13 @@ async function focusedSteps(page: Page, root: string, rolls = true): Promise<voi
   assert.deepEqual(await view(page, root), { focused: true, display: false, raw: true }, "typing");
   assert.equal(await page.inputValue(`#${root} input`), "42");
   await shown(page, root, "121");
-  // Enter commits: the display is back and the edit rolls in.
+  // Enter commits: the display is back with what was typed, at once.
   const typed = await anims(page, roll);
   await page.keyboard.press("Enter");
   await shown(page, root, "42");
   await settled(page);
   assert.deepEqual(await view(page, root), { focused: true, display: true, raw: false }, "after Enter");
-  if (rolls) assert.ok((await anims(page, roll)) > typed, "the committed edit rolls in");
-  else assert.equal(await anims(page, roll), 0);
+  assert.equal(await anims(page, roll), typed, "typing is not animated");
   // Typing then a stepper press: the step ends the edit (committed 47 → 48).
   await page.click(`#${root} input`);
   // (Home / End are spinbutton steps to the bounds; ArrowLeft / ArrowRight move the caret.)
@@ -182,29 +187,23 @@ async function stepper(page: Page, root: string, next: string): Promise<void> {
 }
 
 test("resumed: InputOTP rolls in only the typed slot value", () => onPage((page) => otp(page, "r-otp")));
-test("resumed: NumberStepper rolls only the changed characters", () => onPage((page) => numberStepper(page, "r-nst")));
-test("resumed: uncontrolled NumberStepper rolls only the changed characters", () => onPage((page) => numberStepper(page, "r-nsu")));
-test("resumed: NumberStepper characters do not roll at load; decrement rolls the changed one", () =>
+test("resumed: NumberStepper rolls once per step", () => onPage((page) => numberStepper(page, "r-nst")));
+test("resumed: uncontrolled NumberStepper rolls once per step", () => onPage((page) => numberStepper(page, "r-nsu")));
+test("resumed: NumberStepper does not roll at load, and once on a decrement", () =>
   onPage(async (page) => {
     for (const root of ["r-nst", "r-nsu"]) {
       await settled(page);
       assert.equal(await anims(page, `${root}:number-stepper-roll`), 0, root);
-      assert.equal(await page.locator(`#${root} [data-roll]`).count(), 0, root);
       await page.click(`#${root} [data-slot=number-stepper-decrement-button]`);
-      await page.waitForFunction(
-        (sel) => Array.from(document.querySelectorAll(sel), (e) => e.textContent).join("") === "117",
-        `#${root} [data-slot=number-stepper-char]`,
-      );
+      await shown(page, root, "117");
       await settled(page);
       assert.equal(await anims(page, `${root}:number-stepper-roll`), 1, root);
-      assert.equal(await page.locator(`#${root} [data-roll]`).count(), 1, root);
     }
   }));
-test("resumed: reduced motion — a changed NumberStepper character is a new span, no animation runs", () =>
+test("resumed: reduced motion — a NumberStepper changes at once", () =>
   onPage(async (page) => {
     await page.click("#r-nsu [data-slot=number-stepper-increment-button]");
-    await page.waitForFunction(() => Array.from(document.querySelectorAll("#r-nsu [data-slot=number-stepper-char]"), (e) => e.textContent).join("") === "119");
-    assert.equal(await page.locator("#r-nsu [data-roll]").count(), 1);
+    await shown(page, "r-nsu", "119");
     await page.waitForTimeout(300);
     assert.equal(await anims(page, "r-nsu:number-stepper-roll"), 0);
   }, "reduce"));
@@ -222,17 +221,17 @@ async function mounted(page: Page): Promise<void> {
   await settled(page);
 }
 test("client-created: InputOTP rolls in only the typed slot value", () => onPage(async (page) => (await mounted(page), await otp(page, "r-otp-c"))));
-test("client-created: NumberStepper rolls only the changed characters", () =>
+test("client-created: NumberStepper rolls once per step", () =>
   onPage(async (page) => {
     await mounted(page);
-    // Client-created characters roll in at mount.
-    assert.equal(await anims(page, "r-nst-c:number-stepper-roll"), 3);
+    // What is created stands there.
+    assert.equal(await anims(page, "r-nst-c:number-stepper-roll"), 0);
     await numberStepper(page, "r-nst-c");
   }));
-test("client-created: uncontrolled NumberStepper rolls only the changed characters", () =>
+test("client-created: uncontrolled NumberStepper rolls once per step", () =>
   onPage(async (page) => {
     await mounted(page);
-    assert.equal(await anims(page, "r-nsu-c:number-stepper-roll"), 3);
+    assert.equal(await anims(page, "r-nsu-c:number-stepper-roll"), 0);
     await numberStepper(page, "r-nsu-c");
   }));
 test("client-created: NumberStepper keeps the animated display on a focused input; raw text only while editing", () =>

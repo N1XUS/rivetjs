@@ -78,8 +78,10 @@ Rivet addition: give the root a `label` (or `items`) and only `Select.Item` chil
 
 The Select component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=select-variants}
 
@@ -107,6 +109,22 @@ The Select component supports two visual variants:
 
 ::example{id=select-multiple-select}
 
+With `selectionMode="multiple"` a bare `<Select.Value />` shows what is chosen as tags in one line.
+
+- The field keeps its height. Tags without room fold into a counter, the newest ones stay in sight.
+- A press on the counter opens the list with nothing but what is chosen. *Show all* brings the rest back.
+
+### Custom Tags
+
+::example{id=select-custom-tags}
+
+`Select.Tags` takes a function for one tag and `renderCount` for the counter. Both are built from the same parts as ours: `Select.Tag`, `Select.TagText`, `Select.TagsCount`. Leave one out, change the order, put your own element between them: folding and motion stay.
+
+- The function gets `key`, `text()`, `value()` (your own item), `index()`, `isMarked()`, `isRemovable()`, `remove()`. `renderCount` gets `hidden()` and `total()`.
+- A component of yours inside a tag reads the same from `useSelectedTag()`, inside the counter from `useSelectedTagsCount()`.
+- `labels` changes the words: `remove`, `chosen`, `showAll`, and `marked`, `removed`, `showChosen` for a screen reader.
+- A counter with words needs more room: set `--selected-tags-count-width` on `Select` or anything around it.
+
 ### With Sections
 
 ::example{id=select-with-sections}
@@ -126,6 +144,13 @@ The Select component supports two visual variants:
 ### Asynchronous Loading
 
 ::example{id=select-asynchronous-loading}
+
+### Motion
+
+- The panel comes out of the field and goes back into it. The field itself stays as it is.
+- The new value replaces the old one in 250 ms. Letters both start with and digits that did not change stay in place.
+- One mark glides under the pointer from option to option.
+- `isAnimated={false}` on `Select` turns all of it off, on `Select.Popover` only the panel. Reduced motion is respected.
 
 ### Indicator
 
@@ -153,7 +178,7 @@ Theme tokens for every morph chevron: `--duration-morph-chevron`, `--ease-morph-
 
 ::example{id=select-with-clear-button}
 
-Because ARIA treats the children of a button as presentational, the clear control cannot take focus. It is therefore `aria-hidden` and acts as a pointer affordance only. When a `Select.ClearButton` is composed, the trigger also clears on `Backspace` or `Delete`, which is how keyboard and screen reader users clear the selection. Both paths call `onClear`.
+Because ARIA treats the children of a button as presentational, the clear control cannot take focus. It is therefore `aria-hidden` and acts as a pointer affordance only. When a `Select.ClearButton` is composed, the trigger also clears on `Backspace` or `Delete`, which is how keyboard and screen reader users clear the selection. With `selectionMode="multiple"`, `Backspace` takes out one tag and `Delete` clears all. Both paths call `onClear`.
 
 ### Custom Value
 
@@ -165,7 +190,7 @@ Because ARIA treats the children of a button as presentational, the clear contro
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=select-on-surface}
 
@@ -228,14 +253,15 @@ The Select component uses these CSS classes ([View source styles](https://github
 - `.select` - Base select container
 - `.select__trigger` - The button that triggers the select
 - `.select__value` - The displayed value or placeholder
+- `.selected-tags`, `.selected-tags__tag`, `.selected-tags__body`, `.selected-tags__text`, `.selected-tags__remove`, `.selected-tags__count` - What is chosen in a field with several options
 - `.select__clear-button` - The optional clear control inside the trigger
 - `.select__indicator` - The dropdown indicator; the default one also has `.morph-chevron` (CSS bars)
 - `.select__popover` - The popover container
 
 #### Variant Classes
 
-- `.select--primary` - Primary variant with shadow (default)
-- `.select--secondary` - Secondary variant without shadow, suitable for use in surfaces
+- `.select--primary` - White with a shadow on every ground
+- `.select--secondary` - Grey without a shadow on every ground
 
 #### State Classes
 
@@ -261,30 +287,31 @@ See the [full module API](/api/rivetjs/ui/select/) for every named export and pa
 
 ### Select
 
-| Prop            | Type                                                                | Default            | Description                                                                                                                                                        |
-| --------------- | ------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `placeholder`   | `string`                                                            | `'Select an item'` | Temporary text that occupies the select when it is empty                                                                                                           |
-| `selectionMode` | `"single" \| "multiple"`                                            | `"single"`         | Whether single or multiple selection is enabled                                                                                                                    |
-| `isOpen`        | `boolean \| Signal<boolean>`                                        | -                  | Sets the open state of the menu (controlled; a signal is two-way)                                                                                                  |
-| `defaultOpen`   | `boolean`                                                           | -                  | Sets the default open state of the menu (uncontrolled)                                                                                                             |
-| `onOpenChange`  | `(isOpen: boolean) => void`                                         | -                  | Handler called when the open state changes                                                                                                                         |
-| `disabledKeys`  | `Iterable<Key>`                                                     | -                  | Keys of disabled items                                                                                                                                             |
-| `isDisabled`    | `boolean`                                                           | -                  | Whether the select is disabled                                                                                                                                     |
-| `value`         | `Key \| Key[] \| null` or a `Signal`                                | -                  | Current value (controlled; a signal is two-way)                                                                                                                    |
-| `defaultValue`  | `Key \| Key[] \| null`                                              | -                  | Default value (uncontrolled)                                                                                                                                       |
-| `onChange`      | `(value: Key \| Key[] \| null) => void`                             | -                  | Handler called when the value changes                                                                                                                              |
-| `onClear`       | `() => void`                                                        | -                  | Handler called when the selection is cleared                                                                                                                       |
-| `isRequired`    | `boolean`                                                           | -                  | Whether user input is required                                                                                                                                     |
-| `isInvalid`     | `boolean`                                                           | -                  | Whether the select value is invalid                                                                                                                                |
-| `name`          | `string`                                                            | -                  | The name of the input, used when submitting an HTML form                                                                                                           |
-| `autoComplete`  | `string`                                                            | -                  | Describes the type of autocomplete functionality                                                                                                                   |
-| `fullWidth`     | `boolean`                                                           | `false`            | Whether the select should take full width of its container                                                                                                         |
-| `variant`       | `"primary" \| "secondary"`                                          | `"primary"`        | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `class`         | `string`                                                            | -                  | Additional CSS classes                                                                                                                                             |
-| `children`      | `Content \| RenderFunction`                                         | -                  | Select content or render function                                                                                                                                  |
-| `render`        | `DOMRenderFunction<keyof JSX.IntrinsicElements, SelectRenderProps>` | -                  | Overrides the default DOM element with a custom render function.                                                                                                   |
-| `label`         | `Content`                                                           | -                  | Shorthand: the Label content; the root renders Trigger + Popover + ListBox around its children                                                                     |
-| `items`         | `Iterable<T>`                                                       | -                  | Shorthand: the ListBox items; `children` is then `(item: T) => Content`                                                                                            |
+| Prop            | Type                                                                | Default                                      | Description                                                                                                                                                                |
+| --------------- | ------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isAnimated`    | `boolean`                                                           | `true`, options only for `items` of the list | `false` turns the motion off: panel, value, mark under the pointer, options. `true` also moves options written by hand when some come or go. Panel and value read it once. |
+| `placeholder`   | `string`                                                            | `'Select an item'`                           | Temporary text that occupies the select when it is empty                                                                                                                   |
+| `selectionMode` | `"single" \| "multiple"`                                            | `"single"`                                   | Whether single or multiple selection is enabled                                                                                                                            |
+| `isOpen`        | `boolean \| Signal<boolean>`                                        | -                                            | Sets the open state of the menu (controlled; a signal is two-way)                                                                                                          |
+| `defaultOpen`   | `boolean`                                                           | -                                            | Sets the default open state of the menu (uncontrolled)                                                                                                                     |
+| `onOpenChange`  | `(isOpen: boolean) => void`                                         | -                                            | Handler called when the open state changes                                                                                                                                 |
+| `disabledKeys`  | `Iterable<Key>`                                                     | -                                            | Keys of disabled items                                                                                                                                                     |
+| `isDisabled`    | `boolean`                                                           | -                                            | Whether the select is disabled                                                                                                                                             |
+| `value`         | `Key \| Key[] \| null` or a `Signal`                                | -                                            | Current value (controlled; a signal is two-way)                                                                                                                            |
+| `defaultValue`  | `Key \| Key[] \| null`                                              | -                                            | Default value (uncontrolled)                                                                                                                                               |
+| `onChange`      | `(value: Key \| Key[] \| null) => void`                             | -                                            | Handler called when the value changes                                                                                                                                      |
+| `onClear`       | `() => void`                                                        | -                                            | Handler called when the selection is cleared                                                                                                                               |
+| `isRequired`    | `boolean`                                                           | -                                            | Whether user input is required                                                                                                                                             |
+| `isInvalid`     | `boolean`                                                           | -                                            | Whether the select value is invalid                                                                                                                                        |
+| `name`          | `string`                                                            | -                                            | The name of the input, used when submitting an HTML form                                                                                                                   |
+| `autoComplete`  | `string`                                                            | -                                            | Describes the type of autocomplete functionality                                                                                                                           |
+| `fullWidth`     | `boolean`                                                           | `false`                                      | Whether the select should take full width of its container                                                                                                                 |
+| `variant`       | `"primary" \| "secondary"`                                          | by ground                                    | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere.                       |
+| `class`         | `string`                                                            | -                                            | Additional CSS classes                                                                                                                                                     |
+| `children`      | `Content \| RenderFunction`                                         | -                                            | Select content or render function                                                                                                                                          |
+| `render`        | `DOMRenderFunction<keyof JSX.IntrinsicElements, SelectRenderProps>` | -                                            | Overrides the default DOM element with a custom render function.                                                                                                           |
+| `label`         | `Content`                                                           | -                                            | Shorthand: the Label content; the root renders Trigger + Popover + ListBox around its children                                                                             |
+| `items`         | `Iterable<T>`                                                       | -                                            | Shorthand: the ListBox items; `children` is then `(item: T) => Content`                                                                                                    |
 
 ### Select.Item
 
@@ -296,6 +323,19 @@ Rivet addition: `ListBox.Item` props (`id`, `textValue`, `isDisabled`, …) plus
 | ---------- | --------------------------- | ------- | ---------------------------------- |
 | `class`    | `string`                    | -       | Additional CSS classes             |
 | `children` | `Content \| RenderFunction` | -       | Trigger content or render function |
+
+### Select.Tags
+
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Select.Tags` | `children` | Content or `(tag) => Content` | ours | One tag. `tag`: `key`, `text()`, `value()`, `index()`, `isMarked()`, `isRemovable()`, `remove()` |
+| `Select.Tags` | `renderCount` | `(count) => Content` | ours | The counter. `count`: `hidden()`, `total()` |
+| `Select.Tags` | `labels` | `{ remove(text), chosen, showAll, marked(text), removed(text), showChosen }` | English | Words of the cross, of the title above the list and of its button, and what a screen reader hears while the keys walk over the tags |
+| `Select.Tag` | `children` | Content | text | The whole tag |
+| `Select.TagText` | `children` | Content | words of the option | Cut with dots when long |
+| `Select.TagsCount` | `children` | Content | `+N` | Stands for the tags without room |
+
+Every part takes `class`, `style` and the attributes of its element. `useSelectedTag()` and `useSelectedTagsCount()` give the same state to your own components inside.
 
 ### Select.Value
 
@@ -324,11 +364,12 @@ Rivet addition: `ListBox.Item` props (`id`, `textValue`, `isDisabled`, …) plus
 
 ### Select.Popover
 
-| Prop        | Type                                                                                                                                                                                                                                                                                                                     | Default    | Description                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------ |
-| `placement` | `"bottom" \| "bottom left" \| "bottom right" \| "bottom start" \| "bottom end" \| "top" \| "top left" \| "top right" \| "top start" \| "top end" \| "left" \| "left top" \| "left bottom" \| "start" \| "start top" \| "start bottom" \| "right" \| "right top" \| "right bottom" \| "end" \| "end top" \| "end bottom"` | `"bottom"` | Placement of the popover relative to the trigger |
-| `class`     | `string`                                                                                                                                                                                                                                                                                                                 | -          | Additional CSS classes                           |
-| `children`  | `Content`                                                                                                                                                                                                                                                                                                                | -          | Content children                                 |
+| Prop         | Type                                                                                                                                                                                                                                                                                                                     | Default                                 | Description                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------ |
+| `placement`  | `"bottom" \| "bottom left" \| "bottom right" \| "bottom start" \| "bottom end" \| "top" \| "top left" \| "top right" \| "top start" \| "top end" \| "left" \| "left top" \| "left bottom" \| "start" \| "start top" \| "start bottom" \| "right" \| "right top" \| "right bottom" \| "end" \| "end top" \| "end bottom"` | `"bottom"`                              | Placement of the popover relative to the trigger                   |
+| `isAnimated` | `boolean`                                                                                                                                                                                                                                                                                                                | `isAnimated` of the Select, else `true` | The panel comes out of the field. `false`: a short fade. Read once |
+| `class`      | `string`                                                                                                                                                                                                                                                                                                                 | -                                       | Additional CSS classes                                             |
+| `children`   | `Content`                                                                                                                                                                                                                                                                                                                | -                                       | Content children                                                   |
 
 ### Render Props
 
@@ -356,6 +397,25 @@ The Select component implements the ARIA listbox pattern and provides:
 For more information, see the [cdk Select page](site:cdk/components/select/).
 
 button trigger with `aria-haspopup="listbox"`, labelled by the value and the `Label`; ARIA `listbox` in a popover; typeahead and ArrowLeft / ArrowRight on the closed trigger, arrow keys and typeahead in the list; focus returns to the trigger on close.
+
+### Tags by Keyboard
+
+The focus stays in the field. Right to left, the two arrows change places.
+
+| Key | What it does |
+| --- | --- |
+| `ArrowLeft` | On the closed field: marks the newest tag, then an older one with each press, and at last the counter |
+| `ArrowRight` | Goes back, a newer tag with each press |
+| `Backspace` | Marks the newest tag; takes a marked one out |
+| `Delete` | Takes a marked tag out |
+| `Enter` | On the counter: opens the list with what is chosen |
+| `Escape` | Lets the mark go |
+
+A held key takes out nothing. After a tag in the middle is gone, the next newer one is marked. A screen reader hears every step; `labels` holds the words.
+
+With several options, `Shift` with an arrow chooses the next option too, and `Cmd` / `Ctrl` + `A` every option in the list that is not disabled.
+
+In the list of what is chosen, `ArrowUp` from the first row or `Tab` from any row goes to *Show all*. `ArrowDown`, `Tab` or `Escape` goes back to the row.
 
 ## Related Components
 

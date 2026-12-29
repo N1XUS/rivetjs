@@ -37,14 +37,16 @@ Use the composition in the live example above; the API reference below describes
 
 The TextArea component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=textarea-variants}
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=textarea-on-surface}
 
@@ -117,25 +119,25 @@ See the [full module API](/api/rivetjs/ui/textarea/) for every named export and 
 
 TextArea accepts all standard HTML `<textarea>` attributes plus the following:
 
-| Prop           | Type                                           | Default         | Description                                                                                                                                                        |
-| -------------- | ---------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `class`        | `string`                                       | -               | Tailwind classes merged with the base styles.                                                                                                                      |
-| `rows`         | `number`                                       | browser default | Number of visible text lines.                                                                                                                                      |
-| `cols`         | `number`                                       | -               | Visible width of the text control.                                                                                                                                 |
-| `value`        | `string`                                       | -               | Controlled value for the textarea.                                                                                                                                 |
-| `defaultValue` | `string`                                       | -               | Initial uncontrolled value.                                                                                                                                        |
-| `onInput`      | `JSX.IntrinsicElements["textarea"]["onInput"]` | -               | Fires while the user edits. Read `event.currentTarget.value`.                                                                                                      |
-| `placeholder`  | `string`                                       | -               | Placeholder text.                                                                                                                                                  |
-| `disabled`     | `boolean`                                      | `false`         | Disables the textarea.                                                                                                                                             |
-| `readOnly`     | `boolean`                                      | `false`         | Makes the textarea read-only.                                                                                                                                      |
-| `required`     | `boolean`                                      | `false`         | Marks the textarea as required.                                                                                                                                    |
-| `name`         | `string`                                       | -               | Name for form submission.                                                                                                                                          |
-| `autoComplete` | `string`                                       | -               | Autocomplete hint for the browser.                                                                                                                                 |
-| `maxLength`    | `number`                                       | -               | Maximum number of characters.                                                                                                                                      |
-| `minLength`    | `number`                                       | -               | Minimum number of characters.                                                                                                                                      |
-| `wrap`         | `'soft' \| 'hard'`                             | -               | How text wraps when submitted.                                                                                                                                     |
-| `fullWidth`    | `boolean`                                      | `false`         | Whether the textarea should take full width of its container                                                                                                       |
-| `variant`      | `"primary" \| "secondary"`                     | `"primary"`     | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| Prop           | Type                                           | Default         | Description                                                                                                                                          |
+| -------------- | ---------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `class`        | `string`                                       | -               | Tailwind classes merged with the base styles.                                                                                                        |
+| `rows`         | `number`                                       | browser default | Number of visible text lines.                                                                                                                        |
+| `cols`         | `number`                                       | -               | Visible width of the text control.                                                                                                                   |
+| `value`        | `string`                                       | -               | Controlled value for the textarea.                                                                                                                   |
+| `defaultValue` | `string`                                       | -               | Initial uncontrolled value.                                                                                                                          |
+| `onInput`      | `JSX.IntrinsicElements["textarea"]["onInput"]` | -               | Fires while the user edits. Read `event.currentTarget.value`.                                                                                        |
+| `placeholder`  | `string`                                       | -               | Placeholder text.                                                                                                                                    |
+| `disabled`     | `boolean`                                      | `false`         | Disables the textarea.                                                                                                                               |
+| `readOnly`     | `boolean`                                      | `false`         | Makes the textarea read-only.                                                                                                                        |
+| `required`     | `boolean`                                      | `false`         | Marks the textarea as required.                                                                                                                      |
+| `name`         | `string`                                       | -               | Name for form submission.                                                                                                                            |
+| `autoComplete` | `string`                                       | -               | Autocomplete hint for the browser.                                                                                                                   |
+| `maxLength`    | `number`                                       | -               | Maximum number of characters.                                                                                                                        |
+| `minLength`    | `number`                                       | -               | Minimum number of characters.                                                                                                                        |
+| `wrap`         | `'soft' \| 'hard'`                             | -               | How text wraps when submitted.                                                                                                                       |
+| `fullWidth`    | `boolean`                                      | `false`         | Whether the textarea should take full width of its container                                                                                         |
+| `variant`      | `"primary" \| "secondary"`                     | by ground       | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
 
 > For validation props like `isInvalid`, `isRequired`, and error handling, use **[TextField](/components/text-field/)** with TextArea as a child component.
 

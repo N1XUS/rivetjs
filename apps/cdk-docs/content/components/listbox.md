@@ -106,6 +106,8 @@ import { Collection } from "@rivetjs/cdk/collections/components";
 | `layout` | `"stack" \| "grid"` | `"stack"` | `grid`: arrows follow the rendered rows and columns. |
 | `autoFocus` | `boolean \| "first" \| "last"` | none | Focuses the listbox (or the first / last option) on mount. |
 | `onFocus`, `onBlur`, `onFocusChange` | | none | Focus entering / leaving the listbox. |
+| `beforeRowsChange` | `(change: RowsChange) => void` | none | Called right before options come, go or are filtered, for [list motion](../foundations/list-motion.md). |
+| `rowMark` | `RowMark` | none | `attachRowMark` of [row mark](../foundations/row-mark.md): one mark under the pointer. |
 | `renderEmptyState` | `(props: ListBoxRenderProps) => content` | none | |
 | `class`, `style` | value or `(props: ListBoxRenderProps) => value` | `rv-ListBox` | |
 | `render` | `(props, renderProps) => element` | none | Replaces the default `<div>` of `ListBox`; see [Render](#render). |
@@ -242,6 +244,7 @@ const preview = createItemMorph({ trigger: ["longPress", "contextMenu"] });
   - a backdrop `[data-morph-backdrop]` (`backdropClass`, `hideBackdrop`);
   - a surface `[data-morph-surface]` (`class`; `data-open`, `data-morphing`, `--morph-progress`);
   - inside it, the panel `[data-morph-expanded]` (`panelClass`), whose children are a render function that gets the item's key.
+  - `--morph-progress` is written on the surface, the panel and the panel's direct children. Register it with `@property --morph-progress { syntax: "<number>"; inherits: false; initial-value: 1; }` and a frame restyles only those elements, not everything in the panel.
 - Motion: the surface morphs from the item's box to the panel's box. The panel is centred on the item, top-aligned with it, and kept 16 px inside the viewport. Its corner radius is `--morph-expanded-radius`. The morph can be interrupted, and reduced motion jumps.
 - Keyboard: the ContextMenu key and Shift+F10 open the panel; other keys keep navigating the list. Escape, a press on the backdrop and `closeItemMorph(morph)` close it.
 - Accessibility: the surface is a `dialog` (`aria-modal`) named by its item, or by `aria-label`. Focus moves to `[data-morph-autofocus]`, else the first tabbable, else the surface, and returns to the item on close. The rest of the page is `inert` and page scroll is locked.

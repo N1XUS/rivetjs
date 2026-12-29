@@ -1,0 +1,25 @@
+/* Tailwind v4 + the Rivet UI styles, as in an app. */
+@import "tailwindcss";
+@import "@rivetjs/ui/styles";
+@source "./**/*.{ts,tsx}";
+
+@layer base {
+  body {
+    @apply m-0 bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* The row the page came from is lit while the page is over it, and lets go as the page leaves. */
+.walk {
+  position: relative;
+  isolation: isolate;
+}
+
+.walk[data-current]::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--default);
+  content: "";
+  opacity: calc(1 - var(--swipe-back-progress, 1));
+}

@@ -171,7 +171,9 @@ test("shorthand (T22): resumed Pagination total + Signal / defaultPage / accesso
   onPage(async (page) => {
     const seen = watch(page);
     await page.goto(s.origin + "/collections");
-    const labels = () => page.$$eval("#pg-auto [data-slot=pagination-item]", (els) => els.map((e) => e.textContent!.trim()));
+    // Pages that leave fade out in an `inert` layer: nobody can read or press them any more.
+    const labels = () =>
+      page.$$eval("#pg-auto [data-slot=pagination-item]", (els) => els.filter((e) => !e.closest("[inert]")).map((e) => e.textContent!.trim()));
     assert.deepEqual(await labels(), ["Previous", "1", "2", "3", "4", "5", "\u2026", "12", "Next"]);
     await page.click("#pg-auto [data-slot=pagination-link] >> text=5");
     await page.waitForFunction(() => document.querySelector("#pg-auto-page")?.textContent === "5");

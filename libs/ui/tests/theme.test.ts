@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import {
   BASE_TOKENS,
   BRUTALIST_PRESET,
@@ -8,6 +8,7 @@ import {
   GLASS_PRESET,
   CLASSIC_PRESET,
   MAUVE_PRESET,
+  SOLID_PRESET,
   RIVET_PRESET,
   THEME_PRESETS,
   apcaContrast,
@@ -46,7 +47,7 @@ const UPSTREAM_SKY_LIGHT = {
   "--accent-foreground": "oklch(15% 0.0300 225.00)",
   "--focus": "oklch(78.00% 0.1600 225.00)",
   "--muted": "oklch(55.17% 0.0030 225.00)",
-  "--default": "oklch(94.00% 0.0015 225.00)",
+  "--default": "oklch(91.50% 0.0015 225.00)", // Rivet: the grey of the page (TW-337), upstream 94 %
   "--default-foreground": "oklch(21.03% 0.0059 225.00)",
   "--surface": "oklch(100.00% 0.0008 225.00)",
   "--surface-foreground": "oklch(21.03% 0.0015 225.00)",
@@ -95,7 +96,7 @@ const UPSTREAM_NETFLIX_DARK = {
   "--overlay": "oklch(21.03% 0.0000 27.99)",
   "--overlay-foreground": "oklch(99.11% 0.0000 27.99)",
   "--scrollbar": "oklch(70.50% 0.0000 27.99)",
-  "--segment": "oklch(39.64% 0.0000 27.99)",
+  "--segment": "oklch(100% 0 0 / 0.145)", // Rivet: see-through (TW-337), upstream 39.64 %
   "--segment-foreground": "oklch(99.11% 0.0000 27.99)",
   "--border": "oklch(28.00% 0.0000 27.99)",
   "--separator": "oklch(25.00% 0.0000 27.99)",
@@ -112,10 +113,15 @@ const UPSTREAM_NETFLIX_DARK = {
 };
 
 test("theme: deriveTheme = upstream theme builder output (sky light, netflix dark with semantic overrides)", () => {
-  assert.deepEqual(deriveTheme({ lightness: 0.78, chroma: 0.16, hue: 225, base: 0.0015 }).light, UPSTREAM_SKY_LIGHT);
-  assert.deepEqual(deriveTheme({ lightness: 0.5814, chroma: 0.2349, hue: 27.99, base: 0, semanticOverrides: NETFLIX_OVERRIDES }).dark, UPSTREAM_NETFLIX_DARK);
+  // The greys of the grounds are ours, the upstream builder has one `--default` only.
+  const upstream = (tokens: Record<string, string>) => Object.fromEntries(Object.entries(tokens).filter(([name]) => !/^--default-(on-|step)/.test(name)));
+  assert.deepEqual(upstream(deriveTheme({ lightness: 0.78, chroma: 0.16, hue: 225, base: 0.0015 }).light), UPSTREAM_SKY_LIGHT);
+  assert.deepEqual(
+    upstream(deriveTheme({ lightness: 0.5814, chroma: 0.2349, hue: 27.99, base: 0, semanticOverrides: NETFLIX_OVERRIDES }).dark),
+    UPSTREAM_NETFLIX_DARK,
+  );
   // Every authored token, in upstream output order.
-  assert.deepEqual(Object.keys(deriveTheme(RIVET_PRESET).light).sort(), [...BASE_TOKENS].sort());
+  assert.deepEqual(Object.keys(deriveTheme(CLASSIC_PRESET).light).sort(), [...BASE_TOKENS].sort());
 });
 
 test("theme: Classic accent (CLASSIC_PRESET) with gray chroma 0 reproduces the vendored default theme's colours", () => {
@@ -186,7 +192,7 @@ test("theme: the shipped rivet.css passes the same audit (resolved against the v
   }
   // The Classic (upstream default) theme misses AA on white-on-accent (3.6:1): the reason the Rivet accent is deeper.
   assert.ok(auditContrast(CLASSIC_PRESET, "light").some((r) => r.fg === "--accent-foreground" && !r.pass));
-  assert.equal(CONTRAST_PAIRS.length, 35);
+  assert.equal(CONTRAST_PAIRS.length, 42);
   // The chart palette the audit uses is the one the theme ships (theme tokens, not `.chart`-only: Widget legends read
   // `var(--chart-N)` outside a chart), light + dark blocks, `--chart-1` = the accent.
   const theme = read("themes/rivet.css");
@@ -199,6 +205,25 @@ test("theme: the shipped rivet.css passes the same audit (resolved against the v
   assert.doesNotMatch(read("components/chart.css"), /--chart-[1-6]:/);
   assert.equal(themeVariables(RIVET_PRESET, "dark")["--chart-4"], CHART_PALETTE.dark["--chart-4"]);
   assert.equal(themeVariables(RIVET_PRESET, "light")["--chart-1"], "var(--accent)");
+});
+
+test("theme: every preset keeps the grey of a control apart from the ground it stands on, in light and dark", () => {
+  const grounds = [
+    ["--background", "--default-on-background"],
+    ["--background", "--default"],
+    ["--surface", "--default-on-surface"],
+    ["--overlay", "--default-on-surface"],
+    ["--surface-secondary", "--default-on-secondary"],
+    ["--surface-tertiary", "--default-on-tertiary"],
+  ] as const;
+  // `lc: 0`: the plain ratio is what the numbers were chosen by (1.19 light, 1.27 dark).
+  const pairs = grounds.map(([on, grey]) => ({ fg: grey, bg: on, on: "--background", min: 1.15, lc: 0 }));
+  for (const params of THEME_PRESETS)
+    for (const mode of ["light", "dark"] as const)
+      for (const r of auditContrast(params, mode, undefined, pairs)) {
+        assert.ok(r.pass, `${params.id} ${mode} ${r.fg} on ${r.bg}: ${r.ratio.toFixed(3)}`);
+        assert.ok(r.ratio < 1.4, `${params.id} ${mode} ${r.fg} on ${r.bg}: ${r.ratio.toFixed(3)}`);
+      }
 });
 
 test("theme: generated stylesheets are current; entries wire the themes", () => {
@@ -241,6 +266,37 @@ test("theme: look presets (brutalist / glass / mauve) pass the same audit; glass
   assert.equal(matchPreset({ ...GLASS_PRESET, overrides: undefined, semanticOverrides: undefined })?.id, "glass");
 });
 
+/** Tokens of a theme whose controls stand up from the page. Unset in every other theme: the part then draws no shadow of its own. */
+const RAISED = ["--button-depth", "--button-press", "--track-shadow", "--knob-shadow"];
+
+test("theme: Solid raises buttons, tracks and knobs through tokens; other presets leave them unset", () => {
+  assert.equal(SOLID_PRESET.id, "solid");
+  assert.equal(matchPreset({ ...SOLID_PRESET, overrides: undefined, semanticOverrides: undefined })?.id, "solid");
+  assert.equal(matchPreset({ ...RIVET_PRESET })?.id, "rivet");
+  const css = read("themes/presets.css");
+  for (const mode of ["light", "dark"] as const) {
+    const fails = auditContrast(resolveParams(SOLID_PRESET), mode).filter((r) => !r.pass);
+    assert.deepEqual(
+      fails.map((r) => `${r.fg} on ${r.bg}: ${r.ratio.toFixed(2)} / Lc ${r.apca.toFixed(1)}`),
+      [],
+      `solid ${mode}`,
+    );
+    const vars = themeVariables(resolveParams(SOLID_PRESET), mode);
+    for (const name of RAISED) assert.ok(vars[name], `solid ${mode} ${name}`);
+  }
+  const block = (id: string) => css.slice(css.indexOf(`[data-ui-preset="${id}"] {`)).split("}")[0]!;
+  for (const p of THEME_PRESETS) if (p.id !== "solid") for (const name of RAISED) assert.ok(block(p.id).includes(`${name}: initial;`), `${p.id} ${name}`);
+  assert.doesNotMatch(read("themes/rivet.css"), /--button-depth|--track-shadow|--knob-shadow/);
+});
+
+test("theme: a shadow out of a variable has a fallback, or a theme without the variable loses every box-shadow, focus rings too", () => {
+  const folder = new URL("../styles/components/", import.meta.url);
+  const without = readdirSync(folder)
+    .filter((name) => name.endsWith(".css"))
+    .flatMap((name) => [...readFileSync(new URL(name, folder), "utf8").matchAll(/shadow-\[var\(--[\w-]+\)\]/g)].map(([found]) => `${name} ${found}`));
+  assert.deepEqual(without, []);
+});
+
 test("theme: presets.css scopes every preset to [data-ui-preset] with the shape tokens reset", () => {
   const css = read("themes/presets.css");
   assert.match(css, /^\/\* Generated by .* Do not edit\. \*\//);
@@ -249,7 +305,7 @@ test("theme: presets.css scopes every preset to [data-ui-preset] with the shape 
     assert.ok(css.includes(`[data-theme="dark"] [data-ui-preset="${p.id}"]`), p.id);
   }
   const block = (id: string) => css.slice(css.indexOf(`[data-ui-preset="${id}"] {`)).split("}")[0]!;
-  for (const name of ["--border-width", "--field-border-width", "--surface-shadow", "--overlay-shadow", "--field-shadow", "--surface-backdrop"])
+  for (const name of ["--border-width", "--field-border-width", "--surface-shadow", "--overlay-shadow", "--field-shadow", "--surface-backdrop", ...RAISED])
     for (const p of THEME_PRESETS) assert.ok(block(p.id).includes(`${name}:`), `${p.id} ${name}`);
   assert.match(block("rivet"), /--surface-backdrop: none;/);
   assert.match(block("brutalist"), /--border-width: 2px;/);
@@ -343,4 +399,12 @@ test("hexToOklch: #rgba / #rrggbbaa keep the colour channels and carry alpha; ot
   assert.ok(close(short.l, hexToOklch("#ffffff").l));
   assert.ok(close(short.alpha ?? 1, 0x88 / 255));
   for (const bad of ["#12345", "#ggg", "", "#1234567"]) assert.throws(() => hexToOklch(bad), TypeError, bad);
+});
+
+test("theme: no sheet reads a grey step that does not exist at :root (--default-hover, --default-soft, --default-soft-hover)", () => {
+  const folder = new URL("../styles/components/", import.meta.url);
+  const wrong = readdirSync(folder).filter(
+    (file) => file.endsWith(".css") && /var\(--default-(hover|soft|soft-hover)\)/.test(readFileSync(new URL(file, folder), "utf8")),
+  );
+  assert.deepEqual(wrong, [], "use --theme(--color-default-soft) or bg-default-soft (styles/CLAUDE.md, Grounds)");
 });

@@ -10,8 +10,8 @@ export const head = { title: "TextField: Required Field" };
 export function Required() {
   return (
     <TextField isRequired class="w-full max-w-64" name="fullName">
-      <Label>Full Name</Label>
-      <Input placeholder="John Doe" />
+      <Label>Full name</Label>
+      <Input placeholder="Ines Halloran" />
       <Description>This field is required</Description>
     </TextField>
   );

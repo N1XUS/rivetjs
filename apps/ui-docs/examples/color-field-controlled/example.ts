@@ -9,7 +9,7 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     { expect: ["[data-slot=description]", "#0485F7"] },
-    { click: "button:text('Set Red')" },
+    { click: "button:text('Set red')" },
     { expect: ["[data-slot=description]", "#EF4444"] },
     { click: "button:text('Clear')" },
     { expect: ["[data-slot=description]", "(empty)"] },

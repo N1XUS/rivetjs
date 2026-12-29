@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): radio group as selectable cards; feature set inspired by commercial UI kits' public
-// docs, independent implementation (see `radio-button-group.tsx`).
 import {
   RadioButtonGroupIndicator,
   RadioButtonGroupItem,
@@ -14,9 +12,7 @@ import type {
   RadioButtonGroupRootProps,
 } from "./radio-button-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A choice of one out of a few, such as a plan or a way to pay, drawn as cards. */
 export const RadioButtonGroup = Object.assign(RadioButtonGroupRoot, {
   Root: RadioButtonGroupRoot,
   Item: RadioButtonGroupItem,
@@ -25,6 +21,7 @@ export const RadioButtonGroup = Object.assign(RadioButtonGroupRoot, {
   ItemIcon: RadioButtonGroupItemIcon,
 });
 
+/** The props of all parts by name, such as `RadioButtonGroup["ItemProps"]`. */
 export type RadioButtonGroup = {
   Props: RadioButtonGroupRootProps;
   RootProps: RadioButtonGroupRootProps;
@@ -34,9 +31,6 @@ export type RadioButtonGroup = {
   ItemIconProps: RadioButtonGroupPartSpanProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   RadioButtonGroupRoot,
   RadioButtonGroupItem,
@@ -58,9 +52,6 @@ export type {
   RadioButtonGroupItemRenderProps,
 } from "./radio-button-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { radioButtonGroupVariants } from "../../../styles/src/components/radio-button-group/index.ts";
 
 export type { RadioButtonGroupVariants } from "../../../styles/src/components/radio-button-group/index.ts";

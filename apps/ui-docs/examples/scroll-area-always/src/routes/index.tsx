@@ -4,7 +4,7 @@ import { ScrollArea } from "@rivetjs/ui/scroll-area";
 export const head = { title: "ScrollArea: Always visible" };
 
 // #region demo
-const items = Array.from({ length: 30 }, (_, i) => `Notification ${i + 1}`);
+const items = Array.from({ length: 30 }, (_, i) => `${6 + Math.floor(i / 2)}:${i % 2 ? "30" : "00"} to Mallaig`);
 
 export function Always() {
   return (

@@ -22,7 +22,7 @@ const ACTIONS = [
 ];
 
 export function MessageActions() {
-  const last = signal("none");
+  const last = signal("");
   return (
     <div class="flex flex-col items-center gap-3">
       <Sheet>
@@ -46,7 +46,7 @@ export function MessageActions() {
                       {a.label}
                     </Button>
                   ))}
-                  <Button slot="close" variant="ghost" class="justify-start gap-3 text-danger" onPress={() => last.set("Delete")}>
+                  <Button slot="close" variant="ghost" class="justify-start gap-3 text-danger-soft-foreground" onPress={() => last.set("Delete")}>
                     <Icon icon={Trash2} size={18} />
                     Delete message
                   </Button>
@@ -56,8 +56,8 @@ export function MessageActions() {
           </Sheet.Content>
         </Sheet.Backdrop>
       </Sheet>
-      <p class="text-sm text-muted">
-        Last action: <span id="sheet-actions-last">{last()}</span>
+      <p id="sheet-actions-last" class="min-h-5 text-sm text-muted">
+        {last() && `Last action: ${last()}`}
       </p>
     </div>
   );

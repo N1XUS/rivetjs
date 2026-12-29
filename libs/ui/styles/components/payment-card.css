@@ -1,0 +1,330 @@
+/* -------------------------------------------------------------------------------------------------
+ * PaymentCard Component Styles
+ * Block: payment-card
+ * Elements: __stage > (__body > __face > (__art > __picture, __scrim, __frost > canvas, __strip, __content), __sight),
+ *   __content > (__row > (__title, __number, __small), __detail > (__detail-name, __detail-text, __detail-icon, __retry-icon), __foot),
+ *   __note > __note-text, __actions > __action > __action-label > (__action-icon, __action-text), __hidden
+ * State on the block: [data-turned], [data-frozen], [data-art], [data-dragging], [data-reveal="hidden" | "loading" | "shown" |
+ *   "failed"]; [data-copy="copied" | "refused"] on a detail
+ * Variables: --payment-card-width, --payment-card-background, --payment-card-foreground, --payment-card-frost, --payment-card-radius
+ * `@rivetjs/cdk/payment-card` turns __body and swaps the visibility of the faces.
+ * -----------------------------------------------------------------------------------------------*/
+
+.payment-card {
+  @apply relative isolate flex w-full flex-col items-center gap-3 text-foreground select-none no-highlight;
+
+  --payment-card-width: 340px;
+  --payment-card-background: var(--accent);
+  --payment-card-foreground: var(--accent-foreground);
+  --payment-card-frost: var(--color-white);
+  --payment-card-radius: 20px;
+
+  -webkit-touch-callout: none;
+
+  &[data-art="true"] {
+    --payment-card-background: var(--color-black);
+    --payment-card-foreground: var(--color-white);
+  }
+}
+
+/* The near edge of a turning card stands out above and below. */
+.payment-card__stage {
+  @apply relative w-full cursor-grab py-5;
+
+  max-width: var(--payment-card-width);
+  perspective: 1000px;
+  touch-action: pan-y;
+
+  .payment-card[data-dragging] & {
+    @apply cursor-grabbing;
+  }
+}
+
+.payment-card__body {
+  @apply relative w-full;
+
+  aspect-ratio: 1.586;
+  transform-style: preserve-3d;
+}
+
+.payment-card__face {
+  @apply absolute inset-0 overflow-hidden;
+
+  border-radius: var(--payment-card-radius);
+  color: var(--payment-card-foreground);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+
+  &[data-card-face="back"] {
+    visibility: hidden;
+    transform: rotateY(180deg);
+  }
+}
+
+.payment-card__art {
+  @apply absolute inset-0;
+
+  background: var(--payment-card-background);
+  transition: filter var(--motion-collapse-duration) var(--motion-collapse-ease);
+  @apply motion-reduce:transition-none;
+
+  [data-card-face="back"] > & {
+    filter: brightness(0.62) saturate(0.85);
+  }
+
+  .payment-card[data-frozen] & {
+    filter: saturate(0.2) brightness(1.1);
+  }
+
+  .payment-card[data-frozen] [data-card-face="back"] > & {
+    filter: saturate(0.2) brightness(0.7);
+  }
+}
+
+.payment-card__picture {
+  @apply absolute inset-0 size-full object-cover;
+}
+
+/* One even shade: white text has to be readable on every picture. */
+.payment-card__scrim {
+  @apply absolute inset-0 bg-black/30;
+
+  .payment-card:not([data-art="true"]) & {
+    @apply hidden;
+  }
+}
+
+.payment-card__frost {
+  @apply pointer-events-none absolute inset-0;
+
+  color: var(--payment-card-frost);
+
+  /* The details have to be read through it. */
+  [data-card-face="back"] > & {
+    @apply opacity-50;
+  }
+
+  & > canvas {
+    @apply absolute inset-0 size-full;
+  }
+}
+
+.payment-card__sight {
+  @apply pointer-events-none absolute inset-0;
+}
+
+.payment-card__content {
+  @apply absolute inset-x-5 inset-y-4.5 flex flex-col justify-between text-sm;
+
+  [data-card-face="back"] > & {
+    @apply inset-x-3 bottom-2.5;
+
+    top: 74px;
+  }
+}
+
+.payment-card__row {
+  @apply flex items-center justify-between gap-3;
+}
+
+.payment-card__title {
+  @apply truncate text-base font-semibold;
+}
+
+.payment-card__number {
+  @apply text-lg font-medium whitespace-nowrap tabular-nums;
+
+  direction: ltr;
+  font-kerning: none;
+  letter-spacing: 0.02em;
+}
+
+.payment-card__small {
+  @apply tabular-nums;
+}
+
+.payment-card__strip {
+  @apply absolute inset-x-0 top-5 h-10 bg-black/75;
+}
+
+.payment-card__foot {
+  @apply flex items-end justify-between gap-1;
+}
+
+.payment-card__detail {
+  @apply relative flex min-h-11 min-w-0 flex-col justify-center rounded-xl px-2 text-start outline-none;
+
+  touch-action: pan-y;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-card-detail="number"] {
+    @apply flex-row items-center justify-start gap-2 self-start;
+  }
+
+  &:not(:disabled) {
+    @apply cursor-(--cursor-interactive);
+
+    &:active,
+    &[data-copy] {
+      @apply bg-white/15;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        @apply bg-white/15;
+      }
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+}
+
+.payment-card__detail-name {
+  @apply flex items-center gap-1 text-xs;
+}
+
+.payment-card__detail-text {
+  @apply w-full truncate font-medium tabular-nums;
+
+  [data-card-detail="code"] > & {
+    min-width: 3.2ch;
+  }
+}
+
+/* The three marks share one place. */
+.payment-card__detail-icon {
+  @apply grid size-3 flex-none;
+
+  [data-card-detail="number"] > & {
+    @apply size-4;
+  }
+
+  & > svg {
+    @apply col-start-1 row-start-1 size-full opacity-0;
+
+    scale: 0.4;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  .payment-card__detail:not(:disabled):not([data-copy]) & > svg:nth-child(1),
+  [data-copy="copied"] & > svg:nth-child(2),
+  [data-copy="refused"] & > svg:nth-child(3) {
+    @apply opacity-100;
+
+    scale: 1;
+  }
+
+  .payment-card[data-reveal="failed"] [data-card-detail="number"] > & {
+    @apply hidden;
+  }
+}
+
+.payment-card__retry-icon {
+  @apply hidden size-4 flex-none;
+
+  & > svg {
+    @apply size-full;
+  }
+
+  .payment-card[data-reveal="failed"] & {
+    @apply block;
+  }
+}
+
+/* Asked, not answered yet. */
+.payment-card[data-reveal="loading"] [data-card-detail="number"],
+.payment-card[data-reveal="loading"] [data-card-detail="code"] {
+  @apply animate-pulse motion-reduce:animate-none;
+}
+
+.payment-card__note {
+  @apply m-0 h-6 w-full text-center text-sm text-muted;
+}
+
+.payment-card__note-text {
+  @apply inline-block;
+}
+
+.payment-card__actions {
+  @apply flex flex-wrap items-center justify-center gap-2;
+}
+
+.payment-card__action {
+  @apply inline-flex h-11 cursor-(--cursor-interactive) items-center gap-2 rounded-full bg-default px-4 text-sm font-medium text-default-foreground outline-none;
+
+  touch-action: manipulation;
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default-hover;
+    }
+  }
+
+  &[aria-busy="true"] {
+    @apply cursor-default;
+  }
+}
+
+.payment-card__action-icon {
+  @apply size-4.5 flex-none;
+
+  transition: rotate var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  .payment-card[data-turned] [data-slot="payment-card-turn"] & {
+    rotate: 180deg;
+  }
+
+  [aria-busy="true"] & {
+    @apply animate-spin motion-reduce:animate-none;
+  }
+}
+
+/* Both words have room, so the button keeps its width; the icon and the word stand in its middle. */
+.payment-card__action-label {
+  @apply inline-grid items-center;
+
+  grid-template-columns: 1fr auto auto 1fr;
+
+  &::before,
+  &::after {
+    @apply invisible block h-0 overflow-hidden whitespace-nowrap;
+
+    grid-column: 1 / -1;
+    grid-row: 2;
+    /* The icon and what is between it and the word. */
+    padding-inline-start: calc(var(--spacing) * 6.5);
+    content: attr(data-one) / "";
+  }
+
+  &::after {
+    content: attr(data-other) / "";
+  }
+
+  & > .payment-card__action-icon {
+    grid-column: 2;
+  }
+}
+
+.payment-card__action-text {
+  @apply ms-2 inline-block whitespace-nowrap;
+
+  grid-column: 3;
+}
+
+.payment-card__hidden {
+  @apply sr-only;
+}

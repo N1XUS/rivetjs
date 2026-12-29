@@ -12,8 +12,10 @@ Notes:
 
 - `class`, not `className`.
 - `isSelected` takes a two-way signal (`isSelected={on}`) or a value; render props are accessors (`({ isSelected }) => isSelected()`).
-- Default indicator icons are lucide `Check` (with the draw animation) / `Minus`; `Checkbox.Indicator` takes `span` props only.
+- The default mark is one drawing: the tick is drawn along its line, runs back, and bends into the line of the indeterminate state. `Checkbox.Indicator` takes `span` props only; its children replace the mark.
+- On touch the box is 22 px instead of 16.
 - Shorthand (Rivet addition): `label` / `description` without children render the Content / Control / Indicator / Description parts.
+- With a `Description` the whole of the field is pressable, the help text too. Links and buttons in the help text keep their own press.
 
 ## Usage
 
@@ -116,6 +118,10 @@ The Checkbox component supports two visual variants:
 ### Tailwind CSS
 
 ::example{id=checkbox-custom-styles}
+
+### Sizes of your own
+
+`--checkbox-size` and `--checkbox-radius` on the root set the box; the mark and the indent of the help text follow.
 
 ### Global CSS
 

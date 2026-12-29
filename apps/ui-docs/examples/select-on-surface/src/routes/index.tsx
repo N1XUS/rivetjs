@@ -21,7 +21,7 @@ export function OnSurface() {
       data[key] = value.toString();
     });
 
-    alert("Form submitted successfully!");
+    alert("Saved");
   };
 
   return (
@@ -99,7 +99,7 @@ export function OnSurface() {
           </Select.Popover>
           <FieldError />
         </Select>
-        <Button type="submit">Submit</Button>
+        <Button type="submit">Save</Button>
       </Form>
     </Surface>
   );

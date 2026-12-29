@@ -218,7 +218,7 @@ export default function SettingsShowcase() {
         <Tabs.Panel id="appearance" class="pt-6">
           {() => (
             <div class="flex flex-col gap-6">
-              <RadioButtonGroup id="theme" value={theme} layout="grid" class="w-full">
+              <RadioButtonGroup id="theme" value={theme} class="w-full">
                 <Label>Theme</Label>
                 <RadioButtonGroup.Item value="light">
                   <RadioButtonGroup.Indicator />

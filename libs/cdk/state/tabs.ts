@@ -19,6 +19,7 @@ import { resumedId } from "@rivetjs/cdk/id";
 import { hasKey, type MultipleSelectionState } from "../_adapters/grid-selection.ts";
 import type { Key, Orientation, SelectionValue } from "../_adapters/collection.ts";
 import type { FocusStrategy } from "../collections/types.ts";
+import type { TabsMotion } from "../tabs/motion-types.ts";
 
 export type { Key } from "../_adapters/collection.ts";
 
@@ -77,6 +78,10 @@ export interface TabListState {
    *  hold the creation values); read through `tabsOrientation` / `tabsKeyboardActivation` / `tabsDisabledKeys`. */
   readonly live?: TabListLive | undefined;
   readonly onSelectionChange?: ((key: Key) => void) | undefined;
+  /** Rivet: what moves these tabs (`motion` of `Tabs`). In the browser only. */
+  motion?: TabsMotion | undefined;
+  /** Rivet: with `motion`, the tab whose panel is in the document besides the chosen one. */
+  beside?: Signal<Key | null> | undefined;
 }
 
 /** Live accessors of a tab list state (live props). */

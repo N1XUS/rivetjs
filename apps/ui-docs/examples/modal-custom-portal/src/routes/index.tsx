@@ -25,27 +25,18 @@ export function CustomPortal() {
       >
         <PortalProvider container="#modal-portal-container">
           <Modal>
-            <Button>Open Modal</Button>
+            <Button>Open modal</Button>
             <Modal.Backdrop class="h-full">
               <Modal.Container class="h-full max-h-full">
                 <Modal.Dialog class="h-full max-h-full sm:max-w-md">
                   <Modal.CloseTrigger />
                   <Modal.Header>
-                    <Modal.Heading>Custom Portal</Modal.Heading>
+                    <Modal.Heading>Custom portal</Modal.Heading>
                   </Modal.Header>
                   <Modal.Body>
-                    <p class="text-sm text-muted">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                    </p>
-                    <p class="text-sm text-muted">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                    </p>
-                    <p class="text-sm text-muted">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                    </p>
+                    <p class="text-sm text-muted">This modal is drawn inside the box around it, not at the end of the page.</p>
+                    <p class="text-sm text-muted">It covers and dims only that box. The rest of the page stays as it is.</p>
+                    <p class="text-sm text-muted">Use it for a preview, a phone frame, or a panel with its own dialogs.</p>
                   </Modal.Body>
                   <Modal.Footer>
                     <Button slot="close" variant="secondary">

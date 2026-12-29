@@ -78,8 +78,10 @@ Rivet addition: give the root a `label` (or `items`) and only `Autocomplete.Item
 
 The Autocomplete component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=autocomplete-variants}
 
@@ -117,22 +119,28 @@ The `allowsEmptyCollection` prop enables the autocomplete to function even when 
 
 ::example{id=autocomplete-multiple-select}
 
-:::warning
-In multiple mode, a bare `<Autocomplete.Value />` renders a copy of each selected item's
-`ListBox.Item` children in the trigger, joined with locale-aware separators. Text-only items read
-as plain text, but visual content such as checkboxes or avatars appears once per selected item,
-and render function children are always called with `isSelected: false`.
-:::
+With `selectionMode="multiple"` a bare `<Autocomplete.Value />` shows what is chosen as tags in one line.
 
-To display selected values as plain text, use the `selectedText` render prop, which joins the
-`textValue` of each selected item:
+- The field keeps its height. Tags without room fold into a counter, the newest ones stay in sight.
+- A press on the counter opens the list with nothing but what is chosen. *Show all* brings the rest back.
+- The cross on a tag takes the option out.
+
+For plain text use `selectedText`, the `textValue` of every chosen item in one sentence:
 
 ```tsx
 <Autocomplete.Value>{({ isPlaceholder, defaultChildren, selectedText }) => (isPlaceholder() ? defaultChildren : selectedText())}</Autocomplete.Value>
 ```
 
-For richer layouts such as removable tags, render your own content from `selectedKeys(state)`
-(`@rivetjs/cdk/select`) as shown in the example above.
+### Custom Tags
+
+::example{id=autocomplete-user-selection-multiple}
+
+`Autocomplete.Tags` takes a function for one tag and `renderCount` for the counter. Both are built from the same parts as ours: `Autocomplete.Tag`, `Autocomplete.TagText`, `Autocomplete.TagRemove` (the cross), `Autocomplete.TagsCount`. Leave one out, change the order, put your own element between them: folding and motion stay.
+
+- The function gets `key`, `text()`, `value()` (your own item), `index()`, `isRemovable()`, `remove()`. `renderCount` gets `hidden()` and `total()`.
+- A component of yours inside a tag reads the same from `useSelectedTag()`, inside the counter from `useSelectedTagsCount()`.
+- `labels` changes the words: `remove`, `chosen`, `showAll`, and `marked`, `removed`, `showChosen` for a screen reader.
+- A counter with words needs more room: set `--selected-tags-count-width` on `Autocomplete` or anything around it.
 
 ### Controlled
 
@@ -178,9 +186,13 @@ You can customize the displayed value using render props:
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=autocomplete-on-surface}
+
+### Motion
+
+The panel comes out of the field and goes back into it; the new value replaces the old one in 250 ms, tags change at once. While somebody types, options that no longer fit close and the ones that fit again open. The lower edge of the popover follows them. `isAnimated={false}` on the root turns all of it off, on `Autocomplete.Popover` only the panel. With reduced motion nothing travels.
 
 ### Virtualization
 
@@ -199,10 +211,6 @@ Autocomplete supports virtualization through [Virtualizer](https://react-aria.ad
 #### User Selection
 
 ::example{id=autocomplete-user-selection}
-
-#### User Selection Multiple
-
-::example{id=autocomplete-user-selection-multiple}
 
 #### Location Search
 
@@ -271,6 +279,7 @@ The Autocomplete component uses these CSS classes ([View source styles](https://
 - `.autocomplete` - Base autocomplete container
 - `.autocomplete__trigger` - The button that triggers the autocomplete
 - `.autocomplete__value` - The displayed value or placeholder
+- `.selected-tags`, `.selected-tags__tag`, `.selected-tags__body`, `.selected-tags__text`, `.selected-tags__remove`, `.selected-tags__count` - What is chosen in a field with several options
 - `.autocomplete__clear-button` - The clear button that removes the selected value
 - `.autocomplete__indicator` - The dropdown indicator icon
 - `.autocomplete__popover` - The popover container
@@ -278,8 +287,8 @@ The Autocomplete component uses these CSS classes ([View source styles](https://
 
 #### Variant Classes
 
-- `.autocomplete--primary` - Primary variant with shadow (default)
-- `.autocomplete--secondary` - Secondary variant without shadow, suitable for use in surfaces
+- `.autocomplete--primary` - White with a shadow on every ground
+- `.autocomplete--secondary` - Grey without a shadow on every ground
 
 #### State Classes
 
@@ -305,30 +314,31 @@ See the [full module API](/api/rivetjs/ui/autocomplete/) for every named export 
 
 ### Autocomplete
 
-| Prop                    | Type                                                 | Default                             | Description                                                                                                                                                        |
-| ----------------------- | ---------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `placeholder`           | `string`                                             | `'Select an item'`                  | Temporary text that occupies the autocomplete when it is empty                                                                                                     |
-| `selectionMode`         | `"single" \| "multiple"`                             | `"single"`                          | Whether single or multiple selection is enabled                                                                                                                    |
-| `allowsEmptyCollection` | `boolean`                                            | `false`                             | Whether the autocomplete allows an empty collection. When true, the autocomplete can function even with no items.                                                  |
-| `isOpen`                | `boolean \| Signal<boolean>`                         | -                                   | Sets the open state of the popover (controlled; a signal is two-way)                                                                                               |
-| `defaultOpen`           | `boolean`                                            | -                                   | Sets the default open state of the popover (uncontrolled)                                                                                                          |
-| `onOpenChange`          | `(isOpen: boolean) => void`                          | -                                   | Handler called when the open state changes                                                                                                                         |
-| `disabledKeys`          | `Iterable<Key>`                                      | -                                   | Keys of disabled items                                                                                                                                             |
-| `isDisabled`            | `boolean`                                            | -                                   | Whether the autocomplete is disabled                                                                                                                               |
-| `value`                 | `Key \| Key[] \| null \| Signal`                     | -                                   | Current value (controlled; a signal is two-way)                                                                                                                    |
-| `defaultValue`          | `Key \| Key[] \| null`                               | -                                   | Default value (uncontrolled)                                                                                                                                       |
-| `onChange`              | `(value: Key \| Key[] \| null) => void`              | -                                   | Handler called when the value changes                                                                                                                              |
-| `isRequired`            | `boolean`                                            | -                                   | Whether user input is required                                                                                                                                     |
-| `isInvalid`             | `boolean`                                            | -                                   | Whether the autocomplete value is invalid                                                                                                                          |
-| `name`                  | `string`                                             | -                                   | The name of the input, used when submitting an HTML form                                                                                                           |
-| `fullWidth`             | `boolean`                                            | `false`                             | Whether the autocomplete should take full width of its container                                                                                                   |
-| `variant`               | `"primary" \| "secondary"`                           | `"primary"`                         | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
-| `label`                 | `Content`                                            | -                                   | Rivet shorthand: the Label (with `label` or `items` the root renders the parts)                                                                                    |
-| `items`                 | `Iterable<T>`                                        | -                                   | Rivet shorthand: the list items; `children` is then a render function of one item                                                                                  |
-| `filter`                | `(textValue: string, inputValue: string) => boolean` | contains, case / accent insensitive | Rivet shorthand: the search filter                                                                                                                                 |
-| `searchLabel`           | `string`                                             | `"Search"`                          | Rivet shorthand: accessible name of the search field                                                                                                               |
-| `class`                 | `string`                                             | -                                   | Additional CSS classes                                                                                                                                             |
-| `children`              | `Content \| RenderFunction`                          | -                                   | Autocomplete content or render function                                                                                                                            |
+| Prop                    | Type                                                 | Default                             | Description                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isAnimated`            | `boolean`                                            | `true`                              | The panel comes out of the field, the value changes with motion, options move to their new places when they are filtered.                            |
+| `placeholder`           | `string`                                             | `'Select an item'`                  | Temporary text that occupies the autocomplete when it is empty                                                                                       |
+| `selectionMode`         | `"single" \| "multiple"`                             | `"single"`                          | Whether single or multiple selection is enabled                                                                                                      |
+| `allowsEmptyCollection` | `boolean`                                            | `false`                             | Whether the autocomplete allows an empty collection. When true, the autocomplete can function even with no items.                                    |
+| `isOpen`                | `boolean \| Signal<boolean>`                         | -                                   | Sets the open state of the popover (controlled; a signal is two-way)                                                                                 |
+| `defaultOpen`           | `boolean`                                            | -                                   | Sets the default open state of the popover (uncontrolled)                                                                                            |
+| `onOpenChange`          | `(isOpen: boolean) => void`                          | -                                   | Handler called when the open state changes                                                                                                           |
+| `disabledKeys`          | `Iterable<Key>`                                      | -                                   | Keys of disabled items                                                                                                                               |
+| `isDisabled`            | `boolean`                                            | -                                   | Whether the autocomplete is disabled                                                                                                                 |
+| `value`                 | `Key \| Key[] \| null \| Signal`                     | -                                   | Current value (controlled; a signal is two-way)                                                                                                      |
+| `defaultValue`          | `Key \| Key[] \| null`                               | -                                   | Default value (uncontrolled)                                                                                                                         |
+| `onChange`              | `(value: Key \| Key[] \| null) => void`              | -                                   | Handler called when the value changes                                                                                                                |
+| `isRequired`            | `boolean`                                            | -                                   | Whether user input is required                                                                                                                       |
+| `isInvalid`             | `boolean`                                            | -                                   | Whether the autocomplete value is invalid                                                                                                            |
+| `name`                  | `string`                                             | -                                   | The name of the input, used when submitting an HTML form                                                                                             |
+| `fullWidth`             | `boolean`                                            | `false`                             | Whether the autocomplete should take full width of its container                                                                                     |
+| `variant`               | `"primary" \| "secondary"`                           | by ground                           | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
+| `label`                 | `Content`                                            | -                                   | Rivet shorthand: the Label (with `label` or `items` the root renders the parts)                                                                      |
+| `items`                 | `Iterable<T>`                                        | -                                   | Rivet shorthand: the list items; `children` is then a render function of one item                                                                    |
+| `filter`                | `(textValue: string, inputValue: string) => boolean` | contains, case / accent insensitive | Rivet shorthand: the search filter                                                                                                                   |
+| `searchLabel`           | `string`                                             | `"Search"`                          | Rivet shorthand: accessible name of the search field                                                                                                 |
+| `class`                 | `string`                                             | -                                   | Additional CSS classes                                                                                                                               |
+| `children`              | `Content \| RenderFunction`                          | -                                   | Autocomplete content or render function                                                                                                              |
 
 ### Autocomplete.Item
 
@@ -340,6 +350,20 @@ Rivet addition: `ListBox.Item` props (`id`, `textValue`, `isDisabled`, …) plus
 | ---------- | --------------------------- | ------- | ---------------------------------- |
 | `class`    | `string`                    | -       | Additional CSS classes             |
 | `children` | `Content \| RenderFunction` | -       | Trigger content or render function |
+
+### Autocomplete.Tags
+
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Autocomplete.Tags` | `children` | Content or `(tag) => Content` | ours | One tag. `tag`: `key`, `text()`, `value()`, `index()`, `isMarked()`, `isRemovable()`, `remove()` |
+| `Autocomplete.Tags` | `renderCount` | `(count) => Content` | ours | The counter. `count`: `hidden()`, `total()` |
+| `Autocomplete.Tags` | `labels` | `{ remove(text), chosen, showAll, marked(text), removed(text), showChosen }` | English | Words of the cross, of the title above the list and of its button, and what a screen reader hears while the keys walk over the tags |
+| `Autocomplete.Tag` | `children` | Content | text + cross | The whole tag |
+| `Autocomplete.TagText` | `children` | Content | words of the option | Cut with dots when long |
+| `Autocomplete.TagRemove` | `children` | Content | X icon | The cross; keeps its name and its press |
+| `Autocomplete.TagsCount` | `children` | Content | `+N` | Stands for the tags without room |
+
+Every part takes `class`, `style` and the attributes of its element. `useSelectedTag()` and `useSelectedTagsCount()` give the same state to your own components inside.
 
 ### Autocomplete.Value
 
@@ -357,19 +381,21 @@ Rivet addition: `ListBox.Item` props (`id`, `textValue`, `isDisabled`, …) plus
 
 ### Autocomplete.ClearButton
 
-| Prop      | Type                                     | Default | Description                           |
-| --------- | ---------------------------------------- | ------- | ------------------------------------- |
-| `class`   | `string`                                 | -       | Additional CSS classes                |
-| `onClick` | `(e: MouseEvent) => void`                | -       | Handler called when button is clicked |
-| `ref`     | `JSX.IntrinsicElements["button"]["ref"]` | -       | Ref to the clear button element       |
+| Prop       | Type                                     | Default | Description                           |
+| ---------- | ---------------------------------------- | ------- | ------------------------------------- |
+| `children` | `Content`                                | cross   | Your own mark in place of the cross   |
+| `class`    | `string`                                 | -       | Additional CSS classes                |
+| `onClick`  | `(e: MouseEvent) => void`                | -       | Handler called when button is clicked |
+| `ref`      | `JSX.IntrinsicElements["button"]["ref"]` | -       | Ref to the clear button element       |
 
 ### Autocomplete.Popover
 
-| Prop        | Type                                                                                                                                                                                                                                                                                                                     | Default    | Description                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------ |
-| `placement` | `"bottom" \| "bottom left" \| "bottom right" \| "bottom start" \| "bottom end" \| "top" \| "top left" \| "top right" \| "top start" \| "top end" \| "left" \| "left top" \| "left bottom" \| "start" \| "start top" \| "start bottom" \| "right" \| "right top" \| "right bottom" \| "end" \| "end top" \| "end bottom"` | `"bottom"` | Placement of the popover relative to the trigger |
-| `class`     | `string`                                                                                                                                                                                                                                                                                                                 | -          | Additional CSS classes                           |
-| `children`  | `Content`                                                                                                                                                                                                                                                                                                                | -          | Content children                                 |
+| Prop         | Type                                                                                                                                                                                                                                                                                                                     | Default                          | Description                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- | ------------------------------------------------------------------ |
+| `placement`  | `"bottom" \| "bottom left" \| "bottom right" \| "bottom start" \| "bottom end" \| "top" \| "top left" \| "top right" \| "top start" \| "top end" \| "left" \| "left top" \| "left bottom" \| "start" \| "start top" \| "start bottom" \| "right" \| "right top" \| "right bottom" \| "end" \| "end top" \| "end bottom"` | `"bottom"`                       | Placement of the popover relative to the trigger                   |
+| `isAnimated` | `boolean`                                                                                                                                                                                                                                                                                                                | `isAnimated` of the Autocomplete | The panel comes out of the field. `false`: a short fade. Read once |
+| `class`      | `string`                                                                                                                                                                                                                                                                                                                 | -                                | Additional CSS classes                                             |
+| `children`   | `Content`                                                                                                                                                                                                                                                                                                                | -                                | Content children                                                   |
 
 ### Autocomplete.Filter
 
@@ -415,7 +441,7 @@ When using render functions with Autocomplete.Value, these values are provided:
 
 | Prop              | Type                  | Description                                                                                                                      |
 | ----------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultChildren` | `Content`             | The default rendered value. In multiple mode this is a copy of each selected item's children joined with locale-aware separators |
+| `defaultChildren` | `Content`             | The default rendered value. With several options and a function of your own: a copy of each selected item's children, joined with locale-aware separators |
 | `isPlaceholder`   | `() => boolean`       | Whether the value is a placeholder                                                                                               |
 | `state`           | `SelectState`         | The state of the autocomplete. Use `selectedKeys(state)` (`@rivetjs/cdk/select`) for the selected keys                           |
 | `selectedItems`   | `() => (T \| null)[]` | The values of the currently selected items                                                                                       |
@@ -435,6 +461,23 @@ The Autocomplete component implements the ARIA select pattern with filtering and
 - HTML form integration
 
 For more information, see the [cdk Select page](site:cdk/components/select/).
+
+### Tags by Keyboard
+
+The focus stays in the field. Right to left, the two arrows change places.
+
+| Key | What it does |
+| --- | --- |
+| `ArrowLeft` | On the closed field: marks the newest tag, then an older one with each press, and at last the counter |
+| `ArrowRight` | Goes back, a newer tag with each press |
+| `Backspace` | Marks the newest tag; takes a marked one out |
+| `Delete` | Takes a marked tag out |
+| `Enter` | On the counter: opens the list with what is chosen |
+| `Escape` | Lets the mark go |
+
+A held key takes out nothing. After a tag in the middle is gone, the next newer one is marked. A screen reader hears every step; `labels` holds the words.
+
+In the list of what is chosen, `ArrowUp` from the first row or `Tab` from any row goes to *Show all*. `ArrowDown`, `Tab` or `Escape` goes back to the row.
 
 ## Related Components
 

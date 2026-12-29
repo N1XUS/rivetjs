@@ -10,7 +10,7 @@ export const head = { title: "CheckboxButtonGroup: Grid Layout" };
 // #region demo
 export function GridLayout() {
   return (
-    <CheckboxButtonGroup class="w-[28rem]" defaultValue={["laptop"]} layout="grid">
+    <CheckboxButtonGroup class="w-[28rem]" defaultValue={["laptop"]}>
       <Label>Devices</Label>
       <CheckboxButtonGroup.Item value="phone">
         <CheckboxButtonGroup.Indicator />

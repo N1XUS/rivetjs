@@ -20,6 +20,20 @@
       --tw-exit-scale: 1;
       --tw-exit-translate-x: 0;
       --tw-exit-translate-y: 0;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-translate-x: 0;
+      --tw-translate-y: 0;
+      --tw-translate-z: 0;
+      --tw-tracking: initial;
+      --tw-content: "";
+      --tw-duration: initial;
+      --tw-ease: initial;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;
@@ -34,29 +48,7 @@
       --tw-ring-offset-width: 0px;
       --tw-ring-offset-color: #fff;
       --tw-ring-offset-shadow: 0 0 #0000;
-      --tw-font-weight: initial;
-      --tw-content: "";
-      --tw-duration: initial;
-      --tw-ease: initial;
-      --tw-leading: initial;
       --tw-border-style: solid;
-      --tw-translate-x: 0;
-      --tw-translate-y: 0;
-      --tw-translate-z: 0;
-      --tw-ordinal: initial;
-      --tw-slashed-zero: initial;
-      --tw-numeric-figure: initial;
-      --tw-numeric-spacing: initial;
-      --tw-numeric-fraction: initial;
-      --tw-backdrop-blur: initial;
-      --tw-backdrop-brightness: initial;
-      --tw-backdrop-contrast: initial;
-      --tw-backdrop-grayscale: initial;
-      --tw-backdrop-hue-rotate: initial;
-      --tw-backdrop-invert: initial;
-      --tw-backdrop-opacity: initial;
-      --tw-backdrop-saturate: initial;
-      --tw-backdrop-sepia: initial;
       --tw-scale-x: 1;
       --tw-scale-y: 1;
       --tw-scale-z: 1;
@@ -78,7 +70,18 @@
       --tw-gradient-via-position: 50%;
       --tw-gradient-to-position: 100%;
       --tw-space-y-reverse: 0;
-      --tw-tracking: initial;
+      --tw-pan-x: initial;
+      --tw-pan-y: initial;
+      --tw-pinch-zoom: initial;
+      --tw-backdrop-blur: initial;
+      --tw-backdrop-brightness: initial;
+      --tw-backdrop-contrast: initial;
+      --tw-backdrop-grayscale: initial;
+      --tw-backdrop-hue-rotate: initial;
+      --tw-backdrop-invert: initial;
+      --tw-backdrop-opacity: initial;
+      --tw-backdrop-saturate: initial;
+      --tw-backdrop-sepia: initial;
       --tw-space-x-reverse: 0;
       --tw-scroll-snap-strictness: proximity;
     }
@@ -133,6 +136,8 @@
     --tracking-wide: .025em;
     --leading-tight: 1.25;
     --leading-relaxed: 1.625;
+    --radius-md: calc(var(--radius) * .75);
+    --radius-lg: calc(var(--radius) * 1);
     --radius-xl: calc(var(--radius) * 1.5);
     --radius-2xl: calc(var(--radius) * 2);
     --radius-3xl: calc(var(--radius) * 3);
@@ -143,7 +148,6 @@
     --animate-pulse: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
     --blur-sm: 8px;
     --blur-md: 12px;
-    --blur-lg: 16px;
     --default-transition-duration: .15s;
     --default-transition-timing-function: cubic-bezier(.4, 0, .2, 1);
     --color-accent: var(--accent);
@@ -236,7 +240,13 @@
         --scrollbar-gutter: auto;
         --scrollbar-width: thin;
         --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-        --default: oklch(94% .001 286.375);
+        --default: oklch(91.5% .001 286.375);
+        --default-on-background: oklch(91.5% .001 286.375);
+        --default-on-background-secondary: oklch(88.3% .001 286.375);
+        --default-on-surface: oklch(94% .001 286.375);
+        --default-on-secondary: oklch(89.5% .001 286.375);
+        --default-on-tertiary: oklch(87.9% .001 286.375);
+        --default-step: 7.8%;
         --default-foreground: var(--eclipse);
         --field-background: var(--white);
         --field-foreground: oklch(21.03% .0059 285.89);
@@ -283,16 +293,6 @@
 
       :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
         --background-inverse: var(--foreground);
-        --default-hover: var(--default);
-      }
-
-      @supports (color: color-mix(in lab, red, red)) {
-        :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
-          --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
-        }
-      }
-
-      :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
         --accent-hover: var(--accent);
       }
 
@@ -370,27 +370,7 @@
       }
 
       :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
-        --default-soft: var(--default);
-      }
-
-      @supports (color: color-mix(in lab, red, red)) {
-        :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
-          --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
-        }
-      }
-
-      :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
         --default-soft-foreground: var(--default-foreground);
-        --default-soft-hover: var(--default);
-      }
-
-      @supports (color: color-mix(in lab, red, red)) {
-        :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
-          --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
-        }
-      }
-
-      :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
         --accent-soft: var(--accent);
       }
 
@@ -588,6 +568,12 @@
         --scrollbar-width: thin;
         --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
         --default: oklch(27.4% .006 286.033);
+        --default-on-background: oklch(27.4% .006 286.033);
+        --default-on-background-secondary: oklch(27.4% .006 286.033);
+        --default-on-surface: oklch(29.5% .006 286.033);
+        --default-on-secondary: oklch(32.5% .006 286.033);
+        --default-on-tertiary: oklch(34% .006 286.033);
+        --default-step: 9.2%;
         --default-foreground: var(--snow);
         --field-background: oklch(21.03% .0059 285.89);
         --field-foreground: var(--foreground);
@@ -596,7 +582,7 @@
         --warning-foreground: var(--eclipse);
         --danger: oklch(59.4% .1967 24.63);
         --danger-foreground: var(--snow);
-        --segment: oklch(39.64% .01 285.93);
+        --segment: oklch(100% 0 0 / .145);
         --segment-foreground: var(--foreground);
         --border: oklch(28% .006 286.033);
         --separator: oklch(25% .006 286.033);
@@ -637,16 +623,6 @@
 
       .dark, [data-theme="dark"], :host(.dark), :host([data-theme="dark"]) {
         --background-inverse: var(--foreground);
-        --default-hover: var(--default);
-      }
-
-      @supports (color: color-mix(in lab, red, red)) {
-        .dark, [data-theme="dark"], :host(.dark), :host([data-theme="dark"]) {
-          --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
-        }
-      }
-
-      .dark, [data-theme="dark"], :host(.dark), :host([data-theme="dark"]) {
         --accent-hover: var(--accent);
       }
 
@@ -724,27 +700,7 @@
       }
 
       .dark, [data-theme="dark"], :host(.dark), :host([data-theme="dark"]) {
-        --default-soft: var(--default);
-      }
-
-      @supports (color: color-mix(in lab, red, red)) {
-        .dark, [data-theme="dark"], :host(.dark), :host([data-theme="dark"]) {
-          --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
-        }
-      }
-
-      .dark, [data-theme="dark"], :host(.dark), :host([data-theme="dark"]) {
         --default-soft-foreground: var(--default-foreground);
-        --default-soft-hover: var(--default);
-      }
-
-      @supports (color: color-mix(in lab, red, red)) {
-        .dark, [data-theme="dark"], :host(.dark), :host([data-theme="dark"]) {
-          --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
-        }
-      }
-
-      .dark, [data-theme="dark"], :host(.dark), :host([data-theme="dark"]) {
         --accent-soft: var(--accent);
       }
 
@@ -1007,15 +963,21 @@
       --border: oklch(90% .005 264);
       --danger: oklch(56% .215 26);
       --danger-foreground: oklch(98% .02 26);
-      --default: oklch(94% .005 264);
+      --default: oklch(91.5% .005 264);
+      --default-on-background: oklch(91.5% .005 264);
+      --default-on-background-secondary: oklch(88.3% .005 264);
+      --default-on-secondary: oklch(89.5% .005 264);
+      --default-on-surface: oklch(94% .005 264);
+      --default-on-tertiary: oklch(87.9% .005 264);
+      --default-step: 7.8%;
       --default-foreground: oklch(21.03% .0059 264);
       --field-background: oklch(100% .0025 264);
       --field-border: transparent;
       --field-foreground: oklch(21.03% .005 264);
-      --field-placeholder: oklch(51% .01 264);
+      --field-placeholder: oklch(50.7% .01 264);
       --focus: oklch(52% .24 264);
       --foreground: oklch(21.03% .005 264);
-      --muted: oklch(51% .01 264);
+      --muted: oklch(50.7% .01 264);
       --overlay: oklch(100% .0015 264);
       --overlay-foreground: oklch(21.03% .005 264);
       --scrollbar: oklch(87.1% .005 264);
@@ -1032,6 +994,26 @@
       --surface-tertiary-foreground: oklch(21.03% .005 264);
       --warning: oklch(78.19% .1601 73.55);
       --warning-foreground: oklch(21.03% .0059 73.55);
+      --success-soft-foreground: var(--success);
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
+        --success-soft-foreground: color-mix(in oklab, var(--success) 52%, var(--foreground) 48%);
+      }
+    }
+
+    :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
+      --warning-soft-foreground: var(--warning);
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
+        --warning-soft-foreground: color-mix(in oklab, var(--warning) 52%, var(--foreground) 48%);
+      }
+    }
+
+    :root, .light, .default, [data-theme="light"], [data-theme="default"], :host(.light), :host(.default), :host([data-theme="light"]), :host([data-theme="default"]) {
       --radius: .5rem;
       --field-radius: .75rem;
       --surface-shadow: 0 2px 4px 0 oklch(25% .02 264 / .04), 0 1px 2px 0 oklch(25% .02 264 / .06), 0 0 1px 0 oklch(25% .02 264 / .06);
@@ -1053,6 +1035,12 @@
       --danger: oklch(56% .2 25);
       --danger-foreground: oklch(98% .02 25);
       --default: oklch(27.4% .005 264);
+      --default-on-background: oklch(27.4% .005 264);
+      --default-on-background-secondary: oklch(27.4% .005 264);
+      --default-on-secondary: oklch(32.5% .005 264);
+      --default-on-surface: oklch(29.5% .005 264);
+      --default-on-tertiary: oklch(34% .005 264);
+      --default-step: 9.2%;
       --default-foreground: oklch(99.11% 0 0);
       --field-background: oklch(21.03% .01 264);
       --field-border: transparent;
@@ -1064,7 +1052,7 @@
       --overlay: oklch(21.03% .01 264);
       --overlay-foreground: oklch(99.11% .005 264);
       --scrollbar: oklch(70.5% .005 264);
-      --segment: oklch(39.64% .005 264);
+      --segment: oklch(100% 0 0 / .145);
       --segment-foreground: oklch(99.11% .005 264);
       --separator: oklch(25% .005 264);
       --success: oklch(73.29% .1954 152.03);

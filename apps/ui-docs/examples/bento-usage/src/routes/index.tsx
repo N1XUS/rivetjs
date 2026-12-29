@@ -18,11 +18,11 @@ const tiles = [
 
 // #region demo
 export function BentoUsage() {
-  const opened = signal("none");
+  const opened = signal("");
   return (
     <div class="flex w-[min(48rem,100%)] flex-col gap-3">
-      <p class="text-sm text-muted">
-        Opened: <span id="bento-usage-opened">{opened()}</span>
+      <p id="bento-usage-opened" class="min-h-5 text-sm text-muted">
+        {opened() && `Opened: ${opened()}`}
       </p>
       <Bento
         id="bento-usage"

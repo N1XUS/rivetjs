@@ -92,6 +92,8 @@ export interface SubmenuTriggerState {
   /** Whether the submenu is open (accessor). */
   readonly isOpen: () => boolean;
   readonly focusStrategy: Signal<FocusStrategy | null>;
+  /** Rivet: whether the submenu opens in the panel of its parent now (`SubmenuTrigger drillIn`): then a press opens and closes it. */
+  isInside?: () => boolean;
 }
 
 /** react-stately `useSubmenuTriggerState({ triggerKey }, rootState)`; `level` defaults to the current stack length. */

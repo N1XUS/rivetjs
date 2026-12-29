@@ -48,9 +48,9 @@ export function Validation() {
             Push notifications
           </Checkbox.Content>
         </Checkbox>
-        <FieldError>Please select at least one notification method.</FieldError>
+        <FieldError>Select at least one notification method.</FieldError>
       </CheckboxGroup>
-      <Button type="submit">Submit</Button>
+      <Button type="submit">Save</Button>
     </Form>
   );
 }

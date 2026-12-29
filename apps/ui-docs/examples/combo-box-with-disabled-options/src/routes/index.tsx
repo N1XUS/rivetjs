@@ -12,7 +12,7 @@ export function WithDisabledOptions() {
     <ComboBox class="w-[256px]" disabledKeys={["cat", "kangaroo"]}>
       <Label>Animal</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

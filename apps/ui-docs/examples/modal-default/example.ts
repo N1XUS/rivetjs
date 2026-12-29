@@ -10,7 +10,7 @@ export default defineExample({
   test: [
     { click: "button" },
     { matches: "[role=dialog][data-slot=modal-dialog]" },
-    { expect: ["[data-slot=modal-heading]", "Welcome to Rivet UI"] },
+    { expect: ["[data-slot=modal-heading]", "Move the visit to Friday?"] },
     { click: "[data-slot=modal-footer] button" },
     { absent: "[role=dialog]" },
   ],

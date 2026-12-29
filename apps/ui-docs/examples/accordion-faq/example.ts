@@ -8,7 +8,7 @@ export default defineExample({
   frame: { height: 556, auto: true },
   show: ["src/routes/index.tsx"],
   test: [
-    { expect: ["h2", "Frequently Asked Questions"] },
+    { expect: ["h2", "Questions and answers"] },
     { click: "div:nth-of-type(3) > .accordion [data-slot=accordion-item]:nth-of-type(1) [data-slot=accordion-trigger]" },
     {
       matches: "div:nth-of-type(3) > .accordion [data-slot=accordion-item]:nth-of-type(1):is([open], :has([data-slot=accordion-trigger][aria-expanded=true]))",

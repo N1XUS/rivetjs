@@ -15,6 +15,7 @@ Rivet-authored headless chat behaviour (no React Aria / Angular CDK counterpart;
 ## Layout
 - `index.tsx`: composer/files/scroll/height helpers; character pacing is re-exported from `text-reveal/index.tsx`. Both use `.tsx` so browser closures can resume.
 - `@rivetjs/cdk/chat/text-reveal` → `text-reveal/index.tsx`: isolated `followText`, `textGraphemes`, `TextRevealOptions`. Streaming consumers import this subpath directly; unrelated composer/attachment entry closures must not inherit pacing code through a shared chat chunk.
+- `@rivetjs/cdk/chat/message-flight` → `message-flight/{index.tsx,fly.ts}`: `flyMessage`, own subpath for the same reason (see `message-flight/CLAUDE.md`).
 - tests: `tests/chat.test.ts` (happy-dom), `tests/chat-tokens.test.ts` (token model)
 - consumers: `@rivetjs/ui` `prompt-input` (keys, autosize) + `prompt-input-tokens` (token model), `chat-conversation` (scroll sync / button), `chat-attachment` (drop / pick), `markdown` (character pacing from `chat/text-reveal`; no height mask); ui-docs `ai-*` / `markdown-streaming` examples (`simulateStream` with `jitter`)
 
@@ -23,4 +24,4 @@ Rivet-authored headless chat behaviour (no React Aria / Angular CDK counterpart;
 - No network: `simulateStream` is a timer; real apps pass a `fetch` body to `streamText`.
 - `followHeight` runs only in the browser (callers start it from a `clientEffect`, never at resume); a flex container's children need `flex-shrink: 0` or the pinned height squeezes them.
 
-Character pacing (2026-10-31): `followText(source, target, {isStreaming, speed=80, onRevealingChange})` returns a disposer. Frame queue catches up within 240ms, drains after input ends, resets on replacement, cancels on disposal; reduced motion (including live changes) and speed=0 are immediate. `textGraphemes` uses Intl.Segmenter; an incoming trailing high surrogate is held. UI callers install from interaction clientEffect. Tests: `tests/chat-text-reveal.test.ts`.
+Character pacing (2026-10-31): `followText(source, target, {isStreaming, speed=80, onRevealingChange})` returns a disposer. Frame queue catches up within 240ms, drains after input ends, resets on replacement (compared with what is on screen, not with the source: a page that wakes up may have a new text already), cancels on disposal; reduced motion (including live changes) and speed=0 are immediate. `textGraphemes` uses Intl.Segmenter; an incoming trailing high surrogate is held. UI callers install from interaction clientEffect. Tests: `tests/chat-text-reveal.test.ts`.

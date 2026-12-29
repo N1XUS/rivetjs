@@ -17,7 +17,7 @@ const OPTIONS = [
 
 export function WithRipple() {
   return (
-    <CheckboxButtonGroup class="w-[30rem] flex-col" defaultValue={["email"]}>
+    <CheckboxButtonGroup class="w-[30rem]" defaultValue={["email"]} layout="block">
       <Label>Notify me by</Label>
       {OPTIONS.map((option) => (
         <CheckboxButtonGroup.Item value={option.value}>

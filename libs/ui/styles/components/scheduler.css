@@ -10,6 +10,7 @@
   color: var(--foreground);
 }
 .scheduler:where(.rv-Scheduler) {
+  font-variant-numeric: tabular-nums;
   --scheduler-radius: min(32px, var(--radius-3xl));
   --scheduler-surface: var(--surface);
   min-width: 0;
@@ -101,7 +102,7 @@
   z-index: 1;
 }
 .scheduler__more {
-  @apply rounded-sm px-2 text-xs font-medium;
+  @apply rounded-sm px-2 text-xs font-medium tabular-nums;
   background: transparent;
   color: var(--accent-soft-foreground);
   border: 0;
@@ -109,7 +110,7 @@
   cursor: var(--cursor-interactive);
   transition: background-color var(--motion-state-duration) var(--motion-state-ease);
 }
-.scheduler__more:hover { background: var(--accent-soft); }
+@media (hover: hover) { .scheduler__more:hover { background: var(--accent-soft); } }
 .scheduler .rv-SchedulerTimeGrid-scroller { height: var(--rv-scheduler-height, 640px); }
 .scheduler .rv-SchedulerTimeGrid-sheet {
   min-width: calc(var(--rv-scheduler-gutter) + var(--rv-scheduler-day-count) * var(--rv-scheduler-column-min-width));
@@ -184,7 +185,7 @@
   cursor: var(--cursor-interactive);
   transition: opacity var(--motion-state-duration) var(--motion-state-ease), background-color var(--motion-state-duration) var(--motion-state-ease);
 }
-.scheduler__event[data-color="default"] { --scheduler-event-bg: var(--default-soft); --scheduler-event-fg: var(--default-soft-foreground); --scheduler-event-bar: var(--default-foreground); }
+.scheduler__event[data-color="default"] { --scheduler-event-bg: --theme(--color-default-soft); --scheduler-event-fg: var(--default-soft-foreground); --scheduler-event-bar: var(--default-foreground); }
 .scheduler__event[data-color="accent"] { --scheduler-event-bg: var(--accent-soft); --scheduler-event-fg: var(--accent-soft-foreground); --scheduler-event-bar: var(--accent); }
 .scheduler__event[data-color="success"] { --scheduler-event-bg: var(--success-soft); --scheduler-event-fg: var(--success-soft-foreground); --scheduler-event-bar: var(--success); }
 .scheduler__event[data-color="warning"] { --scheduler-event-bg: var(--warning-soft); --scheduler-event-fg: var(--warning-soft-foreground); --scheduler-event-bar: var(--warning); }
@@ -236,7 +237,7 @@
   --scheduler-panel-radius: min(32px, var(--radius-3xl));
   --r-inner: max(var(--r-min), calc(var(--scheduler-panel-radius) - 8px));
   padding: 8px;
-  background: var(--overlay);
+  @apply bg-overlay;
   color: var(--foreground);
   border-radius: var(--scheduler-panel-radius);
   box-shadow: var(--overlay-shadow);

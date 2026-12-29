@@ -2,7 +2,7 @@
 
 Design preferences, look, composition rules for `@rivetjs/ui`, `@rivetjs/cdk` styling, docs sites (`apps/docs`, `apps/cdk-docs`, `apps/ui-docs`), showcases, examples, templates. Binding for agents doing visual work in this repo.
 
-- Detailed sources: UI identity spec `docs/design/specs/2026-10-11-ui-identity-design.md` (rulings R1–R6, tweak tables), tweak log `libs/ui/styles/TWEAKS.md`, consumer design skill `skills/rivet-ui-design/` (source `libs/mcp/ai/skills/design-ui*`), motion spec `docs/design/specs/2026-10-11-motion-design.md`.
+- Detailed sources: UI identity spec `docs/design/specs/2026-10-11-ui-identity-design.md` (rulings R1–R6, tweak tables), tweak log `libs/ui/styles/TWEAKS.md`, consumer design skill `skills/rivet-ui-design/` (source `libs/mcp/ai/skills/design-ui*`), motion spec `docs/design/specs/2026-10-11-motion-design.md`; states, transitions, gestures, numbers of one component + how to mock / film / review it: skill `.claude/skills/rivet-component-design/`.
 - Precedence: user ruling > this file > spec details > component defaults. A conflict between this file and code = stale doc; fix both in the same change.
 
 ## Principles
@@ -14,12 +14,14 @@ Design preferences, look, composition rules for `@rivetjs/ui`, `@rivetjs/cdk` st
 - Light + dark parity: every state readable in both.
 - Pay per component: CSS ships with the component that uses it; untouched component = 0 bytes CSS + JS.
 - Real content always (realistic names, numbers, long titles, empty / error states). Never lorem ipsum.
+- No template look: a screen that fits any other product after swapping the name is not finished. Signs, replacements, exceptions: `.claude/skills/rivet-component-design/references/signs.md`; sweep: its `scripts/signs.mjs`.
 
 ## Brand + colour
 
 - Brand palette = `logo.svg` gradient (never edit the logo): cyan `#01EEF9` → blue `#0360FA` → indigo `#262CFA` → violet `#5B00F8` / `#B815F9` → magenta `#F827F5` / `#F930BF`.
 - Accent: `oklch(0.52 0.24 264)` (indigo-blue); white text AA incl. hover mix. Danger `oklch(0.56 0.215 26)`.
 - Neutrals: slight hue bias to 264 (`base` chroma 0.005), never pure mid-grey. Shadows hue-tinted `oklch(0.25 0.02 264 / α)`.
+- Grey of controls follows the ground: ~1.19 : 1 to what is behind it in light, ~1.27 in dark, on page, surface and grey cards alike (`ground-*` utilities, `libs/ui/styles/CLAUDE.md` "Grounds"). Text fields: grey on white, white elsewhere.
 - Colour by role, via semantic tokens only: `--background` / `--foreground`, `--surface*`, `--overlay*`, `--muted`, `--accent*`, `--success` / `--warning` / `--danger` (+ `-foreground`), `--border`, `--separator`, `--focus`, `--field-*`. No hex literals in components, examples, showcases.
 - Status colour never alone: pair with text or icon.
 - Gradient only on brand surfaces: landing hero, `Button variant="brand"`, progress / meter `color="brand"`, chart series `--chart-1…7` (logo stops, ≥ 3:1 vs surface). Never on focus, body text, state colours.
@@ -30,7 +32,7 @@ Design preferences, look, composition rules for `@rivetjs/ui`, `@rivetjs/cdk` st
 
 - Default follows `prefers-color-scheme` (kit `<ThemeScript>`, `data-theme="system"`); explicit `data-theme` wins; pre-paint script, no flash.
 - Elevated surfaces in dark: 1 px hairline (≈ 8 % white) on cards + overlays, not lightness alone.
-- Focus ring in dark raised to L 0.68 (≥ 3:1 vs surface and control).
+- Focus ring in dark raised to L 0.68 (≥ 3:1 vs surface and control). Ring = one `outline`, 2 px, gap 2 px left empty; never two stacked shadows (their edges show as a second border).
 - Not an inversion: tune contrast per theme; accent must work on both backgrounds.
 
 ## Typography
@@ -39,7 +41,7 @@ Design preferences, look, composition rules for `@rivetjs/ui`, `@rivetjs/cdk` st
 - UI kit: keep the Tailwind type scale (12/16, 14/20, 16/24, …); `Typography.Heading` h1–h6 `text-4xl` → `text-base`; body `text-base leading-7`, `text-sm leading-6`, `text-xs leading-5`.
 - Roles, not sizes per element: page title 24–32 semibold; section 18–20; reading 16 at 1.5–1.75; dense rows / controls 14–16; metadata 12–14.
 - Reading width ≈ 60–75 characters. Tabular numerals for metrics, prices, tables. Headings `text-wrap: balance`.
-- No tiny uppercase grey labels as the primary field identifier.
+- No tiny uppercase grey labels as the primary field identifier. No text under 11 px. Titles, buttons and labels in sentence case.
 
 ## Geometry
 
@@ -76,7 +78,8 @@ Design preferences, look, composition rules for `@rivetjs/ui`, `@rivetjs/cdk` st
 - JS that follows CSS motion reads the computed timing (cdk `cssTiming`, `getAnimations()`), never a copied number.
 - Press feedback `scale(0.97)` on pill controls only.
 - Animate opacity / transform; never delay navigation or input for an animation; honour `prefers-reduced-motion`.
-- Custom element animation → `@rivetjs/motion` (`<Motion.*>`, `Presence`, layout); CSS-only entrances ship 0 JS. Drag / flick physics → cdk Embla-based motion (carousel, slider, drawer, sidebar).
+- Custom element animation → `@rivetjs/motion` (`<Motion.*>`, `Presence`, layout); CSS-only entrances ship 0 JS. Drag / flick / hold on new components → `@rivetjs/cdk/gestures` (`springValue`: browser animation from a sampled spring); carousel, slider, drawer, sidebar keep the Embla-based cdk motion.
+- Every change has an origin, an order and a way back: parts grow out of what caused them, cause before consequence, reversible halfway, 0 frames at rest. Fill in the change table of `rivet-component-design` before code.
 - Stepped sliders drag freely, animated snap on release (default).
 
 ## Composition (UI + showcases + examples)

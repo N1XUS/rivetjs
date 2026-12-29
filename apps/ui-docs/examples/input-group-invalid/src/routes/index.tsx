@@ -20,7 +20,7 @@ export function Invalid() {
           </InputGroup.Prefix>
           <InputGroup.Input class="w-full max-w-[280px]" placeholder="name@email.com" />
         </InputGroup>
-        <FieldError>Please enter a valid email address</FieldError>
+        <FieldError>Enter a valid email address</FieldError>
       </TextField>
       <TextField isInvalid isRequired class="w-full max-w-[280px]" name="price">
         <Label>Set a price</Label>

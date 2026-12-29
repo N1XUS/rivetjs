@@ -1,0 +1,84 @@
+/* -------------------------------------------------------------------------------------------------
+ * VoiceVisualizer Component Styles
+ * Block: voice-visualizer (parts: bars > bar, status = the text for screen readers)
+ * Modifiers: --sm (20 × 16) / --md (40 × 32) / --lg (96 × 64), --default / --accent / --current, --tight (gaps halved)
+ * States: [data-state="idle" | "connecting" | "listening" | "thinking" | "speaking"], [data-disabled="true"]
+ * Bars never change size: a clip shows the part that is lit, so every cap stays round and nothing is laid out again.
+ * Variables: --voice-visualizer-bar-width, --voice-visualizer-gap, --voice-visualizer-height; on a bar: --bar (height 0–1),
+ *   --bar-light (opacity 0–1)
+ * -----------------------------------------------------------------------------------------------*/
+
+.voice-visualizer {
+  @apply relative inline-flex flex-none items-center justify-center;
+
+  height: var(--voice-visualizer-height);
+  min-width: var(--voice-visualizer-width);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+
+  @apply motion-reduce:transition-none;
+}
+
+.voice-visualizer--sm {
+  --voice-visualizer-width: 20px;
+  --voice-visualizer-height: 16px;
+  --voice-visualizer-bar-width: 2px;
+  --voice-visualizer-gap: 2px;
+}
+
+.voice-visualizer--md {
+  --voice-visualizer-width: 40px;
+  --voice-visualizer-height: 32px;
+  --voice-visualizer-bar-width: 5px;
+  --voice-visualizer-gap: 3px;
+}
+
+.voice-visualizer--lg {
+  --voice-visualizer-width: 96px;
+  --voice-visualizer-height: 64px;
+  --voice-visualizer-bar-width: 12px;
+  --voice-visualizer-gap: 8px;
+}
+
+.voice-visualizer--tight {
+  --voice-visualizer-gap: 2px;
+}
+
+.voice-visualizer--sm.voice-visualizer--tight {
+  --voice-visualizer-gap: 1px;
+}
+
+.voice-visualizer--lg.voice-visualizer--tight {
+  --voice-visualizer-gap: 4px;
+}
+
+.voice-visualizer--default {
+  @apply text-foreground;
+}
+
+.voice-visualizer--accent {
+  /* Same tone as the accent on light surfaces, lighter on dark ones, where the accent is too dark for thin bars. */
+  color: var(--focus);
+}
+
+.voice-visualizer__bars {
+  @apply flex h-full items-center;
+
+  gap: var(--voice-visualizer-gap);
+}
+
+.voice-visualizer__bar {
+  @apply block h-full flex-none;
+
+  width: var(--voice-visualizer-bar-width);
+  background: currentColor;
+  clip-path: inset(calc(50% - max(var(--bar, 0.15) * 50%, var(--voice-visualizer-bar-width) / 2)) 0 round 99px);
+  opacity: var(--bar-light, 1);
+}
+
+.voice-visualizer__status {
+  @apply sr-only;
+}
+
+.voice-visualizer[data-disabled="true"] {
+  opacity: var(--disabled-opacity);
+}

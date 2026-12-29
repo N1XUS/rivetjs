@@ -9,13 +9,13 @@ export function FullWidth() {
   return (
     <div class="w-[400px] space-y-4">
       <ColorField fullWidth defaultValue="#10B981" name="color">
-        <Label>Brand Color</Label>
+        <Label>Brand color</Label>
         <ColorField.Group>
           <ColorField.Input />
         </ColorField.Group>
       </ColorField>
       <ColorField fullWidth defaultValue="#8B5CF6" name="color-with-suffix">
-        <Label>Theme Color</Label>
+        <Label>Theme color</Label>
         <ColorField.Group>
           <ColorField.Input />
         </ColorField.Group>

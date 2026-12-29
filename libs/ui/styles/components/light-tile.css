@@ -1,0 +1,46 @@
+/* -------------------------------------------------------------------------------------------------
+ * LightTile Component Styles
+ * Block: light-tile, a preset of cell-slider (its parts and states are there)
+ * State: [data-kind="lamp" | "blind"], [data-face="ok" | "asked" | "unanswered"]
+ * Two classes: the order of the stylesheets does not matter then.
+ * -----------------------------------------------------------------------------------------------*/
+
+.light-tile.cell-slider {
+  /* The light, towards the card: words lie on it. */
+  --light-tile-toward: #fff;
+  --light-tile-share: 36%;
+  --light-tile-a: rgb(255 190 118);
+  --light-tile-b: var(--light-tile-a);
+  --light-tile-c: var(--light-tile-b);
+  --cell-slider-fill: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--light-tile-toward) var(--light-tile-share), var(--light-tile-a)),
+    color-mix(in srgb, var(--light-tile-toward) var(--light-tile-share), var(--light-tile-b)),
+    color-mix(in srgb, var(--light-tile-toward) var(--light-tile-share), var(--light-tile-c))
+  );
+  border-radius: 18px;
+
+  &:not([data-face="unanswered"]) .cell-slider__output {
+    color: color-mix(in oklab, var(--foreground) 74%, transparent);
+  }
+
+  &:not(.cell-slider--square) {
+    @apply px-4 text-base;
+
+    --cell-slider-height: 60px;
+  }
+
+  &[data-kind="blind"] {
+    --cell-slider-fill: #c9dcf7;
+  }
+}
+
+.dark .light-tile.cell-slider,
+[data-theme="dark"] .light-tile.cell-slider {
+  --light-tile-toward: #000;
+  --light-tile-share: 50%;
+
+  &[data-kind="blind"] {
+    --cell-slider-fill: #33506f;
+  }
+}

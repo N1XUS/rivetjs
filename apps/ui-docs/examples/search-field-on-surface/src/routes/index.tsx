@@ -14,7 +14,7 @@ export function OnSurface() {
         <Label>Search</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-full" placeholder="Search..." />
+          <SearchField.Input class="w-full" placeholder="Search" />
           <SearchField.ClearButton />
         </SearchField.Group>
         <Description>Enter keywords to search</Description>
@@ -23,7 +23,7 @@ export function OnSurface() {
         <Label>Advanced search</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input class="w-full" placeholder="Advanced search..." />
+          <SearchField.Input class="w-full" placeholder="Title, author or year" />
           <SearchField.ClearButton />
         </SearchField.Group>
         <Description>Use filters to refine your search</Description>

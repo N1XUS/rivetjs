@@ -1,56 +1,69 @@
-// Server-target suite: `Sidebar` SSR — wrapper + desktop panel markup with HeroUI-style classes and shadcn data attributes
-// (`data-state`, `data-collapsible`, `data-variant`, `data-side`), the `--sidebar-width` CSS variables on the wrapper,
-// `defaultOpen={false}` renders collapsed, menu-button sizes / outline / active, trigger icon + visually hidden (inline style) label; no mobile sheet
-// in the server HTML.
+// Server-target suite of `Sidebar`: the page one is on, pages of a tree and the stack of menus are complete before a script runs, no
+// menu is written twice for a phone, and rows without a script are links.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { renderToString } from "@rivetjs/runtime/testing/server";
-import { Sidebar } from "../index.ts";
+import { AppLayout, Sidebar } from "../index.ts";
+
+/** The opening tag of the element with this id. */
+const tagOf = (html: string, id: string): string => html.match(new RegExp(`<[a-z]+[^>]*id="${id}"[^>]*>`))?.[0] ?? "";
 
 const Fixture = (props: { defaultOpen?: boolean }) => (
-  <Sidebar.Provider defaultOpen={props.defaultOpen}>
-    <Sidebar collapsible="icon" variant="inset" side="right">
+  <AppLayout defaultOpen={props.defaultOpen} side="right">
+    <Sidebar>
       <Sidebar.Content>
         <Sidebar.Group>
           <Sidebar.GroupLabel>Platform</Sidebar.GroupLabel>
           <Sidebar.Menu>
             <Sidebar.MenuItem>
-              <Sidebar.MenuButton isActive size="sm" variant="outline">
+              <Sidebar.MenuButton id="play" href="/play" isCurrent size="sm" variant="outline">
                 Playground
               </Sidebar.MenuButton>
+              <Sidebar.MenuBadge>3</Sidebar.MenuBadge>
+            </Sidebar.MenuItem>
+            <Sidebar.MenuItem id="tree" defaultExpanded>
+              <Sidebar.MenuTrigger id="tree-row">Models</Sidebar.MenuTrigger>
+              <Sidebar.MenuSub>
+                <Sidebar.MenuSubItem>
+                  <Sidebar.MenuSubButton href="/atlas">Atlas</Sidebar.MenuSubButton>
+                </Sidebar.MenuSubItem>
+              </Sidebar.MenuSub>
             </Sidebar.MenuItem>
           </Sidebar.Menu>
         </Sidebar.Group>
+        <Sidebar.Pages defaultValue="a">
+          <Sidebar.Page id="page-a" value="a">
+            A
+          </Sidebar.Page>
+          <Sidebar.Page id="page-b" value="b">
+            B
+          </Sidebar.Page>
+        </Sidebar.Pages>
       </Sidebar.Content>
     </Sidebar>
-    <Sidebar.Inset>
-      <Sidebar.Trigger />
-    </Sidebar.Inset>
-  </Sidebar.Provider>
+    <AppLayout.Page>
+      <Sidebar.Trigger id="trigger" />
+    </AppLayout.Page>
+  </AppLayout>
 );
 
-test("sidebar SSR: wrapper, panel, data attributes and HeroUI classes", async () => {
+test("sidebar SSR: rows, the page one is on, open pages of a tree, one menu of the stack", async () => {
   const html = await renderToString(() => <Fixture />);
-  assert.match(html, /class="sidebar-wrapper"/);
-  assert.match(html, /--sidebar-width:\s*16rem/);
-  assert.match(html, /class="sidebar"[^>]*data-state="expanded"/);
-  assert.match(html, /data-variant="inset"/);
-  assert.match(html, /data-side="right"/);
-  assert.match(html, /class="sidebar__gap"/);
-  assert.match(html, /class="sidebar__container"/);
-  assert.match(html, /class="sidebar__inner"/);
-  assert.match(html, /class="sidebar__group-label"[^>]*>Platform</);
-  assert.match(html, /class="sidebar__menu-button sidebar__menu-button--sm sidebar__menu-button--outline"/);
-  assert.match(html, /data-active="true"/);
-  assert.match(html, /class="sidebar__inset"/);
-  assert.match(html, /data-slot="sidebar-trigger-icon"/);
-  assert.match(html, /<span style="[^"]*position: ?absolute[^"]*">Toggle Sidebar<\/span>/);
-  assert.doesNotMatch(html, /sr-only/);
-  assert.doesNotMatch(html, /sidebar__sheet/);
+  assert.match(html, /<nav[^>]*aria-label="Main"/);
+  assert.match(tagOf(html, "play"), /^<a [^>]*href="\/play"/);
+  assert.match(tagOf(html, "play"), /aria-current="page"/);
+  assert.match(tagOf(html, "play"), /data-size="sm"/);
+  assert.match(tagOf(html, "tree"), /data-open/);
+  assert.match(tagOf(html, "tree-row"), /aria-expanded="true"/);
+  assert.doesNotMatch(tagOf(html, "page-a"), /hidden/);
+  assert.match(tagOf(html, "page-b"), /hidden/);
+  assert.match(tagOf(html, "trigger"), /aria-label="Menu"/);
+  assert.equal(html.match(/>Playground</g)?.length, 1, "written once for window and phone");
+  assert.doesNotMatch(html, /role="dialog"/);
 });
 
-test("sidebar SSR: defaultOpen false renders collapsed (icon)", async () => {
+test("sidebar SSR: a shut menu keeps its names in the page", async () => {
   const html = await renderToString(() => <Fixture defaultOpen={false} />);
-  assert.match(html, /data-state="collapsed"/);
-  assert.match(html, /data-collapsible="icon"/);
+  assert.doesNotMatch(html.match(/<div[^>]*data-slot="app-layout"[^>]*>/)![0], /data-open/);
+  assert.match(html, />Playground</);
 });

@@ -7,5 +7,5 @@ export default defineExample({
   status: "experimental",
   frame: { height: 320, width: "full" },
   show: ["src/routes/index.tsx"],
-  test: [{ matches: "nav[aria-label=App]" }, { matches: "nav .avatar" }],
+  test: [{ matches: "nav[aria-label=App]" }, { matches: "header .avatar" }],
 });

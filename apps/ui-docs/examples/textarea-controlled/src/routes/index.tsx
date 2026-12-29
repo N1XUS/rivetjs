@@ -14,7 +14,7 @@ export function Controlled() {
       <TextArea
         aria-describedby="textarea-controlled-description"
         aria-label="Announcement"
-        placeholder="Compose an announcement..."
+        placeholder="The pool is closed on Monday"
         value={value()}
         onInput={(event) => value.set((event.target as HTMLTextAreaElement).value)}
       />

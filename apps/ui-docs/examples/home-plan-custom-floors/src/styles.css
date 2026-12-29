@@ -1,0 +1,19 @@
+/* Tailwind v4 + the Rivet UI styles, as in an app. */
+@import "tailwindcss";
+@import "@rivetjs/ui/styles";
+@source "./**/*.{ts,tsx}";
+
+@layer base {
+  body {
+    @apply m-0 bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* Words, buttons and dots of the card with its own colors. */
+.cabin {
+  --home-plan-quiet: #c0cbc4;
+  --home-plan-soft: #ffffff1a;
+  --home-plan-pill: #1c2823e6;
+  --home-plan-dot: #7fd0ff;
+  color: #f3f1ea;
+}

@@ -49,8 +49,10 @@
     height: var(--scroll-area-size);
   }
 
-  &:hover {
-    background-color: color-mix(in oklch, var(--foreground) 5%, transparent);
+  @media (hover: hover) {
+    &:hover {
+      background-color: color-mix(in oklch, var(--foreground) 5%, transparent);
+    }
   }
 
   /* type="hover" / "scroll": fade in and out (the cdk Presence keeps the hidden scrollbar until the animation ends) */
@@ -79,8 +81,10 @@
     @apply absolute top-1/2 left-1/2 size-full min-h-11 min-w-11 -translate-1/2 content-[""];
   }
 
-  .scroll-area__scrollbar:hover > & {
-    background-color: color-mix(in oklch, var(--foreground) 25%, transparent);
+  @media (hover: hover) {
+    .scroll-area__scrollbar:hover > & {
+      background-color: color-mix(in oklch, var(--foreground) 25%, transparent);
+    }
   }
 
   &:active {

@@ -1,4 +1,3 @@
-// Rivet-authored ChainOfThought demo (Rivet addition; feature set scoped from public docs of commercial UI kits, own demo content).
 import { ChainOfThought } from "@rivetjs/ui/chain-of-thought";
 
 export const head = { title: "ChainOfThought: Usage" };
@@ -7,7 +6,7 @@ export const head = { title: "ChainOfThought: Usage" };
 export function Basic() {
   return (
     <ChainOfThought class="w-96">
-      <ChainOfThought.Trigger>Thought for 4 seconds</ChainOfThought.Trigger>
+      <ChainOfThought.Trigger label="Thought for" duration={4000} />
       <ChainOfThought.Content>
         <ChainOfThought.Steps>
           <ChainOfThought.Step label="Read the question">A weekend trip from Lyon, under 300 km, by train.</ChainOfThought.Step>

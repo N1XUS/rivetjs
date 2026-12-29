@@ -38,6 +38,10 @@ import { RadarChart } from "@rivetjs/ui/radar-chart";
 
 ::example{id=radar-chart-with-radius-axis}
 
+### Behaviour without JavaScript
+
+Everything is static markup, and the tooltips are CSS. `data` and the formatters are read once; to switch data, re-create the chart with `<Show keyed when={period()}>`.
+
 ## Styling Reference
 
 The component’s parts emit these additional `data-slot` values: `chart-plot`.

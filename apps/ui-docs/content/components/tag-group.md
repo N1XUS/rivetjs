@@ -86,6 +86,10 @@ Rivet addition: with `label`, `description`, `errorMessage` or `items`, the root
 
 ::example{id=tag-group-with-list-data}
 
+### Motion
+
+Tags from `items` move when the list changes: a removed tag shrinks where it is, its neighbours close up, and a tag that changes lines leaves at one end and comes in at the other. A tag that goes from one group to another in the same change flies across. What stands below the tags in the group follows. Turn it off with `isAnimated={false}`. With reduced motion nothing travels.
+
 ### With Prefix
 
 ::example{id=tag-group-with-prefix}
@@ -188,6 +192,7 @@ See the [full module API](/api/rivetjs/ui/tag-group/) for every named export and
 
 | Prop                  | Type                                                        | Default     | Description                                                                       |
 | --------------------- | ----------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| `isAnimated`          | `boolean`                                                   | `true`      | Tags of `items` move to their new places when one comes or goes.                  |
 | `selectionMode`       | `"none" \| "single" \| "multiple"`                          | `"none"`    | The type of selection that is allowed                                             |
 | `selectedKeys`        | `Selection`                                                 | -           | The currently selected keys (controlled)                                          |
 | `defaultSelectedKeys` | `Selection`                                                 | -           | The initial selected keys (uncontrolled)                                          |

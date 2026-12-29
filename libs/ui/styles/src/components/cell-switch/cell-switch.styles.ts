@@ -1,6 +1,5 @@
-// Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no cell switch). Feature set inspired by HeroUI Pro's
-// public Cell Switch docs (a settings row: label start, switch end, the whole row toggles; variants default / secondary);
-// independent implementation on HeroUI tokens.
+// Classes of CellSwitch, a settings row: label at the start, switch at the end, the whole row toggles (default / secondary).
+import "../../../out/label.css";
 import "../../../out/switch.css";
 import "../../../out/cell-switch.css";
 import type {VariantProps} from "tailwind-variants";

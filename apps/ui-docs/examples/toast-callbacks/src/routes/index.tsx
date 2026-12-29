@@ -82,7 +82,7 @@ export function Callbacks() {
       {/* Closed History Panel */}
       <div class="w-full space-y-2">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-medium">Closed History</h3>
+          <h3 class="text-sm font-medium">Closed history</h3>
           {closedHistory().length > 0 && (
             <Button class="h-6 text-xs" size="sm" variant="tertiary" onPress={() => closedHistory.set([])}>
               Clear
@@ -91,7 +91,7 @@ export function Callbacks() {
         </div>
         <div class="min-h-[120px] space-y-2 rounded-lg border border-border bg-surface p-4">
           {closedHistory().length === 0 ? (
-            <p class="text-sm text-muted">No toasts closed yet. Try closing one above!</p>
+            <p class="text-sm text-muted">No toast closed yet</p>
           ) : (
             closedHistory().map((item, index) => (
               <div

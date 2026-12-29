@@ -55,3 +55,30 @@ test("cells + overlays pro: nothing before input, then switch / hover card / rea
   assert.deepEqual(seen.errors, []);
   await page.close();
 });
+
+test("reaction: the emoji hops when I choose it, not when others do or when I take it back; the count rolls each time", async () => {
+  const page = await s.browser.newPage({ viewport: { width: 1000, height: 900 } });
+  await page.goto(s.origin + "/cells-overlays-pro");
+  await page.waitForLoadState("networkidle");
+  const hops = () => page.evaluate(() => document.querySelector("#erb-live [data-slot=emoji-reaction-button-emoji]")!.getAnimations().length);
+  const rolls = () => page.waitForSelector("#erb-live [data-text-stage]", { state: "attached" });
+  const rests = () => page.waitForSelector("#erb-live [data-text-stage]", { state: "detached" });
+  const count = () => page.textContent("#erb-live [data-slot=emoji-reaction-button-count]");
+  await page.click("#erb-others");
+  await rolls();
+  assert.equal(await hops(), 0);
+  await rests();
+  assert.equal(await count(), "10");
+  await page.click("#erb-live");
+  await rolls();
+  assert.equal(await hops(), 1);
+  await rests();
+  await page.waitForTimeout(500);
+  assert.equal(await count(), "11");
+  await page.click("#erb-live");
+  await rolls();
+  assert.equal(await hops(), 0);
+  await rests();
+  assert.equal(await count(), "10");
+  await page.close();
+});

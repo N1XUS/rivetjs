@@ -10,7 +10,7 @@ export const head = { title: "AlertDialog: Custom Backdrop" };
 export function CustomBackdrop() {
   return (
     <AlertDialog>
-      <Button variant="danger">Delete Account</Button>
+      <Button variant="danger">Delete account</Button>
       <AlertDialog.Backdrop class="bg-linear-to-t from-red-950/90 via-red-950/50 to-transparent dark:from-red-950/95 dark:via-red-950/60" variant="blur">
         <AlertDialog.Container>
           <AlertDialog.Dialog class="sm:max-w-[420px]">
@@ -22,17 +22,14 @@ export function CustomBackdrop() {
               <AlertDialog.Heading>Permanently delete your account?</AlertDialog.Heading>
             </AlertDialog.Header>
             <AlertDialog.Body>
-              <p>
-                This action cannot be undone. All your data, settings, and content will be permanently removed from our servers. The dramatic red backdrop
-                emphasizes the severity and irreversibility of this decision.
-              </p>
+              <p>Your bookings, photos and messages go with it. You cannot undo this.</p>
             </AlertDialog.Body>
             <AlertDialog.Footer class="flex-col-reverse">
               <Button class="w-full" slot="close">
-                Keep Account
+                Keep account
               </Button>
               <Button class="w-full" slot="close" variant="danger">
-                Delete Forever
+                Delete forever
               </Button>
             </AlertDialog.Footer>
           </AlertDialog.Dialog>

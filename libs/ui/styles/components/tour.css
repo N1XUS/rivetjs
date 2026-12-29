@@ -1,0 +1,151 @@
+/* -------------------------------------------------------------------------------------------------
+ * Tour Component Styles
+ * Block: tour (the layer); elements: __light, __note > (__step, __title, __text, __content, __actions > (__dots > __dot, __back, __next), __close)
+ * State: layer [data-open]; dot [data-current]
+ * `@rivetjs/cdk/tour` gives the light the place, the size and the corners of the target, and moves the note.
+ * -----------------------------------------------------------------------------------------------*/
+
+.tour {
+  @apply fixed inset-0 overflow-clip opacity-0;
+
+  z-index: 100;
+  visibility: hidden;
+  transition:
+    opacity var(--overlay-exit-duration) var(--overlay-ease),
+    visibility var(--overlay-exit-duration);
+
+  --tour-dim: var(--foreground);
+  --tour-strength: 0.6;
+  --tour-glow: transparent;
+
+  &[data-open] {
+    @apply visible opacity-100;
+
+    /* Visible at once: the focus goes into the note in the same moment. */
+    transition: opacity var(--overlay-fade-duration) var(--overlay-ease);
+
+    @apply motion-reduce:transition-none;
+  }
+
+  @apply motion-reduce:transition-none;
+
+  /* Black on black would hide the light: what it falls on gets a little brighter. */
+  @variant dark {
+    --tour-dim: #000;
+    --tour-strength: 0.73;
+    --tour-glow: rgb(255 255 255 / 0.14);
+  }
+}
+
+/*
+ * The shape of the target, 16 px larger on every side. Dark around it (`::before`), and an edge that fades inwards over those 16 px
+ * (`::after`). Both are opaque and overlap by a pixel, so no seam shows between them; the whole is as strong as `--tour-strength`.
+ */
+.tour__light {
+  @apply pointer-events-none absolute top-0 left-0;
+
+  opacity: var(--tour-strength);
+
+  &::before,
+  &::after {
+    @apply absolute;
+
+    content: "";
+    border-radius: inherit;
+  }
+
+  &::before {
+    @apply inset-0;
+
+    background: var(--tour-glow);
+    box-shadow: 0 0 0 200vmax var(--tour-dim);
+  }
+
+  &::after {
+    inset: -1px;
+    box-shadow: inset 0 0 8px 9px var(--tour-dim);
+  }
+}
+
+.tour__note {
+  /* Its height is on the way between two steps (`@rivetjs/cdk/tour`): the buttons stay at its lower edge. */
+  @apply absolute top-0 left-0 flex w-68 max-w-[calc(100vw-24px)] pb-2 ps-4 pe-2 pt-3.5 flex-col text-overlay-foreground outline-none;
+
+  @apply bg-overlay;
+  border-radius: 20px;
+  box-shadow: var(--overlay-shadow);
+}
+
+.tour__note > [aria-live] {
+  @apply min-h-0 flex-auto;
+
+  &:has(~ .tour__content) {
+    @apply flex-none;
+  }
+}
+
+/* "Step 1 of 3", for screen readers only */
+.tour__step {
+  @apply sr-only;
+}
+
+.tour__title {
+  @apply pe-10 text-sm font-semibold;
+}
+
+.tour__text {
+  @apply mt-0.5 mb-1.5 pe-2 text-sm text-pretty text-muted;
+}
+
+/* What a step brings besides its words. */
+.tour__content {
+  /* While the note grows it cuts off what has no room yet. The space at its sides is for the focus ring of a field. */
+  @apply -ms-2 mb-1 min-h-0 flex-auto overflow-clip px-2 py-1 text-sm;
+
+  & > :is(img, picture, video), & > picture > img {
+    @apply block w-full rounded-xl;
+  }
+}
+
+.tour__actions {
+  @apply flex shrink-0 items-center gap-1;
+}
+
+.tour__dots {
+  @apply me-auto flex gap-1;
+}
+
+.tour__dot {
+  @apply block h-1.5 w-1.5 rounded-full bg-border;
+
+  transition:
+    width var(--motion-indicator-duration) var(--motion-indicator-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  &[data-current] {
+    @apply w-4.5 bg-accent;
+  }
+
+  @apply motion-reduce:transition-none;
+}
+
+.tour__next,
+.tour__back {
+  @apply h-11 rounded-xl px-3.5;
+}
+
+.tour__next {
+  @apply text-accent-soft-foreground;
+}
+
+.tour__back {
+  @apply text-muted;
+
+  &:is(:disabled, [data-disabled]) {
+    @apply invisible;
+  }
+}
+
+.tour__close {
+  @apply absolute end-1 top-1 size-10 rounded-2xl text-muted;
+}

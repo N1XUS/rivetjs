@@ -7,11 +7,11 @@ export const head = { title: "Separator: Variants" };
 export function Variants() {
   return (
     <div class="flex max-w-md flex-col items-center gap-3">
-      <div>Default Variant</div>
+      <div>Default variant</div>
       <Separator variant="default" />
-      <div>Secondary Variant</div>
+      <div>Secondary variant</div>
       <Separator variant="secondary" />
-      <div>Tertiary Variant</div>
+      <div>Tertiary variant</div>
       <Separator variant="tertiary" />
     </div>
   );

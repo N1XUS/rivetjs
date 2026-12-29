@@ -84,7 +84,8 @@ import { Focusable } from "@rivetjs/cdk/focusable";
 | `offset` | `number` | `0` | Additional offset along the main axis. |
 | `crossOffset` | `number` | `0` | Additional offset along the cross axis. |
 | `containerPadding` | `number` | `12` | Padding between the tooltip and its boundary. |
-| `shouldFlip` | `boolean` | `true` | Flip to the other side when there is no room. |
+| `shouldFlip` | `boolean \| "always"` | `true` | Flip to the other side when there is no room. An open one keeps its side while its content changes; `"always"` chooses anew. |
+| `motion` | `PanelMotion` | none | `attachTooltipMotion` of [panel motion](../foundations/panel-motion.md): the next tooltip takes over from the last one. Sets `data-motion`. |
 | `arrowBoundaryOffset` | `number` | `0` | Minimum distance of the arrow's edge from the tooltip's edge. |
 | `triggerRef` | `Ref<Element> \| () => Element \| null \| undefined` | set by `TooltipTrigger` | The element the tooltip is positioned against. Only needed standalone. |
 | `isOpen` | `boolean \| Signal<boolean>` | from `TooltipTrigger` | Given (or `defaultOpen`, or no `TooltipTrigger`): the tooltip has its own state. |

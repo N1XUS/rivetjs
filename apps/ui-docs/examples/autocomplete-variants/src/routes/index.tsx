@@ -22,10 +22,10 @@ export function Variants() {
   const selectedKeys2 = signal<readonly Key[]>([]);
 
   const items = [
-    { id: "option1", name: "Option 1" },
-    { id: "option2", name: "Option 2" },
-    { id: "option3", name: "Option 3" },
-    { id: "option4", name: "Option 4" },
+    { id: "oak", name: "Oak" },
+    { id: "birch", name: "Birch" },
+    { id: "larch", name: "Larch" },
+    { id: "walnut", name: "Walnut" },
   ];
 
   const onRemoveTags1 = (keys: Set<Key>) => {
@@ -39,7 +39,7 @@ export function Variants() {
   return (
     <div class="flex flex-col gap-8">
       <div class="flex flex-col gap-4">
-        <h3 class="text-lg font-semibold">Single Select Variants</h3>
+        <h3 class="text-lg font-semibold">Single select variants</h3>
         <div class="flex flex-col gap-4">
           <Autocomplete class="w-[256px]" placeholder="Select one" selectionMode="single" value={selectedKey1} variant="primary">
             <Label>Primary variant</Label>
@@ -50,10 +50,10 @@ export function Variants() {
             </Autocomplete.Trigger>
             <Autocomplete.Popover>
               <Autocomplete.Filter filter={(text, input) => contains(text, input)}>
-                <SearchField autoFocus aria-label="Search options" name="search" variant="secondary">
+                <SearchField autoFocus aria-label="Search woods" name="search" variant="secondary">
                   <SearchField.Group>
                     <SearchField.SearchIcon />
-                    <SearchField.Input placeholder="Search..." />
+                    <SearchField.Input placeholder="Search" />
                     <SearchField.ClearButton />
                   </SearchField.Group>
                 </SearchField>
@@ -77,10 +77,10 @@ export function Variants() {
             </Autocomplete.Trigger>
             <Autocomplete.Popover>
               <Autocomplete.Filter filter={(text, input) => contains(text, input)}>
-                <SearchField autoFocus aria-label="Search options" name="search" variant="secondary">
+                <SearchField autoFocus aria-label="Search woods" name="search" variant="secondary">
                   <SearchField.Group>
                     <SearchField.SearchIcon />
-                    <SearchField.Input placeholder="Search..." />
+                    <SearchField.Input placeholder="Search" />
                     <SearchField.ClearButton />
                   </SearchField.Group>
                 </SearchField>
@@ -98,7 +98,7 @@ export function Variants() {
         </div>
       </div>
       <div class="flex flex-col gap-4">
-        <h3 class="text-lg font-semibold">Multiple Select Variants</h3>
+        <h3 class="text-lg font-semibold">Multiple select variants</h3>
         <div class="flex flex-col gap-4">
           <Autocomplete class="w-[256px]" placeholder="Select multiple" selectionMode="multiple" value={selectedKeys1} variant="primary">
             <Label>Primary variant</Label>
@@ -131,10 +131,10 @@ export function Variants() {
             </Autocomplete.Trigger>
             <Autocomplete.Popover>
               <Autocomplete.Filter filter={(text, input) => contains(text, input)}>
-                <SearchField autoFocus aria-label="Search options" name="search" variant="secondary">
+                <SearchField autoFocus aria-label="Search woods" name="search" variant="secondary">
                   <SearchField.Group>
                     <SearchField.SearchIcon />
-                    <SearchField.Input placeholder="Search..." />
+                    <SearchField.Input placeholder="Search" />
                     <SearchField.ClearButton />
                   </SearchField.Group>
                 </SearchField>
@@ -180,10 +180,10 @@ export function Variants() {
             </Autocomplete.Trigger>
             <Autocomplete.Popover>
               <Autocomplete.Filter filter={(text, input) => contains(text, input)}>
-                <SearchField autoFocus aria-label="Search options" name="search" variant="secondary">
+                <SearchField autoFocus aria-label="Search woods" name="search" variant="secondary">
                   <SearchField.Group>
                     <SearchField.SearchIcon />
-                    <SearchField.Input placeholder="Search..." />
+                    <SearchField.Input placeholder="Search" />
                     <SearchField.ClearButton />
                   </SearchField.Group>
                 </SearchField>

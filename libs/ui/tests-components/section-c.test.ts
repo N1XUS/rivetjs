@@ -30,7 +30,7 @@ test("section C: trend chip, empty state, rating, kpi", async () => {
   const bar = await page.evaluate(() => {
     const track = document.querySelector("#kpi .kpi__progress")!.getBoundingClientRect();
     const fill = document.querySelector("#kpi .kpi__progress-bar")!.getBoundingClientRect();
-    return Math.round((fill.width / track.width) * 100);
+    return Math.round(((fill.right - track.left) / track.width) * 100);
   });
   assert.equal(bar, 64);
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#kpi .kpi__actions")!).position), "absolute");

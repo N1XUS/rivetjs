@@ -85,7 +85,7 @@ export function Example({ id, example, eager }: { id: string; example: ExampleVi
     );
   }
   const live = !example.codeOnly;
-  const src = framePath(id);
+  const src = example.page ?? framePath(id);
   const frame = "example-" + id;
   const tabs = [...(live ? ["Preview"] : []), ...example.files.map((file) => file.path.split("/").pop()!), ...(live ? ["Server HTML"] : [])];
   // Panel order matches the tabs: preview, one per file, server HTML.

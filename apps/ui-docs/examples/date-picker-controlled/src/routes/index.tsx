@@ -5,6 +5,7 @@ import { DateField } from "@rivetjs/ui/date-field";
 import { DatePicker } from "@rivetjs/ui/date-picker";
 import { Description } from "@rivetjs/ui/description";
 import { Label } from "@rivetjs/ui/label";
+import { TextSwap } from "@rivetjs/ui/text-swap";
 
 export const head = { title: "DatePicker: Controlled" };
 
@@ -48,7 +49,9 @@ export function Controlled() {
           </Calendar>
         </DatePicker.Popover>
       </DatePicker>
-      <Description>Current value: {value() ?? "(empty)"}</Description>
+      <Description>
+        <TextSwap animation="status">{`Current value: ${value() ?? "none"}`}</TextSwap>
+      </Description>
       <div class="flex gap-2">
         <Button variant="tertiary" onPress={() => value.set(today(getLocalTimeZone()).toString())}>
           Set today

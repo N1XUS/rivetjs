@@ -10,6 +10,7 @@
 // @react-aria/interactions (useInteractOutside.ts), Apache-2.0, © Adobe. `interactOutside` is the
 // imperative (element + cleanup) form of `useInteractOutside` (`../interactions/interact-outside.tsx`)
 // and shares its `isValidOutsideEvent`.
+import { _delegateBelow } from "@rivetjs/runtime/dom-events";
 import { isValidOutsideEvent } from "../interactions/interact-outside.tsx";
 import { getEventTarget } from "../utils/dom-core.ts";
 
@@ -112,6 +113,9 @@ export function overlay(element: Element, props: AriaOverlayProps): () => void {
     // useKeyboard shortcut "Escape": no modifiers, no repeats, not composing; handled keys stop
     // propagating and prevent the default (nested overlays: the inner one handles it).
     if (e.key !== "Escape" || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // Our handlers wait at the document, this listener sits on the overlay: what is inside answers first, such as a
+    // search field that empties itself, and the overlay stays open when it did.
+    if (_delegateBelow(e, keyTarget)) return;
     if (typeof isKeyboardDismissDisabled === "function" ? isKeyboardDismissDisabled() : isKeyboardDismissDisabled) return;
     e.stopPropagation();
     e.preventDefault();

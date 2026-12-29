@@ -17,7 +17,7 @@ const { render } = await import("@rivetjs/runtime/testing");
 const { signal, useContext } = await import("@rivetjs/reactivity");
 const { Button } = await import("../src/components/button/index.ts");
 const { Drawer, DrawerRoot, DrawerBackdrop, drawerVariants } = await import("../src/components/drawer/index.ts");
-const { isDrawerDragTargetOwnedBy, DRAG_THRESHOLD } = await import("../src/components/drawer/drawer.utils.ts");
+const { isDrawerDragTargetOwnedBy, DRAG_THRESHOLD } = await import("../src/components/drawer/drag.ts");
 const { useOverlayState } = await import("../src/hooks/use-overlay-state.tsx");
 const { SurfaceContext } = await import("../src/components/surface/index.ts");
 

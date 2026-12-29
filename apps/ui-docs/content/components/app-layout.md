@@ -1,151 +1,130 @@
 ---
 title: AppLayout
-description: "AppLayout: application shell of sidebar, sticky navbar, main content, aside panel, toolbar and footer; resizable, persisted, with a mobile aside sheet."
+description: "AppLayout: the frame of an app. Bar, menu, page and details panel in one root that moves as one piece."
 template: reference
 status: experimental
-related: [components/sidebar, components/drawer, components/toolbar]
+related: [components/sidebar, components/navbar, components/aside]
 ---
 
-`AppLayout` composes the frame of an application: a [Sidebar](sidebar.md) on one side, a sticky navbar, the main content, an optional aside panel on the right, a toolbar under the navbar and a footer. It forwards the sidebar options to the `Sidebar.Provider` it renders, owns the aside open state (cookie `aside_state`), resizes both panels (WAI-ARIA window splitter) and turns the aside into a sheet on small screens.
-
-::example{id=app-layout-usage}
+`AppLayout` is the frame of an app. It holds a [Navbar](/components/navbar/), a [Sidebar](/components/sidebar/), the page and an [Aside](/components/aside/), each where you write it and none of them required. They share one state, so opening the menu moves the bar, the page and the brand together. The motion comes from [App shell](site:cdk/foundations/app-shell/) and is fetched at the first touch.
 
 ## Usage
 
 ```tsx
 import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
-
-export default function App() {
-  return (
-    <AppLayout
-      sidebar={() => (
-        <Sidebar>
-          <Sidebar.Content>…</Sidebar.Content>
-        </Sidebar>
-      )}
-      navbar={() => (
-        <>
-          <AppLayout.MenuToggle />
-          <Sidebar.Trigger />
-          <span class="flex-1">Overview</span>
-          <AppLayout.AsideTrigger />
-        </>
-      )}
-      aside={() => <div class="p-4">Details</div>}
-    >
-      <p>Main content</p>
-    </AppLayout>
-  );
-}
 ```
 
-- Slots (`sidebar`, `navbar`, `aside`, `toolbar`, `footer`) are render functions (`() => …`): they render inside the layout's providers, so the triggers and `useAppLayout()` find the layout.
-- `children` is the main content.
+::example{id=app-layout-usage}
 
 ## Anatomy
 
-| Part                     | Element                                                                           | `data-slot`                                             |
-| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `AppLayout` / `.Root`    | sidebar wrapper `div`, class `app-layout` (`data-app-layout`, `data-scroll-mode`) | `sidebar-wrapper`                                       |
-| `sidebar` slot           | your `<Sidebar>`                                                                  | `sidebar`                                               |
-| body                     | `div.sidebar__inset.app-layout__body`                                             | `app-layout-body`                                       |
-| `navbar` slot            | sticky `header`                                                                   | `app-layout-header`                                     |
-| `toolbar` slot           | `div` under the header                                                            | `app-layout-toolbar`                                    |
-| content row              | `div` holding main + aside                                                        | `app-layout-content`                                    |
-| `children`               | `main`                                                                            | `app-layout-main`                                       |
-| `aside` slot             | `aside` (`data-state` open / closed, `inert` when closed)                         | `app-layout-aside`                                      |
-| `footer` slot            | `div`                                                                             | `app-layout-footer`                                     |
-| `AppLayout.MenuToggle`   | icon button (below 768px: opens the sidebar sheet)                                | `sidebar-trigger`, class `app-layout__menu-toggle`      |
-| `AppLayout.AsideTrigger` | icon button (`aria-expanded`, `aria-controls`)                                    | `app-layout-aside-trigger`                              |
-| `AppLayout.MobileAside`  | renders its children only in the mobile aside sheet                               | —                                                       |
-| resize handles           | `div role=separator` (`aria-valuenow` / `-min` / `-max` in %)                     | `app-layout-sidebar-handle` / `app-layout-aside-handle` |
+```tsx
+<AppLayout>
+  <Navbar>
+    <Sidebar.Trigger />
+    <Navbar.Brand href="/">
+      <Icon icon={Anchor} />
+      <span>Harbour</span>
+    </Navbar.Brand>
+    <AppLayout.Title>Orders</AppLayout.Title>
+    <Navbar.Spacer />
+    <Aside.Trigger />
+  </Navbar>
+  <Sidebar>
+    <Sidebar.Content>…</Sidebar.Content>
+  </Sidebar>
+  <AppLayout.Toolbar>…</AppLayout.Toolbar>
+  <AppLayout.Page>…</AppLayout.Page>
+  <AppLayout.Status>…</AppLayout.Status>
+  <Aside>…</Aside>
+</AppLayout>
+```
 
-Additional exported parts: `AppLayout.Root`.
+- `AppLayout.Page` is the `main` landmark and the only part that changes from address to address. New content arrives from the side its row in the menu lies on; `isAnimated={false}` leaves that to your app.
+- `AppLayout.Toolbar` and `AppLayout.Status` are rows above and below the page that stay while it scrolls.
+- `AppLayout.Title` stands in the `Navbar`. It rises into the bar once the heading of the page has scrolled away; `show="always"` keeps it there. On a phone there is room for one name: it takes the place of the name of the app, whose logo stays. On wide screens an arrow joins it to the name of the app while the menu is closed. With `links="top"` it is left out there unless you set `show="always"`: the links already tell which page is open.
 
 ## Examples
 
 ### Collapsible
 
-`sidebarCollapsible` defaults to `"icon"`: a collapsed sidebar keeps its icons (tooltips on the menu buttons).
+`collapsible="icon"`, the default, leaves the icons of a shut menu. A name comes out beside the icon under the pointer, and a row with pages opens them there. The name is our [Tooltip](/components/tooltip/): `tooltip={{ class: "…", showArrow: true, offset: 16 }}` hands it props, `tooltip={false}` leaves it out.
 
 ::example{id=app-layout-collapsible}
 
 ### Off-canvas
 
+With `collapsible="offcanvas"` a shut menu is gone. Move the pointer to the edge of the window for a look at it.
+
 ::example{id=app-layout-offcanvas}
 
+### Links on top
+
+With `links="top"` the same menu stands in the bar. Pages of a link open below it, links without room go into "More". There is nothing to open or shut then, so `Sidebar.Trigger` shows only on a phone, where the menu is the usual panel. Change `links` at run time and the links fly up one after another.
+
+::example{id=app-layout-links-on-top}
+
 ### Inset
+
+`variant="inset"` puts the page on a card. The content scrolls inside the card, so all four corners stay in sight. `scrollMode="page"` scrolls the document instead.
 
 ::example{id=app-layout-inset}
 
 ### Floating
 
+`variant="cards"` lets the bar, the menu and the aside float as cards.
+
 ::example{id=app-layout-floating}
 
 ### Inset dashboard
-
-A dashboard on the inset sidebar with off-canvas collapse, KPIs in the page and a user menu in the sidebar footer.
 
 ::example{id=app-layout-inset-dashboard}
 
 ### Docs site
 
-A documentation layout: search and a theme segment in the navbar, grouped page navigation in the sidebar.
-
 ::example{id=app-layout-docs-site}
 
 ### With breadcrumbs
 
-A multi-level breadcrumb trail in the navbar shows the current depth.
-
 ::example{id=app-layout-breadcrumbs}
-
-### With aside
-
-The aside column shows from 1024px. The aside demos set `asideMobile="sheet"`, so in a narrower frame `AppLayout.AsideTrigger` opens the panel as a sheet.
-
-::example{id=app-layout-aside}
-
-### Contained layout
-
-Set `contained` to keep the desktop sidebar inside a card or panel instead of the viewport. Give the layout a height with `class` or `style` (for example `class="h-[820px]"`); combine with `scrollMode="content"` to keep the main content and aside within that height. This forwards `Sidebar.Provider`’s contained mode without adding another provider. Mobile navigation and aside sheets keep their overlay behavior. The [AI chat showcase](/showcase/chat/) combines a contained, resizable history sidebar with an aside drawer.
 
 ### Content scroll mode
 
-`scrollMode="page"` (default) scrolls the document with a sticky header and aside; `"content"` fixes the layout to the viewport height and scrolls the main area.
+`scrollMode="page"`, the default except with `variant="inset"`, scrolls the document. `"content"` keeps the frame as tall as the window and scrolls the page inside it.
+
+For a mouse the menu, the page and the aside show a scrollbar over their content while the pointer moves there: it takes no room and can be pulled. A finger, and a page without scripts, keep the scrollbar of the browser.
 
 ::example{id=app-layout-scroll-content}
 
-### Complex
+### Contained layout
 
-A full shell: a compact sidebar with several menu groups and chips, breadcrumbs that follow the current page (a keyed `Show` re-creates the trail), navbar actions and a user dropdown.
-
-::example{id=app-layout-complex}
+`contained` keeps everything inside the box of the layout instead of the window. Give it a height, for example `class="h-[820px]"`. The [AI chat showcase](/showcase/chat/) lives in such a box.
 
 ### Resizable
 
-Sizes are numbers (percent of the layout width) or CSS lengths. Keys on a focused handle: :kbd[ArrowLeft] / :kbd[ArrowRight] (1 %, with :kbd[Shift] 10 %), :kbd[Home] / :kbd[End] (min / max), :kbd[Enter] (default size).
+`resizable` on `Sidebar` or `Aside` lets people pull the edge. Everything follows the hand; let go near the icons and the menu folds. Keys on the focused edge: :kbd[ArrowLeft] and :kbd[ArrowRight] 16 px, with :kbd[Shift] 64 px, :kbd[Home] and :kbd[End] to the limits, :kbd[Enter] folds. A double click brings the usual width back.
 
 ::example{id=app-layout-resizable}
 
 ### Persisted sizes
 
-`resizableAutoSaveId` saves the panel sizes in `localStorage` (restored in the browser after load). The sidebar (`sidebar_state`) and aside (`aside_state`) open states are cookies: pass them back for the server render, `defaultSidebarOpen={sidebarCookieOpen(cookies) ?? true}` and `defaultAsideOpen={asideCookieOpen(cookies) ?? true}`.
+The layout writes four cookies: `sidebar_state`, `aside_state`, `sidebar_width` and `aside_width`. `rememberedLayoutScript()` in the head of the page puts the panels back before the first picture, on a static site too.
+
+A server that renders every request can read them itself, which needs no script:
+
+```tsx
+export const loader = load(({ cookies }: RequestEvent) => ({ layout: rememberedLayout(cookies) }));
+
+export default function Page({ data }: PageProps<{ layout: RememberedLayout }, {}>) {
+  return <AppLayout {...data.layout}>…</AppLayout>;
+}
+```
+
+Neither is meant for a layout whose `open` you keep yourself.
 
 ::example{id=app-layout-persisted}
-
-### Aside shortcut
-
-The sidebar toggles with :kbd[Mod+B] (`toggleShortcut`, forwarded to the provider). The aside has no shortcut by default: set `asideToggleShortcut`.
-
-::example{id=app-layout-aside-shortcut}
-
-### Mobile sheet
-
-Below 1024px the aside column is hidden (`asideMobile="hidden"`, default) or opens as a right-side sheet from `AppLayout.AsideTrigger` (`"sheet"`).
-
-::example{id=app-layout-mobile-sheet}
 
 ### Toolbar and footer
 
@@ -153,76 +132,117 @@ Below 1024px the aside column is hidden (`asideMobile="hidden"`, default) or ope
 
 ### Controlled
 
-`sidebarOpen` / `asideOpen` take a two-way Signal, a value or an accessor (+ `onSidebarOpenChange` / `onAsideOpenChange`). `useAppLayout()` returns `{ isAsideOpen, setAsideOpen, toggleAside }` inside a layout (`null` outside); `useSidebar()` covers the sidebar.
+`open` and `asideOpen` take a value, an accessor or a two-way signal. `phoneOpen` is a signal of its own for the menu that lies over the page. `useAppLayout()` reads and moves the layout from any component inside it. Where a panel lies over the page (the aside below 932 px, the menu below 768 px) use `Aside.Trigger` and `Sidebar.Trigger`: they stay in sight beside the open panel, and the server does not know the width of the screen, so words like "Hide details" would be wrong there until the first touch.
 
 ::example{id=app-layout-controlled}
 
 ### Client-side routing
 
-`navigate(href)` on AppLayout reaches the internal sidebar provider, so every `Sidebar.MenuButton` with an `href` routes through it; mark the current page with `isCurrent`. Inside a `@rivetjs/router` app, links already route client-side: pass `navigate` only for another router.
+With `@rivetjs/router` links already change the page without loading the document. Pass `navigate`, and `useHref` if you need it, only for another router.
 
 ::example{id=app-layout-routing}
 
-### Import
+### Complex
+
+::example{id=app-layout-complex}
+
+## Customization
+
+### Your own look
+
+::example{id=app-layout-custom-styles}
+
+### Your own content
+
+The page, the menu and the aside take any element. See [Aside](/components/aside/#your-own-content) and [Sidebar](/components/sidebar/#your-own-content).
+
+::example{id=aside-custom-piece}
+
+### Tailwind CSS
+
+Every part takes `class`. Sizes are variables on the root:
 
 ```tsx
-import { AppLayout } from "@rivetjs/ui/app-layout";
+<AppLayout class="[--shell-bar:64px] [--shell-row:40px]">…</AppLayout>
 ```
 
-### Resumability
+### Global CSS
 
-Server-rendered with the cookie-picked open states. The aside shortcut listener is registered only when `asideToggleShortcut` is set; restoring persisted sizes runs at idle only with `resizableAutoSaveId`.
+```css
+@layer components {
+  .app-layout {
+    --shell-ground: var(--surface-secondary);
+    --shell-frame: 16px;
+  }
+}
+```
+
+### Words
+
+`labels` replaces our words, all of them or some:
+
+| Label         | Default                  |
+| ------------- | ------------------------ |
+| `menu`        | `"Main"`                 |
+| `menuButton`  | `"Menu"`                 |
+| `aside`       | `"Details"`              |
+| `asideButton` | `"Details panel"`        |
+| `resizeMenu`  | `"Resize menu"`          |
+| `resizeAside` | `"Resize details panel"` |
+| `more`        | `"More"`                 |
+| `expand`      | `"Show pages"`           |
+
+## Decisions
+
+- Widths belong to the layout, not to the window: below 768 px the menu lies over the page, below 932 px the aside does. A layout in a narrow card behaves like one on a phone.
+- Between 768 and 932 px the aside is a card over the page, and the page stays in use. On a phone an open panel takes the page until it is shut.
+- `onOpenChange` and the cookies tell about the panels beside the page. A menu that lies over the page of a phone always starts shut.
+- Nothing runs before the first touch. A press that comes before the script changes the layout at once, without a way.
 
 ## Styling Reference
 
-The component’s parts emit these additional `data-slot` values: `sidebar-gap`, `app-layout-aside-inner`, `app-layout-menu-toggle`, `app-layout-menu-toggle-icon`, `app-layout-aside-trigger-icon`.
+### CSS Variables
 
-### Styling
+| Variable              | Default                                                | What                                       |
+| --------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| `--shell-bar`         | `56px`, `48px` with `sm`                               | Height of the bar                          |
+| `--shell-row`         | `36px`, `32px` with `sm`                               | Height of a row, `44px` on a phone         |
+| `--shell-menu-width`  | `240px`                                                | Width of the open menu, set by `menuWidth` |
+| `--shell-aside-width` | `272px`                                                | Width of the aside, set by `asideWidth`    |
+| `--shell-ground`      | `var(--background)`, `var(--surface)` with `contained` | Colour under the bar and the menu          |
+| `--shell-frame`       | `28px`                                                 | Corner that everything inside nests into   |
 
-| CSS variable                  | Default  | What                                        |
-| ----------------------------- | -------- | ------------------------------------------- |
-| `--app-layout-aside-width`    | `320px`  | aside width (set by `asideDefaultSize`)     |
-| `--app-layout-header-height`  | `3.5rem` | navbar min height, sticky offset of aside   |
-| `--app-layout-aside-duration` | `var(--motion-collapse-duration)` (`180ms`) | aside open / close transition |
-| `--sidebar-width`             | sidebar  | sidebar width (set by `sidebarDefaultSize`) |
+### Data Attributes
 
-`reduceMotion` (or `prefers-reduced-motion`) turns the transitions off. `class` / `style` land on the wrapper.
+On the root: `data-variant`, `data-links`, `data-collapsible`, `data-side`, `data-size`, `data-scroll`, `data-open`, `data-aside`, `data-phone-open`, `data-phone-aside`, and `data-read` once the page has scrolled.
+
+### CSS Classes
+
+`app-layout`, `app-layout__page`, `app-layout__toolbar`, `app-layout__status`, `app-layout__title`, `app-layout__aside`, `app-layout__trigger`, `app-layout__edge`, `app-layout__scrollbar`, `app-layout__flyout`.
 
 ## API Reference
 
-See the [full module API](/api/rivetjs/ui/app-layout/) for every named export and part prop type.
-
-| Prop                                                         | Type                                                        | Default            |
-| ------------------------------------------------------------ | ----------------------------------------------------------- | ------------------ |
-| `sidebar`, `navbar`, `aside`, `toolbar`, `footer`            | `() => JSX.Element`                                         | —                  |
-| `sidebarOpen` / `defaultSidebarOpen` / `onSidebarOpenChange` | `boolean \| Signal<boolean>` / `boolean` / `(open) => void` | `true`             |
-| `contained` | `boolean` | `false` |
-| `sidebarSide`                                                | `"left" \| "right"`                                         | `"left"`           |
-| `sidebarVariant`                                             | `"sidebar" \| "floating" \| "inset"`                        | `"sidebar"`        |
-| `sidebarCollapsible`                                         | `"icon" \| "offcanvas" \| "none"`                           | `"icon"`           |
-| `toggleShortcut`                                             | `string \| false`                                           | `"mod+b"`          |
-| `asideOpen` / `defaultAsideOpen` / `onAsideOpenChange`       | `boolean \| Signal<boolean>` / `boolean` / `(open) => void` | `true`             |
-| `asideToggleShortcut`                                        | `string \| false`                                           | off                |
-| `asideMobile`                                                | `"hidden" \| "sheet"`                                       | `"hidden"`         |
-| `asideLabel`                                                 | `string`                                                    | `"Details"`        |
-| `sidebarResizable` / `asideResizable`                        | `boolean`                                                   | `false`            |
-| `sidebarDefaultSize` / `MinSize` / `MaxSize`                 | `number \| string`                                          | `18` / `12` / `30` |
-| `asideDefaultSize` / `MinSize` / `MaxSize`                   | `number \| string`                                          | `20` / `15` / `40` |
-| `sidebarResizeBehavior` / `asideResizeBehavior`              | `"preserve-relative-size" \| "preserve-pixel-size"`         | relative           |
-| `resizableAutoSaveId`                                        | `string`                                                    | —                  |
-| `scrollMode`                                                 | `"page" \| "content"`                                       | `"page"`           |
-| `reduceMotion`, `navigate`, `useHref`                        | forwarded to `Sidebar.Provider`                             | —                  |
+See the [full module API](/api/rivetjs/ui/app-layout/) for every export.
 
 ::api{symbol="@rivetjs/ui/app-layout#AppLayoutRootProps"}
 
+### AppLayout.Title
+
+::api{symbol="@rivetjs/ui/app-layout#AppLayoutTitleProps"}
+
+### useAppLayout
+
+::api{symbol="@rivetjs/ui/app-layout#AppLayoutControls"}
+
 ## Accessibility
 
-- Landmarks: `header`, `main`, `aside` (labelled by `asideLabel`); the sidebar is the `Sidebar` landmark.
-- `AppLayout.AsideTrigger` has `aria-expanded` + `aria-controls` and a "Show panel" / "Hide panel" label and tooltip. At 1024px and wider they follow the desktop aside; below 1024px with `asideMobile="sheet"` they follow the sheet (closed = "Show panel", open = "Hide panel"). CSS selects the visible trigger without starting client JavaScript. A supplied trigger `id` belongs to the desktop button; the mobile button uses `<id>-mobile`. In sheet mode, pass custom icon children as inline JSX or a render function, since each viewport has its own button; avoid hoisted eager JSX nodes and fixed child IDs. A closed desktop aside is `inert`.
-- Resize handles are focusable window splitters (`role="separator"`, `aria-orientation="vertical"`, value in percent).
+- Landmarks: `header`, the `nav` of the menu, `main`, `aside`.
+- :kbd[Mod+B] opens and shuts the menu (`toggleShortcut`); `asideToggleShortcut` gives the aside a key of its own.
+- A panel over the page of a phone keeps the focus, :kbd[Escape] shuts it and the focus goes back to its button.
+- With reduced motion, or `reduceMotion`, parts take their places at once.
 
 ## Related Components
 
-- [Sidebar](/components/sidebar/)
-- [Drawer](/components/drawer/)
-- [Toolbar](/components/toolbar/)
+- [Sidebar](/components/sidebar/): the menu and its rows.
+- [Navbar](/components/navbar/): the bar, also alone on a website.
+- [Aside](/components/aside/): the panel on the other side.

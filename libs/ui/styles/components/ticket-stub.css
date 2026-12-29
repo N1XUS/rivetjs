@@ -1,0 +1,121 @@
+/* -------------------------------------------------------------------------------------------------
+ * TicketStub Component Styles
+ * Block: ticket-stub; elements: __main > (__spinner, __stamp), __stub, __status
+ * State: [data-state="whole" | "waiting" | "used" | "failed"], [data-torn] the stub has fallen
+ * `@rivetjs/cdk/ticket-stub` opens, drops and stamps; what a state looks like at rest is here.
+ * -----------------------------------------------------------------------------------------------*/
+
+.ticket-stub {
+  @apply relative w-full max-w-68;
+
+  @apply ground-surface;
+  --ticket-stub-background: var(--surface);
+  --ticket-stub-radius: 22px;
+  /* The main part comes to the middle of the place the ticket had. */
+  --ticket-stub-shift: 36px;
+  /* Half holes along the edge; as many whole ones as fit. */
+  --ticket-stub-hole: 4px;
+  --ticket-stub-pitch: 16px;
+}
+
+.ticket-stub__main,
+.ticket-stub__stub {
+  @apply block w-full text-surface-foreground;
+
+  background: var(--ticket-stub-background);
+  mask-size: var(--ticket-stub-pitch) 100%;
+  mask-repeat: round no-repeat;
+}
+
+.ticket-stub__main {
+  @apply relative overflow-hidden outline-none;
+
+  border-radius: var(--ticket-stub-radius) var(--ticket-stub-radius) 0 0;
+  mask-image: radial-gradient(circle var(--ticket-stub-hole) at 50% 100%, transparent 96%, black);
+  transition: border-radius var(--motion-enter-duration) var(--motion-enter-ease);
+
+  .ticket-stub:is([data-state="waiting"], [data-state="used"]) > & {
+    border-end-start-radius: 6px;
+    border-end-end-radius: 6px;
+    transform: translateY(var(--ticket-stub-shift));
+  }
+
+  @apply motion-reduce:transition-none;
+}
+
+.ticket-stub__stub {
+  @apply relative z-1 flex cursor-grab items-center justify-between gap-3 p-4 text-start text-sm outline-none select-none no-highlight;
+
+  min-height: 92px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  border-radius: 0 0 var(--ticket-stub-radius) var(--ticket-stub-radius);
+  mask-image: radial-gradient(circle var(--ticket-stub-hole) at 50% 0, transparent 96%, black);
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  /* Inside: the holes would cut a ring around it. */
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -8px;
+  }
+
+  &:disabled {
+    @apply cursor-default text-muted;
+  }
+
+  .ticket-stub[data-torn] > & {
+    visibility: hidden;
+  }
+
+  & :is(img, svg) {
+    @apply pointer-events-none;
+  }
+}
+
+.ticket-stub__stamp {
+  @apply invisible absolute end-4 rounded-xl text-xl font-bold text-success-soft-foreground;
+
+  inset-block-end: 14px;
+  padding: 4px 14px;
+  rotate: -9deg;
+  border: 3px solid;
+  background: color-mix(in oklab, var(--ticket-stub-background) 95%, transparent);
+
+  .ticket-stub[data-state="used"] & {
+    visibility: visible;
+  }
+}
+
+/* Where the stamp will be, when it takes longer than a moment. */
+.ticket-stub__spinner {
+  @apply invisible absolute end-4 opacity-0;
+
+  inset-block-end: 20px;
+
+  .ticket-stub:not([data-state="waiting"]) & {
+    animation: none;
+  }
+  .ticket-stub[data-state="waiting"] & {
+    @apply visible opacity-100;
+
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) 0.4s;
+  }
+}
+
+/* One of an app in the main part takes the place of ours. */
+.ticket-stub__main:has(.ticket-stub__stamp:not([data-default])) > .ticket-stub__stamp[data-default],
+.ticket-stub__main:has(.ticket-stub__spinner:not([data-default])) > .ticket-stub__spinner[data-default] {
+  @apply hidden;
+}
+
+/* Only a reader of the page hears it, until something went wrong. */
+.ticket-stub__status {
+  @apply sr-only;
+
+  .ticket-stub[data-state="failed"] > & {
+    @apply not-sr-only pt-3 text-center text-sm text-danger-soft-foreground;
+  }
+}

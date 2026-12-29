@@ -6,13 +6,7 @@ status: experimental
 related: []
 ---
 
-`FieldError` shows a field's errors. It is the cdk form [FieldError](site:cdk/components/form/): it renders only while the field is invalid, and without children it lists the field's validation errors.
-
-Notes:
-
-- `class`, not `className`.
-- Render props are accessors, not snapshots.
-- A live `class` is read once (cdk gap).
+`FieldError` says what is wrong with a field, under it, for as long as it is wrong. Every field of the library takes it: text and number fields, selects, checkbox groups, date fields. It is the [FieldError](site:cdk/components/form/) of the cdk with the look and motion of the library.
 
 ## Usage
 
@@ -22,73 +16,48 @@ import { FieldError } from "@rivetjs/ui/field-error";
 
 ::example{id=field-error-basic}
 
-The FieldError component displays validation error messages for form fields. It automatically appears when the parent field is marked as invalid and provides smooth opacity transitions.
-
 ## Anatomy
 
-`FieldError` exposes `FieldError.Root`.
+```tsx
+<TextField isRequired>
+  <Label />
+  <Input />
+  <Description />
+  <FieldError />
+</TextField>
+```
 
-Use the composition in the live example above; the API reference below describes the props.
+Without children it says what the validation found: your `validate`, the errors of the server, or the browser.
 
 ## Examples
 
-### Basic Validation
+### Different Reasons
 
-```tsx
-export function Basic() {
-  const [value, setValue] = useState("");
-  const isInvalid = value.length > 0 && value.length < 3;
+`validate` returns the reason. When the reason changes in place, the words turn into the new ones.
 
-  return (
-    <TextField class="w-64" isInvalid={isInvalid}>
-      <Label for="username">Username</Label>
-      <Input id="username" placeholder="Enter username" value={value} onChange={(e) => setValue(e.target.value)} />
-      <FieldError>Username must be at least 3 characters</FieldError>
-    </TextField>
-  );
-}
-```
+::example{id=field-error-reasons}
 
-### With Dynamic Messages
+### With a Description
 
-```tsx
-<TextField isInvalid={errors.length > 0}>
-  <Label>Password</Label>
-  <Input type="password" />
-  <FieldError>{(validation) => validation.validationErrors.join(", ")}</FieldError>
-</TextField>
-```
+The help text makes room for the reason and comes back once the field is right.
 
-### Custom Validation Logic
+::example{id=field-error-with-description}
 
-```tsx
-function EmailField() {
-  const [email, setEmail] = useState("");
-  const isInvalid = email.length > 0 && !email.includes("@");
+### Custom Message
 
-  return (
-    <TextField isInvalid={isInvalid}>
-      <Label>Email</Label>
-      <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <FieldError>Email must include @ symbol</FieldError>
-    </TextField>
-  );
-}
-```
+A function gets the result of the validation.
 
-### Multiple Error Messages
+::example{id=field-error-custom-message}
 
-```tsx
-<TextField isInvalid={hasErrors}>
-  <Label>Username</Label>
-  <Input />
-  <FieldError>
-    {errors.map((error, i) => (
-      <div key={i}>{error}</div>
-    ))}
-  </FieldError>
-</TextField>
-```
+### Without Motion
+
+::example{id=field-error-without-motion}
+
+### A Form with Several Fields
+
+Send it empty: every wrong field is pushed aside once, and what is below makes room.
+
+::example{id=field-error-checkout}
 
 ## Customization
 
@@ -107,6 +76,12 @@ To customize the FieldError component classes, you can use the `@layer component
   }
 }
 ```
+
+## Decisions
+
+- The message comes out from behind the field, and what follows slides down. It goes back the same way.
+- A field is pushed aside when something is sent or committed with it wrong, never while somebody types.
+- An error that is there in the first picture stands still. So does everything with reduced motion.
 
 ## Styling Reference
 
@@ -128,10 +103,11 @@ See the [full module API](/api/rivetjs/ui/field-error/) for every named export a
 
 ### FieldError
 
-| Prop       | Type                                                     | Default | Description                              |
-| ---------- | -------------------------------------------------------- | ------- | ---------------------------------------- |
-| `class`    | `string`                                                 | -       | Additional CSS classes                   |
-| `children` | `Content \| ((validation: ValidationResult) => Content)` | -       | Error message content or render function |
+| Prop         | Type                                                     | Default | Description                                                                                                     |
+| ------------ | -------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------- |
+| `class`      | `string`                                                 | -       | Additional CSS classes                                                                                          |
+| `children`   | `Content \| ((validation: ValidationResult) => Content)` | -       | Error message content or render function                                                                        |
+| `isAnimated` | `boolean`                                                | `true`  | The message comes out of its field, the form makes room, a field that is sent wrong is pushed aside. Read once. |
 
 ::api{symbol="@rivetjs/ui/field-error#FieldErrorRootProps"}
 

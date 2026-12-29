@@ -1,8 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no description list). A `dl` of key / value rows for order
-// summaries, totals and specs (Rivet-authored, SHOWCASE-2: the storefront's order summary / totals were hand-built rows).
-// - `DescriptionList` = `dl`, `.Item` = `div` row (a `dl` may group a `dt` + `dd` pair in a `div`), `.Term` = `dt`,
-//   `.Details` = `dd`. `.Item isEmphasized` = a total row (bold, term in the foreground colour).
-// - Pure markup: no state, no script.
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { descriptionListVariants } from "../../../styles/src/components/description-list/index.ts";
@@ -12,10 +7,16 @@ import { splitLive } from "../../utils/live.tsx";
 const SLOTS = descriptionListVariants();
 const EMPHASIZED = descriptionListVariants({ isEmphasized: true });
 
-type Props<E extends keyof JSX.IntrinsicElements> = Omit<JSX.IntrinsicElements[E], "class"> & { class?: string };
+/** The attributes of an element, with a plain string as `class`. */
+type Props<E extends keyof JSX.IntrinsicElements> = Omit<JSX.IntrinsicElements[E], "class"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+};
 
+/** Props of the list, which holds the rows. */
 type DescriptionListRootProps = Props<"dl">;
 
+/** Rows of a name and its value, such as the sums of an order or the data of a product. */
 const DescriptionListRoot = (props: DescriptionListRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
@@ -25,11 +26,13 @@ const DescriptionListRoot = (props: DescriptionListRootProps): JSX.Element => {
   );
 };
 
+/** Props of one row, a name and its value. */
 interface DescriptionListItemProps extends Props<"div"> {
-  /** A total row: bold, the term in the foreground colour. */
+  /** Marks the row that counts most, such as the total: both sides bold. @default false */
   isEmphasized?: boolean;
 }
 
+/** One row. The value goes below the name when both do not fit side by side. */
 const DescriptionListItem = (props: DescriptionListItemProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "isEmphasized"]);
   return (
@@ -44,6 +47,7 @@ const DescriptionListItem = (props: DescriptionListItemProps): JSX.Element => {
   );
 };
 
+/** The name at the start of a row, such as "Shipping". */
 const DescriptionListTerm = (props: Props<"dt">): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
@@ -53,10 +57,15 @@ const DescriptionListTerm = (props: Props<"dt">): JSX.Element => {
   );
 };
 
+/** The value at the end of a row. Figures stand exactly below each other. */
 const DescriptionListDetails = (props: Props<"dd">): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
-    <dd class={composeSlotClassName(SLOTS.details, local.class)} data-slot="description-list-details" {...rest}>
+    <dd
+      class={composeSlotClassName(SLOTS.details, local.class)}
+      data-slot="description-list-details"
+      {...rest}
+    >
       {local.children}
     </dd>
   );
@@ -64,5 +73,7 @@ const DescriptionListDetails = (props: Props<"dd">): JSX.Element => {
 
 export { DescriptionListRoot, DescriptionListItem, DescriptionListTerm, DescriptionListDetails };
 export type { DescriptionListRootProps, DescriptionListItemProps };
+/** Props of the name at the start of a row. */
 export type DescriptionListTermProps = Props<"dt">;
+/** Props of the value at the end of a row. */
 export type DescriptionListDetailsProps = Props<"dd">;

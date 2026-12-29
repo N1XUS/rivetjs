@@ -60,7 +60,11 @@ test("streaming text: reduced motion renders the complete burst immediately", as
   assert.equal(await page.locator("#plain[data-revealing]").count(), 0);
   assert.equal(await page.locator("#formatted").textContent(), "Hello world");
   assert.equal(await page.locator("#plain").evaluate((root) => root.getAnimations({ subtree: true }).length), 0);
-  assert.equal(await page.locator("#formatted .markdown__caret").evaluate((el) => getComputedStyle(el).opacity), "0");
+  assert.deepEqual(
+    await page.locator("#formatted .markdown__caret").evaluate((el) => [getComputedStyle(el).opacity, el.getAnimations().length]),
+    ["1", 0],
+    "the caret stands still",
+  );
   assert.deepEqual(seen.errors, []);
   await page.close();
 });
@@ -131,11 +135,12 @@ test("markdown: character motion exactly matches StreamingText without an additi
   await page.close();
 });
 
-test("markdown: streaming caret is a thin vertical line with a continuous opacity blink", async () => {
+test("markdown: the caret is a thin vertical line, steady while letters arrive, and blinks softly while it waits for more", async () => {
   const page = await s.browser.newPage();
   await page.goto(s.origin + "/streaming-text");
   await page.click("#burst");
-  await page.waitForSelector("#formatted .markdown__caret");
+  await page.waitForFunction(() => document.querySelector("#formatted[data-revealing] .markdown__caret")?.getAnimations().length === 0);
+  await page.waitForFunction(() => document.querySelector("#formatted:not([data-revealing]) .markdown__caret")?.getAnimations().length === 1);
   const caret = await page.locator("#formatted .markdown__caret").evaluate((el) => {
     const box = el.getBoundingClientRect();
     const animation = el.getAnimations()[0]!;
@@ -145,12 +150,52 @@ test("markdown: streaming caret is a thin vertical line with a continuous opacit
       animation.currentTime = time;
       return Number(getComputedStyle(el).opacity);
     };
-    return { width: box.width, height: box.height, duration, high: opacity(0), middle: opacity(duration / 4), low: opacity(duration / 2) };
+    return { width: box.width, height: box.height, duration, high: opacity(0), middle: opacity(duration * 0.7), low: opacity(duration * 0.8) };
   });
   assert.ok(caret.width <= 2 && caret.height >= caret.width * 5, JSON.stringify(caret));
   assert.ok(caret.duration >= 1000);
   assert.ok(caret.low < caret.middle && caret.middle < caret.high, "the blink must fade through intermediate opacity instead of switching abruptly");
   await page.click("#finish");
   await page.waitForFunction(() => !document.querySelector("#formatted .markdown__caret"));
+  await page.close();
+});
+
+test("streaming text: letters of the server and letters that have arrived never fade in again", async () => {
+  const page = await s.browser.newPage();
+  const seen = watch(page);
+  await page.goto(s.origin + "/streaming-text");
+  await page.waitForLoadState("networkidle");
+  // Every fade that starts, by the letter's place in its text.
+  await page.evaluate(() => {
+    const w = window as unknown as { fades: Record<string, number[]> };
+    w.fades = { half: [], "half-markdown": [] };
+    document.addEventListener("animationstart", (event) => {
+      const letter = event.target as Element;
+      const root = letter.closest("#half, #half-markdown");
+      if (root && letter.matches(".streaming-text__character"))
+        w.fades[root.id]!.push([...root.querySelectorAll(".streaming-text__character")].indexOf(letter));
+    });
+  });
+  const first = "The first half".length;
+  const fades = () => page.evaluate(() => (window as unknown as { fades: Record<string, number[]> }).fades);
+  const arrived = (text: string) =>
+    page.waitForFunction(
+      (text) =>
+        ["half", "half-markdown"].every((id) => {
+          const root = document.getElementById(id)!;
+          return root.textContent === text && !root.hasAttribute("data-revealing") && !root.querySelector("[data-revealing]");
+        }),
+      text,
+    );
+  // Twice: the second time the letters of the first are old ones too.
+  for (const text of ["The first half and more", "The first half and more and more"]) {
+    await page.click("#more");
+    await arrived(text);
+    await page.waitForTimeout(100);
+    const expected = Array.from({ length: text.length - first }, (_, i) => first + i);
+    const started = await fades();
+    for (const [id, letters] of Object.entries(started)) assert.deepEqual(letters, expected, `#${id}: each new letter fades in once, no other does`);
+  }
+  assert.deepEqual(seen.errors, []);
   await page.close();
 });

@@ -94,7 +94,17 @@ export default function ToggleStories() {
         </Switch>
       </SwitchGroup>
       <span id="sw-state">{notify() ? "on" : "off"}</span>
-      <Checkbox data-testid="sh-cb" id="sh-cb-input" isSelected={news} label="Newsletter" description="Once a month" />
+      <Checkbox
+        data-testid="sh-cb"
+        id="sh-cb-input"
+        isSelected={news}
+        label="Newsletter"
+        description={
+          <>
+            Once a month, <a href="#sample">read one</a>
+          </>
+        }
+      />
       <span id="sh-cb-state">{news() ? "on" : "off"}</span>
       <CheckboxGroup
         data-testid="sh-cbg"
@@ -120,7 +130,7 @@ export default function ToggleStories() {
         ]}
       />
       <span id="sh-rg-state">{tier()}</span>
-      <Switch data-testid="sh-sw" id="sh-sw-input" isSelected={dark} label="Dark mode" />
+      <Switch data-testid="sh-sw" id="sh-sw-input" isSelected={dark} label="Dark mode" description="Easier on the eyes at night" />
       <span id="sh-sw-state">{dark() ? "on" : "off"}</span>
     </section>
   );

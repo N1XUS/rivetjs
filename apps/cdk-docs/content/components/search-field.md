@@ -69,6 +69,7 @@ import { FieldError } from "@rivetjs/cdk/form";
 | `onChange` | `(value: string) => void` | none | |
 | `onSubmit` | `(value: string) => void` | none | :kbd[Enter]. Without it, :kbd[Enter] submits the enclosing form (browser default). |
 | `onClear` | `() => void` | none | :kbd[Escape] or the clear button. |
+| `motion` | `SearchFieldMotion` | none | `moveClearedSearch`: the cleared words leave; see [Field motion](/foundations/field-motion/). |
 | `type` | `"search" \| "text" \| "url" \| "tel" \| "email" \| "password" \| string` | `"search"` | The input type. |
 | `enterKeyHint` | `"enter" \| "done" \| "go" \| "next" \| "previous" \| "search" \| "send"` | none | |
 | `isDisabled`, `isReadOnly`, `isRequired` | `boolean` | `false` | Disabled / read-only: no :kbd[Enter] / :kbd[Escape] shortcuts, clear button disabled. |

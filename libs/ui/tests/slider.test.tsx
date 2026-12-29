@@ -495,3 +495,90 @@ test("range track: data-fill-end at max for every lower value (no float equality
   }
   assert.deepEqual(misses, []);
 });
+
+test("isAnimated / showBubble stay out of the DOM; a new value from outside is there at once", async () => {
+  for (const props of [{}, { isAnimated: false }, { showBubble: false }]) {
+    const value = signal(30);
+    const root = renderSlider({ defaultValue: undefined, value, ...props });
+    assert.equal(/animated|bubble/i.test(root.innerHTML), false);
+    value.set(80);
+    await flush();
+    assert.equal(thumbs(root)[0]!.value, "80");
+    assert.equal(q(root, "[data-slot=slider-thumb]").style.left, "80%");
+    assert.equal(q(root, "[data-slot=slider-output]").textContent, "80");
+  }
+});
+
+test("Steps / Marks: a slider that is disabled later greys them, in place", async () => {
+  const isDisabled = signal(false);
+  const root = render(() => (
+    <Slider defaultValue={50} step={50} isDisabled={isDisabled()} aria-label="v">
+      <Slider.Track>
+        <Slider.Steps />
+        <Slider.Thumb />
+      </Slider.Track>
+      <Slider.Marks>
+        <Slider.Mark value={50} />
+      </Slider.Marks>
+    </Slider>
+  )).container as HTMLElement;
+  const parts = [q(root, "[data-slot=slider-steps]"), stepsOf(root)[1]!, q(root, "[data-slot=slider-marks]"), marksOf(root)[0]!];
+  const states = () => parts.map((el) => el.getAttribute("data-disabled"));
+  assert.deepEqual(states(), [null, null, null, null]);
+  isDisabled.set(true);
+  await flush();
+  assert.deepEqual(states(), ["true", "true", "true", "true"]);
+  assert.equal(stepsOf(root)[1], parts[1]);
+});
+
+test("Steps: filled between the two thumbs of a range, and again after a thumb moved", async () => {
+  const value = signal([20, 60]);
+  const root = render(() => (
+    <Slider value={value} step={20}>
+      <Slider.Track>
+        <Slider.Steps />
+        <Slider.Thumb index={0} aria-label="a" />
+        <Slider.Thumb index={1} aria-label="b" />
+      </Slider.Track>
+    </Slider>
+  )).container as HTMLElement;
+  const dots = stepsOf(root);
+  assert.deepEqual(filled(dots), [false, true, true, true, false, false]);
+  value.set([40, 100]);
+  await flush();
+  assert.deepEqual(filled(dots), [false, false, true, true, true, true]);
+});
+
+test("Steps: ranges that make no sense draw nothing, tiny and negative ones keep exact values", () => {
+  const valuesOf = (props: Props) => {
+    const { container, unmount } = render(() => (
+      <Slider aria-label="v" {...(props as {})}>
+        <Slider.Track>
+          <Slider.Steps />
+        </Slider.Track>
+      </Slider>
+    ));
+    const values = stepsOf(container as HTMLElement).map((dot) => dot.getAttribute("data-value"));
+    unmount();
+    return values;
+  };
+  assert.deepEqual(valuesOf({ defaultValue: 0, minValue: 10, maxValue: 0 }), []);
+  assert.deepEqual(valuesOf({ defaultValue: 0, step: 0 }), []);
+  assert.deepEqual(valuesOf({ defaultValue: 5, minValue: 5, maxValue: 5 }), ["5"]);
+  assert.deepEqual(valuesOf({ defaultValue: -0.2, minValue: -0.3, maxValue: 0, step: 0.1 }), ["-0.3", "-0.2", "-0.1", "0"]);
+  assert.deepEqual(valuesOf({ defaultValue: 0, maxValue: 3e-7, step: 1e-7 }), ["0", "1e-7", "2e-7", "3e-7"]);
+});
+
+test("shorthand: one thumb for each number of a list, also when a Signal or an accessor holds it", () => {
+  for (const [props, count] of [
+    [{ defaultValue: [10, 20, 30] }, 3],
+    [{ value: signal([10, 20]) }, 2],
+    [{ value: () => [10, 20] }, 2],
+    [{ defaultValue: 10 }, 1],
+    [{}, 1],
+  ] as const) {
+    const { container, unmount } = render(() => <Slider label="Range" {...(props as {})} />);
+    assert.equal(thumbs(container as HTMLElement).length, count);
+    unmount();
+  }
+});

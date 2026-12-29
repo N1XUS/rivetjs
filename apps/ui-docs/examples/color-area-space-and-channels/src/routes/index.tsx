@@ -77,10 +77,10 @@ export function ColorAreaSpaceAndChannels() {
   return (
     <div class="flex flex-col items-center gap-6">
       {/* Controls */}
-      <div class="flex gap-4">
+      <div class="flex max-w-full flex-wrap justify-center gap-4">
         {/* Color Space Select */}
         <Select class="w-32" value={colorSpace} onChange={handleColorSpaceChange}>
-          <Label>Color Space</Label>
+          <Label>Color space</Label>
           <Select.Trigger>
             <Select.Value />
             <Select.Indicator />
@@ -99,7 +99,7 @@ export function ColorAreaSpaceAndChannels() {
 
         {/* X Channel Select */}
         <Select class="w-36" value={xChannel}>
-          <Label>X Axis</Label>
+          <Label>X axis</Label>
           <Select.Trigger>
             <Select.Value />
             <Select.Indicator />
@@ -120,7 +120,7 @@ export function ColorAreaSpaceAndChannels() {
 
         {/* Y Channel Select */}
         <Select class="w-36" value={yChannel}>
-          <Label>Y Axis</Label>
+          <Label>Y axis</Label>
           <Select.Trigger>
             <Select.Value />
             <Select.Indicator />

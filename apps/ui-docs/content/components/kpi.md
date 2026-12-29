@@ -6,7 +6,7 @@ status: experimental
 related: [components/trend-chip, components/chart, components/card]
 ---
 
-`Kpi` is the card at the top of a dashboard: one number, how it changed, and a small chart of its recent history. Parts are compound (`Kpi.Header`, `Kpi.Value`, `Kpi.Trend`, `Kpi.Chart`, …) so the layout stays yours; everything is server-rendered markup.
+`Kpi` is the card at the top of a dashboard: one number, how it changed, and a small chart of its recent history. Parts are compound (`Kpi.Header`, `Kpi.Value`, `Kpi.Trend`, `Kpi.Chart`, …) so the layout stays yours; everything is server-rendered markup, and script is loaded only when a figure changes.
 
 ## Usage
 
@@ -43,11 +43,17 @@ export default function Anatomy() {
 }
 ```
 
-`Kpi.Value` formats a number with `Intl.NumberFormat` (`formatOptions`, `locale`; one cached formatter per locale and options); pass an accessor to update it live, or children for a preformatted string. `Kpi.Trend` is a small [TrendChip](/components/trend-chip/). Put a [Sparkline](/components/area-chart/#sparkline) in `Kpi.Chart`: it runs edge to edge across the card, and as the last part (no `Kpi.Footer`) it also reaches the bottom edge, clipped to the rounded corners.
+`Kpi.Value` formats a number with `Intl.NumberFormat` (`formatOptions`, `locale`; one cached formatter per locale and options); pass a value that reads a signal (or an accessor) to update it live, or children for a preformatted string. `Kpi.Trend` is a small [TrendChip](/components/trend-chip/). Put a [Sparkline](/components/area-chart/#sparkline) in `Kpi.Chart`: it runs edge to edge across the card, and as the last part (no `Kpi.Footer`) it also reaches the bottom edge, clipped to the rounded corners.
 
 Additional exported parts: `Kpi.Root`.
 
 ## Examples
+
+### Another Period
+
+::example{id=kpi-period}
+
+When a figure changes, its digits roll first and the chip follows. `isPending` keeps the old figures and turns them pale if the new ones take longer than a moment. Nothing moves outside the screen.
 
 ### Variants
 
@@ -112,6 +118,7 @@ Additional exported parts: `Kpi.Root`.
 ### Data Attributes
 
 - `[data-slot]`: `kpi`, `kpi-header`, `kpi-title`, `kpi-icon`, `kpi-body`, `kpi-content`, `kpi-value`, `kpi-trend`, `kpi-progress`, `kpi-description`, `kpi-chart`, `kpi-actions`, `kpi-separator`, `kpi-footer`.
+- `[data-pending="true"]` on the root while `isPending`, with `aria-busy`.
 - `[data-status]` on `.kpi__icon` and `.kpi__progress`: `success` / `warning` / `danger`.
 
 ## API Reference
@@ -120,10 +127,11 @@ See the [full module API](/api/rivetjs/ui/kpi/) for every named export and part 
 
 ### Kpi
 
-| Prop      | Type                                            | Default     | Description            |
-| --------- | ----------------------------------------------- | ----------- | ---------------------- |
-| `variant` | `"default"` \| `"secondary"` \| `"transparent"` | `"default"` | Surface                |
-| `class`   | `string`                                        | -           | Additional CSS classes |
+| Prop        | Type                                            | Default     | Description                              |
+| ----------- | ----------------------------------------------- | ----------- | ---------------------------------------- |
+| `variant`   | `"default"` \| `"secondary"` \| `"transparent"` | `"default"` | Surface                                  |
+| `isPending` | `boolean`                                       | `false`     | New figures load: the old ones turn pale |
+| `class`     | `string`                                        | -           | Additional CSS classes                   |
 
 ### Kpi.Value
 
@@ -133,6 +141,7 @@ See the [full module API](/api/rivetjs/ui/kpi/) for every named export and part 
 | `formatOptions` | `Intl.NumberFormatOptions` | -       | Number format                         |
 | `locale`        | `string`                   | -       | Format locale                         |
 | `children`      | `Content`                  | -       | Preformatted value instead of `value` |
+| `isAnimated`    | `boolean`                  | `true`  | Digits roll to a new value            |
 
 ### Kpi.Trend
 

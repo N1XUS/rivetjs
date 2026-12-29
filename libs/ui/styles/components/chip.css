@@ -146,6 +146,6 @@
 }
 
 .chip--default.chip--soft {
-  --chip-bg: var(--default-soft);
+  --chip-bg: --theme(--color-default-soft);
   --chip-fg: var(--default-soft-foreground);
 }

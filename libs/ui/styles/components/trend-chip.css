@@ -1,7 +1,7 @@
 /* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no trend chip). Feature set inspired by HeroUI Pro's public TrendChip docs; independent implementation on HeroUI tokens (success / danger / default soft colours, lucide trend icons). */
 /* -------------------------------------------------------------------------------------------------
  * TrendChip Component Styles
- * Block: trend-chip (parts: icon / indicator / prefix / suffix)
+ * Block: trend-chip (parts: icon / value / indicator / prefix / suffix)
  * Modifiers: trend-chip--positive / --negative / --neutral, trend-chip--sm / --md / --lg,
  * trend-chip--soft / --primary / --secondary / --tertiary / --ghost
  * Variables: --trend-chip-color (text + icon), --trend-chip-bg (soft background), --trend-chip-solid / --trend-chip-solid-fg (primary)
@@ -10,6 +10,9 @@
 .trend-chip {
   @apply inline-flex shrink-0 items-center gap-1 rounded-full font-medium whitespace-nowrap tabular-nums;
   color: var(--trend-chip-color);
+  transition:
+    color var(--motion-state-duration) var(--motion-state-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
 }
 
 .trend-chip--soft {
@@ -85,8 +88,34 @@
   }
 }
 
+/* One arrow for both ways: it swings over. */
+.trend-chip__icon {
+  transition: scale var(--motion-enter-duration) var(--motion-enter-ease) var(--trend-chip-wait,);
+
+  .trend-chip[data-trend="down"] > & {
+    scale: 1 -1;
+  }
+
+  .trend-chip[data-animated="false"] > & {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Only text has a box here, for its digits to roll in. Other parts stand in the row of the chip. */
+.trend-chip__value {
+  @apply relative;
+
+  &:has(> :not([data-text-stage])) {
+    @apply contents;
+  }
+}
+
 /* A custom indicator replaces the default direction icon. */
-.trend-chip:has(> .trend-chip__indicator) > .trend-chip__icon {
+.trend-chip:has(.trend-chip__indicator) > .trend-chip__icon {
   @apply hidden;
 }
 

@@ -1,12 +1,13 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/tooltip/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the part prop types (`TooltipTriggerDivProps` for the generic trigger); `@heroui/styles` →
-// vendored `styles/`.
 import { TooltipArrow, TooltipContent, TooltipRoot, TooltipTrigger } from "./tooltip.tsx";
-import type { TooltipArrowProps, TooltipContentProps, TooltipRootProps, TooltipTriggerDivProps } from "./tooltip.tsx";
+import type {
+  TooltipArrowProps,
+  TooltipContentProps,
+  TooltipRootProps,
+  TooltipTriggerDivProps,
+} from "./tooltip.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A short text beside an element, on hover and on keyboard focus. */
 export const Tooltip = Object.assign(TooltipRoot, {
   Root: TooltipRoot,
   Trigger: TooltipTrigger,
@@ -14,6 +15,7 @@ export const Tooltip = Object.assign(TooltipRoot, {
   Arrow: TooltipArrow,
 });
 
+/** The props of all parts by name, such as `Tooltip["ContentProps"]`. */
 export type Tooltip = {
   Props: TooltipRootProps;
   RootProps: TooltipRootProps;
@@ -22,16 +24,16 @@ export type Tooltip = {
   ArrowProps: TooltipArrowProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { TooltipRoot, TooltipTrigger, TooltipContent, TooltipArrow };
 
-export type { TooltipRootProps, TooltipRootProps as TooltipProps, TooltipArrowProps, TooltipContentProps, TooltipTriggerProps } from "./tooltip.tsx";
+export type {
+  TooltipRootProps,
+  TooltipRootProps as TooltipProps,
+  TooltipArrowProps,
+  TooltipContentProps,
+  TooltipTriggerProps,
+} from "./tooltip.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { tooltipVariants } from "../../../styles/src/components/tooltip/index.ts";
 
 export type { TooltipVariants } from "../../../styles/src/components/tooltip/index.ts";

@@ -17,7 +17,7 @@ export function DismissBehavior() {
           to <code>false</code>. Set to <code>true</code> for less critical confirmations.
         </p>
         <AlertDialog>
-          <Button variant="secondary">Open Alert Dialog</Button>
+          <Button variant="secondary">Open alert dialog</Button>
           <AlertDialog.Backdrop isDismissable={false}>
             <AlertDialog.Container>
               <AlertDialog.Dialog class="sm:max-w-[400px]">
@@ -51,7 +51,7 @@ export function DismissBehavior() {
           When set to <code>false</code>, the ESC key will be enabled.
         </p>
         <AlertDialog>
-          <Button variant="secondary">Open Alert Dialog</Button>
+          <Button variant="secondary">Open alert dialog</Button>
           <AlertDialog.Backdrop isKeyboardDismissDisabled>
             <AlertDialog.Container>
               <AlertDialog.Dialog class="sm:max-w-[400px]">

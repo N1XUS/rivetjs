@@ -36,16 +36,20 @@
     @apply h-2;
   }
 
+  /* As wide as the track and shifted out by the missing share: a `translate` runs off the main thread, a width does not. */
   .meter__fill {
-    @apply absolute start-0 top-0 h-full rounded-sm;
+    @apply absolute start-0 top-0 size-full rounded-sm;
 
+    --meter-dir: 1;
+    translate: calc((var(--meter-value, 0) - 100) * 1% * var(--meter-dir));
     background-color: var(--meter-fill);
 
-    /**
-     * Transitions
-     * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
-     */
-    transition: width var(--motion-indicator-duration) var(--motion-indicator-ease);
+    @variant rtl {
+      --meter-dir: -1;
+    }
+
+    /* A value moves by script (cdk `progressMotion`), so that the number counts on the same clock. */
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
     @apply motion-reduce:transition-none;
   }
 

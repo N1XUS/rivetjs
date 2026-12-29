@@ -51,7 +51,11 @@
   --accent-soft-foreground: var(--rh-link);
   --default: color-mix(in oklab, var(--rh-ui-fg) 6%, var(--rh-ui-page));
   --default-foreground: var(--rh-ui-fg);
-  --default-hover: color-mix(in oklab, var(--rh-ui-fg) 10%, var(--rh-ui-page));
+  --default-on-background: color-mix(in oklab, var(--rh-ui-fg) 6%, var(--rh-ui-page));
+  --default-on-surface: color-mix(in oklab, var(--rh-ui-fg) 6%, var(--rh-ui-raised));
+  --default-on-secondary: color-mix(in oklab, var(--rh-ui-fg) 6%, var(--rh-ui-soft));
+  --default-on-tertiary: color-mix(in oklab, var(--rh-ui-fg) 6%, var(--rh-ui-softer));
+  --default-step: 6%;
   --default-soft: color-mix(in oklab, var(--rh-ui-fg) 4%, transparent);
   --default-soft-foreground: var(--rh-ui-fg);
   --segment: var(--rh-ui-raised);

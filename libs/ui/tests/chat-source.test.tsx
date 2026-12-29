@@ -1,5 +1,4 @@
-// DOM-target suite (happy-dom): `ChatSource` / `ChatSources` (Rivet-authored; feature set inspired by HeroUI Pro's
-// public ChatSource docs): exports, link pill (new tab, noopener), composable parts, grouped disclosure toggle.
+// `ChatSource` and `ChatSources` in happy-dom: links, own parts, the list, the card under a finger.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { installOverlayDom } from "./install-overlay-dom.ts";
@@ -112,4 +111,52 @@ test("chat-sources favicons: follow a live sources list; initials are whole char
   const initials = [...container.querySelectorAll("[data-slot=chat-sources-favicons] > *")].map((n) => n.textContent);
   assert.deepEqual(initials, ["A", "𝐁", "G"], "no lone surrogate, no blank initial");
   unmount();
+});
+
+test("chat-source: a finger shows the card first and follows the link with the next tap", async () => {
+  const taps: string[] = [];
+  const r = render(() => (
+    <p>
+      <ChatSource href="https://a.dev" title="Alpha" description="About alpha." />
+      <ChatSource href="https://b.dev">
+        <ChatSource.Trigger onClick={() => taps.push("own")}>Beta</ChatSource.Trigger>
+      </ChatSource>
+      <button type="button">Elsewhere</button>
+    </p>
+  ));
+  const [alpha, beta] = r.container.querySelectorAll<HTMLElement>("a");
+  const cards = () => [...document.querySelectorAll("[data-slot=chat-source-preview]")].map((card) => card.textContent ?? "");
+  /** Whether the browser would go to the page. */
+  const tap = async (target: Element): Promise<boolean> => {
+    const o = { bubbles: true, cancelable: true, pointerId: 2, pointerType: "touch", button: 0, isPrimary: true };
+    target.dispatchEvent(new W.PointerEvent("pointerdown", o));
+    target.dispatchEvent(new W.PointerEvent("pointerup", o));
+    const goes = target.dispatchEvent(new W.PointerEvent("click", { ...o, detail: 1 } as PointerEventInit));
+    await flush();
+    return goes;
+  };
+  assert.equal(await tap(alpha!), false);
+  assert.match(cards().join(), /About alpha/);
+  assert.equal(await tap(alpha!), true);
+  await tap(alpha!);
+  assert.match(cards().join(), /About alpha/);
+  await tap(r.container.querySelector("button")!);
+  await new Promise((done) => setTimeout(done, 300));
+  assert.deepEqual(cards(), []);
+  assert.equal(await tap(beta!), true, "no card, no first tap");
+  assert.deepEqual(taps, ["own"]);
+  r.unmount();
+});
+
+test("chat-sources: made of data, live", async () => {
+  const { signal } = await import("@rivetjs/reactivity");
+  const sources = signal([{ href: "https://a.dev", title: "Alpha" }]);
+  const r = render(() => <ChatSources sources={sources()} />);
+  const line = () => r.container.querySelector("[data-slot=chat-sources-trigger]")!.textContent;
+  assert.match(line()!, /1 source/);
+  sources.set([...sources(), { href: "https://b.dev", title: "Beta" }]);
+  await flush();
+  assert.match(line()!, /2 sources/);
+  assert.equal(r.container.querySelectorAll("[data-slot=chat-source]").length, 2);
+  r.unmount();
 });

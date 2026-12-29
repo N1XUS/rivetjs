@@ -1666,6 +1666,43 @@ export function clientEvent<E extends Event = Event>(
 export function clientEvent(_target?: unknown, _type?: unknown, _handler?: unknown, options?: { when?: ClientWhen; standalone?: boolean }): void {
   if (options?.standalone !== false) _trigger.on?.(options?.when, EVENT);
 }
+/** Physical keys of the characters that are no letter and no digit, as `KeyboardEvent.code` names them. */
+const CODES: Record<string, string> = {
+  "\\": "Backslash",
+  "[": "BracketLeft",
+  "]": "BracketRight",
+  "/": "Slash",
+  ".": "Period",
+  ",": "Comma",
+  ";": "Semicolon",
+  "'": "Quote",
+  "-": "Minus",
+  "=": "Equal",
+  "`": "Backquote",
+  " ": "Space",
+  space: "Space",
+  enter: "Enter",
+  escape: "Escape",
+};
+/** Writes a shortcut (`"mod+shift+s"`) the way the inline loader reads a key press: `msKeyS`. */
+function chordOf(shortcut: string): string {
+  const parts = shortcut.toLowerCase().trim().split("+");
+  const key = parts.pop()!.trim();
+  const has = (...names: string[]): boolean => parts.some((part) => names.includes(part.trim()));
+  const code = CODES[key] ?? (/^[a-z]$/.test(key) ? "Key" + key.toUpperCase() : /^\d$/.test(key) ? "Digit" + key : /^f\d+$/.test(key) ? key.toUpperCase() : "");
+  return code && (has("mod", "cmd", "command", "meta", "ctrl", "control") ? "m" : "") + (has("shift") ? "s" : "") + (has("alt", "option") ? "a" : "") + code;
+}
+/**
+ * @internal Value of `data-wk` on an element whose component answers shortcuts of the whole window: a press of one on a cold page, where focus
+ * is on the body and no boundary hears it, goes to this element (inline loader). The browser's twin gives `undefined`,
+ * so the attribute leaves once the component runs and its own window listener is there.
+ */
+export function _windowKeys(...shortcuts: (string | null | undefined | false)[]): string | undefined {
+  const chords = shortcuts.map((shortcut) => shortcut && chordOf(shortcut)).filter(Boolean);
+  if (!chords.length) return undefined;
+  _trigger.keys?.();
+  return chords.join(" ");
+}
 /** Hand an element to a ref callback / `ref()` signal (see `@rivetjs/runtime/dom`). The server has no elements: only client
  * code paths (`clientEffect`, handlers) call it, so a server-compiled `.tsx` module importing it from `/dom` links. */
 export function bindRef(target: Element, fn: ((element: Element) => void) | null | undefined): void;

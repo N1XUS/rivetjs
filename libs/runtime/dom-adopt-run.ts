@@ -248,6 +248,35 @@ export function copyIn(a: Align, node: Node): Node {
   pair(node, twin);
   return twin;
 }
+/**
+ * Puts the probe's run of text and comments (`fr`) where the server's (`lr`) stands. A text the server wrote stays the same
+ * node, cut in two where the probe has two: a press that wakes the page has this very text under the pointer, and Safari
+ * gives no `click` once the node it was pressed on has left the page, even for a moment.
+ */
+export function takeRun(a: Align, fr: Node[], lr: Node[], at: Node, before: Node | null): void {
+  a.copied = true;
+  const old = lr.slice();
+  let j = 0;
+  for (const n of fr) {
+    const text = n.nodeType === 3 ? (n as Text).data : "";
+    const k = text ? old.findIndex((o, i) => i >= j && o.nodeType === 3 && (o as Text).data.startsWith(text)) : -1;
+    if (k < 0) {
+      at.insertBefore(copyIn(a, n), old[j] ?? before);
+      continue;
+    }
+    while (j < k) at.removeChild(old[j++]!);
+    const same = old[j++] as Text;
+    if (same.data.length > text.length) old.splice(j, 0, same.splitText(text.length));
+    a.map.set(n, same);
+  }
+  while (j < old.length) at.removeChild(old[j++]!);
+}
+/**
+ * Whether the server's text in `at` is the first value of a field the probe fills by its `value`. It stays: taking it out
+ * empties a field nobody typed in yet and drops what is chosen there.
+ */
+export const isFirstValue = (at: Node, fr: Node[]): boolean => !fr.length && at.nodeName === "TEXTAREA";
+const isComment = (node: Node): boolean => node.nodeType === 8;
 // Align the probe's children `fl` with the server's `ll` (children of `at`, before `ref`): same elements pair up level by
 // level; a level whose elements differ, or a text run between elements that differs, is replaced by copies of the probe's.
 function align(a: Align, fl: Node[], ll: Node[], at: Node, ref: Node | null): void {
@@ -279,13 +308,15 @@ function align(a: Align, fl: Node[], ll: Node[], at: Node, ref: Node | null): vo
     while (li < ll.length && ll[li]!.nodeType !== 1) lr.push(ll[li++]!);
     let equal = fr.length === lr.length;
     for (let i = 0; equal && i < fr.length; i++) equal = fr[i]!.nodeType === lr[i]!.nodeType && (fr[i] as CharacterData).data === (lr[i] as CharacterData).data;
+    // Comments only (a false `Show`'s empty region against the probe's one comment): they pair in order, and what the server
+    // has more of stays, inert, as in a unit (`runs`). A copy would cost the list its plan: every row would run twice.
+    equal ||= fr.length > 0 && fr.length < lr.length && fr.every(isComment) && lr.every(isComment);
+    equal ||= isFirstValue(at, fr);
     if (equal) for (let i = 0; i < fr.length; i++) a.map.set(fr[i]!, lr[i]!);
     else {
       if (DEV && a.verify && textOf(fr) !== textOf(lr))
         a.first ??= "text " + JSON.stringify(lr.map((n) => (n as CharacterData).data).join("")) + " where the browser renders " + JSON.stringify(textOf(fr));
-      const before = e < fe.length ? le[e]! : ref;
-      for (const n of lr) at.removeChild(n);
-      for (const n of fr) at.insertBefore(copyIn(a, n), before);
+      takeRun(a, fr, lr, at, e < fe.length ? le[e]! : ref);
     }
     if (e < fe.length) {
       const f = fl[fi++]!,

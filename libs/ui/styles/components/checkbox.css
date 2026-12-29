@@ -5,14 +5,23 @@
    ========================================================================== */
 
 .checkbox {
-  @apply flex flex-col items-start gap-1 outline-none no-highlight;
+  @apply relative flex flex-col items-start gap-1 outline-none no-highlight;
+
+  /* Rivet: one size for the box, its corners, the mark and the indent of the help text; larger on touch (TW-283) */
+  --checkbox-size: 1rem;
+  --checkbox-radius: var(--radius-md);
+
+  @media (pointer: coarse) {
+    --checkbox-size: 1.375rem;
+    --checkbox-radius: calc(var(--radius-md) * 1.375);
+  }
 
   cursor: var(--cursor-interactive);
 
   /* Field-level help text (siblings of the button), indented to align under the label */
   & > [data-slot="description"],
   & > [data-slot="field-error"] {
-    @apply w-full min-w-0 cursor-default ps-7 text-xs text-wrap wrap-break-word text-muted select-none;
+    @apply w-full min-w-0 ps-[calc(var(--checkbox-size)+0.75rem)] text-xs text-wrap wrap-break-word text-muted select-none;
   }
 
   [data-slot="label"] {
@@ -42,24 +51,21 @@
     }
   }
 
-  /* Checkmark SVG indicator */
-  [data-slot="checkbox-default-indicator--checkmark"] {
-    @apply size-2.5 stroke-[2.5px] text-accent-foreground;
-
-    /**
-     * Transitions
-     */
-    @apply transition-all duration-(--motion-move-duration) ease-(--motion-move-ease) motion-reduce:transition-none;
+  /* The mark (Rivet, TW-283): a tick that is drawn and runs back, and bends into the line of "some" */
+  .check-mark {
+    @apply drawn-mark;
+    @apply text-accent-foreground;
+    width: calc(var(--checkbox-size) * 0.6875);
+    height: calc(var(--checkbox-size) * 0.6875);
   }
 
-  &[data-selected="true"] [data-slot="checkbox-default-indicator--checkmark"],
-  &[data-native]:has(input:checked) [data-slot="checkbox-default-indicator--checkmark"] {
-    transition: stroke-dashoffset var(--duration-fast) linear 15ms;
+  .check-mark[data-mark="on"],
+  &[data-native]:has(input:checked) .check-mark {
+    @apply drawn-mark-on;
   }
 
-  /* Native (ZERO STATESPACE): the browser's `:checked` draws the checkmark (the cdk path sets the offset attribute) */
-  &[data-native]:has(input:checked) [data-slot="checkbox-default-indicator--checkmark"] {
-    stroke-dashoffset: 48;
+  .check-mark[data-mark="some"] {
+    @apply drawn-mark-some;
   }
 
   /* Invalid + Selected: checkmark icon color */
@@ -68,13 +74,6 @@
   &[aria-invalid="true"][data-selected="true"] [data-slot="checkbox-default-indicator--checkmark"],
   &[aria-invalid="true"][aria-checked="true"] [data-slot="checkbox-default-indicator--checkmark"] {
     @apply text-danger-foreground;
-  }
-
-  /* Indeterminate line indicator */
-  &[data-indeterminate="true"] {
-    [data-slot="checkbox-default-indicator--indeterminate"] {
-      @apply size-3;
-    }
   }
 
   /* Invalid + Indeterminate: indeterminate icon color */
@@ -91,7 +90,10 @@
    ========================================================================== */
 
 .checkbox__control {
-  @apply relative inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-md border [border-width:var(--border-width-field)] border-field-border bg-field shadow-field outline-none no-highlight;
+  @apply relative inline-flex shrink-0 items-center justify-center overflow-hidden border [border-width:var(--border-width-field)] border-field-border bg-field shadow-field outline-none no-highlight;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  border-radius: var(--checkbox-radius);
 
   /**
    * Transitions
@@ -100,22 +102,25 @@
   transition:
     background-color var(--motion-state-duration) var(--motion-state-ease),
     border-color var(--motion-state-duration) var(--motion-state-ease),
-    transform var(--motion-move-duration) var(--motion-move-ease);
+    box-shadow var(--motion-state-duration) var(--motion-state-ease),
+    transform var(--motion-move-duration) var(--motion-move-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
   @apply motion-reduce:transition-none;
 
   cursor: var(--cursor-interactive);
 
-  /* Background indicator pseudo-element */
+  /* The colour comes out of the middle and goes back into it (Rivet, TW-283) */
   &::before {
-    @apply pointer-events-none absolute inset-0 z-0 origin-center scale-70 rounded-md bg-accent opacity-0 content-[''];
+    @apply pointer-events-none absolute inset-0 z-0 origin-center scale-35 bg-accent opacity-0 content-[''];
+    border-radius: inherit;
 
     /**
      * Transitions
      * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
      */
     transition:
-      scale var(--duration-fast) var(--ease-linear),
-      opacity var(--duration-base) var(--ease-linear),
+      scale var(--motion-move-duration) var(--motion-move-ease) var(--mark-wait, 0ms),
+      opacity calc(var(--motion-move-duration) * 0.5) var(--ease-linear) calc(var(--motion-move-duration) * 0.4 + var(--mark-wait, 0ms)),
       background-color var(--motion-state-duration) var(--motion-state-ease);
     @apply motion-reduce:transition-none;
   }
@@ -129,45 +134,44 @@
     @apply status-focused;
   }
 
-  /* Hover */
-  .checkbox:hover &,
-  .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) &,
-  .checkbox [data-slot="checkbox-content"][data-hovered="true"] & {
-    @apply border-field-border-hover;
+  /* Hover, of a mouse only: a phone goes on saying "hover" after a tap (Rivet, TW-292) */
+  @media (hover: hover) {
+    .checkbox:hover &,
+    .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) &,
+    .checkbox [data-slot="checkbox-content"][data-hovered="true"] & {
+      @apply border-field-border-hover;
 
-    &::before {
-      @apply bg-accent-hover;
+      &::before {
+        @apply bg-accent-hover;
+      }
     }
   }
 
-  /* Pressed */
-  .checkbox:active &,
-  .checkbox:has([data-slot="checkbox-content"][data-pressed="true"]) &,
+  /* Pressed. "active" outlives the finger on touch, so there only the script says it (Rivet, TW-292) */
   .checkbox [data-slot="checkbox-content"][data-pressed="true"] & {
+    scale: 0.92;
+    @apply motion-reduce:scale-none;
+  }
+
+  @media (hover: hover) {
+    .checkbox__content:active & {
+      scale: 0.92;
+      @apply motion-reduce:scale-none;
+    }
   }
 
   /* Selection states */
-  /* Selected */
+  /* Selected, partly selected */
   .checkbox[aria-checked="true"] &,
   .checkbox[data-selected="true"] &,
+  .checkbox[data-indeterminate="true"] &,
   .checkbox[data-native]:has(input:checked) & {
     @apply border-transparent text-accent-foreground;
 
     &::before {
       @apply scale-100 opacity-100;
+      transition-delay: var(--mark-wait, 0ms);
     }
-  }
-
-  /* Indeterminate */
-  .checkbox[data-indeterminate="true"] & {
-    @apply bg-accent text-accent-foreground;
-  }
-
-  /* Indeterminate + Pressed */
-  .checkbox:active[data-indeterminate="true"] &,
-  .checkbox[data-pressed="true"][data-indeterminate="true"] &,
-  .checkbox:has([data-slot="checkbox-content"][data-pressed="true"])[data-indeterminate="true"] & {
-    @apply bg-accent-hover;
   }
 
   /* Validation states */
@@ -188,17 +192,21 @@
   .checkbox[data-invalid="true"][data-selected="true"] &,
   .checkbox[aria-invalid="true"][aria-checked="true"] &,
   .checkbox[aria-invalid="true"][data-selected="true"] & {
-    @apply border-transparent bg-danger text-danger-foreground;
+    @apply border-transparent text-danger-foreground;
 
     &::before {
-      @apply scale-100 bg-danger opacity-100;
+      @apply bg-danger;
     }
   }
 
   /* Invalid + Indeterminate */
   .checkbox[data-indeterminate="true"][aria-invalid="true"] &,
   .checkbox[data-indeterminate="true"][data-invalid="true"] & {
-    @apply bg-danger text-danger-foreground;
+    @apply text-danger-foreground;
+
+    &::before {
+      @apply bg-danger;
+    }
   }
 }
 
@@ -207,9 +215,11 @@
    ========================================================================== */
 
 .checkbox__indicator {
-  @apply relative z-10 flex size-3 items-center justify-center;
+  @apply relative z-10 flex items-center justify-center;
+  width: calc(var(--checkbox-size) * 0.75);
+  height: calc(var(--checkbox-size) * 0.75);
 
-  & svg {
+  & svg:not(.check-mark) {
     @apply size-full transform-gpu;
   }
 }
@@ -229,16 +239,18 @@
   --checkbox-control-bg: var(--default);
 
   /* Hover state */
-  .checkbox:hover &,
-  .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) &,
-  .checkbox [data-slot="checkbox-content"][data-hovered="true"] & {
-    @apply border-field-border-hover;
+  @media (hover: hover) {
+    .checkbox:hover &,
+    .checkbox:has([data-slot="checkbox-content"][data-hovered="true"]) &,
+    .checkbox [data-slot="checkbox-content"][data-hovered="true"] & {
+      @apply border-field-border-hover;
+    }
   }
 }
 
 /* Checkbox content — the clickable label (control + label text) */
 .checkbox__content {
-  @apply relative inline-flex touch-target cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+  @apply relative inline-flex touch-target help-target cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
 }
 
 /* Unselected state background for secondary variant */
@@ -253,15 +265,6 @@
 .checkbox--secondary[aria-checked="true"] .checkbox__control,
 .checkbox--secondary[data-selected="true"] .checkbox__control,
 .checkbox--secondary[data-native]:has(input:checked) .checkbox__control {
-  &::before {
-    @apply bg-accent;
-  }
-}
-
-/* Indeterminate state on secondary variant */
-.checkbox--secondary[data-indeterminate="true"] .checkbox__control {
-  @apply bg-accent;
-
   &::before {
     @apply bg-accent;
   }

@@ -1,89 +1,113 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): a settings-cell slider, the whole cell is the track. Feature set inspired by
-// commercial UI kits' public docs (CellSlider: `variant` default / secondary; parts `.Label`, `.Output`, `.Track`, `.Fill`, `.Thumb`);
-// independent implementation, Rivet-authored styles on HeroUI tokens.
-// - Root = cdk `Slider` (value / defaultValue / two-way Signal / onChange / onChangeEnd, minValue / maxValue / step,
-//   formatOptions, isDisabled; stepped sliders drag freely and snap with an animated release, cdk `snap`). Context
-//   `rv-ui-cell-slider` `{ inCell, variant }`.
-// - Track = cdk `SliderTrack` stretched over the whole cell (pointer down anywhere moves the value), Fill = cdk `SliderFill`
-//   (accent tint), Thumb = cdk `SliderThumb` (focusable hidden range input; drawn as a thin pill at the fill edge). Label =
-//   cdk `Label` and Output = cdk `SliderOutput` (default: the thumb value labels) sit above the track with
-//   `pointer-events: none`, so presses on them reach the track.
-// - Shorthand (identity spec §4.2, plan T22): no children = Track(Fill, Thumb) + Label (`label`) + Output.
-import { Label as LabelPrimitive } from "@rivetjs/cdk/label";
-import type { LabelProps as LabelPrimitiveProps } from "@rivetjs/cdk/label";
-import {
-  Slider as SliderPrimitive,
-  SliderFill as SliderFillPrimitive,
-  SliderOutput as SliderOutputPrimitive,
-  SliderThumb as SliderThumbPrimitive,
-  SliderTrack as SliderTrackPrimitive,
-  getThumbValueLabel,
-  sliderValues,
-} from "@rivetjs/cdk/slider";
-import type {
-  SliderFillProps as SliderFillPrimitiveProps,
-  SliderFillRenderProps,
-  SliderOutputProps as SliderOutputPrimitiveProps,
-  SliderProps as SliderPrimitiveProps,
-  SliderRenderProps,
-  SliderThumbProps as SliderThumbPrimitiveProps,
-  SliderThumbRenderProps,
-  SliderTrackProps as SliderTrackPrimitiveProps,
-  SliderTrackRenderProps,
-} from "@rivetjs/cdk/slider";
-import { createContext, useContext } from "@rivetjs/reactivity";
+import { deviceFace, wantedOf, type DeviceFace } from "@rivetjs/cdk/device";
+import { Slider as SliderPrimitive } from "@rivetjs/cdk/slider";
+import type { SliderProps as SliderPrimitiveProps, SliderRenderProps } from "@rivetjs/cdk/slider";
+import { signal, untrack } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { CellSliderVariants } from "../../../styles/src/components/cell-slider/index.ts";
 import { cellSliderVariants } from "../../../styles/src/components/cell-slider/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
+import { composeTwRenderProps } from "../../utils/compose.tsx";
+import { readGiven, storeGiven, type Given } from "../../utils/given.ts";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { CellSliderContext } from "./context.ts";
+import type { Cell } from "./context.ts";
+import {
+  CellSliderFill,
+  CellSliderIcon,
+  CellSliderLabel,
+  CellSliderOutput,
+  CellSliderThumb,
+  CellSliderTrack,
+} from "./parts.tsx";
 import { DEV } from "#dev";
 
-/* -------------------------------------------------------------------------------------------------
- * CellSlider Context
- * -----------------------------------------------------------------------------------------------*/
-interface CellSliderContext {
-  /** Set inside a CellSlider. */
-  inCell?: true;
-  variant?: CellSliderVariants["variant"];
-}
-
-const CellSliderContext = createContext<CellSliderContext>({});
-
-type Slots = ReturnType<typeof cellSliderVariants>;
-
-/** Module-level memo per `variant` (tv slot functions are pure). */
-const SLOTS: Record<string, Slots> = {};
-const slotsFor = (variant: CellSliderVariants["variant"]): Slots => (SLOTS[String(variant)] ??= cellSliderVariants({ variant }));
-const slotsOf = (context: CellSliderContext): Slots => slotsFor(context.variant);
-
-/* -------------------------------------------------------------------------------------------------
- * CellSlider Root
- * -----------------------------------------------------------------------------------------------*/
+/** What an app passes to `CellSlider`: the value and its range, the words, and what a tap does. */
 interface CellSliderRootProps extends Omit<SliderPrimitiveProps<number>, "orientation">, CellSliderVariants {
-  /** Shorthand (no children): the Label; the Track, Fill, Thumb and Output render too. */
+  /** The name of the cell. Only without `children`, when all the other parts are drawn too. */
   label?: Content;
+  /** Stands before the label, above it in a square. Only without `children`. */
+  icon?: Content;
+  /**
+   * What a tap does. `"jump"`: the value goes to where the finger is. `"toggle"`: off, and back to what it was; the cell is then
+   * grabbed anywhere and moves from where it stands, and Enter and Space do what a tap does.
+   *
+   * @default "jump"
+   */
+  tap?: "jump" | "toggle";
+  /** With `tap="toggle"`: where a tap turns it on when nothing is known of before. @default maxValue */
+  onValue?: number;
+  /** With `tap="toggle"`: how far an arrow key goes. @default step */
+  keyStep?: number;
+  /**
+   * For a slow device: what was asked and is not true yet. The cell stands on it, pale, and is full up to `value`. Left out or
+   * `undefined`, nothing is on its way.
+   */
+  asked?: number | (() => number | undefined);
+  /** The device did not answer. `value` is still what is true. */
+  isUnanswered?: boolean | (() => boolean);
+  /** With `tap="toggle"`: a tap on a cell without an answer asks again. */
+  onRetry?: () => void;
 }
 
+/** Our own props, which the slider of the cdk must not get. */
+const LOCAL = [
+  "asked",
+  "children",
+  "class",
+  "icon",
+  "isUnanswered",
+  "keyStep",
+  "label",
+  "onRetry",
+  "onValue",
+  "shape",
+  "tap",
+  "variant",
+] as const;
+
+/** A slider that is a whole cell of a list, or a tile. Without `children` it draws all its parts itself. */
 const CellSliderRoot = (props: CellSliderRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "label", "variant"]);
+  const [local, rest] = splitLive(props, LOCAL);
   if (DEV && local.children !== undefined) DEV.shorthandIgnored("CellSlider", local, ["label"]);
+  const isToggle = untrack(() => local.tap === "toggle");
+  const hasDevice = "asked" in props || "isUnanswered" in props;
+  const device = hasDevice ? createDeviceValue(props) : undefined;
+  const cell = isToggle || device ? createCell(local, isToggle, device) : undefined;
   const contextValue: CellSliderContext = hasLiveProp(local, ["variant"])
     ? {
         inCell: true,
+        cell,
+        /** The colour of the cell, read again when it changes. */
         get variant() {
           return local.variant;
         },
       }
-    : { inCell: true, variant: local.variant };
-  const classOf = (): string | ((values: SliderRenderProps) => string) => composeTwRenderProps(local.class as never, slotsFor(local.variant).base());
-  const cls = hasLiveProp(local, ["class", "variant"]) ? (values: SliderRenderProps) => renderClass(classOf(), values) : classOf();
+    : { inCell: true, cell, variant: local.variant };
+  /** The class of the cell, ours and the app's together. */
+  const classOf = (): string | ((values: SliderRenderProps) => string) =>
+    composeTwRenderProps(
+      local.class as never,
+      cellSliderVariants({ shape: local.shape, variant: local.variant }).base(),
+    );
+  const cls = hasLiveProp(local, ["class", "shape", "variant"])
+    ? (values: SliderRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  const deviceProps = device
+    ? { value: device.wanted, defaultValue: undefined, onChange: device.change }
+    : undefined;
 
-  // A function: Rivet JSX builds nodes eagerly, so the slider is created inside the provider.
+  /** The slider, made in the provider: JSX is built at once, and the parts need the context. */
   const content = () => (
-    <SliderPrimitive data-slot="cell-slider" {...(rest as object)} orientation="horizontal" class={cls as never}>
+    <SliderPrimitive
+      data-slot="cell-slider"
+      data-face={cell ? cell.face() : undefined}
+      data-tap={isToggle ? "toggle" : undefined}
+      {...(rest as object)}
+      {...(deviceProps as object)}
+      orientation="horizontal"
+      class={cls as never}
+    >
       {local.children !== undefined ? (
         (local.children as Content)
       ) : (
@@ -92,6 +116,7 @@ const CellSliderRoot = (props: CellSliderRootProps): JSX.Element => {
             <CellSliderFill />
             <CellSliderThumb />
           </CellSliderTrack>
+          {local.icon !== undefined && <CellSliderIcon>{local.icon}</CellSliderIcon>}
           {local.label !== undefined && <CellSliderLabel>{local.label}</CellSliderLabel>}
           <CellSliderOutput />
         </>
@@ -105,89 +130,57 @@ const CellSliderRoot = (props: CellSliderRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * CellSlider Label / Output
- * -----------------------------------------------------------------------------------------------*/
-interface CellSliderLabelProps extends LabelPrimitiveProps {}
-
-const CellSliderLabel = (props: CellSliderLabelProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  const context = useContext(CellSliderContext);
-  return (
-    <LabelPrimitive
-      data-slot="cell-slider-label"
-      {...(rest as object)}
-      class={composeSlotClassName(slotsOf(context).label, local.class as string | undefined)}
-    />
-  );
+/** What the parts have to know of a cell that is tapped or has a device. The app can change most of it later. */
+const createCell = (
+  local: Pick<CellSliderRootProps, "keyStep" | "label" | "onRetry" | "onValue">,
+  isToggle: boolean,
+  device: DeviceValue | undefined,
+): Cell => {
+  return {
+    isToggle,
+    hasDevice: !!device,
+    onValue: () => local.onValue,
+    keyStep: () => local.keyStep,
+    truth: () => device?.truth() ?? 0,
+    face: () => device?.face() ?? "ok",
+    retry: () => local.onRetry,
+    letters: untrack(() => (typeof local.label === "string" ? local.label.length : 0)),
+  } satisfies Cell;
 };
 
-interface CellSliderOutputProps extends SliderOutputPrimitiveProps {}
+/** The value of a cell with a slow device behind it. */
+interface DeviceValue {
+  /** What is true, as the app or we ourselves know it. */
+  truth: () => number;
+  /** Where the slider stands: on what was asked, else on what is true. */
+  wanted: () => number;
+  /** Whether the device is fine, was asked for something, or did not answer. */
+  face: () => DeviceFace;
+  /** Takes a new value from the slider and tells the app. */
+  change: (next: number) => void;
+}
 
-const CellSliderOutput = (props: CellSliderOutputProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(CellSliderContext);
-  const classOf = (): string | ((values: SliderRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context).output());
-  const cls = hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]) ? (values: SliderRenderProps) => renderClass(classOf(), values) : classOf();
-  const children =
-    local.children !== undefined
-      ? local.children
-      : ({ state }: SliderRenderProps) =>
-          sliderValues(state)
-            .map((_, i) => getThumbValueLabel(state, i))
-            .join(" – ");
-  return <SliderOutputPrimitive data-slot="cell-slider-output" {...(rest as object)} class={cls as never} children={children as never} />;
-};
+/** Makes the slider stand on `asked ?? value`. It writes only to a Signal of the app, never to what is true. */
+function createDeviceValue(props: CellSliderRootProps): DeviceValue {
+  const own = signal(untrack(() => props.defaultValue ?? props.minValue ?? 0));
+  /** What is true: the value of the app, else the last one we were moved to. */
+  const truth = (): number => readGiven(props.value as Given<number> | undefined) ?? own();
+  /** What the cdk needs to know to tell where a device stands. */
+  const state = () => ({
+    value: truth(),
+    asked: readGiven(props.asked),
+    isUnanswered: readGiven(props.isUnanswered),
+  });
+  return {
+    truth,
+    wanted: () => wantedOf(state()),
+    face: () => deviceFace(state()),
+    change: (next: number) => {
+      storeGiven(untrack(() => props.value) as Given<number> | undefined, own, next);
+      props.onChange?.(next);
+    },
+  } satisfies DeviceValue;
+}
 
-/* -------------------------------------------------------------------------------------------------
- * CellSlider Track / Fill / Thumb
- * -----------------------------------------------------------------------------------------------*/
-interface CellSliderTrackProps extends SliderTrackPrimitiveProps {}
-
-const TRACK_STYLE = { position: "absolute", inset: "0" } as const;
-
-const CellSliderTrack = (props: CellSliderTrackProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  const context = useContext(CellSliderContext);
-  const classOf = (): string | ((values: SliderTrackRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context).track());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]) ? (values: SliderTrackRenderProps) => renderClass(classOf(), values) : classOf();
-  // The cdk track bag sets `position: relative` inline: the cell track covers the whole cell (`absolute`, inset 0).
-  return <SliderTrackPrimitive data-slot="cell-slider-track" style={TRACK_STYLE} {...(rest as object)} class={cls as never} />;
-};
-
-interface CellSliderFillProps extends SliderFillPrimitiveProps {}
-
-const CellSliderFill = (props: CellSliderFillProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  const context = useContext(CellSliderContext);
-  const classOf = (): string | ((values: SliderFillRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context).fill());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]) ? (values: SliderFillRenderProps) => renderClass(classOf(), values) : classOf();
-  return <SliderFillPrimitive data-slot="cell-slider-fill" {...(rest as object)} class={cls as never} />;
-};
-
-interface CellSliderThumbProps extends SliderThumbPrimitiveProps {}
-
-const CellSliderThumb = (props: CellSliderThumbProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  const context = useContext(CellSliderContext);
-  const classOf = (): string | ((values: SliderThumbRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context).thumb());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]) ? (values: SliderThumbRenderProps) => renderClass(classOf(), values) : classOf();
-  return <SliderThumbPrimitive data-slot="cell-slider-thumb" {...(rest as object)} class={cls as never} />;
-};
-
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
-export { CellSliderRoot, CellSliderLabel, CellSliderOutput, CellSliderTrack, CellSliderFill, CellSliderThumb, CellSliderContext };
-export type {
-  CellSliderRootProps,
-  CellSliderLabelProps,
-  CellSliderOutputProps,
-  CellSliderTrackProps,
-  CellSliderFillProps,
-  CellSliderThumbProps,
-  SliderRenderProps as CellSliderRenderProps,
-};
+export { CellSliderRoot };
+export type { CellSliderRootProps, SliderRenderProps as CellSliderRenderProps };

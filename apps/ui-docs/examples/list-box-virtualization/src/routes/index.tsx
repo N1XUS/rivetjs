@@ -69,7 +69,7 @@ export function Virtualization() {
       const name = `${firstName} ${lastName}`;
 
       users.push({
-        email: `${firstName?.toLowerCase()}.${lastName?.toLowerCase()}@acme.com`,
+        email: `${firstName?.toLowerCase()}.${lastName?.toLowerCase()}@example.com`,
         id: i + 1,
         name,
       });

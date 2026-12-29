@@ -42,10 +42,10 @@ export function TagGroupWithRemoveButton() {
   };
 
   return (
-    <div class="flex flex-col gap-8">
-      <div class="w-sm">
+    <div class="flex max-w-full flex-col gap-8">
+      <div class="w-sm max-w-full">
         <TagGroup selectionMode="single" onRemove={onRemoveTags}>
-          <Label>Default Remove Button</Label>
+          <Label>Default remove button</Label>
           <TagGroup.List items={tags.items} renderEmptyState={() => <EmptyState class="p-1">No categories found</EmptyState>}>
             {(tag: TagItem) => (
               <Tag id={tag.id} textValue={tag.name}>
@@ -57,9 +57,9 @@ export function TagGroupWithRemoveButton() {
         </TagGroup>
       </div>
 
-      <div class="w-md">
+      <div class="w-md max-w-full">
         <TagGroup selectionMode="single" onRemove={onRemoveFrameworks}>
-          <Label>Custom Remove Button</Label>
+          <Label>Custom remove button</Label>
           <TagGroup.List items={frameworks.items} renderEmptyState={() => <EmptyState class="p-1">No frameworks found</EmptyState>}>
             {(tag: TagItem) => (
               <Tag id={tag.id} textValue={tag.name}>

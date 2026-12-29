@@ -7,5 +7,5 @@ export default defineExample({
   status: "experimental",
   frame: { height: 260 },
   show: ["src/routes/index.tsx"],
-  test: [{ matches: "[data-slot=color-area].rounded-3xl" }],
+  test: [{ matches: "[data-slot=color-area].size-44 > [data-slot=color-area-thumb].border-4" }],
 });

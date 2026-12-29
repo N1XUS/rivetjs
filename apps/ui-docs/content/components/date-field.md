@@ -64,14 +64,16 @@ Add prefix or suffix icons to enhance the date field.
 
 The DateField.Group component supports two visual variants:
 
-- **`primary`** (default) - Standard styling with shadow, suitable for most use cases
-- **`secondary`** - Lower emphasis variant without shadow, suitable for use in Surface components
+Without `variant` a field takes the colour that fits its ground: grey on a white surface, white on the page and on grey surfaces. A `variant` of your own always wins.
+
+- **`primary`** - White with a shadow, on every ground
+- **`secondary`** - Grey without a shadow, on every ground
 
 ::example{id=date-field-variants}
 
 ### In Surface
 
-When used inside a [Surface](/components/surface/) component, use `variant="secondary"` on DateField.Group to apply the lower emphasis variant suitable for surface backgrounds.
+On a [Surface](/components/surface/) the field is grey without a shadow by itself, no `variant` needed.
 
 ::example{id=date-field-on-surface}
 
@@ -403,20 +405,20 @@ Render functions receive the following values. Call accessor members to read the
 
 DateField.Group accepts all props from the cdk `Group` (React Aria `Group`) plus the following:
 
-| Prop        | Type                       | Default     | Description                                                                                                                                                        |
-| ----------- | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `class`     | `string`                   | -           | Tailwind classes merged with the component styles.                                                                                                                 |
-| `fullWidth` | `boolean`                  | `false`     | Whether the date input group should take full width of its container                                                                                               |
-| `variant`   | `"primary" \| "secondary"` | `"primary"` | Visual variant of the component. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| Prop        | Type                       | Default   | Description                                                                                                                                          |
+| ----------- | -------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `class`     | `string`                   | -         | Tailwind classes merged with the component styles.                                                                                                   |
+| `fullWidth` | `boolean`                  | `false`   | Whether the date input group should take full width of its container                                                                                 |
+| `variant`   | `"primary" \| "secondary"` | by ground | Visual variant of the component. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
 
 ### DateField.Input
 
 DateField.Input accepts all props from the cdk `DateInput` (React Aria `DateInput`) plus the following:
 
-| Prop      | Type                       | Default     | Description                                                                                                                                                    |
-| --------- | -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `class`   | `string`                   | -           | Tailwind classes merged with the component styles.                                                                                                             |
-| `variant` | `"primary" \| "secondary"` | `"primary"` | Visual variant of the input. `primary` is the default style with shadow. `secondary` is a lower emphasis variant without shadow, suitable for use in surfaces. |
+| Prop      | Type                       | Default   | Description                                                                                                                                      |
+| --------- | -------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `class`   | `string`                   | -         | Tailwind classes merged with the component styles.                                                                                               |
+| `variant` | `"primary" \| "secondary"` | by ground | Visual variant of the input. `primary` is white with a shadow, `secondary` grey without one. Left out: grey on a white surface, white elsewhere. |
 
 The `DateField.Input` component accepts a render prop function that receives date segments. Each segment represents a part of the date (year, month, day, etc.).
 

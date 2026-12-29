@@ -1,0 +1,76 @@
+/* -------------------------------------------------------------------------------------------------
+ * SelectionActions Component Styles
+ * Block: selection-actions (parts: content, bar > action)
+ * States: root [data-picked]; bar [data-state="open|closed"], [data-side="bottom|top"]
+ * Variable: --selection-actions-mark (the ground of the picked sentence)
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Registered: the ground of a picked sentence fades, a highlight itself cannot. */
+@property --selection-actions-ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.selection-actions {
+  @apply relative rounded-md outline-none;
+
+  --selection-actions-mark: color-mix(in oklab, var(--accent) 22%, transparent);
+  --selection-actions-ground: transparent;
+
+  &[data-picked] {
+    --selection-actions-ground: var(--selection-actions-mark);
+
+    transition: --selection-actions-ground var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:focus-visible:not([data-picked]) {
+    @apply status-focused;
+  }
+}
+
+.selection-actions__content {
+  @apply cursor-default;
+
+  &::highlight(rv-picked),
+  & *::highlight(rv-picked) {
+    background-color: var(--selection-actions-ground);
+  }
+}
+
+.selection-actions__bar {
+  @apply absolute top-0 left-0 z-10 flex w-max max-w-full bg-overlay p-1 shadow-overlay;
+
+  --bar-radius: 1.375rem;
+
+  border-radius: var(--bar-radius);
+  scale: 0.9;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 50% 0;
+  transition:
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    visibility var(--motion-state-duration);
+  @apply motion-reduce:transition-none;
+
+  &[data-side="top"] {
+    transform-origin: 50% 100%;
+  }
+
+  &[data-state="open"] {
+    scale: 1;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      scale var(--motion-enter-duration) cubic-bezier(0.3, 1.3, 0.5, 1) 60ms,
+      opacity var(--motion-state-duration) var(--motion-state-ease) 60ms;
+  }
+}
+
+.selection-actions__action.selection-actions__action {
+  @apply h-9 min-w-18 px-3;
+
+  border-radius: calc(var(--bar-radius) - var(--spacing));
+}

@@ -1,0 +1,182 @@
+/* -------------------------------------------------------------------------------------------------
+ * DoorLock Component Styles
+ * Block: door-lock (--sm); elements: __button > (__ring > (__groove, __run), __glyph > (__bow, __body)), __text > (__status, __hint > __retry, __live)
+ * State: [data-state="locked" | "unlocking" | "locking" | "unlocked"], [data-face="ok" | "asked" | "unanswered"], __button[data-held]
+ * `@rivetjs/cdk/door-lock` animates stroke-dashoffset of __run and the transform of __bow.
+ * -----------------------------------------------------------------------------------------------*/
+
+.door-lock {
+  @apply flex flex-col items-center gap-7 text-center text-foreground;
+
+  --door-lock-size: 196px;
+  --door-lock-color: var(--accent);
+  --door-lock-open: var(--success);
+}
+
+.door-lock--sm {
+  @apply gap-4;
+
+  --door-lock-size: 144px;
+}
+
+/* `pan-y`: a scroll that starts here belongs to the page, and takes the finger away from the lock. */
+.door-lock__button {
+  @apply relative grid shrink-0 place-items-center rounded-full outline-none select-none no-highlight;
+
+  width: var(--door-lock-size);
+  height: var(--door-lock-size);
+  cursor: var(--cursor-interactive);
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  transition: scale var(--motion-indicator-duration) var(--motion-indicator-ease);
+  @apply motion-reduce:transition-none;
+
+  &::before {
+    content: "";
+    @apply absolute rounded-full bg-default;
+
+    inset: 8.2%;
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &:active,
+  &[data-held] {
+    scale: 0.97;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+
+  .door-lock[data-state="unlocked"] &::before {
+    background-color: color-mix(in oklab, var(--door-lock-open) 16%, var(--surface));
+  }
+}
+
+.door-lock__ring {
+  @apply absolute inset-0 size-full;
+
+  transform: rotate(-90deg);
+}
+
+.door-lock__groove,
+.door-lock__run {
+  fill: none;
+  stroke: var(--default);
+  stroke-width: 6;
+}
+
+.door-lock__run {
+  stroke: var(--door-lock-color);
+  /* 2 x pi x 94. */
+  --length: 590.62px;
+  stroke-dasharray: var(--length) calc(var(--length) * 2);
+  /* More than its length: the round end is gone too. */
+  stroke-dashoffset: calc(var(--length) * 1.2);
+  stroke-linecap: round;
+  transition:
+    stroke var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .door-lock[data-face="asked"] & {
+    stroke-dashoffset: 0;
+    opacity: 0.42;
+    animation: door-lock-asked 1s var(--motion-state-duration) ease-in-out infinite alternate;
+    @apply motion-reduce:animate-none;
+  }
+
+  .door-lock[data-state="unlocked"] & {
+    stroke: var(--door-lock-open);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes door-lock-asked {
+  to {
+    opacity: 0.2;
+  }
+}
+
+.door-lock__glyph {
+  @apply relative overflow-visible;
+
+  width: 32.6%;
+  height: 32.6%;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .door-lock[data-state="unlocked"] & {
+    color: var(--door-lock-open);
+  }
+
+  /* A sign of the app, in the place of the padlock. */
+  > svg {
+    @apply size-full overflow-visible;
+  }
+}
+
+.door-lock__bow {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+
+  .door-lock[data-state="unlocked"] & {
+    transform: translateY(-4.2px);
+  }
+}
+
+.door-lock__body {
+  fill: currentColor;
+}
+
+.door-lock__text {
+  @apply flex max-w-full min-w-0 flex-col items-center;
+}
+
+.door-lock__status {
+  @apply text-xl font-semibold;
+
+  line-height: 26px;
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .door-lock[data-face="unanswered"] & {
+    @apply text-danger-soft-foreground;
+  }
+}
+
+.door-lock__hint {
+  @apply flex flex-wrap items-center justify-center gap-x-2 text-muted;
+
+  /* A lock that is disabled has no words here. */
+  min-height: 22px;
+  font-size: 0.9375rem;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.door-lock__retry {
+  @apply relative -my-1 cursor-pointer touch-target rounded-lg px-1.5 py-1 font-medium text-accent-soft-foreground outline-none;
+
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.door-lock__live {
+  @apply sr-only;
+}

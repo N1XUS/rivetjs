@@ -25,7 +25,7 @@ export function CustomValidation() {
       class="flex w-[256px] flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        alert("Form submitted successfully!");
+        alert("Saved");
       }}
     >
       <ComboBox
@@ -34,7 +34,7 @@ export function CustomValidation() {
         name="animal"
         validate={(value) => {
           if (value.selectedKey == null) {
-            return "Please select an animal";
+            return "Select an animal";
           }
 
           if (value.selectedKey === "snake") {
@@ -44,9 +44,9 @@ export function CustomValidation() {
           return true;
         }}
       >
-        <Label>Favorite Animal</Label>
+        <Label>Favorite animal</Label>
         <ComboBox.InputGroup>
-          <Input placeholder="Search animals..." />
+          <Input placeholder="Search" />
           <ComboBox.Trigger />
         </ComboBox.InputGroup>
         <ComboBox.Popover>
@@ -62,7 +62,7 @@ export function CustomValidation() {
         <FieldError />
       </ComboBox>
       <Button class="w-fit" type="submit">
-        Submit
+        Save
       </Button>
     </Form>
   );

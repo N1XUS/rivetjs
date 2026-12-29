@@ -1,13 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/color-input-group/color-input-group.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/{Group,Input}` → `@rivetjs/cdk/{group,input}` (accessor render
-//   props); `@heroui/styles` → vendored `styles/`.
-// - `ColorInputGroupContext` carries plain data (`{ inGroup, fullWidth, variant }`, getters when the root's props are live; resumable
-//   token `rv-ui-color-input-group`, `{}` default) instead of the tv `slots`; parts look the slots up in a module-level memo per
-//   `fullWidth|variant` (`slotsFor`), `undefined` outside a ColorInputGroup (= upstream `slots?.x`).
-// - Live props (`splitLive`): a live `class` / `fullWidth` / `variant` makes the cdk `class` a render-prop function (`renderClass`).
-// - Children: upstream's `(values) => typeof children === "function" ? children(values) : children` = what the cdk Group does with
-//   `children` itself (passed through).
 import { Group as GroupPrimitive } from "@rivetjs/cdk/group";
 import type { GroupProps as GroupPrimitiveProps, GroupRenderProps } from "@rivetjs/cdk/group";
 import { Input as InputPrimitive } from "@rivetjs/cdk/input";
@@ -23,52 +14,63 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * ColorInputGroup Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the frame shares with the parts inside. */
 type ColorInputGroupContext = {
-  /** Set inside a ColorInputGroup (upstream: `slots`). */
+  /** Set inside of a `ColorInputGroup`: parts outside of one take only the classes of the app. */
   inGroup?: true;
+  /** Lets the frame take the whole width it stands in. @default false */
   fullWidth?: boolean;
+  /** White with a shadow, or grey without one. Without it the look follows the ground. */
   variant?: ColorInputGroupVariants["variant"];
 };
 
+/** Connects the frame with the parts inside. */
 const ColorInputGroupContext = createContext<ColorInputGroupContext>({});
 
+/** The functions that give the class of each part. */
 type ColorInputGroupSlots = ReturnType<typeof colorInputGroupVariants>;
 
-/** Module-level memo per `fullWidth|variant` (upstream `useMemo` per root; tv slot functions are pure). */
+/** The classes that were already made, by width and variant. */
 const SLOTS: Record<string, ColorInputGroupSlots> = {};
-const slotsFor = (fullWidth: boolean | undefined, variant: ColorInputGroupVariants["variant"]): ColorInputGroupSlots =>
+/** The classes of all parts for one look, made once. */
+const slotsFor = (
+  fullWidth: boolean | undefined,
+  variant: ColorInputGroupVariants["variant"],
+): ColorInputGroupSlots =>
   (SLOTS[`${!!fullWidth}|${variant}`] ??= colorInputGroupVariants({ fullWidth, variant }));
 
-/** Upstream `use(ColorInputGroupContext).slots`: `undefined` outside a ColorInputGroup. */
+/** The classes for a part, `undefined` outside of a `ColorInputGroup`. */
 const slotsOf = (context: ColorInputGroupContext): ColorInputGroupSlots | undefined =>
   context.inGroup ? slotsFor(context.fullWidth, context.variant) : undefined;
 
-/* -------------------------------------------------------------------------------------------------
- * ColorInputGroup Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the frame around the input, which looks like one field. */
 interface ColorInputGroupRootProps extends GroupPrimitiveProps, ColorInputGroupVariants {}
 
+/** The frame that makes input, prefix and suffix look like one field. Put it into a `ColorField`. */
 const ColorInputGroupRoot = (props: ColorInputGroupRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "fullWidth", "variant"]);
   const isLive = hasLiveProp(local, ["fullWidth", "variant"]);
   const contextValue: ColorInputGroupContext = isLive
     ? {
         inGroup: true,
+        /** Read again on every use, as the prop is live. */
         get fullWidth() {
           return local.fullWidth;
         },
+        /** Read again on every use, as the prop is live. */
         get variant() {
           return local.variant;
         },
       }
     : { inGroup: true, fullWidth: local.fullWidth, variant: local.variant };
+  /** The class of the frame, ours and the app's together. */
   const classOf = (): string | ((values: GroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, local.variant).base());
-  const cls = isLive || hasLiveProp(local, ["class"]) ? (values: GroupRenderProps) => renderClass(classOf(), values) : classOf();
-  // A function: Rivet JSX builds nodes eagerly, so the group is created inside the provider.
+  const cls =
+    isLive || hasLiveProp(local, ["class"])
+      ? (values: GroupRenderProps) => renderClass(classOf(), values)
+      : classOf();
+  /** A function, as JSX makes its elements at once and they have to be made inside the provider. */
   const content = () => (
     <GroupPrimitive class={cls as never} data-slot="color-input-group" {...(rest as object)}>
       {local.children as Content}
@@ -82,66 +84,99 @@ const ColorInputGroupRoot = (props: ColorInputGroupRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ColorInputGroup Prefix
- * -----------------------------------------------------------------------------------------------*/
-interface ColorInputGroupPrefixProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the place before the input. */
+interface ColorInputGroupPrefixProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** What stands before the typed color, mostly a `ColorSwatch`. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** Props of a part that is drawn as a `div`, the default. */
 type DivPartProps = ColorInputGroupPrefixProps & Omit<JSX.IntrinsicElements["div"], "children" | "class">;
 
-const ColorInputGroupPrefix = <E extends keyof JSX.IntrinsicElements = "div">(props: ColorInputGroupPrefixProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The place before the input, for a swatch of the typed color or an icon. */
+const ColorInputGroupPrefix = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: ColorInputGroupPrefixProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as DivPartProps, ["children", "class"]);
   const context = useContext(ColorInputGroupContext);
 
   return (
-    <dom.div class={composeSlotClassName(slotsOf(context)?.prefix, local.class)} data-slot="color-input-group-prefix" {...(rest as object)}>
+    <dom.div
+      class={composeSlotClassName(slotsOf(context)?.prefix, local.class)}
+      data-slot="color-input-group-prefix"
+      {...(rest as object)}
+    >
       {local.children}
     </dom.div>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ColorInputGroup Input
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the input in which the color is typed. */
 interface ColorInputGroupInputProps extends InputPrimitiveProps {
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** The input in which the color is typed. It gets its value from the `ColorField` around it. */
 const ColorInputGroupInput = (props: ColorInputGroupInputProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
   const context = useContext(ColorInputGroupContext);
-  const classOf = (): string | ((values: InputRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context)?.input());
+  /** The class of the input, ours and the app's together. */
+  const classOf = (): string | ((values: InputRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.input());
   const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"]) ? (values: InputRenderProps) => renderClass(classOf(), values) : classOf();
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"])
+      ? (values: InputRenderProps) => renderClass(classOf(), values)
+      : classOf();
 
   return <InputPrimitive class={cls as never} data-slot="color-input-group-input" {...(rest as object)} />;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ColorInputGroup Suffix
- * -----------------------------------------------------------------------------------------------*/
-interface ColorInputGroupSuffixProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the place after the input. */
+interface ColorInputGroupSuffixProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** What stands after the typed color, such as a button that copies it. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-const ColorInputGroupSuffix = <E extends keyof JSX.IntrinsicElements = "div">(props: ColorInputGroupSuffixProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The place after the input, for an icon or a small button. */
+const ColorInputGroupSuffix = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: ColorInputGroupSuffixProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as DivPartProps, ["children", "class"]);
   const context = useContext(ColorInputGroupContext);
 
   return (
-    <dom.div class={composeSlotClassName(slotsOf(context)?.suffix, local.class)} data-slot="color-input-group-suffix" {...(rest as object)}>
+    <dom.div
+      class={composeSlotClassName(slotsOf(context)?.suffix, local.class)}
+      data-slot="color-input-group-suffix"
+      {...(rest as object)}
+    >
       {local.children}
     </dom.div>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
-export { ColorInputGroupContext, ColorInputGroupRoot, ColorInputGroupInput, ColorInputGroupPrefix, ColorInputGroupSuffix };
+export {
+  ColorInputGroupContext,
+  ColorInputGroupRoot,
+  ColorInputGroupInput,
+  ColorInputGroupPrefix,
+  ColorInputGroupSuffix,
+};
 
-export type { ColorInputGroupRootProps, ColorInputGroupInputProps, ColorInputGroupPrefixProps, ColorInputGroupSuffixProps };
+export type {
+  ColorInputGroupRootProps,
+  ColorInputGroupInputProps,
+  ColorInputGroupPrefixProps,
+  ColorInputGroupSuffixProps,
+};

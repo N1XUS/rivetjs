@@ -43,12 +43,22 @@
 
   .progress-bar .progress-bar__fill {
     border-radius: calc(var(--radius) * .5);
-    background-color: var(--progress-bar-fill);
+    --progress-bar-dir: 1;
+    width: 100%;
     height: 100%;
-    transition: width var(--motion-indicator-duration) var(--motion-indicator-ease);
+    translate: calc((var(--progress-bar-value, 0) - 100) * 1% * var(--progress-bar-dir));
+    background-color: var(--progress-bar-fill);
     inset-inline-start: calc(var(--spacing, .25rem) * 0);
     position: absolute;
     top: 0;
+  }
+
+  .progress-bar .progress-bar__fill:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    --progress-bar-dir: -1;
+  }
+
+  .progress-bar .progress-bar__fill {
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
   }
 
   .progress-bar .progress-bar__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .progress-bar .progress-bar__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .progress-bar .progress-bar__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -61,9 +71,24 @@
     }
   }
 
+  .progress-bar .progress-bar__fill[data-settling] {
+    -webkit-background-clip: text;
+    background-clip: text;
+    overflow: hidden;
+  }
+
+  .progress-bar .progress-bar__fill[data-settling]:before {
+    content: "";
+    border-radius: inherit;
+    background: var(--progress-paint);
+    position: absolute;
+    inset: 0;
+  }
+
   .progress-bar:not([aria-valuenow]) .progress-bar__fill {
     width: 40%;
     animation: 1.5s cubic-bezier(.65, 0, .35, 1) infinite progress-bar-indeterminate;
+    translate: none;
   }
 
   .progress-bar:not([aria-valuenow]) .progress-bar__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .progress-bar:not([aria-valuenow]) .progress-bar__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .progress-bar:not([aria-valuenow]) .progress-bar__fill:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -74,6 +99,10 @@
     .progress-bar:not([aria-valuenow]) .progress-bar__fill:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .progress-bar:not([aria-valuenow]) .progress-bar__fill:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .progress-bar:not([aria-valuenow]) .progress-bar__fill:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       animation: none;
     }
+  }
+
+  .progress-bar[data-failed="true"] {
+    --progress-bar-fill: var(--danger);
   }
 
   .progress-bar:disabled, .progress-bar[data-disabled="true"], .progress-bar[aria-disabled="true"] {

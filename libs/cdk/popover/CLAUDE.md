@@ -24,7 +24,7 @@ RAC Popover (`<DialogTrigger><Button/><Popover><Dialog/></Popover></DialogTrigge
 ## Rules / invariants
 - Div overlay layer, never native `popover`; modal popover contains focus; PreviewTrigger popover never focuses itself
 - No nested `Dialog` → popover itself is role=dialog: role-detection client effect sets `tabindex=-1` (unless given) BEFORE `focusSafely` — on resumed pages the tabindex binding commits after the effect (D3-1)
-- Defaults: `placement` "bottom", `offset` 8, `containerPadding` 12, `shouldFlip` true
+- Defaults: `placement` "bottom", `offset` 8, `containerPadding` 12, `shouldFlip` true (side kept while open, `overlay/CLAUDE.md`), `shouldPush` false
 - Read props up front before JSX (spread = one binding; closures must not capture `props`)
 
 ## Commands
@@ -37,6 +37,9 @@ RAC Popover (`<DialogTrigger><Button/><Popover><Dialog/></Popover></DialogTrigge
 - `popover.browser` "should not leak PopoverContext to nested popovers" passes on the Select parts form (2026-10-08); its nested popover uses a callback ref (the Select's build pass renders Popover children inside a computed: `ref()` signal writes throw there)
 - `overlays.test` standalone / isNonModal cases pass (tabindex before focus)
 - Context ref (`PopoverContext.ref`, e.g. ComboBox `popoverRef`) is used as the element ref directly when it is a Rivet ref (signal or server ref `Symbol.for("rivet.ref")`), not via `contextProps` mergeRefValues: that copy is a clientEffect and on resumed pages runs only at idle, so a press during boot saw `popoverRef()` unset and the combobox's first blur closed the popover (RA mergeRefs set at commit)
+- Content gets `FocusableContext` = null (2026-12-24): a Button in the popover of a `PreviewTrigger` took over its `triggerRef` + ARIA, and the card jumped to that button.
+- `motion` (`attachPanelMotion` of `../panel-motion`, types only imported here): attached in the first effect of `PopoverInner`; `open()` from `onEnter`, `close()` from `onExit` (then `releaseFocus`: focus goes back at once), a reopening effect turns it round, `update()` after each positioning. `first.isThere`: open from the start → no entrance. Closed before it was shown (`isSeen`) → no motion, or the exit would never end. The motion puts boxes around the element: do not rely on `element.parentElement`.
+- `drillIn` (set in the context by `SubmenuTrigger`): place in the parent's panel; overrides placement, offsets, flip, `maxHeight`, `getTargetRect`.
 
 ## See also
 - [../CLAUDE.md](../CLAUDE.md), [../overlay/CLAUDE.md](../overlay/CLAUDE.md), [../overlay-arrow/CLAUDE.md](../overlay-arrow/CLAUDE.md), [../portal/CLAUDE.md](../portal/CLAUDE.md), [../dialog/CLAUDE.md](../dialog/CLAUDE.md)

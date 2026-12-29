@@ -5,8 +5,11 @@
 //   `storageKey` is given, `localStorage` (reads are try/caught: private mode safe). Persistence across loads is NOT automatic.
 // Server / resumed markup: `resolvedTheme()` is `defaultResolved` ("light") until the client effect ran.
 import { signal } from "@rivetjs/reactivity";
-import { clientEffect } from "@rivetjs/runtime/dom";
+import { clientEffect, clientEvent } from "@rivetjs/runtime/dom";
 import { applyRoot, readRoot, readStored, writeStored } from "./use-theme-dom.ts";
+
+/** Asks whether the system wants dark pages. */
+const DARK = "(prefers-color-scheme: dark)";
 
 export type ThemeChoice = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
@@ -35,13 +38,8 @@ export function useTheme(options: UseThemeOptions = {}): UseThemeReturn {
       if (shown && options.defaultTheme === undefined) choice.set(shown);
     }
     if (typeof matchMedia !== "function") return;
-    const list = matchMedia("(prefers-color-scheme: dark)");
-    systemDark.set(list.matches);
-    const onChange = (event: MediaQueryListEvent): void => {
-      systemDark.set(event.matches);
-    };
-    list.addEventListener("change", onChange);
-    return () => list.removeEventListener("change", onChange);
+    systemDark.set(matchMedia(DARK).matches);
+    clientEvent(`media:${DARK}`, "change", (event: MediaQueryListEvent) => systemDark.set(event.matches));
   });
   const resolvedTheme = (): ResolvedTheme => {
     const value = choice();

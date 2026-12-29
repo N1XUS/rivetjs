@@ -21,7 +21,7 @@ export function Cards() {
           <PressableFeedback.Ripple />
           <Icon icon={m.icon} size={20} class="text-muted" />
           <span class="text-sm font-medium">{m.title}</span>
-          <span class="text-xs text-muted">{m.text}</span>
+          <span class="text-xs text-muted tabular-nums">{m.text}</span>
         </PressableFeedback>
       ))}
     </div>

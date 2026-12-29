@@ -40,9 +40,9 @@ test("input: textbox with accessible name, BEM block + data-slot, variant modifi
   const [a, b, c] = [...r.container.querySelectorAll("input")];
   assert.equal(a!.getAttribute("aria-label"), "Name");
   assert.equal(a!.getAttribute("data-slot"), "input");
-  assert.equal(a!.className, "input input--primary");
+  assert.equal(a!.className, "input");
   assert.equal(b!.className, "input input--secondary");
-  assert.equal(c!.className, "input input--full-width input--primary");
+  assert.equal(c!.className, "input input--full-width");
   r.unmount();
 });
 
@@ -65,7 +65,7 @@ test("input: typing calls onChange; disabled", () => {
 test("input: class composes after the variant classes; ref; index exports", () => {
   let el: Element | undefined;
   const r = render(() => <Input aria-label="Name" class="w-64" ref={(e: Element) => (el = e)} />);
-  assert.equal(r.container.querySelector("input")!.className, "input input--primary w-64");
+  assert.equal(r.container.querySelector("input")!.className, "input w-64");
   assert.equal(el?.tagName, "INPUT");
   r.unmount();
   assert.equal(Input, InputRoot);
@@ -98,14 +98,14 @@ test("textarea: textarea element, BEM + data-slot, variant, typing, disabled", (
   const [a, b] = [...r.container.querySelectorAll("textarea")];
   assert.equal(a!.tagName, "TEXTAREA");
   assert.equal(a!.getAttribute("data-slot"), "textarea");
-  assert.equal(a!.className, "textarea textarea--primary");
+  assert.equal(a!.className, "textarea");
   assert.equal(b!.className, "textarea textarea--secondary");
   assert.equal(b!.disabled, true);
   type(a!, "Hello");
   assert.equal(a!.value, "Hello");
   r.unmount();
   assert.equal(TextArea, TextAreaRoot);
-  assert.equal(textAreaVariants({ fullWidth: true }), "textarea textarea--full-width textarea--primary");
+  assert.equal(textAreaVariants({ fullWidth: true }), "textarea textarea--full-width");
 });
 
 /* ------------------------------------------------------------------ TextField */
@@ -126,7 +126,7 @@ test("textfield: label names the input; data-slots + BEM blocks", () => {
   assert.equal(label.getAttribute("for"), input.id);
   const root = r.container.querySelector('[data-slot="textfield"]')!;
   assert.equal(root.className, "textfield");
-  assert.equal(input.className, "input input--primary");
+  assert.equal(input.className, "input");
   r.unmount();
 });
 

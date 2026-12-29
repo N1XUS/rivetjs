@@ -18,13 +18,13 @@ export function ReviewComposer() {
       <PromptInput onSubmit={(text) => log.set(`Follow-up requested: ${text}${commit() ? " (then commit)" : ""}`)} aria-label="Review follow-up">
         <PromptInput.Shell>
           <PromptInput.Content>
-            <PromptInput.TextArea id="review-text" placeholder="Ask for changes to this pull request…" />
+            <PromptInput.TextArea id="review-text" placeholder="Ask for a change" />
           </PromptInput.Content>
           <PromptInput.Toolbar>
             <PromptInput.ToolbarStart>
               <Chip size="sm" variant="soft">
                 <Icon icon={GitPullRequest} size={14} />
-                #482 · 3 files
+                #482, 3 files
               </Chip>
               <Checkbox id="review-commit" isSelected={commit} class="text-sm">
                 <Checkbox.Content>

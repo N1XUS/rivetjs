@@ -35,6 +35,7 @@ import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts"
 import { isHidden } from "../collections/hidden.ts";
 import { FocusableProvider } from "../focus/focusable.tsx";
 import { OverlayArrowContext, type ArrowOffset } from "../overlay/contexts.ts";
+import type { PanelMotion, PanelMotionController } from "../panel-motion/types.ts";
 import { Portal, PortalContext } from "../portal/index.tsx";
 import { createTooltipTriggerState, type TooltipTriggerProps, type TooltipTriggerState } from "../state/tooltip.ts";
 import type { OverlayTriggerProps } from "../state/overlays.ts";
@@ -99,6 +100,11 @@ export interface TooltipProps
   isExiting?: MaybeAccessor<boolean | undefined>;
   /** By default, opens for both focus and hover. Can be made to open only for focus. Live (read at event time). */
   trigger?: "hover" | "focus";
+  /**
+   * Moves the tooltip when it opens and closes, instead of CSS animations: `attachTooltipMotion` of `@rivetjs/cdk/panel-motion`. The
+   * element carries `data-motion` then. Read when the tooltip opens.
+   */
+  motion?: PanelMotion;
   id?: string;
   "aria-label"?: string;
   "aria-labelledby"?: string;
@@ -219,11 +225,53 @@ const OWNED = ["style", "onPointerEnter", "onPointerLeave"] as const;
 
 function TooltipInner(props: TooltipInnerProps) {
   const { state, element, tooltipRef, isExitingNow: isExiting, exit } = props;
-  watchExitAnimation(element, exit);
+  const attachMotion = props.motion;
+  const move: { panel?: PanelMotionController; isSeen?: boolean; isClosing?: boolean } = {};
+  if (attachMotion)
+    clientEffect(() => {
+      const el = element();
+      if (!el) return;
+      const source = props.triggerRef;
+      const trigger = () => untrack(() => (typeof source === "function" ? source() : null)) ?? null;
+      const panel = untrack(() =>
+        attachMotion(el, {
+          anchor: () => trigger()?.getBoundingClientRect() ?? null,
+          trigger,
+          placement: () => untrack(placement),
+          arrow: () => untrack(arrowRef),
+        }),
+      );
+      move.panel = panel;
+      return () => {
+        move.panel = undefined;
+        panel.destroy();
+      };
+    });
+  watchExitAnimation(element, exit, () => {
+    // Closed before it was shown: nothing moves.
+    if (!move.panel || !move.isSeen || state.shouldSkipAnimation()) return;
+    move.isClosing = true;
+    return move.panel.close();
+  });
   const arrowRef = createRef<HTMLDivElement>();
   const placement: Signal<PlacementAxis | null> = signal<PlacementAxis | null>(null);
   const arrowOffset = signal<ArrowOffset | null>(null);
-  const enterAnimation = createEnterAnimation(element, () => !!placement());
+  const enterAnimation = createEnterAnimation(
+    element,
+    () => !!placement(),
+    () => {
+      if (!untrack(state.isOpen)) return;
+      move.isSeen = true;
+      if (move.panel && !state.shouldSkipAnimation()) return move.panel.open();
+    },
+  );
+  // Opened again on its way out: it turns round.
+  if (attachMotion)
+    clientEffect(() => {
+      if (!state.isOpen() || !move.isClosing) return;
+      move.isClosing = false;
+      void untrack(() => move.panel?.open());
+    });
   const explicitEntering = props.isEntering;
   const isEntering = () => !!readAccessor(explicitEntering) || (!state.shouldSkipAnimation() && enterAnimation());
   const rp = renderPropsOf<TooltipRenderProps>(props, {
@@ -270,6 +318,7 @@ function TooltipInner(props: TooltipInnerProps) {
       "data-placement": () => placement() ?? undefined,
       "data-entering": () => dataBool(isEntering()),
       "data-exiting": () => dataBool(isExiting()),
+      "data-motion": dataBool(!!attachMotion),
       onPointerEnter: (event: PointerEvent) => {
         tooltipPointerEnter(event as never, hover, state);
         onPointerEnter?.(event as never);
@@ -296,6 +345,7 @@ function TooltipInner(props: TooltipInnerProps) {
       data-placement={placement() ?? undefined}
       data-entering={dataBool(isEntering())}
       data-exiting={dataBool(isExiting())}
+      data-motion={dataBool(!!attachMotion)}
       onPointerEnter={(event) => {
         tooltipPointerEnter(event, hover, state);
         onPointerEnter?.(event);

@@ -1,845 +1,1115 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no sidebar). Layout = shadcn/ui Sidebar (shadcn@4.21.4, MIT, © 2023 shadcn) new-york-v4 classes; look = HeroUI tokens (surfaces, separators, radii, focus ring, menu-item states). */
-/* -------------------------------------------------------------------------------------------------
- * Sidebar Component Styles
- * Block: sidebar (root: data-state / data-collapsible / data-variant / data-side from @rivetjs/cdk/sidebar)
- * -----------------------------------------------------------------------------------------------*/
-
-/**
- * Block: sidebar-wrapper - the provider; sets --sidebar-width / --sidebar-width-icon inline
- */
-.sidebar-wrapper {
-  @apply flex min-h-svh w-full;
-
-  &:has(> .sidebar[data-variant="inset"]) {
-    @apply bg-background-secondary;
-  }
-}
-
-/**
- * Modifier: contained - the sidebar lives in a bounded box (a card / panel of the page) instead of the viewport: the
- * wrapper fills the height its parent gives it and clips, the desktop panel is absolute inside it (not `fixed`), and the
- * panel + inset take the wrapper's background (no `bg-background` slab inside a card). The mobile sheet is unchanged.
- */
-.sidebar-wrapper--contained {
-  @apply relative min-h-0 overflow-hidden;
-
-  & > .sidebar > .sidebar__container {
-    @apply absolute h-full;
-  }
-
-  & > .sidebar:not([data-variant="floating"]) .sidebar__inner,
-  & > .sidebar:not([data-state]),
-  & > .sidebar__inset {
-    @apply bg-transparent;
-  }
-}
-
-/**
- * Block: sidebar - the desktop root (collapsible offcanvas / icon) or the static panel (collapsible none)
+/* The menu of an app layout: its panel, its rows and what stands on them.
+ *
+ * Blocks: .sidebar, __line, __inner, __header, __content, __footer, __separator, __input, __mark, __group, __group-label, __group-line,
+ * __group-action, __group-content, __menu, __menu-item, __menu-button, __menu-indicator, __menu-expand, __menu-badge, __menu-badge-count, __menu-badge-dot, __menu-chip,
+ * __menu-action, __menu-actions, __menu-sub, __branch, __menu-flyout, __menu-skeleton(-icon|-text), __pages, __page.
+ * State: data-size and data-variant and data-active and aria-current on a row, data-open on an item, data-only="beside" on a branch
+ * for the narrow menu, data-on on a mark; from the script data-moving, data-aimed (the shared grey is out), data-flyout, data-tucked, data-empty.
+ * `wide open` below means: the menu stands open beside the page, or lies open over it.
  */
 .sidebar {
-  @apply text-foreground;
+  @apply sticky z-4 self-start justify-self-start;
 
-  /* Desktop panel (gap + container): hidden below 768 px, where the trigger opens the mobile sheet (upstream
-     `hidden md:block`). CSS, so a resumed page needs no viewport check at load. */
-  &[data-state] {
-    @apply max-md:hidden;
+  top: 0;
+  width: var(--shell-menu-room);
+  height: var(--shell-tall);
+  padding-block: calc(var(--shell-gap) + var(--shell-bar)) var(--shell-gap);
+
+  .app-layout[data-side="right"] > & {
+    @apply justify-self-end;
   }
 
-  /* collapsible="none": one static panel */
-  &:not([data-state]) {
-    @apply flex h-full w-(--sidebar-width) flex-col bg-background;
+  .app-layout[data-variant="cards"] > & {
+    --shell-under: var(--surface);
+
+    > .app-layout__menu-ground {
+      opacity: 1;
+    }
+  }
+
+  .app-layout[data-collapsible="offcanvas"]:not([data-open], [data-links="top"], [data-glance]) > & {
+    width: var(--shell-menu-width);
+    margin-inline-start: calc(var(--shell-menu-width) * -1);
+  }
+
+  .app-layout[data-collapsible="offcanvas"]:not([data-open], [data-links="top"], [data-glance]) > &:not([data-moving]) {
+    @apply invisible;
+  }
+
+  /* A look at the hidden menu: a card over the page, below the bar. */
+  .app-layout[data-glance] > & {
+    --shell-under: var(--overlay);
+
+    width: var(--shell-menu-width);
+    margin-inline-start: 8px;
+    padding-block: calc(var(--shell-gap) + var(--shell-bar) + 16px) 16px;
+
+    > .sidebar__line {
+      @apply hidden;
+    }
+
+    > .app-layout__menu-ground {
+      --shell-box-fill: var(--overlay);
+      --shell-box-shadow: var(--overlay-shadow);
+
+      inset: calc(var(--shell-bar) + 8px) 0 8px;
+      opacity: 1;
+    }
+  }
+
+  .app-layout[data-glance][data-side="right"] > & {
+    margin-inline: 0 8px;
+  }
+
+  .app-layout[data-links="top"] > & {
+    @apply z-11 w-auto justify-self-stretch p-0;
+
+    position: fixed;
+    top: var(--shell-gap);
+    height: var(--shell-bar);
+    /* In the free room of the bar, between the brand and the buttons. */
+    inset-inline: calc(anchor(--shell-free start, 184px) + 16px) calc(anchor(--shell-free end, 68px) + 8px);
+  }
+
+  .app-layout[data-links="top"]:not([data-scroll="page"]) > & {
+    @apply absolute;
+  }
+
+  @container (max-width: 767.98px) {
+    .app-layout:not([data-variant="inset"]) > & {
+      --shell-under: var(--overlay);
+    }
+
+    .app-layout > &.sidebar {
+      @apply sticky z-9;
+
+      top: 0;
+      width: 290px;
+      max-width: none;
+      height: var(--shell-tall);
+      margin-inline-start: -290px;
+      inset-inline-start: auto;
+      margin-top: calc(var(--shell-away) * -1);
+      padding-top: calc(var(--shell-away) + var(--shell-gap) + var(--shell-bar));
+    }
+
+    .app-layout[data-side="right"] > &.sidebar {
+      margin-inline: 0 -290px;
+    }
+
+    .app-layout[data-phone-open] > &.sidebar {
+      @apply visible;
+
+      margin-inline: 0;
+    }
+
+    .app-layout:not([data-phone-open]) > &.sidebar:not([data-moving]) {
+      @apply invisible;
+    }
+
+    .app-layout > &.sidebar > .sidebar__line {
+      @apply hidden;
+    }
   }
 }
 
-/**
- * Element: gap - reserves the sidebar width in the page layout
- */
-.sidebar__gap {
-  @apply relative w-(--sidebar-width) bg-transparent;
-  /* Collapse / expand: collapse role (180 ms ease-out-quad; HeroUI Pro's public demo: ~190 ms, 54 % at a third, 86 % at 60 %). */
-  transition: width var(--motion-collapse-duration) var(--motion-collapse-ease);
-  @apply motion-reduce:transition-none;
+/* Between the menu and the page. An element, so that it goes with the edge while the menu gets wider or narrower. */
+.sidebar__line {
+  @apply pointer-events-none absolute inset-y-0 end-0 w-px bg-separator opacity-0;
 
-  .sidebar[data-collapsible="offcanvas"] > & {
-    @apply w-0;
+  .app-layout[data-variant="plain"] > .sidebar > & {
+    @apply opacity-100;
+
+    /* Over the page of a phone the menu is a card of its own: a straight line would stick out of its round corners. */
+    @container (max-width: 767.98px) {
+      @apply hidden;
+    }
   }
 
-  .sidebar[data-collapsible="icon"] > & {
-    @apply w-(--sidebar-width-icon);
+  /* Links in the bar have no edge beside them. */
+  .app-layout[data-links="top"] > .sidebar > & {
+    @apply hidden;
   }
 
-  .sidebar[data-collapsible="icon"]:is([data-variant="floating"], [data-variant="inset"]) > & {
-    width: calc(var(--sidebar-width-icon) + 1rem);
-  }
-}
-
-/**
- * Element: container - the fixed panel that slides (offcanvas) or shrinks (icon)
- */
-.sidebar__container {
-  @apply fixed inset-y-0 z-10 flex h-svh w-(--sidebar-width);
-  transition:
-    inset-inline-start var(--motion-collapse-duration) var(--motion-collapse-ease),
-    inset-inline-end var(--motion-collapse-duration) var(--motion-collapse-ease),
-    width var(--motion-collapse-duration) var(--motion-collapse-ease);
-  @apply motion-reduce:transition-none;
-
-  .sidebar[data-side="left"] > & {
-    @apply start-0;
-  }
-
-  .sidebar[data-side="right"] > & {
-    @apply end-0;
-  }
-
-  .sidebar[data-side="left"][data-collapsible="offcanvas"] > & {
-    inset-inline-start: calc(var(--sidebar-width) * -1);
-  }
-
-  .sidebar[data-side="right"][data-collapsible="offcanvas"] > & {
-    inset-inline-end: calc(var(--sidebar-width) * -1);
-  }
-
-  .sidebar[data-variant="sidebar"][data-side="left"] > & {
-    @apply border-e border-separator;
-  }
-
-  .sidebar[data-variant="sidebar"][data-side="right"] > & {
-    @apply border-s border-separator;
-  }
-
-  .sidebar[data-variant="sidebar"][data-collapsible="icon"] > & {
-    @apply w-(--sidebar-width-icon);
-  }
-
-  .sidebar:is([data-variant="floating"], [data-variant="inset"]) > & {
-    @apply p-2;
-  }
-
-  .sidebar[data-collapsible="icon"]:is([data-variant="floating"], [data-variant="inset"]) > & {
-    width: calc(var(--sidebar-width-icon) + 1rem + 2px);
+  .app-layout[data-side="right"] > .sidebar > & {
+    @apply start-0 end-auto;
   }
 }
 
-/**
- * Element: inner - the panel surface
- */
 .sidebar__inner {
-  @apply flex h-full w-full flex-col bg-background;
+  @apply relative flex h-full min-h-0 flex-col;
 
-  .sidebar[data-variant="inset"] & {
-    @apply bg-transparent;
+  /* The rows keep the width of the open menu, so that no word breaks while the edge comes closer. */
+  .app-layout[data-links="top"] & {
+    @apply block;
   }
 
-  .sidebar[data-variant="floating"] & {
-    @apply bg-surface shadow-surface;
-    border-radius: min(32px, var(--radius-3xl));
-  }
-}
-
-/**
- * Element: inset - the page next to the sidebar
- */
-.sidebar__inset {
-  @apply relative flex w-full flex-1 flex-col bg-background;
-
-  .sidebar[data-variant="inset"] ~ & {
-    @apply m-2 ms-0 bg-surface shadow-surface;
-    border-radius: min(32px, var(--radius-3xl));
+  /* The card ends before the edge of the window, and so do the rows on it. */
+  .app-layout[data-variant="cards"] & {
+    margin-inline: 8px 0;
   }
 
-  .sidebar[data-variant="inset"][data-state="collapsed"] ~ & {
-    @apply ms-2;
-  }
-}
-
-/**
- * Element: trigger - extra classes on top of the ghost icon-only Button
- */
-.sidebar__trigger {
-  @apply shrink-0;
-}
-
-/**
- * Element: rail - thin hit area on the panel edge
- */
-.sidebar__rail {
-  @apply absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 bg-transparent outline-none sm:flex;
-  transition: all var(--motion-collapse-duration) var(--motion-collapse-ease);
-  @apply motion-reduce:transition-none;
-
-  &::after {
-    @apply absolute inset-y-0 start-1/2 w-0.5 rounded-full content-[""];
-    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
-    @apply motion-reduce:transition-none;
+  .app-layout[data-variant="cards"][data-side="right"] & {
+    margin-inline: 0 8px;
   }
 
-  @media (hover: hover) {
-    &:hover::after {
-      @apply bg-separator;
+  /* Over the page the card is as wide as the menu. */
+  .app-layout[data-variant="cards"][data-glance] & {
+    margin-inline: 0;
+  }
+
+  @container (max-width: 767.98px) {
+    .app-layout[data-variant="cards"][data-variant] & {
+      margin-inline: 8px;
     }
   }
+}
 
-  &:focus-visible::after,
-  &[data-focus-visible="true"]::after {
-    @apply bg-focus;
-  }
+.sidebar__header {
+  @apply flex shrink-0 flex-col gap-0.5 px-2 pt-2;
+}
 
-  .sidebar[data-side="left"] & {
-    @apply -end-4 cursor-w-resize;
-  }
+.sidebar__footer {
+  @apply flex shrink-0 flex-col gap-0.5 p-2;
 
-  .sidebar[data-side="right"] & {
-    @apply start-0 cursor-e-resize;
-  }
+  /* Closer to the round corner, with the icons still on the line of the others. */
+  @container (max-width: 767.98px) {
+    @apply p-1.5;
 
-  .sidebar[data-side="left"][data-state="collapsed"] & {
-    @apply cursor-e-resize;
-  }
-
-  .sidebar[data-side="right"][data-state="collapsed"] & {
-    @apply cursor-w-resize;
-  }
-
-  .sidebar[data-collapsible="offcanvas"] & {
-    @apply translate-x-0;
-
-    &::after {
-      @apply start-full;
+    .sidebar__menu-button {
+      @apply px-3.5;
     }
-  }
-
-  .sidebar[data-side="left"][data-collapsible="offcanvas"] & {
-    @apply -end-2;
-  }
-
-  .sidebar[data-side="right"][data-collapsible="offcanvas"] & {
-    @apply -start-2;
   }
 }
 
-/**
- * Element: resize-handle - Rivet `resizable`: window-splitter hit area (8 px) centred on the panel's inner edge;
- * separator line on hover, 2 px accent while dragging / keyboard-focused (= app-layout resize handle look)
- */
-.sidebar__resize-handle {
-  @apply absolute inset-y-0 z-20 w-2 cursor-col-resize outline-none select-none;
+.app-layout[data-links="top"] :is(.sidebar__header, .sidebar__footer) {
+  @container (min-width: 768px) {
+    @apply hidden;
+  }
+}
 
-  &::after {
-    @apply absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-transparent;
-    content: "";
-    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
-    @apply motion-reduce:transition-none;
+.sidebar__content,
+.navbar__content {
+  @apply relative min-h-0 text-sm;
+}
+
+.sidebar__content {
+  @apply flex flex-1 flex-col overflow-x-clip overflow-y-auto overscroll-contain px-2 pb-2;
+
+  scrollbar-width: none;
+  /* Rows get pale at an end only while something is scrolled away there. */
+  @supports (animation-timeline: scroll(self)) {
+    mask: linear-gradient(
+        transparent,
+        #000 var(--sidebar-above) calc(100% - var(--sidebar-below)),
+        transparent
+      )
+      no-repeat;
+    animation:
+      sidebar-above linear both,
+      sidebar-below linear both;
+    animation-range:
+      0 28px,
+      calc(100% - 28px) 100%;
+    animation-timeline: scroll(self), scroll(self);
   }
 
-  @media (hover: hover) {
-    &:hover::after {
-      @apply bg-accent;
-      /* A pointer passing over the edge does not flash the line. */
-      transition-delay: var(--motion-state-duration);
+  &:last-child {
+    @apply pb-4;
+  }
+
+  .app-layout[data-links="top"] & {
+    @container (min-width: 768px) {
+      @apply flex-row overflow-visible p-0;
+
+      mask: none;
     }
   }
+}
 
-  &[data-dragging]::after,
-  &:focus-visible::after {
-    @apply w-0.5 bg-accent;
-    transition-delay: 0ms;
+.sidebar__separator {
+  @apply mx-2 my-2 h-px shrink-0 border-0 bg-separator;
+}
+
+.sidebar__input {
+  @apply h-9 w-full rounded-field border-0 bg-default px-3 text-sm text-foreground outline-none;
+
+  &::placeholder {
+    @apply text-muted;
   }
 
   &:focus-visible {
     @apply status-focused;
   }
 
-  .sidebar[data-side="left"] & {
-    @apply -end-1;
-  }
-
-  .sidebar[data-side="right"] & {
-    @apply -start-1;
+  @container (max-width: 767.98px) {
+    @apply h-11 text-base;
   }
 }
 
-/* While dragging the width follows the pointer; the collapse / expand snap keeps the collapse transition. */
-.sidebar[data-resizing] > :is(.sidebar__gap, .sidebar__container) {
-  transition: none;
-}
+/* The grey under the page one is on and under the pointer. */
+.sidebar__mark {
+  --shell-box-radius: 12px;
+  --shell-box-fill: var(--shell-current);
 
-/**
- * Elements: header / footer / content
- */
-.sidebar__header,
-.sidebar__footer {
-  @apply flex flex-col gap-2 p-2;
+  height: var(--shell-row);
+  opacity: 0;
 
-  /* Rivet: the icon rail clips header / footer content wider than the rail (a brand name ran over the inset). */
-  .sidebar[data-collapsible="icon"] & {
-    @apply overflow-hidden px-1.5;
+  /* A see-through grey would show where the pieces meet, so each brings the ground along. */
+  &:not([data-shell-box="hover"]) > i {
+    background: linear-gradient(var(--shell-box-fill), var(--shell-box-fill)) var(--shell-under, var(--shell-ground));
+  }
+
+  .app-layout[data-variant="inset"] & {
+    --shell-box-fill: color-mix(in oklab, var(--foreground) 7%, var(--shell-ground));
+  }
+
+  &[data-on] {
+    opacity: 1;
+  }
+
+  &[data-shell-box="hover"] {
+    --shell-box-fill: var(--foreground);
+
+    transition: opacity 180ms ease-out;
+    @apply motion-reduce:transition-none;
+
+    &[data-on] {
+      opacity: 0.028;
+    }
   }
 }
 
-.sidebar__content {
-  @apply flex min-h-0 flex-1 flex-col gap-2 overflow-auto;
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply overflow-hidden;
-  }
-}
-
-/**
- * Element: separator - extra classes on top of the HeroUI Separator
- */
-.sidebar__separator {
-  @apply mx-2 w-auto;
-
-  /* Over the HeroUI `.separator` / `.separator--horizontal` `w-full` whatever the stylesheet order (a 100 % width
-     plus the inline margins ran past the panel's end). */
-  &.separator {
-    @apply w-auto;
-  }
-}
-
-/**
- * Element: input - extra classes on top of the HeroUI Input
- */
-.sidebar__input {
-  @apply h-8 w-full;
-}
-
-/**
- * Elements: group / group label / group action / group content
- */
 .sidebar__group {
-  @apply relative flex w-full min-w-0 flex-col p-2;
+  @apply relative flex flex-col;
 
-  .sidebar[data-collapsible="icon"] & {
-    @apply px-1.5;
+  &[data-at-end] {
+    @apply mt-auto pt-3;
+  }
+
+  /* Without room in a narrow menu: on the way it is a window that ends where the menu does. */
+  .sidebar[data-moving] &[data-shell-window] {
+    @apply overflow-clip;
   }
 }
 
 .sidebar__group-label {
-  @apply flex h-8 shrink-0 items-center rounded-xl px-2 text-xs font-medium text-muted outline-none;
-  transition:
-    margin var(--motion-collapse-duration) var(--motion-collapse-ease),
-    opacity var(--motion-collapse-duration) var(--motion-collapse-ease);
-  @apply motion-reduce:transition-none;
+  @apply relative flex h-[42px] items-center truncate px-3 pt-2.5 text-[13px] leading-5 text-muted;
 
-  & > svg {
-    @apply size-4 shrink-0;
-  }
-
-  &:focus-visible:not([data-focused]),
-  &[data-focus-visible="true"] {
-    @apply status-focused;
-  }
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply -mt-8 opacity-0;
+  .app-layout[data-size="sm"] & {
+    @apply h-9 pt-1.5;
   }
 }
 
-.sidebar__group-action,
-.sidebar__menu-action {
-  @apply absolute end-3 top-3.5 flex aspect-square w-5 items-center justify-center rounded-lg p-0 text-foreground outline-none;
-  cursor: var(--cursor-interactive);
+.sidebar__group-line {
+  @apply absolute start-3 top-[21px] h-px w-4 opacity-0;
+
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+
+.sidebar__group-action {
+  @apply absolute end-1 top-3 inline-grid size-7 cursor-(--cursor-interactive) place-items-center rounded-lg border-0 bg-transparent p-0 text-muted outline-none no-highlight touch-target;
+
   transition:
-    transform var(--motion-move-duration) var(--motion-move-ease),
-    background-color var(--motion-state-duration) var(--motion-state-ease),
-    opacity var(--motion-state-duration) var(--motion-state-ease);
+    color var(--motion-state-duration) var(--motion-state-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
-  & > svg {
-    @apply size-4 shrink-0;
-  }
-
-  /* Larger hit area on touch screens. */
-  &::after {
-    @apply absolute -inset-2 content-[""] md:hidden;
+  .app-layout[data-size="sm"] & {
+    @apply top-[7px];
   }
 
   @media (hover: hover) {
-    &:hover,
-    &[data-hovered="true"] {
-      @apply bg-default;
+    &:hover {
+      @apply text-foreground;
+
+      background: color-mix(in oklab, var(--foreground) 6%, transparent);
     }
   }
 
-  &:focus-visible:not([data-focused]),
-  &[data-focus-visible="true"] {
+  &:focus-visible {
     @apply status-focused;
-  }
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply hidden;
   }
 }
 
 .sidebar__group-content {
-  @apply w-full text-sm;
-}
-
-/**
- * Elements: menu / menu item
- */
-.sidebar__menu,
-.sidebar__menu-sub {
-  @apply m-0 flex w-full min-w-0 list-none flex-col gap-1 p-0;
-}
-
-.sidebar__menu-item,
-.sidebar__menu-sub-item {
   @apply relative;
 }
 
-/**
- * Element: menu button (HeroUI menu-item look)
- */
+.sidebar__menu {
+  @apply m-0 flex list-none flex-col gap-0.5 p-0;
+}
+
+.sidebar__menu-item {
+  @apply relative m-0 min-w-0 list-none p-0;
+
+  /* Room at the end of the row for what stands over it: the arrow, buttons, a count. */
+  --row-expand: 0px;
+  --row-actions: 0px;
+  --row-count: 0px;
+  --row-count-end: calc(var(--row-expand) + var(--row-actions) + 8px);
+  --row-end: max(12px, calc(var(--row-expand) + var(--row-actions) + var(--row-count) + 6px));
+  /* Whether buttons that wait for the pointer are there now. */
+  --row-reached: 0;
+
+  &:has(> .sidebar__menu-expand) {
+    --row-expand: 38px;
+
+    @container (max-width: 767.98px) {
+      --row-expand: 44px;
+    }
+  }
+
+  &:has(> .sidebar__menu-action, > .sidebar__menu-actions) {
+    --row-actions: 30px;
+  }
+
+  &:has(> .sidebar__menu-actions > :nth-child(2)) {
+    --row-actions: 60px;
+  }
+
+  &:has(> .sidebar__menu-actions > :nth-child(3)) {
+    --row-actions: 90px;
+  }
+
+  &:has(> .sidebar__menu-badge) {
+    --row-count: 44px;
+  }
+
+  &[data-shell-more],
+  &[data-tucked],
+  &[data-empty] {
+    @apply hidden;
+  }
+
+  .app-layout[data-links="top"] &[data-shell-more]:not([data-empty]) {
+    @container (min-width: 768px) {
+      @apply block;
+    }
+  }
+}
+
 .sidebar__menu-button {
-  @apply flex h-9 w-full items-center gap-2 overflow-hidden rounded-xl p-2 text-start text-sm text-foreground no-underline outline-none no-highlight;
-  cursor: var(--cursor-interactive);
-  transition:
-    transform var(--motion-move-duration) var(--motion-move-ease),
-    background-color var(--motion-state-duration) var(--motion-state-ease),
-    width var(--motion-collapse-duration) var(--motion-collapse-ease),
-    height var(--motion-collapse-duration) var(--motion-collapse-ease),
-    padding var(--motion-collapse-duration) var(--motion-collapse-ease);
+  @apply relative flex w-full cursor-(--cursor-interactive) items-center border-0 bg-transparent px-3 text-start text-sm leading-5 no-underline outline-none no-highlight;
+
+  height: var(--shell-row);
+  padding-inline-end: var(--row-end, 12px);
+  border-radius: 12px;
+  color: var(--shell-quiet);
+  transition: color 160ms ease-out;
   @apply motion-reduce:transition-none;
 
-  & > svg {
+  &::before {
+    @apply pointer-events-none absolute inset-0 bg-foreground opacity-0 content-[""];
+
+    border-radius: inherit;
+    transition: opacity 160ms ease-out;
+    @apply motion-reduce:transition-none;
+  }
+
+  &:active::before {
+    opacity: 0.05;
+    transition-duration: 0ms;
+  }
+
+  > svg {
     @apply size-4 shrink-0;
-  }
 
-  & > span:last-child {
-    @apply truncate;
-  }
+    /* At the end of the row it stands in the column of the arrows, as quiet as they are. */
+    &:last-child:not(:first-child) {
+      @apply text-muted;
 
-  .sidebar__menu-item:has(> .sidebar__menu-action) > & {
-    @apply pe-8;
-  }
-
-  @media (hover: hover) {
-    &:hover,
-    &[data-hovered="true"] {
-      @apply bg-default;
+      margin-inline-end: -2px;
     }
   }
 
-  &[data-active="true"] {
-    @apply bg-default font-medium;
+  /* The words. */
+  > :is(span, div):not([class]) {
+    @apply min-w-0 truncate;
   }
 
-  &:focus-visible:not([data-focused]),
-  &[data-focus-visible="true"] {
+  > :is(svg, :first-child:not(:last-child):is(:empty, [aria-hidden="true"], .avatar, :has(> :is(svg, img)))) + :is(span, div):not([data-shell-fade]) {
+    margin-inline-start: 12px;
+  }
+
+  > :empty:first-child + :is(span, div) {
+    margin-inline-start: 10px;
+  }
+
+  /* Cut words stop before what stands at the end of the row. */
+  > :is(.truncate, :is(span, div):not([class], [aria-hidden="true"])):has(+ :is(span, div):not([data-shell-fade])) {
+    margin-inline-end: 8px;
+  }
+
+  /* A picture stands on the line of the icons, with the same room on its three sides. */
+  > .avatar:first-child {
+    @apply -mx-1.5 size-7;
+  }
+
+  &:is([aria-current="page"], [data-active]) {
+    @apply text-foreground;
+  }
+
+  &[data-size="sm"] {
+    height: calc(var(--shell-row) - 4px);
+  }
+
+  &[data-size="lg"] {
+    @apply h-10;
+
+    @container (max-width: 767.98px) {
+      @apply h-11;
+    }
+
+    border-radius: calc(var(--shell-near) - 8px);
+    color: var(--foreground);
+
+    /* It keeps its grey while what it opened is there. */
+    &[aria-expanded="true"]::before {
+      opacity: 0.075;
+    }
+  }
+
+  &[data-variant="outline"] {
+    @apply text-foreground;
+
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+  }
+
+  &:focus-visible {
     @apply status-focused;
   }
 
-  &:active,
-  &[data-pressed="true"] {
-    transform: scale(0.98);
-  }
-
-  &:disabled,
-  &[aria-disabled="true"],
-  &[data-disabled="true"] {
+  &:is(:disabled, [data-disabled="true"], [aria-disabled="true"]) {
     @apply status-disabled;
   }
 
-  /* Collapsed rows 36 px square, centred in the 48 px rail (HeroUI Pro: 36 x 36 at x = 6; shadcn: 32 px). */
-  .sidebar[data-collapsible="icon"] & {
-    @apply size-9 p-2.5;
-  }
-}
+  @container (max-width: 767.98px) {
+    @apply text-base;
 
-.sidebar__menu-button--sm {
-  @apply h-7 text-xs;
-}
-
-.sidebar__menu-button--lg {
-  @apply h-12;
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply p-0.5;
-  }
-}
-
-.sidebar__menu-button--outline {
-  @apply bg-surface shadow-surface;
-}
-
-/**
- * Element: menu action - offset per menu button size; showOnHover hides it until the item is hovered
- */
-.sidebar__menu-action {
-  @apply end-1 top-1.5;
-
-  .sidebar__menu-button--sm ~ & {
-    @apply top-1;
-  }
-
-  .sidebar__menu-button--lg ~ & {
-    @apply top-2.5;
-  }
-
-  &[data-show-on-hover="true"] {
-    @apply md:opacity-0;
-
-    .sidebar__menu-item:hover > &,
-    .sidebar__menu-item:focus-within > &,
-    &[aria-expanded="true"] {
-      @apply opacity-100;
+    &[data-size="lg"] {
+      border-radius: calc(var(--shell-near) - 6px);
     }
   }
 }
 
-/**
- * Element: menu badge
- */
-.sidebar__menu-badge {
-  @apply pointer-events-none absolute end-1 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-lg px-1 text-xs font-medium text-muted tabular-nums select-none;
-  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
-  @apply motion-reduce:transition-none;
+/* Until the script has come, a row is grey by itself. */
+:is(.sidebar__content, .navbar__content):not(:has(> [data-shell-box="current"][data-on]))
+  .sidebar__menu-button:is([aria-current="page"]) {
+  background: var(--shell-current);
 
-  .sidebar__menu-button--sm ~ & {
-    @apply top-1;
-  }
-
-  .sidebar__menu-button--lg ~ & {
-    @apply top-2.5;
-  }
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply hidden;
+  .app-layout[data-variant="inset"] & {
+    background: color-mix(in oklab, var(--foreground) 7%, var(--shell-ground));
   }
 }
 
-/**
- * Element: menu skeleton
- */
-.sidebar__menu-skeleton {
-  @apply flex h-9 items-center gap-2 rounded-xl px-2;
+/* The mark stays with the icon, so the open page in the panel beside it is grey by itself. */
+.sidebar__branch[data-flyout] .sidebar__menu-button[aria-current="page"] {
+  background: var(--shell-current);
 }
 
-.sidebar__menu-skeleton-icon {
-  @apply size-4 rounded-lg;
+.sidebar__menu-button[data-active]:not([aria-current="page"]) {
+  background: var(--shell-current);
 }
 
-.sidebar__menu-skeleton-text {
-  @apply h-4 max-w-(--skeleton-width) flex-1 rounded-lg;
-}
-
-/**
- * Elements: sub menu / sub button
- */
-.sidebar__menu-sub {
-  @apply mx-3.5 translate-x-px border-s rtl:-translate-x-px border-separator px-2.5 py-0.5;
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply hidden;
-  }
-}
-
-.sidebar__menu-sub-button {
-  @apply flex h-8 min-w-0 -translate-x-px items-center rtl:translate-x-px gap-2 overflow-hidden rounded-xl px-2 text-sm text-foreground no-underline outline-none;
-  cursor: var(--cursor-interactive);
-  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
-  @apply motion-reduce:transition-none;
-
-  & > svg {
-    @apply size-4 shrink-0;
+@media (hover: hover) {
+  .sidebar__menu-button:hover::before {
+    opacity: 0.028;
   }
 
-  & > span:last-child {
-    @apply truncate;
+  .sidebar__menu-button[data-size="lg"]:not([aria-expanded="true"]):hover::before {
+    opacity: 0.045;
   }
 
-  @media (hover: hover) {
-    &:hover,
-    &[data-hovered="true"] {
-      @apply bg-default;
-    }
-  }
-
-  &[data-active="true"] {
-    @apply bg-default font-medium;
-  }
-
-  &:focus-visible:not([data-focused]),
-  &[data-focus-visible="true"] {
-    @apply status-focused;
-  }
-
-  &:disabled,
-  &[aria-disabled="true"],
-  &[data-disabled="true"] {
-    @apply status-disabled;
-  }
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply hidden;
+  /* The script moves one grey through the whole menu; the panel beside the icons lies above it. */
+  [data-aimed] .sidebar__menu-button:not([data-flyout] *):hover:not(:active)::before {
+    opacity: 0;
   }
 }
 
-.sidebar__menu-sub-button--sm {
-  @apply text-xs;
-}
-
-/**
- * Rivet extensions (feature set inspired by HeroUI Pro's public Sidebar docs; independent implementation, HeroUI
- * open-source tokens): tree indicator, sub menu panel, guide lines, actions group, chip, pages, backdrops, reduce motion.
- */
+/* What stands at the end of a row, all on one line down the menu. */
 .sidebar__menu-indicator {
-  @apply ms-auto inline-flex shrink-0 text-muted;
-  transition: rotate var(--motion-move-duration) var(--motion-move-ease);
-  @apply motion-reduce:transition-none;
+  @apply ms-auto inline-grid shrink-0 place-items-center text-muted;
 
-  & > svg {
-    @apply size-4;
+  margin-inline-end: -2px;
+
+  /* The picture turns, not the part itself: that one is moved with the edge of the menu, which a turn would send downwards. */
+  > svg {
+    transition: rotate 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    @apply motion-reduce:transition-none;
   }
 
-  [aria-expanded="true"] > & {
+  @variant rtl {
+    > svg {
+      scale: -1 1;
+    }
+  }
+
+  [data-shell-item][data-open] > .sidebar__menu-button > & > svg {
     rotate: 90deg;
   }
 
-  [aria-expanded="true"] > &:dir(rtl) {
-    rotate: -90deg;
-  }
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply hidden;
+  .app-layout[data-links="top"] & > svg {
+    @container (min-width: 768px) {
+      rotate: 90deg;
+    }
   }
 }
 
-.sidebar__menu-sub-panel {
-  @apply overflow-hidden;
-  block-size: var(--disclosure-panel-height);
-  transition: block-size var(--motion-collapse-duration) var(--motion-collapse-ease);
+.sidebar__menu-expand,
+.sidebar__menu-action {
+  @apply absolute end-1 z-1 inline-grid size-7 cursor-(--cursor-interactive) place-items-center rounded-lg border-0 bg-transparent p-0 text-muted outline-none no-highlight touch-target;
+
+  top: calc(var(--shell-row) / 2 - 14px);
+  transition:
+    color var(--motion-state-duration) var(--motion-state-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
-  & > .sidebar__menu-sub {
-    @apply mt-1;
+  /* Only what waits for the pointer fades by itself. Anything else would show once more after the menu has shut. */
+  &[data-shell-fade="ends"] {
+    transition-property: color, background-color;
   }
 
-  .sidebar[data-collapsible="icon"] & {
-    @apply hidden;
+  @media (hover: none) {
+    transition-property: color, background-color;
+  }
+
+  > svg {
+    transition: rotate 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    @apply motion-reduce:transition-none;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply text-foreground;
+
+      background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    }
+  }
+
+  &:focus-visible {
+    @apply status-focused;
   }
 }
 
-.sidebar__menu[data-guide-lines="none"] .sidebar__menu-sub,
-.sidebar__menu[data-guide-lines="hover"] .sidebar__menu-sub {
-  @apply border-transparent;
+.sidebar__menu-expand[aria-expanded="true"] > svg {
+  rotate: 90deg;
 }
 
-.sidebar__menu[data-guide-lines="hover"] .sidebar__menu-sub {
-  transition: border-color var(--motion-state-duration) var(--motion-state-ease);
-  @apply motion-reduce:transition-none;
+/* Wider than the other buttons, so it is easy to tell from the row; the arrow stays in the column of the ends. */
+.sidebar__menu-expand {
+  @apply w-9 justify-items-end;
+
+  padding-inline-end: 7px;
+
+  .sidebar__branch[data-flyout] & {
+    @apply me-0.5 size-8 justify-items-center rounded-full p-0;
+
+    top: calc(var(--shell-row) / 2 - 16px);
+
+    &::before {
+      @apply hidden;
+    }
+  }
+
+  @container (max-width: 767.98px) {
+    @apply end-0 size-11;
+
+    top: calc(var(--shell-row) / 2 - 22px);
+    padding-inline-end: 11px;
+  }
 }
 
-.sidebar__menu[data-guide-lines="hover"]:is(:hover, :focus-within) .sidebar__menu-sub {
-  @apply border-separator;
+.sidebar__menu-expand::before {
+  @apply absolute inset-y-1.5 w-px bg-separator content-[""];
+
+  inset-inline-start: -1px;
 }
 
 .sidebar__menu-actions {
-  @apply absolute end-1 top-1.5 flex items-center gap-0.5;
-  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
-  @apply motion-reduce:transition-none;
+  @apply absolute z-1 flex gap-0.5;
 
-  & > .sidebar__menu-action {
+  top: calc(var(--shell-row) / 2 - 14px);
+
+  > .sidebar__menu-action {
     @apply static;
-  }
-
-  .sidebar__menu-button--sm ~ & {
-    @apply top-1;
-  }
-
-  .sidebar__menu-button--lg ~ & {
-    @apply top-2.5;
-  }
-
-  &[data-show-on-hover="true"] {
-    @apply md:opacity-0;
-
-    .sidebar__menu-item:hover > &,
-    .sidebar__menu-item:focus-within > &,
-    &:has([aria-expanded="true"]) {
-      @apply opacity-100;
-    }
-  }
-
-  .sidebar[data-collapsible="icon"] & {
-    @apply hidden;
   }
 }
 
-.sidebar__menu-item:has(> .sidebar__menu-actions) > .sidebar__menu-button {
-  @apply pe-14;
+/* Buttons stand before the arrow that shows the pages. */
+.sidebar__menu-action,
+.sidebar__menu-actions {
+  inset-inline-end: calc(var(--row-expand, 0px) + 4px);
+}
+
+/* Buttons that wait for the pointer or the keyboard take the place of a count, so the row keeps room for one of the two. */
+@media (hover: hover) {
+  .sidebar__menu-item:is(:hover:not(:has(.sidebar__menu-item:hover)), :has(> .sidebar__menu-button:focus-visible)),
+  .sidebar__menu-item:has(> .sidebar__menu-action:is(:focus-visible, [aria-expanded="true"])),
+  .sidebar__menu-item:has(> .sidebar__menu-actions > :is(:focus-visible, [aria-expanded="true"])) {
+    --row-reached: 1;
+  }
+
+  .sidebar__menu-action[data-on-hover] {
+    opacity: var(--row-reached);
+  }
+
+  .sidebar__menu-item:has(> [data-on-hover], > .sidebar__menu-actions > [data-on-hover]) {
+    --row-count-end: calc(var(--row-expand) + 8px);
+    --row-end: max(12px, calc(var(--row-expand) + max(var(--row-actions), var(--row-count)) + 6px));
+
+    > .sidebar__menu-badge,
+    > .sidebar__menu-button > .sidebar__menu-chip {
+      opacity: calc(1 - var(--row-reached));
+    }
+
+    /* A chip stands in the row itself. The name keeps clear of what the buttons need beyond it. */
+    &:has(> .sidebar__menu-button > .sidebar__menu-chip) {
+      --row-end: max(12px, calc(var(--row-expand) + 6px));
+
+      > .sidebar__menu-button > :has(+ .sidebar__menu-chip) {
+        margin-inline-end: max(8px, calc(var(--row-actions) - 26px));
+      }
+    }
+  }
+}
+
+/* The number in its pill, and under it the dot that is left of it in a narrow menu. */
+.sidebar__menu-badge {
+  @apply pointer-events-none absolute z-1 inline-grid min-w-5 text-[13px] leading-5 font-medium text-accent-soft-foreground tabular-nums;
+
+  --count-fill: var(--accent-soft);
+  --count-dot: var(--accent);
+
+  top: calc(var(--shell-row) / 2 - 10px);
+  inset-inline-end: var(--row-count-end, 8px);
+  transition: opacity 160ms ease-out;
+  @apply motion-reduce:transition-none;
+
+  &[data-color="danger"] {
+    @apply text-danger-soft-foreground;
+
+    --count-fill: var(--danger-soft);
+    --count-dot: var(--danger);
+  }
+
+  &[data-color="default"] {
+    @apply text-muted;
+
+    --count-fill: var(--default);
+    --count-dot: var(--muted);
+  }
+}
+
+.sidebar__menu-badge-count {
+  @apply grid h-5 min-w-5 place-items-center rounded-full px-1.5;
+
+  background: var(--count-fill);
+}
+
+.sidebar__menu-badge-dot {
+  @apply absolute top-0 size-5 rounded-full opacity-0;
+
+  inset-inline-end: 0;
+  background: var(--count-dot);
+  transform-origin: 100% 0;
+
+  @variant rtl {
+    transform-origin: 0 0;
+  }
 }
 
 .sidebar__menu-chip {
-  @apply pointer-events-none absolute end-1 top-2 select-none;
-  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  /* As wide as a round count in any font: the room for buttons that take its place is worked out from it. */
+  @apply ms-auto min-w-5 shrink-0 justify-center;
+
+  transition: opacity 160ms ease-out;
   @apply motion-reduce:transition-none;
 
-  .sidebar__menu-button--sm ~ & {
-    @apply top-1;
+  /* Ends on the line where counts end. */
+  &:last-child {
+    margin-inline-end: calc(var(--row-count-end, 8px) - var(--row-end, 12px));
+  }
+}
+
+/* Pages beside a narrow menu stand over the edge of the menu, and of what scrolls in it. */
+@container (min-width: 768px) {
+  .app-layout > .sidebar:has([data-flyout]) {
+    z-index: 13;
   }
 
-  .sidebar__menu-button--lg ~ & {
-    @apply top-3;
+  .sidebar__content:has([data-flyout]) {
+    mask: none;
+  }
+}
+
+/* The pages below an item. */
+.sidebar__branch {
+  @apply relative hidden;
+
+  [data-shell-item][data-open] > & {
+    @apply block;
   }
 
-  .sidebar[data-collapsible="icon"] & {
+  /* It slides out from under its row: what is not out yet must not lie on the rows below. */
+  &[data-moving] {
+    @apply block overflow-clip;
+  }
+
+  /* On its way back it already lies above the row line, over rows somebody may press. */
+  &[data-moving="out"] {
+    @apply pointer-events-none;
+  }
+
+  &[data-only="beside"]:not([data-flyout]) {
+    display: none;
+  }
+
+  &[data-flyout] {
+    @apply fixed z-13 block min-w-[220px] p-1;
+
+    .sidebar__menu-button {
+      @apply text-foreground;
+
+      /* Round like the panel, less the room between them. */
+      border-radius: calc(min(32px, var(--radius-3xl)) - 4px);
+    }
+
+    .sidebar__menu-expand::before {
+      @apply hidden;
+    }
+  }
+}
+
+.sidebar__menu-sub {
+  @apply relative m-0 flex list-none flex-col gap-0.5;
+
+  padding-block: 2px 0;
+  padding-inline: 28px 0;
+
+  /* The line that leads from an item down along its pages. */
+  &::before {
+    @apply pointer-events-none absolute w-px bg-separator content-[""];
+
+    inset-block: 6px 4px;
+    inset-inline-start: 20px;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & & {
+    padding-inline-start: 16px;
+
+    &::before {
+      inset-inline-start: 12px;
+    }
+  }
+
+  .sidebar__branch[data-flyout] > & {
+    @apply p-0;
+
+    &::before {
+      @apply hidden;
+    }
+  }
+
+  [data-guide-lines="none"] &::before {
     @apply hidden;
   }
-}
 
-.sidebar__menu-item:has(> .sidebar__menu-chip) > .sidebar__menu-button {
-  @apply pe-12;
-}
-
-/* Badge / chip next to menu actions: never drawn under an action. An action that is always visible (no `showOnHover`,
-   or any action below 768 px, where `showOnHover` keeps it shown) pushes the badge toward the start; a `showOnHover`
-   action takes the badge's place while the item is hovered / focused or its menu is open (the badge fades out).
-   Collapsed to icons: badges and actions are hidden, the 36 px button keeps its own padding. */
-.sidebar__menu-item:has(> .sidebar__menu-actions > :nth-child(2 of .sidebar__menu-action)) {
-  --sidebar-menu-actions-width: 2.625rem;
-}
-
-.sidebar__menu-item:has(> .sidebar__menu-actions > :nth-child(3 of .sidebar__menu-action)) {
-  --sidebar-menu-actions-width: 4rem;
-}
-
-.sidebar__menu-item:has(> .sidebar__menu-actions > :nth-child(4 of .sidebar__menu-action)) {
-  --sidebar-menu-actions-width: 5.375rem;
-}
-
-.sidebar__menu-item:has(> :is(.sidebar__menu-action, .sidebar__menu-actions)) {
-  & > :is(.sidebar__menu-badge, .sidebar__menu-chip) {
-    inset-inline-end: calc(var(--sidebar-menu-actions-width, 1.25rem) + 0.5rem);
-  }
-
-  & > .sidebar__menu-button:has(~ :is(.sidebar__menu-badge, .sidebar__menu-chip)):not(.sidebar[data-collapsible="icon"] *) {
-    padding-inline-end: calc(var(--sidebar-menu-actions-width, 1.25rem) + 2.75rem);
-  }
-}
-
-@media (width >= 48rem) {
-  .sidebar__menu-item:has(> [data-show-on-hover="true"]:is(.sidebar__menu-action, .sidebar__menu-actions)):not(
-      :has(> :is(.sidebar__menu-action, .sidebar__menu-actions):not([data-show-on-hover="true"]))
-    ) {
-    & > :is(.sidebar__menu-badge, .sidebar__menu-chip) {
-      inset-inline-end: 0.25rem;
-    }
-
-    & > .sidebar__menu-button:has(~ :is(.sidebar__menu-badge, .sidebar__menu-chip)):not(.sidebar[data-collapsible="icon"] *) {
-      padding-inline-end: max(calc(var(--sidebar-menu-actions-width, 1.25rem) + 0.75rem), 2.75rem);
-    }
-
-    &:is(:hover, :focus-within, :has(> .sidebar__menu-action[aria-expanded="true"]), :has(> .sidebar__menu-actions [aria-expanded="true"]))
-      > :is(.sidebar__menu-badge, .sidebar__menu-chip) {
+  @media (hover: hover) {
+    [data-guide-lines="hover"]:not(:hover, :focus-within) &::before {
       opacity: 0;
     }
   }
 }
 
-.sidebar__pages {
-  @apply min-h-0 w-full;
-}
+/* A narrow menu shows icons: words, ends and labels are clear, a count is a dot. */
+@container (min-width: 768px) {
+  .app-layout[data-collapsible="icon"]:not([data-open], [data-links="top"]) .sidebar {
+    /* What stands in the panel beside the menu has all the room it needs, so none of this is for it. */
+    :is(
+      [data-shell-row] > :is(span, div):not([data-shell-fade], [data-shell-follow], :first-child:not(:last-child):is(:empty, [aria-hidden="true"], .avatar, :has(> :is(svg, img)))),
+      [data-shell-row] > :is(svg, img):not(:first-child),
+      [data-shell-fade="words"],
+      [data-shell-fade="ends"],
+      .sidebar__menu-action,
+      .sidebar__group-label > span
+    ):not([data-flyout] *) {
+      @apply pointer-events-none opacity-0;
+    }
 
-.sidebar__page:not([hidden]) {
-  @apply flex min-h-0 min-w-0 flex-col gap-2;
-}
+    /* The group lies over the icon at once, so a press goes through it. On the way each button in it gets pale by itself. */
+    .sidebar__menu-actions:not([data-flyout] *) {
+      @apply pointer-events-none;
+    }
 
-.sidebar__sheet-backdrop[data-backdrop="blur"] {
-  @apply bg-backdrop backdrop-blur-md;
-}
+    &:not([data-moving]) .sidebar__menu-actions:not([data-flyout] *) {
+      @apply opacity-0;
+    }
 
-.sidebar__sheet-backdrop[data-backdrop="opaque"] {
-  @apply bg-backdrop;
-}
+    /* Its breathing animates the opacity, which would win over a plain 0. */
+    .sidebar__menu-skeleton-text {
+      @apply animate-none opacity-0;
+    }
 
-.sidebar__sheet-backdrop[data-backdrop="transparent"] {
-  @apply bg-transparent;
-}
+    .sidebar__group-line {
+      opacity: 1;
+    }
 
-[data-reduce-motion="true"] :is(
-    .sidebar__gap,
-    .sidebar__container,
+    /* The icon stands alone: no room for ends, and no button that a count could give way to. */
+    .sidebar__menu-item:not([data-flyout] *) {
+      --row-reached: 0;
+    }
+
+    &:not([data-moving]) .sidebar__menu-button:not([data-flyout] *) {
+      @apply overflow-clip pe-3;
+    }
+
+    /* On the way here the page still stands further out: names and ends keep the places of the open menu until they are clear. */
+    &[data-moving] {
+      --shell-beyond: calc(var(--shell-menu-width) - var(--shell-menu-room));
+
+      .sidebar__content {
+        margin-inline-end: calc(var(--shell-beyond) * -1);
+        padding-inline-end: calc(var(--shell-beyond) + 8px);
+      }
+
+      .sidebar__group-label,
+      [data-shell-row] > :is(span, div):not([data-shell-fade], [data-shell-follow], :first-child:not(:last-child):is(:empty, [aria-hidden="true"], .avatar, :has(> :is(svg, img)))) {
+        margin-inline-end: calc(var(--row-left, 0px) - var(--shell-beyond));
+      }
+
+      /* Buttons and the arrow behind them still have their room. */
+      .sidebar__menu-badge-count {
+        @apply w-max;
+
+        margin-inline-end: calc(var(--row-count-end) - 8px);
+      }
+
+      /* A row below another one is narrower than its own padding here and would grow, so what stands last keeps the room. */
+      .sidebar__menu-button:not([data-flyout] *) {
+        padding-inline-end: 0;
+
+        > :last-child {
+          --row-left: var(--row-end, 12px);
+          margin-inline-end: var(--row-left);
+        }
+
+        > .sidebar__menu-indicator:last-child {
+          margin-inline-end: calc(var(--row-left) - 2px);
+        }
+
+        > .sidebar__menu-chip:last-child {
+          margin-inline-end: var(--row-count-end, 8px);
+        }
+      }
+
+      /* A window has gone as far as the edge has, and what is seen through it stands still. */
+      .sidebar__group[data-shell-window] {
+        --shell-shift: calc(var(--shell-beyond) * -1);
+        width: calc(100% + var(--shell-beyond));
+        translate: var(--shell-shift);
+
+        > * {
+          translate: calc(var(--shell-shift) * -1);
+
+          > * {
+            --shell-beyond: 0px;
+          }
+        }
+
+        @variant rtl {
+          --shell-shift: var(--shell-beyond);
+        }
+      }
+
+      /* What shows only under the pointer has no picture of its own on the way. */
+      @media (hover: hover) {
+        .sidebar__menu-action[data-on-hover] {
+          translate: var(--shell-beyond);
+
+          @variant rtl {
+            translate: calc(var(--shell-beyond) * -1);
+          }
+        }
+      }
+    }
+
+    /* Pages of a page stay with the pages around them: on their way, and in the panel beside the menu. */
+    .sidebar__branch:not([data-moving], [data-flyout], .sidebar__branch:is([data-moving], [data-flyout]) *) {
+      @apply hidden;
+    }
+
+    /* Out of sight and out of reach, but still laid out: its row and the mark under it keep their places for the way back. */
+    &:not([data-moving]) .sidebar__group[data-shell-fade="words"] {
+      @apply invisible h-0 overflow-clip;
+
+      > * {
+        @apply shrink-0;
+      }
+    }
+
+    .sidebar__menu-badge:not([data-flyout] *) {
+      @apply top-1.5;
+
+      inset-inline-end: 8px;
+
+      > .sidebar__menu-badge-dot {
+        @apply size-2 opacity-100;
+      }
+    }
+  }
+
+  /* Links in a row on top. */
+  .app-layout[data-links="top"] {
+    .sidebar__menu,
+    .navbar__content > .sidebar__menu {
+      @apply h-full flex-row items-center;
+    }
+
+    :is(.navbar__content, .sidebar__content, .sidebar__inner, .sidebar__group, .sidebar__group-content) {
+      height: var(--shell-bar);
+    }
+
     .sidebar__group-label,
-    .sidebar__menu-button,
-    .sidebar__menu-sub-button,
-    .sidebar__menu-indicator,
-    .sidebar__menu-badge,
-    .sidebar__menu-chip,
-    .sidebar__menu-sub,
-    .sidebar__menu-sub-panel
-  ),
-.sidebar__sheet[data-reduce-motion="true"],
-.sidebar__sheet-backdrop[data-reduce-motion="true"] {
-  transition: none;
-}
+    .sidebar__group-action {
+      @apply hidden;
+    }
 
-/**
- * Element: tooltip - extra classes on top of the HeroUI tooltip (menu button tooltips while collapsed)
- */
-.sidebar__tooltip {
-  @apply break-normal whitespace-nowrap;
-}
+    :is(.navbar__content, .sidebar__content) .sidebar__menu > [data-shell-item] > .sidebar__menu-button {
+      @apply w-auto shrink-0 px-[11px] whitespace-nowrap;
 
-/**
- * Mobile sheet (upstream <Sheet>): backdrop + side panel on the overlay layer (HeroUI drawer look)
- */
-.sidebar__sheet-backdrop {
-  @apply fixed inset-0 z-(--z-index-overlay) h-(--visual-viewport-height) w-full bg-backdrop;
-  /* Overlay motion tokens = a Drawer on the same side (TWEAKS.md TW-186): fade-in, exit of panel + backdrop. */
-  transition: opacity var(--overlay-fade-duration) var(--overlay-ease);
-  @apply motion-reduce:transition-none;
+      padding-inline-end: max(11px, calc(var(--row-end) - 1px));
 
-  &[data-entering="true"],
-  &[data-exiting="true"] {
-    opacity: 0;
-  }
+      /* Out of the row, not out of the layout: on the way from the menu it fades. */
+      > svg:has(+ :is(span, div)) {
+        @apply absolute opacity-0;
+      }
 
-  &[data-exiting="true"] {
-    transition-duration: var(--overlay-exit-duration);
-  }
-}
+      > svg + :is(span, div) {
+        margin-inline-start: 0;
+      }
 
-.sidebar__sheet {
-  @apply fixed inset-y-0 flex h-full w-(--sidebar-width) max-w-[85vw] flex-col bg-overlay text-foreground shadow-overlay outline-none;
-  transition: translate var(--overlay-duration) var(--overlay-ease);
-  @apply motion-reduce:transition-none;
+      > .sidebar__menu-indicator {
+        margin-inline: 2px -4px;
+      }
+    }
 
-  &[data-side="left"] {
-    @apply start-0;
-    border-start-end-radius: min(32px, var(--radius-2xl));
-    border-end-end-radius: min(32px, var(--radius-2xl));
+    /* A count stands right after the words, as wide as it is. The row has no place of its own, so its ground covers both. */
+    :is(.navbar__content, .sidebar__content) .sidebar__menu > [data-shell-item]:has(> .sidebar__menu-badge) {
+      @apply flex shrink-0 items-center;
 
-    &[data-entering="true"],
-    &[data-exiting="true"] {
-      translate: -100% 0;
+      > .sidebar__menu-button {
+        @apply static;
+
+        padding-inline-end: 7px;
+
+        &:focus-visible {
+          box-shadow: none;
+          outline: none;
+
+          &::before {
+            @apply bg-transparent opacity-100 status-focused;
+          }
+        }
+      }
+
+      > .sidebar__menu-badge {
+        @apply static;
+
+        margin-inline-end: var(--row-count-end, 8px);
+      }
+    }
+
+    .sidebar__menu > [data-shell-item] > .sidebar__branch:not([data-flyout]) {
+      @apply hidden;
     }
   }
+}
 
-  &[data-side="right"] {
-    @apply end-0;
-    border-start-start-radius: min(32px, var(--radius-2xl));
-    border-end-start-radius: min(32px, var(--radius-2xl));
-
-    &[data-entering="true"],
-    &[data-exiting="true"] {
-      translate: 100% 0;
-    }
-  }
-
-  &[data-exiting="true"] {
-    transition-duration: var(--overlay-exit-duration);
+/* The rows of a phone's bar become the rows of its menu. */
+@container (max-width: 767.98px) {
+  .navbar__content {
+    @apply px-2 pt-2 pb-4;
   }
 }
 
-.sidebar__sheet-dialog {
-  @apply flex h-full w-full flex-col outline-none;
+.sidebar__menu-skeleton {
+  @apply flex items-center px-3;
 
-  & > [data-slot="sidebar-sheet-inner"] {
-    @apply flex h-full w-full flex-col;
+  height: var(--shell-row);
+}
+
+.sidebar__menu-skeleton-icon,
+.sidebar__menu-skeleton-text {
+  @apply block shrink-0;
+
+  background: color-mix(in oklab, var(--foreground) 11%, transparent);
+  animation: sidebar-bone 1.6s ease-in-out infinite;
+  @apply motion-reduce:animate-none;
+}
+
+/* The light goes down the list instead of blinking everywhere at once. */
+.sidebar__menu-item:nth-child(4n + 2) .sidebar__menu-skeleton > * {
+  animation-delay: 90ms;
+}
+
+.sidebar__menu-item:nth-child(4n + 3) .sidebar__menu-skeleton > * {
+  animation-delay: 180ms;
+}
+
+.sidebar__menu-item:nth-child(4n) .sidebar__menu-skeleton > * {
+  animation-delay: 270ms;
+}
+
+.sidebar__menu-skeleton-icon {
+  @apply me-3 size-4 rounded-md;
+}
+
+.sidebar__menu-skeleton-text {
+  @apply h-3 rounded-md;
+}
+
+/* How much of the list is pale at its start and at its end. */
+@property --sidebar-above {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+
+@property --sidebar-below {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+
+@keyframes sidebar-above {
+  to {
+    --sidebar-above: 28px;
   }
+}
+
+@keyframes sidebar-below {
+  from {
+    --sidebar-below: 28px;
+  }
+}
+
+@keyframes sidebar-bone {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.sidebar__pages,
+.sidebar__page {
+  @apply relative min-h-0 flex-1;
+}
+
+.sidebar__page {
+  @apply flex flex-col;
 }

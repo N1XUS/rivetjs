@@ -1,0 +1,359 @@
+/* -------------------------------------------------------------------------------------------------
+ * ApprovalCard Component Styles
+ * Block: approval-card; elements: __fold > __fold-inner (body, every question, error, result: closed = 0fr + transparent),
+ *        __header (__icon > __picture + __mark, __heading, __title, __description, __undo), __content (__command, __risk), __questions (__question-header, __question-title,
+ *        __step, __question-description, __options, __option, __custom), __error (__error-icon, __error-text),
+ *        __footer (__action, --start, --primary, __pending, __back-icon), __result (__result-icon, __result-text,
+ *        __result-label, __result-detail), __dismiss
+ * States: [data-status], [data-tone="danger"], [data-dismissible]; fold [data-open="true"]
+ * Variables: --approval-card-radius, --approval-card-padding (concentric: option = radius − padding, icon tile and content
+ *            = radius − 2 × padding)
+ * -----------------------------------------------------------------------------------------------*/
+
+.approval-card {
+  @apply relative w-full min-w-0 bg-surface text-sm leading-5 text-surface-foreground shadow-surface outline-none;
+
+  --approval-card-radius: min(32px, var(--radius-3xl));
+  --approval-card-padding: calc(var(--spacing) * 2);
+  --approval-card-radius-option: max(0px, calc(var(--approval-card-radius) - var(--approval-card-padding)));
+  --approval-card-radius-inner: max(0px, calc(var(--approval-card-radius) - var(--approval-card-padding) * 2));
+
+  container: approval-card / inline-size;
+  padding: var(--approval-card-padding);
+  border-radius: var(--approval-card-radius);
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+/* Fold: a part that opens and closes in place */
+.approval-card__fold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-collapse-duration) var(--motion-collapse-ease),
+    opacity var(--motion-collapse-duration) var(--motion-collapse-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.approval-card__fold-inner {
+  @apply min-h-0 min-w-0 overflow-hidden;
+}
+
+/* Header */
+.approval-card__header {
+  @apply flex items-center gap-3;
+
+  padding: var(--approval-card-padding);
+}
+
+.approval-card__icon {
+  @apply grid size-10 shrink-0 place-items-center bg-warning-soft text-warning-soft-foreground;
+
+  border-radius: var(--approval-card-radius-inner);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .approval-card[data-tone="danger"] & {
+    @apply bg-danger-soft text-danger-soft-foreground;
+  }
+
+  .approval-card:is([data-status="approved"], [data-status="answered"]) & {
+    @apply bg-success-soft;
+  }
+
+  .approval-card:is([data-status="rejected"], [data-status="changes-requested"]) & {
+    @apply bg-default;
+  }
+}
+
+/* The picture makes way for the mark in the same place. What leaves goes first. */
+.approval-card__picture,
+.approval-card__icon > .approval-card__mark {
+  grid-area: 1 / 1;
+  transition:
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.approval-card__picture {
+  @apply grid place-items-center;
+}
+
+.approval-card__icon > .approval-card__mark,
+.approval-card:not([data-status="pending"], [data-status="submitting"]) .approval-card__picture {
+  scale: 0.6;
+  opacity: 0;
+}
+
+.approval-card:not([data-status="pending"], [data-status="submitting"]) .approval-card__icon > .approval-card__mark {
+  scale: 1;
+  opacity: 1;
+}
+
+.approval-card:is([data-status="pending"], [data-status="submitting"]) .approval-card__picture,
+.approval-card:not([data-status="pending"], [data-status="submitting"]) .approval-card__icon > .approval-card__mark {
+  transition-delay: calc(var(--motion-state-duration) / 2);
+}
+
+.approval-card__heading {
+  @apply min-w-0 flex-1;
+}
+
+.approval-card__title,
+.approval-card__question-title {
+  @apply m-0 font-medium text-pretty wrap-break-word;
+}
+
+.approval-card__description,
+.approval-card__question-description {
+  @apply m-0 text-pretty wrap-break-word text-muted;
+}
+
+.approval-card__undo {
+  @apply shrink-0;
+
+  margin-inline-end: calc(var(--approval-card-padding) * -0.5);
+  opacity: 0;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* No room of its own while the card asks. */
+  &:not([data-open="true"]) {
+    position: absolute;
+    inset-inline-end: calc(var(--approval-card-padding) * 2);
+  }
+
+  &[data-open="true"] {
+    opacity: 1;
+    transition-delay: var(--motion-state-duration);
+  }
+
+  & > .button {
+    @apply text-accent-soft-foreground;
+  }
+}
+
+/* What is being approved */
+.approval-card__content {
+  @apply min-w-0;
+
+  --r-inner: var(--approval-card-radius-inner);
+
+  padding: var(--approval-card-padding);
+
+  /* Rows of facts read as one block. */
+  & > .description-list {
+    @apply bg-surface-secondary px-3 py-2 text-surface-secondary-foreground;
+
+    border-radius: var(--approval-card-radius-inner);
+  }
+
+  & > .code-block {
+    @apply my-0;
+
+    border-radius: var(--approval-card-radius-inner);
+  }
+}
+
+.approval-card__command {
+  @apply block bg-surface-secondary px-3 py-2 font-mono text-surface-secondary-foreground wrap-break-word;
+
+  border-radius: var(--approval-card-radius-inner);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.approval-card__risk {
+  @apply font-semibold whitespace-nowrap text-danger-soft-foreground;
+}
+
+/* Questions */
+.approval-card__question-header {
+  @apply flex items-start gap-3;
+
+  padding: var(--approval-card-padding);
+}
+
+.approval-card__question-title {
+  @apply min-w-0 flex-1 rounded-sm outline-none;
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.approval-card__step {
+  @apply shrink-0 text-muted tabular-nums;
+}
+
+.approval-card__question-description {
+  padding-inline: var(--approval-card-padding);
+  padding-block-end: var(--approval-card-padding);
+}
+
+/* Four classes: over `.radio-group[data-orientation] [data-slot="radio"]` in any stylesheet order. */
+.approval-card__questions .approval-card__fold .approval-card__options .approval-card__option {
+  @apply relative mt-0 w-full gap-0;
+
+  padding: var(--approval-card-padding);
+  border-radius: var(--approval-card-radius-option);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @media (hover: hover) {
+    &:hover:not([data-disabled="true"]) {
+      @apply bg-default;
+    }
+  }
+
+  & > [data-slot="description"] {
+    @apply text-sm leading-5;
+  }
+
+  /* The label covers the row, so the whole row takes the press. */
+  :is(.radio__content, .checkbox__content) {
+    @apply static items-start;
+
+    &::after {
+      border-radius: inherit;
+      inset: 0;
+    }
+  }
+
+  /* 16 px mark on a 20 px line */
+  :is(.radio__control, .checkbox__control) {
+    margin-block-start: calc((1lh - 1rem) / 2);
+  }
+}
+
+.approval-card__questions .approval-card__custom {
+  @apply block;
+
+  width: calc(100% - var(--approval-card-padding) * 2);
+  margin: calc(var(--spacing) * 1) var(--approval-card-padding) var(--approval-card-padding);
+}
+
+/* Error */
+.approval-card__error {
+  @apply flex items-start gap-2 text-danger-soft-foreground;
+
+  padding: var(--approval-card-padding);
+}
+
+.approval-card__error-icon {
+  @apply mt-0.5 shrink-0;
+}
+
+.approval-card__error-text {
+  @apply min-w-0 flex-1 wrap-break-word;
+}
+
+/* Actions */
+.approval-card__footer {
+  @apply flex flex-wrap items-center justify-end gap-2;
+
+  padding: var(--approval-card-padding);
+
+  &:empty {
+    @apply hidden;
+  }
+}
+
+.approval-card__action--start {
+  margin-inline-end: auto;
+}
+
+.approval-card__action--start ~ .approval-card__action--start {
+  margin-inline-end: 0;
+}
+
+/* Three buttons in a narrow card: the main one gets its own row. */
+@container approval-card (width < 30rem) {
+  .approval-card__footer:has(> :nth-child(3)) {
+    & > .approval-card__action {
+      flex: 1 1 0;
+      margin-inline-end: 0;
+    }
+
+    & > .approval-card__action--primary {
+      flex-basis: 100%;
+    }
+  }
+}
+
+.approval-card__back-icon {
+  @apply rtl:-scale-x-100;
+}
+
+/* The spinner makes room for itself; the negative margin takes back the button's gap while it is closed. */
+.approval-card__pending {
+  @apply inline-flex shrink-0 overflow-hidden;
+
+  width: 0;
+  margin-inline-end: calc(var(--spacing) * -2);
+  opacity: 0;
+  transition:
+    width var(--motion-move-duration) var(--motion-move-ease),
+    margin var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  .approval-card & > .spinner {
+    animation-play-state: paused;
+  }
+
+  .button[data-pending="true"] > & {
+    width: calc(var(--spacing) * 4);
+    margin-inline-end: 0;
+    opacity: 1;
+
+    & > .spinner {
+      animation-play-state: running;
+    }
+  }
+}
+
+/* Result */
+.approval-card__result {
+  @apply flex min-h-10 items-center gap-3 py-1;
+
+  padding-inline: var(--approval-card-padding);
+}
+
+.approval-card__result-icon {
+  @apply inline-flex shrink-0 text-muted;
+}
+
+.approval-card__result-text {
+  @apply min-w-0 flex-1 wrap-break-word;
+}
+
+.approval-card__result-label {
+  @apply font-medium;
+}
+
+.approval-card__result-detail {
+  @apply text-muted;
+}
+
+/* Close button: in line with the title row (24 px button, 16 px from the corner) */
+.approval-card > .approval-card__dismiss {
+  @apply absolute;
+
+  inset-block-start: calc(var(--approval-card-padding) * 2);
+  inset-inline-end: calc(var(--approval-card-padding) * 2);
+}
+
+.approval-card[data-dismissible="true"] :is(.approval-card__header, .approval-card__question-header, .approval-card__result) {
+  padding-inline-end: calc(var(--approval-card-padding) + var(--spacing) * 9);
+}

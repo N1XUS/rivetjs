@@ -9,7 +9,7 @@ export const head = { title: "Select: Multiple Select" };
 export function MultipleSelect() {
   return (
     <Select class="w-[256px]" placeholder="Select countries" selectionMode="multiple">
-      <Label>Countries to Visit</Label>
+      <Label>Countries to visit</Label>
       <Select.Trigger>
         <Select.Value />
         <Select.Indicator />

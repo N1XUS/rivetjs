@@ -10,9 +10,9 @@ export const head = { title: "ComboBox: Usage" };
 export function Default() {
   return (
     <ComboBox class="w-[256px]">
-      <Label>Favorite Animal</Label>
+      <Label>Favorite animal</Label>
       <ComboBox.InputGroup>
-        <Input placeholder="Search animals..." />
+        <Input placeholder="Search" />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>

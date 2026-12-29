@@ -14,7 +14,7 @@ export function PrefixSuffix() {
         <NumberValue.Suffix>/ 5 rating</NumberValue.Suffix>
       </NumberValue>
       <NumberValue value={0.12} style="percent">
-        {(formatted) => <span class="text-success">{formatted} faster</span>}
+        {(formatted) => <span class="text-success-soft-foreground">{formatted} faster</span>}
       </NumberValue>
     </div>
   );

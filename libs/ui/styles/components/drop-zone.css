@@ -20,7 +20,7 @@
 .drop-zone__area {
   @apply relative flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border px-6 py-6 text-center outline-none;
 
-  background-color: var(--surface);
+  @apply bg-surface;
   cursor: default;
   transition:
     background-color var(--motion-state-duration) var(--motion-state-ease),
@@ -99,8 +99,11 @@
   grid-template-columns: auto minmax(0, 1fr);
   grid-auto-columns: auto;
 
-  background-color: var(--surface);
+  @apply bg-surface;
   @apply animate-in duration-(--motion-enter-duration) ease-(--motion-enter-ease) fade-in-0 slide-in-from-top-1 motion-reduce:animate-none;
+
+  /* `duration-*` above times the entrance, without this line it would also animate every other change. */
+  transition: border-color var(--motion-state-duration) var(--motion-state-ease);
 
   &[data-status="failed"] {
     @apply border-danger;
@@ -139,7 +142,7 @@
 }
 
 .drop-zone__file-format-badge {
-  @apply absolute bottom-1 -left-1 rounded-sm px-1 text-[0.5625rem] leading-tight font-semibold tracking-wide uppercase;
+  @apply absolute bottom-1 -left-1 rounded-sm px-1 text-[0.6875rem] leading-tight font-semibold tracking-wide uppercase;
 
   background-color: var(--dz-badge-bg);
   color: var(--dz-badge);
@@ -159,7 +162,7 @@
 }
 
 .drop-zone__file-meta {
-  @apply truncate text-xs text-muted;
+  @apply truncate text-xs text-muted tabular-nums;
 
   .drop-zone__file-item[data-status="failed"] & {
     @apply text-danger;
