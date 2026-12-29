@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 1e2d3f0a619c 1440426 css bc5081514816 2311196
-@rivetjs/ui [server] 36c214954dcd 1257627 css bc5081514816 2311196
+@rivetjs/ui [dom] 637aa0dd17bb 1440606 css bc5081514816 2311196
+@rivetjs/ui [server] 242f240b49ed 1257807 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -553,8 +553,8 @@
 @rivetjs/ui/selection-actions [server] 354ead619a2d 8106 css e03256f9b041 2292085
 @rivetjs/ui/order-tracker [dom] 8b8dbc7cb11e 15306 css e03256f9b041 2292085
 @rivetjs/ui/order-tracker [server] 8b3a014f21cb 13689 css e03256f9b041 2292085
-@rivetjs/ui/price-ticker [dom] cb2b3278bc8c 14038 css e03256f9b041 2292085
-@rivetjs/ui/price-ticker [server] 8fc1b8da6a34 12743 css e03256f9b041 2292085
+@rivetjs/ui/price-ticker [dom] 2d518126dc89 14218 css e03256f9b041 2292085
+@rivetjs/ui/price-ticker [server] 6bdd8e992b9e 12923 css e03256f9b041 2292085
 @rivetjs/ui/split-bill [dom] 6e69dc36c56a 16316 css e03256f9b041 2292085
 @rivetjs/ui/split-bill [server] 65e4f797994c 14747 css e03256f9b041 2292085
 @rivetjs/ui/transaction-row [dom] eda033e2cf44 14503 css e03256f9b041 2292085

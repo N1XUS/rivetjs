@@ -119,8 +119,8 @@ export function knownRed(reds: readonly KnownRed[], id: string, cell: Cell): Kno
 }
 
 /**
- * Clipboard init script: a copy stays inside the page. The WebKit of Playwright on Linux crashes the page after a real one, and on a
- * developer's machine it would overwrite what they copied last. A refusal still works: an example takes `navigator.clipboard` away.
+ * Clipboard init script: a copy stays inside the page, or a run on a developer's machine overwrites what they copied last. A refusal
+ * still works: an example takes `navigator.clipboard` away.
  */
 function clipboardInit(): void {
   if (typeof Clipboard === "undefined") return;

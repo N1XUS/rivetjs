@@ -149,6 +149,8 @@ describe("pull to refresh", () => {
     const row = content.querySelector("li")!;
     pullBy(row, 80);
     await sleep(40);
+    // Right after a frame, or what it goes back until the next one counts as a jump on a slow machine.
+    await new Promise(requestAnimationFrame);
     const before = yOf(content);
     expect(before).toBeGreaterThan(5);
     send(row, "pointerdown", 100);

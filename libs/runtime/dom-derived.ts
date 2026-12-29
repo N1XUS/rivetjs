@@ -2882,15 +2882,15 @@ function defaulted(type: string, again: () => void, ran: Added[]): void {
 // enters (`pointerenter` / `mouseenter`: the loader holds them until the pointer rests, ZERO ONDEMAND) are not replayed
 // either: a run of them (one pointer move enters outermost first) adopts around the innermost target and gives the
 // synthetic enters over its path (`drain`) — one enter per element, in the browser's order, not a replayed one plus a
-// synthetic one on the next mouse event. The mouse events a browser makes up after a tap (no `pointerType`) enter nothing:
-// a list that holds still under a mouse stayed still for good on a phone.
+// synthetic one on the next mouse event. The mouse events a browser makes up after a tap (no `pointerType`; the click of
+// WebKit says "mouse") enter nothing: a list that holds still under a mouse stayed still for good on a phone.
 const entered = new WeakSet<EventTarget>();
 let adopted = false,
   touchedAt = -Infinity;
 function enter(event: Event, path: EventTarget[]): void {
   const type = (event as PointerEvent).pointerType;
   if (type === "touch") touchedAt = event.timeStamp;
-  if (!type && event.timeStamp - touchedAt < 1000) return;
+  if ((!type || event.type === "click") && event.timeStamp - touchedAt < 1000) return;
   if (!adopted || !/^(pointer|mouse)(down|over|move|up|enter)$|^click$/.test(event.type) || type === "touch") return;
   adopted = false;
   walked = null;
