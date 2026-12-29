@@ -189,6 +189,8 @@ describe("glide", () => {
     glide([rows[1]!], () => (rows[0]!.style.display = "none"), { list });
     expect(topOf(footer)).toBeCloseTo(place, 0);
     await sleep(80);
+    // Right after a frame was drawn: what is seen and where the spring is are the same place, also on a slow machine.
+    await new Promise(requestAnimationFrame);
     const halfway = topOf(footer);
     expect(halfway).toBeLessThan(place - 5);
     expect(halfway).toBeGreaterThan(place - 58);

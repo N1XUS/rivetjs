@@ -39,6 +39,7 @@ const open = (el: Element) => el.getAttribute("data-open") === "true" && !el.has
 
 test("approval-card: approving is busy, fails, works on the second try and folds into its header", async () => {
   let fail = true;
+  let answer = () => {};
   const seen: Status[] = [];
   const r = render(() => (
     <ApprovalCard
@@ -46,7 +47,7 @@ test("approval-card: approving is busy, fails, works on the second try and folds
       labels={{ error: "The database did not answer." }}
       onStatusChange={(status) => seen.push(status)}
       onApprove={async () => {
-        await wait(5);
+        await new Promise<void>((resolve) => (answer = resolve));
         if (fail) throw new Error("ECONNREFUSED");
       }}
       onReject={() => {}}
@@ -60,12 +61,15 @@ test("approval-card: approving is busy, fails, works on the second try and folds
   assert.equal(slot(card, "approval-card-body").getAttribute("aria-busy"), "true");
   assert.equal(approve.getAttribute("data-pending"), "true");
   assert.equal(button(card, "Reject").disabled, true);
+  answer();
   await wait();
   assert.equal(slot(card, "approval-card-body").hasAttribute("aria-busy"), false);
   assert.ok(open(slot(card, "approval-card-error")));
   assert.match(slot(card, "approval-card-error").textContent!, /The database did not answer\./);
   fail = false;
   press(approve);
+  await wait(1);
+  answer();
   await wait();
   assert.equal(card.dataset.status, "approved");
   assert.ok(!open(slot(card, "approval-card-body")));

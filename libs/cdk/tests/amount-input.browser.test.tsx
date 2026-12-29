@@ -145,11 +145,10 @@ describe("amount input", () => {
   it("makes a long number fit", async () => {
     const { find, input } = mount({ maxLength: 9 });
     for (const digit of "1234567") input.type(digit);
-    await sleep(700);
+    await expect.poll(() => find("text").childElementCount, { timeout: 5000 }).toBe(0);
     const box = find("text").getBoundingClientRect();
     expect(box.width).toBeLessThanOrEqual(321);
     expect(box.width).toBeGreaterThan(300);
-    expect(find("text").childElementCount).toBe(0);
   });
 
   it("sends once, shows the new balance, closes by itself and starts again", async () => {

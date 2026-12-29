@@ -160,6 +160,26 @@ export function storageInit(mode: Storage): void {
   }
 }
 
+/** Keeps the last input events of the page: a red row that no machine here repeats tells what the browser sent. */
+function trailInit(): void {
+  const trail: string[] = ((window as unknown as { __rvTrail: string[] }).__rvTrail = []);
+  const nameOf = (target: EventTarget | null): string => {
+    const el = target as Element | null;
+    return el?.localName ? el.localName + (el.id ? "#" + el.id : "") : "page";
+  };
+  for (const type of ["touchstart", "touchend", "pointerover", "pointerdown", "pointerup", "pointercancel", "mousedown", "click", "keydown", "focusin", "contextmenu"])
+    addEventListener(
+      type,
+      (event) => {
+        const { pointerType, key, detail } = event as PointerEvent & KeyboardEvent;
+        const how = pointerType || key || (type === "click" ? detail : "");
+        trail.push(`${Math.round(event.timeStamp)} ${type}${how === "" ? "" : ":" + how}${event.isTrusted ? "" : " (script)"} ${nameOf(event.target)}`);
+        if (trail.length > 24) trail.shift();
+      },
+      true,
+    );
+}
+
 /** Error collector init script: `rivet:resume-error` details and uncaught errors go to the exposed `__rvCold` binding (survives a reload). */
 function errorInit(): void {
   const w = window as unknown as { __rvCold: (text: string) => void; __rvColdOn?: boolean };
@@ -231,11 +251,13 @@ async function one(
     await context.exposeFunction("__rvCold", (text: string) => errors.push(text));
     await context.addInitScript(storageInit, cell.storage);
     await context.addInitScript(errorInit);
+    await context.addInitScript(trailInit);
     await context.addInitScript(() => performance.setResourceTimingBufferSize(100_000));
     const page = await context.newPage();
     page.on("console", (message) => {
       if (message.type() === "error" && !NOISE.some((re) => re.test(message.text()))) errors.push("console " + message.text());
     });
+    page.on("crash", () => errors.push("the page of the browser crashed"));
     page.on("pageerror", (error) => !NOISE.some((re) => re.test(error.message)) && errors.push("pageerror " + error.message));
     const traffic: Traffic = { inflight: 0, total: 0, resources: 0 };
     page.on("request", (request) => {
@@ -274,8 +296,17 @@ async function one(
       await quiet(page, traffic);
     } catch (error) {
       const message = (error as Error).message.split("\n")[0]!;
+      const lost = () => ["the page does not answer"];
+      const trail = await Promise.race([
+        page.evaluate(() => (window as unknown as { __rvTrail: string[] }).__rvTrail).catch(lost),
+        new Promise<string[]>((done) => setTimeout(() => done(lost()), 2000)),
+      ]);
       return {
-        detail: message + (errors.length ? ` [${errors.slice(0, 2).join(" | ")}]` : "") + (reloads.length ? ` [reloaded ${reloads.length}×]` : ""),
+        detail:
+          message +
+          (errors.length ? ` [${errors.slice(0, 2).join(" | ")}]` : "") +
+          (reloads.length ? ` [reloaded ${reloads.length}×]` : "") +
+          ` [last events: ${trail.join(", ")}]`,
         cold: at <= span,
         reloads: reloads.length,
       };

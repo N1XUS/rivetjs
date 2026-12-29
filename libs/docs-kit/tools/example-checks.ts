@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join, resolve, sep } from "node:path";
+import { availableParallelism } from "node:os";
 import { brotliCompressSync } from "node:zlib";
 import type { Step } from "../define.ts";
 import type { ExampleData, ExampleMeasure } from "../components/types.ts";
@@ -25,12 +26,15 @@ const INPUT_STEPS = ["click", "fill", "press", "key", "dblclick", "rightclick", 
  */
 export const CHECK_STRICT = process.env.DOCS_KIT_CHECK_STRICT === "1";
 /**
- * Pages checked at once (env `DOCS_KIT_CHECK_CONCURRENCY`, default 6; strict mode: 1), one browser. Each page is
+ * Pages checked at once (env `DOCS_KIT_CHECK_CONCURRENCY`, default 6, on a machine of up to 4 cores 4, where more only
+ * takes memory; strict mode: 1), one browser. Each page is
  * ≈ 60 MB of Chromium. With the quiet detector (`quiet`) a measure does not depend on how many pages run at once
  * (250 ui-docs examples, 2026-10-09: two 6-page runs identical, 248 equal to the strict mode, whose post-step
  * `networkidle` undercounts the other 2 and varies run to run; 29 s vs 97 s with the old waits at 3 pages).
  */
-export const CHECK_CONCURRENCY = Math.max(1, Number(process.env.DOCS_KIT_CHECK_CONCURRENCY) || (CHECK_STRICT ? 1 : 6));
+export const CHECK_CONCURRENCY = Math.max(1, Number(process.env.DOCS_KIT_CHECK_CONCURRENCY) || (CHECK_STRICT ? 1 : availableParallelism() > 4 ? 6 : 4));
+/** Pages one browser shows before the checks go on in a new one, which starts without the memory of the old. */
+const PAGES_PER_BROWSER = 300;
 /**
  * Quiet detector: never quiet before the page's clock (`performance.now()`, from navigation start) reads this. The
  * resume loader defers preloads requested in its first 150 ms by 150 ms (`calm`), so its timers are due before 300 ms;
@@ -371,8 +375,10 @@ export async function run(page: import("playwright").Page, step: Step, id: strin
     else if ("swipe" in step) await swipe(page, step.swipe);
     else if ("tap" in step) await tap(page, step.tap);
     else if ("fill" in step) await page.fill(step.fill[0], step.fill[1], { timeout: 5000 });
-    else if ("press" in step) await page.press(step.press[0], step.press[1], { timeout: 5000 });
-    else if ("key" in step) await page.keyboard.press(step.key);
+    else if ("press" in step) {
+      await shown(page, step.press[0]);
+      await page.press(step.press[0], step.press[1], { timeout: 5000 });
+    } else if ("key" in step) await page.keyboard.press(step.key);
     else if ("expect" in step)
       await page.waitForFunction(([selector, text]) => document.querySelector(selector!)?.textContent?.includes(text!) ?? false, step.expect, {
         timeout: 5000,
@@ -411,6 +417,23 @@ export async function run(page: import("playwright").Page, step: Step, id: strin
     else await page.waitForFunction((selector) => document.querySelector(selector) === null, step.absent, { timeout: 5000 });
   } catch (error) {
     throw new Error(`${where} failed${await found(page, step)}: ${told((error as Error).message)}`);
+  }
+}
+
+/**
+ * Waits until an element is shown. Some parts show only once their script runs: before that they take no focus, and a key
+ * meant for them would go to the page. A person cannot press what is not there yet either.
+ */
+async function shown(page: import("playwright").Page, selector: string): Promise<void> {
+  const end = Date.now() + 5000;
+  const isShown = () =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => el.checkVisibility({ visibilityProperty: true }), undefined, { timeout: 5000 });
+  while (!(await isShown())) {
+    if (Date.now() > end) throw new Error(`${selector} is not shown`);
+    await page.waitForTimeout(20);
   }
 }
 
@@ -506,14 +529,14 @@ export async function checkExamples(
       return size;
     };
     const { chromium } = await import("playwright");
-    const [server, browser] = await Promise.all([
-      serveClient(client),
+    const launch = () =>
       chromium.launch({
         headless: true,
         args: CHROMIUM_ARGS,
         ...(process.env.DOCS_KIT_CHROMIUM_PATH ? { executablePath: process.env.DOCS_KIT_CHROMIUM_PATH } : {}),
-      }),
-    ]);
+      });
+    const server = await serveClient(client);
+    let browser = await launch();
     // Every failing example is checked to the end and reported together (one build shows all of them).
     const failed: Error[] = [];
     let done = 0;
@@ -539,15 +562,24 @@ export async function checkExamples(
         }
       };
       let at = 0;
+      let end = 0;
       const retry: ExampleData[] = [];
       const lane = async () => {
-        while (at < todo.length) {
+        while (at < end) {
           const example = todo[at++]!;
           if (!(await one(example, CHECK_CONCURRENCY === 1))) if (CHECK_CONCURRENCY > 1) retry.push(example);
           if (++done % 50 === 0 || done === todo.length) log(`checks: ${done}/${todo.length}`);
         }
       };
-      await Promise.all(Array.from({ length: Math.min(CHECK_CONCURRENCY, todo.length) }, lane));
+      while (at < todo.length) {
+        // A browser that has shown many pages keeps memory of them: a new one goes on.
+        if (at) {
+          await browser.close();
+          browser = await launch();
+        }
+        end = Math.min(todo.length, at + PAGES_PER_BROWSER);
+        await Promise.all(Array.from({ length: Math.min(CHECK_CONCURRENCY, end - at) }, lane));
+      }
       // Concurrent pages shift timing (held first clicks, idle prefetches): a failure is re-checked once alone, and
       // reported with its result (a pass is logged, not hidden).
       for (const example of retry) if (await one(example, true)) log(`checks: ${example.id} failed with ${CHECK_CONCURRENCY} pages at once, passed alone`);
