@@ -212,7 +212,8 @@ describe("the answer", () => {
 });
 
 it("without motion everything is there at once, and the result still looks like the boxes", async () => {
-  show({ isAnimated: false, css: ".slot { font-size: 26px }" });
+  // The boxes stand still too: their own transition runs when a slow machine paints between two steps, and it is not ours.
+  show({ isAnimated: false, css: ".slot { font-size: 26px; transition: none }" });
   type("482913");
   await frame();
   confirm(true);
