@@ -167,7 +167,19 @@ function trailInit(): void {
     const el = target as Element | null;
     return el?.localName ? el.localName + (el.id ? "#" + el.id : "") : "page";
   };
-  for (const type of ["touchstart", "touchend", "pointerover", "pointerdown", "pointerup", "pointercancel", "mousedown", "click", "keydown", "focusin", "contextmenu"])
+  for (const type of [
+    "touchstart",
+    "touchend",
+    "pointerover",
+    "pointerdown",
+    "pointerup",
+    "pointercancel",
+    "mousedown",
+    "click",
+    "keydown",
+    "focusin",
+    "contextmenu",
+  ])
     addEventListener(
       type,
       (event) => {
