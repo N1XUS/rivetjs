@@ -161,6 +161,8 @@ export function plan(options: PlanOptions): Gate[] {
     add({ id: "gen-row-wasm", command: "node scripts/gen-row-wasm.mjs --check", why: "row emitter sources changed" });
   if (all || global || any(files, /^scripts\/ci\/|(^|\/)project\.json$|(^|\/)package\.json$|^\.github\/workflows\/ci\.yml$/))
     add({ id: "test-shards", command: "node scripts/ci/check-test-shards.ts", why: "nx targets / shards may have changed" });
+  if (all || any(files, /^libs\/.*\.tsx?$|^scripts\/quality\//))
+    add({ id: "quality", command: "node scripts/quality/run.ts --check", why: "library sources changed" });
   if (
     all ||
     any(files, /^libs\/compiler\/codes\.json$|^libs\/language-core\/explain\.json$|^apps\/docs\/content\/errors\//) ||

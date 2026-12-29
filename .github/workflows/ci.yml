@@ -190,6 +190,8 @@ jobs:
         run: node libs/mcp/ai/sync.ts --check
       - name: CI test shards cover every nx test target
         run: node scripts/ci/check-test-shards.ts
+      - name: No new copies, complex functions or oversized classes (known ones in scripts/quality/baseline.json)
+        run: node scripts/quality/run.ts --check
       # scripts/tests/ai-eval.test.ts runs the AI eval's behaviour checks in Chromium.
       - run: npx playwright install --with-deps chromium
       - name: Repo script tests
