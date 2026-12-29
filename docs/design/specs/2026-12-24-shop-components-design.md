@@ -22,7 +22,7 @@ Status: mock approved 2026-12-24. All four components and the Shop showcase buil
 
 ## PriceRange
 
-- `<PriceRange values | counts min max step value defaultValue onChange onChangeEnd form currency locale count fromName toName labels isDisabled isSilent>`; parts `.Fields`, `.Graph`, `.Action`; without children = Fields + Graph.
+- `<PriceRange values | counts min max step value defaultValue onChange onChangeEnd form currency locale count fromName toName labels isDisabled isSilent>`; parts `.Fields`, `.Field end`, `.Symbol`, `.Input`, `.ClearButton`, `.Graph handle`, `.Action`, `.Count`; `usePriceRange()`, `onCountChange`; without children = Fields + Graph. Children of `.Fields` = all of it.
 - Value = `[from, to]`, `null` = no limit. End of the scale = no limit: `to` at `max` takes everything dearer too. Both ends included.
 - Default `step` = smallest 1 / 2 / 5 × 10ⁿ with 40 steps or fewer.
 - User rule: graph = the products, same for every range; only colour follows the handles. Two SVG layers (grey, accent), cut with `clip-path`; paths written only when products or form change. SVG, not canvas: complete from the server.
@@ -38,7 +38,7 @@ Status: mock approved 2026-12-24. All four components and the Shop showcase buil
 
 ## PromoCode
 
-- `<PromoCode onApply onRemove code answer defaultCode defaultAnswer onStateChange normalize maxLength currency locale name labels isDisabled isSilent>`; parts `.Field`, `.Summary` > `.Line amount zeroLabel isTotal`, `.Discount`; without children = Field.
+- `<PromoCode onApply onRemove code answer defaultCode defaultAnswer onStateChange normalize maxLength currency locale name labels isDisabled isSilent>`; parts `.Field` > `.Pill` > (`.Icon`, `.Invite`, `.Input`, `.End` > (`.Apply`, `.Remove`)) + `.Note` (anywhere), `.Offer code`, `.Summary` > `.Line amount oldAmount zeroLabel isTotal`, `.Discount` > (`.DiscountName`, `.DiscountAmount`); `usePromoCode()`; without children = Field.
 - States `idle → editing → checking → accepted`. Notes under the field while editing: `refused` (red, `aria-invalid`), `waiting` (amber, not an error), `failed` (no answer came).
 - `onApply(code)` → `{ status: "accepted", amount?, label? }`, `{ status: "refused", reason }`, `{ status: "waiting", reason }`, or a promise. Rejected promise = no answer: code stays, can be sent again. One question at a time; answer shown 350 ms after the question at the earliest when it is a promise, at once otherwise; late ones ignored.
 - `answer` live: app turns waiting into accepted (and back) by itself; `code` + `answer` = two-way Signals when given.
@@ -54,7 +54,7 @@ Status: mock approved 2026-12-24. All four components and the Shop showcase buil
 
 ## DeliveryPicker
 
-- `<DeliveryPicker ways value defaultValue onChange onChangeEnd goal spent isFree currency locale name labels isDisabled isSilent>`; parts `.Goal`, `.Ways`, `.Days`, `.Options`, `.Summary`; without children = all that have something to show.
+- `<DeliveryPicker ways value defaultValue onChange onChangeEnd goal spent isFree currency locale name labels isDisabled isSilent>`; `labels.closed`, `labels.said`, `formatDay`; parts `.Goal` (`.GoalText`, `.GoalBar`), `.Ways`, `.Days` > `.Day day` (`.DayPrice`, `.DayWeekday`, `.DayNumber`), `.Options` > `.Option option` (`.OptionName`, `.OptionDetail`), `.Summary` (`.Chosen`, `.Cost`); `useDeliveryPicker()`; without children = all that have something to show.
 - Data: way = `{ id, label, days, options? }`, day = `{ date, price, isClosed?, full? }`, option = `{ id, label, detail?, extra? }` (time or place). Value = `{ way, date, option }`.
 - `deliveryView(plan, value, words)` = everything on the page; first result = server markup, `attach` writes differences. App's bill uses the same `deliveryPrice`.
 - Dates = calendar days, formatted in UTC; no time zone question.
@@ -74,7 +74,8 @@ Status: mock approved 2026-12-24. All four components and the Shop showcase buil
 
 ## OrderTracker
 
-- `<OrderTracker steps step status title detail window promised notes timeZone locale>`; parts `.Header level`, `.Road` (children = pictures), `.Window`, `.Notes count`; without children = all.
+- `<OrderTracker steps step status title detail window promised notes timeZone formatTime locale>`; parts `.Header level` > (`.Title`, `.Detail`), `.Road` (children = pictures or `.Parcel`, `stops` = draws a stop) > `.Stop index` > `.StopLabel`, `.Window`, `.Notes count` (children = draws a place) > `.Note note` > (`.NoteTime`, `.NoteText`); without children = all. Hook `useOrderTracker()` = state of a function child.
+- Own content: cdk writes words only into our pieces (`data-order-*`); own stop turns on with the tile (`isReached()`), own note keeps its photo while it moves down (found by `note.id`).
 - `step` = last stop reached, `null` before the first; last = delivered unless `status="failed"`. `status` `onTime` / `late` / `failed`. Labels may change on the way ("Home" → "Shop").
 - `orderView(state)` = everything on the page. No clock, no request inside. Page opened in the middle: complete from the server, no replay, no script.
 - Tile rides 70 / 15, line fills behind it, stop turns on when the tile is there (`aria-current` at once). Back works too.

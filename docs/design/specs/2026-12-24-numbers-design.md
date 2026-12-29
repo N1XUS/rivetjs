@@ -1,7 +1,7 @@
 # Numbers (2026-12-24)
 
 - Status: slice 1 built (`Slider`, `ColorSlider`, `NumberField`, `NumberStepper`). Slice 2: rating, reactions, kpi, trend. Slice 3: progress bar and circle, meter.
-- Code: `libs/cdk/slider/motion.ts`, `libs/cdk/number-field/motion.ts`, `libs/cdk/number/picture.ts` (digits over a text), seams in `slider/behaviour.tsx`, `number-field/behaviour.tsx`, `number-stepper.tsx`. Mock and change table: `.artifacts/ui-components/numbers` (`TABLE.md`).
+- Code: `libs/cdk/slider/motion.ts`, `libs/cdk/number-field/motion.ts`, `libs/cdk/number/picture.ts` (digits over a text), seams in `slider/behaviour.tsx`, `number-field/behaviour.tsx`, `number-stepper/{hold-motion,moving-text}.ts`. Mock and change table: `.artifacts/ui-components/numbers` (`TABLE.md`).
 - Idea: **the number is the thing that moves, what caused it moves first.** The value is there at once; motion shows how it got there.
 
 ## Digits

@@ -100,18 +100,18 @@ export function reducesMotion(): boolean;
 - `PullToRefresh` (`onRefresh: () => Promise`): ring fills to 100 % exactly where it arms (56 px), spinner until the promise settles. `isRefreshing` for controlled use. A visually hidden button does the same.
 - `HoldMenu` (`.Trigger` `.Menu` `.Item`): hold 340 ms, the item lifts out, grows, the menu drops out; slide to an action and let go, or let go and tap. Enter / Space / context menu key open it.
 - `HoldFan` (`.Item`): 3 to 5 actions around the finger, away from the edges.
-- `ScrubChart`: `data`, `formatValue`, `formatLabel`; drag reads a point, two fingers compare; Arrow keys, Home, End. Server-rendered SVG.
+- `ScrubChart`: `data`, `formatValue`, `formatLabel`; drag reads a point, two fingers compare; Arrow keys, Home, End. Server-rendered SVG. 2026-12-26: parts `Readout`, `Value`, `Details`, `Change`, `Label`, `Plot`, `Point index`, `Tip`; `useScrubChart()`; children = the whole layout (were: between readout and line).
 - `SelectGrid` (`.Item`): hold (300 ms) or swipe sideways, then every item touched joins; pinch changes columns (`minColumns`, `maxColumns`). Items are toggle buttons.
-- `CardDeck` (`.Card` `.Actions`): leaves with speed and turn; `onSwipe(key, direction)`, `undo()`. Buttons for the same.
-- `SlideToConfirm`: `onConfirm: () => Promise`; text taken in letter by letter; waits; opens into `doneLabel`, or springs back with `errorLabel`. `role="slider"`, Arrow keys, Enter at the end.
+- `CardDeck` (`.Stack` `.Card` `.Mark` `.Actions` `.Action`): leaves with speed and turn; `onSwipe(key, direction)`, `onProgress`. Buttons for the same, anywhere in the deck (`useCardDeck()`). A card is made once per key: `(item: () => T, state) => Content` (2026-12-25).
+- `SlideToConfirm`: `onConfirm: () => Promise`; text taken in letter by letter; waits; opens into `labels.done`, or springs back with `labels.error`. `role="slider"`, Arrow keys, Enter at the end. Parts `.Content` (`.Label` `.Action` `.Thumb`) and `.Result`, `useSlideToConfirm()`, `state` from outside, `labels` for every word (2026-12-25).
 - `HoldButton`: `duration` 1100 ms, `onHold`; letting go early springs back. Space and Enter work held.
-- `LivePill` (`.Part` `.Item` `.Scene`): named scenes; shared elements travel; width and height on separate springs, loose when growing, tight when shrinking; content rides the edge it sits near; stagger 40 + 34 n ms. `pull={{ from, to }}` ties two scenes to the finger. Two parts = two blobs that split like a drop.
+- `LivePill` (`.Part` `.Item` `.Scene`): named scenes; shared elements travel; width and height on separate springs, loose when growing, tight when shrinking; content rides the edge it sits near; stagger 40 + 34 n ms. `pull={{ from, to }}` ties two scenes to the finger. Two parts = two blobs that split like a drop. Scenes may come later (`Show`); `useLivePill()` = `{ scene(), go(scene) }`; a scene can be a link (`href`), an action any element (`render`) (2026-12-25).
 - `MorphButton`: button, progress, failure, done, card; own engine since 2026-12-24 (`2026-12-24-morph-button-design.md`). (`Morph` stays: it is a pill that opens a panel.)
 - `RulerSlider`: `min` `max` `step` `value`; glides, rests on a mark; digits geared to the ruler. `role="slider"`.
 - `IndexRail`: `sections`, `target`; as many letters as fit 26 px apart (every 2nd or 3rd one), dots between; under the thumb they open. Each letter is a button for assistive technology.
 - `SwipeBack` (`.Page` `.Under`): `startArea` 0.5 of the width (1 = anywhere), commits at 45 % (iOS ≈ 40 %, measured); `--swipe-back-progress`, `onProgress`, `onBack`. Safari owns the very edge of the screen.
 - `CollapsibleHeader` (`.Bar` `.Cover` `.Title` …): sticky inside the scroller, scroll-linked (ScrollTimeline, scroll listener where missing), settles open or closed 110 ms after the finger leaves, stretches on pull. `variant` cover / large-title.
-- `SwipeReply` (`.Message` `.Reactions` `.Quote`): pull right to answer (56 px); hold 380 ms for reactions; the picked icon flies in an arc, lands with two hops, the message gives; same icon again removes it.
+- `SwipeReply` (around the bubble; `.Badge` / `.Counts`, `.Actions`, `.Bar` with `.Reactions` and `.More`, `.Quote`; `useSwipeReply()`): pull right to answer (56 px); hold 380 ms for reactions; the picked icon flies in an arc, lands with two hops, the message gives; same icon again removes it.
 
 ## Traps found in the mockup (iOS Safari)
 
@@ -147,4 +147,5 @@ export function reducesMotion(): boolean;
 - Open / close = spring that turns round at its current speed; arrow bends with the progress
 - Decided: name `LayeredCard`; stops anywhere by default (`isSettling` = low or full); slim `bar` at full
 - Wheel (user request): what a turn of the wheel does is fixed when it begins: a scrolled card scrolls, also when it arrives at rest; only a new turn at rest pulls; in front it lifts the card (`attachWheelPull` in cdk `gestures`)
-- Built: cdk `layered-card/`, ui `layered-card/`, examples `layered-card-{basic,balance,product}`. CSS names: `--layered-card-progress`, `-pull`, `-reveal`
+- Opened up 2026-12-26: `bar` and `Title` take functions, parts `Trigger` `Handle` `Label` `Arrow`, `level`, `indicator`, `useLayeredCard()`, `labels.show`; cdk part `[data-layer-trigger]`
+- Built: cdk `layered-card/`, ui `layered-card/`, examples `layered-card-{basic,balance,product,custom-title,custom-ring,custom-styles}`. CSS names: `--layered-card-progress`, `-pull`, `-reveal`

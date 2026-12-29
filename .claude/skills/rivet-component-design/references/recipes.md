@@ -91,6 +91,10 @@ Markup needs `touch-action: pan-y` for the first touch. ui starts it with `clien
 
 ## Traps everywhere
 
+- Right to left in our styles: `@variant rtl { … }`. A bare `:dir(rtl)` is turned into a list of languages by the build and does nothing on a page that only sets `dir`.
+- Page from the server, first change of a `<For>` list: its rows wake with the new data, so a row may be emptied before it is removed and a copy made then has no words. Copy the rows when the script attaches and use that for the first change. Counting children in a test hides this, read the text.
+- A shadow out of a variable needs a fallback (`shadow-[var(--x,0_0_#0000)]`): without one the whole `box-shadow` is lost, focus ring too.
+- A part kept inside its card has to watch its own size (`ResizeObserver`): words that swap change the width later, without a DOM change.
 - A CSS rule for `.part b` also catches the `<b>` slots of rolling digits: spaces vanish. Use child selectors around text that is split into pieces.
 - Text split into letters is announced letter by letter: real text stays, pieces are `aria-hidden` (`swapText` and `rollNumber` do this).
 - A new target written while an animation holds the old one shows for one frame: write the final style first, then animate without `fill`.
@@ -98,9 +102,18 @@ Markup needs `touch-action: pan-y` for the first touch. ui starts it with `clien
 - Several things reacting to one state each ask the time themselves and drift apart: one source, one clock.
 - Places of letters come from the page (`Range.getClientRects`), never from canvas `measureText`.
 - New words come while old ones still leave: remove all leaving ones first, or a third press piles them up. Leaving words keep the colour they had.
+- Place and colour of one part (switch, tab mark over text): `translate` and `background-color` as two transitions come apart by a picture in Safari, and with a fast start most of the way is done in it. Register one number with `@property`, give it the transition, compute both from it (`switch.css` `--switch-at`). Chrome does not show the fault: film the simulator.
+- `:hover` stays after a tap and `:active` outlives the finger by ~150 ms on a phone: both under `@media (hover: hover)`, the script says "pressed" on touch.
+- Safari paints one or two frames of the resting style before a motion that starts during a touch scroll: leave the parts at the start pose, write the end pose a few frames later
+- Two marks in one list (current and hover): hover lies behind, is never drawn on the current row, goes out on press and comes back when the current one has arrived
+- Words in the middle of a control: an odd line height (14 px × 1.5 = 21) leaves the text box on half a pixel and the browser rounds the letters down, up to 1 px low. `line-height: round(up, 1.5em, 2px)`; icon sizes that come from a ratio: `round(…, 2px)`. Measure the painted ink, not the box.
+- An icon inside something pressable gets `pointer-events: none`: given as a prop it is a new element after the first touch of a cold page, and Safari forgets a tap whose target is gone.
+- iOS draws the edge of a text selection itself, in the caret's hue without its alpha: transparent text that is selected shows a grey line. `::selection` and `clip-path` do not reach it; `text-indent: -2em` while something is selected does. Never on an empty field: its Paste menu goes away.
 - Fill and handle of a slider: one value, written in the same frame. A transition on only one of them trails.
 - What needs a title after a slide: title last. What acts on touch: when the finger lifts.
 - Matrix: 7 or more styles (own font, padding, border, radius, zoom, RTL), first and last picture of the motion against rest, pixel by pixel.
+- On a resumed page a `<For>` row that nothing wakes together with `attach()` comes to life later, at the first press on it, and writes its server style and attributes over what the script has set. Give the row one live binding that `attach()` changes (SplitBill: `data-in`).
+- A shadow a theme may set goes in as `@apply shadow-[var(--token,…)]`, not as plain `box-shadow`: the focus ring is a shadow too and the two have to stack.
 - A film script on a cold dev page: wait for the first reaction before trusting "nothing happened".
 - Drawing order in 3D is "who can hide whom", not distance of centres.
 
@@ -116,3 +129,4 @@ node .claude/skills/rivet-component-design/scripts/film.mjs <url or file> --stag
 - `--at 0,50,100,150,200,300,450` moments in ms, `--width 390`, `--theme both`, `--reduced`, `--wait 800` before the start.
 - `--turn 120:<action>`: a second action at 120 ms, for "interrupted halfway".
 - Rows are light and dark, columns are exact moments: timers, frames, CSS and browser animations all stand still for each picture. It prints page errors and frames per second one second after the end.
+- A part inside something that can be hidden never gets `visibility: visible`: it shows through its hidden parent. Clear the property (`""`) instead. Check: close it, change every option, ask each child `checkVisibility()` while things move.

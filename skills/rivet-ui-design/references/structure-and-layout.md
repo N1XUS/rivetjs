@@ -21,15 +21,17 @@ These are selection directions, not interchangeable APIs. Verify component expor
 
 ## Use the app shell's capabilities deliberately
 
-`@rivetjs/ui/app-layout` already composes a sidebar provider, sticky header, optional toolbar, main region, contextual aside and footer. Its `sidebar`, `navbar`, `aside`, `toolbar`, and `footer` slots take render functions `() => …` so their contents run inside the layout's providers. Do not recreate a shell's focus and mobile behavior from styled divs when this component fits.
+`@rivetjs/ui/app-layout` is the whole frame of an app. Its regions are its children, each optional: `Navbar`, `Sidebar`, `AppLayout.Toolbar`, `AppLayout.Page`, `AppLayout.Status`, `Aside`. They share one state and move as one piece. Do not recreate a shell's focus and mobile behavior from styled divs when this component fits.
 
-- Choose `sidebarCollapsible="icon"` only if icons/tooltips remain comprehensible; choose `"offcanvas"` when full labels are essential. Preserve useful navigation labels.
-- Use the aside for information about the current selection, not another global navigation tree. `asideMobile="sheet"` makes that information available on narrow screens; the default `"hidden"` requires another accessible path if the information is necessary.
-- `AppLayout.MenuToggle` is the mobile sidebar trigger; `Sidebar.Trigger` supports sidebar toggling. `AppLayout.AsideTrigger` controls the aside. Include the triggers that correspond to the panels you expose.
-- Use `sidebarResizable`/`asideResizable` when users benefit from varying the region widths. Set usable minimum sizes and verify keyboard resizing. Persist sizes with `resizableAutoSaveId` only when useful.
+- Choose `collapsible="icon"` only if icons remain comprehensible; choose `"offcanvas"` when full labels are essential. Preserve useful navigation labels.
+- `variant` sets the look (`plain`, `cards`, `inset`), `links="top"` puts the links of the menu into the bar. Keep one look for the whole app.
+- Use the aside for information about the current selection, not another global navigation tree. On phones it is a sheet; `<Aside phone="hidden">` requires another accessible path if the information is necessary.
+- `Sidebar.Trigger` opens the menu on every width, `Aside.Trigger` the aside; put both into the `Navbar`. A `Navbar` without an `AppLayout` has its own `Navbar.Trigger`.
+- A row of the menu does one thing: `Sidebar.MenuButton` goes to a page, `Sidebar.MenuTrigger` folds. A page that has pages below it is a `MenuButton` with a `Sidebar.MenuExpand` beside it.
+- Use `resizable` on `Sidebar` / `Aside` when users benefit from varying the widths. Set usable minimum sizes and verify keyboard resizing. `rememberedLayout(cookies)` in a loader (server) or `rememberedLayoutScript()` in `head.scripts` (static site) brings widths and open panels back.
 - `scrollMode="page"` is ordinary document scrolling with sticky chrome. `"content"` fixes the shell to the viewport and scrolls the main region. Select an intentional scroll owner; test how long lists, composers, toolbars and detail panels behave together.
 
-`AppLayout` renders the main landmark. Avoid nesting another `main` inside it. Its slots and providers also affect resumability; preserve their render-function form.
+`AppLayout.Page` renders the main landmark. Avoid nesting another `main` inside it.
 
 ## Responsive behavior is a task decision
 

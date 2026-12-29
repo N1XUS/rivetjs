@@ -30,21 +30,21 @@ Shared: `@rivetjs/cdk/day-axis` (hours of a time zone, time text), `reshaper` in
 
 ## SensorTile (cdk `sensor-tile`)
 
-- Props: `name`, `history` (points `{ at, value }[]` or `(at) => number | undefined`) or `events` (`{ from, to? }[]`, on / off sensor), `value?` (live, else end of the history), `now`, `span` 24 h, `range?` (scale), `comfort [low, high]`, `limits { value, side: "below" | "above", level: "warning" | "danger", text? }[]`, `note?`, `formatOptions` / `valueText`, `timeZone`, `alarm`, `onAlarmAction`, `onScrub`, `labels`.
+- Props: `name`, `history` (points `{ at, value }[]` or `(at) => number | undefined`) or `events` (`{ from, to? }[]`, on / off sensor), `value?` (live, else end of the history), `now`, `span` 24 h, `range?` (scale), `comfort [low, high]`, `limits { value, side: "below" | "above", level: "warning" | "danger", text? }[]`, `note?`, `formatOptions` / `valueText`, `timeZone`, `alarm`, `onAlarmAction`, `onScrub`, `labels`, `children` = pieces over ours, or a function = the tile from its parts (`Plot` `Hours` `Water` `Name` `Value` `Note` `Extra` `Action`, `useSensorTile`).
 - Curve: monotone through the points, sampled every 1/240 of the span, `undefined` = gap. Colour by height = one vertical gradient. Band behind it, full width of the tile.
 - On / off: 48 marks; a mark is as tall as the minutes it was on in that half hour (14 px + 1 px per minute).
 - At rest: value now, under it the worst value and its time, or "Fine all day". Reading: value and time at the finger, limit in words.
-- `.Group`: gives `now`, `span`, `timeZone`, one shared time (`createSensorTime`), and the alarm layout. Alone a tile reads alone and shows an alarm in its own box.
+- `.Group`: gives `now`, `span`, `timeZone`, one shared time (`createSensorTime`, told by `onScrub`), and the alarm layout. Alone a tile reads alone and shows an alarm in its own box.
 - `alarm { title, text?, kind?: "water" | "other", action?, isOver?, isAsked?, isUnanswered? }`. `onAlarmAction` promise: pending = asked, rejected = no answer. `isOver` = water sinks, button goes, tile stays until `alarm` is gone.
 
-DOM: `[data-sensor-group]` > `[data-sensor-tile]` > `[data-sensor-plot]` (`[data-sensor-line]`, `[data-sensor-window] > * > *`, `[data-sensor-marks] > i`, `[data-sensor-dot]`), `[data-sensor-name|value|note]`, `[data-sensor-pool] > [data-sensor-water]`, `input[type=range]`. Written by cdk: `data-reading`, `data-held`, `data-level`, `data-raised`, `data-lowering` (tile), `data-level` (note), `data-ahead` (mark).
+DOM: `[data-sensor-group]` > `[data-sensor-tile]` > `[data-sensor-plot]` (`[data-sensor-line]`, `[data-sensor-window] > * > *`, `[data-sensor-marks] > i`, `[data-sensor-dot]`), `[data-sensor-name|value|note|extra]`, `[data-sensor-value-text|note-text]` (where words are written), `[data-sensor-pool] > [data-sensor-water]`, `input[type=range][data-sensor-input]`. Written by cdk: `data-reading`, `data-held`, `data-level`, `data-raised`, `data-lowering` (tile), `data-level` (note), `data-ahead` (mark).
 
 ## DeviceTile (cdk `device-tile`)
 
-- Props: `name`, `icon`, `value` / `asked` / `isUnanswered`, `onChange(next)`, `status` (words: "82 W"), `progress` 0 to 1 (a job: fill = how far), `isFinished`, `isTimed` (ring), `isOpen` / `defaultOpen` / `onOpenChange`, `children` = the open part, `labels`.
+- Props: `name`, `icon`, `value` / `asked` / `isUnanswered`, `onChange(next)`, `status` (words: "82 W"), `progress` 0 to 1 (a job: fill = how far), `isFinished`, `isTimed` (ring), `isOpen` / `defaultOpen` / `onOpenChange`, `children` = the open part, or a function = the tile itself from its parts (`Icon` `Name` `Status` `Extra` `Switch` `OpenButton` `CloseButton` `Panel` `Detail`, `useDeviceTile`), `labels`.
 - Round button = `role="switch"`. Not our `Switch` / `CellSwitch`: those are a thumb on a track / a row; behaviour (one press = other value) is the same.
 - `.Group`: grid of two; an open tile lies over the group, the others step back and are `visibility: hidden`. The tile itself grows (one element, no copy): switch and focus survive.
-- `.History { values, labels }` bars grow from their base; `.Timer { options, value, onChange, children }` chips, press again = off.
+- `.History { values, labels }` bars grow from their base; `.Timer { label, options, value, onChange, children(minutes) }` chips (`.TimerOption`), press again = off.
 - `isFinished`: words, full fill, one hop of the icon. What to do after it (reminder) = words of the app in `.Timer`.
 
 ## EnergyFlow (cdk `energy-flow`)
@@ -57,7 +57,8 @@ DOM: `[data-sensor-group]` > `[data-sensor-tile]` > `[data-sensor-plot]` (`[data
 
 ## CameraTile (cdk `camera-tile`)
 
-- Props: `name`, `now`, `span` 24 h, `children` (video, canvas, image) or `src` + `alt`, `preview` (tiny picture, soft until the live one has come), `events { at, text?, box? }[]`, `motion?` (0 to 1, even steps), `at?`, `onSeek(at | null)` (every frame, `null` = live), `onSeekEnd(at | null)` (promise = picture on its way), `isLoading`, `cover: DeviceState<boolean>`, `coveredAt`, `onCoverChange`, `onTalkStart` (promise = line is made) / `onTalkEnd`, `talkLevel?()`, `isUnanswered`, `answeredAt`, `onRetry`, `timeZone`, `locale`, `labels`.
+- Props: `name`, `now`, `span` 24 h, `picture(state)` (video, canvas, image) or `src` + `alt`, `children` = the layout, `preview` (tiny picture, soft until the live one has come), `events { at, text?, box? }[]`, `motion?` (0 to 1, even steps), `at?`, `onSeek(at | null)` (every frame, `null` = live), `onSeekEnd(at | null)` (promise = picture on its way), `isLoading`, `cover: DeviceState<boolean>`, `coveredAt`, `onCoverChange`, `onTalkStart` (promise = line is made) / `onTalkEnd`, `talkLevel?()`, `isUnanswered`, `answeredAt`, `onRetry`, `timeZone`, `locale`, `labels`.
+- Parts: `View` (`Picture` `Overlay` (`Shade` `Tag` `Caption` `LiveButton` `RetryButton`) `Lid`) `Track` (`Thumbnail`) `Actions` (`TalkButton` `CoverButton`); `useCameraTile()`.
 - Events are stops of the drag; box = frame, picture leans in. Page Up / Page Down = event before / after.
 - Covered = what the camera said. Asked = pale lid, picture still there. Covered: picture + everything over it `visibility: hidden`, `inert`; uncovered: picture first, then the lid leaves.
 - Talk: hold (finger, Space, Enter), starts after 120 ms; shorter = "Keep holding". Bars = `talkLevel`; without it one slow wave ("line is open"), no invented voice.
@@ -65,14 +66,16 @@ DOM: `[data-sensor-group]` > `[data-sensor-tile]` > `[data-sensor-plot]` (`[data
 
 ## RuleSentence (cdk `rule-sentence`)
 
-- `parts (string | { slot, before?, after? })[]` = order of the language; `before` / `after` come and go with the value. `slots { id, label, value, options? { value, text }[], control?: () => Content, text?, noneText?, addLabel? }[]`, `onChange(slot, value | null)` (promise: pale, failure: old word back + "Not saved"), `isEnabled` / `onEnabledChange`, `next`, `runs { when, text, isFailed? }[]`, `onTry() → steps | Promise | AsyncIterable`, `labels`.
+- `parts (string | { slot, before?, after? })[]` = order of the language; `before` / `after` come and go with the value. `slots { id, label, value, options? { value, text }[], control?: ({ value, change, close }) => Content, text?, noneText?, addLabel? }[]`, `onChange(slot, value | null)` (promise: pale, failure: old word back + "Not saved"), `isEnabled` / `onEnabledChange`, `next`, `runs { when, text, isFailed? }[]`, `onTry() → steps | Promise | AsyncIterable`, `labels`.
+- Parts: `Header` (`Name` `Switch`) `Sentence` (`Runs` `Run`, `Options` `Option`) `Footer` (`Status` `TryButton`); `useRuleSentence()`. Words and slots = ours.
 - One change = one `update` (choice + closing): everything goes to its place at once. Same line slides, other line leaves and arrives.
 - Slot = button + listbox in place, own keys in the cdk module, not `ListBox`: the option element flies into the sentence, the list stands in the card (no overlay).
 - Whole sentence once for screen readers; loose words `aria-hidden`; `dir="auto"` on sentence, slots, options.
 
 ## TvRemote (cdk `tv-remote`)
 
-- `name`, power = `value` / `asked` / `isUnanswered` / `onPowerChange`, `onMove(direction, steps)`, `onSelect`, `onBack`, `onHome`, `onLean(x, y)`, `volume` / `onVolumeChange`, `isMuted` / `onMutedChange`, `isPlaying` / `onPlayPause`, `labels`, `children` = picture of the screen. No callback = no key; no `volume` = no bar.
+- `name`, power = `value` / `asked` / `isUnanswered` / `onPowerChange`, `onMove(direction, steps)`, `onSelect`, `onBack`, `onHome`, `onLean(x, y)`, `volume` / `onVolumeChange`, `isMuted` / `onMutedChange`, `isPlaying` / `onPlayPause`, `labels`. No callback = no key; no `volume` = no bar.
+- Children = the layout (default `Controls`, `Keys`, `Status`), the picture goes into `.Screen`; parts, `useTvRemote`, `useTvRemoteScreen` since 2026-12-26: `libs/ui/src/components/tv-remote/index.ts`.
 - `.Shelves { rows { title, items { id, title, src }[] }[], focused, defaultFocused, onFocusedChange, isOpen, defaultOpen, onOpenChange, progress }`, listens to the remote by context. OK opens, OK on an open one = play / pause; Down, Back, Escape close.
 - Pad: 54 / 46 px a step, quick swipe up to 3, lean before a step, tap = OK, arrows as buttons for people who cannot swipe. Sides stay in RTL, "next" follows the direction of the shelves.
 
@@ -84,6 +87,7 @@ DOM: `[data-sensor-group]` > `[data-sensor-tile]` > `[data-sensor-plot]` (`[data
 ## WateringZones (cdk `watering`)
 
 - Props: `zones { id, name, minutes, portion?, soak?, pressure?, flow? }[]`, `settings { gap, season (factor), pump? { stopAt, goAt, rest, full?, falls?, rises?, giveUpAfter? } }`, `startsAt`, `progress?` (app), `skip? { text, isRain? }`, `plan?`, `colors`, `maxMinutes` 30, `onZonesChange / End`, `onSettingsChange / End`, `onStart / onStop / onWaterAnyway` (promise = pale, failed = red), `timeZone`, `locale`, `labels`.
+- Parts (2026-12-26): `Stage` › `Map` › `MapZone`, `Settings` › `Setting`; `Sentence`; `Timeline` › `Zones` › `Zone` › `ZoneName` `ZoneLane` `ZoneValue`, `Pump` › `PumpName`, `Axis`; `Actions` › `StartButton` `SettingsButton`; `children` = the layout; `useWateringZones()`, `useWateringZone()`; props `limits`, `formatPressure`, `formatVolume`. Lanes keyed by the list of ids. Start button only with something to do.
 - Forecast = pure (`planWatering`): parts + soak, gap, minimum rest, hysteresis, dry well. No `pump` = no row, pauses by time.
 - Lanes 30 px, 44 px on `pointer: coarse`. Drag = minutes, press = settings of the zone in the place of the map, gear = season, pause, rest.
 

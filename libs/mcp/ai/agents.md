@@ -14,7 +14,7 @@ This app uses **Rivet**, a compiled, resumable JSX framework. It looks like Reac
    npx -y @rivetjs/mcp explain RV2001
    ```
 
-   Same tools as the Rivet MCP server (`search_docs`, `get_doc`, `get_component`, `list_components`, `check_code`, `explain_diagnostic`) when it is configured (section 10). Online: `https://rivetjs.severyn.pro/llms.txt` (framework), `https://ui.rivetjs.severyn.pro/llms.txt` (`@rivetjs/ui`), `https://cdk.rivetjs.severyn.pro/llms.txt` (headless `@rivetjs/cdk`); every page also has a `.md` form (`https://ui.rivetjs.severyn.pro/components/drawer.md`).
+   Same tools as the Rivet MCP server when it is configured (section 10). Online: `https://rivetjs.severyn.pro/llms.txt` (framework), `https://ui.rivetjs.severyn.pro/llms.txt` (`@rivetjs/ui`), `https://cdk.rivetjs.severyn.pro/llms.txt` (headless `@rivetjs/cdk`); every page also has a `.md` form (`https://ui.rivetjs.severyn.pro/components/drawer.md`).
 
 2. **Use the project skills** for their tasks (`.claude/skills/`, `.agents/skills/`): `rivet-add-route`, `rivet-add-ui-page`, `rivet-form-in-drawer`, `rivet-port-react-component`, `rivet-fix-resumability-error`, `rivet-ui-design`.
 3. **In an app with `@rivetjs/ui` (the `ui` starter), build UI from its components**: `Button`, `TextField` + `Input`, `Select`, `Modal` / `AlertDialog` / `Drawer`, `Table`, `Card`, `Switch`, `Tabs` … (section 8). Never hand-roll a dialog (`role="dialog"`, `<dialog>`), a select or a switch from raw HTML there.
@@ -347,12 +347,12 @@ const rows = signal([{ id: 1, name: "Ada" }]);
 | `npm run preview` | static, ui | serve `dist/client`                                                                |
 | `npm run check`   | all        | `rivet sync && rivet-check && tsgo`                                                |
 
-- `rivet sync` (`@rivetjs/router`) regenerates `.rivet/` (route types, editor manifest). `rivet-check` (`@rivetjs/language-core`): compiler + type-aware diagnostics of every `.tsx` (`--json`, `--quiet`, `--verbose`); exit 0 clean (warnings ok), 1 errors, 2 bad arguments.
+- `rivet sync` (`@rivetjs/router`) regenerates `.rivet/` (route types, editor manifest). `rivet-check` (`@rivetjs/language-core`): compiler + type-aware diagnostics of every `.tsx` (`--json`, `--quiet`); exit 0 clean (warnings ok), 1 errors.
 - Tests (optional): `rivetTest()` from `@rivetjs/testing/vite`; `render`, `fire`, `flush` from `@rivetjs/runtime/testing`.
 
 ## 10. RV diagnostics, MCP, docs
 
-- `RVnnnn`: 1xxx JSX / attributes, 2xxx resume, 3xxx imports / route modules, 4xxx i18n, 5xxx styles, 6xxx slots, 7xxx config, 9xxx internal. Compiler errors fail the build; warnings (RV2104, RV3101) do not. Vite prints `[RV1016] src/x.tsx:12:8: …`, `rivet-check` `file:line:col - error RV1016: …`. Every code: `npx -y @rivetjs/mcp explain RVnnnn` (meaning, fix, Avoid / Prefer) and `https://rivetjs.severyn.pro/errors/RVnnnn/`.
+- `RVnnnn`: 1xxx JSX / attributes, 2xxx resume, 3xxx imports / route modules, 4xxx i18n, 5xxx styles, 6xxx slots, 7xxx config, 9xxx internal. Compiler errors fail the build; warnings (RV2104, RV3101) do not. Every code: `npx -y @rivetjs/mcp explain RVnnnn` (meaning, fix, Avoid / Prefer) and `https://rivetjs.severyn.pro/errors/RVnnnn/`.
 - Common: RV1012 lowercase event · RV1016 handler reads state when bound (wrap in an arrow) · RV1101 unsafe attribute · RV2001 browser global in render · RV2103 `Date.now()` / `Math.random()` in render · RV2104 signal in a loop · RV2107 route data not encodable · RV3003 / RV3004 `For` namespace import / alias · RV3008 / RV3011 server-only code reached from browser code · RV5003 style string · RV7102 stale `.rivet/` (`rivet sync`).
 - MCP server (stdio, offline): `claude mcp add rivet -- npx -y @rivetjs/mcp`; Cursor / VS Code: `{ "mcpServers": { "rivet": { "command": "npx", "args": ["-y", "@rivetjs/mcp"] } } }` in `.cursor/mcp.json`. Loop: look up → write → `check_code` → fix → `npm run check`.
 - Editor: `@rivetjs/typescript-plugin` in `tsconfig.json` shows the same diagnostics + quick fixes. Portable skill bundles: the Rivet repository's `skills/` directory.

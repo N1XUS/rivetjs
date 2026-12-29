@@ -47,7 +47,7 @@ const failures = ["light", "dark"].flatMap((mode) =>
 // Review failures, adjust paired tokens/overrides, and re-audit before applying css.
 ```
 
-`themeVariables(theme, mode)` returns CSS variables for a style object. `RIVET_PRESET`, `CLASSIC_PRESET` and `THEME_PRESETS` (also the look presets `BRUTALIST_PRESET`, `GLASS_PRESET`, `MAUVE_PRESET`, which change radii, border widths, shadows and card backdrop too) are available starting points. To switch a subtree's whole look by one attribute, import `@rivetjs/ui/styles/themes/presets.css` and set `data-ui-preset="<id>"`. `auditContrast` evaluates the kit's listed pairs including hover/soft variants; custom text, controls, transparency and scoped themes still require checks on the actual screen.
+`themeVariables(theme, mode)` returns CSS variables for a style object. `RIVET_PRESET`, `CLASSIC_PRESET` and `THEME_PRESETS` (also the look presets `BRUTALIST_PRESET`, `GLASS_PRESET`, `MAUVE_PRESET`, `SOLID_PRESET`, which change radii, border widths, shadows and card backdrop too) are available starting points. To switch a subtree's whole look by one attribute, import `@rivetjs/ui/styles/themes/presets.css` and set `data-ui-preset="<id>"`. `auditContrast` evaluates the kit's listed pairs including hover/soft variants; custom text, controls, transparency and scoped themes still require checks on the actual screen.
 
 ## Rivet conventions that affect composition
 

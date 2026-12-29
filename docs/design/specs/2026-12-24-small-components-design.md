@@ -37,8 +37,8 @@ Status: mock approved 2026-12-24 ("awesome"); both slices built. Mock = referenc
 
 ## UndoBar
 
-- `UndoBar` (row) > `UndoBar.Content` ⊃ `UndoBar.Trigger`; the bar itself (ring, label, Undo) comes from props `label`, `undoLabel`.
-- Props: `isDeleted` (value / Signal / accessor), `onDeletedChange`, `duration` 5000 (`Infinity` = no clock), `onCommit: () => unknown`, `onUndo`, `errorLabel`, `announcement`.
+- `UndoBar` (row) > `UndoBar.Content` ⊃ `UndoBar.Trigger`; the bar is `UndoBar.Bar` ⊃ `Ring`, `Label`, `Undo`, `Commit` (own one: `bar={(bar) => …}`), words = `labels`.
+- Props: `isDeleted` (value / Signal / accessor), `onDeletedChange`, `duration` 5000 (`Infinity` = no clock), `onCommit: () => unknown`, `onUndo`, `labels.failed`, `announcement`.
 - States `idle → pending → gone`, `failed` = back with a reason.
 - Row surface folds into the pill (one clipped layer, 360 / 30; back 320 / 28); rows below glide 320 / 32. Interruptible at any moment.
 - Clock stops on mouse over, keyboard focus in the bar, hidden tab. Any number of rows at once, a clock each.
@@ -67,7 +67,7 @@ Status: mock approved 2026-12-24 ("awesome"); both slices built. Mock = referenc
 
 ## StoryViewer
 
-- `<StoryViewer stories>` draws all faces in a row; `children` = own layout with `StoryViewer.Trigger story="id"`; `[data-story-face]` in a trigger = the round part it opens from. `stories: { id, name, image, items: { src, alt, text, duration }[], isSeen }[]`, `renderItem(item, { isCurrent, isPaused })`, `onSeen(id)`, `onOpenChange(id | undefined)`.
+- `<StoryViewer stories>` draws all faces in a row; `children` = own layout with `StoryViewer.Trigger story="id"`; `[data-story-face]` in a trigger = the round part it opens from. `stories: { id, name, image, items: { src, alt, text, duration }[], isSeen }[]`, `renderItem(item: () => T, state)`, `onSeen(id)`, `onOpenChange(id | undefined)` (also when the next person comes). Since 2026-12-25 every region is a part (`Header` `Bars` `Who` `Caption` `Footer` `Controls` `Pause` `Close`, `Face` in a trigger), `renderPage` / `renderControls` for own layouts, `useStoryViewer()`, `openStory`, `labels`; order of people fixed at the opening, content live.
 - Way out of the face 260 / 28, back 260 / 31, pull 90 px or 600 px / s. Whole page of a person (bars, name, caption) follows the finger aside; 22 % or 400 px / s = next one; the one that gives way moves 34 %.
 - Tap right 70 % / left 30 % = next / back, finger down = stay, longer than 220 ms = look (labels off, no step). Keys: arrows, Space, Escape. Pause + close buttons always there (WCAG 2.2.2).
 - Clock 4.2 s; waits for loading, finger, motion, hidden tab, pause. `<video>` gives its own length. Reduced motion: no self advance.
@@ -76,7 +76,7 @@ Status: mock approved 2026-12-24 ("awesome"); both slices built. Mock = referenc
 
 ## Tour
 
-- `steps: { target, title, text }[]`, `isOpen`, `step` (value / Signal / accessor), `onStepChange`, `onEnd("done" | "closed")`, labels. One light with a soft hole, moved and scaled only (170 / 24), note follows (210 / 25).
+- `steps: { target, title, text?, children? }[]` (words, markup or a function that gets the tour), `isOpen`, `step` (value / Signal / accessor), `onStepChange`, `onEnd("done" | "closed")`, `labels`, `isAdvancingOutside`. Inside of the note = parts (`Tour.Step` … `Tour.Close`) + `useTour()`; other props go to the note. One light with the shape of the target (size + corners, 16 px larger, that much soft edge; 170 / 24), note follows (210 / 25).
 - Note = `role="dialog"`, focus stays on Next, back to who opened it. Close button in the note (a finger has no Escape). Arrows step, press beside the note = next.
 - Target out of sight: page scrolls while the light flies to where the target will be. Missing / hidden target is left out, also of the dots. Follows scroll + resize at once.
 - Dark theme: what is lit gets a little brighter, black on black would hide it.
@@ -94,6 +94,7 @@ Status: mock approved 2026-12-24 ("awesome"); both slices built. Mock = referenc
 
 - `.Main` + `.Stub`; pull from either corner, far corner = hinge (13°, 118 px), a tick each hole; under 62 % and 900 px / s snaps back 420 / 17. Loose part lies on the window: no box clips it, page does not get longer.
 - `onTear: () => Promise`: `waiting` / `used` / `failed` (stub returns, reason shown). Stamp lands after the promise, 200 ms after the tear at the earliest; spinner after 0.4 s. `isTorn` from the server = torn markup; set from outside = tears without `onTear`.
+- 2026-12-26: parts also `.Stamp`, `.Spinner`; `useTicketStub()` = `{ state, tear, reset }`; `onStateChange(state, error)`; words in `labels` (`used`, `waiting`, `failed`).
 - Stub is a button: Enter tears. A finger that rests 420 ms tears slowly (no pull needed, WCAG 2.5.7).
 
 ## Tests, checks

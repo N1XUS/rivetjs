@@ -25,7 +25,7 @@ Status: mock approved 2026-12-24; slices 1 + 2 built (see "State"). Mock = refer
 ## LightPad
 
 - `value: { tone, brightness? }`; tone = `{ kind: "white", kelvin }`, `{ kind: "color", color }`, `{ kind: "gradient", colors: [a, b, c] }`, plain data. No `brightness` = no slider.
-- Parts `Header` `Modes` `Field` `Presets` `Brightness`; no children = all five. One `ColorArea` for all kinds: 3 colours, `soloIndex` 1 unless gradient. White = hue channel 0 to 360 on `axis="x"`; colours turned by 90°, so red is in the middle.
+- Parts `Header` (`Title` `Label` `Status` `RetryButton`) `Modes` (`Mode`) `Field` `Presets` (`Preset`) `Brightness`; no children = all five; `useLightPad()`. Field, dots, colour planes = ours. `presets`, `kelvinRange` live. One `ColorArea` for all kinds: 3 colours, `soloIndex` 1 unless gradient. White = hue channel 0 to 360 on `axis="x"`; colours turned by 90°, so red is in the middle.
 - White scale even in 1 / K; drops into a ready white within 0.018 of the scale (finger only); key 0.02, Shift 0.1.
 - Dots 38 px / 27 px, line straight. Pale only when the answer takes > 250 ms. Kinds a lamp lacks: disabled, not hidden. Other kind starts from the present light (`toneAs`).
 - Full colour drawn at depth 0.81 (`LIGHT_DEPTH`), value stays the full colour.
@@ -37,7 +37,8 @@ Status: mock approved 2026-12-24; slices 1 + 2 built (see "State"). Mock = refer
 
 ## HomePlan
 
-- Props: `plan` (plain data: rooms, walls, windows, blinds, doors, lamps, furniture), `states` per device (contract above), `room` / `onRoomChange`, `view` flat / 3d, `colors` { card, floor, walls, furniture, light }, `daylight`, `roomText`, `onDevicePress`, `deviceText`, `hasControls`.
+- Props: `plan` (plain data: rooms, walls, windows, blinds, doors, lamps, furniture), `states` per device (contract above), `room` / `onRoomChange`, `view` flat / 3d, `colors` { card, floor, walls, furniture, light }, `daylight`, `roomText`, `onDevicePress`, `deviceText`, `hasControls`, `formatPercent`. `plan` live: controller `setPlan`, turn / view / room stay by id.
+- Parts (no children = ours): `Rooms` `Room` `RoomTag` `Devices` `Device` `Marker { at, height }` `Overlay` `BackButton` `Controls` `TurnButton` `ViewSwitch`; `useHomePlan()`.
 - Canvas, no engine; server sends flat SVG + real buttons in place; canvas attaches when visible and starts with the same picture; 0 frames at rest, off screen, hidden tab. All other colours derived from five; light / dark follows the card, words on the floor follow the floor.
 - Light: shape per lamp from rays to wall ends, several points per lamp = soft edges, cropped to its reach, computed once. Sun through windows, shorter the lower the blind.
 - Turn: finger from the first pixel, momentum, button ± 90°, arrow keys ± 30°; vertical swipe scrolls. Escape = back, focus returns to the room button. Devices are buttons only in the open room.

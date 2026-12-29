@@ -13,7 +13,7 @@
 ## Statuses
 
 - `idle` → `pending` → `done` → `card` (or `idle`), `failed` from a rejected promise. Any order, any moment, from place and speed.
-- `failed`: red, `failedLabel`, two short nudges, reason under or beside the button; a press starts again.
+- `failed`: red, `labels.failed`, two short nudges, reason under or beside the button; a press starts again.
 - Times: mock numbers; literals live in `libs/cdk/morph-button/attach.ts`. Tick 450 ms after the answer (`bar`), card 950 ms later; `word` back to idle 1700 ms after the line left its circle.
 - Unknown progress: the piece enters at the start of the bar with every wait (its animation runs in `pending` only). Answer: it grows to the whole bar from where it is seen; failure: it stops there; a number arrives: it goes to that share. 170 ms. Its place is read before the new status is set.
 - Waits stand in the first keyframe (Safari starts nothing with `delay` while script runs); the loader is hidden while it waits.

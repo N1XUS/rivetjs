@@ -84,6 +84,27 @@ One writer per cell. cdk moves wrappers; it writes text only into an element tha
 
 **What we shipped stays**: opening a component up does not change its default markup, look or motion. Compare before and after.
 
+## Files and comments
+
+Somebody who opens the folder for the first time finds the place to change in a minute. Model: `libs/cdk/promo-code` + `libs/ui/src/components/promo-code`.
+
+- **One file per job**, named after it. cdk: `types.ts`, `attach.ts` (the states and nothing else), one `create<Thing>()` module per thing that moves or speaks, `<thing>-events.ts` (events → named actions), `parts.ts`. ui: `root.tsx`, one file per group of parts, `context.ts`, `labels.ts`, `index.ts` with exports only.
+- **Sizes that ask for a cut**: file over 300 lines, function over 60 (component 90), more than 6 `let` shared by one closure. `attach<Name>` itself is only wiring and short named functions.
+- **Little to hold in the head at once** (user rule 2026-12-27): cognitive complexity of a function ≤ 15 (one point per branch or loop, one more per level of nesting), ≤ 4 parameters (more = one named object), early return instead of nesting, no nested ternary, a long condition gets a name (`hasMovedOn`), a boolean parameter that switches behaviour becomes two functions. State that changes together lives in one object, not in five `let`.
+- **Smells to look for while cutting**: the same block twice, a helper that already exists, a flag nobody reads, state that could be worked out from other state, a value copied by hand from css, a listener / timer / observer without an end, a function that does what its name does not say.
+- **Bottlenecks to look for**: measuring (`getBoundingClientRect`, `getComputedStyle`, `querySelector`) per frame, per pointer move or per row (measure once at the press); reading layout between two writes; work for every row when one changed; an effect that reads more signals than it needs; a listener that is always on although it matters only while dragging. Fix one only with a number before and after.
+- **Shared small things, never a copy** (35 components had one): `libs/ui/src/utils/given.ts` for a prop that is a value, an accessor or a two-way Signal (`Given`, `readGiven`, `storeGiven`, `writeGiven`), `libs/ui/src/utils/part-props.ts` for the props of parts (`ElementProps`, `PartProps`, `PartChildren`, `StyleProp`).
+- **Events stay on the element, never in a spread object** (measured 2026-12-27, user ruling): a spread compiles to `_spread`, which rebuilds the object when a live attribute changes, and the server no longer knows at build time which events the element listens to. The same loss with `onClick={events.click}` and with an imported function. Two forms keep it: an arrow with one call, `onClick={(event) => events.click(event)}`, and a function declared in the component. With 5 or more events every handler is one of these two; the code behind them lives in `<thing>-events.ts`.
+- **Listeners go through Rivet** (user rule 2026-12-29): an event of our own element is an `on…` in its JSX; `window`, `document`, a media query or an option like `passive` is `clientEvent` from `@rivetjs/runtime/dom`, in a component, a `use…` function or a `clientEffect` of a `.tsx` file. It batches, ends with its owner and stays quiet afterwards; `standalone: false` when it must not wake a page by itself. `addEventListener` is left to `attach<Name>` controllers and `.ts` modules, always with its removal in `destroy` or a `signal`: a date picker that left the page open kept a key listener on `window` for good.
+- **Order**: public first, helpers below, in the order they are called. An action reads as a list of named steps.
+- **Names say the thing**: `giveUp`, `hasMovedOn`, `SHORTEST_CHECK`. No `look`, `go`, `come`, `settleAt`; no nested ternaries.
+- **Typedoc on every interface, type, class, each of their members, and every named function**, internal ones too (user rule 2026-12-26). At least 5 words: what it is, and what it is for or when to use it. `/** Keeps people from opening, asking and removing. */`, not `/** Disabled state. */`. `@default` comes on top of the words.
+- **Any other comment says why, in one line.** What the code does is said by its names. Markup and invariants live in `CLAUDE.md`, history in the spec, never in a file header.
+- **Lines of 110**: `libs/ui/src/components/**` has it already; a cdk folder goes to `overrides` in `.prettierrc.json`, then format it.
+- **Cutting a ui file can change the order of stylesheets.** A slot class on another ui component (`<Button class={SLOTS.x()}>`) that ties with it may lose afterwards (seen: rows 40 px instead of 32). Import the other sheet first in `<name>.styles.ts` (TW-121 in `libs/ui/styles/TWEAKS.md`), add the pair to `COMPOSED` in `styles-split.test.ts`, compare sizes on a production page.
+- **Check**: `node .claude/skills/rivet-component-architecture/scripts/readable.mjs <folder…>` finds nothing (`--summary` for one line per folder).
+- **Cutting an older one**: tests stay untouched and green, old and new build compared in every state (boxes, text, pixels), bytes before and after in the hand-back.
+
 ## Audit
 
 Kind first, then the uses sheet from the current code: for each use write the TSX or the line that stops it. One section per component:
