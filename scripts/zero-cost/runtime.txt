@@ -2,9 +2,9 @@
 @rivetjs/reactivity/debug c3f8ae6408b5 9790
 @rivetjs/reactivity/track ce983b5ae9df 1943
 @rivetjs/reactivity/store 56a1eb11fac0 10757
-@rivetjs/runtime/server 73912167cc05 55591
-@rivetjs/runtime/dom f9a9fb666259 53134
-@rivetjs/runtime/dom [resumed] 6323eaeeddd9 55349
+@rivetjs/runtime/server 2845c4cd3d93 56288
+@rivetjs/runtime/dom d5d34cae4798 53172
+@rivetjs/runtime/dom [resumed] bc03061a2b3d 55582
 @rivetjs/runtime/dev 488ee5df3c18 28
 @rivetjs/runtime/dev/a11y d97d8ae8584b 128
 @rivetjs/runtime/jsx-runtime 25ccf3645071 176
@@ -12,14 +12,14 @@
 @rivetjs/runtime/async 82848baeb0de 866
 @rivetjs/runtime/lazy 3c11119c2312 697
 @rivetjs/runtime/router 1aecdd16db12 2816
-@rivetjs/runtime/router/dom c110fc2013f2 19487
-@rivetjs/runtime/router/dom [resumed] 40c4847f2754 19944
+@rivetjs/runtime/router/dom c51227341732 19489
+@rivetjs/runtime/router/dom [resumed] 083486490dbb 20111
 @rivetjs/runtime/router/server b6a7c29b69b9 8411
-@rivetjs/runtime/server-resume e74292b321c0 61942
-@rivetjs/runtime/server-resume [domData] 53c0f9033e63 68035
+@rivetjs/runtime/server-resume 4742efa87b81 62512
+@rivetjs/runtime/server-resume [domData] 2acfc87ec6e2 68605
 @rivetjs/runtime/server-shell b981b4e6d5e7 40041
-@rivetjs/runtime/server-derived 1edace657757 88729
-@rivetjs/runtime/server-derived [domData] d92c876b49f8 94822
+@rivetjs/runtime/server-derived 1b02213014e2 89351
+@rivetjs/runtime/server-derived [domData] c1bf896e209d 95444
 @rivetjs/runtime/derived-eager 5a4e71203299 235
 @rivetjs/runtime/server-derived-reactivity 7812b37624a5 49523
 @rivetjs/runtime/server-derived-store 3aaa2deff6b4 43202
@@ -27,13 +27,14 @@
 @rivetjs/runtime/server-cache 0159f6d807cb 33180
 @rivetjs/runtime/server-incr b952d6f99211 36219
 @rivetjs/runtime/props a3acab96aa38 10188
+@rivetjs/runtime/dom-events 7a876b67df7b 6417
 @rivetjs/runtime/dom-derived b19ec9098e95 5897
-@rivetjs/runtime/dom-derived-runtime 7d659aa6adc9 68337
-@rivetjs/runtime/dom-derived-runtime [resumed] 4811b018754e 69111
-@rivetjs/runtime/dom-derived-runtime [domData] f1122333ddc5 69459
-@rivetjs/runtime/dom-lite 85d7023638cc 11430
-@rivetjs/runtime/dom-lite [resumed] b69d4da4a9a9 11430
-@rivetjs/runtime/dom-lite [domData] 6c4452c5f8ee 11430
+@rivetjs/runtime/dom-derived-runtime 9a0dee8d836f 68570
+@rivetjs/runtime/dom-derived-runtime [resumed] 3d31626af4f9 69512
+@rivetjs/runtime/dom-derived-runtime [domData] f4db53094a64 69860
+@rivetjs/runtime/dom-lite 118107d064d4 11430
+@rivetjs/runtime/dom-lite [resumed] 1fd60b5e4a5e 11430
+@rivetjs/runtime/dom-lite [domData] 3147f8031dfd 11430
 @rivetjs/runtime/derived-reactivity 3d940e1d91da 16597
 @rivetjs/runtime/node f3bb20f5e13d 5766
 @rivetjs/runtime/hot 80f5d2b0285d 8631
@@ -51,7 +52,7 @@
 @rivetjs/runtime/comptime-tv 173c879dea33 1334
 @rivetjs/runtime/id 3257db8e60b7 3027
 @rivetjs/runtime/image-plan 8841c4126b06 1813
-@rivetjs/runtime/testing f63f037f060b 15549
-@rivetjs/runtime/testing [resumed] 9dfdd58341c8 15881
+@rivetjs/runtime/testing 6fe0a4470809 15551
+@rivetjs/runtime/testing [resumed] eee8a2a56685 16048
 @rivetjs/runtime/testing/server f84e73e87e04 22286
 @rivetjs/runtime/testing/register 94505a670898 1672
