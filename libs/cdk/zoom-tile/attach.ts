@@ -38,6 +38,8 @@ const TWICE = 320;
 const TAP = 10;
 /** The click of a tap comes this soon after it, at the latest. */
 const CLICK_AFTER = 500;
+/** So long after it opened, in ms, a scroll is still the one that brought the tile into view: the focus came with the same keys. */
+const OPENING = 150;
 /** The wheel has no end; it is over after so many milliseconds without one. */
 const WHEEL_REST = 180;
 /** Pull the big one this far and it goes back. */
@@ -85,6 +87,7 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
   const written = content.getAttribute("style");
   /** It stays big. */
   let isOpen = false;
+  let openedAt = -Infinity;
   let isNear = false;
   /** Fingers on it, and where they and the content were when the last one came or went. */
   const fingers = new Map<number, Spot>();
@@ -252,6 +255,7 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
     lift();
     follow(true);
     setOpen(true);
+    openedAt = performance.now();
     setNear(true);
     dim(0.85, 260);
     flyTo(bigPose(place, { width: page.documentElement.clientWidth, height: view.innerHeight }, BIGGEST), { stiffness: 240, damping: 26 });
@@ -390,7 +394,7 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
     if (start) return;
     if (!isOpen) follow(false);
     // The event of a scroll that ended before it opened comes late: the tile is still where it was.
-    else if (hasMoved()) goHome();
+    else if (hasMoved() && performance.now() - openedAt > OPENING) goHome();
   };
   const onLeave = (event: Event): void => {
     if (isOpen && !(event.type === "blur" && isOverlay((event as FocusEvent).relatedTarget))) goHome();

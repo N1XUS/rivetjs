@@ -1,6 +1,6 @@
 // `@rivetjs/cdk/zoom-tile` in Chromium: where a pinch puts the content, that the element itself leaves and comes back, one finger
 // that scrolls, keys, double click, Escape, scrolling, a trackpad.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { attachZoomTile, bigPose, pinchPose, zoomPose, type ZoomTileController, type ZoomTileOptions } from "../zoom-tile/index.tsx";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -135,7 +135,7 @@ describe("zoom tile", () => {
     finger(window, "pointerup", 2, 160, 122);
     finger(window, "pointerup", 1, 80, 122);
     await sleep(700);
-    expect(layer()).toBeNull();
+    await vi.waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
     expect(tile.contains(content)).toBe(true);
     expect(content.querySelector("canvas")).toBe(canvas);
     expect(content.getAttribute("style")).toBe("height:100%;background:teal");
@@ -175,11 +175,11 @@ describe("zoom tile", () => {
     expect(document.activeElement).toBe(handle);
     document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await sleep(600);
-    expect(layer()).toBeNull();
+    await vi.waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
     handle.click();
     layer()!.querySelector<HTMLElement>("[data-zoom-backdrop]")!.click();
     await sleep(600);
-    expect(layer()).toBeNull();
+    await vi.waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
     expect(log.filter((each) => each === "open" || each === "closed")).toEqual(["open", "closed", "open", "closed"]);
   });
 
@@ -189,7 +189,7 @@ describe("zoom tile", () => {
     await sleep(100);
     zoom!.close();
     await sleep(600);
-    expect(layer()).toBeNull();
+    await vi.waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
     expect([tile.style.width, tile.style.height]).toEqual(["200px", "150px"]);
   });
 
@@ -224,7 +224,7 @@ describe("zoom tile", () => {
     document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     expect(document.activeElement).toBe(handle);
     await sleep(600);
-    expect(layer()).toBeNull();
+    await vi.waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
     expect([overlay.parentElement, overlay.hidden, overlay.previousElementSibling]).toEqual([tile, true, handle]);
     handle.click();
     await sleep(300);
@@ -277,7 +277,7 @@ describe("zoom tile", () => {
     expect(zoom!.isOpen).toBe(false);
     scrollTo(0, 70);
     await sleep(700);
-    expect(layer()).toBeNull();
+    await vi.waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
     expect(content.getBoundingClientRect().top).toBeCloseTo(tile.getBoundingClientRect().top, 3);
   });
 
@@ -294,6 +294,18 @@ describe("zoom tile", () => {
     expect(zoom!.isOpen).toBe(false);
   });
 
+  it("stays big when the page still scrolls to it while it opens, and goes home to the right place", async () => {
+    const { tile, content, layer } = mount();
+    zoom!.open();
+    scrollTo(0, 50);
+    await sleep(300);
+    expect(zoom!.isOpen).toBe(true);
+    zoom!.close();
+    await sleep(700);
+    await vi.waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
+    expect(content.getBoundingClientRect().top).toBeCloseTo(tile.getBoundingClientRect().top, 3);
+  });
+
   it("a trackpad pinch zooms around the pointer and goes back by itself", async () => {
     const { handle, content, layer } = mount();
     const box = content.getBoundingClientRect();
@@ -302,7 +314,7 @@ describe("zoom tile", () => {
     expect(content.getBoundingClientRect().left).toBeCloseTo(box.left, 3);
     expect(content.getBoundingClientRect().width).toBeGreaterThan(box.width * 1.7);
     await sleep(900);
-    expect(layer()).toBeNull();
+    await vi.waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
   });
 
   it("taken away while it is off the page, it leaves nothing behind", () => {

@@ -103,5 +103,5 @@ The content is moved, not copied: a canvas keeps its drawing and a chart its sta
 ## Accessibility
 
 - The handle is a button; Enter and Space are a `click` without a pointer and open at once.
-- While it is big, Escape, a press on the backdrop, scrolling and leaving the handle with Tab bring it back. With an overlay, Tab goes round between the handle and its controls.
+- While it is big, Escape, a press on the backdrop, scrolling and leaving the handle with Tab bring it back. A scroll within 150 ms of opening does not: it is the one that brought the tile into view. With an overlay, Tab goes round between the handle and its controls.
 - With reduced motion it is there or back without flying.
