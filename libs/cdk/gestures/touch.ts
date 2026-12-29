@@ -72,6 +72,27 @@ export const isEditable = (target: EventTarget | null): boolean =>
     "input:not([type=button], [type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable=false]), [data-no-drag]",
   ) !== null;
 
+const CONTROL =
+  "a, button, input, select, textarea, label, summary, [contenteditable]:not([contenteditable=false]), [data-no-drag], " +
+  "[role=button], [role=link], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=tab], [role=option], [role=menuitem]";
+
+/**
+ * The control inside `within` that an event is for, or `null`. `within` itself does not count, nor does what stands around it. Content
+ * of an app keeps its presses this way: a gesture that covers an area starts only where there is no control.
+ */
+export function controlIn(target: EventTarget | null, within: Element): Element | null {
+  const control = target instanceof Element ? target.closest(CONTROL) : null;
+  return control && control !== within && within.contains(control) ? control : null;
+}
+
+/** Whether an element needs the arrow keys itself: a text field, a slider, a list. Keys heard further out leave them alone. */
+export const usesArrows = (target: EventTarget | null): boolean =>
+  target instanceof Element &&
+  target.closest(
+    "input:not([type=button], [type=checkbox], [type=submit], [type=reset]), textarea, select, [contenteditable]:not([contenteditable=false]), " +
+      "[role=slider], [role=spinbutton], [role=radio], [role=tab], [role=option], [role=menuitem], [role=listbox], [role=combobox], [role=textbox]",
+  ) !== null;
+
 /** A gesture attached to an element. */
 export interface Gesture {
   /**

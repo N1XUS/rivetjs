@@ -9,6 +9,13 @@ const EVENTS = [
   { at: NOW - 6 * HOUR, text: "The post" },
 ];
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const until = async (condition: () => unknown) => {
+  const end = performance.now() + 4000;
+  while (!condition()) {
+    if (performance.now() > end) throw new Error(`not in time: ${condition}`);
+    await sleep(5);
+  }
+};
 let host: HTMLElement | undefined;
 let detach: (() => void) | undefined;
 afterEach(() => {
@@ -31,9 +38,9 @@ function mount(more: Partial<CameraTileOptions> = {}) {
     button{width:100px;height:48px}
   </style><div data-camera-tile>
     <div data-camera-view><div data-camera-picture><b>picture</b><span data-camera-frame></span></div>
-      <div data-camera-cover-hides><span data-camera-tag>Live</span><span data-camera-caption></span></div>
+      <div data-camera-cover-hides><span data-camera-tag>Live</span><span data-camera-caption data-camera-caption-text></span></div>
       <div data-camera-lid style="visibility:hidden"></div></div>
-    <div data-camera-track><span data-camera-marks>${marks.map(() => "<i></i>").join("")}</span><span data-camera-needle></span><input type="range" min="0" max="96" value="96"></div>
+    <div data-camera-track><span data-camera-marks>${marks.map(() => "<i></i>").join("")}</span><span data-camera-needle></span><input data-camera-input type="range" min="0" max="96" value="96"></div>
     <button data-camera-talk><span data-camera-bars>${"<i></i>".repeat(20)}</span></button><button data-camera-cover></button></div>`;
   document.body.append(host);
   const root = host.querySelector<HTMLElement>("[data-camera-tile]")!;
@@ -140,6 +147,24 @@ describe("camera tile", () => {
     expect(root.hasAttribute("data-away")).toBe(false);
   });
 
+  it("an arrow key leaves live, and an event of a moment ago can be reached", async () => {
+    const { tile, options, part, key, input } = mount({ events: [{ at: NOW - 0.1 * HOUR, text: "The bell" }] });
+    key(input, "PageDown");
+    await sleep(700);
+    expect(part("caption").textContent).toBe("The bell");
+    key(input, "End");
+    options.events = [];
+    tile.refresh();
+    input.stepDown();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await sleep(700);
+    expect(part("tag").textContent).toBe("0.3");
+    input.stepUp();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await sleep(700);
+    expect(part("tag").textContent).toBe("Live");
+  });
+
   it("let go near the end it is live again, once", async () => {
     const { root, part, drag, seen } = mount();
     await drag(part("track"), 200, 150);
@@ -228,6 +253,19 @@ describe("camera tile", () => {
     expect(root.hasAttribute("data-away")).toBe(false);
   });
 
+  it.each(["disabled", "aria-disabled"])("a button to talk that is off (%s) opens no microphone, with a finger or a key", async (off) => {
+    const { part, fire, key, seen } = mount();
+    const talk = part("talk");
+    talk.setAttribute(off, "true");
+    fire(talk, "pointerdown", 30);
+    await sleep(400);
+    fire(talk, "pointerup", 30);
+    key(talk, " ");
+    await sleep(400);
+    key(talk, " ", "keyup");
+    expect(seen.talk).toEqual([]);
+  });
+
   it("under a finger the words change in place: no node is made", async () => {
     const { part, drag } = mount();
     const node = part("tag").firstChild;
@@ -251,5 +289,66 @@ describe("camera tile", () => {
     watch.disconnect();
     expect(made).toEqual([]);
     expect(node?.nodeType).toBe(3);
+  });
+
+  it("finds parts that come later, and works without those that go", async () => {
+    const { root, tile, part, seen, drag, key } = mount();
+    const track = part("track");
+    const next = track.cloneNode(true) as HTMLElement;
+    track.replaceWith(next);
+    part("tag").remove();
+    await drag(next, 200, 140);
+    await until(() => seen.end.length === 1);
+    expect(part("needle").style.transform).not.toBe("");
+    expect(next.querySelector("input")!.value).not.toBe("96");
+    const talk = part("talk");
+    const other = talk.cloneNode(true) as HTMLElement;
+    talk.replaceWith(other);
+    key(other, " ");
+    key(other, " ", "keyup");
+    expect(seen.talk).toEqual(["start", "stop"]);
+    next.remove();
+    await drag(part("view"), 200, 140);
+    expect(root.hasAttribute("data-held")).toBe(false);
+    tile.refresh();
+  });
+
+  it("tells what is seen, also what the app did, and goes to a moment without taking the focus", async () => {
+    const views: string[] = [];
+    const { tile, options, input, seen } = mount({
+      onView: ({ at, event }) => views.push(`${at === null ? "live" : ((NOW - at) / HOUR).toFixed(0)} ${event?.text ?? ""}`),
+    });
+    tile.seek(EVENTS[1]!.at);
+    await until(() => seen.end.length === 1);
+    expect(seen.end).toEqual([EVENTS[1]!.at]);
+    expect(views.at(-1)).toBe("6 The post");
+    options.at = EVENTS[0]!.at;
+    tile.refresh();
+    await until(() => views.at(-1) === "12 A fox");
+    tile.seek(null);
+    expect(views.at(-1)).toBe("live ");
+    expect(seen.end).toEqual([EVENTS[1]!.at, null]);
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it("the thumbnail stands over the needle and never past an end", async () => {
+    const { tile, part, seen } = mount();
+    const track = part("track");
+    track.style.containerType = "inline-size";
+    track.insertAdjacentHTML("beforeend", '<div data-camera-thumbnail style="position:absolute;left:0;width:60px;height:20px"></div>');
+    const middle = () => {
+      const [box, line] = [part("thumbnail").getBoundingClientRect(), track.getBoundingClientRect()];
+      return Math.round(box.left + box.width / 2 - line.left);
+    };
+    for (const [share, x] of [
+      [0.5, 120],
+      [0.02, 30],
+      [0.97, 210],
+    ] as const) {
+      seen.end.length = 0;
+      tile.seek(NOW - (1 - share) * 24 * HOUR);
+      await until(() => seen.end.length === 1);
+      expect(Math.abs(middle() - x)).toBeLessThanOrEqual(1);
+    }
   });
 });

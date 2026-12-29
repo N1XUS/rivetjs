@@ -94,6 +94,22 @@ async function pull(frame: HTMLElement, dx: number, dy: number, wait = 12) {
 const press = (name: string) => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
 
 describe("story viewer", () => {
+  it("closes with Escape under a finger that pulls, and the finger changes nothing any more", async () => {
+    const { frame, layer, log } = mount(LONG);
+    const mover = layer.querySelector("[data-story-mover]")!;
+    viewer!.open(1);
+    await sleep(900);
+    const lift = await pull(frame, 0, 60);
+    press("Escape");
+    const top = mover.getBoundingClientRect().top;
+    send(window, "pointermove", 200, 500);
+    expect(Math.abs(mover.getBoundingClientRect().top - top)).toBeLessThan(20);
+    lift();
+    await sleep(900);
+    expect(log.filter((each) => each === "close")).toHaveLength(1);
+    expect(log.filter((each) => each === "closed")).toHaveLength(1);
+  });
+
   it.each([
     ["as wide as the window", ""],
     ["in the middle of a wide window", "left:auto;right:20px;width:150px;top:40px;bottom:30px"],
@@ -239,6 +255,21 @@ describe("story viewer", () => {
     expect(log.at(-1)).toBe("closed");
   });
 
+  it("dragged aside while it springs back from a pull, it still gets back to its place", async () => {
+    const { frame } = mount(LONG);
+    viewer!.open(0);
+    await sleep(900);
+    const { top, width } = frame.getBoundingClientRect();
+    (await pull(frame, 0, 70))();
+    await sleep(30);
+    expect(frame.getBoundingClientRect().top - top).toBeGreaterThan(15);
+    (await pull(frame, 30, 0, 4))();
+    await sleep(900);
+    expect(viewer!.isOpen).toBe(true);
+    const rest = frame.getBoundingClientRect();
+    expect([rest.top, rest.width]).toEqual([top, width]);
+  });
+
   // Let go after the next person has come, and before.
   it.each([true, false])("pulled down while the next person comes, it goes back into the face of that one (there: %s)", async (isThere) => {
     const { frame, pages, log, face } = mount(LONG);
@@ -267,6 +298,64 @@ describe("story viewer", () => {
     await sleep(900);
     expect(viewer!.isOpen).toBe(true);
     expect(log).not.toContain("closed");
+  });
+
+  it("the clock stands while somebody types, arrows and space stay in the field, and a tap beside it only leaves it", async () => {
+    const { frame, pages, log } = mount();
+    viewer!.open(0);
+    await sleep(100);
+    pages.querySelector("[data-story-labels]")!.insertAdjacentHTML("beforeend", `<input id="reply">`);
+    const field = host!.querySelector<HTMLInputElement>("#reply")!;
+    field.focus();
+    await sleep(700);
+    press("ArrowRight");
+    press(" ");
+    expect(log).toEqual(["0.0"]);
+    expect(viewer!.isPaused).toBe(false);
+    await tap(frame, 0.8);
+    expect(log).toEqual(["0.0"]);
+    expect(document.activeElement).toBe(frame);
+    await sleep(500);
+    expect(log).toEqual(["0.0", "0.1"]);
+  });
+
+  it("a field that goes with its picture does not hold the clock", async () => {
+    const { pages, log } = mount();
+    viewer!.open(0);
+    const labels = pages.querySelector("[data-story-labels]")!;
+    labels.insertAdjacentHTML("beforeend", `<input id="reply">`);
+    host!.querySelector<HTMLInputElement>("#reply")!.focus();
+    host!.querySelector("#reply")!.remove();
+    viewer!.step(1);
+    await sleep(1100);
+    expect(log.slice(0, 3)).toEqual(["0.0", "0.1", "seen 0"]);
+  });
+
+  it("goes on without bars", async () => {
+    const { pages, log } = mount();
+    viewer!.open(1);
+    for (const bar of pages.querySelectorAll("[data-story-bar]")) bar.remove();
+    await sleep(1100);
+    expect(log.slice(0, 2)).toEqual(["1.0", "seen 1"]);
+  });
+
+  it("asked for another person while it is open, it goes to that one", async () => {
+    const { log } = mount(LONG);
+    viewer!.open(0);
+    await sleep(400);
+    viewer!.open(2);
+    await sleep(900);
+    expect(viewer!.place).toEqual({ story: 2, item: 0 });
+    expect(log).toEqual(["0.0", "seen 0", "2.0"]);
+  });
+
+  it("opened without a face it gives the focus back to what had it", async () => {
+    const { face } = mount({ ...LONG, faceOf: () => undefined });
+    face(2).focus();
+    viewer!.open(0);
+    await sleep(100);
+    press("Escape");
+    expect(document.activeElement).toBe(face(2));
   });
 
   it("quick presses do not get lost between two people", async () => {

@@ -29,7 +29,7 @@ function mount(options: Partial<PriceRangeOptions> = {}, dir = "ltr", late: Part
 <svg data-price-base ${svg}>${picture}</svg><svg data-price-lit ${svg}>${picture}</svg>
 <svg data-price-dots><path data-price-out></path><path data-price-in></path></svg></div>
 <div data-price-fill style="position:absolute;inset:auto 0 0;height:20px"></div>
-${["from", "to"].map((end) => `<div data-price-handle="${end}" style="position:absolute;bottom:0;left:${INSET - 22}px;width:44px;height:44px"><input type="range" min="0" max="20000" step="1" value="${end === "from" ? 0 : 20000}"></div>`).join("")}
+${["from", "to"].map((end) => `<div data-price-handle="${end}" style="position:absolute;bottom:0;left:${INSET - 22}px;width:44px;height:44px"><input data-price-input type="range" min="0" max="20000" step="1" value="${end === "from" ? 0 : 20000}"></div>`).join("")}
 </div><button type="button" data-price-show></button><div role="status" data-price-status></div>
 <input type="hidden" data-price-value="from"><input type="hidden" data-price-value="to"></div></form>`;
   document.body.append(host);
@@ -413,5 +413,70 @@ describe("an app that was faster than the code", () => {
     const other = mount({}, "ltr", { values: [500, 600, 700] }, PLACED);
     expect(other.range.count).toBe(3);
     return sleep(700).then(() => expect(line(other.root)).not.toBe(before));
+  });
+
+  it("works without the graph: typed, open, nearest", async () => {
+    const { root, range, settings, fields, show, seen } = mount({ value: [2000, 6000] });
+    range.destroy();
+    root.querySelector("[data-price-graph]")!.remove();
+    const plain = attachPriceRange(root, settings);
+    detach = () => plain.destroy();
+    fields[1]!.focus();
+    fields[1]!.value = "30";
+    fields[1]!.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    fields[1]!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    expect(seen.at(-1)).toEqual([2000, 3000]);
+    expect(show.textContent).toBe("Show 1");
+    fields[1]!.blur();
+    plain.clear();
+    await sleep(700);
+    expect(fields.map((field) => field.value)).toEqual(["0", "200+"]);
+    expect(root.hasAttribute("data-full")).toBe(true);
+    plain.show([4200, 5000]);
+    await sleep(600);
+    plain.nearest();
+    await sleep(600);
+    expect(plain.count).toBe(1);
+  });
+
+  it("finds the parts that come later", async () => {
+    const { root, range, fields, show } = mount({ value: [2000, 6000] });
+    const all = [fields[0]!, show, root.querySelector<HTMLElement>("[data-price-clear]")!, ...root.querySelectorAll<HTMLElement>("[data-price-value]")];
+    const copies = all.map((element) => element.cloneNode(true) as HTMLElement);
+    for (const element of all) element.remove();
+    range.show([2500, 6000]);
+    root.append(...copies);
+    range.show([3000, 6000]);
+    await sleep(700);
+    const [from, counted, clear, first] = copies as [HTMLInputElement, HTMLElement, HTMLElement, HTMLInputElement];
+    expect(from.value).toBe("30");
+    expect(counted.textContent).toBe("Show 5");
+    expect(clear.inert).toBe(false);
+    expect(first.value).toBe("3000");
+    from.focus();
+    from.value = "50";
+    from.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    from.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    expect(range.value).toEqual([5000, 6000]);
+  });
+
+  it("says what is held and how many there are, once each", async () => {
+    const held: unknown[] = [];
+    const counts: number[] = [];
+    const { graph, range } = mount({ value: [2000, 6000], onHold: (ends) => held.push(ends), onCountChange: (count) => counts.push(count) });
+    drag(graph, 40, 80);
+    expect(held).toEqual(["from", null]);
+    expect(new Set(counts).size).toBe(counts.length);
+    expect(counts.at(-1)).toBe(range.count);
+    const { length } = counts;
+    range.refresh();
+    expect(counts.length).toBe(length);
+  });
+
+  it("a key an app has refused moves nothing", () => {
+    const { sliders, range } = mount({ value: [2000, 6000] });
+    sliders[0]!.addEventListener("keydown", (event) => event.preventDefault());
+    sliders[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+    expect(range.value).toEqual([2000, 6000]);
   });
 });

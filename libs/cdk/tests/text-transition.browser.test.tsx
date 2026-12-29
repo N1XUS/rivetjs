@@ -714,6 +714,37 @@ for (const [way, values] of [
       expect(el.textContent).toBe(values.at(-1));
     });
 
+test("step: of a duration only the digits move, up with the value, the words stay in place", async () => {
+  const el = make("1 h 59 min", NUMBER);
+  rollNumber(el, "2 h 0 min", { motion: "step", value: 120, previousValue: 119 });
+  expect((el.firstChild as Text).data).toBe("2 h 0 min");
+  const columns = steps(el);
+  const letters = columns.filter((column) => /[a-z]/.test(column.lastElementChild!.textContent!));
+  expect(letters.map((column) => column.lastElementChild!.textContent).join("")).toBe("hmin");
+  let highest = 0;
+  while (stageOf(el)) {
+    // The words do not turn, the hour turns up: the old digit leaves over the top.
+    for (const column of letters) expect(Math.abs(shiftOf(column.children[0]!))).toBeLessThan(0.01);
+    highest = Math.min(highest, shiftOf(columns[0]!.children[0]!));
+    expect(shiftOf(columns[0]!.children[0]!)).toBeLessThan(0.3);
+    await frame();
+  }
+  expect(highest).toBeLessThan(-0.5);
+  expect(el.innerHTML).toBe("2 h 0 min");
+  rollNumber(el, "59 min", { motion: "step", value: 59 });
+  await settled(el);
+  expect(el.innerHTML).toBe("59 min");
+});
+
+test("step: when the first number comes, the last one keeps its place", async () => {
+  const el = make("59 min", NUMBER);
+  rollNumber(el, "1 h 10 min", { motion: "step", value: 70, previousValue: 59 });
+  // One column for each character: "59 min" turns on in its own, nothing of it leaves.
+  expect(steps(el).length).toBe("1 h 10 min".length);
+  await settled(el);
+  expect(el.innerHTML).toBe("1 h 10 min");
+});
+
 test("step: ten changes a second end on the last one", async () => {
   const el = make("101.20", NUMBER);
   for (const text of ["101.25", "101.18", "99.90", "100.02", "1,000.02", "999.99"]) {

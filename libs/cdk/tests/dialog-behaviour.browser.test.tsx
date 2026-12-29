@@ -34,7 +34,16 @@ function Example(props: ExampleProps) {
   clientEffect(() => dialogFocus(el()));
   clientEffect(() => dialogTitleWarning(el()));
   return (
-    <div ref={el} id={d.id} role={d.role} tabIndex={d.tabIndex} aria-label={d["aria-label"]} aria-labelledby={d["aria-labelledby"]()} aria-describedby={d["aria-describedby"]()} data-testid="test">
+    <div
+      ref={el}
+      id={d.id}
+      role={d.role}
+      tabIndex={d.tabIndex}
+      aria-label={d["aria-label"]}
+      aria-labelledby={d["aria-labelledby"]()}
+      aria-describedby={d["aria-describedby"]()}
+      data-testid="test"
+    >
       {props.showTitle ? <h2 id={titleProps.id}>Title</h2> : null}
       {props.autoFocusInput ? <input ref={input} data-testid="input" autoFocus /> : null}
     </div>
@@ -110,7 +119,14 @@ describe("useDialog", function () {
       if (props.showContent) content.rendered.set(true);
       const { dialogProps: d, titleProps, contentProps } = dialogProps({ role: "alertdialog", ...props }, { content });
       return (
-        <div role={d.role} tabIndex={-1} aria-label={d["aria-label"]} aria-labelledby={d["aria-labelledby"]()} aria-describedby={d["aria-describedby"]()} data-testid="test">
+        <div
+          role={d.role}
+          tabIndex={-1}
+          aria-label={d["aria-label"]}
+          aria-labelledby={d["aria-labelledby"]()}
+          aria-describedby={d["aria-describedby"]()}
+          data-testid="test"
+        >
           <h2 id={titleProps.id}>Alert Title</h2>
           {props.showContent ? <p id={contentProps.id}>Alert message content</p> : null}
         </div>

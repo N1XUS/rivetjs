@@ -24,7 +24,7 @@ function mount(options: Partial<RulerSliderOptions> & { value?: number } = {}, d
   host.innerHTML = `<style>${CSS}</style><form><div data-ruler-slider><div data-ruler-value><span data-ruler-number>${rulerValue(base, range)}</span><small>kg</small></div>
 <div data-ruler-scale><div data-ruler-tape data-base="${base}"><div data-ruler-minor data-from="${span.from}" data-to="${span.to}" style="--from:${span.from - base};--marks:${span.to - span.from}"></div>
 <div data-ruler-major data-from="0" data-to="0"></div><span data-ruler-label class="mark"></span></div></div>
-<input type="range" name="weight" min="${range.min}" max="${range.max}" step="${range.step}" value="${rulerValue(base, range)}"></div></form>`;
+<input data-ruler-input type="range" name="weight" min="${range.min}" max="${range.max}" step="${range.step}" value="${rulerValue(base, range)}"></div></form>`;
   document.body.append(host);
   const root = host.querySelector<HTMLElement>("[data-ruler-slider]")!;
   const seen: number[] = [];
@@ -215,6 +215,23 @@ describe("ruler slider", () => {
     expect([...stage().children].map((column) => column.textContent)).toEqual(["90", "1"]);
     // The number gets longer: its middle stays where it is.
     expect(number.parentElement!.style.transform).not.toBe("");
+  });
+
+  it("a number that comes later, or anywhere in the root, is geared too", async () => {
+    const { root, scale, ruler: first, settings, number } = mount({ value: 20 });
+    const value = number.parentElement!;
+    first.destroy();
+    value.remove();
+    const ruler = attachRulerSlider(root, settings);
+    detach = () => ruler.destroy();
+    drag(scale, -40);
+    await sleep(900);
+    expect(ruler.value).not.toBe(20);
+    number.textContent = "20";
+    root.append(value);
+    drag(scale, -40);
+    await sleep(1200);
+    expect(number.textContent).toBe(String(ruler.value));
   });
 
   it("does nothing when disabled and turns around on right to left pages", async () => {

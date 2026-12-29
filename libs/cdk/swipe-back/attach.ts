@@ -14,7 +14,10 @@ export interface SwipeBackOptions {
   isSelectable?: boolean;
   /** Where a swipe may start, as a share of the width from the side the page came from. `1` is anywhere. @default 0.5 */
   startArea?: number;
-  /** The page has left. Until the promise settles nothing moves; a page that is still open then comes back. */
+  /**
+   * The page has left, or something on the page below is pressed while it leaves. Until the promise settles nothing moves; a page that is
+   * still open then comes back.
+   */
   onBack?: () => unknown;
   /** Called with every step, `0` to `1`: while the finger moves, and while the page leaves or comes back. */
   onProgress?: (progress: number) => void;
@@ -54,8 +57,16 @@ const controllers = new WeakMap<HTMLElement, SwipeBackController>();
 /** Something between the finger and the page wants to move sideways itself. */
 const isTaken = (target: Element, page: HTMLElement, direction: 1 | -1): boolean => {
   for (let element: Element | null = target; element && element !== page; element = element.parentElement) {
-    if (element.matches("[role=slider], [data-swipe-actions], [data-swipe-reply], [data-card-deck], [data-swipe-back][data-open]")) return true;
-    if (element.scrollWidth > element.clientWidth && element.scrollLeft * direction > 0 && /auto|scroll/.test(getComputedStyle(element).overflowX)) return true;
+    if (
+      element.matches(
+        "[role=slider], [data-swipe-actions], [data-swipe-reply], [data-card-deck], [data-ruler-slider], [data-select-grid], [data-swipe-back][data-open]",
+      )
+    )
+      return true;
+    const { overflowX, touchAction } = getComputedStyle(element);
+    // It keeps the browser from scrolling sideways, so it has a use for that movement.
+    if (/^(none|pan-y)/.test(touchAction)) return true;
+    if (element.scrollWidth > element.clientWidth && element.scrollLeft * direction > 0 && /auto|scroll/.test(overflowX)) return true;
   }
   return false;
 };
@@ -143,10 +154,13 @@ export function attachSwipeBack(root: HTMLElement, options: SwipeBackOptions = {
   /** Parts may come and go with the content of the page: they are read when a movement starts. */
   const start = (): void => {
     direction = directionOf(root);
-    layers = [...page.querySelectorAll<HTMLElement>("[data-swipe-back-layer]")].map((element) => {
-      const { shift = "0px", grow = "1", fade = "1" } = element.dataset;
-      return { element, shift: [parseFloat(shift) || 0, shift.trim().endsWith("%") ? "%" : "px"], grow: Number(grow), fade: Number(fade) };
-    });
+    layers = [...page.querySelectorAll<HTMLElement>("[data-swipe-back-layer]")]
+      // A page on top of this one moves its own.
+      .filter((element) => element.closest("[data-swipe-back-page]") === page)
+      .map((element) => {
+        const { shift = "0px", grow = "1", fade = "1" } = element.dataset;
+        return { element, shift: [parseFloat(shift) || 0, shift.trim().endsWith("%") ? "%" : "px"], grow: Number(grow), fade: Number(fade) };
+      });
     root.setAttribute("data-swiping", "");
   };
   /** At rest the page is ordinary markup again: a transform would catch its fixed and sticky parts. */
@@ -178,7 +192,7 @@ export function attachSwipeBack(root: HTMLElement, options: SwipeBackOptions = {
     const active = root.ownerDocument.activeElement;
     mark(true);
     if (wasFocused && (!active || active === root.ownerDocument.body || under?.contains(active)))
-      focus(root.querySelector<HTMLElement>("[data-swipe-back-button]"), page);
+      focus(page.querySelector<HTMLElement>("[data-swipe-back-button]") ?? root.querySelector<HTMLElement>("[data-swipe-back-button]"), page);
   };
 
   const enter = (velocity?: number): void => {
@@ -220,6 +234,18 @@ export function attachSwipeBack(root: HTMLElement, options: SwipeBackOptions = {
       }
     }
   };
+
+  /**
+   * Somebody already presses something on the page below, while this one is still on its way out. The app goes back now: a link pressed
+   * there starts from the page it is on, and not from the one that leaves.
+   */
+  const hurry = (): void => {
+    if (!isLeaving || !onGone || !options.isOpen) return;
+    const gone = onGone;
+    onGone = undefined;
+    gone();
+  };
+  under?.addEventListener("pointerdown", hurry, true);
 
   const drag = attachDrag(page, {
     axis: "x",
@@ -282,6 +308,7 @@ export function attachSwipeBack(root: HTMLElement, options: SwipeBackOptions = {
     cancel: drag.cancel,
     destroy() {
       drag.destroy();
+      under?.removeEventListener("pointerdown", hurry, true);
       watch.disconnect();
       x.stop();
       onGone = undefined;

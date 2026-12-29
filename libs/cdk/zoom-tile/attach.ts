@@ -2,9 +2,10 @@
 //   [data-zoom-tile] (`data-zoomed` while it is off the page)
 //     [data-zoom-content]    the picture, the chart: the element itself moves to a layer above the page, so it stays alive
 //     [data-zoom-handle]     a button over the content, takes every press; `touch-action: pan-y`
+//     [data-zoom-overlay]    optional, `hidden`: lies over everything while the content stays big. Its controls work
 // The layer is made on the first lift and taken away when everything is back:
 //   [data-zoom-layer] > [data-zoom-backdrop], [data-zoom-content] (`data-near`: big enough for small print)
-import { claimTouch, clamp, reducesMotion, springValue, swallowClick, type Gesture } from "../gestures/index.tsx";
+import { claimTouch, clamp, isEditable, moveFocus, reducesMotion, springValue, swallowClick, type Gesture } from "../gestures/index.tsx";
 import { portalHooks } from "../portal/index.tsx";
 import { bigPose, HOME, mixPose, pinchPose, zoomPose, type Spot, type TilePose } from "./pose.ts";
 
@@ -54,6 +55,8 @@ interface GestureEvent extends UIEvent {
 /** What the content had from its place on the page and would lose above it. */
 const INHERITED = ["borderRadius", "color", "direction", "fontFamily", "fontSize", "fontWeight", "letterSpacing", "lineHeight", "textAlign"] as const;
 
+const FOCUSABLE = "button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex='-1'])";
+
 const controllers = new WeakMap<HTMLElement, ZoomTileController>();
 
 export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {}): ZoomTileController {
@@ -68,6 +71,11 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
 
   let layer: HTMLElement | undefined;
   let backdrop: HTMLElement | undefined;
+  /** What the app shows over the big one, and where it waits in the tile. */
+  let overlay: HTMLElement | null = null;
+  let after: Node | null = null;
+  /** Inline size the app gave the tile. */
+  let size = ["", ""];
   /** Where the content belongs, in the window, when it was lifted. */
   let place: DOMRect;
   /** From the corner of the content to the corner of the tile. */
@@ -111,17 +119,27 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
     isOpen = next;
     layer?.toggleAttribute("data-open", next);
     if (layer) layer.style.pointerEvents = next ? "auto" : "none";
+    if (overlay) {
+      // The focus is in something that goes now.
+      if (!next && overlay.contains(page.activeElement)) moveFocus(handle);
+      overlay.inert = !next;
+      if (next) overlay.style.visibility = "";
+    }
     options.onOpenChange?.(next);
   };
-  const dim = (target: number, duration: number): void => {
-    const element = backdrop!;
+  const fade = (element: HTMLElement, target: number, duration: number): Animation | undefined => {
     const seen = duration ? Number(getComputedStyle(element).opacity) : 0;
-    dimming?.cancel();
-    dimming = undefined;
     element.style.opacity = String(target);
-    if (duration && !reducesMotion() && typeof element.animate === "function")
-      dimming = element.animate([{ opacity: seen }, { opacity: target }], { duration, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+    if (!duration || reducesMotion() || typeof element.animate !== "function") return undefined;
+    return element.animate([{ opacity: seen }, { opacity: target }], { duration, easing: "cubic-bezier(0.2, 0, 0, 1)" });
   };
+  const dim = (target: number, duration: number): void => {
+    const last = dimming;
+    dimming = fade(backdrop!, target, duration);
+    last?.cancel();
+    if (overlay && duration) fade(overlay, isOpen ? 1 : 0, duration);
+  };
+  const isOverlay = (target: EventTarget | null): boolean => !!overlay && target !== overlay && target instanceof Node && overlay.contains(target);
 
   /** Takes the content off the page. The tile keeps its size. */
   const lift = (): void => {
@@ -133,6 +151,7 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
     const looks = getComputedStyle(content);
     const inherited = Object.fromEntries(INHERITED.map((name) => [name, looks[name]]));
     next = content.nextSibling;
+    size = [tile.style.width, tile.style.height];
     Object.assign(tile.style, { width: `${tile.offsetWidth}px`, height: `${tile.offsetHeight}px` });
     layer = page.createElement("div");
     layer.setAttribute("data-zoom-layer", "");
@@ -157,6 +176,13 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
       ...inherited,
     });
     layer.append(content);
+    overlay = tile.querySelector<HTMLElement>("[data-zoom-overlay]");
+    if (overlay) {
+      after = overlay.nextSibling;
+      Object.assign(overlay.style, { opacity: "0", visibility: "hidden" });
+      overlay.hidden = false;
+      layer.append(overlay);
+    }
     tile.setAttribute("data-zoomed", "");
     from = to = HOME;
     listen(true);
@@ -169,10 +195,18 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
     way.stop();
     content.removeAttribute("style");
     if (written) content.setAttribute("style", written);
-    if (tile.isConnected) tile.insertBefore(content, next?.parentNode === tile ? next : handle);
+    // Taken off the page while it is big, the tile may be empty already.
+    if (tile.isConnected) tile.insertBefore(content, [next, handle].find((node) => node?.parentNode === tile) ?? null);
+    if (overlay) {
+      overlay.hidden = true;
+      overlay.inert = false;
+      overlay.style.opacity = overlay.style.visibility = "";
+      if (tile.isConnected) tile.insertBefore(overlay, after?.parentNode === tile ? after : null);
+      overlay = after = null;
+    }
     layer.remove();
     layer = backdrop = undefined;
-    tile.style.width = tile.style.height = "";
+    [tile.style.width, tile.style.height] = size as [string, string];
     tile.removeAttribute("data-zoomed");
   };
 
@@ -253,6 +287,7 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
   const inPlace = (): Spot[] => [...fingers.values()].slice(0, 2).map(({ x, y }) => ({ x: x - place.left, y: y - place.top }));
   const onDown = (event: PointerEvent): void => {
     if (options.isDisabled || fingers.has(event.pointerId) || event.button !== 0) return;
+    if (!fingers.size && isOverlay(event.target)) return;
     // A second finger may land beside the tile, a first one may not.
     if (!fingers.size && !(event.target instanceof Node && (handle.contains(event.target) || layer?.contains(event.target)))) return;
     down = !fingers.size && event.pointerType === "touch" ? { x: event.clientX, y: event.clientY } : undefined;
@@ -326,7 +361,17 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
   };
 
   const onKey = (event: KeyboardEvent): void => {
-    if (!isOpen || event.key !== "Escape") return;
+    if (!isOpen) return;
+    // The page behind is covered: Tab goes round between the handle and what lies over the big one.
+    if (event.key === "Tab" && overlay) {
+      const stops = [handle, ...overlay.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      const at = stops.indexOf(page.activeElement as HTMLElement);
+      if (stops.length < 2) return;
+      event.preventDefault();
+      stops[(at + (event.shiftKey ? -1 : 1) + stops.length) % stops.length]!.focus();
+      return;
+    }
+    if (event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
     goHome();
@@ -336,8 +381,8 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
     if (isOpen && !start) goHome();
     else if (!start) follow(false);
   };
-  const onLeave = (): void => {
-    if (isOpen) goHome();
+  const onLeave = (event: Event): void => {
+    if (isOpen && !(event.type === "blur" && isOverlay((event as FocusEvent).relatedTarget))) goHome();
   };
   /** What is heard only while the content is off the page. */
   function listen(isOn: boolean): void {
@@ -347,10 +392,14 @@ export function attachZoomTile(tile: HTMLElement, options: ZoomTileOptions = {})
     view[change]("resize", onLeave);
     if (!isOn || !layer) return;
     layer.addEventListener("pointerdown", onDown);
-    layer.addEventListener("click", () => goHome());
+    layer.addEventListener("click", (event) => {
+      if (!isOverlay(event.target)) goHome();
+    });
     layer.addEventListener("wheel", onWheel, { passive: false });
     // The focus stays on the handle.
-    layer.addEventListener("mousedown", (event) => event.preventDefault());
+    layer.addEventListener("mousedown", (event) => {
+      if (!isEditable(event.target)) event.preventDefault();
+    });
     clicks = swallowClick(layer);
   }
 

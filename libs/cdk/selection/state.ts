@@ -57,6 +57,8 @@ export interface MultipleSelectionState extends FocusState {
   readonly disabledBehavior: DisabledBehavior;
   /** Controlled by a plain value: never written, changes only reported to `onSelectionChange`. */
   readonly controlled: boolean;
+  /** Rivet: "select all" reports the keys of the options instead of `"all"`, for a value that is a list of keys. */
+  readonly allAsKeys?: boolean | undefined;
   /** Whether onSelectionChange should fire even if the new set of keys is the same as the last. */
   readonly allowDuplicateSelectionEvents: boolean;
   readonly onSelectionChange?: ((keys: Selection) => void) | undefined;

@@ -465,3 +465,93 @@ describe("scenes", () => {
     expect(root.querySelector("[data-scenes-status]")!.textContent).toBe("Next song");
   });
 });
+
+describe("scenes that come and go", () => {
+  const clipOf = (root: HTMLElement) => root.querySelector<HTMLElement>("[data-scene-part] > * > *")!;
+  const make = (html: string): HTMLElement => {
+    const box = document.createElement("div");
+    box.innerHTML = html;
+    return box.firstElementChild as HTMLElement;
+  };
+  const CALL = `<div data-scene-name="call" data-scene-label="Maya calls" style="width:240px;height:80px">
+    <div data-scene-item="face" ${at(16, 16, 48, 48, "background:rgb(250,200,150)")}></div><button data-scene-item="answer" ${at(180, 20, 40, 40)}>Yes</button></div>`;
+  const ends = async (root: HTMLElement, width: number, height: number) => {
+    await rested();
+    const [seen] = [...root.querySelectorAll<HTMLElement>("[data-scene-name]")].filter((each) => !each.hidden);
+    expect(box(seen!).slice(2)).toEqual([width, height]);
+    expect(root.querySelectorAll("[data-scene-name]:not([hidden])").length).toBe(1);
+  };
+
+  it("one that was added after some changes: hidden until it is asked for, then it comes and goes like the others", async () => {
+    const { root } = mount();
+    scenes!.go("big");
+    await rested();
+    scenes!.go("small");
+    await rested();
+    const call = make(CALL);
+    clipOf(root).append(call);
+    await sleep(0);
+    expect(call.hidden).toBe(true);
+    scenes!.go("call");
+    expect(scenes!.isMoving).toBe(true);
+    freeze(0);
+    near(drawn(root).slice(2), [120, 40]);
+    document.getAnimations().forEach((animation) => animation.play());
+    await ends(root, 240, 80);
+    expect(root.querySelector("[data-scenes-status]")!.textContent).toBe("Maya calls");
+    // What is in it is watched as well.
+    call.style.width = "200px";
+    await sleep(60);
+    expect(scenes!.isMoving).toBe(true);
+    await ends(root, 200, 80);
+    scenes!.go("small");
+    await ends(root, 120, 40);
+    expect(call.hidden).toBe(true);
+  });
+
+  it("one that arrives a moment after it was asked for", async () => {
+    const { root } = mount();
+    root.querySelector<HTMLElement>("[data-scene-press]")!.focus();
+    scenes!.go("call");
+    clipOf(root).append(make(CALL));
+    await sleep(0);
+    freeze(0);
+    near(drawn(root).slice(2), [120, 40]);
+    document.getAnimations().forEach((animation) => animation.play());
+    await ends(root, 240, 80);
+    expect(root.querySelector("[data-scenes-status]")!.textContent).toBe("Maya calls");
+    expect(document.activeElement!.textContent).toBe("Yes");
+  });
+
+  it("the one on show is taken away: its shape turns into the next one", async () => {
+    const { root, scene } = mount();
+    scenes!.go("big");
+    await rested();
+    scene("big").remove();
+    scenes!.go("small");
+    freeze(0);
+    near(drawn(root).slice(2), [300, 140]);
+    document.getAnimations().forEach((animation) => animation.play());
+    await ends(root, 120, 40);
+  });
+
+  it("a new part that can be pulled, and one that has left", async () => {
+    const { root } = mount();
+    const late = make(
+      part(
+        `<div data-scene-name="small" style="width:40px;height:40px"></div><div data-scene-name="open" hidden style="width:80px;height:120px"></div>`,
+        `data-scene-pull="small open"`,
+      ),
+    );
+    root.insertBefore(late, root.querySelector("[data-scenes-status]"));
+    await sleep(0);
+    pull(late.querySelector("[data-scene-name]")!, 90);
+    await rested();
+    expect(scenes!.scene).toBe("open");
+    scenes!.go("small");
+    await rested();
+    late.remove();
+    scenes!.go("big");
+    await ends(root, 300, 140);
+  });
+});

@@ -7,12 +7,14 @@
 ## Files
 
 - `plan.ts` pure: `startWatering`, `runWatering(options, minutes)` (next event worked out, same result in any steps; simulation for demos + tests), `planWatering` (what happened + the rest, `end`, `needs`, `litres`, `rests`), `pressureAt`, `wateringMinutes`.
-- `picture.ts` pure: pieces, span, marks of the axis (≤ 4), pressure curve + limits (`PRESSURE_VIEW`), handles (`KNOB` = 27 % high), `movePressure` (limits stay 0.4 bar apart).
+- `picture.ts` pure: pieces, span, marks of the axis (≤ 4), pressure curve + limits (`PRESSURE_VIEW`), handles (`KNOB` = 27 % high), `movePressure` (limits stay 0.4 bar apart), `pressureLimits(pump)` (how far each goes, from `full`).
 - `lanes.ts` `attachWateringLanes` → `{ refresh, press, key, destroy }`. DOM contract in its header.
 - `water.ts` `createWaterScene(plan, stateOf)` → `{ step, under, over, rain }` for `attachHomeMap` of `../home-plan`.
 
 ## Invariants
 
+- Every part is optional and may come, go or be made again: `refresh()` looks for all of them (`look`) and moves the drawn `<rect>`s into a new row. ui keeps the rows while the list of ids is the same; a zone that comes or goes makes all of them again.
+- A press on a control of an app inside a row is not a drag (`controlIn`).
 - Minutes since the start everywhere; no clock of its own. Progress = app.
 - `failed`: `since` = when the pump began to rest; the line is red from there.
 - A frame writes SVG attributes + transforms, no layout. 0 frames at rest.

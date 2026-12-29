@@ -1,11 +1,12 @@
-// The numbers of a scene change. Every size, place and opacity has a spring of its own, with its own feel, so nothing moves in
-// lockstep. All springs are computed when the change starts; the value and the speed at any moment are read from the samples.
 import { clamp, springSamples } from "../gestures/index.tsx";
 
 /** A value and its speed per second. */
 export type Num = readonly [value: number, speed: number];
 
-/** `[stiffness, damping]` when the value grows and when it shrinks, and the smallest difference that matters. */
+/**
+ * Every size, place and opacity has a spring of its own, so nothing moves in lockstep.
+ * `[stiffness, damping]` when the value grows and when it shrinks, and the smallest difference that matters.
+ */
 const FEELS = {
   /** Size of a shape: loose when it opens, tight when it closes. */
   width: [230, 20, 300, 29, 0.3],
@@ -25,21 +26,36 @@ const FEELS = {
   /** Things grow into place when they arrive. */
   arrival: [330, 19, 420, 38, 0.01],
 } as const;
+/** Name of a spring in the table above. */
 export type Feel = keyof typeof FEELS;
 
+/** One value on its way. All springs are computed when the change starts. */
 export interface Track {
+  /** Value the spring starts with. */
   from: number;
+  /** Speed it starts with, per second. */
   speed: number;
+  /** Value the spring ends with. */
   to: number;
+  /** Which spring it moves with. */
   feel: Feel;
-  /** Frames before it starts. */
+  /** How many frames it waits before it starts. */
   delay: number;
+  /** One value per frame, once it is computed. */
   samples?: readonly number[];
 }
 
+/** Gives the value of a track at some moment. */
 export type Read = (track: Track) => number;
 
-export const track = (feel: Feel, [from, speed]: Num, to: number, delay = 0): Track => ({ feel, from, speed, to, delay });
+/** Makes a track that starts with a value and its speed. */
+export const track = (feel: Feel, [from, speed]: Num, to: number, delay = 0): Track => ({
+  feel,
+  from,
+  speed,
+  to,
+  delay,
+});
 
 /** Frames per millisecond. */
 export const RATE = 0.06;
@@ -52,7 +68,12 @@ export function compute(item: Track): number {
   }
   const feel = FEELS[item.feel];
   const [stiffness, damping] = item.to >= item.from ? [feel[0], feel[1]] : [feel[2], feel[3]];
-  item.samples = springSamples(item.from, item.to, { velocity: item.speed, stiffness, damping, precision: feel[4] });
+  item.samples = springSamples(item.from, item.to, {
+    velocity: item.speed,
+    stiffness,
+    damping,
+    precision: feel[4],
+  });
   return item.delay + item.samples.length - 1;
 }
 
@@ -73,7 +94,9 @@ export function held({ feel, from, to }: Track, share: number): number {
   return from + (to - from) * (isFade ? clamp(share * 1.6 - (to > from ? 0.6 : 0), 0, 1) : share);
 }
 
-/* Arithmetic on values that carry their speed. */
+/** A value that does not move. */
 export const still = (value: number): Num => [value, 0];
+/** Adds `b`, taken `factor` times, with its speed. */
 export const plus = (a: Num, b: Num, factor = 1): Num => [a[0] + b[0] * factor, a[1] + b[1] * factor];
+/** Multiplies a value together with its speed. */
 export const times = (a: Num, factor: number): Num => [a[0] * factor, a[1] * factor];

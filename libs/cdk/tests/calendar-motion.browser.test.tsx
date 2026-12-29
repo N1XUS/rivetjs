@@ -482,19 +482,25 @@ describe("what is caught or turned on its way goes on from the next frame", () =
   };
   let now = 0;
   beforeEach(() => {
-    now = 5000;
+    now = performance.now();
     vi.spyOn(performance, "now").mockImplementation(() => now);
   });
   afterEach(() => void vi.restoreAllMocks());
+  /** Keyframes begin with the next picture. Here that is this moment of the clock. */
+  const begin = (): void => {
+    for (const animation of document.getAnimations()) animation.startTime = now;
+  };
 
   it("the months, by a press and by a finger", async () => {
     await mount();
     next();
     await settle();
+    begin();
     const first = flight(body());
     now += 80;
     next();
     await settle();
+    begin();
     const second = flight(body());
     expect(xOf(String(second[0]!.transform))).toBeCloseTo(at(first, 80 + 1000 / 60) + 252, 1);
     now += 80;
@@ -511,6 +517,7 @@ describe("what is caught or turned on its way goes on from the next frame", () =
     cell("2026-10-10").click();
     await settle();
     const window = body().querySelector<HTMLElement>(":scope > div[inert]")!;
+    begin();
     const first = flight(window);
     now += 60;
     cell("2026-10-06").click();

@@ -296,14 +296,26 @@ describe("on the way", () => {
     const page = show({}, 6);
     await settle();
     page.set(7);
-    await wait(50);
+    await settle();
+    // Held still, so a slow machine cannot make a step of it.
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 50;
+    }
     const seven = boxOf(button("7"))[0];
     const ghosts = overlay()!.querySelectorAll(":scope > li").length;
     page.set(8);
     await settle();
-    expect(Math.abs(boxOf(button("7"))[0] - seven)).toBeLessThan(20);
+    // The new way, at its first moment.
+    for (const animation of document.getAnimations()) {
+      if (animation.playState === "paused") continue;
+      animation.pause();
+      animation.currentTime = 0;
+    }
+    expect(Math.abs(boxOf(button("7"))[0] - seven)).toBeLessThan(2);
     expect(document.querySelectorAll("#stage [data-selection-mark]")).toHaveLength(1);
     expect(overlay()!.querySelectorAll(":scope > li").length).toBeGreaterThan(ghosts);
+    for (const animation of document.getAnimations()) animation.play();
     await letGoFree();
     expect(chosenBox(false)).toEqual(boxOf(button("8")));
   });

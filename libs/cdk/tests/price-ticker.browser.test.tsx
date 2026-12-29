@@ -87,7 +87,9 @@ describe("price ticker", () => {
     await sleep(60);
     expect(written).toEqual(["48.31"]);
     expect(row("fern").dataset.direction).toBe("up");
-    const lit = [...row("fern").querySelectorAll<HTMLElement>("[data-text-stage] > span")].map((column) => getComputedStyle(column).color === "rgb(0, 160, 0)");
+    const lit = [...row("fern").querySelectorAll<HTMLElement>("[data-price-value] [data-text-stage] > span")].map(
+      (column) => getComputedStyle(column).color === "rgb(0, 160, 0)",
+    );
     expect(lit).toEqual([false, false, false, true, true]);
     set("fern", 46);
     await sleep(60);
@@ -97,11 +99,52 @@ describe("price ticker", () => {
     watch.disconnect();
   });
 
+  it("bends the line into a new price and rolls the percentage: no picture jumps, also halfway", async () => {
+    const { set, row } = mount({ sort: "given", history: () => [16.4, 16.3, 16.35, 16.1] });
+    const line = row("moss").querySelector("path")!;
+    const dot = row("moss").querySelector<HTMLElement>("[data-price-dot]")!;
+    // The server draws the first line.
+    const first = priceLine([16.4, 16.3, 16.35, 16.1, 16.03]);
+    line.setAttribute("d", first.path);
+    dot.style.transform = `translateY(${first.y}px)`;
+    // Where the line is at the place of the third price, and at the dot.
+    const seen = (): number[] => {
+      const points = [...line.getAttribute("d")!.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map(([, x, y]) => [Number(x), Number(y)] as const);
+      const at = (x: number): number => {
+        const i = Math.max(
+          1,
+          points.findIndex((point) => point[0] >= x),
+        );
+        const [a, b] = [points[i - 1]!, points[i] ?? points[i - 1]!];
+        return a[1] + (b[1] - a[1]) * (b[0] === a[0] ? 0 : (x - a[0]) / (b[0] - a[0]));
+      };
+      return [at(82), Number(/\(([\d.-]+)px/.exec(dot.style.transform)![1])];
+    };
+    const pictures = [seen()];
+    const watch = async (ms: number) => {
+      for (const end = performance.now() + ms; performance.now() < end; pictures.push(seen())) await new Promise(requestAnimationFrame);
+    };
+    set("moss", 17.2);
+    await watch(120);
+    expect(row("moss").querySelector("[data-price-change] [data-text-stage]")).not.toBeNull();
+    set("moss", 15);
+    await watch(500);
+    const steps = pictures.slice(1).map((picture, i) => Math.max(...picture.map((y, j) => Math.abs(y - pictures[i]![j]!))));
+    expect(Math.max(...steps)).toBeLessThan(16);
+    expect(pictures.length).toBeGreaterThan(12);
+    expect(line.getAttribute("d")).toBe(priceLine([16.4, 16.3, 16.35, 16.1, 16.03, 17.2, 15]).path);
+    await sleep(1500);
+    expect(row("moss").querySelector("[data-price-change]")!.innerHTML).toBe("-8.4%");
+  });
+
   it("lets a row overtake the others and tells the order when all have arrived", async () => {
     const { set, top, orders, ticker } = mount();
     expect([top("fern"), top("kilo"), top("moss")]).toEqual([0, 80, 160]);
     set("moss", 18);
-    await sleep(120);
+    // First the number is seen, then the row leaves.
+    await sleep(100);
+    expect(top("moss")).toBe(160);
+    await sleep(220);
     expect(top("moss")).toBeGreaterThan(5);
     expect(top("moss")).toBeLessThan(155);
     expect(orders).toEqual([]);
@@ -122,7 +165,7 @@ describe("price ticker", () => {
     };
     renew();
     set("moss", 18);
-    await sleep(120);
+    await sleep(320);
     expect(top("moss")).toBeGreaterThan(5);
     expect(top("moss")).toBeLessThan(155);
     const halfway = top("moss");
@@ -170,5 +213,122 @@ describe("price ticker", () => {
     host!.style.top = "0";
     await sleep(120);
     expect(text("kilo")).toBe("230.00");
+  });
+
+  it("goes on in a row without a line, a price or a change, and says which rows got a price", async () => {
+    const told: string[][] = [];
+    const { row, set, text, ticker, state } = mount({ sort: "given", onPrices: (ids) => told.push([...ids]) });
+    expect(told).toEqual([["fern", "kilo", "moss"]]);
+    ticker.refresh();
+    await sleep(60);
+    expect(told.length).toBe(1);
+    row("fern").replaceChildren();
+    row("kilo").querySelector("[data-price-line]")!.remove();
+    set("fern", 40);
+    set("kilo", 213.85);
+    await sleep(60);
+    expect(told).toEqual([
+      ["fern", "kilo", "moss"],
+      ["fern", "kilo"],
+    ]);
+    expect(row("fern").dataset.direction).toBe("down");
+    await sleep(700);
+    expect(text("kilo")).toBe("213.85");
+    state.isPaused = true;
+    set("kilo", 214);
+    await sleep(60);
+    expect(told.length).toBe(2);
+  });
+
+  it("fills a price and a line that come later or are drawn anew", async () => {
+    const { row, set, ticker } = mount({ sort: "given" });
+    row("fern").innerHTML = `<b data-price-value></b><i data-price-change></i><span data-price-line><svg><path></path></svg><i data-price-dot></i></span>`;
+    ticker.refresh();
+    await sleep(60);
+    expect(row("fern").querySelector("b")!.textContent).toBe("48.12");
+    expect(row("fern").querySelector("[data-price-change]")!.textContent).toBe("1.8%");
+    expect(row("fern").querySelector("path")!.getAttribute("d")).toContain("L");
+    set("fern", 50);
+    // Its digits turn and stay lit for a second.
+    await expect.poll(() => row("fern").querySelector("b")!.textContent, { timeout: 4000 }).toBe("50.00");
+  });
+
+  it("holds the places for a finger and for the mouse that clicked, and lets go when the finger is up", async () => {
+    const { root, set, ticker } = mount();
+    const point = (type: string, pointerType: string) => root.dispatchEvent(new PointerEvent(type, { pointerType }));
+    const first = ["fern", "kilo", "moss"];
+    // A finger that only enters does not hold.
+    point("pointerenter", "touch");
+    point("pointerdown", "touch");
+    set("moss", 18);
+    await sleep(260);
+    expect(ticker.order).toEqual(first);
+    point("pointerup", "touch");
+    await sleep(60);
+    expect(ticker.order).toEqual(["moss", "fern", "kilo"]);
+    point("pointerdown", "mouse");
+    point("pointerup", "mouse");
+    set("moss", 16);
+    await sleep(260);
+    expect(ticker.order).toEqual(["moss", "fern", "kilo"]);
+    point("pointercancel", "mouse");
+    await sleep(60);
+    expect(ticker.order).toEqual(first);
+  });
+
+  it("keeps rows where they are when a mouse comes while they wait to leave", async () => {
+    const { root, set, ticker, top } = mount();
+    set("moss", 18);
+    await sleep(80);
+    root.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+    await sleep(260);
+    expect(ticker.order).toEqual(["fern", "kilo", "moss"]);
+    expect(top("moss")).toBe(160);
+    root.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    await sleep(60);
+    expect(ticker.order).toEqual(["moss", "fern", "kilo"]);
+  });
+
+  it("closes the gap of an item that goes away on its way, and takes another one at once", async () => {
+    const { root, state, set, top, ticker, orders, text } = mount();
+    set("moss", 18);
+    await sleep(300);
+    expect(top("moss")).toBeGreaterThan(5);
+    state.items = state.items!.filter(({ id }) => id !== "moss");
+    root.querySelector("[data-price-row=moss]")!.remove();
+    ticker.refresh();
+    await sleep(1500);
+    expect(ticker.order).toEqual(["fern", "kilo"]);
+    expect([top("fern"), top("kilo")]).toEqual([0, 80]);
+    const late = root.querySelector("[data-price-row=kilo]")!.cloneNode(true) as HTMLElement;
+    late.dataset.priceRow = "reed";
+    late.style.transform = "";
+    root.append(late);
+    state.items = [...state.items!, { id: "reed", name: "Reed", price: 12, open: 10 }];
+    ticker.refresh();
+    await sleep(40);
+    expect(text("reed")).toBe("12.00");
+    expect(late.dataset.direction).toBe("up");
+    expect(top("reed")).toBe(0);
+    await sleep(1500);
+    expect(orders.at(-1)).toBe("reed,fern,kilo");
+  });
+
+  it("moves only the last point between two points of the line, and tells nothing after it was destroyed", async () => {
+    const { row, set, ticker, orders } = mount({ every: 5000 });
+    const points = () => [...row("moss").querySelector("path")!.getAttribute("d")!.matchAll(/[ML]/g)].length;
+    const before = [1, 2, 3, 16.03];
+    set("moss", 17);
+    set("moss", 18);
+    await sleep(420);
+    expect(points()).toBe(before.length);
+    expect(row("moss").querySelector("path")!.getAttribute("d")).toBe(priceLine([1, 2, 3, 18]).path);
+    // Its row is on the way up now.
+    ticker.destroy();
+    const drawn = row("moss").querySelector("path")!.getAttribute("d");
+    set("moss", 20);
+    await sleep(1200);
+    expect(orders).toEqual([]);
+    expect(row("moss").querySelector("path")!.getAttribute("d")).toBe(drawn);
   });
 });

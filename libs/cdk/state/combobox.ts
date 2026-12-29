@@ -187,6 +187,8 @@ export interface ComboBoxCore<T = any, M extends SelectionMode = SelectionMode> 
   readonly focusStrategy: Signal<FocusStrategy | null>;
   readonly isFocused: Signal<boolean>;
   readonly showAllItems: Signal<boolean>;
+  /** Rivet: the menu shows these options only, whatever is typed (`showComboChosen`). Null: as upstream. */
+  readonly onlyKeys: Signal<ReadonlySet<Key> | null>;
   readonly closedDueToEmpty: Signal<boolean>;
   readonly menuOpenTrigger: Signal<MenuTriggerAction | null>;
   readonly lastValue: Signal<string>;
@@ -271,6 +273,7 @@ export function createComboBoxCore<T = any, M extends SelectionMode = "single">(
     focusStrategy: signal<FocusStrategy | null>(null),
     isFocused: signal(false),
     showAllItems: signal(false),
+    onlyKeys: signal<ReadonlySet<Key> | null>(null),
     closedDueToEmpty: signal(false),
     menuOpenTrigger: signal<MenuTriggerAction | null>("focus"),
     lastValue: signal(""),
@@ -447,7 +450,7 @@ const renderInput = new WeakMap<object, string>();
 function updateLastCollection(core: ComboBoxCore): void {
   untrack(() => {
     let result: Collection<Node<unknown>>;
-    if (core.showAllItems()) result = comboCollection(core);
+    if (core.onlyKeys() || core.showAllItems()) result = openCollection(core);
     else {
       const input = renderInput.get(idOf(core));
       const filter = comboFilter(core);
@@ -460,9 +463,23 @@ function updateLastCollection(core: ComboBoxCore): void {
   });
 }
 
+const kept = new WeakMap<ReadonlySet<Key>, { collection: Collection<Node<any>>; result: Collection<Node<any>> }>();
+
+/** What an open menu holds: a few given options, all of them, or those that the typed words match. Reads signals. */
+function openCollection<T>(core: ComboBoxCore<T, SelectionMode>): Collection<Node<T>> {
+  const only = core.onlyKeys();
+  if (!only) return core.showAllItems() ? comboCollection(core) : comboFilteredCollection(core);
+  const collection = comboCollection(core);
+  const known = kept.get(only);
+  if (known && known.collection === collection) return known.result as Collection<Node<T>>;
+  const result = new ListCollection(filterNodes(collection, collection, (node) => only.has(node.key)));
+  kept.set(only, { collection, result });
+  return result;
+}
+
 /** The displayed collection (upstream `state.collection`): open → all or filtered items; closed → frozen. Reads signals. */
 export function comboDisplayedCollection<T>(core: ComboBoxCore<T, SelectionMode>): Collection<Node<T>> {
-  if (core.isOpen()) return core.showAllItems() ? comboCollection(core) : comboFilteredCollection(core);
+  if (core.isOpen()) return openCollection(core);
   return lastCollection(core);
 }
 
@@ -472,16 +489,16 @@ export function comboSelectionManager(state: ComboBoxState): SelectionManager {
 }
 
 function filterCollection<T>(collection: Collection<Node<T>>, inputValue: string, filter: FilterFn): Collection<Node<T>> {
-  return new ListCollection(filterNodes(collection, collection, inputValue, filter));
+  return new ListCollection(filterNodes(collection, collection, (node) => filter(node.textValue, inputValue)));
 }
 
-function filterNodes<T>(collection: Collection<Node<T>>, nodes: Iterable<Node<T>>, inputValue: string, filter: FilterFn): Iterable<Node<T>> {
+function filterNodes<T>(collection: Collection<Node<T>>, nodes: Iterable<Node<T>>, fits: (node: Node<T>) => boolean): Iterable<Node<T>> {
   const filteredNode: Node<T>[] = [];
   for (const node of nodes) {
     if (node.type === "section" && node.hasChildNodes) {
-      const result = filterNodes(collection, getChildNodes(node, collection), inputValue, filter);
+      const result = filterNodes(collection, getChildNodes(node, collection), fits);
       if ([...result].some((node) => node.type === "item")) filteredNode.push({ ...node, childNodes: result });
-    } else if (node.type === "item" && filter(node.textValue, inputValue)) {
+    } else if (node.type === "item" && fits(node)) {
       filteredNode.push({ ...node });
     } else if (node.type !== "item") {
       filteredNode.push({ ...node });
@@ -623,7 +640,8 @@ function setOpenState(core: ComboBoxCore, open: boolean): void {
   core.isOpen.set(open);
   core.onOpenChange?.(open, open ? (untrack(core.menuOpenTrigger) ?? undefined) : undefined);
   core.listFocused.set(open);
-  if (!open) core.focusedKey.set(null);
+  if (open) core.onlyKeys.set(null);
+  else core.focusedKey.set(null);
 }
 
 /** Whether there is something to display for an open with `trigger`. */
@@ -653,6 +671,24 @@ function openMenu(core: ComboBoxCore, focusStrategy: FocusStrategy | null = null
   core.menuOpenTrigger.set(trigger ?? null);
   core.focusStrategy.set(focusStrategy);
   setOpenState(core, true);
+}
+
+/** Rivet: opens the menu with nothing but what is chosen now. An option that is taken out there keeps its row until the menu closes. */
+export function showComboChosen(core: ComboBoxCore): void {
+  act(core, () => {
+    const keys = comboSelectedKeys(core);
+    if (keys.length === 0) return;
+    if (!core.isOpen()) openMenu(core, null, "manual");
+    core.onlyKeys.set(new Set(keys));
+  });
+}
+
+/** Rivet: the open menu shows every option again. */
+export function showComboAll(core: ComboBoxCore): void {
+  act(core, () => {
+    core.onlyKeys.set(null);
+    core.showAllItems.set(true);
+  });
 }
 
 /** Toggles the menu (upstream `toggle(focusStrategy, trigger)`). */
@@ -822,6 +858,7 @@ const snapshot = (core: ComboBoxCore): unknown[] => [
   core.inputValue(),
   core.isOpen(),
   core.showAllItems(),
+  core.onlyKeys(),
   core.lastValue(),
   core.focusedKey(),
   core.closedDueToEmpty(),
@@ -880,6 +917,7 @@ function effectBody(core: ComboBoxCore): void {
   if (inputValue !== lastValue) {
     core.focusedKey.set(null);
     core.showAllItems.set(false);
+    core.onlyKeys.set(null);
     // Set value to null when the user clears the input.
     // If controlled, this is the application developer's responsibility.
     if (single && inputValue === "" && (!core.inputControlled || !core.valueControlled)) writeValue(core, null);

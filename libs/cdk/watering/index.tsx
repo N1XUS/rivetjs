@@ -7,6 +7,7 @@ export {
   movePressure,
   PRESSURE_GAP,
   PRESSURE_VIEW,
+  pressureLimits,
   pressureLine,
   pressurePath,
   pressurePlace,

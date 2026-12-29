@@ -273,12 +273,15 @@ describe("Lightbox: swipe + pull (house motion)", () => {
     await open();
     const { width } = container().getBoundingClientRect();
     // A clock of its own: Safari shows a running animation ahead of `performance.now()`, Chrome does not.
-    const clock = vi.spyOn(performance, "now").mockReturnValue(1000);
+    const start = performance.now();
+    const clock = vi.spyOn(performance, "now").mockReturnValue(start);
     try {
       await drag(-130, 0, 5, 14);
       const track = q("[data-lightbox-carousel]")!;
       const way = (track.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes().map((frame) => new DOMMatrixReadOnly(String(frame.transform)).m41);
-      clock.mockReturnValue(1100);
+      // Keyframes begin with the next picture. Here that is this moment of the clock.
+      for (const animation of track.getAnimations()) animation.startTime = start;
+      clock.mockReturnValue(start + 100);
       const el = q("[data-lightbox-slide][data-current]")!;
       pointer(el, "pointerdown", width / 2, 200);
       // 100 ms are six frames.

@@ -360,3 +360,146 @@ describe("hold fan", () => {
     expect(document.querySelector("[data-hold-layer]")).toBeNull();
   });
 });
+
+describe("content of the app", () => {
+  it("dismisses the last one: the one before gets the focus", async () => {
+    mount({ id: "a" });
+    const before = mount({ id: "b", left: 160 });
+    const last = mount({ id: "c", left: 280, dismissing: "Delete" });
+    last.state.remove = true;
+    last.trigger.focus();
+    last.hold.open();
+    await sleep(400);
+    last.item("Delete").click();
+    await sleep(600);
+    expect(last.trigger.isConnected).toBe(false);
+    expect(document.activeElement).toBe(before.trigger);
+  });
+
+  it("lifts a copy that looks the same: a drawing, a chosen radio, styles from around the item", async () => {
+    const { trigger, hold, layer } = mount();
+    const around = document.createElement("div");
+    around.className = "around";
+    around.innerHTML = "<style>.around{--tone:rgb(1, 2, 3)}.around .bubble{background:var(--tone, red);border-radius:12px;padding:4px}</style>";
+    host.append(around);
+    around.append(trigger);
+    trigger.innerHTML = `<canvas width="4" height="4"></canvas><input type="radio" name="size" checked><span class="bubble">Text</span><p>Plain</p>`;
+    const canvas = trigger.querySelector("canvas")!;
+    const pen = canvas.getContext("2d")!;
+    pen.fillStyle = "rgb(200, 100, 50)";
+    pen.fillRect(0, 0, 4, 4);
+    hold.open();
+    const copy = layer().querySelector("[data-hold-body]")!;
+    expect([...copy.querySelector("canvas")!.getContext("2d")!.getImageData(1, 1, 1, 1).data]).toEqual([200, 100, 50, 255]);
+    expect(trigger.querySelector("input")!.checked).toBe(true);
+    expect(copy.querySelector("input")!.checked).toBe(true);
+    const look = getComputedStyle(copy.querySelector(".bubble")!);
+    expect([look.backgroundColor, look.borderRadius, look.paddingLeft]).toEqual(["rgb(1, 2, 3)", "12px", "4px"]);
+    // What looks the same already is left alone.
+    expect(copy.querySelector("p")!.hasAttribute("style")).toBe(false);
+  });
+
+  it("the words of an item that is as wide as its text break where they did", () => {
+    const { trigger, hold, layer } = mount();
+    Object.assign(trigger.style, { width: "max-content", height: "auto", padding: "0", font: "15px sans-serif" });
+    const missed: string[] = [];
+    for (const text of ["Meet at the old pier", "Meet at the old pier at nine", "Bring the last chapter", "A chair and a lamp"]) {
+      trigger.innerHTML = `<p style="margin:0">${text}</p>`;
+      const { height } = trigger.querySelector("p")!.getBoundingClientRect();
+      hold.open();
+      if (layer().querySelector<HTMLElement>("[data-hold-body] p")!.offsetHeight > height + 1) missed.push(text);
+      hold.close();
+      layer().querySelector("[data-hold-lift]")?.remove();
+    }
+    expect(missed).toEqual([]);
+  });
+
+  it("a link in the item: a tap is its own, a hold opens the menu", async () => {
+    const { trigger, hold } = mount();
+    const area = document.createElement("div");
+    area.innerHTML = `<a href="#there">Link</a>`;
+    trigger.removeEventListener("click", hold.click);
+    trigger.append(area);
+    const link = area.querySelector("a")!;
+    let followed = 0;
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      followed++;
+    });
+    const tap = async (ms: number) => {
+      send(link, "pointerdown", ...middleOf(link));
+      await sleep(ms);
+      send(window, "pointerup", ...middleOf(link));
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+    };
+    await tap(60);
+    expect([followed, hold.isOpen]).toEqual([1, false]);
+    await tap(420);
+    expect([followed, hold.isOpen]).toEqual([1, true]);
+  });
+
+  it("a button of the menu starts no hold and gets the focus back", async () => {
+    const { trigger, hold, log, item } = mount();
+    const button = document.createElement("span");
+    button.tabIndex = 0;
+    button.setAttribute("data-hold-button", "");
+    trigger.append(button);
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      hold.click(event, button);
+    });
+    send(button, "pointerdown", ...middleOf(trigger));
+    await sleep(420);
+    expect(log).toEqual([]);
+    send(window, "pointerup", ...middleOf(trigger));
+    button.click();
+    expect(document.activeElement).toBe(item("Copy"));
+    key("Escape");
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("the focus goes back to where it was inside of the item", () => {
+    const { trigger, hold } = mount();
+    const inside = document.createElement("span");
+    inside.tabIndex = 0;
+    trigger.append(inside);
+    inside.focus();
+    key("ContextMenu");
+    expect(hold.isOpen).toBe(true);
+    key("Escape");
+    expect(document.activeElement).toBe(inside);
+  });
+
+  it("an action that is a link: Space follows it too", () => {
+    const { hold, layer, ran } = mount();
+    hold.open();
+    const link = document.createElement("a");
+    link.href = "#there";
+    link.tabIndex = -1;
+    link.setAttribute("data-hold-item", "");
+    link.textContent = "Star";
+    layer().querySelector("[data-hold-menu]")!.append(link);
+    hold.close();
+    hold.open();
+    let followed = 0;
+    link.addEventListener("click", (event) => {
+      if (!event.defaultPrevented) followed++;
+      event.preventDefault();
+    });
+    key("End");
+    expect(document.activeElement).toBe(link);
+    key(" ");
+    expect(followed).toBe(1);
+    expect(ran).toEqual(["Star"]);
+    expect(hold.isOpen).toBe(false);
+  });
+
+  it("shows and finds an action by its own name", () => {
+    const { hold, layer, item } = mount({ isFan: true, left: 100, top: 300 });
+    hold.open();
+    item("Star").setAttribute("data-hold-name", "Keep");
+    key("k");
+    expect(document.activeElement).toBe(item("Star"));
+    expect(layer().querySelector("[data-hold-word]")!.textContent).toBe("Keep");
+  });
+});

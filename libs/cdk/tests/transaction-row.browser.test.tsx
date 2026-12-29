@@ -74,7 +74,8 @@ describe("transaction row", () => {
     await sleep(110);
     const before = height(0);
     head(0).click();
-    expect(Math.abs(height(0) - before)).toBeLessThan(14);
+    // It turns at the place of the next picture: one frame at this speed is about 20 px. Either end is more than 50 px away.
+    expect(Math.abs(height(0) - before)).toBeLessThan(35);
     expect(elements[0]!.hasAttribute("data-open")).toBe(true);
     expect(elements[0]!.querySelector("[data-transaction-more]")!.hasAttribute("inert")).toBe(true);
     await sleep(900);
@@ -125,5 +126,51 @@ describe("transaction row", () => {
     await sleep(800);
     expect(top(elements[1]!)).toBe(72);
     expect(elements[0]!.style.marginBlockStart).toBe("");
+  });
+
+  it("brings an amount that rests higher to the same place in the receipt", async () => {
+    const { elements, head } = mount();
+    const amount = elements[0]!.querySelector<HTMLElement>("[data-transaction-amount]")!;
+    elements[0]!.style.setProperty("--transaction-row-amount-top", "4px");
+    head(0).click();
+    const frames = (amount.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes();
+    expect(String(frames.at(-1)!.transform)).toContain("45px");
+    await sleep(900);
+  });
+
+  it("has room for an amount of two lines in the open head, and forgets it when it is closed", async () => {
+    const { elements, head } = mount();
+    const amount = elements[0]!.querySelector<HTMLElement>("[data-transaction-amount]")!;
+    amount.style.height = "44px";
+    head(0).click();
+    expect(elements[0]!.style.getPropertyValue("--transaction-row-amount-height")).toBe("44px");
+    await sleep(1000);
+    expect(elements[0]!.style.getPropertyValue("--transaction-row-amount-height")).toBe("44px");
+    head(0).click();
+    await sleep(1000);
+    expect(elements[0]!.getAttribute("style") ?? "").toBe("");
+  });
+
+  it("opens a receipt that came after it was attached, and lives without a picture, a name and an amount", async () => {
+    const { elements, rows, head, changes } = mount(1);
+    const more = elements[0]!.querySelector("[data-transaction-more]")!;
+    rows[0]!.destroy();
+    more.remove();
+    const row = attachTransactionRow(elements[0]!, { onOpenChange: (isOpen) => changes.push(`late ${isOpen}`) });
+    detach.push(() => row.destroy());
+    row.toggle(true);
+    expect([row.isOpen, changes.length]).toEqual([false, 0]);
+    const button = document.createElement("button");
+    button.setAttribute("data-transaction-head", "");
+    head(0).replaceWith(button);
+    elements[0]!.append(more);
+    row.toggle(true);
+    expect(changes).toEqual(["late true"]);
+    expect([button.getAttribute("aria-expanded"), button.getAttribute("aria-controls") === more.id]).toEqual(["true", true]);
+    await sleep(1000);
+    more.querySelector("p")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    row.key(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(changes).toEqual(["late true", "late false"]);
+    expect(document.activeElement).toBe(button);
   });
 });

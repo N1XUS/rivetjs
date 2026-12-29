@@ -1,36 +1,42 @@
-// The numbers behind the ruler, the same on the server and in the browser: which value a mark has, and which part of the
-// ruler is in the page. Never the whole ruler: only what can be seen or passed before the next stop.
-
+/** The values a ruler goes through. */
 export interface RulerRange {
+  /** The value of the first mark. */
   min: number;
+  /** The ruler ends here, or at the last mark before it. */
   max: number;
+  /** From one mark to the next. */
   step: number;
 }
 
+/** The part of a ruler that is in the page. Never all of it: what can be seen or passed before the next stop. */
 export interface RulerSpan {
-  /** First and last mark, as steps from `min`. */
+  /** The first mark, as steps from `min`. */
   from: number;
+  /** The last mark, as steps from `min`. */
   to: number;
-  /** First and last long mark in it. `-1`: none. */
+  /** The first long mark in it. `-1`: there is none. */
   majorFrom: number;
+  /** The last long mark in it. `-1`: there is none. */
   majorTo: number;
-  /** Marks with a label. */
+  /** The marks that have a label. */
   labels: number[];
 }
 
+/** How many decimals a number is written with. */
 const decimalsOf = (value: number): number => {
   const [digits, exponent] = String(value).split("e-");
   return (digits!.split(".")[1]?.length ?? 0) + Number(exponent ?? 0);
 };
 
-/** Marks after the first one. */
-export const rulerSteps = ({ min, max, step }: RulerRange): number => Math.max(0, Math.floor((max - min) / step + 1e-9));
+/** How many marks come after the first one. */
+export const rulerSteps = ({ min, max, step }: RulerRange): number =>
+  Math.max(0, Math.floor((max - min) / step + 1e-9));
 
 /** The value of a mark, without the crumbs of binary fractions. */
 export const rulerValue = (index: number, { min, step }: RulerRange): number =>
   Number((min + index * step).toFixed(Math.min(20, Math.max(decimalsOf(min), decimalsOf(step)))));
 
-/** The nearest mark. */
+/** The mark that is nearest to a value. */
 export const rulerIndex = (value: number, range: RulerRange): number => {
   const index = Math.round((value - range.min) / range.step);
   return Number.isFinite(index) ? Math.min(rulerSteps(range), Math.max(0, index)) : 0;
@@ -43,7 +49,8 @@ export function rulerSpan(first: number, last: number, every: number, range: Rul
   const to = Math.max(from, Math.min(steps, Math.ceil(last)));
   const start = range.min / range.step;
   // A ruler from 3 to 40 has its first long mark at 5.
-  const offset = Math.abs(start - Math.round(start)) < 1e-6 ? ((-Math.round(start) % every) + every) % every : 0;
+  const isRound = Math.abs(start - Math.round(start)) < 1e-6;
+  const offset = isRound ? ((-Math.round(start) % every) + every) % every : 0;
   const labels: number[] = [];
   for (let i = offset + Math.ceil((from - offset) / every) * every; i <= to; i += every) labels.push(i);
   return { from, to, majorFrom: labels[0] ?? -1, majorTo: labels[labels.length - 1] ?? -1, labels };

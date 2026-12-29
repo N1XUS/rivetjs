@@ -1,2 +1,2 @@
-// `@rivetjs/cdk/scrub-chart`: a line chart read by touch. Behaviour only; `@rivetjs/ui/scrub-chart` draws it.
-export { attachScrubChart, type ScrubChartController, type ScrubChartOptions, type ScrubReading } from "./attach.ts";
+export { attachScrubChart } from "./attach.ts";
+export type { ScrubChartController, ScrubChartOptions, ScrubReading } from "./types.ts";

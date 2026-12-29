@@ -50,17 +50,22 @@ export function knobPlaces(pump: Pick<WateringPump, "stopAt" | "goAt" | "full">)
 
 /** Lines keep this much space, in bar: closer, and the pump would switch all the time. */
 export const PRESSURE_GAP = 0.4;
+/** How far each line can go, in bar. */
+export function pressureLimits({ full = PRESSURE_FULL }: Pick<WateringPump, "full">): Record<"stopAt" | "goAt", readonly [min: number, max: number]> {
+  const [low, high] = [full * 0.3, full * 0.9].map((value) => Math.round(value * 10) / 10) as [number, number];
+  const round = (value: number): number => Math.round(value * 10) / 10;
+  return { stopAt: [low, round(high - PRESSURE_GAP)], goAt: [round(low + PRESSURE_GAP), high] };
+}
 /** The other line moves away when one is pushed into it. */
 export function movePressure(pump: WateringPump, which: "stopAt" | "goAt", to: number): WateringPump {
-  const full = pump.full ?? PRESSURE_FULL;
-  const [low, high] = [full * 0.3, full * 0.9];
+  const limits = pressureLimits(pump);
   const round = (value: number): number => Math.round(value * 10) / 10;
   const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
   if (which === "goAt") {
-    const goAt = round(clamp(to, low + PRESSURE_GAP, high));
+    const goAt = round(clamp(to, ...limits.goAt));
     return { ...pump, goAt, stopAt: Math.min(pump.stopAt, round(goAt - PRESSURE_GAP)) };
   }
-  const stopAt = round(clamp(to, low, high - PRESSURE_GAP));
+  const stopAt = round(clamp(to, ...limits.stopAt));
   return { ...pump, stopAt, goAt: Math.max(pump.goAt, round(stopAt + PRESSURE_GAP)) };
 }
 

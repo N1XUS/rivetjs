@@ -229,4 +229,66 @@ describe("slide to confirm", () => {
     expect(calls).toBe(0);
     expect(xOf(thumb)).toBe(0);
   });
+
+  it("content of the app in the label: it fades as a whole and is never rebuilt, and plain words are letters again", async () => {
+    const { root, thumb } = mount({ onConfirm: () => Promise.reject(new Error("no")) });
+    const label = root.querySelector<HTMLElement>("[data-slide-label]")!;
+    label.innerHTML = "<span>Slide to pay <b>$48</b></span>";
+    const bold = label.querySelector("b")!;
+    slideBy(thumb, 130, false);
+    expect(root.querySelector("[data-slide-letters]")).toBeNull();
+    expect(label.contains(bold)).toBe(true);
+    const half = Number(getComputedStyle(label).opacity);
+    expect(half).toBeGreaterThan(0.05);
+    expect(half).toBeLessThan(0.8);
+    expect(xOf(label)).toBeGreaterThan(40);
+    send(window, "pointercancel", 0);
+    await sleep(900);
+    expect([label.style.opacity, label.style.transform]).toEqual(["", ""]);
+    slideBy(thumb, 300);
+    // The words for a failure are plain.
+    label.innerHTML = "<span data-slide-text>Failed</span>";
+    await sleep(500);
+    expect(root.querySelectorAll("[data-slide-letters] > span")).toHaveLength(6);
+    expect(label.style.opacity).toBe("");
+    await sleep(900);
+    expect(getComputedStyle(label.firstElementChild!).visibility).toBe("visible");
+  });
+
+  it("parts that are not there are left out", async () => {
+    const { root, thumb } = mount();
+    detach!();
+    for (const part of ["label", "hint", "action", "result"]) root.querySelector(`[data-slide-${part}]`)!.remove();
+    const slide = attachSlideToConfirm(root);
+    detach = () => slide.destroy();
+    slideBy(thumb, 300);
+    await sleep(700);
+    expect(slide.state).toBe("done");
+  });
+
+  it("goes to a state the app asks for, without asking the app", async () => {
+    let calls = 0;
+    const { root, slide, states } = mount({ onConfirm: () => calls++ });
+    slide.show("waiting");
+    expect(root.dataset["state"]).toBe("waiting");
+    await sleep(700);
+    expect(slide.state).toBe("waiting");
+    slide.show("done");
+    await sleep(900);
+    expect(Number(getComputedStyle(root.querySelector("[data-slide-result-label]")!).opacity)).toBe(1);
+    slide.show("idle");
+    await sleep(900);
+    expect(root.hasAttribute("data-state")).toBe(false);
+    slide.show("done");
+    await sleep(60);
+    expect(Number(getComputedStyle(root.querySelector("[data-slide-result-label]")!).opacity)).toBe(0);
+    slide.show("idle");
+    await sleep(900);
+    slide.show("done", true);
+    await sleep(40);
+    expect(Number(getComputedStyle(root.querySelector("[data-slide-result-label]")!).opacity)).toBe(1);
+    expect(document.getAnimations()).toHaveLength(0);
+    expect(calls).toBe(0);
+    expect(states).toEqual(["waiting", "done", "idle", "waiting", "done", "idle", "waiting", "done"]);
+  });
 });

@@ -229,12 +229,12 @@ test("mic meter: lights segments, tells the value, and marks an input that is to
     meter,
     () => ({ level, bands: [0, 0, 0, 0, 0] }),
     () => true,
-    { clippingText: "Zu laut" },
+    { clippingText: "Zu laut", valueText: (percent) => `Pegel ${percent}` },
   );
   await settle(700);
   const lit = meter.querySelectorAll("[data-on]").length;
   assert.ok(lit >= 7 && lit <= 9, `${lit} segments`);
-  assert.equal(meter.getAttribute("aria-valuetext"), `${meter.getAttribute("aria-valuenow")}%`);
+  assert.equal(meter.getAttribute("aria-valuetext"), `Pegel ${meter.getAttribute("aria-valuenow")}`);
   assert.equal(meter.hasAttribute("data-clipping"), false);
   level = 1;
   await settle(500);

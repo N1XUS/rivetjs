@@ -58,6 +58,21 @@ No children = default parts (carousel, Close, Previous, Next). Styled layer: `@r
 - State = plain data + signals (`zoom`, `maxZoom`, `playing`, `captions`, `thumbnails`, `fullscreen`, `gesture`) so plugin parts share it; runtime controllers (motions, timers) in WeakMaps.
 
 ## Flight and pictures (2026-12-25, spec `docs/design/specs/2026-12-24-dialogs-design.md` "Lightbox")
+
+| File (Rivet-authored, internal, only `motion.ts` is a subpath) | What |
+| --- | --- |
+| `motion.ts` | `lightboxMotion`: opens, closes, turns round, fades with less motion. Start here |
+| `flight-picture.ts` | the spring of the picture and the fade over the small one at the end |
+| `flight-page.ts` | the dimmed page and what fades with it, also while a picture is pulled |
+| `flight-way.ts` | measures both ends and says how picture and boxes stand at a share of the way |
+| `flight-small.ts` | where the small picture lies and paints (`object-fit`, `object-position`, borders) |
+| `flight-origin.ts` | finds the small picture on the page, and what is seen of it |
+| `flight-opener.ts` | what opened the lightbox: scroll and focus on the way back |
+| `flight-boxes.ts` | arithmetic of boxes |
+
+- `transform` and `opacity` only, played by the browser. While it closes the page only gets lighter.
+- No size, corner or color of anybody's styles is known here; everything is read, in pixels of the overlay (`zoom`, scaled parents). Reads first, then writes.
+- At rest: no styles, no layers, no frames. An animation of the app on the overlay wins: then this does nothing.
 - Built on `../modal/layers.ts` (`pageLayer`, `scaleOf`, `hasOwnMotion`) and `../panel-motion/{frames,layers}.ts`: no engine of its own.
 - The small picture on the page is never touched, hidden or copied. The slide's picture lies exactly on it, grows, the cut opens; back the same way, then fades out over it (90 ms).
 - `originOf`: `origin(index)`, else the `<img>` with the slide's `thumbnail` / `poster` / `src` / `srcSet` address (pressed one first, then one in sight). `querySelectorAll("img")`, not `document.images` (happy-dom has none that iterates).
@@ -68,11 +83,11 @@ No children = default parts (carousel, Close, Previous, Next). Styled layer: `@r
 - Known: on the first "next" of a server-drawn lightbox all slides are made anew (list rows of the runtime), as before.
 
 ## Tests
-- `../tests/lightbox.browser.test.tsx` (core), `../tests/lightbox-plugins.browser.test.tsx` (plugins), `../tests/lightbox-motion.browser.test.tsx` (flight, small and large pictures, pull and pages, 15 styles × ltr / rtl: add a case for every new thing that is read or written) — project `cdk-browser`.
+- `../tests/lightbox.browser.test.tsx` (core), `../tests/lightbox-plugins.browser.test.tsx` (plugins), `../tests/lightbox-interrupted.browser.test.tsx` (turned round, landing, resized, small picture gone), `../tests/lightbox-motion.browser.test.tsx` (flight, small and large pictures, pull and pages, 15 styles × ltr / rtl: add a case for every new thing that is read or written) — project `cdk-browser`.
 - `../tests-components/lightbox.test.ts` + story `app/src/routes/lightbox.tsx` — resumed page: nothing boots, open at slide 2, keys, embed lazy, Escape focus restore, inline after resume.
 
 ## Gotchas
-- `state.ts` / `behaviour.ts` / `motion.ts` hold everything that reads `document` (`smallSource`): in a `.tsx` it is RV2001, a `typeof document` guard included.
+- `state.ts` / `behaviour.ts` / `motion.ts` / `flight-*.ts` hold everything that reads `document` (`smallSource`): in a `.tsx` it is RV2001, a `typeof document` guard included.
 - URL sanitizer: `data:image/svg+xml` is invalid in `poster` / dynamic thumbnail `src` (`about:invalid#rivet`); tests use plain paths / PNG data URIs.
 - JSX types for `<object data>` and video `controlsList` / `disablePictureInPicture` / `disableRemotePlayback` added in `libs/runtime/jsx-runtime.ts` for this module.
 - Browser globals in plugin modules only via `getOwnerWindow()` (`../utils/dom.ts`): a bare `location` / `navigator` read is compiler RV2001 (server render), and events are created from the container's window (`rv-lightbox-view`).

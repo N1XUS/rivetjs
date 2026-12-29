@@ -414,6 +414,8 @@ export function listBoxCollectionOptions(props: ListBoxBehaviourProps, state: Li
     ref: root,
     autoFocus: untrack(() => read(props.autoFocus)),
     shouldFocusWrap: props.shouldFocusWrap,
+    // Without it Escape is swallowed by a selection that cannot be cleared, and the popover around the list stays open.
+    disallowEmptySelection: selectionManager.disallowEmptySelection,
     escapeKeyBehavior: props.escapeKeyBehavior,
     disallowTypeAhead: untrack(() => read(props.disallowTypeAhead)),
     shouldUseVirtualFocus: untrack(() => read(props.shouldUseVirtualFocus)),

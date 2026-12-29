@@ -1,161 +1,69 @@
 // Rows of pictures as on a television. The row slides so that the focused picture stands in the middle, the picture leans before it is
 // left, and the one that is opened grows out of its place. Which one is focused or open is the app's.
-//   [data-tv-shelves]                positioned, cuts what is over its edge
-//     [data-tv-row] > [data-tv-item]
-//     [data-tv-full]                 fills the shelves; the opened picture
-import { clamp, springValue } from "../gestures/index.tsx";
+import { clamp } from "../gestures/index.tsx";
+import { createOpenedPicture } from "./opened-picture.ts";
 import type { TvDirection } from "./pad.ts";
+import { createRowSlides } from "./row-slides.ts";
+import { itemAt, itemsIn, rowsIn, type TvPlace } from "./shelf-parts.ts";
 
-export interface TvPlace {
-  row: number;
-  column: number;
-}
+export type { TvPlace };
 
+/** What the shelves ask their component for. */
 export interface TvShelvesOptions {
+  /** The focused picture, as the app says. */
   readonly place: TvPlace;
+  /** Whether the focused picture fills the shelves. */
   readonly isOpen: boolean;
-  /** The opened picture is back in its place. */
+  /** Called when the opened picture is back in its place. */
   onClosed?: () => void;
 }
 
+/** What a component does with its shelves. */
 export interface TvShelvesController {
   /** Where a step leads: to the picture that is seen above or below, not the one with the same number. */
   next(direction: TvDirection, steps: number): TvPlace;
   /** The focused picture gives way a little, -1 to 1 on both axes. */
   lean(x: number, y: number): void;
-  /** The place, or what is open, changed. */
+  /** Reads the options again: the place, what is open, or the rows changed. */
   refresh(): void;
+  /** Stops everything and lets go of the rows. */
   destroy(): void;
 }
 
 const controllers = new WeakMap<HTMLElement, TvShelvesController>();
-const mix = (a: number, b: number, share: number): number => a + (b - a) * share;
 
+/** Moves rows of pictures. `root` holds `[data-tv-row] > [data-tv-item]` and `[data-tv-full]`, the opened picture. */
 export function attachTvShelves(root: HTMLElement, options: TvShelvesOptions): TvShelvesController {
   const existing = controllers.get(root);
   if (existing) return existing;
-  const rows = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>("[data-tv-row]")];
-  const itemsOf = (row: HTMLElement | undefined): HTMLElement[] => [...(row?.querySelectorAll<HTMLElement>("[data-tv-item]") ?? [])];
-  const itemAt = ({ row, column }: TvPlace): HTMLElement | undefined => itemsOf(rows()[row])[column];
-  const full = root.querySelector<HTMLElement>("[data-tv-full]");
-  let isOpen = options.isOpen;
-  let place = options.place;
+  let { place } = options;
   let leaning: HTMLElement | undefined;
-
-  const slides = new Map<HTMLElement, ReturnType<typeof springValue>>();
-  const slideOf = (row: HTMLElement): ReturnType<typeof springValue> => {
-    let slide = slides.get(row);
-    if (!slide) slides.set(row, (slide = springValue(0, { pose: (x) => [[row, { transform: `translateX(${x.toFixed(2)}px)` }]] })));
-    return slide;
-  };
-  /** How far the row has to go for a picture in the middle, never past its ends. */
-  const goalOf = (row: HTMLElement, item: HTMLElement): number => {
-    const start = row.offsetLeft;
-    const wide = root.clientWidth;
-    const items = itemsOf(row);
-    const last = items.at(-1)!;
-    const isRtl = getComputedStyle(row).direction === "rtl";
-    const middle = wide / 2 - start - item.offsetLeft - item.offsetWidth / 2;
-    if (isRtl) return clamp(middle, 0, Math.max(0, -(last.offsetLeft + start) + (wide - start - row.offsetWidth)));
-    return clamp(middle, Math.min(0, wide - 2 * start - last.offsetLeft - last.offsetWidth), 0);
-  };
-  const show = (isQuick: boolean): void => {
-    const row = rows()[place.row];
-    const item = itemAt(place);
-    if (row && item) slideOf(row).to(goalOf(row, item), isQuick ? { stiffness: 420, damping: 40 } : { stiffness: 260, damping: 30 });
-  };
-
-  /* The opened picture: its own size all the time, scaled and cut to its place on the shelf. */
-  let home = { x: 0, y: 0, width: 96, height: 56, radius: 8 };
-  let size = { width: 1, height: 1 };
-  const measure = (): void => {
-    const item = itemAt(place);
-    if (!item) return;
-    const [box, frame] = [item.getBoundingClientRect(), root.getBoundingClientRect()];
-    home = {
-      x: box.left - frame.left,
-      y: box.top - frame.top,
-      width: box.width,
-      height: box.height,
-      radius: parseFloat(getComputedStyle(item).borderTopLeftRadius) || 0,
-    };
-    size = { width: frame.width || 1, height: frame.height || 1 };
-  };
-  const grown = springValue(isOpen ? 1 : 0, {
-    precision: 0.003,
-    isTogether: true,
-    pose(share) {
-      if (!full) return [];
-      const [wide, high] = [mix(home.width, size.width, share), mix(home.height, size.height, share)];
-      // As large as it has to be to fill that place, the rest is cut.
-      const scale = Math.max(wide / size.width, high / size.height);
-      const [cutX, cutY] = [Math.max(0, (size.width - wide / scale) / 2), Math.max(0, (size.height - high / scale) / 2)];
-      const [x, y] = [mix(home.x, 0, share) - cutX * scale, mix(home.y, 0, share) - cutY * scale];
-      return [
-        [
-          full,
-          {
-            transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${scale.toFixed(4)})`,
-            clipPath: `inset(${cutY.toFixed(2)}px ${cutX.toFixed(2)}px round ${(Math.max(0, mix(home.radius, 0, share)) / scale).toFixed(2)}px)`,
-            visibility: share > 0.001 || isOpen ? "visible" : "hidden",
-          },
-        ],
-      ];
-    },
+  const picture = createOpenedPicture(root, {
+    isOpen: options.isOpen,
+    place,
+    onClosed: () => options.onClosed?.(),
   });
-  const open = (next: boolean): void => {
-    isOpen = next;
-    // On its way back it already knows its place.
-    if (!grown.isMoving) measure();
-    const item = itemAt(place);
-    if (next && item) item.style.visibility = "hidden";
-    grown.to(next ? 1 : 0, {
-      ...(next ? { stiffness: 280, damping: 30 } : { stiffness: 360, damping: 36 }),
-      onRest() {
-        if (isOpen) return;
-        for (const row of rows()) for (const each of itemsOf(row)) each.style.visibility = "";
-        options.onClosed?.();
-      },
-    });
-  };
-
+  const slides = createRowSlides(root, place);
   const watch =
     typeof ResizeObserver === "function"
       ? new ResizeObserver(() => {
-          if (!leaning) show(true);
+          if (!leaning) slides.show(place, true);
         })
       : undefined;
-  // A picture that was wide open from the start knows its place only now.
-  if (isOpen) measure();
-  for (const [i, row] of rows().entries()) {
-    const item = itemAt({ row: i, column: i === place.row ? place.column : 0 });
-    if (item) slideOf(row).set(i === place.row ? goalOf(row, item) : 0);
-  }
   watch?.observe(root);
 
   const self: TvShelvesController = {
     next(direction, steps) {
-      const all = rows();
-      const { row, column } = options.place;
-      if (direction === "left" || direction === "right") {
-        // Left is left, also where rows are read from the right.
-        const isRtl = getComputedStyle(root).direction === "rtl";
-        const way = (direction === "right") === !isRtl ? 1 : -1;
-        return { row, column: clamp(column + way * steps, 0, Math.max(0, itemsOf(all[row]).length - 1)) };
-      }
-      const to = clamp(row + (direction === "down" ? 1 : -1), 0, all.length - 1);
-      const from = itemAt({ row, column })?.getBoundingClientRect();
-      if (to === row || !from) return { row, column };
-      const middle = from.left + from.width / 2;
-      const far = itemsOf(all[to]).map((item) => {
-        const box = item.getBoundingClientRect();
-        return Math.abs(box.left + box.width / 2 - middle);
-      });
-      return { row: to, column: Math.max(0, far.indexOf(Math.min(...far))) };
+      if (direction === "left" || direction === "right")
+        return stepAcross(root, options.place, direction, steps);
+      return stepBetween(root, options.place, direction);
     },
     lean(x, y) {
-      const item = isOpen ? undefined : itemAt(options.place);
-      if (leaning && leaning !== item) for (const name of ["--tv-lean-x", "--tv-lean-y"]) leaning.style.removeProperty(name);
+      const item = picture.isOpen() ? undefined : itemAt(root, options.place);
+      if (leaning && leaning !== item) {
+        leaning.style.removeProperty("--tv-lean-x");
+        leaning.style.removeProperty("--tv-lean-y");
+      }
       leaning?.toggleAttribute("data-leaning", false);
       leaning = x || y ? item : undefined;
       if (!item) return;
@@ -165,21 +73,51 @@ export function attachTvShelves(root: HTMLElement, options: TvShelvesOptions): T
     },
     refresh() {
       const next = options.place;
+      slides.dropRemoved();
       if (next.row !== place.row || next.column !== place.column) {
         const isFar = next.row === place.row && Math.abs(next.column - place.column) > 1;
         self.lean(0, 0);
         place = next;
-        show(isFar);
-      }
-      if (options.isOpen !== isOpen) open(options.isOpen);
+        // Nobody sees the row behind an open picture, and a picture that goes back has to find its place standing still.
+        if (picture.isOpen()) slides.jump(place);
+        else slides.show(place, isFar);
+      } else if (slides.isStale(place)) slides.show(place, true);
+      if (options.isOpen !== picture.isOpen()) picture.toggle(options.isOpen, place);
     },
     destroy() {
       watch?.disconnect();
-      grown.stop();
-      for (const slide of slides.values()) slide.stop();
+      picture.stop();
+      slides.stop();
       controllers.delete(root);
     },
   };
   controllers.set(root, self);
   return self;
 }
+
+/** Steps along a row. Left is left, also where rows are read from the right. */
+const stepAcross = (
+  root: HTMLElement,
+  place: TvPlace,
+  direction: "left" | "right",
+  steps: number,
+): TvPlace => {
+  const isRtl = getComputedStyle(root).direction === "rtl";
+  const isForward = (direction === "right") === !isRtl;
+  const last = Math.max(0, itemsIn(rowsIn(root)[place.row]).length - 1);
+  return { row: place.row, column: clamp(place.column + (isForward ? steps : -steps), 0, last) };
+};
+
+/** Steps to the picture that is seen above or below: the one whose middle is nearest. */
+const stepBetween = (root: HTMLElement, place: TvPlace, direction: "up" | "down"): TvPlace => {
+  const rows = rowsIn(root);
+  const row = clamp(place.row + (direction === "down" ? 1 : -1), 0, rows.length - 1);
+  const from = itemAt(root, place)?.getBoundingClientRect();
+  if (row === place.row || !from) return { row: place.row, column: place.column };
+  const middle = from.left + from.width / 2;
+  const far = itemsIn(rows[row]).map((item) => {
+    const box = item.getBoundingClientRect();
+    return Math.abs(box.left + box.width / 2 - middle);
+  });
+  return { row, column: Math.max(0, far.indexOf(Math.min(...far))) };
+};

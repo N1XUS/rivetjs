@@ -1,9 +1,12 @@
 // `@rivetjs/cdk/radial-dial` in Chromium: turning around the middle, friction and rest on a step, ends, taps, keys, values from
 // outside, places of the digits, marks, and who gets a finger: the ring or the page.
+import { signal } from "@rivetjs/reactivity";
+import { cleanup, flush, render } from "@rivetjs/runtime/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { cdp } from "vitest/browser";
 import { attachRadialDial, dialDigits, dialMarks, dialStepsPerMark, dialValue, markLit, type RadialDialOptions } from "../radial-dial/index.tsx";
-import { dialFlight } from "../radial-dial/attach.ts";
+import { dialFlight } from "../radial-dial/flight.ts";
+import { RadialDial } from "../../ui/src/components/radial-dial/index.ts";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 let host: HTMLElement | undefined;
@@ -25,7 +28,7 @@ ${dialMarks(range)
   .map((mark) => `<i data-dial-mark data-at="${mark.index}"></i>`)
   .join("")}
 <div data-dial-knob></div><div><b data-dial-number>${digits.whole.map((char) => `<span data-dial-place>${char}</span>`).join("")}${digits.small ? `<sup data-dial-small>${digits.small}</sup>` : ""}</b></div>
-<input type="range" name="time" min="${range.min}" max="${range.max}" step="${range.step}" value="${value}"></div></div></form>`;
+<input data-dial-input type="range" name="time" min="${range.min}" max="${range.max}" step="${range.step}" value="${value}"></div></div></form>`;
   document.body.append(host);
   const root = host.querySelector<HTMLElement>("[data-radial-dial]")!;
   const seen: number[] = [];
@@ -369,4 +372,97 @@ describe("a finger on the page", () => {
     expect(Math.abs(dial.value - caught)).toBeLessThanOrEqual(1);
     expect(ends).toEqual([dial.value]);
   });
+});
+
+it("works without its slider, knob and number, and finds a number that comes later", () => {
+  const { root, dial, settings, input, number, knob } = mount({ value: 20 });
+  dial.destroy();
+  input.remove();
+  number.remove();
+  knob.remove();
+  const bare = attachRadialDial(root, settings);
+  detach = () => bare.destroy();
+  bare.show(30);
+  expect(bare.value).toBe(30);
+  root.append(number);
+  bare.show(31);
+  expect(bare.value).toBe(31);
+  bare.refresh();
+  expect([bare.value, textOf(number)]).toEqual([31, "3|1"]);
+});
+
+describe("a turn that is cut short", () => {
+  it("another scale under a finger lets go of it, and the finger moves nothing after that", async () => {
+    const held: boolean[] = [];
+    const { root, dial, settings, input, wheel, seen, ends } = mount({ value: 20, onHold: (isHeld) => held.push(isHeld) });
+    turn(wheel, 0, 25, { release: false });
+    expect(dial.value).toBe(25);
+    settings.max = 100;
+    input.max = "100";
+    dial.refresh();
+    expect([held, root.hasAttribute("data-held")]).toEqual([[true, false], false]);
+    const before = seen.length;
+    send(wheel, "pointermove", 60);
+    send(wheel, "pointerup", 60);
+    await settled(root);
+    expect([dial.value, seen.length, ends]).toEqual([25, before, []]);
+  });
+
+  it("a finger that caught a flick and is taken away leaves the dial on the step it was caught on", async () => {
+    const { root, wheel, dial, ends } = mount({ value: 0 });
+    turn(wheel, -100, 80, { rests: false });
+    await sleep(100);
+    send(wheel, "pointerdown", 0);
+    const caught = dial.value;
+    send(wheel, "pointermove", 30);
+    expect(dial.value).toBeGreaterThan(caught);
+    send(wheel, "pointercancel", 30);
+    await settled(root);
+    expect([dial.value, ends]).toEqual([caught, [caught]]);
+  });
+
+  it("a key takes a gliding dial over and ends it once", async () => {
+    const { root, wheel, dial, input, ends } = mount({ value: 0 });
+    turn(wheel, -100, 80, { rests: false });
+    await sleep(60);
+    input.value = "3";
+    dial.input(new Event("input"));
+    expect(dial.value).toBe(3);
+    await settled(root);
+    expect([dial.value, ends]).toEqual([3, [3]]);
+  });
+
+  it("taken away under a finger it hears nothing more", async () => {
+    const held: boolean[] = [];
+    const { root, dial, wheel, seen, ends } = mount({ value: 20, onHold: (isHeld) => held.push(isHeld) });
+    turn(wheel, 0, 25, { release: false });
+    const before = seen.length;
+    dial.destroy();
+    send(wheel, "pointermove", 90);
+    send(wheel, "pointerup", 90);
+    await sleep(100);
+    expect([held, seen.length, ends]).toEqual([[true, false], before, []]);
+    expect([root.hasAttribute("data-active"), root.hasAttribute("data-held")]).toEqual([false, false]);
+  });
+});
+
+it("ui: a dial whose app refuses the value turns back, and draws another scale around the value of now", async () => {
+  const max = signal(60);
+  const ends: number[] = [];
+  render(() => <RadialDial aria-label="Timer" value={() => 20} max={max()} labelEvery={5} onChangeEnd={(value) => ends.push(value)} />);
+  await flush();
+  const root = document.querySelector<HTMLElement>("[data-radial-dial]")!;
+  const input = root.querySelector("input")!;
+  input.value = "40";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await settled(root);
+  expect([ends, input.value, textOf(root.querySelector("[data-dial-number]")!)]).toEqual([[40], "20", "2|0"]);
+  max.set(100);
+  await flush();
+  await settled(root);
+  expect(root.querySelectorAll("[data-dial-mark]").length).toBe(51);
+  expect([input.max, input.value]).toEqual(["100", "20"]);
+  expect(textOf(root.querySelector("[data-dial-number]")!)).toBe("|2|0");
+  expect(angleOf(root.querySelector("[data-dial-knob]")!)).toBeCloseTo(-90, 0);
+  cleanup();
 });

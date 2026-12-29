@@ -1,481 +1,313 @@
-// A camera under a finger: back in time over the picture or the track, a stop at every event, a lid, and a button to talk. Reads its
-// parts by attribute:
-//   [data-camera-tile]                `data-away` = an earlier moment is seen, `data-held` while a finger is on it
-//     [data-camera-view]              the finger goes over this one or over the track
-//       [data-camera-picture]         leans in to an event; hidden and inert under the closed lid
-//         [data-camera-frame]         stands around the event
-//       [data-camera-cover-hides]     anything else that says something about the picture
-//       [data-camera-tag]             the time, or what the camera does
-//       [data-camera-caption]         what the event was, `data-shown` while it stands there
-//       [data-camera-lid]             grows out of the button that closes it
-//     [data-camera-track]             from its left edge to its right one, in every language
-//       [data-camera-marks] > *       one per slot
-//       [data-camera-needle]          as wide as the track, in something that cuts it; what is seen of it stands at its left edge
-//       input[type=range]             keys and assistive technology
-//     [data-camera-talk]              `data-pressed`, `data-talking`
-//       [data-camera-bars] > *        the voice, the newest in the middle
-//     [data-camera-cover]             the lid comes from here
-import {
-  attachDrag,
-  attachHold,
-  clamp,
-  moveFocus,
-  reducesMotion,
-  setText,
-  springValue,
-  targetOf,
-  tick,
-  type Gesture,
-  type SpringOptions,
-} from "../gestures/index.tsx";
-import { stopTextSwap, swapText } from "../text-transition/index.tsx";
-import { cameraEventAt, cameraNext, type CameraEvent } from "./track.ts";
+import { clamp, directionOf, moveFocus, springValue, targetOf, tick } from "../gestures/index.tsx";
+import type { SpringOptions } from "../gestures/index.tsx";
+import { pageKey } from "../keys/big-step.ts";
+import { createLean } from "./lean.ts";
+import { createLid } from "./lid.ts";
+import { createMarks } from "./marks.ts";
+import { createParts } from "./parts.ts";
+import { createSeekDrag } from "./seek-drag.ts";
+import { createTalk } from "./talk.ts";
+import { createTimeline } from "./timeline.ts";
+import { cameraEventAt, cameraNeedlePlace, cameraNext, cameraThumbnailPlace } from "./track.ts";
+import type { CameraEvent } from "./track.ts";
+import type { CameraTileController, CameraTileOptions } from "./types.ts";
+import { createWords } from "./words.ts";
 
-export interface CameraWords {
-  /** For the corner of the picture: "13:52". */
-  tag: string;
-  /** For assistive technology. */
-  text: string;
+/** An event holds the needle from this many pixels away. */
+const HOLDS = { underFinger: 7, afterRelease: 16, afterTap: 18, afterKey: 4, afterSeek: 1 } as const;
+/** So near to the end a finger means live, as a share of the track. A key or the app says it exactly. */
+const LIVE_SHARE = 0.015;
+/** How far a flick carries on, in seconds of its speed. */
+const THROW = 0.14;
+
+const RELEASE = { stiffness: 180, damping: 26 };
+const STEP = { stiffness: 320, damping: 36 };
+const NEXT_EVENT = { stiffness: 260, damping: 32 };
+const TO_LIVE = { stiffness: 120, damping: 22 };
+
+/** How the needle goes to a place on the track. */
+interface Way {
+  /** The spring that carries the needle there. */
+  spring: SpringOptions;
+  /** An event this many pixels around the place takes the needle. */
+  reach: number;
+  /** Whether the app put the needle there, which then needs no report. @default false */
+  isByApp?: boolean;
+  /** So near to the end it goes live, as a share of the track. @default 0 */
+  liveShare?: number;
 }
-
-/** `short`: let go before anything was sent. */
-export type CameraTalk = "start" | "stop" | "short";
-
-export interface CameraTileOptions {
-  /** Milliseconds since 1970: the right end of the track. */
-  readonly now: number;
-  /** How far the track goes back, in milliseconds. */
-  readonly span: number;
-  readonly events: readonly CameraEvent[];
-  /** Heights of the marks at rest, in pixels. */
-  readonly marks: readonly number[];
-  /** The moment the app wants to show, `null` for live. Leave it out and the tile keeps it itself. */
-  readonly at?: number | null;
-  /** Covered: nothing of the picture is seen or read. */
-  readonly isCovered?: boolean;
-  /** The lid stands before the picture: it is covered, or was asked to be. */
-  readonly isLidDown?: boolean;
-  /** There is nothing to look back at, and nobody to talk to. */
-  readonly isIdle?: boolean;
-  /** Loudness of the voice, 0 to 1. Read while somebody talks. */
-  level?: () => number;
-  /** Words for an earlier moment. */
-  words: (at: number, event: CameraEvent | undefined) => CameraWords;
-  /** Words while the picture is live, or there is none. */
-  rest: () => CameraWords;
-  /** The moment under the finger, on every frame that changes it; `null` when it is live again. */
-  onSeek?: (at: number | null) => void;
-  /** It came to rest there. */
-  onSeekEnd?: (at: number | null) => void;
-  onTalk?: (what: CameraTalk) => void;
-}
-
-export interface CameraTileController extends Gesture {
-  /** `input` of the range input. */
-  input(): void;
-  /** Keys on the range input and on the button to talk. */
-  key(event: KeyboardEvent): void;
-  goLive(): void;
-  /** Something in the options changed. */
-  refresh(): void;
-}
-
-/** Pixels. */
-const STOP = { drag: 7, release: 16, tap: 18 } as const;
-/** So near to the end that live is meant, as a share of the track. */
-const LIVE = 0.015;
-/** Marks this near to the needle grow by up to this much, in pixels. */
-const NEAR = { reach: 22, grow: 5 } as const;
-/** The picture leans in by this much. */
-const LEAN = 0.45;
-/** Wait before a press counts as talking, in ms: a finger that only brushes the button opens no microphone. */
-const HOLD = 120;
-/** Between two values of the voice, in ms. */
-const VOICE = 60;
 
 const controllers = new WeakMap<HTMLElement, CameraTileController>();
 
+/** A camera somebody looks back through with a finger. Its parts are listed in CLAUDE.md. */
 export function attachCameraTile(root: HTMLElement, options: CameraTileOptions): CameraTileController {
   const existing = controllers.get(root);
   if (existing) return existing;
-  const part = (name: string): HTMLElement | null => root.querySelector<HTMLElement>(`[data-camera-${name}]`);
-  const view = part("view")!;
-  const picture = part("picture")!;
-  const frame = part("frame");
-  const track = part("track")!;
-  const needle = part("needle")!;
-  const tag = part("tag")!;
-  const caption = part("caption");
-  const lid = part("lid");
-  const talk = part("talk");
-  const marks = [...(part("marks")?.children ?? [])] as HTMLElement[];
-  const input = root.querySelector<HTMLInputElement>("input[type=range]")!;
 
-  let width = 1;
-  let from = 0;
+  const parts = createParts(root);
+  const timeline = createTimeline(root, parts, options);
+  const marks = createMarks(parts, options, timeline);
+  const lean = createLean(parts);
+  const words = createWords(parts);
+
   let isHeld = false;
+  /** An earlier moment is seen, not the live picture. */
   let isAway = false;
-  let isTalking = false;
-  let isCovered = options.isCovered ?? false;
-  let isLidDown = options.isLidDown ?? isCovered;
-  let isIdle = options.isIdle ?? false;
-  /** The event the picture stands at, and the one it leans to on the way out. */
-  let event: CameraEvent | undefined;
-  let last: CameraEvent | undefined;
-  /** What the app was told, to know a wish of its own from an echo. */
-  let told: number | null = options.at ?? null;
-  let now = options.now;
-  /** The app moves it. */
+  /** The needle is on its way to where the app put it. */
   let isLed = false;
+  /** The event the picture stands at. */
+  let event: CameraEvent | undefined;
+  /** What the app was told last, to know a wish of its own from an echo. */
+  let told: number | null = options.at ?? null;
+  /** The options at the last refresh. */
+  let known = { now: options.now, isIdle: options.isIdle ?? false };
 
-  // The place is a share of the track, 1 is now.
-  const momentOf = (share: number): number => options.now - (1 - share) * options.span;
-  const shareOf = (at: number): number => clamp(1 - (options.now - at) / (options.span || 1), 0, 1);
-  const reachOf = (pixels: number): number => (pixels / width) * options.span;
-  const canLook = (): boolean => !isIdle && !isLidDown;
-
-  const say = (isCalm: boolean): void => {
-    const words = isAway ? options.words(event?.at ?? momentOf(place.get()), event) : options.rest();
-    if (isCalm) swapText(tag, words.tag, { animation: "status" });
-    else {
-      stopTextSwap(tag);
-      setText(tag, words.tag);
-    }
-    if (input.getAttribute("aria-valuetext") !== words.text) input.setAttribute("aria-valuetext", words.text);
-  };
-  const pull = (share: number): void => {
-    for (let i = 0; i < marks.length; i++) {
-      const near = isHeld || isAway ? Math.max(0, 1 - Math.abs(((i + 0.5) / marks.length - share) * width) / NEAR.reach) : 0;
-      // None and some are laid out differently: all marks have a scale while there is a needle between them.
-      const scale = near ? `1 ${(1 + (near * NEAR.grow) / (options.marks[i] ?? 4)).toFixed(3)}` : isAway ? "1" : "";
-      if (marks[i]!.style.scale !== scale) marks[i]!.style.scale = scale;
-    }
-  };
-  const place = springValue(isAway ? 0 : 1, {
+  /** Where the needle stands: a share of the track, 1 is now. */
+  const place = springValue(1, {
     precision: 0.002,
     draw(share) {
-      needle.style.transform = cameraNeedlePlace(share);
-      pull(share);
+      const { needle, thumbnail } = parts;
+      if (needle) needle.style.transform = cameraNeedlePlace(share);
+      if (thumbnail) thumbnail.style.transform = cameraThumbnailPlace(share);
+      marks.pull(share, isHeld || isAway, isAway);
       if (!isAway) return;
-      say(false);
-      // On the way to where the app put it there is nothing to tell.
-      if (!isLed) tell(isHeld && event ? event.at : momentOf(share));
+      showWords(true);
+      if (!isLed) reportSeek(isHeld && event ? event.at : timeline.momentAt(share));
     },
   });
-  const tell = (at: number | null): void => {
+
+  /** Tells whether there is a picture of earlier to look at. */
+  const canSeek = (): boolean => !known.isIdle && !lid.isDown();
+  /** The moment that is seen: exactly the one of the event, not what rounding made of it. */
+  const momentSeen = (): number => event?.at ?? timeline.momentAt(place.get());
+
+  /* Telling --------------------------------------------------------------------------------------- */
+
+  /** Tells the app what is seen now. */
+  function reportView(): void {
+    options.onView?.({ at: isAway ? momentSeen() : null, event, isHeld });
+  }
+
+  /** Tells the app about a moment it does not know yet. */
+  function reportSeek(at: number | null): void {
     if (told === at) return;
     told = at;
     options.onSeek?.(at);
-  };
+  }
 
-  const lean = springValue(0, {
-    precision: 0.004,
-    pose(much) {
-      const box = last?.box;
-      if (!box) return [];
-      const scale = 1 + LEAN * much;
-      const [x, y] = [clamp(box.x + box.width / 2, 0, 1), clamp(box.y + box.height / 2, 0, 1)];
-      const shift = (share: number): string => `${(-share * (scale - 1) * 100).toFixed(3)}%`;
-      const zoom = { transform: `translate(${shift(x)}, ${shift(y)}) scale(${scale.toFixed(4)})` };
-      if (!frame) return [[picture, zoom]];
-      return [
-        [picture, zoom],
-        [frame, { opacity: clamp(much * 1.5 - 0.3, 0, 1).toFixed(3), transform: `scale(${(1.35 - 0.35 * much).toFixed(4)})` }],
-      ];
-    },
-  });
-  const stand = (next: CameraEvent | undefined): void => {
-    if (next === event) return;
-    event = next;
-    if (next?.box) {
-      last = next;
-      if (frame) {
-        const { x, y, width: wide, height } = next.box;
-        Object.assign(frame.style, { left: `${x * 100}%`, top: `${y * 100}%`, width: `${wide * 100}%`, height: `${height * 100}%` });
-      }
-      lean.to(1, { stiffness: 260, damping: 26 });
-    } else lean.to(0, { stiffness: 380, damping: 36 });
-    if (next) tick();
-    if (!caption) return;
-    if (next?.text) setText(caption, next.text);
-    caption.toggleAttribute("data-shown", !!next?.text);
-  };
+  /** Writes the words for what is seen, and tells the app about it. */
+  function showWords(isMoving: boolean): void {
+    words.write(isAway ? options.words(momentSeen(), event) : options.rest(), isMoving);
+    reportView();
+  }
 
-  /** Tells the slider where it goes. Never on the way: the next key counts from here. */
-  const mark = (share: number): void => {
-    input.value = String(Math.round(share * Number(input.max)));
-  };
-  const leaveNow = (): void => {
+  /** Tells the slider where the needle goes. Never on the way: the next key counts from here. */
+  function setSlider(share: number): void {
+    const { slider } = parts;
+    if (slider) slider.value = String(Math.round(share * Number(slider.max)));
+  }
+
+  /* Looking back ---------------------------------------------------------------------------------- */
+
+  /** Leaves the live picture for an earlier one. */
+  function leaveLive(): void {
     if (isAway) return;
     isAway = true;
     root.toggleAttribute("data-away", true);
-  };
-  /** @param isOwn somebody did it here; else the app put it there, and knows. */
-  const goTo = (share: number, spring: SpringOptions, stop = 0, isOwn = true): void => {
-    if (share > 1 - LIVE) return goLive(spring, isOwn);
-    const next = cameraEventAt(options.events, momentOf(share), reachOf(stop));
-    const target = next ? shareOf(next.at) : share;
-    leaveNow();
-    isLed = !isOwn;
-    stand(next);
-    mark(target);
-    place.to(target, { ...spring, onRest: () => settle(target, isOwn) });
-  };
-  /** Exactly the moment of the event, not one that rounding made of it. */
-  const settle = (share: number, isOwn: boolean): void => {
-    const at = event?.at ?? momentOf(share);
-    if (isOwn) tell(at);
-    say(false);
-    if (isOwn) options.onSeekEnd?.(at);
-  };
-  const goLive = (spring?: SpringOptions, isOwn = true): void => {
-    mark(1);
-    stand(undefined);
+  }
+
+  /** Lets the picture stand at an event, or at none. */
+  function standAt(next: CameraEvent | undefined): void {
+    if (next === event) return;
+    event = next;
+    lean.to(next);
+    if (next) tick();
+    words.showCaption(next);
+  }
+
+  /** Sends the needle to a place, or to an event near to it. */
+  function goTo(share: number, way: Way): void {
+    if (share >= 1 - (way.liveShare ?? 0)) return goLive(way.spring, way.isByApp);
+    const next = cameraEventAt(options.events, timeline.momentAt(share), timeline.timeIn(way.reach));
+    const target = next ? timeline.placeOf(next.at) : share;
+    leaveLive();
+    isLed = way.isByApp ?? false;
+    standAt(next);
+    setSlider(target);
+    place.to(target, { ...way.spring, onRest: () => settle(target, !way.isByApp) });
+  }
+
+  /** Reports the moment at which the needle came to rest. */
+  function settle(share: number, isReported: boolean): void {
+    const at = event?.at ?? timeline.momentAt(share);
+    if (isReported) reportSeek(at);
+    showWords(true);
+    if (isReported) options.onSeekEnd?.(at);
+  }
+
+  /** Goes back to the live picture. */
+  function goLive(spring?: SpringOptions, isByApp = false): void {
+    setSlider(1);
+    standAt(undefined);
     const wasAway = isAway;
     isAway = false;
     root.removeAttribute("data-away");
-    place.to(1, { stiffness: 120, damping: 22, ...spring });
-    if (!wasAway) return;
-    if (isOwn) {
-      tell(null);
+    place.to(1, { ...TO_LIVE, ...spring });
+    if (!wasAway) return reportView();
+    if (!isByApp) {
+      reportSeek(null);
       options.onSeekEnd?.(null);
     }
-    say(true);
-  };
+    showWords(false);
+  }
 
-  const seekOn = (element: HTMLElement): Gesture =>
-    attachDrag(element, {
-      axis: "x",
-      canStart: (press) => canLook() && !targetOf(press)?.closest("button, a, [data-camera-lid]"),
-      onStart() {
-        width = track.clientWidth || 1;
-        from = place.get();
-        place.stop();
-        isHeld = true;
-        isLed = false;
-        root.toggleAttribute("data-held", true);
-      },
-      onMove({ x }) {
-        const share = clamp(from + x / width, 0, 1);
-        const next = cameraEventAt(options.events, momentOf(share), reachOf(STOP.drag));
-        leaveNow();
-        stand(next);
-        place.set(next ? shareOf(next.at) : share);
-      },
-      onEnd({ vx, isCancelled }) {
-        isHeld = false;
-        root.removeAttribute("data-held");
-        const velocity = isCancelled ? 0 : vx / width;
-        goTo(clamp(place.get() + velocity * 0.14, 0, 1), { velocity, stiffness: 180, damping: 26 }, STOP.release);
-      },
-      onTap(press) {
-        // On the picture a tap is the app's.
-        if (element !== track) return;
-        const box = track.getBoundingClientRect();
-        width = box.width || 1;
-        goTo(clamp((press.clientX - box.left) / width, 0, 1), { stiffness: 180, damping: 26 }, STOP.tap);
-      },
-    });
-  const drags = [seekOn(view), seekOn(track)];
+  /** Goes to the next event on one side, or to live after the last one. */
+  function goToNextEvent(direction: 1 | -1): void {
+    const next = cameraNext(options.events, momentSeen(), direction);
+    if (next) goTo(timeline.placeOf(next.at), { spring: NEXT_EVENT, reach: HOLDS.underFinger });
+    else if (direction > 0) goLive();
+  }
 
-  /* The lid */
-  let hole = { x: 82, y: 112, radius: 1 };
-  const measure = (): void => {
-    const box = view.getBoundingClientRect();
-    const button = (part("cover") ?? view).getBoundingClientRect();
-    const x = button.left + button.width / 2 - box.left;
-    const y = Math.max(box.height * 1.12, button.top - box.top);
-    hole = {
-      x: (x / (box.width || 1)) * 100,
-      y: (y / (box.height || 1)) * 100,
-      radius: Math.hypot(Math.max(x, box.width - x), y) + 2,
-    };
-  };
-  const hide = (isHidden: boolean): void => {
-    for (const element of [picture, ...root.querySelectorAll<HTMLElement>("[data-camera-cover-hides]")]) element.style.visibility = isHidden ? "hidden" : "";
-  };
-  const shut = springValue(isLidDown ? 1 : 0, {
-    precision: 0.004,
-    pose: (much) =>
-      lid
-        ? [
-            [
-              lid,
-              {
-                clipPath: much >= 1 ? "none" : `circle(${(Math.max(0, much) * hole.radius).toFixed(1)}px at ${hole.x.toFixed(2)}% ${hole.y.toFixed(2)}%)`,
-                visibility: much > 0.002 ? "visible" : "hidden",
-              },
-            ],
-          ]
-        : [],
+  /* Following the options ------------------------------------------------------------------------- */
+
+  /** Lets go of everything while the camera does not answer. */
+  function becomeIdle(): void {
+    controller.cancel();
+    talk.release();
+    standAt(undefined);
+    if (isAway) goLive();
+  }
+
+  /** Goes where the app wants to be, unless it only repeats what it was told. */
+  function followWish(): void {
+    const wish = options.at;
+    if (wish !== undefined && wish !== told && !isHeld) {
+      timeline.measure();
+      told = wish;
+      if (wish === null) goLive(undefined, true);
+      else goTo(timeline.placeOf(wish), { spring: STEP, reach: HOLDS.afterSeek, isByApp: true });
+    } else if (!isAway) showWords(false);
+    else if (!place.isMoving && !isHeld) showWords(true);
+  }
+
+  /** Shows an earlier moment at once, on a page that starts with it. */
+  function startAt(at: number): void {
+    leaveLive();
+    timeline.measure();
+    standAt(cameraEventAt(options.events, at, timeline.timeIn(HOLDS.afterSeek)));
+    place.set(timeline.placeOf(at));
+  }
+
+  /* Controller ------------------------------------------------------------------------------------ */
+
+  const seekDrag = createSeekDrag(parts, timeline, {
+    canSeek,
+    grab() {
+      const share = place.get();
+      place.stop();
+      isHeld = true;
+      isLed = false;
+      root.toggleAttribute("data-held", true);
+      return share;
+    },
+    follow(share) {
+      const reach = timeline.timeIn(HOLDS.underFinger);
+      const next = cameraEventAt(options.events, timeline.momentAt(share), reach);
+      leaveLive();
+      standAt(next);
+      place.set(next ? timeline.placeOf(next.at) : share);
+    },
+    letGo(velocity) {
+      isHeld = false;
+      root.removeAttribute("data-held");
+      reportView();
+      const share = clamp(place.get() + velocity * THROW, 0, 1);
+      const spring = { ...RELEASE, velocity };
+      goTo(share, { spring, reach: HOLDS.afterRelease, liveShare: LIVE_SHARE });
+    },
+    tap: (share) => goTo(share, { spring: RELEASE, reach: HOLDS.afterTap, liveShare: LIVE_SHARE }),
   });
-  const cover = (): void => {
-    const [covered, down] = [options.isCovered ?? false, options.isLidDown ?? options.isCovered ?? false];
-    if (covered === isCovered && down === isLidDown) return;
-    // Not read out from this moment on, and not seen once the lid is there.
-    picture.inert = covered;
-    if (!covered) hide(false);
-    if (down !== isLidDown) {
-      if (down) for (const drag of drags) drag.cancel();
-      measure();
-      shut.to(down ? 1 : 0, {
-        ...(down ? { stiffness: 190, damping: 28 } : { stiffness: 260, damping: 34 }),
-        onRest: () => hide(options.isCovered ?? false),
-      });
-      if (down) goLive();
-    } else if (covered && !shut.isMoving) hide(true);
-    isCovered = covered;
-    isLidDown = down;
-  };
-
-  /* The voice */
-  const bars = [...(part("bars")?.children ?? [])] as HTMLElement[];
-  let heard: number[] = [];
-  let next = 0;
-  let listening = 0;
-  const listen = (time: number): void => {
-    listening = requestAnimationFrame(listen);
-    if (time < next) return;
-    next = time + VOICE;
-    heard = [clamp(options.level!(), 0, 1), ...heard].slice(0, Math.ceil(bars.length / 2));
-    bars.forEach((bar, i) => {
-      const age = Math.floor(Math.abs(i - (bars.length - 1) / 2));
-      bar.style.transform = `scaleY(${(0.12 + 0.88 * (heard[age] ?? 0)).toFixed(3)})`;
-    });
-  };
-  const speak = (isOn: boolean): void => {
-    if (isOn === isTalking) return;
-    isTalking = isOn;
-    talk?.toggleAttribute("data-talking", isOn);
-    cancelAnimationFrame(listening);
-    if (isOn) {
+  const lid = createLid(parts, options, () => {
+    seekDrag.cancel();
+    goLive();
+  });
+  const talk = createTalk(root, parts, options, {
+    canTalk: () => !known.isIdle && !lid.isCovered(),
+    onStart() {
       // One hears what is there now.
       if (isAway) goLive();
-      tick(12);
-      heard = [];
-      next = 0;
-      if (options.level && bars.length && !reducesMotion()) listening = requestAnimationFrame(listen);
-    } else for (const bar of bars) bar.style.transform = "";
-    options.onTalk?.(isOn ? "start" : "stop");
-  };
-  const press = (isDown: boolean): void => void talk?.toggleAttribute("data-pressed", isDown);
-  const hold = talk
-    ? attachHold(talk, {
-        delay: HOLD,
-        slack: 40,
-        canStart: () => !isIdle && !isCovered,
-        onPress: () => press(true),
-        onHold: () => speak(true),
-        onEnd() {
-          press(false);
-          speak(false);
-        },
-        onAbandon() {
-          press(false);
-          options.onTalk?.("short");
-        },
-      })
-    : undefined;
-  const hush = (): void => {
-    press(false);
-    speak(false);
-  };
-  const onKeyUp = (keys: KeyboardEvent): void => {
-    if (keys.key === " " || keys.key === "Enter") hush();
-  };
-  talk?.addEventListener("keyup", onKeyUp);
-  talk?.addEventListener("blur", hush);
+    },
+  });
 
-  const steps = { stiffness: 320, damping: 36 } as const;
-  const self: CameraTileController = {
+  const controller: CameraTileController = {
     press(down) {
+      const { talkButton, track, view } = parts;
       const target = targetOf(down);
-      if (target && talk?.contains(target)) hold!.press(down);
-      else if (target && track.contains(target)) drags[1]!.press(down);
-      else if (target && view.contains(target)) drags[0]!.press(down);
+      if (!target) return;
+      if (talkButton?.contains(target)) talk.press(talkButton, down);
+      else if (track?.contains(target)) seekDrag.press(track, down);
+      else if (view?.contains(target)) seekDrag.press(view, down);
     },
     cancel() {
-      for (const drag of drags) drag.cancel();
-      hold?.cancel();
+      seekDrag.cancel();
+      talk.cancel();
     },
     input() {
-      if (!canLook()) return mark(place.get());
-      width = track.clientWidth || 1;
-      const share = input.valueAsNumber / Number(input.max);
+      const { slider } = parts;
+      if (!slider) return;
+      if (!canSeek()) return setSlider(place.get());
+      timeline.measure();
+      const share = slider.valueAsNumber / Number(slider.max);
+      const near = cameraEventAt(options.events, timeline.momentAt(share), timeline.timeIn(HOLDS.afterKey));
       // An event holds a key that comes near, not one that leaves.
-      goTo(share, steps, event && cameraEventAt(options.events, momentOf(share), reachOf(4)) === event ? 0 : 4);
+      const isLeaving = event !== undefined && near === event;
+      goTo(share, { spring: STEP, reach: isLeaving ? 0 : HOLDS.afterKey });
     },
-    key(keys) {
-      if (keys.target === talk) {
-        if ((keys.key !== " " && keys.key !== "Enter") || keys.repeat || isIdle || isCovered) return;
-        keys.preventDefault();
-        press(true);
-        speak(true);
-        return;
-      }
-      if (keys.target !== input || !canLook()) return;
-      const way = keys.key === "PageUp" ? 1 : keys.key === "PageDown" ? -1 : 0;
-      if (way) {
-        // From event to event.
-        const found = cameraNext(options.events, event?.at ?? momentOf(place.get()), way);
-        if (found) goTo(shareOf(found.at), { stiffness: 260, damping: 32 }, STOP.drag);
-        else if (way > 0) goLive();
-        // The slider may stand at its end already, a few minutes before now: then the browser says nothing.
-      } else if (isAway && (keys.key === "Escape" || keys.key === "End")) goLive();
+    key(down) {
+      if (down.target === parts.talkButton) return talk.key(down);
+      if (down.target !== parts.slider || !canSeek()) return;
+      // Handled here also at the end of the slider: the browser says nothing there, and now may still be minutes away.
+      const key = pageKey(down, directionOf(down.target as Element));
+      if (key === "PageUp") goToNextEvent(1);
+      else if (key === "PageDown") goToNextEvent(-1);
+      else if (isAway && (down.key === "Escape" || down.key === "End")) goLive();
       else return;
-      keys.preventDefault();
+      down.preventDefault();
     },
     goLive() {
       goLive();
-      // The button goes away.
-      moveFocus(input);
+      // The button that was pressed goes away.
+      moveFocus(parts.slider);
+    },
+    seek(at) {
+      if (!canSeek()) return;
+      if (at === null) return goLive();
+      timeline.measure();
+      goTo(timeline.placeOf(at), { spring: STEP, reach: HOLDS.afterSeek });
     },
     refresh() {
-      const wasIdle = isIdle;
-      isIdle = options.isIdle ?? false;
-      if (isIdle && !wasIdle) {
-        self.cancel();
-        hush();
-        stand(undefined);
-        if (isAway) goLive();
-      }
-      cover();
+      const last = known;
+      known = { now: options.now, isIdle: options.isIdle ?? false };
+      if (known.isIdle && !last.isIdle) becomeIdle();
+      lid.refresh();
       // Time goes on; what is looked at stays the same moment.
-      if (now !== options.now && isAway && !isHeld && !place.isMoving) place.set(shareOf(told ?? options.now));
-      now = options.now;
-      const wish = options.at;
-      if (wish !== undefined && wish !== told && !isHeld) {
-        width = track.clientWidth || 1;
-        told = wish;
-        if (wish === null) goLive(undefined, false);
-        else goTo(shareOf(wish), steps, 1, false);
-      } else if (!isAway) say(true);
-      else if (!place.isMoving && !isHeld) say(false);
-      pull(place.get());
+      const isResting = isAway && !isHeld && !place.isMoving;
+      if (known.now !== last.now && isResting) place.set(timeline.placeOf(told ?? options.now));
+      followWish();
+      marks.pull(place.get(), isHeld || isAway, isAway);
     },
     destroy() {
-      self.cancel();
-      for (const drag of drags) drag.destroy();
-      hold?.destroy();
-      for (const value of [place, lean, shut]) value.stop();
-      cancelAnimationFrame(listening);
-      stopTextSwap(tag);
-      talk?.removeEventListener("keyup", onKeyUp);
-      talk?.removeEventListener("blur", hush);
+      seekDrag.destroy();
+      talk.destroy();
+      place.stop();
+      lean.destroy();
+      lid.destroy();
+      words.destroy();
       controllers.delete(root);
     },
   };
-  controllers.set(root, self);
-  // A page that shows an earlier moment from the start.
-  if (options.at != null) {
-    const at = options.at;
-    leaveNow();
-    width = track.clientWidth || 1;
-    stand(cameraEventAt(options.events, at, reachOf(1)));
-    place.set(shareOf(at));
-  }
-  return self;
-}
 
-/** Where the needle stands, in shares of the track. The server writes the same. */
-export const cameraNeedlePlace = (share: number): string => `translate3d(clamp(2px, ${(share * 100).toFixed(3)}%, 100% - 2px), 0, 0)`;
+  controllers.set(root, controller);
+  if (options.at != null) startAt(options.at);
+  return controller;
+}

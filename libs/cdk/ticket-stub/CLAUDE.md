@@ -7,12 +7,13 @@
 ## DOM contract
 
 - `[data-ticket-stub data-state data-torn]` > `[data-ticket-main tabindex=-1]` ⊃ `[data-ticket-stamp]`, `[data-ticket-part]` (button, `touch-action: none`), `[data-ticket-status]`.
+- The first stamp in the main part is stamped: ui puts one of an app before its own and hides its own by CSS. ui attaches anew when the app draws another stub.
 - States: `whole` → `waiting` (part off, `onTear` runs) → `used` | `failed` (part back, can be torn again). `data-torn` = the part has fallen: CSS hides it.
 - Where the main part rests (`translateY`) is CSS of `waiting` / `used`; the controller reads it and slides there.
 
 ## Invariants
 
-- `onTear` exactly once per ticket; not at all with `tear({ isConfirmed: true })`. `turn` counts tickets: the answer to an older one is dropped after `reset()` / `destroy()`.
+- `onTear` exactly once per ticket; not at all with `tear({ isConfirmed: true })`, which also works while `isDisabled`. What it was rejected with goes to `onStateChange("failed", error)` and to `errorMessage` as a function. `turn` counts tickets: the answer to an older one is dropped after `reset()` / `destroy()`.
 - Hinge = the corner far from the finger, chosen only while nothing is open.
 - The loose part is `position: fixed`: no box clips it, the page does not get longer. `shift` corrects for a transformed ancestor (there the page can get longer while it falls).
 - `reset()` / `destroy()` put the loose part back first: letting go of a loose part uses the ticket.

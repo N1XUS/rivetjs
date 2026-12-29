@@ -199,6 +199,80 @@ describe("currency swap", () => {
   });
 });
 
+describe("what an app draws", () => {
+  it("chooses the currency that is paid: the other side keeps its amount", () => {
+    const { swap, reports } = mount();
+    swap.pick("GBP", "pay");
+    expect(swap.value).toEqual({ from: "GBP", to: "USD", amount: 21030 });
+    expect(swap.received).toBe(27150);
+    swap.pick("USD", "pay");
+    expect(swap.value).toEqual({ from: "USD", to: "GBP", amount: 27150 });
+    expect(reports).toHaveLength(2);
+  });
+
+  it("sets an amount on either side, also in the field that is typed in", () => {
+    const { swap, of, reports } = mount();
+    const field = of("EUR").querySelector("input")!;
+    field.focus();
+    swap.setAmount(120000);
+    expect(field.value).toBe("1200");
+    expect(reports.at(-1)).toEqual([{ from: "EUR", to: "USD", amount: 120000 }, 130320]);
+    swap.setAmount(10000, "get");
+    expect(reports.at(-1)).toEqual([{ from: "EUR", to: "USD", amount: 9208 }, 10000]);
+  });
+
+  it("turns a picture over and says when it can change, and tells what it shows before the report", async () => {
+    const calls: string[] = [];
+    const { swap, of } = mount({
+      onFace: (side, currency) => {
+        calls.push(`face ${currency}`);
+        side.querySelector("[data-currency-face]")!.innerHTML = `<b>${currency}</b>`;
+      },
+      onView: ({ value, received, isTurned }) => calls.push(`${value.from} ${value.to} ${value.amount} ${received} ${isTurned}`),
+      onChange: () => calls.push("report"),
+    });
+    const coin = of("USD").querySelector<HTMLElement>("[data-currency-coin]")!;
+    coin.dataset.currencyFace = "";
+    coin.innerHTML = "<b>USD</b>";
+    swap.pick("JPY");
+    expect(calls).toEqual(["EUR JPY 25000 40850 false", "report"]);
+    expect(coin.innerHTML).toBe("<b>USD</b>");
+    await sleep(300);
+    expect(calls[2]).toBe("face JPY");
+    expect(coin.innerHTML).toBe("<b>JPY</b>");
+    swap.swap();
+    expect(calls.slice(3)).toEqual(["JPY EUR 40850 25000 true", "report"]);
+  });
+
+  it("leaves what stands between the sides where it is", async () => {
+    const { swap, root, boxes } = mount();
+    const between = document.createElement("p");
+    root.querySelector("[data-currency-turn]")!.replaceWith(between);
+    swap.swap();
+    await sleep(1100);
+    expect(boxes().map((box) => box.dataset.currencySide)).toEqual(["USD", "EUR"]);
+    expect(between.previousElementSibling).toBe(boxes()[0]);
+    expect(between.nextElementSibling).toBe(boxes()[1]);
+  });
+
+  it("works without most of its parts", async () => {
+    host = document.createElement("div");
+    host.innerHTML = `<div data-currency-swap><div data-currency-sides style="display:grid"><div data-currency-side="EUR">a</div><div data-currency-side="USD">b</div></div></div><div data-currency-swap></div>`;
+    document.body.append(host);
+    for (const root of host.querySelectorAll<HTMLElement>(":scope > *")) {
+      const swap = attachCurrencySwap(root, { rate: () => 2, value: { from: "EUR", to: "USD", amount: 500 } });
+      expect(swap.received).toBe(1000);
+      swap.swap();
+      swap.pick("JPY");
+      swap.refresh();
+      // Twice as much both ways, so what is paid is half of the 500 that were typed.
+      expect(swap.value).toEqual({ from: "USD", to: "JPY", amount: 250 });
+      await sleep(900);
+      swap.destroy();
+    }
+  });
+});
+
 describe("rate", () => {
   it("has as many decimals as it needs", () => {
     expect([formatRate(1.086), formatRate(0.02213), formatRate(1234.5), formatRate(1.5, "de-DE")]).toEqual(["1.0860", "0.02213", "1,234.50", "1,5000"]);

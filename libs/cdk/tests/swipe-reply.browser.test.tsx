@@ -1,7 +1,7 @@
 // `@rivetjs/cdk/swipe-reply` in Chromium: pull to answer (mark, slack, cancel, RTL), hold for the bar, sliding and tapping to pick, the
 // flight and what is left after it, picking the same one again, keys and focus, and the quote box.
 import { afterEach, describe, expect, it } from "vitest";
-import { attachSwipeReply, moveQuote, type SwipeReplyOptions } from "../swipe-reply/index.tsx";
+import { attachSwipeReply, reactionCounts, moveQuote, type SwipeReplyOptions } from "../swipe-reply/index.tsx";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 let host: HTMLElement | undefined;
@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 const IDS = ["heart", "up", "laugh"];
-const icon = `<svg width="20" height="20"></svg>`;
+const icon = `<svg width="20" height="20" data-reaction-icon></svg>`;
 function mount(options: Omit<SwipeReplyOptions, "onOpenChange" | "onReact"> = {}, { dir = "ltr", top = 100 } = {}) {
   host = document.createElement("div");
   host.dir = dir;
@@ -287,6 +287,201 @@ describe("reactions", () => {
     key("Escape");
     expect(self.isOpen).toBe(false);
     expect(document.activeElement).toBe(button);
+  });
+});
+
+describe("content of the app", () => {
+  /** A bar with buttons of its own width and a gap, and a message that others have reacted to. */
+  const counted = (dir = "ltr") => {
+    host = document.createElement("div");
+    host.dir = dir;
+    host.style.cssText = "position:fixed;inset:0;padding:100px 60px";
+    host.innerHTML = `<div data-swipe-reply style="position:relative;width:200px;height:40px"><div data-reply-content style="position:relative;height:100%">Hi
+      <div style="position:absolute;right:0;bottom:-10px;display:flex">${["heart", "up"]
+        .map(
+          (id) =>
+            `<button data-reaction-count="${id}" style="position:relative;display:flex"><i data-reaction-icon style="width:16px;height:16px"></i><b>2</b></button>`,
+        )
+        .join("")}</div></div></div>`;
+    document.body.append(host);
+    const root = host.querySelector<HTMLElement>("[data-swipe-reply]")!;
+    const log: string[] = [];
+    let own: string | null = "heart";
+    const self = attachSwipeReply(root, {
+      onOpenChange(isOpen) {
+        root.querySelector("[data-reaction-bar]")?.remove();
+        if (!isOpen) return;
+        root.insertAdjacentHTML(
+          "beforeend",
+          `<div data-reaction-bar style="position:absolute;display:flex;gap:10px;padding:4px"><button data-reaction="heart" aria-pressed="${own === "heart"}" style="width:44px;height:44px;padding:0;border:0"></button><span style="width:30px"></span><button data-reaction="up" aria-pressed="${own === "up"}" style="width:44px;height:44px;padding:0;border:0"></button><button data-reaction-more style="width:110px;height:44px;padding:0;border:0">More</button></div>`,
+        );
+        root.querySelector("[data-reaction-more]")!.addEventListener("click", () => log.push("more"));
+      },
+      onReact: (id) => log.push(`react ${(own = id)}`),
+    });
+    detach = () => self.destroy();
+    return { root, self, log, button: (name: string) => root.querySelector<HTMLElement>(`[data-reaction-bar] [${name}]`)! };
+  };
+  const slideTo = async (root: HTMLElement, find: () => HTMLElement, share = 0.5) => {
+    await hold(root.querySelector("[data-reply-content]")!);
+    await sleep(500);
+    const box = find().getBoundingClientRect();
+    send(window, "pointermove", box.x + box.width * share, box.y + 60);
+  };
+
+  it.each(["ltr", "rtl"])("the finger is on the button under it, whatever the widths (%s)", async (dir) => {
+    const { root, log, button } = counted(dir);
+    await slideTo(root, () => button("data-reaction-more"), 0.15);
+    await sleep(60);
+    expect(button("data-reaction-more").style.transform).toContain("translateY(-");
+    expect(button("data-reaction=up").style.transform).toBe("");
+    send(window, "pointerup", button("data-reaction-more").getBoundingClientRect().x + 20, 160);
+    expect(log).toEqual(["more"]);
+  });
+
+  it("a button of the bar that is off is neither raised, picked nor focused", async () => {
+    const { root, self, log, button } = counted();
+    await hold(root.querySelector("[data-reply-content]")!);
+    await sleep(500);
+    const up = button("data-reaction=up") as HTMLButtonElement;
+    up.disabled = true;
+    const box = up.getBoundingClientRect();
+    send(window, "pointermove", box.x + 22, box.y + 60);
+    await sleep(60);
+    expect(up.style.transform).toBe("");
+    send(window, "pointerup", box.x + 22, box.y + 60);
+    expect(log).toEqual([]);
+    await sleep(300);
+    self.open();
+    await sleep(60);
+    const again = button("data-reaction=up") as HTMLButtonElement;
+    again.disabled = true;
+    self.pick(again);
+    expect(log).toEqual([]);
+    button("data-reaction=heart").focus();
+    self.key(new KeyboardEvent("keydown", { key: "ArrowRight", cancelable: true }));
+    expect(document.activeElement).toBe(button("data-reaction-more"));
+  });
+
+  it("the reactions of others are not yours: picking one adds it, picking yours takes it off", async () => {
+    const { root, self, log, button } = counted();
+    self.open();
+    await sleep(30);
+    self.pick(button("data-reaction=up"));
+    await sleep(250);
+    self.open();
+    await sleep(30);
+    self.pick(button("data-reaction=up"));
+    expect(log).toEqual(["react up", "react null"]);
+    expect(root.querySelectorAll("[data-reaction-count]")).toHaveLength(2);
+  });
+
+  it("the icon of the others stays until yours lands on it", async () => {
+    const { root, self, button } = counted();
+    self.open();
+    await sleep(700);
+    self.pick(button("data-reaction=up"));
+    const count = root.querySelector<HTMLElement>("[data-reaction-count=up]")!;
+    const [flying, standing] = count.querySelectorAll("i");
+    expect(flying!.getAnimations().length).toBeGreaterThan(1);
+    expect(standing!.getAnimations()).toHaveLength(0);
+    expect(standing!.offsetLeft).toBe(flying!.offsetLeft);
+    expect(standing!.offsetTop).toBe(flying!.offsetTop);
+    await sleep(1500);
+    expect(count.querySelectorAll("i")).toHaveLength(1);
+    expect(count.querySelectorAll("[data-reaction-spark]")).toHaveLength(0);
+  });
+
+  describe("numbers of several people", () => {
+    /** A row as an app would write it: `write` changes choice and numbers, with the motion around it. */
+    const rowOf = () => {
+      host = document.createElement("div");
+      host.innerHTML = `<div style="position:relative;width:300px;height:60px"><div id="row" style="position:absolute;right:0;top:20px;display:flex;isolation:isolate"><span data-reaction-pill style="position:absolute;inset:0;z-index:-2"></span></div></div>`;
+      document.body.append(host);
+      const row = host.querySelector<HTMLElement>("#row")!;
+      const motion = reactionCounts(() => row);
+      const write = (mine: string | null, ids: string[]): void => {
+        for (const old of row.querySelectorAll<HTMLElement>("[data-reaction-count]")) if (!ids.includes(old.dataset.reactionCount!)) old.remove();
+        for (const id of ids) {
+          let count = row.querySelector<HTMLElement>(`[data-reaction-count=${id}]`);
+          if (!count) {
+            row.insertAdjacentHTML(
+              "beforeend",
+              `<button data-reaction-count="${id}" style="position:relative;width:40px;height:24px;padding:0;border:0"><span data-reaction-plate style="position:absolute;inset:0;z-index:-1"></span><i data-reaction-icon style="display:block;width:16px;height:16px"></i></button>`,
+            );
+            count = row.lastElementChild as HTMLElement;
+          }
+          count.setAttribute("aria-pressed", String(id === mine));
+        }
+      };
+      const change = (mine: string | null, ids: string[]): void => {
+        motion.note();
+        write(mine, ids);
+        motion.go();
+        for (const animation of document.getAnimations()) animation.pause();
+      };
+      const left = (selector: string) =>
+        Math.round(row.querySelector(selector)!.getBoundingClientRect().left - host!.firstElementChild!.getBoundingClientRect().left);
+      return { row, motion, write, change, left };
+    };
+
+    it("the mark behind yours starts where it was, and nothing is left at rest", () => {
+      const { row, motion, write, change, left } = rowOf();
+      write("a", ["a", "b"]);
+      change("b", ["a", "b"]);
+      expect(left("[data-reaction-count=b]")).toBe(260);
+      expect(left("[data-reaction-count=b] [data-reaction-plate]")).toBe(220);
+      motion.end();
+      expect(left("[data-reaction-count=b] [data-reaction-plate]")).toBe(260);
+      expect(row.getAnimations({ subtree: true })).toHaveLength(0);
+    });
+
+    it("the shape around them grows from the size it had, and those that were there start at their place", () => {
+      const { row, motion, write, change, left } = rowOf();
+      write("a", ["a"]);
+      change("a", ["a", "b"]);
+      expect(left("[data-reaction-pill]")).toBe(260);
+      expect(left("[data-reaction-count=a]")).toBe(260);
+      expect(left("[data-reaction-count=a] [data-reaction-plate]")).toBe(260);
+      motion.end();
+      expect(left("[data-reaction-count=a]")).toBe(220);
+      expect(row.offsetWidth).toBe(80);
+    });
+
+    it("one that goes fades where it was and cannot be found or pressed", async () => {
+      const { row, motion, write } = rowOf();
+      write(null, ["a", "b"]);
+      motion.note();
+      write(null, ["b"]);
+      motion.go();
+      const ghost = row.lastElementChild as HTMLElement;
+      expect(ghost.inert).toBe(true);
+      expect(row.querySelectorAll("[data-reaction-count]")).toHaveLength(1);
+      await sleep(400);
+      expect(ghost.isConnected).toBe(false);
+    });
+  });
+
+  it("finds a message that was built again although its number has changed", async () => {
+    host = document.createElement("div");
+    host.style.cssText = "position:fixed;inset:0;padding:100px 60px";
+    const message = (text: string, count: number) =>
+      `<div data-swipe-reply style="position:relative;width:200px;height:40px"><div data-reply-content>${text}<b data-reaction-count="heart"><i data-reaction-icon></i>${count}</b></div></div>`;
+    host.innerHTML = message("one", 1) + message("two", 1);
+    document.body.append(host);
+    const root = host.children[1] as HTMLElement;
+    const self = attachSwipeReply(root, {
+      onOpenChange(isOpen) {
+        if (isOpen)
+          root.insertAdjacentHTML("beforeend", `<div data-reaction-bar style="position:absolute"><button data-reaction="heart">${icon}</button></div>`);
+      },
+      onReact: () => void (host!.innerHTML = message("one", 1) + message("two", 2)),
+    });
+    detach = () => self.destroy();
+    self.open();
+    self.pick(root.querySelector<HTMLElement>("[data-reaction]")!);
+    await sleep(100);
+    expect(host.children[1]!.hasAttribute("data-reacting")).toBe(true);
   });
 });
 

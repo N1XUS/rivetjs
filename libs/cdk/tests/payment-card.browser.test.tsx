@@ -146,6 +146,49 @@ describe("payment card", () => {
     expect(covered(canvases()[0]!)).toBeGreaterThan(full * 0.95);
   });
 
+  it("leaves a press on a control of the app alone", () => {
+    const { stage, log } = mount();
+    const face = stage.querySelector("[data-card-face]")!;
+    for (const markup of [
+      "<a href='#x'>Link</a>",
+      "<select></select>",
+      "<label>Label</label>",
+      "<span role='button'>Button</span>",
+      "<b contenteditable>Text</b>",
+    ]) {
+      face.insertAdjacentHTML("beforeend", markup);
+      (face.lastElementChild as HTMLElement).click();
+    }
+    expect(log).toEqual([]);
+  });
+
+  it("does without a face or the whole card, and finds them when they come", async () => {
+    const { root, stage, face } = mount();
+    detach!();
+    const back = root.querySelector('[data-card-face="back"]')!;
+    const at = back.parentElement!;
+    back.remove();
+    stage.remove();
+    const rests: boolean[] = [];
+    const card = attachPaymentCard(root, { onRest: (isBack) => rests.push(isBack) });
+    detach = () => card.destroy();
+    card.freeze(true, true);
+    card.turn(true);
+    await sleep(1600);
+    expect(rests).toEqual([true]);
+    at.append(back);
+    root.append(stage);
+    card.turn(false);
+    await sleep(1600);
+    card.turn(true);
+    await sleep(1600);
+    expect([face("front"), face("back")]).toEqual(["hidden", "visible"]);
+    send(stage, "pointerdown", 100);
+    send(stage, "pointermove", 150);
+    expect(root.hasAttribute("data-dragging")).toBe(true);
+    send(stage, "pointerup", 150);
+  });
+
   it("settles digits from left to right and keeps the length", async () => {
     host = document.createElement("div");
     document.body.append(host);

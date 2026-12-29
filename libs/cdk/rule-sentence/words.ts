@@ -1,21 +1,32 @@
-// The sentence as data, in the order of its language, and the pieces it is laid out with.
+/** A place for a value in the sentence. */
+interface RuleSlotPart {
+  /** The id of the slot. */
+  slot: string;
+  /** Words before it that are there only together with the value: "and " of a condition. */
+  before?: string;
+  /** Words after it that are there only together with the value. */
+  after?: string;
+}
 
-/** Words, or a place for a value. `before` and `after` are words that are there only together with the value: "and " of a condition. */
-export type RulePart = string | { slot: string; before?: string; after?: string };
+/** Words, or a place for a value. */
+export type RulePart = string | RuleSlotPart;
 
 /** What a slot says now, `null` for nothing. */
 export type RuleSlotValue = (slot: string) => string | null;
 
+/** One piece the sentence is laid out with: a word, or a slot. */
 export interface RulePiece {
   /** The same piece has the same key after a change. */
   key: string;
   /** A word, or what the slot says. `null`: an empty slot. */
   text: string | null;
+  /** The id of the slot, when it is one. */
   slot?: string;
   /** No space before it: a comma after a slot, or a language without spaces. */
   isClose?: boolean;
 }
 
+/** The words of a text, each one piece. */
 const wordsOf = (text: string, key: string, isAfterSlot: boolean): RulePiece[] => {
   const words = text.split(/[ \n\t]+/).filter(Boolean);
   return words.map((word, i) => ({
@@ -30,21 +41,23 @@ export function rulePieces(parts: readonly RulePart[], value: RuleSlotValue): Ru
   const pieces: RulePiece[] = [];
   /** What came last ends without a space. */
   let isOpen = false;
+  /** Adds the words of a text. */
   const add = (text: string, key: string): void => {
     pieces.push(...wordsOf(text, key, isOpen));
     if (text.trim()) isOpen = !/\s$/.test(text);
     else if (text) isOpen = false;
   };
-  parts.forEach((part, i) => {
-    if (typeof part === "string") return add(part, String(i));
-    const text = value(part.slot);
-    if (text !== null && part.before) add(part.before, `${i}<`);
+  /** Adds a slot, with the words that belong to its value. */
+  const addSlot = ({ slot, before, after }: RuleSlotPart, i: number): void => {
+    const text = value(slot);
+    if (text !== null && before) add(before, `${i}<`);
     // Without its words the place for them keeps the space before it.
-    else if (part.before && /^\s/.test(part.before)) isOpen = false;
-    pieces.push({ key: part.slot, slot: part.slot, text, ...(isOpen ? { isClose: true } : {}) });
+    else if (before && /^\s/.test(before)) isOpen = false;
+    pieces.push({ key: slot, slot, text, ...(isOpen ? { isClose: true } : {}) });
     isOpen = true;
-    if (text !== null && part.after) add(part.after, `${i}>`);
-  });
+    if (text !== null && after) add(after, `${i}>`);
+  };
+  parts.forEach((part, i) => (typeof part === "string" ? add(part, String(i)) : addSlot(part, i)));
   return pieces;
 }
 

@@ -113,6 +113,23 @@ describe("pull to refresh", () => {
     expect(progressOf(indicator)).toBe(0);
   });
 
+  it("says when letting go loads, and that it is over once loading has begun", () => {
+    const log: string[] = [];
+    const { content } = mount({
+      isSilent: true,
+      onArmedChange: (isOn) => log.push(isOn ? "armed" : "not armed"),
+      onRefreshingChange: (isOn) => log.push(isOn ? "loads" : "loaded"),
+      onRefresh: () => new Promise(() => {}),
+    });
+    const row = content.querySelector("li")!;
+    pullBy(row, 60);
+    expect(log).toEqual([]);
+    pullBy(row, 130, "pointercancel");
+    expect(log).toEqual(["armed", "not armed"]);
+    pullBy(row, 130);
+    expect(log.slice(2)).toEqual(["armed", "loads", "not armed"]);
+  });
+
   it("does nothing on a short pull, a cancelled one or when disabled", async () => {
     let count = 0;
     const options: PullToRefreshOptions = { onRefresh: () => count++ };

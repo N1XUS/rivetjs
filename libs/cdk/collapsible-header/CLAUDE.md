@@ -6,7 +6,7 @@
 
 ## DOM contract
 
-- `[data-collapsible-header]`: `position: sticky; top: 0; height: 0`, a child of what scrolls. `--collapsible-header-length` (px) = scroll until folded, read from the computed style.
+- `[data-collapsible-header]`: `position: sticky; top: 0; height: 0`, a child of what scrolls. `--collapsible-header-length` (px) = scroll until folded, read from the computed style. A formula needs a registered property (`syntax: "<length>"`, as ui does), else it comes as text.
 - `[data-header-cover]` stretches on pull (`scale`, origin at its bottom edge); without a cover `[data-header-title]` grows, 12 % at most.
 - `[data-header-fold]`: the focus in it, or typing in it, scrolls to the top.
 - State: `data-folded`.
@@ -20,4 +20,4 @@
 
 ## Tests
 
-- `../tests/collapsible-header.browser.test.tsx`; ui `libs/ui/tests/collapsible-header.server.test.tsx`; ui-docs examples `collapsible-header-*`.
+- `../tests/collapsible-header.browser.test.tsx`; ui `libs/ui/tests/collapsible-header{,.server}.test.tsx`; ui-docs examples `collapsible-header-*`.

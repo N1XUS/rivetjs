@@ -46,7 +46,7 @@ RAC `Calendar` + `RangeCalendar` parts port (react-aria-components Calendar.tsx)
 ## Views
 - `view-motion.ts`: one spring over the levels; each layer is scaled around the tile the nearer one goes into. `change()` waits a microtask: tiles and weeks are in the page by then; several in one task are one. `data-moving` = in the picture although closed.
 - List of years: its years move, not the list (it keeps its scroll place, `overflow: hidden` meanwhile). A year scrolled away: the way ends at the edge it is behind.
-- The ui holds the old picture until the module is there, 250 ms at most (`calendar-view-motion.ts` `awaitedMotion`): a quick tap is over before the code has come. What comes is transparent meanwhile, never `visibility: hidden`: the focus goes into it right away, and the browser puts none on hidden things.
+- The ui holds the old picture until the module is there, 250 ms at most (`libs/ui/src/components/calendar-view/view-motion.ts` `awaitedMotion`): a quick tap is over before the code has come. What comes is transparent meanwhile, never `visibility: hidden`: the focus goes into it right away, and the browser puts none on hidden things.
 - Scripted focus goes through `moveFocus` (`gestures/focus.ts`): no ring after a tap in Safari.
 - `visibleDuration` as an accessor: `state.isDurationLive`; without one nothing changes for a calendar.
 - Tests `tests/calendar-views.browser.test.tsx`.

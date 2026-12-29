@@ -48,7 +48,7 @@ const swipe = async (target: Element, dx: number, dy: number, wait = 30, steps =
 
 function mountPad() {
   const pad = put(
-    `<div data-tv-pad tabindex="0" style="position:relative;width:260px;height:170px;touch-action:none"><span data-tv-knob><i></i></span><button>Up</button></div>`,
+    `<div data-tv-pad tabindex="0" style="position:relative;width:260px;height:170px;touch-action:none"><span data-tv-knob><i data-tv-knob-face></i></span><button>Up</button></div>`,
   ).firstElementChild as HTMLElement;
   const seen: string[] = [];
   const leans: [number, number][] = [];
@@ -113,7 +113,7 @@ describe("tv pad", () => {
 describe("tv volume", () => {
   const mount = () => {
     const root = put(
-      `<div data-tv-volume style="position:relative;width:72px;height:200px;touch-action:none"><i data-tv-level style="position:absolute;inset:0;transform:${tvLevelPlace(0.3)}"></i><input type="range" min="0" max="100" step="5" value="30"></div>`,
+      `<div data-tv-volume style="position:relative;width:72px;height:200px;touch-action:none"><i data-tv-level style="position:absolute;inset:0;transform:${tvLevelPlace(0.3)}"></i><input data-tv-input type="range" min="0" max="100" step="5" value="30"></div>`,
     ).firstElementChild as HTMLElement;
     const seen: number[] = [];
     const state = { volume: 0.3 };
@@ -235,17 +235,33 @@ describe("tv shelves", () => {
     expect(seen().width).toBeCloseTo(root.offsetWidth, 0);
     state.isOpen = false;
     shelves.refresh();
-    await sleep(60);
+    // Held still, so a slow machine cannot make a step of it.
+    const [flight] = full.getAnimations();
+    flight!.pause();
+    flight!.currentTime = 60;
     const before = seen().width;
     state.isOpen = true;
     shelves.refresh();
-    expect(Math.abs(seen().width - before)).toBeLessThan(25);
+    expect(Math.abs(seen().width - before)).toBeLessThan(2);
     state.isOpen = false;
     shelves.refresh();
     await sleep(900);
     expect(getComputedStyle(full).visibility).toBe("hidden");
     expect(getComputedStyle(item({ row: 1, column: 1 })).visibility).toBe("visible");
     expect(state.closed).toBe(1);
+  });
+
+  it("Home while a far picture is open: the row stands at its new place at once, so the picture finds it", async () => {
+    const { state, shelves, item } = mount("ltr", { row: 1, column: 3 });
+    state.isOpen = true;
+    shelves.refresh();
+    await sleep(900);
+    state.place = { row: 1, column: 2 };
+    state.isOpen = false;
+    shelves.refresh();
+    const place = item({ row: 1, column: 2 }).getBoundingClientRect().left;
+    await sleep(900);
+    expect(item({ row: 1, column: 2 }).getBoundingClientRect().left).toBeCloseTo(place, 0);
   });
 
   it("leans the focused picture only while a finger is on its way", () => {
@@ -257,4 +273,47 @@ describe("tv shelves", () => {
     shelves.lean(0, 0);
     expect(first.hasAttribute("data-leaning")).toBe(false);
   });
+});
+
+it("other rows: the focused picture is brought to the middle again, and a knob or a level may be missing", async () => {
+  const cell = `<span data-tv-item style="display:block;flex:none;width:96px;height:56px"></span>`;
+  const root = put(
+    `<div style="position:relative;width:300px;height:190px;overflow:hidden"><div data-tv-row style="position:relative;display:flex;width:300px">${cell.repeat(8)}</div></div>`,
+  ).firstElementChild as HTMLElement;
+  let place: TvPlace = { row: 0, column: 3 };
+  const shelves = attachTvShelves(root, {
+    get place() {
+      return place;
+    },
+    isOpen: false,
+  });
+  detach.push(() => shelves.destroy());
+  const [row, film] = [root.querySelector<HTMLElement>("[data-tv-row]")!, root.querySelectorAll<HTMLElement>("[data-tv-item]")[3]!];
+  const middle = () => film.getBoundingClientRect().left + 48 - root.getBoundingClientRect().left;
+  await sleep(50);
+  expect(middle()).toBeCloseTo(150, 0);
+  row.insertAdjacentHTML("afterbegin", cell);
+  place = { row: 0, column: 4 };
+  shelves.refresh();
+  await sleep(900);
+  expect(middle()).toBeCloseTo(150, 0);
+  // The one before it goes and another film takes its number.
+  row.firstElementChild!.remove();
+  shelves.refresh();
+  await sleep(900);
+  expect(film.nextElementSibling!.getBoundingClientRect().left + 48 - root.getBoundingClientRect().left).toBeCloseTo(150, 0);
+
+  host!.remove();
+  const pad = put(`<div data-tv-pad style="width:200px;height:150px"></div>`).firstElementChild as HTMLElement;
+  let taps = 0;
+  const touch = attachTvPad(pad, { onMove() {}, onSelect: () => taps++ });
+  detach.push(() => touch.destroy());
+  pad.addEventListener("pointerdown", (event) => touch.press(event));
+  await swipe(pad, 20, 0, 5);
+  touch.key(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+  const bar = put(`<div data-tv-volume style="width:70px;height:200px"></div>`).firstElementChild as HTMLElement;
+  const sound = attachTvVolume(bar, { volume: 0.3, onChange() {} });
+  detach.push(() => sound.destroy());
+  sound.refresh();
+  expect(taps).toBe(0);
 });

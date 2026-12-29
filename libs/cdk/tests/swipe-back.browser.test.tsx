@@ -261,6 +261,65 @@ describe("swipe back", () => {
     }
   });
 
+  it("leaves the finger to a ruler, a grid of pictures and anything that keeps the page from scrolling sideways", () => {
+    const { page } = mount();
+    for (const attributes of ["data-ruler-slider", "data-select-grid", 'style="touch-action:pan-y"', 'style="touch-action:none"', "data-no-drag"]) {
+      page.insertAdjacentHTML("beforeend", `<div ${attributes}><p>inner</p></div>`);
+      drag(page.lastElementChild!.firstElementChild!, 20, 100, false);
+      expect(left(page), attributes).toBe(0);
+      send(window, "pointercancel", 0);
+    }
+    page.insertAdjacentHTML("beforeend", '<button style="touch-action:manipulation">Press</button>');
+    drag(page.lastElementChild!, 20, 100, false);
+    expect(left(page)).toBe(100);
+    send(window, "pointercancel", 0);
+  });
+
+  it("pages on pages: each moves its own layers, and gives the focus to its own button", async () => {
+    const { page, find } = mount({ isOpen: () => true });
+    const layer = find("[data-swipe-back-layer]");
+    // The page is a `SwipeBack` itself: what it showed lies below, another page on top.
+    page.innerHTML = `<div data-swipe-back data-open style="width:100%;height:100%"><div data-swipe-back-under inert><button data-swipe-back-button id="first">Back</button></div>
+      <div data-swipe-back-page><button data-swipe-back-button id="second">Back</button><div data-swipe-back-layer data-shift="-40%" id="deep" style="width:100px;height:50px"></div></div></div>`;
+    page.querySelector("[data-swipe-back-under]")!.append(layer);
+    const inner = page.querySelector<HTMLElement>("[data-swipe-back]")!;
+    const nested = attachSwipeBack(inner, { isOpen: () => false });
+    try {
+      nested.back();
+      await rested(inner);
+      expect(document.getElementById("deep")!.style.transform).toBe("");
+      drag(document.getElementById("first")!, 20, 100, false);
+      // The inner one is closed, so the outer page follows, with the layer that is seen on it and not with the one that is gone.
+      expect(new DOMMatrix(getComputedStyle(layer).transform).e).toBeCloseTo(-10, 1);
+      expect(document.getElementById("deep")!.style.transform).toBe("");
+      send(window, "pointercancel", 0);
+    } finally {
+      nested.destroy();
+    }
+  });
+
+  it("a press on the page below ends the way back: the app hears of it before the click", async () => {
+    let isOpen = true;
+    const onBack = vi.fn(() => void (isOpen = false));
+    const { root, page, find } = mount({ onBack, isOpen: () => isOpen });
+    swipe!.back();
+    await new Promise((done) => setTimeout(done, 60));
+    expect(onBack).not.toHaveBeenCalled();
+    send(find("#row"), "pointerdown", 0);
+    expect(onBack).toHaveBeenCalledTimes(1);
+    // The page goes on from where it is.
+    expect(left(page)).toBeGreaterThan(0);
+    expect(left(page)).toBeLessThan(400);
+    swipe!.close();
+    // The click opened another one on the way.
+    isOpen = true;
+    swipe!.open();
+    await rested(root);
+    expect(left(page)).toBe(0);
+    expect(root.hasAttribute("data-open")).toBe(true);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps the focus when the page stays", async () => {
     const { find, root } = mount({ onBack: () => {}, isOpen: () => true });
     find("[data-swipe-back-button]").focus();

@@ -2,7 +2,7 @@
 
 > **Keep this file current:** ALWAYS update this CLAUDE.md in the same change whenever code in this directory changes (APIs, layout, commands, invariants, gotchas).
 
-`@rivetjs/cdk/index-rail`: `attachIndexRail(rail, options)` → `{ go, key, press, cancel, destroy }`. Base = `../gestures`. ui = `@rivetjs/ui/index-rail`. Spec `docs/design/specs/2026-12-23-touch-components-design.md`.
+`@rivetjs/cdk/index-rail`: `attachIndexRail(rail, options)` → `{ go, key, press, cancel, destroy }`; `watchSections(document, onChange, target?)` (`watch.ts`) → `{ reach, refresh, destroy }`: which section is read. Base = `../gestures`. ui = `@rivetjs/ui/index-rail`. Spec `docs/design/specs/2026-12-23-touch-components-design.md`.
 
 ## DOM contract
 
@@ -19,7 +19,8 @@
 - Drawn per frame, not as keyframes: it depends on the opening and on the thumb.
 - One tab stop (`rove`). Arrows move and scroll, `go()` moves the focus into the section. Keyboard focus opens the lens, leaving closes it.
 - `scroll-padding-top` of the target is respected.
+- `watchSections`: last section whose top is above the edge (+ `scroll-padding-top`, 1 px), one read per frame of scrolling. At the end of the list the section named by `reach()` stays: it may never get to the top. Independent of the rail; ui starts it only for `current` = Signal or `onCurrentChange`.
 
 ## Tests
 
-- `../tests/index-rail.browser.test.tsx`; ui `libs/ui/tests/index-rail.server.test.tsx`; real touch: ui-docs examples `index-rail-*`.
+- `../tests/index-rail.browser.test.tsx`; ui `libs/ui/tests/index-rail{,.server}.test.tsx`; real touch: ui-docs examples `index-rail-*`.

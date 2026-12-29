@@ -5,7 +5,7 @@
 //   Built on `textFieldProps` (RA useTextField port); the text field state shares the search field's
 //   controlled value (RA passes `value: state.value, onChange: state.setValue`).
 // - hook-internal handlers → free functions: `searchFieldKeyDown(event, props, state, inputRef)` (the
-//   `useKeyboard` Enter / Escape shortcuts), `searchFieldClear(props, state)` (clear button `onPress`),
+//   `useKeyboard` Enter / Escape shortcuts), `searchFieldClear(props, state, inputRef?)` (clear button `onPress`),
 //   `searchFieldClearPressStart(inputRef)` (clear button `onPressStart`).
 // - `inputRef` = a `ref()` (`@rivetjs/runtime/dom`) read at event time.
 // - Deviation: upstream's `useKeyboard` also adds an `onKeyUp` that only continues propagation (a no-op on
@@ -20,6 +20,7 @@ import { searchFieldValue, setSearchFieldValue, type SearchFieldState } from "..
 import { textFieldProps, type AriaTextFieldProps, type PropBag, type TextFieldState } from "../text-field/behaviour.tsx";
 import type { FieldIds } from "../label/behaviour.ts";
 import { strings as intlMessages } from "./intl.ts";
+import type { SearchFieldMotion } from "./motion.ts";
 
 export interface AriaSearchFieldProps extends Omit<AriaTextFieldProps, "type" | "value"> {
   /** The current value (controlled): a plain value, a two-way Signal, or an accessor read live. */
@@ -40,6 +41,8 @@ export interface AriaSearchFieldProps extends Omit<AriaTextFieldProps, "type" | 
   type?: "text" | "search" | "url" | "tel" | "email" | "password" | (string & {});
   /** Locale of the clear button label (default "en-US"). */
   locale?: string;
+  /** Rivet: words that are cleared leave with motion: `moveClearedSearch` of `@rivetjs/cdk/search-field/motion`. Read once. */
+  motion?: SearchFieldMotion | undefined;
 }
 
 /** Clear button props (RA `AriaButtonProps`, for `ButtonContext`). */
@@ -76,7 +79,7 @@ export interface SearchFieldAria {
 /** Enter / Escape shortcuts of the search input (upstream `useKeyboard({shortcuts})`). */
 export function searchFieldKeyDown(
   e: KeyboardEvent,
-  props: Pick<AriaSearchFieldProps, "onSubmit" | "onClear">,
+  props: Pick<AriaSearchFieldProps, "onSubmit" | "onClear" | "motion">,
   state: SearchFieldState,
   inputRef: Ref<HTMLInputElement> | undefined,
 ): void {
@@ -100,6 +103,7 @@ export function searchFieldKeyDown(
           if (searchFieldValue(state) === "" && (!input || input.value === "")) {
             return false;
           }
+          if (input) props.motion?.(input);
           setSearchFieldValue(state, "");
           onClear?.();
         },
@@ -110,7 +114,9 @@ export function searchFieldKeyDown(
 }
 
 /** Clear button `onPress` (upstream `onClearButtonClick`). */
-export function searchFieldClear(props: Pick<AriaSearchFieldProps, "onClear">, state: SearchFieldState): void {
+export function searchFieldClear(props: Pick<AriaSearchFieldProps, "onClear" | "motion">, state: SearchFieldState, inputRef?: Ref<HTMLInputElement>): void {
+  const input = inputRef?.();
+  if (input) props.motion?.(input);
   setSearchFieldValue(state, "");
 
   if (props.onClear) {
@@ -134,7 +140,7 @@ function clearDisabled(isDisabled: unknown, isReadOnly: unknown): () => boolean 
 
 /** Provides the behavior and accessibility implementation for a search field. */
 export function searchFieldProps(props: AriaSearchFieldProps, state: SearchFieldState, inputRef?: Ref<HTMLInputElement>): SearchFieldAria {
-  const { isDisabled, isReadOnly, onSubmit, onClear, type = "search" } = props;
+  const { isDisabled, isReadOnly, onSubmit, onClear, motion, type = "search" } = props;
   const read = () => searchFieldValue(state);
   const textState: TextFieldState = {
     value: state.value,
@@ -151,10 +157,13 @@ export function searchFieldProps(props: AriaSearchFieldProps, state: SearchField
   // Rivet (live props): a live `isDisabled` / `isReadOnly` (accessor) keeps the shortcuts attached and checks at key time.
   const live = typeof isDisabled === "function" || typeof isReadOnly === "function";
   const keyboardProps: PropBag = live
-    ? { onKeyDown: (e: KeyboardEvent) => !(readFlag(isDisabled) || readFlag(isReadOnly)) && searchFieldKeyDown(e, { onSubmit, onClear }, state, inputRef) }
+    ? {
+        onKeyDown: (e: KeyboardEvent) =>
+          !(readFlag(isDisabled) || readFlag(isReadOnly)) && searchFieldKeyDown(e, { onSubmit, onClear, motion }, state, inputRef),
+      }
     : isDisabled || isReadOnly
       ? {}
-      : { onKeyDown: (e: KeyboardEvent) => searchFieldKeyDown(e, { onSubmit, onClear }, state, inputRef) };
+      : { onKeyDown: (e: KeyboardEvent) => searchFieldKeyDown(e, { onSubmit, onClear, motion }, state, inputRef) };
 
   const text = textFieldProps({ ...props, value: undefined, type } as AriaTextFieldProps, undefined, textState);
 
@@ -173,7 +182,7 @@ export function searchFieldProps(props: AriaSearchFieldProps, state: SearchField
       excludeFromTabOrder: true,
       preventFocusOnPress: true,
       isDisabled: live ? clearDisabled(isDisabled, isReadOnly) : !!(isDisabled || isReadOnly),
-      onPress: () => searchFieldClear({ onClear }, state),
+      onPress: () => searchFieldClear({ onClear, motion }, state, inputRef),
       onPressStart: () => searchFieldClearPressStart(inputRef),
     },
     descriptionProps: text.descriptionProps,

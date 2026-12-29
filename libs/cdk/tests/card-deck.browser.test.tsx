@@ -188,4 +188,40 @@ describe("card deck", () => {
     await sleep(1600);
     expect(document.activeElement).toBe(find("b"));
   });
+
+  it("throws a card whose content the app has made again", async () => {
+    const { log, face, find } = mount();
+    // The deck knows this face already.
+    await drag(face("a"), 40, { rest: 150 });
+    await sleep(700);
+    find("a")!.innerHTML = '<div data-deck-face style="height:100%;touch-action:pan-y"><b data-deck-mark="right" style="opacity:0"></b>new price</div>';
+    await drag(face("a"), 88, { end: "" });
+    expect(xOf(face("a"))).toBeGreaterThan(70);
+    expect(Number(face("a").querySelector<HTMLElement>("[data-deck-mark]")!.style.opacity)).toBeGreaterThan(0.7);
+    send(window, "pointercancel", [0, 0]);
+    await sleep(700);
+    await drag(face("a"), 170, { rest: 120 });
+    expect(log).toEqual(["a right"]);
+  });
+
+  it("throws a card without a face of its own: its first child", async () => {
+    const { log, find } = mount();
+    find("a")!.innerHTML = '<div style="height:100%;touch-action:pan-y">plain</div>';
+    await drag(find("a")!.firstElementChild as HTMLElement, 170, { rest: 120 });
+    expect(log).toEqual(["a right"]);
+  });
+
+  it("tells how far the card is, from -1 to 1", async () => {
+    const said: [number, string][] = [];
+    const { face, find } = mount({ onProgress: (progress, key) => said.push([progress, key]) });
+    await drag(face("a"), -60, { end: "" });
+    expect(said.at(-1)![0]).toBeCloseTo(-0.4, 0);
+    expect(said.at(-1)![1]).toBe("a");
+    expect(Number(find("a")!.style.getPropertyValue("--card-deck-progress"))).toBeCloseTo(said.at(-1)![0], 2);
+    send(window, "pointercancel", [0, 0]);
+    await sleep(900);
+    expect(said.at(-1)![0]).toBe(0);
+    await drag(face("a"), 170, { rest: 120 });
+    expect(said.at(-1)).toEqual([1, "a"]);
+  });
 });

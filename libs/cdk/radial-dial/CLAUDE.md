@@ -6,12 +6,31 @@
 
 ## Files
 
-- `scale.ts` angles, marks, places of the number. `attach.ts` turn, flight, tap, keys, wave. `digits.ts` changed digit slides (9 px, 150 ms); less when steps come faster than that, or the digit stays pale.
+| File         | What                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| `types.ts`   | options, controller                                                                                   |
+| `attach.ts`  | the dial: value, steps, keys, wave. Start here                                                        |
+| `finger.ts`  | turn, tap, release: `atan2` of a press → value                                                        |
+| `flight.ts`  | `dialFlight`: the way of a flick to its step, sampled up front                                        |
+| `marks.ts`   | which marks are lit, and the wave through them                                                        |
+| `readout.ts` | number, knob and slider after a step                                                                  |
+| `digits.ts`  | a changed digit slides (9 px, 150 ms); less when steps come faster than that, or the digit stays pale |
+| `scale.ts`   | pure: angles, marks, places of the number                                                             |
 
-## DOM contract
+## Markup
 
-- `[data-radial-dial]` > `[data-dial-wheel]` (`touch-action: none` on what can be grabbed) ⊃ `[data-dial-mark data-at]`…, `[data-dial-knob]`, `[data-dial-number]` > `[data-dial-place]`… + `[data-dial-small]`, optional `[data-dial-middle]`…; `input[type=range]`.
-- Written: `--near`, `--lit` (0 to 1) on marks, `--empty` on the number, `transform` on the knob, `data-active` / `data-held` on the root.
+```
+[data-radial-dial]             gets data-active, data-held
+  [data-dial-wheel]            what the finger turns, a square; what can be grabbed needs touch-action: none
+    [data-dial-mark data-at]…  the scale; gets --near and --lit, 0 to 1
+    [data-dial-knob]           turned by transform
+    [data-dial-readout]        optional: grows once with the wave
+    [data-dial-number]         optional: [data-dial-place]… and [data-dial-small]; gets --empty
+    [data-dial-middle]…        optional: here the finger is the page's, it only stops a dial that still turns
+  input[type=range][data-dial-input]   an own range input of the app is not ours
+```
+
+- Number, knob, input may be missing or come later (`refresh()`, a number also at the next step).
 
 ## Invariants
 
@@ -20,6 +39,7 @@
 - Release: `dialFlight` = friction `exp(-2.6 t)` down to 45° / s, then a spring to the nearest step, sampled up front → `springValue.to({ samples })`. Knob = keyframes; marks and digits follow per frame.
 - `[data-dial-middle]`: a press there belongs to the page (scroll) or to what lies in it, it only stops a glide. `touch-action` of a parent holds for its children: then the wheel itself must stay `auto`.
 - Tap outside 0.62 R glides there (140 / 24), inside only stops. Rests on a step, always.
+- `onHold(isHeld)`: a finger took it / let go (ui `useRadialDial().isHeld`).
 - `onChange` per step that passes; `show()` never reports, ignored while something turns the dial.
 - A mouse press focuses the input with `focusVisible: false`: no ring under the pointer, keys work after it.
 

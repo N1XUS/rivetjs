@@ -5,7 +5,7 @@
 import { SelectParts, type SelectPartsProps } from "./select-parts.tsx";
 import type { SelectionMode } from "../state/select.ts";
 
-export { SelectValue, SelectContext, SelectStateContext, SelectValueContext, selectedText } from "./select-value.tsx";
+export { SelectValue, SelectContext, SelectStateContext, SelectValueContext, selectedText, selectPlaceholder } from "./select-value.tsx";
 export type { SelectValueProps, SelectValueRenderProps, SelectContextValue, ItemRenderProps } from "./select-value.tsx";
 export type { SelectPartsProps, SelectPartsRenderProps } from "./select-parts.tsx";
 export { createSelectState, setSelectValue, selectValue, selectedKeys, selectedItems, selectedItemsOf, openSelect, toggleSelect } from "../state/select.ts";

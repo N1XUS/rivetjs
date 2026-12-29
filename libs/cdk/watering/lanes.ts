@@ -9,11 +9,14 @@
 //     [data-watering-knobs] > [data-watering-knob=goAt|stopAt]
 //     [data-watering-done], [data-watering-lost]   rects of clip paths: what has happened, and what went wrong
 //     [data-watering-dot], [data-watering-now]     now: on the pressure, and on the axis
+//       [data-watering-now-label]              in the second one: stays inside of the axis
+//         [data-watering-clock]                the time is written here
 //     [data-watering-track]                    as wide as the axis
 //     g[data-watering-hours]                   one <text> for each time
+// All of them may be missing, and come, go or be made again before a `refresh`. A control of the app in a row keeps its press.
 // Every frame writes attributes of SVG and transforms, no layout. At rest there are no frames.
 import { startDrawing, stopDrawing, wakeDrawing } from "../effects/loop.ts";
-import { attachDrag, clamp, reducesMotion, setText, tick, type Gesture } from "../gestures/index.tsx";
+import { attachDrag, clamp, controlIn, reducesMotion, setText, targetOf, tick, type Gesture } from "../gestures/index.tsx";
 import { KNOB, knobPlaces, movePressure, pressureLine, pressurePath, pressurePlace, wateringMarks, wateringPicture, type WateringPicture } from "./picture.ts";
 import { pressureAt, PRESSURE_FULL, type WateringProgress, type WateringPump, type WateringSettings, type WateringZone } from "./plan.ts";
 
@@ -64,20 +67,36 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
   const existing = lanes.get(root);
   if (existing) return existing;
   const part = <T extends Element = SVGElement>(name: string): T | null => root.querySelector<T>(`[data-watering-${name}]`);
-  const track = part<HTMLElement>("track")!;
-  const rows = new Map<string, { row: HTMLElement; pieces: Element | null; grip: Element | null }>();
-  /** Zones may come and go. */
-  const collect = (): void => {
-    rows.clear();
-    for (const row of root.querySelectorAll<HTMLElement>("[data-watering-row]"))
-      rows.set(row.getAttribute("data-watering-row")!, {
-        row,
-        pieces: row.querySelector("[data-watering-pieces]"),
-        grip: row.querySelector("[data-watering-grip]"),
-      });
-  };
-  collect();
-  const rests = part("rests");
+  // Without one of its own the axis is as wide as everything.
+  const track = part<HTMLElement>("track") ?? root;
+  const find = () => ({
+    rests: part("rests"),
+    curve: part("curve"),
+    band: part("band"),
+    lost: part("lost"),
+    dones: [...root.querySelectorAll("[data-watering-done]")],
+    edges: (["goAt", "stopAt"] as const).map((name) => [name, part(`line=${name}`), part<HTMLElement>(`knob=${name}`)] as const),
+    hours: part<SVGGElement>("hours"),
+    tag: part<HTMLElement>("now"),
+    label: part<HTMLElement>("now-label"),
+    clock: part<HTMLElement>("clock"),
+    dot: part<HTMLElement>("dot"),
+    knobs: part<HTMLElement>("knobs"),
+  });
+  let parts = find();
+  interface Row {
+    row: HTMLElement;
+    pieces: Element | null;
+    grip: Element | null;
+  }
+  const collect = (): Map<string, Row> =>
+    new Map(
+      [...root.querySelectorAll<HTMLElement>("[data-watering-row]")].map((row) => [
+        row.getAttribute("data-watering-row")!,
+        { row, pieces: row.querySelector("[data-watering-pieces]"), grip: row.querySelector("[data-watering-grip]") },
+      ]),
+    );
+  let rows = collect();
 
   /* What a finger does to the plan, before the app has heard of it */
   let held: { zone: string; minutes: number } | undefined;
@@ -100,12 +119,13 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
   const limits = { goAt: { value: pump?.goAt ?? 0, speed: 0 }, stopAt: { value: pump?.stopAt ?? 0, speed: 0 } };
   /** A piece as it is drawn. */
   interface Drawn {
+    zone: string | undefined;
     rect: SVGRectElement;
     from: Run;
     to: Run;
   }
   const drawn = new Map<string, Drawn>();
-  const holderOf = (zone: string | undefined): Element | null => (zone === undefined ? rests : (rows.get(zone)?.pieces ?? null));
+  const holderOf = (zone: string | undefined): Element | null => (zone === undefined ? parts.rests : (rows.get(zone)?.pieces ?? null));
   const create = (key: string, zone: string | undefined, from: number, to: number, given?: SVGRectElement): void => {
     const rect = given ?? root.ownerDocument.createElementNS(SVG, "rect");
     if (!given) {
@@ -116,7 +136,7 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
         rect.setAttribute(name, value);
       holderOf(zone)?.append(rect);
     }
-    drawn.set(key, { rect, from: { value: from, speed: 0 }, to: { value: to, speed: 0 } });
+    drawn.set(key, { zone, rect, from: { value: from, speed: 0 }, to: { value: to, speed: 0 } });
   };
   // What the server drew is taken over as it is.
   {
@@ -197,18 +217,10 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
     return isBusy;
   };
 
-  const curve = part("curve");
-  const band = part("band");
-  const lost = part("lost");
-  const dones = [...root.querySelectorAll("[data-watering-done]")];
-  const edges = (["goAt", "stopAt"] as const).map((name) => [name, part(`line=${name}`), part<HTMLElement>(`knob=${name}`)] as const);
-  const hours = part<SVGGElement>("hours");
-  const tag = part<HTMLElement>("now");
-  const clock = tag?.querySelector("[data-watering-clock]");
-  const dot = part<HTMLElement>("dot");
   let width = 0;
   const paint = (): void => {
     const { progress } = options;
+    const { band, clock, curve, dones, dot, edges, hours, label, lost, tag } = parts;
     const x = (minute: number): string => percent(minute / span.value);
     for (const { rect, from, to } of drawn.values()) {
       set(rect, "x", x(from.value));
@@ -245,13 +257,15 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
     }
     if (tag && progress) {
       tag.style.transform = `translateX(${percent(now)})`;
-      (tag.firstElementChild as HTMLElement | null)?.style.setProperty("transform", `translateX(${percent(-now)})`);
+      label?.style.setProperty("transform", `translateX(${percent(-now)})`);
       if (clock) setText(clock, options.time(progress.at));
     }
     if (hours) paintHours(hours, now);
   };
   const paintHours = (holder: SVGGElement, now: number): void => {
     const marks = wateringMarks(goalSpan);
+    const room = width || 260;
+    const wide = (parts.label?.clientWidth ?? 0) / room;
     while (holder.children.length > marks.length) holder.lastElementChild!.remove();
     marks.forEach((minute, i) => {
       let text = holder.children[i];
@@ -265,7 +279,7 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
       set(text, "text-anchor", i ? "middle" : "start");
       setText(text, options.time(minute));
       // The times step aside for the one that is now.
-      const [wide, mine] = [(tag?.firstElementChild?.clientWidth ?? 0) / (width || 260), (text.textContent!.length * 7) / (width || 260)];
+      const mine = (text.textContent!.length * 7) / room;
       const from = now * (1 - wide);
       const left = i ? share - mine / 2 : share;
       const isUnder = !!options.progress && from < left + mine + 0.02 && from + wide > left - 0.02;
@@ -274,6 +288,27 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
   };
 
   const wake = (): void => wakeDrawing(track);
+  /** Zones come and go, and the page may make a row again. What is drawn moves over to the new one. */
+  const look = (): void => {
+    const before = parts.rests;
+    parts = find();
+    const next = collect();
+    const moved = new Set<Element>();
+    for (const [id, { row, pieces }] of next) {
+      if (pieces && rows.get(id)?.pieces !== pieces) moved.add(pieces);
+      if (rows.get(id)?.row !== row) dragOf(row);
+    }
+    if (parts.rests && parts.rests !== before) moved.add(parts.rests);
+    rows = next;
+    if (moved.size) {
+      for (const holder of moved) holder.replaceChildren();
+      for (const { zone, rect } of drawn.values()) {
+        const holder = holderOf(zone);
+        if (holder && moved.has(holder)) holder.append(rect);
+      }
+    }
+    if (parts.knobs !== pulled) pullOn(parts.knobs);
+  };
   startDrawing(track, {
     interval: 0,
     draw(delta) {
@@ -287,11 +322,16 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
   });
 
   const refresh = (): void => {
-    if (rows.size !== options.zones.length || options.zones.some(({ id }) => !rows.get(id)?.row.isConnected)) {
-      collect();
-      for (const { row } of rows.values()) dragOf(row);
+    look();
+    if (!line) {
+      const { pump: next } = options.settings;
+      // One that has just come stands where it is.
+      if (next && !pump) {
+        for (const which of ["goAt", "stopAt"] as const) limits[which] = { value: next[which], speed: 0 };
+        line2 = [];
+      }
+      pump = next;
     }
-    if (!line) pump = options.settings.pump;
     picture = read();
     // While a finger holds a lane the axis stays, or the end would run away from under it.
     goalSpan = held || line ? Math.max(goalSpan, picture.plan.end) : picture.span;
@@ -316,6 +356,7 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
     const zone = (): WateringZone => options.zones.find((one) => one.id === id)!;
     return attachDrag(row, {
       axis: "x",
+      canStart: (event) => !controlIn(targetOf(event), row),
       canDrag: () => !options.isLocked && options.settings.season > 0,
       onStart() {
         start = zone().minutes;
@@ -347,15 +388,27 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
   const dragOf = (row: HTMLElement): Gesture => {
     let drag = drags.get(row);
     if (!drag) drags.set(row, (drag = attachRow(row)));
+    // The one under the finger goes on, also when its row was made again.
+    if (!held)
+      for (const [old, gesture] of drags)
+        if (!old.isConnected) {
+          gesture.destroy();
+          drags.delete(old);
+        }
     return drag;
   };
 
   /* The two lines of the pump */
-  const knobs = part<HTMLElement>("knobs");
   let pull: Gesture | undefined;
-  if (knobs) {
+  let pulled: HTMLElement | null = null;
+  const pullOn = (knobs: HTMLElement | null): void => {
+    pull?.destroy();
+    pull = undefined;
+    pulled = knobs;
+    if (!knobs) return;
     let near: "stopAt" | "goAt" = "goAt";
     let start = 0;
+    let before: WateringPump | undefined;
     pull = attachDrag(knobs, {
       threshold: 3,
       canStart(event) {
@@ -369,40 +422,44 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
       onStart() {
         line = near;
         start = pump![near];
+        before = pump;
         hold({ line }, false);
         refresh();
       },
       onMove({ y }) {
-        const before = pump![near];
+        const last = pump![near];
         // The lines take 76 percent of the height for 77.5 percent of the pressure.
         pump = movePressure(pump!, near, start - (y / knobs.getBoundingClientRect().height / 0.76) * (pump!.full ?? PRESSURE_FULL) * 0.775);
-        if (pump[near] === before) return;
+        if (pump[near] === last) return;
         tick(4);
         options.onPump?.(pump, false);
         refresh();
       },
       onEnd({ isCancelled }) {
         line = undefined;
-        const last = isCancelled ? movePressure(pump!, near, start) : pump!;
+        // The other line may have been pushed away: both go back.
+        const last = isCancelled ? before! : pump!;
         options.onPump?.(last, true);
         hold({ line: near }, true);
         refresh();
       },
       onTap: () => hold({ line: near }, true),
     });
-  }
+  };
+  pullOn(parts.knobs);
 
   const self: WateringLanes = {
     refresh,
     press(event) {
-      const target = event.target as Element;
-      const row = target.closest<HTMLElement>("[data-watering-row]");
+      const target = targetOf(event);
+      const row = target?.closest<HTMLElement>("[data-watering-row]");
       if (row) dragOf(row).press(event);
-      else if (target.closest("[data-watering-knobs]")) pull?.press(event);
+      else if (target?.closest("[data-watering-knobs]")) pull?.press(event);
     },
     key(event) {
       const target = event.target as Element;
-      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key] ?? 0;
+      const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key] ?? 0;
+      const step = event.shiftKey ? way * 5 : way;
       const id = target.getAttribute("data-watering-row");
       const which = target.getAttribute("data-watering-knob") as "stopAt" | "goAt" | null;
       if (id !== null) {
@@ -410,7 +467,7 @@ export function attachWateringLanes(root: HTMLElement, options: WateringLanesOpt
         else {
           const end = { Home: 0, End: most(), PageUp: 5, PageDown: -5 }[event.key];
           if ((!step && end === undefined) || options.isLocked) return;
-          const now = Math.round(options.zones.find((one) => one.id === id)!.minutes);
+          const now = Math.round(options.zones.find((one) => one.id === id)?.minutes ?? 0);
           const next = event.key === "Home" || event.key === "End" ? end! : now + (step || end!);
           options.onMinutes?.(id, clamp(next, 0, most()), true);
           hold({ zone: id }, true);

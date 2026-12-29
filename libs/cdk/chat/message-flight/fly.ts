@@ -4,9 +4,11 @@
 // spring, so the bubble and the older messages arrive together. The copy sits next to the conversation, because a scroller would cut
 // it off; the real bubble is in the page from the start, transparent until the copy lands.
 // Other lines beside the field, such as the message that is answered, fly with it: mark both ends with `data-flight-line="<name>"`.
+// Things that are sent with the text, such as files, fly to their places too: mark each with `data-flight-piece="<name>"`, beside the field
+// and in the message. The row they stand in may scroll (`data-flight-row`): what is out of sight there comes from the side.
 // `makeRoom(from)` does the same for a message you did not send: right before it is added, so the conversation moves up and it pops in.
 // Everything runs as keyframes off the main thread. Browser only: import it for a handler, nothing runs at load.
-import { clamp, directionOf, reducesMotion, samplesDuration, springSamples } from "../../gestures/index.tsx";
+import { clamp, cloneWithoutIds, directionOf, reducesMotion, samplesDuration, springSamples } from "../../gestures/index.tsx";
 import { distanceFromBottom, scrollToBottom } from "../index.tsx";
 
 export interface MessageFlightOptions {
@@ -48,11 +50,21 @@ interface Passenger extends Line {
   width: number;
 }
 
+/** A file beside the field that is in the message too. */
+interface Piece {
+  name: string;
+  /** Where its middle-start is. Left out: it could not be seen. */
+  at?: { x: number; y: number } | undefined;
+}
+
 interface Waiting {
   /** Left out: nothing flies, the conversation only makes room. */
   source?: Source;
   /** By the name in `data-flight-line`. */
   passengers: Map<string, Passenger>;
+  pieces: Piece[];
+  /** The row the pieces stand in, beside the field. */
+  row?: HTMLElement | null | undefined;
   options: MessageFlightOptions;
   host: Element;
   timer: ReturnType<typeof setTimeout>;
@@ -166,6 +178,26 @@ function passengersOf(host: Element, viewport: HTMLElement): Map<string, Passeng
   return passengers;
 }
 
+const PIECE = "[data-flight-piece]";
+/** The place its start edge is at, halfway up. */
+const startOf = (element: Element): { x: number; y: number } => {
+  const { left, right, top, height } = element.getBoundingClientRect();
+  return { x: directionOf(element) < 0 ? right : left, y: top + height / 2 };
+};
+
+/** What stands beside the field of `from` to be sent with it. */
+function piecesOf(from: Element, viewport: HTMLElement): { pieces: Piece[]; row: HTMLElement | null | undefined } {
+  const elements = [...from.querySelectorAll<HTMLElement>(PIECE)].filter((element) => !viewport.contains(element));
+  const row = elements[0]?.closest<HTMLElement>("[data-flight-row]");
+  const cut = row?.getBoundingClientRect();
+  const pieces = elements.map((element) => {
+    const { left, right } = element.getBoundingClientRect();
+    const middle = (left + right) / 2;
+    return { name: element.dataset.flightPiece ?? "", at: cut && (middle < cut.left || middle > cut.right) ? undefined : startOf(element) };
+  });
+  return { pieces, row };
+}
+
 /** The smallest element that holds both. */
 function around(from: Element, viewport: HTMLElement | null | undefined): [host: Element, viewport: HTMLElement] | undefined {
   for (let host = from.parentElement; host; host = host.parentElement) {
@@ -220,8 +252,7 @@ function remember(viewport: HTMLElement, conversation: Conversation): void {
 
 /** A copy that looks the same outside the conversation. */
 function dressed(element: HTMLElement): HTMLElement {
-  const copy = element.cloneNode(true) as HTMLElement;
-  for (const each of [copy, ...copy.querySelectorAll("[id]")]) each.removeAttribute("id");
+  const copy = cloneWithoutIds(element);
   const style = getComputedStyle(element);
   // What it gets from around it, inherited or by a rule for the conversation, it does not get out here.
   for (const name of LOOK) copy.style.setProperty(name, style.getPropertyValue(name));
@@ -351,40 +382,62 @@ function board(
   return holders;
 }
 
-function launch(
-  viewport: HTMLElement,
-  conversation: Conversation,
-  { options, host, passengers }: Waiting,
-  source: Source,
-  message: HTMLElement,
-  fresh: Element[],
-): void {
+/** The files of the new message (those in its bubble fly with that), each with what stood beside the field under the same name. */
+function matchPieces(message: HTMLElement, bubble: HTMLElement, pieces: readonly Piece[]): Map<HTMLElement, Piece | undefined> {
+  const left = [...pieces];
+  const own = [...message.querySelectorAll<HTMLElement>(PIECE)].filter((element) => !bubble.contains(element));
+  const pairs = own.map((element): [HTMLElement, Piece | undefined] => {
+    const i = left.findIndex(({ name }) => name === element.dataset.flightPiece);
+    return [element, i < 0 ? undefined : left.splice(i, 1)[0]];
+  });
+  return new Map(left.length < pieces.length ? pairs : []);
+}
+
+const flyFrom = (copy: HTMLElement, { x: fromX, y: fromY }: { x: number; y: number }, to: { x: number; y: number }): Animation => {
+  const x = springSamples(fromX - to.x, 0, DRIFT);
+  const y = springSamples(fromY - to.y, 0, RISE);
+  const count = Math.max(x.length, y.length);
+  const frames = Array.from({ length: count }, (_, i) => ({ transform: `translate(${x[i] ?? 0}px, ${y[i] ?? 0}px)` }));
+  return copy.animate(frames, { duration: ((count - 1) * 1000) / 60, fill: "forwards" });
+};
+
+function launch(viewport: HTMLElement, conversation: Conversation, waiting: Waiting, source: Source, message: HTMLElement, fresh: Element[]): void {
+  const { options, host, passengers } = waiting;
   const document = viewport.ownerDocument;
   const isStill = reducesMotion() || document.hidden || typeof message.animate !== "function";
   if (isStill) return scrollToBottom(viewport, "instant");
   const bubble = (options.bubble ? message.querySelector<HTMLElement>(options.bubble) : null) ?? message;
   const before = conversation.top;
-  const opacity = bubble.style.opacity;
-
   const style = getComputedStyle(bubble);
-  const copy = dressed(bubble);
-  const carrier = carry(host, copy);
-  bubble.style.opacity = "0";
-
-  const flight: Flight = {
-    bubble,
-    carrier,
-    end() {
-      if (!conversation.flights.delete(flight)) return;
-      bubble.style.opacity = opacity;
-      carrier.remove();
-      if (conversation.flights.size) return;
-      conversation.sizes?.disconnect();
-      viewport.removeEventListener("scroll", scrolled);
-    },
-  };
   const scrolled = (): void => follow(viewport, conversation);
-  conversation.flights.add(flight);
+  /** A copy over the conversation that flies in place of `element`. */
+  const lift = (element: HTMLElement): { copy: HTMLElement; flight: Flight } => {
+    const { opacity } = element.style;
+    const copy = dressed(element);
+    const carrier = carry(host, copy);
+    element.style.opacity = "0";
+    const flight: Flight = {
+      bubble: element,
+      carrier,
+      end() {
+        if (!conversation.flights.delete(flight)) return;
+        element.style.opacity = opacity;
+        carrier.remove();
+        if (conversation.flights.size) return;
+        conversation.sizes?.disconnect();
+        viewport.removeEventListener("scroll", scrolled);
+      },
+    };
+    conversation.flights.add(flight);
+    return { copy, flight };
+  };
+  const { copy, flight } = lift(bubble);
+  const { row } = waiting;
+  const pieces = [...matchPieces(message, bubble, waiting.pieces)].map(([element, piece]) => ({
+    element,
+    from: piece?.at,
+    lifted: piece?.at && lift(element),
+  }));
   // The line under your last message ("18:04, Sent") was under the one before: it stays where it is, and the conversation moves up past it.
   const parts = bubble === message ? [] : [...message.children].filter((child) => !child.contains(bubble));
   const last = message.previousElementSibling;
@@ -392,6 +445,22 @@ function launch(
   const status = isNext ? parts.find((child) => child.matches(LINE)) : undefined;
   settle(viewport, conversation, host, status !== undefined);
   slide(viewport, conversation, before);
+
+  /* ----- files: from beside the field to the message ----- */
+  const holders = new Set<Element>();
+  if (pieces.length && row) {
+    // The row shows files that go, too: here they are on their way already.
+    row.setAttribute("data-flown", "");
+    setTimeout(() => row.removeAttribute("data-flown"), 400);
+  }
+  for (const { element, from, lifted } of pieces) {
+    for (let part = element.parentElement; part && part !== message; part = part.parentElement) holders.add(part);
+    if (from && lifted) flyFrom(lifted.copy, from, startOf(element)).onfinish = lifted.flight.end;
+    else {
+      const aside = `translateX(${directionOf(element) * 14}px)`;
+      element.animate({ opacity: [0, 0, 1], transform: [aside, aside, "none"], offset: [0, 0.2] }, { duration: 300, easing: EASE });
+    }
+  }
 
   /* ----- from the letters that were typed to the letters in the bubble ----- */
   const words = (options.text ? bubble.querySelector(options.text) : null) ?? bubble;
@@ -425,9 +494,9 @@ function launch(
     const lines = options.text ? copy.querySelector(options.text) : null;
     const others = [...copy.children].filter((child) => lines && !child.contains(lines));
     const origin = [line.x, line.y] as const;
-    const holders = board(copy, bubble, passengers, scale, (left, top) => [source.x + (left - origin[0]) * scale, source.y + (top - origin[1]) * scale]);
-    for (const holder of holders) holder.animate({ backgroundColor: ["transparent", getComputedStyle(holder).backgroundColor] }, appear);
-    for (const child of others) if (!holders.has(child)) child.animate({ opacity: [0, 1] }, appear);
+    const boarded = board(copy, bubble, passengers, scale, (left, top) => [source.x + (left - origin[0]) * scale, source.y + (top - origin[1]) * scale]);
+    for (const holder of boarded) holder.animate({ backgroundColor: ["transparent", getComputedStyle(holder).backgroundColor] }, appear);
+    for (const child of others) if (!boarded.has(child)) child.animate({ opacity: [0, 1] }, appear);
     if (!isSame) {
       const typed = document.createElement("div");
       typed.textContent = source.text;
@@ -456,7 +525,7 @@ function launch(
     );
   }
   for (const element of [...parts, ...fresh]) {
-    if (element === status) continue;
+    if (element === status || holders.has(element)) continue;
     element.animate({ opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { duration: 200, delay: 90, easing: EASE, fill: "backwards" });
   }
 
@@ -532,7 +601,8 @@ function wait(from: Element, options: MessageFlightOptions, source?: Source): ()
   if (!conversation) conversations.set(viewport, (conversation = { waiting: [], flights: new Set(), frame: 0, top: 0, rows: new Map() }));
   const own = conversation;
   const passengers = source ? passengersOf(host, viewport) : new Map<string, Passenger>();
-  const waiting: Waiting = { source, passengers, options, host, timer: setTimeout(() => leave(viewport, own, waiting), options.patience ?? 1000) };
+  const { pieces, row } = source ? piecesOf(from, viewport) : { pieces: [], row: undefined };
+  const waiting: Waiting = { source, passengers, pieces, row, options, host, timer: setTimeout(() => leave(viewport, own, waiting), options.patience ?? 1000) };
   own.waiting.push(waiting);
   if (!own.observer) {
     own.observer = new MutationObserver((records) => arrive(viewport, own, records));

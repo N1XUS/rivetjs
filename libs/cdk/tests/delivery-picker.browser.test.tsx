@@ -62,7 +62,7 @@ function mount(more: Partial<DeliveryPickerOptions> = {}, { dir = "ltr", scrolls
     onChangeEnd: (value) => void ends.push(text(value)),
     ...more,
   };
-  const view = deliveryView(options, resolveDelivery(options.ways, options.value), words);
+  const view = deliveryView(options, resolveDelivery(options.ways, options.value), options.words);
   host = document.createElement("div");
   host.dir = dir;
   host.innerHTML = `<style>[data-delivery-days]{width:300px;touch-action:pan-y;overflow-x:auto}[data-track]{display:flex;position:relative}
@@ -302,19 +302,27 @@ describe("ways, the goal, the app", () => {
     const { picker, get, all, top } = await rows();
     picker.chooseWay("door");
     const seen: number[] = [];
+    const times: number[] = [];
+    const look = () => {
+      seen.push(top());
+      times.push(performance.now());
+    };
     const frames = async (count: number) => {
       for (let i = 0; i < count; i++) {
+        // After the picture is painted: what is seen, not what is about to be drawn.
         await new Promise(requestAnimationFrame);
-        seen.push(top());
+        await sleep(0);
+        look();
       }
     };
     while (top() > 100) await frames(1);
     picker.chooseWay("shop");
-    seen.push(top());
     await frames(6);
-    // It slows down, stops and comes back: no picture is further from the last one than a spring goes in one or two frames.
-    const steps = seen.slice(1).map((value, i) => Math.round(value - seen[i]!));
-    expect(Math.max(...steps.map(Math.abs)), steps.join(" ")).toBeLessThan(18);
+    // It slows down, stops and comes back: no step is longer than the spring goes in that time. A busy machine leaves pictures out, so
+    // the time counts. One picture more, because a spring that is caught begins where it would be in the next one (`gestures/spring.ts`).
+    const steps = seen.slice(1).map((value, i) => [Math.round(value - seen[i]!), Math.round(times[i + 1]! - times[i]!)] as const);
+    const tooFar = steps.filter(([way, ms]) => Math.abs(way) > ((ms + 17) / 17) * 11);
+    expect(tooFar, steps.join(" ")).toEqual([]);
     expect(Math.min(...seen)).toBeGreaterThan(50);
     picker.chooseWay("door");
     await sleep(60);
@@ -478,5 +486,76 @@ describe("ways, the goal, the app", () => {
     await sleep(20);
     expect(text()).toBe("door 24 am");
     expect(new FormData(root.closest("form")!).get("date")).toBe(DATES[0]);
+  });
+
+  it("works without the days, and with a face that has no number", () => {
+    const { root, picker, options, all, text } = mount();
+    picker.destroy();
+    root.querySelector("[data-delivery-days]")!.remove();
+    const plain = attachDeliveryPicker(root, options);
+    detach = () => plain.destroy();
+    const last = all("option")[1]!.querySelector("input")!;
+    last.checked = true;
+    last.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(plain.value?.option).toBe("pm");
+    plain.chooseWay("shop");
+    expect(plain.value).toEqual({ way: "shop", date: DATES[0], option: "corner" });
+    expect(text()).toContain("door");
+  });
+
+  it("shows no date in the circle over a day that has none", () => {
+    const { all, get, picker } = mount();
+    all("day")[2]!.querySelector("[data-delivery-number]")!.remove();
+    picker.refresh();
+    picker.chooseDay(DATES[2]!);
+    expect([...get("lit").children].map((element) => element.textContent)).toEqual(["24", "25", "", "27", "28"]);
+  });
+
+  it("leaves what an app has in a day or an option to the app", () => {
+    const { all, days, changes } = mount();
+    const button = document.createElement("button");
+    all("day")[0]!.append(button);
+    pointer(button, "pointerdown", 30);
+    pointer(days, "pointermove", 60);
+    pointer(days, "pointermove", 200);
+    pointer(days, "pointerup", 200);
+    expect(changes).toEqual([]);
+    all("option")[0]!.insertAdjacentHTML("beforeend", "<input type=radio value=pm>");
+    const own = all("option")[0]!.lastElementChild as HTMLInputElement;
+    own.checked = true;
+    own.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(changes).toEqual([]);
+  });
+
+  it("writes days and sentences the way an app wants them", async () => {
+    const { picker, get, all, root } = mount({
+      words: { ...words, closed: "none", said: (summary, cost) => `${summary} for ${cost}` },
+      formatDay: (date, part) => (date === DATES[2] ? { weekday: "Today", number: "now", long: "Today" }[part] : undefined),
+    });
+    expect(all("price")[1]!.textContent).toBe("none");
+    expect(all("weekday")[2]!.textContent).toBe("Today");
+    expect(all("number")[2]!.textContent).toBe("now");
+    expect(all("weekday")[3]!.textContent).toBe("Sun");
+    picker.chooseDay(DATES[2]!);
+    await sleep(900);
+    expect(get("summary").textContent).toBe("Today, Evening");
+    expect(all("day")[2]!.querySelector("input")!.getAttribute("aria-label")).toBe("Today €3.00");
+    expect(root.querySelector("[data-delivery-status]")!.textContent).toBe("Today, Evening for €5.00");
+  });
+
+  it("tells the choice while the options are measured, so that content of an app is part of it", async () => {
+    const { all, get, picker, options } = mount();
+    for (const label of all("option")) label.style.display = "block";
+    for (const label of all("option")) label.innerHTML = `${label.querySelector("input")!.outerHTML}<p style="margin:0;height:20px"></p>`;
+    options.onValue = (value) => {
+      for (const element of all("option")) element.querySelector("p")!.style.height = value.way === "shop" ? "80px" : "20px";
+    };
+    const heightOf = () => all("option")[0]!.getBoundingClientRect().height;
+    const before = heightOf();
+    picker.chooseWay("shop");
+    expect(Math.abs(heightOf() - before)).toBeLessThan(4);
+    await sleep(900);
+    expect(heightOf()).toBeGreaterThan(before + 50);
+    expect(get("options").getAttribute("style") ?? "").toBe("");
   });
 });

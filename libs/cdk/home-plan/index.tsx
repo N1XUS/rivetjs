@@ -1,9 +1,38 @@
-// A home seen from above or standing up, with the light its lamps give. Behaviour only; markup and look are yours (or `HomePlan` of
-// `@rivetjs/ui`). Spec: docs/design/specs/2026-12-24-home-components-design.md.
-export { attachHomePlan, levelOf, type HomeDeviceValue, type HomePlanController, type HomePlanOptions, type HomePlanStates } from "./attach.ts";
-export { homePaint, type HomePlanColorName, type HomePlanColors, type Paint } from "./colors.ts";
-export { createHomePainter, type HomeAddition, type HomeBrush, type HomeCamera, type HomeMoment, type HomePainter, type LampLight } from "./draw.ts";
-export { bedRows, createGarden, gardenPaint, zoneHeads, type Garden, type GardenColorName, type GardenColors, type GardenPaint } from "./garden.ts";
+export { attachHomePlan } from "./attach.ts";
+export type { HomePlanController, HomePlanOptions } from "./types.ts";
+export { levelOf } from "./states.ts";
+export type { HomeDeviceValue, HomePlanStates } from "./states.ts";
+export { homePaint } from "./colors.ts";
+export type { HomePlanColorName, HomePlanColors, Paint } from "./colors.ts";
+export { createHomePainter } from "./painter/painter.ts";
+export type {
+  HomeAdded,
+  HomeAddition,
+  HomeBrush,
+  HomeCamera,
+  HomeMoment,
+  HomePainter,
+  LampLight,
+} from "./painter/types.ts";
+export {
+  builtFloors,
+  floorOf,
+  floorOfRoom,
+  floorsOf,
+  HOUSE_SIDE,
+  HOUSE_TOP,
+  houseBounds,
+  houseDevices,
+  houseRooms,
+  houseView,
+  houseWhole,
+  isHouse,
+  stairPart,
+  stairSteps,
+} from "./floors.ts";
+export { bedRows, createGarden, gardenPaint, zoneHeads } from "./garden.ts";
+export type { Garden, GardenColorName, GardenColors, GardenPaint } from "./garden.ts";
+export type { HomeLayer, HomeLayerBrush, HomeLevel, HomePoint, HomeThing } from "./layer/types.ts";
 export {
   attachHomeMap,
   HOME_MAP_MATRIX,
@@ -12,36 +41,27 @@ export {
   homeMapPoint,
   homeMapShape,
   homeMapView,
-  type HomeMapController,
-  type HomeMapLook,
-  type HomeMapOptions,
-  type HomeMapPlace,
-  type HomeMapView,
 } from "./map.ts";
-export {
-  homeBounds,
-  homeDevices,
-  homeView,
-  lampPoints,
-  LIGHT_FALL,
-  lightShape,
-  openPart,
-  outsideOf,
-  roomAt,
-  sunShape,
-  type Box,
-  type GardenHead,
-  type GardenPlant,
-  type GardenShape,
-  type GardenZone,
-  type HomeBlind,
-  type HomeDevice,
-  type HomeDeviceKind,
-  type HomeDoor,
-  type HomeFurniture,
-  type HomeLamp,
-  type HomePlanShape,
-  type HomeRoom,
-  type Line,
-  type Point,
+export type { HomeMapController, HomeMapLook, HomeMapOptions, HomeMapPlace, HomeMapView } from "./map.ts";
+export { homeBounds, homeView, outsideOf, roomAt } from "./plan.ts";
+export { homeDevices } from "./devices.ts";
+export type { HomeDevice, HomeDeviceKind } from "./devices.ts";
+export { lampPoints, LIGHT_FALL, lightShape, openPart, sunShape } from "./light-shape.ts";
+export type {
+  Box,
+  GardenHead,
+  GardenPlant,
+  GardenShape,
+  GardenZone,
+  HomeBlind,
+  HomeDoor,
+  HomeFloor,
+  HomeFurniture,
+  HomeHouse,
+  HomeLamp,
+  HomePlanShape,
+  HomeRoom,
+  HomeStairs,
+  Line,
+  Point,
 } from "./plan.ts";

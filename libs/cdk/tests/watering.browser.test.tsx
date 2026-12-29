@@ -1,7 +1,15 @@
 // `attachWateringLanes` of `@rivetjs/cdk/watering` in Chromium: minutes and the lines of the pump under a finger, keys, progress, new plans, rest.
 import { afterEach, describe, expect, it } from "vitest";
 import { cdp } from "vitest/browser";
-import { attachWateringLanes, knobTransform, runWatering, startWatering, type WateringLanesOptions, type WateringZone } from "../watering/index.tsx";
+import {
+  attachWateringLanes,
+  knobPlaces,
+  knobTransform,
+  runWatering,
+  startWatering,
+  type WateringLanesOptions,
+  type WateringZone,
+} from "../watering/index.tsx";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const frames = (n = 2) =>
@@ -34,7 +42,7 @@ ${ZONES.map(({ id }) => `<div data-watering-row="${id}" tabindex="0"><svg><g dat
 <svg><g data-watering-rests></g><rect data-watering-band></rect><line data-watering-line="goAt"></line><line data-watering-line="stopAt"></line>
 <path data-watering-curve></path><rect data-watering-done></rect><rect data-watering-done data-until-lost></rect><rect data-watering-lost></rect><g data-watering-hours></g></svg>
 <div data-watering-knobs><span data-watering-knob="goAt" tabindex="0"></span><span data-watering-knob="stopAt" tabindex="0"></span></div>
-<i data-watering-dot></i><i data-watering-now><b><u data-watering-clock></u></b></i></div>`;
+<i data-watering-dot></i><i data-watering-now><b data-watering-now-label><u data-watering-clock></u></b></i></div>`;
   document.body.append(host);
   const root = host.querySelector<HTMLElement>("[data-watering-time]")!;
   const heard: string[] = [];
@@ -120,6 +128,16 @@ describe("watering lanes", () => {
     expect(options.zones[0]!.minutes).toBeGreaterThan(11);
     send(window, "pointercancel", x + 50, y);
     expect(heard.at(-1)).toBe("a 10 done");
+  });
+
+  it("a cancelled drag gives both lines of the pump back, also the one that was pushed", () => {
+    const { heard, find } = mount({ settings: { gap: 0, season: 1, pump: { stopAt: 2, goAt: 3, rest: 5 } } });
+    const [x, y] = middle(find("knob=goAt"));
+    send(find("knob=goAt"), "pointerdown", x, y);
+    for (const dy of [8, 40, 90]) send(window, "pointermove", x, y + dy);
+    expect(heard.at(-1)).not.toMatch(/^2\.0 /);
+    send(window, "pointercancel", x, y + 90);
+    expect(heard.at(-1)).toBe("2.0 3.0 done");
   });
 
   it("a real finger: down scrolls the page and changes nothing, a slanted one along the lane is a drag", async () => {
@@ -238,5 +256,75 @@ describe("watering lanes", () => {
     watch.disconnect();
     expect(asked).toBeLessThan(4);
     expect(writes).toBe(0);
+  });
+
+  it("rows that are made again take their water with them, one more zone gets its own", async () => {
+    const { root, options, lanes, pieces, find, share, heard } = mount();
+    options.zones = [{ ...ZONES[0]!, minutes: 15 }, ZONES[1]!];
+    lanes.refresh();
+    for (const row of root.querySelectorAll("[data-watering-row]")) {
+      const next = row.cloneNode(true) as Element;
+      // As a server draws it: the evening as it was.
+      row.replaceWith(next);
+    }
+    find("row=b").insertAdjacentHTML(
+      "afterend",
+      `<div data-watering-row="c" tabindex="0"><svg><g data-watering-pieces></g><rect data-watering-grip></rect></svg></div>`,
+    );
+    options.zones = [...options.zones, { id: "c", name: "C", minutes: 10 }];
+    options.settings = { gap: 0, season: 1 };
+    lanes.refresh();
+    await sleep(900);
+    expect(["a", "b", "c"].map((id) => pieces(id).length)).toEqual([1, 1, 1]);
+    // 15, 20 and 10 of 47.25 minutes.
+    expect(share(pieces("a")[0]!, "width")).toBeCloseTo(31.7, 0);
+    expect(share(pieces("c")[0]!, "x")).toBeCloseTo(74.1, 0);
+    key(find("row=c"), "ArrowRight");
+    expect(heard.at(-1)).toBe("c 11 done");
+    options.zones = [options.zones[1]!, options.zones[0]!];
+    find("row=c").remove();
+    lanes.refresh();
+    await sleep(900);
+    expect(share(pieces("b")[0]!, "x")).toBeCloseTo(0, 1);
+  });
+
+  it("a pump that comes later, and one that goes", async () => {
+    const { root, options, lanes, find, heard } = mount();
+    lanes.destroy();
+    const knobs = find("knobs");
+    const [parent, next] = [knobs.parentElement!, knobs.nextElementSibling];
+    knobs.remove();
+    options.settings = { gap: 0, season: 1 };
+    const again = attachWateringLanes(root, options);
+    root.addEventListener("pointerdown", (event) => again.press(event));
+    parent.insertBefore(knobs, next);
+    options.settings = { gap: 0, season: 1, pump: { stopAt: 2, goAt: 3, rest: 5 } };
+    again.refresh();
+    await sleep(600);
+    expect(find("knob=stopAt").style.transform).toBe(knobTransform(knobPlaces(options.settings.pump!).stopAt));
+    const [x, y] = middle(find("knob=stopAt"));
+    send(find("knob=stopAt"), "pointerdown", x, y);
+    send(window, "pointermove", x, y - 12);
+    send(window, "pointerup", x, y - 12);
+    expect(heard.length).toBeGreaterThan(0);
+    knobs.remove();
+    options.settings = { gap: 0, season: 1 };
+    again.refresh();
+    await frames(3);
+    again.destroy();
+  });
+
+  it("a control of the app in a lane keeps its press, and pieces may be missing", async () => {
+    const { root, find, heard, lanes } = mount();
+    find("row=a").insertAdjacentHTML("beforeend", `<button style="position:relative">!</button>`);
+    for (const name of ["hours", "now", "dot", "rests", "band"]) find(name).remove();
+    root.querySelector("[data-watering-track]")!.remove();
+    lanes.refresh();
+    const [x, y] = middle(root.querySelector("button")!);
+    send(root.querySelector("button")!, "pointerdown", x, y);
+    send(window, "pointermove", x + 60, y);
+    send(window, "pointerup", x + 60, y);
+    expect(heard).toEqual([]);
+    await frames(3);
   });
 });

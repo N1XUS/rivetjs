@@ -13,12 +13,13 @@ afterEach(() => {
 /** Eleven points, 30 px apart in a box of 300 × 100. */
 const points = Array.from({ length: 11 }, (_, i) => ({ x: i / 10, y: i % 2 ? 0.2 : 0.8 }));
 
-function mount(options: Partial<ScrubChartOptions> = {}) {
+function mount(options: Partial<ScrubChartOptions> = {}, without?: string) {
   host = document.createElement("div");
   host.innerHTML = `<style>[data-scrub-plot]{position:relative;width:300px;height:100px}[data-scrub-range],[data-scrub-range]>div,[data-scrub-range]>div>div{position:absolute;inset:0}[data-scrub-range],[data-scrub-range]>div{overflow:hidden}[data-scrub-line]{position:absolute;inset:0;width:100%;height:100%}[data-scrub-mark]{position:absolute;left:0;top:0;bottom:0;width:0}[data-scrub-dot]{position:absolute;left:0;top:0}</style>
-<div data-scrub-chart><div data-scrub-plot><svg data-scrub-line></svg><div data-scrub-range><div><div></div></div></div><div data-scrub-mark="from"><i data-scrub-dot></i></div><div data-scrub-mark="to"><i data-scrub-dot></i></div><input type="range" min="0" max="10" value="10"></div></div>`;
+<div data-scrub-chart><div data-scrub-plot><svg data-scrub-line></svg><div data-scrub-range><div><div></div></div></div><div data-scrub-mark="from"><i data-scrub-dot></i></div><div data-scrub-mark="to"><i data-scrub-dot></i></div><input data-scrub-input type="range" min="0" max="10" value="10"></div></div>`;
   document.body.append(host);
   const root = host.querySelector<HTMLElement>("[data-scrub-chart]")!;
+  if (without) for (const part of root.querySelectorAll(without)) part.remove();
   const seen: (ScrubReading | null)[] = [];
   const settings: ScrubChartOptions = {
     points,
@@ -181,5 +182,32 @@ describe("scrub chart", () => {
     send(plot, "pointerdown", 100);
     send(window, "pointermove", 140);
     expect(seen.length).toBe(count);
+  });
+
+  it("reads with nothing but the plot, and takes marks that come later", () => {
+    const { plot, seen, find } = mount({}, "[data-scrub-mark], [data-scrub-range], [data-scrub-input], [data-scrub-line]");
+    send(plot, "pointerdown", 100);
+    send(window, "pointermove", 116);
+    expect(seen).toEqual([{ index: 4 }]);
+    for (let i = 0; i < 2; i++) plot.insertAdjacentHTML("beforeend", `<div data-scrub-mark="to"><i data-scrub-dot></i></div>`);
+    send(window, "pointermove", 146);
+    expect([...plot.querySelectorAll("[data-scrub-dot]")].map(at)).toEqual([
+      [150, 20],
+      [150, 20],
+    ]);
+    send(window, "pointerup", 146);
+    expect(seen.at(-1)).toBe(null);
+    expect(find("[data-scrub-mark=from]")).toBe(null);
+  });
+
+  it("a button in the plot keeps its press", () => {
+    const { root, plot, seen } = mount();
+    plot.insertAdjacentHTML("beforeend", `<button style="position:absolute;left:90px;top:0;width:40px;height:40px"><b>!</b></button>`);
+    const mouse = { pointerType: "mouse" };
+    expect(send(plot.querySelector("b")!, "pointerdown", 100, 20, mouse).defaultPrevented).toBe(false);
+    send(window, "pointermove", 180, 20, mouse);
+    send(window, "pointerup", 180, 20, mouse);
+    expect(seen).toEqual([]);
+    expect(root.hasAttribute("data-reading")).toBe(false);
   });
 });

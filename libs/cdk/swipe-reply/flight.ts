@@ -1,135 +1,110 @@
-// The picked icon jumps off the bar in an arc, lands on the corner of the message with two hops, and the message gives a little.
-// An icon this small needs real hops: a spring on its scale cannot be seen.
-import { samplesDuration, springCurve } from "../gestures/index.tsx";
+import { cloneWithoutIds, samplesDuration, springCurve } from "../gestures/index.tsx";
+import { arcFrames, giveFrames, hopFrames, LANDING, planFlight, UP } from "./flight-frames.ts";
+import type { FlightPath } from "./flight-frames.ts";
+import { throwSparks } from "./sparks.ts";
 
+/** What `flyReaction` needs to bring an icon from the bar to the message. */
 export interface ReactionFlight {
+  /** The reaction on the message, as the app has drawn it. */
   badge: HTMLElement;
   /** What gives when the icon lands. */
   message: HTMLElement;
-  /** The icon in the bar. */
+  /** Where the icon was in the bar. */
   from: DOMRect;
+  /** Whether the badge was there before. A copy of its icon stands in its place until the new one lands. */
+  isThere?: boolean;
+  /** Gives a tick in the hand when the icon lands. */
   tick: (ms: number) => void;
+  /** Called when everything is at rest again. */
   onRest: () => void;
 }
 
-const LANDING = 680;
-const UP = "cubic-bezier(0.2, 0.7, 0.4, 1)";
-const FALL = "cubic-bezier(0.5, 0, 0.9, 0.5)";
-/** Squash, hop, squash less, small hop, settle: ms, y, scale x, scale y, tilt, the way to the next one. Rising slows, falling speeds up. */
-const HOPS: readonly [number, number, number, number, number, string][] = [
-  [0, 0, 1.2, 1.2, 0, UP],
-  [55, 5, 1.5, 0.58, 0, UP],
-  [125, -9, 0.84, 1.24, -14, UP],
-  [215, -19, 1, 1, -6, FALL],
-  [310, 0, 0.92, 1.12, 6, UP],
-  [355, 4, 1.3, 0.74, 0, UP],
-  [435, -7, 0.96, 1.06, 7, FALL],
-  [515, 0, 1, 1, 0, UP],
-  [550, 1.5, 1.12, 0.9, 0, UP],
-  [LANDING, 0, 1, 1, 0, UP],
-];
-const GIVE: readonly [number, number, number][] = [
-  [0, 0, 1],
-  [60, 7, 0.95],
-  [190, -2, 1.012],
-  [310, 0, 1],
-  [360, 3, 0.98],
-  [470, -1, 1.004],
-  [LANDING, 0, 1],
-];
-const SPARKS = 7;
+/** When the second, softer tick comes after the landing, in milliseconds. */
+const SECOND_TICK = 330;
+const FADE_AWAY = { duration: 160, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "forwards" } as const;
 
-const landing = (side: number, strength: number): Keyframe[] =>
-  HOPS.map(([ms, y, sx, sy, tilt, easing]) => ({
-    offset: ms / LANDING,
-    easing,
-    translate: `0 ${y}px`,
-    scale: `${1 + (sx - 1) * strength} ${1 + (sy - 1) * strength}`,
-    rotate: `${tilt * side}deg`,
-  }));
-
-export function flyReaction({ badge, message, from, tick, onRest }: ReactionFlight): void {
-  const icon = badge.querySelector<SVGElement | HTMLElement>("svg") ?? badge;
-  const spot = badge.querySelector<HTMLElement>("[data-reaction-spot]");
-  const to = icon.getBoundingClientRect();
-  const dx = from.x + from.width / 2 - to.x - to.width / 2;
-  const dy = from.y + from.height / 2 - to.y - to.height / 2;
-  const size = from.width / Math.max(1, to.width);
-  const far = Math.hypot(dx, dy);
-  const flight = 240 + far * 0.5;
-  const lift = 26 + far * 0.12;
-  const side = dx < 0 ? -1 : 1;
-  const steps = 24;
+/** The picked icon jumps off the bar in an arc, lands on the message with two hops, and the message gives a little. */
+export function flyReaction({ badge, message, from, isThere, tick, onRest }: ReactionFlight): void {
+  const icon = badge.querySelector<SVGElement | HTMLElement>("[data-reaction-icon]") ?? badge;
+  // It may just be popping in.
+  cancelAnimations(icon);
+  const path = planFlight(from, icon.getBoundingClientRect());
   badge.setAttribute("data-reaction-landing", "");
+  const standing = isThere && icon !== badge && icon instanceof HTMLElement ? leaveCopy(icon) : undefined;
 
-  icon.animate(
-    Array.from({ length: steps + 1 }, (_, i) => {
-      const t = i / steps;
-      const along = 1 - (1 - t) ** 1.7;
-      const arc = Math.sin(Math.PI * t);
-      return { translate: `${dx * (1 - along)}px ${dy * (1 - t * t * (1.6 - 0.6 * t)) - lift * arc}px`, rotate: `${side * 24 * arc}deg` };
-    }),
-    { duration: flight },
-  );
-  const curve = springCurve();
-  icon.animate(
-    curve.map((share) => ({ scale: `${size + (1.2 - size) * share}` })),
-    { duration: Math.min(flight, samplesDuration(curve)), fill: "forwards" },
-  );
-  icon.animate(landing(side, 1), { delay: flight, duration: LANDING });
-  if (spot) {
-    spot.animate(
-      [
-        { opacity: 0, scale: "0.3" },
-        { opacity: 1, scale: "1.12" },
-      ],
-      { delay: flight - 90, duration: 90, easing: UP, fill: "backwards" },
-    );
-    spot.animate(landing(side, 0.6), { delay: flight, duration: LANDING });
-  }
-  const give = message.animate(
-    GIVE.map(([ms, y, scale]) => ({ offset: ms / LANDING, easing: UP, translate: `0 ${y}px`, scale: `${scale}` })),
-    { delay: flight, duration: LANDING },
-  );
+  flyIcon(icon, path);
+  const spot = badge.querySelector<HTMLElement>("[data-reaction-spot]");
+  if (spot) growSpot(spot, path);
+  const give = message.animate(giveFrames(), { delay: path.duration, duration: LANDING });
+  const sparks = throwSparks(badge, path.duration);
 
-  const sparks = Array.from({ length: SPARKS }, (_, i) => {
-    const spark = badge.ownerDocument.createElement("span");
-    spark.setAttribute("data-reaction-spark", "");
-    spark.setAttribute("aria-hidden", "true");
-    const angle = (i / SPARKS) * Math.PI * 2 + 0.4;
-    const reach = 20 + (i % 3) * 5;
-    const at = (distance: number, drop = 0): string => `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance + drop}px)`;
-    badge.append(spark);
-    spark.animate(
-      [
-        { opacity: 0, transform: `${at(9)} scale(1)` },
-        { opacity: 1, transform: `${at(reach * 0.8)} scale(0.9)`, offset: 0.5 },
-        { opacity: 0, transform: `${at(reach, 4)} scale(0.2)` },
-      ],
-      { delay: flight, duration: 460, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both" },
-    );
-    return spark;
-  });
-
-  const timers = [setTimeout(() => tick(14), flight), setTimeout(() => tick(5), flight + 330)];
+  /** Makes the landing felt, and takes the copy away under the icon. */
+  const land = (): void => {
+    standing?.remove();
+    tick(14);
+  };
+  const timers = [setTimeout(land, path.duration), setTimeout(() => tick(5), path.duration + SECOND_TICK)];
   void give.finished
     .catch(() => timers.forEach(clearTimeout))
     .then(() => {
+      standing?.remove();
       for (const spark of sparks) spark.remove();
-      for (const animation of icon.getAnimations()) animation.cancel();
+      cancelAnimations(icon);
       badge.removeAttribute("data-reaction-landing");
       onRest();
     });
 }
 
-/** The reaction that goes: a copy fades out while the app takes the real one away. */
+/** Ends everything that moves an element, and gives it back to CSS. */
+function cancelAnimations(element: Element): void {
+  for (const animation of element.getAnimations()) animation.cancel();
+}
+
+/** Leaves a copy of the icon where it stands, while the real one flies in. */
+function leaveCopy(icon: HTMLElement): HTMLElement {
+  const copy = cloneWithoutIds(icon);
+  copy.removeAttribute("data-reaction-icon");
+  Object.assign(copy.style, {
+    position: "absolute",
+    left: `${icon.offsetLeft}px`,
+    top: `${icon.offsetTop}px`,
+    margin: "0",
+  });
+  icon.after(copy);
+  return copy;
+}
+
+/** Plays the arc, the change of size on the way, and the hops after it. */
+function flyIcon(icon: Element, path: FlightPath): void {
+  icon.animate(arcFrames(path), { duration: path.duration });
+  const curve = springCurve();
+  icon.animate(
+    curve.map((share) => ({ scale: `${path.size + (1.2 - path.size) * share}` })),
+    { duration: Math.min(path.duration, samplesDuration(curve)), fill: "forwards" },
+  );
+  icon.animate(hopFrames(path.side, 1), { delay: path.duration, duration: LANDING });
+}
+
+/** Lets the disc under the icon grow right before the landing, and hop with it. */
+function growSpot(spot: HTMLElement, path: FlightPath): void {
+  spot.animate(
+    [
+      { opacity: 0, scale: "0.3" },
+      { opacity: 1, scale: "1.12" },
+    ],
+    { delay: path.duration - 90, duration: 90, easing: UP, fill: "backwards" },
+  );
+  spot.animate(hopFrames(path.side, 0.6), { delay: path.duration, duration: LANDING });
+}
+
+/** Fades out a copy of the reaction that goes, while the app takes the real one away. */
 export function sendOff(badge: HTMLElement): void {
-  const ghost = badge.cloneNode(true) as HTMLElement;
-  ghost.removeAttribute("data-reaction-badge");
-  ghost.removeAttribute("data-reaction-landing");
-  ghost.setAttribute("aria-hidden", "true");
-  ghost.style.pointerEvents = "none";
-  badge.after(ghost);
-  const animation = ghost.animate([{}, { opacity: 0, transform: "scale(0.4)" }], { duration: 160, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "forwards" });
-  animation.onfinish = animation.oncancel = () => ghost.remove();
+  const copy = cloneWithoutIds(badge);
+  copy.removeAttribute("data-reaction-badge");
+  copy.removeAttribute("data-reaction-landing");
+  copy.setAttribute("aria-hidden", "true");
+  copy.style.pointerEvents = "none";
+  badge.after(copy);
+  const animation = copy.animate([{}, { opacity: 0, transform: "scale(0.4)" }], FADE_AWAY);
+  animation.onfinish = animation.oncancel = () => copy.remove();
 }

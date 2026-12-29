@@ -2,7 +2,7 @@
 // change their height, the page as target, right-to-left, keys and focus.
 import { afterEach, describe, expect, it } from "vitest";
 import { around, lens } from "../index-rail/attach.ts";
-import { attachIndexRail, type IndexRailOptions } from "../index-rail/index.tsx";
+import { attachIndexRail, watchSections, type IndexRailOptions } from "../index-rail/index.tsx";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWX"];
@@ -149,5 +149,67 @@ describe("keys", () => {
     self.go("D");
     expect(list.scrollTop).toBe(300);
     expect((document.activeElement as HTMLElement).dataset.indexSection).toBe("D");
+  });
+});
+
+describe("watch", () => {
+  const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  it("says what is under the top edge, and at the end of the list what was asked for", async () => {
+    const { list } = mount();
+    const log: string[] = [];
+    const watch = watchSections(
+      document,
+      (section) => log.push(section),
+      () => list,
+    );
+    expect(log).toEqual(["A"]);
+    list.scrollTop = 150;
+    await frame();
+    list.scrollTop = 200;
+    await frame();
+    list.scrollTop = 230;
+    await frame();
+    expect(log).toEqual(["A", "B", "C"]);
+    // The last screen begins with T.
+    list.scrollTop = 99999;
+    await frame();
+    expect(log.at(-1)).toBe("T");
+    watch.reach("W");
+    list.dispatchEvent(new Event("scroll"));
+    await frame();
+    expect(log.at(-1)).toBe("W");
+    list.scrollTop -= 10;
+    await frame();
+    expect(log.at(-1)).toBe("S");
+    watch.destroy();
+    list.scrollTop = 0;
+    await frame();
+    expect(log.at(-1)).toBe("S");
+  });
+
+  it("knows the scroll padding and sections that came later", async () => {
+    const { list } = mount();
+    list.style.scrollPaddingTop = "40px";
+    list.style.overflowAnchor = "none";
+    const log: string[] = [];
+    const watch = watchSections(
+      document,
+      (section) => log.push(section),
+      () => list,
+    );
+    list.scrollTop = 60;
+    await frame();
+    expect(log).toEqual(["A", "B"]);
+    list.querySelector("[data-index-section='B']")!.remove();
+    list.dispatchEvent(new Event("scroll"));
+    await frame();
+    expect(log.at(-1)).toBe("C");
+    list.insertAdjacentHTML("afterbegin", '<section data-index-section="new" style="height:300px"></section>');
+    list.scrollTop = 0;
+    watch.refresh();
+    await frame();
+    expect(log.at(-1)).toBe("new");
+    watch.destroy();
   });
 });

@@ -31,7 +31,10 @@ function mount(options: TicketStubOptions = {}, around = "") {
     errorMessage: "Again",
     ...options,
     onTear: () => (torn++, options.onTear?.()),
-    onStateChange: (state) => states.push(state),
+    onStateChange: (state, error) => {
+      states.push(state);
+      options.onStateChange?.(state, error);
+    },
   });
   const part = root.querySelector<HTMLElement>("[data-ticket-part]")!;
   part.addEventListener("click", (event) => void (event.detail === 0 && ticket!.tear()));
@@ -232,5 +235,29 @@ describe("ticket stub", () => {
     ticket!.tear({ isConfirmed: true });
     await sleep(1200);
     expect([second.root.dataset.state, second.torn(), torn()]).toEqual(["used", 0, 0]);
+  });
+
+  it("used somewhere else it tears also while nobody may tear it", async () => {
+    const { root, torn } = mount({ isDisabled: true });
+    ticket!.tear({ isConfirmed: true });
+    await sleep(1200);
+    expect([root.dataset.state, torn()]).toEqual(["used", 0]);
+  });
+
+  it("says why it was refused", async () => {
+    const seen: unknown[] = [];
+    const reason = new Error("Sold twice");
+    const { status } = mount({
+      onTear: () => Promise.reject(reason),
+      errorMessage: (error) => (error as Error).message,
+      onStateChange: (state, error) => seen.push([state, error]),
+    });
+    ticket!.tear();
+    await sleep(1200);
+    expect(status()).toBe("Sold twice");
+    expect(seen).toEqual([
+      ["waiting", undefined],
+      ["failed", reason],
+    ]);
   });
 });

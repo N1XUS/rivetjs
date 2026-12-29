@@ -19,6 +19,11 @@ export interface DragOptions {
   axis?: "x" | "y";
   /** Pixels before a press becomes a drag. @default 6 */
   threshold?: number;
+  /**
+   * Counts what the hand has covered beyond the threshold when the drag starts, for things that stay exactly under it. Without it a drag
+   * starts from where the hand is at that moment.
+   */
+  countsWay?: boolean;
   /** Refuse a press, for example outside the start area. */
   canStart?: (event: PointerEvent) => boolean;
   /** Refuse a direction once it is known, for example up at the top of a list. The page keeps the touch. */
@@ -52,8 +57,15 @@ const speedOf = (trail: Press["trail"]): [number, number] => {
   return [(last[0] - first[0]) / seconds, (last[1] - first[1]) / seconds];
 };
 
-export function attachDrag(element: HTMLElement, options: DragOptions): Gesture {
-  const { axis, threshold = 6, canStart, canDrag, onStart, onMove, onEnd, onTap } = options;
+/** A drag that can be told what happened before it was attached. */
+export interface DragGesture extends Gesture {
+  /** Takes a move or the end of a press that was handed over with `press`. */
+  follow(event: PointerEvent): void;
+}
+
+/** Lets a finger, a pen or the mouse pull an element, and tells the way, the end with its speed, and a plain press. */
+export function attachDrag(element: HTMLElement, options: DragOptions): DragGesture {
+  const { axis, threshold = 6, countsWay = false, canStart, canDrag, onStart, onMove, onEnd, onTap } = options;
   const view = element.ownerDocument.defaultView!;
   const clicks = swallowClick(element);
   watchInput(element.ownerDocument);
@@ -104,16 +116,23 @@ export function attachDrag(element: HTMLElement, options: DragOptions): Gesture 
     if (press?.id !== event.pointerId) return;
     // The mouse button went up where nobody saw it.
     if (event.pointerType === "mouse" && event.buttons === 0) return cancel(event);
+    pull(press, event);
+  }
+
+  /** Brings the drag to where the pointer is, and starts it once the way is long enough. */
+  function pull(press: Press, event: PointerEvent): void {
     let x = event.clientX - press.x;
     let y = event.clientY - press.y;
     if (!press.isDragging) {
       if (Math.hypot(x, y) < threshold) return;
       if (!isAlong(x, y)) return void forget();
       press.isDragging = true;
-      // The way to the threshold is not part of the drag, so nothing jumps.
-      press.x = event.clientX;
-      press.y = event.clientY;
-      x = y = 0;
+      // The way to the threshold is not part of the drag, so nothing jumps. What lies beyond it counts only on request.
+      const share = countsWay ? threshold / Math.hypot(x, y) : 1;
+      press.x += x * share;
+      press.y += y * share;
+      x = event.clientX - press.x;
+      y = event.clientY - press.y;
       try {
         element.setPointerCapture(press.id);
       } catch {
@@ -148,6 +167,12 @@ export function attachDrag(element: HTMLElement, options: DragOptions): Gesture 
   element.addEventListener("dragstart", still);
   return {
     press: down,
+    /** Goes to the place of the event, then ends the press if the event does. */
+    follow(event) {
+      if (press?.id !== event.pointerId) return;
+      if (event.type !== "pointercancel") pull(press, event);
+      if (event.type !== "pointermove") up(event);
+    },
     cancel: () => cancel(),
     destroy() {
       cancel();

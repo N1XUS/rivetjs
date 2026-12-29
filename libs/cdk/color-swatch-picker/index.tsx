@@ -162,6 +162,9 @@ export function ColorSwatchPickerItem(props: ColorSwatchPickerItemProps) {
       ),
   };
   delete (itemProps as { color?: unknown }).color;
+  // The spread above read it once: a live one stays live.
+  const isDisabled = Object.getOwnPropertyDescriptor(props, "isDisabled");
+  if (isDisabled?.get) Object.defineProperty(itemProps, "isDisabled", isDisabled);
   return <ListBoxItem {...(itemProps as {})} />;
 }
 

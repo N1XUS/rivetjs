@@ -1,6 +1,7 @@
 // `@rivetjs/cdk/rover-map` without a browser: the way of a robot through a home and around it.
 import { expect, test } from "vitest";
-import { roverArea, roverAt, roverPath, type RoverPoint } from "../rover-map/path.ts";
+import { roverArea, roverAt, roverPath } from "../rover-map/path.ts";
+import type { RoverPoint } from "../rover-map/track.ts";
 import { HOME } from "./home-fixture.ts";
 
 const DOCK = [168, 218] as const;

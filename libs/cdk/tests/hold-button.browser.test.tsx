@@ -91,6 +91,25 @@ describe("hold button", () => {
     expect(content.textContent).toBe("");
   });
 
+  it("words that change while it is filled change on the fill too", async () => {
+    let settle!: () => void;
+    const { button, content } = mount({ duration: 60, resetAfter: 30, onHold: () => new Promise<void>((resolve) => (settle = resolve)) });
+    press(button);
+    await sleep(120);
+    const word = button.querySelector("#word")!;
+    word.textContent = "Deleting 1 of 3";
+    await sleep(0);
+    expect(content.textContent).toBe("Deleting 1 of 3");
+    word.firstChild!.nodeValue = "Deleting 2 of 3";
+    await sleep(0);
+    expect(content.textContent).toBe("Deleting 2 of 3");
+    settle();
+    await sleep(900);
+    word.textContent = "Delete";
+    await sleep(0);
+    expect(content.childNodes.length).toBe(0);
+  });
+
   it("goes back when let go early and says what to do after a short press only", async () => {
     let calls = 0;
     const { button, fill, states } = mount({ duration: 400, onHold: () => void calls++ });

@@ -11,7 +11,7 @@ afterEach(() => {
   host?.remove();
 });
 
-const TILE = `<div data-sensor-tile><div data-sensor-plot><svg data-sensor-line></svg><span data-sensor-window><span></span></span><span data-sensor-dot></span></div><span data-sensor-pool><span data-sensor-water style="transform:translateY(100%)"><i data-sensor-wave></i></span></span><span data-sensor-name>N</span><span data-sensor-value>now</span><span data-sensor-note>rest</span><button data-sensor-action></button><input type="range" min="0" max="48" value="48"></div>`;
+const TILE = `<div data-sensor-tile><div data-sensor-plot><svg data-sensor-line></svg><span data-sensor-window><span></span></span><span data-sensor-dot></span></div><span data-sensor-pool><span data-sensor-water style="transform:translateY(100%)"><i data-sensor-wave></i></span></span><span data-sensor-name>N</span><span data-sensor-value data-sensor-value-text>now</span><span data-sensor-note data-sensor-note-text>rest</span><button data-sensor-action></button><input data-sensor-input type="range" min="0" max="48" value="48"></div>`;
 const MARKS = TILE.replace(/<svg.*?<\/span><\/span>/, `<span data-sensor-marks>${"<i></i>".repeat(48)}</span>`);
 
 /** Two tiles of 218 px: 200 px of time in each. */
@@ -189,5 +189,113 @@ describe("sensor tile", () => {
     expect(roots[1]!.querySelector("input")!.disabled).toBe(false);
     expect(group.style.minHeight).toBe("");
     expect(roots[0]!.offsetTop).toBe(roots[1]!.offsetTop);
+  });
+
+  it("the copy of the line has no id of the page twice", () => {
+    const { roots } = mount(
+      [{}, {}],
+      [
+        TILE.replace(
+          "<svg data-sensor-line></svg>",
+          `<svg data-sensor-line><defs><linearGradient id="ink"></linearGradient></defs><path stroke="url(#ink)"></path></svg>`,
+        ),
+        TILE,
+      ],
+    );
+    send(roots[0]!, "pointerdown", 150);
+    send(window, "pointermove", 100);
+    const copy = roots[0]!.querySelector("[data-sensor-window] svg")!;
+    expect(document.querySelectorAll("#ink").length).toBe(1);
+    expect(copy.querySelector("path")!.getAttribute("stroke")).toBe(`url(#${copy.querySelector("linearGradient")!.id})`);
+    send(window, "pointerup", 100);
+  });
+
+  it("words of the app are left alone, and are told what the tile says; missing pieces are no matter", async () => {
+    const views: [string, number | null][] = [];
+    const { roots, time } = mount(
+      [{ onView: ({ value, share }) => views.push([value, share]) }, {}],
+      [TILE, `<div data-sensor-tile><b data-sensor-extra>!</b></div>`],
+    );
+    const value = roots[0]!.querySelector<HTMLElement>("[data-sensor-value]")!;
+    value.removeAttribute("data-sensor-value-text");
+    value.innerHTML = `<b>mine</b> <span data-sensor-value-text>now</span>`;
+    // The second one has no plot: all of it is the time.
+    send(roots[1]!, "pointerdown", 326);
+    send(window, "pointermove", 306);
+    await sleep(30);
+    expect(time.isReading).toBe(true);
+    const [said, share] = views.at(-1)!;
+    expect(share).toBeCloseTo(time.share, 5);
+    expect(value.innerHTML).toBe(`<b>mine</b> <span data-sensor-value-text="">${said}</span>`);
+    send(window, "pointerup", 306);
+    await sleep(900);
+    expect(views.at(-1)).toEqual(["now", null]);
+    expect(value.textContent).toBe("mine now");
+  });
+});
+
+describe("sensor tile, one thing in the middle of another", () => {
+  const WET = { isRaised: true, isFlooded: true, rest: () => ({ value: "Water!", note: "since 15:10", text: "wet" }) };
+  const DRY = { isRaised: false, isFlooded: false, rest: () => ({ value: "now", note: "rest", text: "now" }) };
+
+  it("an alarm on the tile that is read lets go of the finger, and its words stay", async () => {
+    const seen: (number | null)[] = [];
+    const { roots, tiles, settings, time, text } = mount([{ onScrub: (share) => seen.push(share) }, {}]);
+    send(roots[0]!, "pointerdown", 150);
+    send(window, "pointermove", 100);
+    Object.assign(settings[0]!, WET);
+    tiles[0]!.refresh();
+    // The finger is still on the page and says nothing any more.
+    send(window, "pointermove", 40);
+    expect(roots[0]!.hasAttribute("data-held")).toBe(true);
+    await sleep(1300);
+    expect(time.isReading).toBe(false);
+    expect([text(0), text(0, "note"), text(1)]).toEqual(["Water!", "since 15:10", "now"]);
+    expect(roots[0]!.hasAttribute("data-reading")).toBe(false);
+    expect(seen.at(-1)).toBe(null);
+    send(window, "pointerup", 40);
+  });
+
+  it("new data under a finger: the bright line is the new one, the moment stays", () => {
+    const { roots, tiles, settings, text } = mount();
+    send(roots[0]!, "pointerdown", 150);
+    send(window, "pointermove", 100);
+    roots[0]!.querySelector("[data-sensor-line]")!.setAttribute("class", "new");
+    settings[0]!.words = (share) => ({ value: `w${Math.round(share * 100)}`, note: "then", text: "" });
+    tiles[0]!.refresh();
+    expect(roots[0]!.querySelectorAll("[data-sensor-window] svg.new")).toHaveLength(1);
+    expect(text(0)).toBe("v50");
+    send(window, "pointermove", 80);
+    expect(text(0)).toBe("w40");
+    send(window, "pointerup", 80);
+  });
+
+  it("an alarm that is over while its tile still comes forward leaves nothing behind", async () => {
+    const { roots, tiles, settings, text } = mount();
+    const group = roots[0]!.parentElement!;
+    Object.assign(settings[1]!, WET);
+    tiles[1]!.refresh();
+    await sleep(120);
+    Object.assign(settings[1]!, DRY);
+    tiles[1]!.refresh();
+    expect([roots[1]!.hasAttribute("data-raised"), roots[1]!.hasAttribute("data-lowering")]).toEqual([false, true]);
+    await sleep(2400);
+    expect(roots[1]!.hasAttribute("data-lowering")).toBe(false);
+    expect(text(1)).toBe("now");
+    expect(group.style.minHeight).toBe("");
+    expect(roots[1]!.style.clipPath).toBe("");
+    expect(roots[1]!.querySelector<HTMLElement>("[data-sensor-water]")!.style.transform).toBe("translateY(103%)");
+  });
+
+  it("a tile that is taken away under a finger leaves the time to the others", async () => {
+    const { roots, tiles, time, text } = mount();
+    send(roots[0]!, "pointerdown", 150);
+    send(window, "pointermove", 100);
+    tiles[0]!.destroy();
+    send(window, "pointermove", 60);
+    expect(text(0)).toBe("v50");
+    time.release();
+    await sleep(1300);
+    expect([text(0), text(1)]).toEqual(["v50", "now"]);
   });
 });

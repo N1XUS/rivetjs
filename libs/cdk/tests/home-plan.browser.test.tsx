@@ -347,3 +347,150 @@ test("the picture in two halves: what is drawn between them lies on the floor, u
   expect(seen(70, 75)).toEqual([0, 255, 0]);
   expect(seen(25, 80, 10)).not.toEqual([0, 255, 0]);
 });
+
+/** `HOME` with a third room on the right and another sofa. */
+const WIDER: HomePlanShape = {
+  ...HOME,
+  rooms: [...HOME.rooms, { id: "c", name: "C", box: [200, 0, 300, 100] }],
+  walls: [
+    [0, 0, 300, 0],
+    [0, 100, 300, 100],
+    [0, 0, 0, 100],
+    [300, 0, 300, 100],
+    [100, 0, 100, 100],
+    [200, 0, 200, 100],
+  ],
+  lamps: [...HOME.lamps!, { id: "three", name: "Three", at: [250, 50], reach: 90 }],
+};
+
+test("another plan is drawn by the same home: turn, view and the light stay", async () => {
+  const turned: number[] = [];
+  const { root, canvas, home, picture } = await mount({
+    is3d: true,
+    states: { one: { value: 1 }, three: { value: 1 } },
+    onTurnEnd: (degrees) => void turned.push(Math.round(degrees)),
+  });
+  await rest(canvas);
+  home.turnBy(-90);
+  await vi.waitFor(() => expect(turned).toEqual([-116]), { timeout: 3000 });
+  await rest(canvas);
+  const before = picture();
+  root.insertAdjacentHTML("beforeend", `<div data-home-plan-tag="c" style="position:absolute;left:0;top:0">C</div>`);
+  home.setPlan(WIDER);
+  await frame();
+  await frame();
+  // At once: nothing stands up again, and the lamps that were on do not come on again.
+  const first = picture();
+  expect(first).not.toBe(before);
+  expect(root.dataset.view).toBe("3d");
+  await rest(canvas);
+  expect(picture()).toBe(first);
+  expect(root.querySelector<HTMLElement>("[data-home-plan-tag=c]")!.style.transform).toMatch(/^translate\(/);
+  // Another home that starts there shows the same.
+  const again = await mount({ is3d: true, turn: -116, plan: WIDER, states: { one: { value: 1 }, three: { value: 1 } } });
+  await rest(again.canvas);
+  expect(again.picture()).toBe(first);
+  again.root.parentElement!.remove();
+  again.home.destroy();
+  home.setPlan(HOME);
+  await rest(canvas);
+  expect(picture()).toBe(before);
+  home.destroy();
+  root.parentElement!.remove();
+});
+
+test("a plan without the open room shows the whole home, a new one can be opened with it", async () => {
+  const { canvas, options, home, picture } = await mount({ plan: WIDER, room: "c" });
+  await rest(canvas);
+  options.room = null;
+  home.setPlan(HOME);
+  await rest(canvas);
+  const whole = picture();
+  const other = await mount();
+  await rest(other.canvas);
+  expect(whole).toBe(other.picture());
+  other.home.destroy();
+  other.root.parentElement!.remove();
+  options.room = "c";
+  home.setPlan(WIDER);
+  await rest(canvas);
+  expect(picture()).not.toBe(whole);
+  home.destroy();
+  canvas.closest("div")!.parentElement!.remove();
+});
+
+test("a marker of the app is held at its place, comes later, moves without a new picture and goes with its room", async () => {
+  const { root, canvas, options, home } = await mount({ is3d: true });
+  await rest(canvas);
+  const drawn = vi.spyOn(CanvasRenderingContext2D.prototype, "clearRect");
+  root.insertAdjacentHTML(
+    "beforeend",
+    `<div data-home-plan-marker data-at="50 50" style="position:absolute;left:0;top:0;width:20px;height:20px"><button>Robot</button></div>`,
+  );
+  const marker = root.querySelector<HTMLElement>("[data-home-plan-marker]")!;
+  const middle = () => {
+    const [box, around] = [marker.getBoundingClientRect(), root.getBoundingClientRect()];
+    return [box.left + box.width / 2 - around.left, box.top + box.height / 2 - around.top];
+  };
+  await frame();
+  // The middle of room a: where its name stands.
+  const tag = root.querySelector<HTMLElement>("[data-home-plan-tag=a]")!.getBoundingClientRect();
+  const [x, y] = middle();
+  expect(Math.abs(x! - (tag.left + tag.width / 2 - root.getBoundingClientRect().left))).toBeLessThan(0.6);
+  expect(Math.abs(y! - (tag.top + tag.height / 2 - root.getBoundingClientRect().top))).toBeLessThan(0.6);
+  marker.dataset.height = "30";
+  await frame();
+  expect(middle()[1]).toBeLessThan(y! - 10);
+  marker.dataset.at = "150 50";
+  await frame();
+  expect(middle()[0]).toBeGreaterThan(x! + 40);
+  expect(drawn).toHaveBeenCalledTimes(0);
+  options.room = "a";
+  home.update();
+  await rest(canvas);
+  expect([marker.style.opacity, getComputedStyle(marker.firstElementChild!).visibility]).toEqual(["0", "hidden"]);
+  options.room = "b";
+  home.update();
+  await rest(canvas);
+  expect([marker.style.opacity, getComputedStyle(marker.firstElementChild!).visibility]).toEqual(["1", "visible"]);
+});
+
+test("the layer of the app keeps its keys and presses", async () => {
+  const turned = vi.fn();
+  const { root, canvas, picture } = await mount({ is3d: true, onTurnEnd: turned });
+  await rest(canvas);
+  root.insertAdjacentHTML("beforeend", `<div data-home-plan-overlay><div id="own" tabindex="0">Scenes</div></div><p id="free">Free</p>`);
+  const press = (target: Element) => {
+    const key = new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true });
+    target.dispatchEvent(key);
+    return key.defaultPrevented;
+  };
+  const before = picture();
+  const own = root.querySelector("#own")!;
+  expect(press(own)).toBe(false);
+  send(own, "pointerdown", 100);
+  send(own, "pointermove", 110);
+  send(own, "pointermove", 210);
+  await frame();
+  send(own, "pointerup", 210);
+  await sleep(200);
+  expect(picture()).toBe(before);
+  expect(turned).not.toHaveBeenCalled();
+  // What was handled by the app is not for the home.
+  const free = root.querySelector("#free")!;
+  free.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
+  press(free);
+  await sleep(200);
+  expect(picture()).toBe(before);
+  expect(press(free)).toBe(true);
+  await rest(canvas);
+  expect(picture()).not.toBe(before);
+});
+
+test("without a canvas nothing breaks", () => {
+  const home = attachHomePlan(document.createElement("div"), { plan: HOME, states: {} });
+  home.update();
+  home.setPlan(WIDER);
+  home.turnBy(90);
+  home.destroy();
+});

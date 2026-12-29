@@ -17,6 +17,7 @@ RAC Link: `<a href>` (or `<span role="link">` without href / disabled) with RA p
 - `OWNED = ["onClick", "onPointerDown", "onPointerUp", "onMouseDown", "onPointerEnter", "onPointerLeave", "onPointerOver", "style"]`; own handlers in an object literal (`handlers`), user ones chained after; delegated hover / focus wiring as Button (`hoverStateOver`, `focusStateIn`), dragstart only during a press (`pressOf` `track`; `linkDragStart` stays exported for custom elements)
 - press callbacks destructured into locals before closures (PROPS-CAPTURE)
 - `aria-current` / `aria-label` / `aria-labelledby` may be accessors; `linkProps` keeps accessor identity (a wrapper made in a `.ts` module does not resume) — bind with `ariaCurrentAttr(read(v))`
+- a live `aria-current` (`isActive() ? "page" : undefined`) follows in place, like `isDisabled` (`liveOptions`; test in `tests/live-props.browser.test.tsx`)
 - states `data-hovered` / `data-pressed` / `data-focused` / `data-focus-visible` written by handlers; `data-current`, `data-disabled` bindings
 - disabled → `<span role="link" aria-disabled="true">`, href kept; custom router: `linkClick` → `handleLinkClick`
 

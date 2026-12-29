@@ -60,6 +60,24 @@ ${pots
 }
 
 describe("money pots", () => {
+  it("lets go for good with Escape while the finger still pulls, and gives nothing twice", async () => {
+    const { controller, drop, events, pot, middle, sum } = mount();
+    const [x, y] = middle("trip");
+    const [toX, toY] = middle("rent");
+    send(pot("trip"), "pointerdown", x, y);
+    for (const share of [0.1, 0.3, 0.6]) send(window, "pointermove", x + (toX - x) * share, y + (toY - y) * share);
+    expect(controller.held).toBe("trip");
+    pot("trip").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    const falling = drop.getBoundingClientRect().left;
+    send(window, "pointermove", toX, toY);
+    expect(Math.abs(drop.getBoundingClientRect().left - falling)).toBeLessThan(12);
+    send(window, "pointerup", toX, toY);
+    await sleep(900);
+    expect(controller.amounts).toEqual({ trip: 42000, rent: 64000, rain: 1500 });
+    expect(events.filter(({ type }) => type === "move")).toEqual([]);
+    expect(sum()).toBe(107500);
+  });
+
   it("pulls a drop sideways, hangs above the finger, and falls where it is let go", async () => {
     const moves: unknown[] = [];
     const { root, controller, events, pot, middle, drop, sum } = mount({ onMove: (...move) => void moves.push(move) });
@@ -208,5 +226,154 @@ describe("money pots", () => {
     await sleep(200);
     window.requestAnimationFrame = real;
     expect(frames).toBe(0);
+  });
+});
+
+describe("money pots of an app", () => {
+  const potOf = (id: string, inner = "") => {
+    const button = document.createElement("button");
+    button.dataset.pot = id;
+    button.innerHTML = inner;
+    return button;
+  };
+
+  it("takes a pot that comes while a drop is in the air, and one whose elements were drawn anew", async () => {
+    const { root, controller, state, pot, sum } = mount();
+    controller.choose("trip");
+    root.prepend(potOf("new", pot("trip").innerHTML));
+    const fresh = potOf("rent", pot("rent").innerHTML);
+    pot("rent").replaceWith(fresh);
+    state.pots = [{ id: "new", amount: 0, goal: 10000 }, ...state.pots];
+    controller.refresh();
+    controller.choose("new");
+    await sleep(900);
+    expect(controller.amounts["new"]).toBe(5000);
+    expect(sum()).toBe(107500);
+    const [x, y] = middle(fresh);
+    send(fresh.firstElementChild!, "pointerdown", x, y);
+    send(window, "pointermove", x + 12, y);
+    expect(controller.held).toBe("rent");
+    expect(fresh.getAttribute("aria-pressed")).toBe("true");
+    send(window, "pointerup", x + 12, y);
+    await sleep(700);
+    expect(fresh.querySelector("[data-pot-amount]")!.textContent).toBe("640");
+  });
+  const middle = (element: HTMLElement) => {
+    const box = element.getBoundingClientRect();
+    return [box.left + box.width / 2, box.top + 100] as const;
+  };
+
+  it("puts a drop back when its pot goes away", async () => {
+    const { controller, state, root, pot } = mount();
+    controller.choose("trip");
+    pot("trip").remove();
+    state.pots = state.pots.slice(1);
+    controller.refresh();
+    await sleep(50);
+    expect([controller.held, root.hasAttribute("data-held"), root.hasAttribute("data-falling")]).toEqual([undefined, false, false]);
+    expect(controller.amounts).toEqual({ rent: 64000, rain: 1500 });
+  });
+
+  it("works without a tank, a text and a drop", async () => {
+    const moves: unknown[] = [];
+    const { root, controller } = mount({ onMove: (...move) => void moves.push(move) });
+    detach!();
+    root.replaceChildren(potOf("trip", "Trip"), potOf("rent", "Rent"));
+    const again = attachMoneyPots(root, {
+      pots: [
+        { id: "trip", amount: 42000 },
+        { id: "rent", amount: 64000 },
+      ],
+      drop: 2000,
+      format: String,
+      describe: (id, amount) => `${id} ${amount}`,
+      onMove: (...move) => void moves.push(move),
+    });
+    detach = () => again.destroy();
+    again.choose("trip");
+    again.choose("rent");
+    await sleep(900);
+    expect(moves).toEqual([["trip", "rent", 2000]]);
+    expect(root.textContent).toBe("TripRent");
+    expect(root.firstElementChild!.getAttribute("aria-label")).toBe("trip 40000");
+    expect(controller.held).toBe(undefined);
+  });
+
+  it("moves by itself, waits for the answer, and says how it went", async () => {
+    let answer: ((isGood: boolean) => void) | undefined;
+    const moves: unknown[] = [];
+    const states: unknown[] = [];
+    const { controller, events, pot } = mount({
+      onMove: (...move) => {
+        moves.push(move);
+        return new Promise<void>((resolve, reject) => (answer = (isGood) => (isGood ? resolve() : reject(new Error("no")))));
+      },
+      onState: ({ held, waiting }) => void states.push([held, waiting]),
+    });
+    const first = controller.move("rent", "trip", 7000);
+    await sleep(1500);
+    expect(moves).toEqual([["rent", "trip", 7000]]);
+    expect(controller.amounts).toEqual({ trip: 49000, rent: 57000, rain: 1500 });
+    expect(pot("trip").hasAttribute("data-waiting")).toBe(true);
+    expect(states[0]).toEqual(["rent", []]);
+    expect(states.at(-1)).toEqual([undefined, ["trip", "rent"]]);
+    answer!(true);
+    expect(await first).toBe(true);
+    expect(events.map(({ type }) => type)).toEqual(["move"]);
+    const second = controller.move("rent", "trip");
+    await sleep(1500);
+    answer!(false);
+    expect(await second).toBe(false);
+    await sleep(1200);
+    expect(controller.amounts).toEqual({ trip: 49000, rent: 57000, rain: 1500 });
+    expect(await controller.move("rent", "rent")).toBe(false);
+    expect(await controller.move("rent", "nobody")).toBe(false);
+    const third = controller.move("rent", "trip");
+    controller.key(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(await third).toBe(false);
+  });
+
+  it("leaves a disabled pot alone", async () => {
+    const { controller, pot, root } = mount();
+    (pot("rent") as HTMLButtonElement).disabled = true;
+    controller.choose("rent");
+    expect(controller.held).toBe(undefined);
+    expect(await controller.move("trip", "rent")).toBe(false);
+    const from = middle(pot("trip"));
+    send(pot("trip"), "pointerdown", ...from);
+    send(window, "pointermove", from[0] + 12, from[1]);
+    const over = middle(pot("rent"));
+    send(window, "pointermove", over[0], over[1]);
+    await sleep(500);
+    expect(root.querySelector("[data-over]")).toBe(null);
+    send(window, "pointerup", over[0], over[1]);
+    await sleep(900);
+    expect(controller.amounts["trip"]).toBe(42000);
+  });
+
+  it("a refused move with a pot that has gone meanwhile changes nothing; the pots may go while a drop falls", async () => {
+    let fail = (_: Error) => {};
+    const { controller, events, middle, pot, root, state } = mount({ onMove: () => new Promise((_, reject) => (fail = reject)) });
+    const moving = controller.move("trip", "rent", 5000);
+    await sleep(900);
+    state.pots = state.pots.filter(({ id }) => id !== "rent");
+    pot("rent").remove();
+    controller.refresh();
+    const before = controller.amounts;
+    fail(new Error("no"));
+    await moving;
+    await sleep(900);
+    expect(controller.amounts).toEqual(before);
+    expect(events.at(-1)!.type).toBe("fail");
+    // A drop on its way when the component goes away.
+    const [x, y] = middle("trip");
+    const [toX] = middle("rain");
+    send(pot("trip").firstElementChild!, "pointerdown", x, y);
+    send(window, "pointermove", toX, y - 60);
+    await sleep(200);
+    send(window, "pointerup", toX, y - 60);
+    controller.destroy();
+    await sleep(700);
+    expect(root.hasAttribute("data-held")).toBe(false);
   });
 });

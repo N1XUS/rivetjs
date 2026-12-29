@@ -1041,6 +1041,21 @@ describe("ListBox", () => {
   });
 
   // Rivet addition (RA useListBox listData UNSTABLE_itemBehavior, used by ComboBox): action items never select.
+  it("leaves Escape to whoever is around it when the selection cannot be emptied", async () => {
+    const user = userEvent.setup();
+    const onKeyDown = vi.fn();
+    const { container } = render(() => (
+      <div onKeyDown={(event) => onKeyDown(event.key)}>
+        <TestListBox listBoxProps={{ selectionMode: "single", disallowEmptySelection: true, defaultSelectedKeys: ["dog"] }} />
+      </div>
+    ));
+    await user.tab();
+    expect(document.activeElement?.textContent).toBe("Dog");
+    await user.keyboard("{Escape}");
+    expect(onKeyDown).toHaveBeenLastCalledWith("Escape");
+    expect(within(container).getAllByRole("option")[1]).toHaveAttribute("aria-selected", "true");
+  });
+
   it('should treat items with onAction as actions only with UNSTABLE_itemBehavior="action"', async () => {
     const onAction = vi.fn();
     const { getAllByRole } = renderListbox({

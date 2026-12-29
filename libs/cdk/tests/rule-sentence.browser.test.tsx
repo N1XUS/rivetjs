@@ -251,3 +251,68 @@ describe("rule sentence", () => {
     expect(await second).toBeUndefined();
   });
 });
+
+describe("rule sentence, one thing in the middle of another", () => {
+  it("a list that closes while it opens gives the room back from where it is", async () => {
+    const { root, toggle, layer } = mount();
+    const stage = root.querySelector<HTMLElement>("[data-rule-stage]")!;
+    const height = stage.offsetHeight;
+    toggle("when");
+    await sleep(80);
+    const seen = stage.offsetHeight;
+    toggle("when");
+    await Promise.resolve();
+    expect(Math.abs(stage.offsetHeight - seen)).toBeLessThan(6);
+    await sleep(900);
+    expect(stage.offsetHeight).toBe(height);
+    expect(layer.children).toHaveLength(0);
+  });
+
+  it("letters that follow each other find one option, a shortcut of the browser finds none", async () => {
+    const { key, options, toggle } = mount();
+    toggle("when");
+    await sleep(50);
+    key("i");
+    key("t");
+    expect(document.activeElement).toBe(options()[1]);
+    const shortcut = new KeyboardEvent("keydown", { key: "a", metaKey: true, bubbles: true, cancelable: true });
+    document.activeElement!.dispatchEvent(shortcut);
+    expect(shortcut.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(options()[1]);
+  });
+
+  it("a space chooses again once nobody is typing any more", async () => {
+    const { key, options, toggle, values } = mount();
+    toggle("when");
+    await sleep(50);
+    key("i");
+    expect(document.activeElement).toBe(options()[1]);
+    key(" ");
+    expect(values["when"]).toBe(OPTIONS["when"]![0]);
+    await sleep(750);
+    key(" ");
+    expect(values["when"]).toBe(OPTIONS["when"]![1]);
+  });
+
+  it("steps without a slot, or for one that is not there, only say their words", async () => {
+    const { root, rule } = mount();
+    const said: (string | undefined)[] = [];
+    const last = await rule.tryOut([{ text: "Now" }, { slot: "nobody", text: "Not there" }, { slot: "what", text: "Done" }], (step) => said.push(step.text));
+    expect(said).toEqual(["Now", "Not there", "Done"]);
+    expect(last?.text).toBe("Done");
+    expect(root.querySelectorAll("[data-lit], [data-stopped]")).toHaveLength(0);
+  });
+
+  it("taken away in the middle of a change and a try-out, it leaves the page alone", async () => {
+    const { rule, toggle, isOpen, layer, root } = mount();
+    const run = rule.tryOut([{ slot: "when" }, { slot: "what" }], () => {});
+    toggle("when");
+    rule.destroy();
+    await Promise.resolve();
+    expect(layer.children).toHaveLength(0);
+    expect(root.getAnimations({ subtree: true }).filter(({ playState }) => playState === "running")).toHaveLength(0);
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    expect(isOpen()).toBe("when");
+    expect(await run).toBeUndefined();
+  });
+});

@@ -1,7 +1,7 @@
-// The one word the shape shows. A word that stays in its place changes there (`swapText`); a word that comes somewhere else, or in
-// another size, leaves as a whole while the next one arrives.
 import { animateAfter } from "../gestures/index.tsx";
-import { stopTextSwap, swapText, TEXT_ANIMATIONS, type TextAnimation, type TextAnimationName } from "../text-transition/index.tsx";
+import { stopTextSwap, swapText, TEXT_ANIMATIONS } from "../text-transition/index.tsx";
+import type { TextAnimation, TextAnimationName } from "../text-transition/index.tsx";
+import type { WordTiming } from "./timings.ts";
 
 /** Letters hand over to letters. Three equal ones at the start stand still; one or two are chance, not the same word. */
 const WORDS: TextAnimation = {
@@ -13,40 +13,42 @@ const WORDS: TextAnimation = {
   leave: { duration: 120 },
   keep: 3,
 };
+/** A word that shares no start with the last one arrives this much later, in ms. */
+const OTHER_WORD = 25;
+const LEAVE = { duration: 110, easing: "ease-out", fill: "both" } as const;
 
-export interface Words {
-  /** Before the status changes: where the word is. */
-  hold(): void;
-  /**
-   * After it: the next word, `""` for none. `leave` and `come` are when the old one starts to go and the new one to arrive, in ms; a
-   * word that changes in its place does both at once.
-   */
-  say(text: string, leave: number, come: number, isInstant: boolean): void;
-  /** The word that is there, without motion. */
-  put(text: string): void;
-  destroy(): void;
-}
-
-interface Place {
+/** Where a word stands and how large it is, as computed styles. */
+interface WordPlace {
+  /** Its distance from the start edge. */
   start: string;
+  /** Its distance from the upper edge. */
   top: string;
+  /** The size of its letters. */
   size: string;
+  /** The height of its line. */
   line: string;
 }
 
-const placeOf = (word: HTMLElement): Place => {
-  const style = getComputedStyle(word);
-  return { start: style.insetInlineStart, top: style.top, size: style.fontSize, line: style.lineHeight };
-};
+/** The one word the shape shows, see `createWords`. */
+export type Words = ReturnType<typeof createWords>;
 
-const startsAlike = (a: string, b: string): boolean => a.length > 2 && a.slice(0, 3) === b.slice(0, 3);
+/**
+ * The one word the shape shows. In its place it changes letter by letter; one that comes somewhere else, or in another size, arrives
+ * while the old one leaves as a whole. `holder` has the word of the first status in it.
+ */
+export function createWords(
+  holder: HTMLElement,
+  animation: () => TextAnimationName | TextAnimation | undefined,
+) {
+  let word = holder.querySelector<HTMLElement>("[data-morph-word]")!;
+  const empty = word.cloneNode(false) as HTMLElement;
+  /** Where the word was before the status changed. */
+  let held: WordPlace | undefined;
 
-/** `holder` has the word of the first status in it. */
-export function wordsIn(holder: HTMLElement, animation: () => TextAnimationName | TextAnimation | undefined): Words {
-  let now = holder.querySelector<HTMLElement>("[data-morph-word]")!;
-  const empty = now.cloneNode(false) as HTMLElement;
-  let place: Place | undefined;
+  /** All words in the holder, also those on their way out. */
+  const all = (): HTMLElement[] => [...holder.querySelectorAll<HTMLElement>("[data-morph-word]")];
 
+  /** The way words change here, with a wait where the app gave none. */
   const recipe = (delay: number): TextAnimationName | TextAnimation => {
     const given = animation() ?? WORDS;
     // Whole rows move only under this name.
@@ -54,50 +56,77 @@ export function wordsIn(holder: HTMLElement, animation: () => TextAnimationName 
     const own = typeof given === "string" ? TEXT_ANIMATIONS[given] : given;
     return { ...own, delay: own.delay ?? delay };
   };
+
+  /** Writes the word that is there, without motion. */
   const put = (text: string): void => {
-    stopTextSwap(now);
-    if (now.textContent !== text) now.textContent = text;
-  };
-  const go = (word: HTMLElement, from: Place, wait: number): void => {
-    word.style.insetInlineStart = from.start;
-    word.style.top = from.top;
-    word.style.fontSize = from.size;
-    word.style.lineHeight = from.line;
-    const goes = [
-      { opacity: 1, translate: "0 0", filter: "blur(0px)" },
-      { opacity: 0, translate: "0 -8px", filter: "blur(3px)" },
-    ];
-    const away = animateAfter(word, wait, goes, { duration: 110, easing: "ease-out", fill: "both" });
-    away.onfinish = () => {
-      stopTextSwap(word);
-      word.remove();
-    };
+    stopTextSwap(word);
+    if (word.textContent !== text) word.textContent = text;
   };
 
   return {
-    hold() {
-      place = placeOf(now);
-    },
-    say(text, leave, come, isInstant) {
-      const old = now.firstChild?.nodeValue ?? "";
-      if (isInstant || typeof now.animate !== "function") {
-        for (const word of holder.querySelectorAll<HTMLElement>("[data-morph-word]")) if (word !== now) word.remove();
-        return put(text);
-      }
-      if (old === text) return;
-      const next = placeOf(now);
-      const stays = old && text && place && next.start === place.start && next.top === place.top && next.size === place.size;
-      if (stays) return swapText(now, text, { animation: recipe(startsAlike(old, text) ? come : 25) });
-      const word = now;
-      now = empty.cloneNode(false) as HTMLElement;
-      holder.append(now);
-      if (old && place) go(word, place, leave);
-      else word.remove();
-      if (text) swapText(now, text, { animation: recipe(come) });
-    },
     put,
-    destroy() {
-      for (const word of holder.querySelectorAll<HTMLElement>("[data-morph-word]")) stopTextSwap(word);
+
+    /** Remembers where the word is. Call it before the status changes. */
+    hold(): void {
+      held = placeOf(word);
     },
+
+    /** Shows the next word at once, empty for none, and takes leaving ones away. */
+    putAlone(text: string): void {
+      for (const each of all()) if (each !== word) each.remove();
+      put(text);
+    },
+
+    /** Changes to the next word, empty for none. Call it after the status has changed. */
+    changeTo(text: string, { leave, come }: WordTiming): void {
+      const old = word.firstChild?.nodeValue ?? "";
+      if (old === text) return;
+      const isInPlace = held !== undefined && isSamePlace(held, placeOf(word));
+      if (old && text && isInPlace) {
+        swapText(word, text, { animation: recipe(startsAlike(old, text) ? come : OTHER_WORD) });
+        return;
+      }
+      const last = word;
+      word = empty.cloneNode(false) as HTMLElement;
+      holder.append(word);
+      if (old && held) sendAway(last, held, leave);
+      else last.remove();
+      if (text) swapText(word, text, { animation: recipe(come) });
+    },
+
+    /** Ends the motion of all words. */
+    destroy(): void {
+      all().forEach(stopTextSwap);
+    },
+  };
+}
+
+/** Reads where a word stands and how large it is. */
+function placeOf(word: HTMLElement): WordPlace {
+  const style = getComputedStyle(word);
+  return { start: style.insetInlineStart, top: style.top, size: style.fontSize, line: style.lineHeight };
+}
+
+/** Tells whether a word can change where it is. */
+const isSamePlace = (one: WordPlace, other: WordPlace): boolean =>
+  one.start === other.start && one.top === other.top && one.size === other.size;
+
+/** Tells whether two words share enough letters at the start to be the same word going on. */
+const startsAlike = (one: string, other: string): boolean =>
+  one.length > 2 && one.slice(0, 3) === other.slice(0, 3);
+
+/** Lets a word fade upwards from the place it had, then removes it. */
+function sendAway(word: HTMLElement, from: WordPlace, wait: number): void {
+  word.style.insetInlineStart = from.start;
+  word.style.top = from.top;
+  word.style.fontSize = from.size;
+  word.style.lineHeight = from.line;
+  const frames = [
+    { opacity: 1, translate: "0 0", filter: "blur(0px)" },
+    { opacity: 0, translate: "0 -8px", filter: "blur(3px)" },
+  ];
+  animateAfter(word, wait, frames, LEAVE).onfinish = () => {
+    stopTextSwap(word);
+    word.remove();
   };
 }

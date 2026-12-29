@@ -33,7 +33,7 @@ function mount(options: LayeredCardOptions = {}, attributes = "") {
       <div data-layer-back tabindex="-1" style="position:sticky;top:0;height:100%"><button data-layer-close>Close</button></div>
       <div data-layer-card style="position:relative;margin-top:-200px;min-height:450px;background:#fff">
         <div data-layer-ring style="position:absolute;top:-54px;opacity:0"></div>
-        <h2 data-layer-title style="position:sticky;top:50px;margin:0;height:40px"><button aria-expanded="false">Title</button></h2>
+        <h2 data-layer-title style="position:sticky;top:50px;margin:0;height:40px"><button data-layer-trigger aria-expanded="false">Title</button></h2>
         <ul style="margin:0;padding:0;list-style:none">${Array.from({ length: 30 }, (_, i) => `<li style="height:50px">${i}</li>`).join("")}</ul>
       </div></div>
     <div data-layer-bar style="position:absolute;inset:0 0 auto;height:50px;pointer-events:none"></div></div>`;
@@ -223,6 +223,39 @@ describe("layered card", () => {
     layer.toggle();
     await settled();
     expect(place()).toBe(0);
+  });
+
+  it("leaves alone what the app has made inert itself", async () => {
+    const { layer, card } = mount();
+    const [ring, title, list] = [...card.children] as HTMLElement[];
+    list!.inert = true;
+    layer.go("back");
+    await settled();
+    expect([ring, title, list].map((child) => child!.inert)).toEqual([true, true, true]);
+    layer.go("rest");
+    await settled();
+    expect([ring, title, list].map((child) => child!.inert)).toEqual([false, false, true]);
+  });
+
+  it("knows its trigger from other buttons beside the title, and Close from one in the bar", async () => {
+    const { layer, root, title } = mount();
+    const edit = document.createElement("button");
+    title.before(edit);
+    const inBar = document.createElement("button");
+    inBar.dataset.layerClose = "";
+    const bar = root.querySelector("[data-layer-bar]")!;
+    root.prepend(bar);
+    bar.append(inBar);
+    layer.go("full");
+    await settled();
+    expect([edit.getAttribute("aria-expanded"), title.getAttribute("aria-expanded")]).toEqual([null, "true"]);
+    edit.focus();
+    layer.go("back");
+    expect(document.activeElement!.textContent).toBe("Close");
+    await settled();
+    layer.go("rest");
+    expect(document.activeElement!.textContent).toBe("Title");
+    expect(edit.hasAttribute("aria-expanded")).toBe(false);
   });
 
   it("goes to the front from halfway up, and a flick brings it back", async () => {

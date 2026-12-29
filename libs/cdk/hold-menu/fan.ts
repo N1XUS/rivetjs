@@ -1,60 +1,23 @@
-// Three to five actions open in an arc around the finger, towards the middle of the screen, and lean towards the finger when it
-// comes near. Extra parts in the layer: [data-hold-dot] under the finger, [data-hold-word] with the name of the marked action.
-import { attachHoldLayer, nameOf, settled, type HoldController, type HoldLook, type HoldMenuOptions, type HoldPoint } from "./layer.ts";
+import { isUsable, nameOf } from "./actions.ts";
+import { attachHoldLayer } from "./attach.ts";
+import { fanSpots, wordPlace } from "./fan-spots.ts";
+import { settled } from "./motion.ts";
+import type { HoldController, HoldLook, HoldMenuOptions, HoldPoint } from "./types.ts";
 
-/** From the finger to the middle of an action. The larger ones are for corners, where only a quarter of a circle is left. */
-const RADII = [96, 120, 148, 180];
-/** Between the middles of two actions, along the arc. */
-const APART = 63;
-/** Half an action, and what it keeps from the edge. */
-const HALF = 26;
-const EDGE = HALF + 8;
-/** An action catches a finger this near. */
+/** An action catches a finger that is this near, in pixels. */
 const REACH = 46;
-/** How far it comes to meet the finger. */
+/** The share of the way an action comes to meet the finger. */
 const LEAN = 0.25;
+/** Milliseconds from the start of one action to the start of the next. */
 const STAGGER = 22;
+/** By now the last action is on its way, and none has to wait for the finger. */
+const ALL_STARTED = 140;
 
-/** Middles of `count` actions around `point`: towards the middle of the screen, up if there is room, never over an edge. */
-export function fanSpots(point: HoldPoint, count: number, width: number, height: number): HoldPoint[] {
-  if (!count) return [];
-  const wanted = Math.atan2(height * 0.32 - point.y, width / 2 - point.x);
-  let best: HoldPoint[] = [];
-  let least = Infinity;
-  for (const radius of RADII) {
-    for (let away = 0; away <= Math.PI && least > 0; away += 0.06) {
-      for (const angle of [wanted + away, wanted - away]) {
-        const spots = Array.from({ length: count }, (_, i) => {
-          const turn = angle + ((i - (count - 1) / 2) * APART) / radius;
-          return { x: point.x + Math.cos(turn) * radius, y: point.y + Math.sin(turn) * radius };
-        });
-        const over = spots.reduce((sum, { x, y }) => sum + Math.max(0, EDGE - x, x - width + EDGE) + Math.max(0, EDGE - y, y - height + EDGE), 0);
-        if (over < least - 0.01) {
-          least = over;
-          best = spots;
-        }
-      }
-    }
-  }
-  // The last few pixels, for a finger right in the corner.
-  const inward = (values: number[], size: number): number => Math.max(0, EDGE - Math.min(...values)) - Math.max(0, Math.max(...values) - size + EDGE);
-  const dx =
-    least &&
-    inward(
-      best.map((spot) => spot.x),
-      width,
-    );
-  const dy =
-    least &&
-    inward(
-      best.map((spot) => spot.y),
-      height,
-    );
-  best = best.map(({ x, y }) => ({ x: x + dx, y: y + dy }));
-  // Read from left to right, whichever way the arc turned.
-  return best[0]!.x > best[count - 1]!.x ? best.reverse() : best;
-}
+/** Three to five actions that open in an arc around a finger that rests, towards the middle of the screen. */
+export const attachHoldFan = (trigger: HTMLElement, options: HoldMenuOptions = {}): HoldController =>
+  attachHoldLayer(trigger, options, fanLook(trigger));
 
+/** Moves the fan: out of the finger, towards it when it comes near, and back into it. */
 function fanLook(trigger: HTMLElement): HoldLook {
   let centre: HoldPoint = { x: 0, y: 0 };
   let spots: HoldPoint[] = [];
@@ -62,15 +25,45 @@ function fanLook(trigger: HTMLElement): HoldLook {
   let waiting: ReturnType<typeof setTimeout> | undefined;
   let held: HTMLElement | undefined;
 
-  const put = (element: HTMLElement | null, { x, y }: HoldPoint): void => {
-    if (element) element.style.translate = `${x}px ${y}px`;
-  };
+  /** Ends the waiting ring and every timer that is still to come. */
   const reset = (): void => {
     clearTimeout(waiting);
     held?.removeAttribute("data-waiting");
   };
+  /** Puts all actions under the finger, without a way there. */
+  const gather = (items: HTMLElement[]): void => {
+    for (const item of items) {
+      item.style.transition = "none";
+      item.removeAttribute("data-picked");
+      put(item, centre);
+    }
+  };
+  /** Sends the actions to their places, one a little after the other. */
+  const spread = (items: HTMLElement[]): void => {
+    for (const [i, item] of items.entries()) {
+      item.style.removeProperty("transition");
+      item.style.transitionDelay = `${i * STAGGER}ms`;
+      put(item, spots[i]!);
+    }
+    waiting = setTimeout(
+      () => items.forEach((item) => item.style.removeProperty("transition-delay")),
+      ALL_STARTED,
+    );
+  };
+  /** The number of the action a finger at `point` reaches, `-1` for none. */
+  const nearestTo = (point: HoldPoint, items: HTMLElement[]): number => {
+    let near = -1;
+    let least = REACH;
+    for (const [i, spot] of spots.entries()) {
+      const distance = Math.hypot(point.x - spot.x, point.y - spot.y);
+      if (distance >= least || !isUsable(items[i]!)) continue;
+      least = distance;
+      near = i;
+    }
+    return near;
+  };
 
-  return {
+  const look: HoldLook = {
     delay: 320,
     onPress(point, layer) {
       if (!layer) return;
@@ -83,47 +76,25 @@ function fanLook(trigger: HTMLElement): HoldLook {
       reset();
       const page = trigger.ownerDocument;
       const width = page.documentElement.clientWidth;
-      const height = page.defaultView!.innerHeight;
       centre = point;
-      spots = fanSpots(point, items.length, width, height);
+      spots = fanSpots(point, items.length, width, page.defaultView!.innerHeight);
       word = layer.querySelector<HTMLElement>("[data-hold-word]");
       put(layer.querySelector("[data-hold-dot]"), point);
       if (word) {
-        const ys = spots.map((spot) => spot.y);
-        const above = Math.min(...ys) - HALF - 24 - 36;
-        word.style.top = `${above >= 16 ? above : Math.max(...ys, point.y) + HALF + 24}px`;
         // The name is centred over the arc by its own width, which changes from action to action.
-        const middle = (Math.min(...spots.map((spot) => spot.x)) + Math.max(...spots.map((spot) => spot.x))) / 2;
-        word.style.left = `${Math.min(Math.max(middle, 96), width - 96)}px`;
+        const { x, y } = wordPlace(spots, point, width);
+        word.style.top = `${y}px`;
+        word.style.left = `${x}px`;
       }
-      for (const [i, item] of items.entries()) {
-        item.style.transition = "none";
-        item.removeAttribute("data-picked");
-        put(item, centre);
-      }
+      gather(items);
+      // The first place has to be seen, or there is no way from there.
       void layer.offsetWidth;
-      for (const [i, item] of items.entries()) {
-        item.style.removeProperty("transition");
-        item.style.transitionDelay = `${i * STAGGER}ms`;
-        put(item, spots[i]!);
-      }
-      waiting = setTimeout(() => items.forEach((item) => item.style.removeProperty("transition-delay")), 140);
+      spread(items);
     },
     move({ items, mark }, point) {
-      let near = -1;
-      let least = REACH;
-      for (const [i, spot] of spots.entries()) {
-        const distance = Math.hypot(point.x - spot.x, point.y - spot.y);
-        if (distance < least && !items[i]!.matches(":disabled, [aria-disabled=true]")) {
-          least = distance;
-          near = i;
-        }
-      }
+      const near = nearestTo(point, items);
       mark(items[near]);
-      for (const [i, item] of items.entries()) {
-        const spot = spots[i]!;
-        put(item, i === near ? { x: spot.x + (point.x - spot.x) * LEAN, y: spot.y + (point.y - spot.y) * LEAN } : spot);
-      }
+      for (const [i, item] of items.entries()) put(item, i === near ? leanTo(spots[i]!, point) : spots[i]!);
     },
     onMark(item) {
       // The last name stays while it fades.
@@ -141,6 +112,16 @@ function fanLook(trigger: HTMLElement): HoldLook {
     },
     reset,
   };
+  return look;
 }
 
-export const attachHoldFan = (trigger: HTMLElement, options: HoldMenuOptions = {}): HoldController => attachHoldLayer(trigger, options, fanLook(trigger));
+/** Moves an element with its middle to a point. Our css does the way there. */
+const put = (element: HTMLElement | null, { x, y }: HoldPoint): void => {
+  if (element) element.style.translate = `${x}px ${y}px`;
+};
+
+/** A place a little nearer to the finger than `spot`. */
+const leanTo = (spot: HoldPoint, point: HoldPoint): HoldPoint => ({
+  x: spot.x + (point.x - spot.x) * LEAN,
+  y: spot.y + (point.y - spot.y) * LEAN,
+});

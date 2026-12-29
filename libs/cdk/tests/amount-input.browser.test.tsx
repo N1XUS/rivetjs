@@ -265,4 +265,68 @@ describe("amount input", () => {
     expect(root.dataset.state).toBeUndefined();
     expect(input.amount).toBe(0);
   });
+
+  it("types two zeros with one key, or none of them", () => {
+    const { input: controller } = mount({}, "4");
+    controller.type("00");
+    expect(controller.amount).toBe(40000);
+    controller.type(".");
+    controller.type("5");
+    controller.type("00");
+    expect(controller.text).toBe("400.5");
+  });
+
+  it("does without the number, the field or the space for them", async () => {
+    for (const missing of ["text", "fit", "value", "field"]) {
+      const { root } = mount({}, "");
+      detach!();
+      root.querySelector(`[data-amount-${missing}]`)!.remove();
+      const sent = vi.fn();
+      const controller = attachAmountInput(root, { currency: "EUR", onSend: sent });
+      detach = () => controller.destroy();
+      controller.type("5");
+      expect(controller.amount).toBe(500);
+      controller.send();
+      await sleep(700);
+      expect(controller.state).toBe("sent");
+      controller.close();
+      await sleep(250);
+      expect(sent).toHaveBeenCalledWith(500);
+    }
+  });
+
+  it("finds a part that comes later, and a sender", async () => {
+    const { root } = mount();
+    detach!();
+    const pad = root.querySelector<HTMLElement>("[data-amount-pad]")!;
+    const button = root.querySelector<HTMLElement>("[data-amount-send]")!;
+    const [padAt, buttonAt] = [pad.parentElement!, button.parentElement!];
+    pad.remove();
+    button.remove();
+    const options: AmountInputOptions = { currency: "EUR" };
+    const controller = attachAmountInput(root, options);
+    detach = () => controller.destroy();
+    padAt.append(pad);
+    buttonAt.append(button);
+    pad.querySelector<HTMLElement>("[data-amount-key='7']")!.click();
+    expect(controller.amount).toBe(700);
+    options.onSend = vi.fn();
+    controller.send();
+    expect(pad.inert).toBe(true);
+    await sleep(700);
+    expect(root.dataset.state).toBe("sent");
+    expect(button.style.transform).toMatch(/translate3d/);
+  });
+
+  it("puts what the app has beside its parts out of reach while the amount is on its way", async () => {
+    const { root, input: controller } = mount({ onSend: () => {} }, "5");
+    const aside = document.createElement("div");
+    aside.dataset.amountAside = "";
+    root.append(aside);
+    controller.send();
+    expect(aside.inert).toBe(true);
+    await sleep(700);
+    controller.close();
+    expect(aside.inert).toBe(false);
+  });
 });

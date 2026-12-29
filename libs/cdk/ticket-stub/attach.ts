@@ -13,6 +13,7 @@ import {
   clamp,
   holderOf,
   moveFocus,
+  ownPart,
   reducesMotion,
   samplesDuration,
   springSamples,
@@ -27,22 +28,23 @@ import {
 export type TicketStubState = "whole" | "waiting" | "used" | "failed";
 
 export interface TicketStubOptions {
-  /** Nothing can be torn. */
+  /** Nobody can tear it. */
   isDisabled?: boolean;
   /** No ticks in the hand. */
   isSilent?: boolean;
   /** The last hole went. Return a promise and the stamp lands when it is done; when it is rejected the part comes back. */
   onTear?: () => unknown;
-  onStateChange?: (state: TicketStubState) => void;
+  /** `error`: what `onTear` was rejected with, once it is `failed`. */
+  onStateChange?: (state: TicketStubState, error?: unknown) => void;
   /** Said by `[data-ticket-status]`. */
   waitingMessage?: string;
   usedMessage?: string;
-  errorMessage?: string;
+  errorMessage?: string | ((error: unknown) => string);
 }
 
 export interface TicketStubController extends Gesture {
   readonly state: TicketStubState;
-  /** Tears it as the keyboard does. `isConfirmed`: it was used somewhere else, so `onTear` is not called. */
+  /** Tears it as the keyboard does. `isConfirmed`: it was used somewhere else, so `onTear` is not called and `isDisabled` does not count. */
   tear(options?: { isConfirmed?: boolean }): void;
   /** A new ticket. */
   reset(): void;
@@ -71,7 +73,7 @@ const controllers = new WeakMap<HTMLElement, TicketStubController>();
 export function attachTicketStub(root: HTMLElement, options: TicketStubOptions = {}): TicketStubController {
   const existing = controllers.get(root);
   if (existing) return existing;
-  const find = (name: string): HTMLElement | null => root.querySelector<HTMLElement>(`[data-ticket-${name}]`);
+  const find = (name: string): HTMLElement | null => ownPart(root, "[data-ticket-stub]", `[data-ticket-${name}]`);
   const main = find("main");
   const part = find("part");
   if (!main || !part) throw new Error("attachTicketStub: the root needs [data-ticket-main] and [data-ticket-part]");
@@ -100,11 +102,11 @@ export function attachTicketStub(root: HTMLElement, options: TicketStubOptions =
     const status = find("status");
     if (status) status.textContent = text;
   };
-  const enter = (next: TicketStubState): void => {
+  const enter = (next: TicketStubState, error?: unknown): void => {
     if (next === state) return;
     state = next;
     root.setAttribute("data-state", next);
-    options.onStateChange?.(next);
+    options.onStateChange?.(next, error);
   };
 
   /** How far it is torn, 0 to 1. */
@@ -234,17 +236,19 @@ export function attachTicketStub(root: HTMLElement, options: TicketStubOptions =
     if (hadFocus) moveFocus(main);
     part.inert = true;
     let isDone = true;
+    let reason: unknown;
     try {
       const result = isConfirmed ? undefined : options.onTear?.();
       if (result instanceof Promise) {
         say(options.waitingMessage);
         await result;
       }
-    } catch {
+    } catch (error) {
       isDone = false;
+      reason = error;
     }
     if (own !== turn) return;
-    if (!isDone) return comeBack(hadFocus);
+    if (!isDone) return comeBack(hadFocus, reason);
     enter("used");
     say(options.usedMessage);
     stamp(Math.max(0, STAMP_AFTER - (performance.now() - start)));
@@ -266,12 +270,13 @@ export function attachTicketStub(root: HTMLElement, options: TicketStubOptions =
     );
   };
 
-  const comeBack = (hadFocus: boolean): void => {
+  const comeBack = (hadFocus: boolean, reason: unknown): void => {
     stopAll();
     const y = reducesMotion() ? 0 : new DOMMatrixReadOnly(getComputedStyle(main).transform).m42;
     mend();
-    enter("failed");
-    say(options.errorMessage);
+    enter("failed", reason);
+    const { errorMessage } = options;
+    say(typeof errorMessage === "function" ? errorMessage(reason) : errorMessage);
     if (hadFocus) moveFocus(part);
     if (reducesMotion()) return;
     const samples = springSamples(1, 0, { stiffness: 260, damping: 24, precision: 0.01 });
@@ -349,7 +354,7 @@ export function attachTicketStub(root: HTMLElement, options: TicketStubOptions =
   });
 
   const tear = (how: { isConfirmed?: boolean } = {}): void => {
-    if (!isWhole() || options.isDisabled || isLoose) return;
+    if (!isWhole() || (options.isDisabled && !how.isConfirmed) || isLoose) return;
     if (Math.abs(torn.get()) < 0.02) {
       side = -1;
       part.style.transformOrigin = "100% 0";

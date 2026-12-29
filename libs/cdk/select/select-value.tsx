@@ -155,6 +155,17 @@ function placeholderBranch(text: () => string): () => () => string {
   return () => text;
 }
 
+/**
+ * What a Select says while nothing is chosen, for a value that is drawn by hand: a function when the app gives a live `placeholder`.
+ * Call it while a component inside the Select is made.
+ */
+export function selectPlaceholder(): string | (() => string) {
+  const { placeholder } = (slottedContext(SelectContext) ?? {}) as SelectContextValue;
+  const locale = resolveLocale();
+  // A live `placeholder` (accessor) stays text: the fallback branch binds it (static path: the string, unchanged).
+  return typeof placeholder === "function" ? livePlaceholder(placeholder, locale) : (placeholder ?? formatMessage(strings, locale, "selectPlaceholder"));
+}
+
 /** SelectValue renders the current value of a Select, or a placeholder if no value is selected. */
 export function SelectValue(props: SelectValueProps) {
   // RAC createHideableComponent: nothing in the Select's collection build pass.
@@ -163,10 +174,7 @@ export function SelectValue(props: SelectValueProps) {
   const state = useContext(SelectStateContext)!;
   const select = (slottedContext(SelectContext) ?? {}) as SelectContextValue;
   const locale = resolveLocale();
-  const placeholderProp = select.placeholder;
-  // A live `placeholder` (accessor) stays text: the fallback branch binds it (static path: the string, unchanged).
-  const placeholder =
-    typeof placeholderProp === "function" ? livePlaceholder(placeholderProp, locale) : (placeholderProp ?? formatMessage(strings, locale, "selectPlaceholder"));
+  const placeholder = selectPlaceholder();
   // `Show` calls a function fallback once as its branch: the live one returns the text accessor (a text binding).
   const fallback = typeof placeholder === "function" ? placeholderBranch(placeholder) : placeholder;
   const renderItem = select.renderItem;

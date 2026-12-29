@@ -6,7 +6,21 @@
 // The actions of a side share the opened width. The one at the edge of the row (first of start, last of end) runs on a long
 // swipe: past the mark it slides over the others and rides with the row. A long swipe clicks its button, so there is one way
 // an action runs.
-import { attachDrag, clamp, directionOf, moveFocus, reducesMotion, resist, springValue, swallowClick, tick, type Gesture } from "../gestures/index.tsx";
+import {
+  attachDrag,
+  clamp,
+  directionOf,
+  moveFocus,
+  ownPart,
+  ownParts,
+  reducesMotion,
+  resist,
+  springValue,
+  swallowClick,
+  tick,
+  type Gesture,
+  type SpringOptions,
+} from "../gestures/index.tsx";
 
 export type SwipeSide = "start" | "end";
 
@@ -39,7 +53,7 @@ export interface SwipeActionsController extends Gesture {
   key(event: KeyboardEvent): void;
 }
 
-/** Width of an action. Small phones get narrower ones, so there is way left for the long swipe. */
+/** Width of an action, unless `--swipe-actions-size` says another one. Small phones get narrower ones, so there is way left for the long swipe. */
 const SLOT = 68;
 const SLOT_SHARE = 0.2;
 /** A resting finger trembles: going back takes this much. */
@@ -65,19 +79,47 @@ const itemOf = (row: HTMLElement): HTMLElement => {
   return parent && parent.childElementCount === 1 && parent.matches("li, [role=listitem], [role=row]") ? parent : row;
 };
 
-/** Slides the items after `item` up over it. Laid out once, when `cancel` is called after the item has gone. */
-function closeGap(item: HTMLElement): { done: Promise<unknown>; cancel(): void } {
-  const next = item.nextElementSibling;
-  const height = next ? next.getBoundingClientRect().top - item.getBoundingClientRect().top : item.offsetHeight;
+/** What `item` takes up in its list, the space to its neighbour with it. */
+const roomOf = (item: HTMLElement): number => {
+  const rect = item.getBoundingClientRect();
+  const [next, previous] = [item.nextElementSibling, item.previousElementSibling];
+  if (next) return next.getBoundingClientRect().top - rect.top;
+  return previous ? rect.bottom - previous.getBoundingClientRect().bottom : rect.height;
+};
+
+/**
+ * Closes the gap `item` leaves, or opens it again: the items after it slide, and a list as high as its items gets shorter or longer with
+ * them. Both only for the eye: the layout changes once, when the item goes, before `cancel`.
+ */
+function moveGap(item: HTMLElement, isOpening = false): { done: Promise<unknown>; cancel(): void } {
+  const room = roomOf(item);
   const timing: KeyframeAnimationOptions = { duration: reducesMotion() ? 0 : 300, easing: FLUID, fill: "both" };
-  const animations = [item.animate([{ opacity: 1 }, { opacity: 0 }], timing)];
-  for (let below = next; below; below = below.nextElementSibling)
-    animations.push(below.animate([{ transform: "none" }, { transform: `translateY(${-height}px)` }], timing));
-  return {
-    done: Promise.allSettled(animations.map((animation) => animation.finished)),
-    cancel: () => animations.forEach((animation) => animation.cancel()),
-  };
+  const run = (element: Element, open: Keyframe, closed: Keyframe, more?: KeyframeAnimationOptions): Animation =>
+    element.animate(isOpening ? [closed, open] : [open, closed], { ...timing, ...more });
+  const animations = [run(item, { opacity: 1 }, { opacity: 0 })];
+  for (let below = item.nextElementSibling; below; below = below.nextElementSibling)
+    // On top of what is there: a virtual list places its rows by a transform.
+    animations.push(run(below, { transform: "none" }, { transform: `translateY(${-room}px)` }, { composite: "add" }));
+  const list = item.parentElement;
+  // A list that scrolls, or whose rows have places of their own, is not as high as they are.
+  if (list && getComputedStyle(item).position !== "absolute" && list.scrollHeight <= list.clientHeight) {
+    const height = parseFloat(getComputedStyle(list).height);
+    if (height >= room) animations.push(run(list, { height: `${height}px` }, { height: `${height - room}px` }));
+  }
+  const cancel = (): void => animations.forEach((animation) => animation.cancel());
+  return { done: Promise.allSettled(animations.map((animation) => animation.finished)), cancel };
 }
+
+/** What was dismissed from a list: the app may bring it back, as an undo does. */
+interface Dismissed {
+  text: string | null;
+  side: SwipeSide;
+  /** The edge action covered the row. */
+  isFull: boolean;
+}
+const dismissed = new WeakMap<Element, Dismissed[]>();
+/** An undo that comes after this many others is no undo. */
+const REMEMBERED = 20;
 
 /** Resolves with whether `item` left the document. Before the next paint, so nothing jumps. */
 const hasLeft = (item: HTMLElement): Promise<boolean> =>
@@ -109,10 +151,12 @@ const focusNear = (item: Element | null | undefined): void => {
 export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOptions = {}): SwipeActionsController {
   const existing = controllers.get(row);
   if (existing) return existing;
-  const content = row.querySelector<HTMLElement>("[data-swipe-content]");
+  const content = ownPart(row, "[data-swipe-actions]", "[data-swipe-content]");
   if (!content) throw new Error("attachSwipeActions: the row has no [data-swipe-content]");
 
   let width = 0;
+  /** Width of the box a label stands in, and of its action when the row is open. */
+  let box = SLOT;
   let slot = SLOT;
   let sides: Record<SwipeSide, Side> = { start: { name: "start", sign: 1, actions: [], labels: [] }, end: { name: "end", sign: -1, actions: [], labels: [] } };
   let from = 0;
@@ -124,10 +168,11 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
   /** Sizes and parts are read when a gesture starts: actions may come and go between two of them. */
   const measure = (): void => {
     width = row.offsetWidth;
-    slot = Math.min(SLOT, width * SLOT_SHARE);
+    box = parseFloat(getComputedStyle(row).getPropertyValue("--swipe-actions-size")) || SLOT;
+    slot = Math.min(box, (width * SLOT_SHARE * box) / SLOT);
     const direction = directionOf(row);
     const read = (name: SwipeSide): Side => {
-      const actions = [...row.querySelectorAll<HTMLElement>(`[data-swipe-side=${name}] [data-swipe-action]`)];
+      const actions = ownParts(row, "[data-swipe-actions]", `[data-swipe-side=${name}] [data-swipe-action]`);
       if (name === "start") actions.reverse();
       return {
         name,
@@ -162,18 +207,24 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
           labels[i]!,
           {
             opacity: clamp((share - 30) / 22, 0, 1),
-            transform: `translate3d(${-sign * (at - SLOT / 2)}px, 0, 0) scale(${isEdge ? size + 0.12 * taken : size})`,
+            transform: `translate3d(${-sign * (at - box / 2)}px, 0, 0) scale(${isEdge ? size + 0.12 * taken : size})`,
           },
         ],
       ];
     });
   };
 
+  /** Puts all actions where the row and the cover are now. */
+  const placeSides = (): void => {
+    for (const each of [sides.start, sides.end]) for (const [element, styles] of poseSide(each, x.get(), 0)) Object.assign(element.style, styles);
+  };
+
   /** 0: every action has its share. 1: the edge action covers them. */
   const full = springValue(0, {
     precision: 0.01,
+    // The keyframes of a row on its way know about the cover already. A place of the way, written under them, would stay after they end.
     draw: () => {
-      for (const each of [sides.start, sides.end]) for (const [element, styles] of poseSide(each, x.get(), 0)) Object.assign(element.style, styles);
+      if (!x.isMoving) placeSides();
     },
   });
   const x = springValue(0, {
@@ -187,6 +238,16 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
         }
       : undefined,
   });
+
+  /** Sends the row to a place. The cover may have changed on the way, so the actions are put right at the end. */
+  const move = (to: number, how: SpringOptions): void =>
+    x.to(to, {
+      ...how,
+      onRest() {
+        placeSides();
+        how.onRest?.();
+      },
+    });
 
   const arm = (isOn: boolean): void => {
     if (isOn === isArmed) return;
@@ -219,7 +280,7 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
     if (isLeaving) return;
     arm(false);
     setSide(null);
-    x.to(0, { velocity, stiffness: 300, damping: 30, onRest: rest });
+    move(0, { velocity, stiffness: 300, damping: 30, onRest: rest });
   };
   const open = (name: SwipeSide, velocity?: number): void => {
     if (isLeaving) return;
@@ -228,7 +289,7 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
     if (!of.actions.length) return;
     row.setAttribute("data-swiping", "");
     setSide(name);
-    x.to(of.sign * openWidth(of), { velocity, stiffness: 300, damping: 27 });
+    move(of.sign * openWidth(of), { velocity, stiffness: 300, damping: 27 });
   };
 
   /** The row flies out, the gap closes, then the app takes it out of its data. */
@@ -240,10 +301,13 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
     isLeaving = true;
     if (action === of.actions.at(-1)) arm(true);
     setSide(null);
-    x.to(of.sign * width, { stiffness: 260, damping: 32 });
+    move(of.sign * width, { stiffness: 260, damping: 32 });
     if (!reducesMotion()) await new Promise((resolve) => setTimeout(resolve, 120));
-    const gap = closeGap(item);
+    const gap = moveGap(item);
     await gap.done;
+    const list = item.parentElement!;
+    const memory: Dismissed = { text: content.textContent, side: of.name, isFull: isArmed };
+    dismissed.set(list, [...(dismissed.get(list) ?? []), memory].slice(-REMEMBERED));
     const left = hasLeft(item);
     try {
       run();
@@ -257,10 +321,41 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
         if (hadFocus) focusNear(near);
       } else {
         // The app kept it.
+        dismissed.set(
+          list,
+          dismissed.get(list)!.filter((each) => each !== memory),
+        );
         full.to(0);
-        x.to(0, { stiffness: 300, damping: 30, onRest: rest });
+        move(0, { stiffness: 300, damping: 30, onRest: rest });
       }
     }
+  };
+
+  /** The way out, backwards: the gap opens on the colour of the action, and the row comes in over it. */
+  const comeBack = (): void => {
+    const item = itemOf(row);
+    const known = item.parentElement && dismissed.get(item.parentElement);
+    const text = content.textContent;
+    const at = known ? known.findIndex((each) => each.text === text) : -1;
+    if (at < 0 || !row.isConnected) return;
+    const [memory] = known!.splice(at, 1);
+    if (reducesMotion()) return;
+    measure();
+    const of = sides[memory!.side];
+    if (!of.actions.length) return;
+    row.setAttribute("data-swiping", "");
+    full.set(memory!.isFull ? 1 : 0);
+    x.set(of.sign * width);
+    const gap = moveGap(item, true);
+    void gap.done.then(gap.cancel);
+    move(0, {
+      stiffness: 260,
+      damping: 32,
+      onRest() {
+        full.set(0);
+        rest();
+      },
+    });
   };
 
   const drag = attachDrag(row, {
@@ -270,6 +365,8 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
       measure();
       from = x.get();
       x.stop();
+      // Caught while it came back.
+      if (!isArmed) full.to(0, { stiffness: 420, damping: 32 });
       row.setAttribute("data-swiping", "");
       if (opened !== self) opened?.close();
     },
@@ -356,5 +453,6 @@ export function attachSwipeActions(row: HTMLElement, options: SwipeActionsOption
   };
   row.addEventListener("focusout", blur);
   controllers.set(row, self);
+  comeBack();
   return self;
 }

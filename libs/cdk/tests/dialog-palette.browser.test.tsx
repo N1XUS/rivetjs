@@ -132,6 +132,22 @@ it("opened by a press it looks finished after 230 ms", async () => {
   expect(light(230)).toBeGreaterThan(0.97);
 });
 
+it("Escape empties the field first, the next one closes", async () => {
+  render(() => <Palette />);
+  $("#open")!.click();
+  await untilThere();
+  const field = $<HTMLInputElement>("#field")!;
+  await userEvent.type(field, "cal");
+  expect(rows()).toHaveLength(2);
+  await userEvent.keyboard("{Escape}");
+  await wait(60);
+  expect(field.value).toBe("");
+  expect(overlay()!.dataset.exiting).toBe(undefined);
+  expect(rows()).toHaveLength(NAMES.length);
+  await userEvent.keyboard("{Escape}");
+  await until(() => !overlay());
+});
+
 describe("typing", () => {
   const open = async () => {
     render(() => <Palette />);

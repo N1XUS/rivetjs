@@ -115,6 +115,7 @@ export function _resetTypeahead(owner: object): void {
 // --- Keyboard shortcuts: `./shortcuts.ts` (its own module: `../interactions/keyboard.tsx` imports it directly, so pages
 // whose navigation code (`nextIndex` / `navigationKeys`) reaches this module do not chunk the shortcut parser apart from
 // keyboard: BUTTONDIET 2026-10-26) ------------------------------------------------------------------------------------
+export { bigStep, pageKey } from "./big-step.ts";
 export {
   canonicalKeyboardShortcut,
   createKeyboardShortcutHandler,

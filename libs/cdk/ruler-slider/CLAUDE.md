@@ -6,13 +6,34 @@
 
 ## Files
 
-- `scale.ts` value ↔ mark, which marks are in the page. `attach.ts` gesture, glide, tape. `digits.ts` geared digits.
+| File                            | What                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------ |
+| `types.ts`                      | options, controller                                                      |
+| `attach.ts`                     | finger, glide, keys, a value from outside. Start here                    |
+| `tape.ts`                       | the marks under the needle: which are in the page, where they stand      |
+| `number.ts`                     | finds the number of the app, and turns its digits                        |
+| `digits.ts`, `digit-columns.ts` | digits geared to the ruler; the columns they are drawn in                |
+| `scale.ts`                      | value ↔ mark, which marks are in the page; also used by `../radial-dial` |
+
+## Markup
+
+```
+[data-ruler-slider]             gets data-active while it moves
+  [data-ruler-value]            optional, anywhere: number and unit, centred
+    [data-ruler-number]         geared to the ruler
+  [data-ruler-scale]            what the finger moves; clips
+    [data-ruler-tape data-base] a point at the needle; everything on it is placed from mark data-base
+      [data-ruler-minor], [data-ruler-major]   strips of short and long marks; data-from, data-to
+      [data-ruler-label]…
+      your own marks            at calc((index - var(--base)) * gap)
+  input[type=range][data-ruler-input]          keys, screen readers, forms
+```
 
 ## DOM contract
 
-- `[data-ruler-slider]` > optional `[data-ruler-value] > [data-ruler-number]` (centred group); `[data-ruler-scale]` ⊃ `[data-ruler-tape data-base]` > `[data-ruler-minor]`, `[data-ruler-major]` (`data-from` / `data-to`), `[data-ruler-label]`…; `input[type=range]`.
+- The number may come or be replaced later: looked up when a movement begins.
 - Positions are CSS variables counted in marks from the needle: `--from` + `--marks` on strips, `--at` on labels. CSS turns them into pixels, so the gap lives only in CSS; the controller reads it back from the width of the minor strip minus `--ruler-line`.
-- `data-active` on the root while it moves.
+- `--base` on the tape = `data-base`, written with every rebase, not before: own marks stand at `(index − var(--base, <first base>)) · gap` and need no script.
 
 ## Invariants
 
@@ -25,4 +46,4 @@
 
 ## Tests
 
-- `../tests/ruler-slider.browser.test.tsx`; ui `libs/ui/tests/ruler-slider.server.test.tsx`; cold first flick on a production page: ui-docs examples `ruler-slider-*`.
+- `../tests/ruler-slider.browser.test.tsx`, `../tests/ruler-slider-interrupted.browser.test.tsx`; ui `libs/ui/tests/ruler-slider{,.server}.test.tsx`; cold first flick on a production page: ui-docs examples `ruler-slider-*`.

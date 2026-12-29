@@ -1,88 +1,49 @@
-// A loader and a check that are one line. The line has one length and runs on one track: round the circle, off it along a small arc
-// that touches both the circle and the short side of the check, down that side and up the long one. The loader is the line going
-// round, the check is where it stops. Units are those of a 24 px icon; the check is lucide's.
 import { animateAfter, reducesMotion } from "../gestures/index.tsx";
+import { dashOf, LEAD, LOADER_CHECK, LOADER_TRACK } from "./loader-track.ts";
 
-/** Lucide's `Check`, from its short side: that is how a hand draws it. */
-const A = [4, 12] as const;
-const B = [9, 17] as const;
-const C = [20, 6] as const;
-const CENTER = 12;
-const RADIUS = 9.6;
-
-/** Radius of the arc that touches the circle from inside and the short side of the check at its start. */
-const inner = (() => {
-  const x = A[0] - CENTER;
-  return (RADIUS * RADIUS - x * x) / (2 * RADIUS + Math.SQRT2 * x);
-})();
-const arc = [A[0] + inner * Math.SQRT1_2, A[1] - inner * Math.SQRT1_2] as const;
-/** Where the line leaves the circle. */
-const leaving = Math.atan2(arc[1] - CENTER, arc[0] - CENTER) + 2 * Math.PI;
-const short = Math.hypot(B[0] - A[0], B[1] - A[1]);
-const long = Math.hypot(C[0] - B[0], C[1] - B[1]);
-const bend = (leaving - (3 * Math.PI) / 4) * inner;
-
-const at = (radius: number, angle: number): string => `${(CENTER + radius * Math.cos(angle)).toFixed(4)} ${(CENTER + radius * Math.sin(angle)).toFixed(4)}`;
-const turn = `A${RADIUS} ${RADIUS} 0 0 0 ${at(RADIUS, leaving - Math.PI)}A${RADIUS} ${RADIUS} 0 0 0 ${at(RADIUS, leaving)}`;
-
-/**
- * The way of the line. Places on it are counted from where it leaves the circle: before that they are negative, `start` to `end` is the
- * check.
- */
-export const LOADER_TRACK = {
-  /** Two turns of the circle, the arc, the check. */
-  path: `M${at(RADIUS, leaving)}${turn}${turn}A${inner.toFixed(4)} ${inner.toFixed(4)} 0 0 0 ${A[0]} ${A[1]}L${B[0]} ${B[1]}L${C[0]} ${C[1]}`,
-  /** Once round the circle. */
-  round: 2 * Math.PI * RADIUS,
-  /** The line is as long as the check. */
-  line: short + long,
-  start: bend,
-  corner: bend + short,
-  end: bend + short + long,
-} as const;
-
-/** The check alone. */
-export const LOADER_CHECK = `M${A[0]} ${A[1]}L${B[0]} ${B[1]}L${C[0]} ${C[1]}`;
-
-const { round, line, start, end } = LOADER_TRACK;
-const LEAD = 2 * round;
-/** Longer than the track: the line is there once. */
-const GAP = Math.ceil(LEAD + end + line);
-
-const dash = (tail: number, head: number) => ({ strokeDasharray: `${Math.max(0, head - tail)} ${GAP}`, strokeDashoffset: `${-(LEAD + tail)}` });
-
-/** Attributes of the path for markup that waits: the line lies before the point where it leaves, and the sheet turns the picture. */
-export const LOADER_REST = { d: LOADER_TRACK.path, "stroke-dasharray": `${line} ${GAP}`, "stroke-dashoffset": `${-(LEAD - line)}` } as const;
-
+/** A line that goes round as a loader and ends as a check. */
 export interface LoaderLine {
   /** Grows out of a point and goes round, counter-clockwise. A line that is there goes on from its place. */
   spin(delay?: number): void;
   /** Goes on round to the way off, along it, and stops as the check. Returns the milliseconds until it leaves the circle. */
   land(): number;
-  /** The end catches up with the head. */
+  /** Lets the end catch up with the head, until nothing is left. */
   leave(): void;
-  /** The check, or nothing, at once. */
+  /** Shows the check, or nothing, at once. */
   rest(isCheck: boolean): void;
+  /** Stops the line wherever it is. */
   destroy(): void;
 }
+
+/** Where the line lies on its track. */
+interface LinePlace {
+  /** Its end, the last part to go. */
+  tail: number;
+  /** Its front, the first part to go. */
+  head: number;
+}
+
+/** What the line does, written into `data-loader-line`. */
+type LineState = "spin" | "move" | "check";
+
+const { round, line, start, end } = LOADER_TRACK;
 
 /** One turn, in ms. The sheet has to turn `[data-loader-line="spin"]` by -360 degrees in the same time. */
 const TURN = 720;
 /** Units per ms on the way round, and on the way off. */
 const SPEED = round / TURN;
-const OFF = SPEED * 1.25;
+const SPEED_OFF = SPEED * 1.25;
 /** It brakes evenly over this much of the way. */
-const ZONE = 31.2;
-const BRAKE = (2 * ZONE) / OFF;
+const BRAKE_WAY = 31.2;
+const BRAKE_TIME = (2 * BRAKE_WAY) / SPEED_OFF;
 const FRAME = 1000 / 60;
-
-/** Where the head is after `ms`, when it started at `from`. */
-const headAt = (from: number, ms: number): number => {
-  const free = Math.max(0, end - ZONE - from) / OFF;
-  if (ms <= free) return from + OFF * ms;
-  const left = Math.max(0, 1 - (ms - free) / BRAKE);
-  return end - ZONE * left * left;
-};
+/** At least this much of the circle is left before the line goes off. */
+const LEFT_OF_CIRCLE = 2.4;
+/** A line that was not there comes in at this place of the turn: low on the left, so that it is seen going up. */
+const FIRST_SEEN = 0.4;
+/** The tail catches up with a share of the line that is left per second, and never slower than this. */
+const CATCH_UP = 9;
+const SLOWEST_CATCH_UP = 31;
 
 /**
  * `svg` has a 24 x 24 view box and one path. While it waits, the sheet turns it (`rotate`), no script runs. When the answer comes, the
@@ -91,113 +52,166 @@ const headAt = (from: number, ms: number): number => {
 export function attachLoaderLine(svg: SVGElement): LoaderLine {
   const path = svg.querySelector("path")!;
   let running: Animation | undefined;
-  const state = (name: "" | "spin" | "move" | "check"): void => {
-    if (name) svg.setAttribute("data-loader-line", name);
+
+  /** Names what the line does for the sheet; nothing hides it. */
+  const setState = (state: LineState | undefined): void => {
+    if (state) svg.setAttribute("data-loader-line", state);
     else svg.removeAttribute("data-loader-line");
   };
-  const lie = (tail: number, head: number): void => {
+
+  /** Lays the line on its track, for when no animation holds it. */
+  const layLine = (tail: number, head: number): void => {
+    const { strokeDasharray, strokeDashoffset } = dashOf(tail, head);
     path.setAttribute("d", LOADER_TRACK.path);
-    const { strokeDasharray, strokeDashoffset } = dash(tail, head);
     path.setAttribute("stroke-dasharray", strokeDasharray);
     path.setAttribute("stroke-dashoffset", strokeDashoffset);
   };
-  /** Head and tail as they are drawn now. */
-  const look = (): { tail: number; head: number } | undefined => {
-    const name = svg.getAttribute("data-loader-line");
-    if (!name) return undefined;
-    if (name === "check") return { tail: start, head: end };
+
+  /** Reads where the line is drawn now, nothing when it is hidden. */
+  const readLine = (): LinePlace | undefined => {
+    const state = svg.getAttribute("data-loader-line");
+    if (!state) return undefined;
+    if (state === "check") return { tail: start, head: end };
     const style = getComputedStyle(path);
-    const turned = name === "spin" ? (-parseFloat(getComputedStyle(svg).rotate) || 0) / 360 : 0;
-    const tail = -parseFloat(style.strokeDashoffset) - LEAD + (((turned % 1) + 1) % 1) * round;
+    const turned = state === "spin" ? (-parseFloat(getComputedStyle(svg).rotate) || 0) / 360 : 0;
+    const tail = -parseFloat(style.strokeDashoffset) - LEAD + shareOfTurn(turned) * round;
     return { tail, head: tail + (parseFloat(style.strokeDasharray) || 0) };
   };
+
+  /** Ends the animation that runs, without its end being reported. */
   const stop = (): void => {
     running?.cancel();
     running = undefined;
     svg.style.animationDelay = "";
   };
-  const moves = (): boolean => typeof path.animate === "function" && !reducesMotion();
-  const play = (frames: [tail: number, head: number][], then: () => void): void => {
-    const own = (running = path.animate(
-      frames.map(([tail, head]) => dash(tail, head)),
-      { duration: (frames.length - 1) * FRAME },
-    ));
-    own.onfinish = () => {
-      if (running !== own) return;
+
+  /** Tells whether the line may move at all. */
+  const canMove = (): boolean => typeof path.animate === "function" && !reducesMotion();
+
+  /** Moves the line through places, one per frame. */
+  const play = (places: LinePlace[], onEnd: () => void): void => {
+    const frames = places.map(({ tail, head }) => dashOf(tail, head));
+    const animation = path.animate(frames, { duration: (places.length - 1) * FRAME });
+    running = animation;
+    animation.onfinish = () => {
+      if (running !== animation) return;
       running = undefined;
-      then();
+      onEnd();
     };
   };
+
+  /** Shows the check, or nothing, at once. */
   const rest = (isCheck: boolean): void => {
     stop();
-    state(isCheck ? "check" : "");
+    setState(isCheck ? "check" : undefined);
     if (!isCheck) return;
     path.setAttribute("d", LOADER_CHECK);
     path.removeAttribute("stroke-dasharray");
     path.removeAttribute("stroke-dashoffset");
   };
 
-  return {
+  /** Lets the line grow to its full length, while the sheet turns it. */
+  const grow = (length: number, wait: number): void => {
+    const small = dashOf(-length, 0);
+    // Without length it would be a dot: nothing is seen until it grows.
+    const first = wait ? { ...small, visibility: "hidden" } : small;
+    const frames = [first, { ...dashOf(-line, 0), visibility: "visible" }];
+    running = animateAfter(path, wait, frames, { duration: (line - length) / SPEED });
+  };
+
+  const loaderLine: LoaderLine = {
     rest,
     spin(delay = 0) {
-      const seen = look();
+      const seen = readLine();
       stop();
-      state("spin");
-      lie(-line, 0);
-      if (!moves()) return;
-      const length = seen ? Math.min(line, seen.head - seen.tail) : 0;
+      setState("spin");
+      layLine(-line, 0);
+      if (!canMove()) return;
       const wait = seen ? 0 : delay;
-      // A new line starts low on the left, so that it is seen going up.
-      const from = seen ? seen.head / round : 0.4 - wait / TURN;
-      svg.style.animationDelay = `${-(((from % 1) + 1) % 1) * TURN}ms`;
-      if (length >= line) return;
-      // Without length it would be a dot: nothing is seen until it grows.
-      const grows = wait ? { ...dash(-length, 0), visibility: "hidden" } : dash(-length, 0);
-      running = animateAfter(path, wait, [grows, { ...dash(-line, 0), visibility: "visible" }], { duration: (line - length) / SPEED });
+      const from = seen ? seen.head / round : FIRST_SEEN - wait / TURN;
+      svg.style.animationDelay = `${-shareOfTurn(from) * TURN}ms`;
+      const length = seen ? Math.min(line, seen.head - seen.tail) : 0;
+      if (length < line) grow(length, wait);
     },
     land() {
-      const seen = look();
-      if (!moves()) {
+      const seen = readLine();
+      if (!canMove()) {
         rest(true);
         return 0;
       }
-      let { head, tail } = seen ?? { head: -0.6 * round, tail: -0.6 * round };
-      const length = head - tail;
-      // At least a little of the circle is left, at most a turn.
-      while (head > -2.4) head -= round;
-      while (head < -2.4 - round) head += round;
-      tail = head - length;
+      const from = beforeLeaving(seen ?? { head: -0.6 * round, tail: -0.6 * round });
       stop();
-      state("move");
-      lie(start, end);
-      const total = Math.max(0, end - ZONE - head) / OFF + BRAKE;
-      const frames: [number, number][] = [];
-      for (let ms = 0; ms < total; ms += FRAME) {
-        const now = headAt(head, ms);
-        frames.push([Math.max(tail, now - line), now]);
-      }
-      frames.push([start, end]);
-      play(frames, () => rest(true));
-      const brakes = Math.max(0, end - ZONE - head) / OFF;
-      return end > ZONE ? -head / OFF : brakes + BRAKE * (1 - Math.sqrt(end / ZONE));
+      setState("move");
+      layLine(start, end);
+      play(wayToCheck(from), () => rest(true));
+      return timeToLeave(from.head);
     },
     leave() {
-      const seen = look();
+      const seen = readLine();
       if (!seen) return;
-      if (!moves()) return rest(false);
+      if (!canMove()) return rest(false);
       const { head } = seen;
-      let { tail } = seen;
       stop();
-      state("move");
-      lie(head, head);
-      const frames: [number, number][] = [[tail, head]];
-      while (head - tail > 0.05) {
-        tail = Math.min(head, tail + (Math.max(31, (head - tail) * 9) * FRAME) / 1000);
-        frames.push([tail, head]);
-      }
-      if (frames.length < 2) return rest(false);
-      play(frames, () => rest(false));
+      setState("move");
+      layLine(head, head);
+      const places = shrinkingLine(seen);
+      if (places.length < 2) return rest(false);
+      play(places, () => rest(false));
     },
     destroy: stop,
   };
+  return loaderLine;
+}
+
+/** Counts turns from 0 to 1, whichever way and how often it went round. */
+const shareOfTurn = (turns: number): number => ((turns % 1) + 1) % 1;
+
+/** The same place on the circle, with at least a little of the way round left, at most a turn. */
+function beforeLeaving({ tail, head }: LinePlace): LinePlace {
+  let front = head;
+  while (front > -LEFT_OF_CIRCLE) front -= round;
+  while (front < -LEFT_OF_CIRCLE - round) front += round;
+  return { tail: front - (head - tail), head: front };
+}
+
+/** How long the head goes at full speed before it brakes, in ms. */
+const timeAtFullSpeed = (from: number): number => Math.max(0, end - BRAKE_WAY - from) / SPEED_OFF;
+
+/** Where the head is after `ms`, when it started at `from`. */
+function headAt(from: number, ms: number): number {
+  const free = timeAtFullSpeed(from);
+  if (ms <= free) return from + SPEED_OFF * ms;
+  const left = Math.max(0, 1 - (ms - free) / BRAKE_TIME);
+  return end - BRAKE_WAY * left * left;
+}
+
+/** The line on its way to the check, frame by frame. The tail waits until the line has its full length. */
+function wayToCheck({ tail, head }: LinePlace): LinePlace[] {
+  const total = timeAtFullSpeed(head) + BRAKE_TIME;
+  const places: LinePlace[] = [];
+  for (let ms = 0; ms < total; ms += FRAME) {
+    const now = headAt(head, ms);
+    places.push({ tail: Math.max(tail, now - line), head: now });
+  }
+  places.push({ tail: start, head: end });
+  return places;
+}
+
+/** How long it takes until the head leaves the circle, in ms. */
+function timeToLeave(head: number): number {
+  const brakesBeforeLeaving = end <= BRAKE_WAY;
+  if (!brakesBeforeLeaving) return -head / SPEED_OFF;
+  return timeAtFullSpeed(head) + BRAKE_TIME * (1 - Math.sqrt(end / BRAKE_WAY));
+}
+
+/** The line while its tail catches up with the head, frame by frame. */
+function shrinkingLine({ tail, head }: LinePlace): LinePlace[] {
+  const places: LinePlace[] = [{ tail, head }];
+  let last = tail;
+  while (head - last > 0.05) {
+    const speed = Math.max(SLOWEST_CATCH_UP, (head - last) * CATCH_UP);
+    last = Math.min(head, last + (speed * FRAME) / 1000);
+    places.push({ tail: last, head });
+  }
+  return places;
 }

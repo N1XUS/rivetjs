@@ -1,131 +1,117 @@
-// The held element leaves its place: a copy of it grows on top of the page, and the menu drops out of the copy. The copy hangs on
-// the finger a little while the finger looks for an action, and flies back when the menu closes.
-import { clamp, resist, springValue } from "../gestures/index.tsx";
-import { attachHoldLayer, FLUID, play, settled, type HoldController, type HoldLook, type HoldMenuOptions, type HoldPoint } from "./layer.ts";
+import { resist, springValue } from "../gestures/index.tsx";
+import { isUsable } from "./actions.ts";
+import { attachHoldLayer } from "./attach.ts";
+import { liftCopy, type LiftedCopy } from "./lifted-copy.ts";
+import { MARGIN, placeMenu, type Place } from "./menu-place.ts";
+import { FLUID, play, settled } from "./motion.ts";
+import type { HoldController, HoldLook, HoldMenuOptions, HoldPoint } from "./types.ts";
 
-const MARGIN = 16;
-const GAP = 12;
-/** How much larger the longer side gets, and how many times at most. */
-const GROWTH = 54;
-const MOST = 1.6;
+/** A held element leaves its place, larger, and a menu drops out of it. */
+export const attachHoldMenu = (trigger: HTMLElement, options: HoldMenuOptions = {}): HoldController =>
+  attachHoldLayer(trigger, options, menuLook(trigger));
 
-interface Place {
-  x: number;
-  y: number;
-  scale: number;
+/** The lifted copy disappears: its item is being removed. */
+const GOING: Keyframe[] = [
+  { opacity: 1, scale: "1" },
+  { opacity: 0, scale: "0.4" },
+];
+/** The trigger appears again in its place: the app has kept it. */
+const COMING_BACK: Keyframe[] = [
+  { opacity: 0, scale: "0.8" },
+  { opacity: 1, scale: "1" },
+];
+
+/** An action with its edges in the window. */
+interface ActionBox {
+  /** The element of the action. */
+  item: HTMLElement;
+  /** Left edge of the action, in pixels. */
+  left: number;
+  /** Top edge of the action, in pixels. */
+  top: number;
+  /** Right edge of the action, in pixels. */
+  right: number;
+  /** Bottom edge of the action, in pixels. */
+  bottom: number;
 }
 
-/** A copy without ids: labels and links must keep pointing at the original. */
-function copyOf(trigger: HTMLElement): HTMLElement {
-  const copy = trigger.cloneNode(true) as HTMLElement;
-  for (const element of [copy, ...copy.querySelectorAll<HTMLElement>("[id]")]) element.removeAttribute("id");
-  copy.inert = true;
-  Object.assign(copy.style, {
-    width: `${trigger.offsetWidth}px`,
-    height: `${trigger.offsetHeight}px`,
-    margin: "0",
-    opacity: "1",
-    scale: "none",
-    boxSizing: "border-box",
-  });
-  return copy;
-}
-
-/** Styles the copy would have inherited in its old place. */
-const INHERITED = ["color", "direction", "font", "letterSpacing", "lineHeight", "textAlign"] as const;
-
+/** Moves the menu: a copy of the element flies out, hangs on the finger a little, and flies back. */
 function menuLook(trigger: HTMLElement): HoldLook {
-  let lift: HTMLElement | undefined;
-  let body: HTMLElement | undefined;
+  let lifted: LiftedCopy | undefined;
   let start: Place = { x: 0, y: 0, scale: 1 };
   let end: Place = start;
-  /** Actions in the coordinates of the window, read once per opening. */
-  let boxes: { item: HTMLElement; left: number; top: number; right: number; bottom: number }[] = [];
+  /** Read once per opening, so that a move of the finger measures nothing. */
+  let boxes: ActionBox[] = [];
   /** The action the finger was on when the menu opened under it: not picked until the finger has been elsewhere. */
   let under: HTMLElement | undefined;
+  let hang: HoldPoint = { x: 0, y: 0 };
 
+  /** How large the trigger is on the page while a finger rests on it. */
   const squeeze = springValue(1, { precision: 0.01, pose: (value) => [[trigger, { scale: String(value) }]] });
+  /** The way of the copy: `0` at the trigger, `1` over the page. */
   const flight = springValue(0, {
     precision: 0.01,
     pose: (q) => {
-      const mix = (key: keyof Place): number => start[key] + (end[key] - start[key]) * q;
-      return body ? [[body, { transform: `translate3d(${mix("x")}px, ${mix("y")}px, 0) scale(${mix("scale")})` }]] : [];
+      if (!lifted) return [];
+      const x = start.x + (end.x - start.x) * q;
+      const y = start.y + (end.y - start.y) * q;
+      const scale = start.scale + (end.scale - start.scale) * q;
+      return [[lifted.body, { transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})` }]];
     },
   });
-  let hang: HoldPoint = { x: 0, y: 0 };
-  const pull = springValue(0, { precision: 0.01, pose: (q) => (lift ? [[lift, { transform: `translate3d(${hang.x * q}px, ${hang.y * q}px, 0)` }]] : []) });
+  /** How much the copy gives way to the finger, as a share of `hang`. */
+  const pull = springValue(0, {
+    precision: 0.01,
+    pose: (q) =>
+      lifted ? [[lifted.lift, { transform: `translate3d(${hang.x * q}px, ${hang.y * q}px, 0)` }]] : [],
+  });
 
-  const placeOf = (): Place => {
-    const box = trigger.getBoundingClientRect();
-    return { x: box.left, y: box.top, scale: box.width / Math.max(1, trigger.offsetWidth) };
+  /** Takes the copy off the page. */
+  const drop = (): void => {
+    lifted?.lift.remove();
+    lifted = undefined;
   };
+  /** Ends every movement of the copy, and shows the trigger again. */
   const clear = (): void => {
     flight.stop();
     pull.stop();
-    lift?.remove();
-    lift = body = undefined;
+    drop();
     trigger.style.removeProperty("opacity");
   };
-  const itemAt = ({ x, y }: HoldPoint): HTMLElement | undefined => boxes.find((box) => x >= box.left && x < box.right && y >= box.top && y < box.bottom)?.item;
+  /** Puts the menu where there is room for it, and notes where its actions are. */
+  const place = (menu: HTMLElement, items: HTMLElement[]): void => {
+    const page = trigger.ownerDocument;
+    const { offsetWidth: width, offsetHeight: height } = trigger;
+    const screenWidth = page.documentElement.clientWidth;
+    const screenHeight = page.defaultView!.innerHeight;
+    const maxHeight = `${screenHeight - 2 * MARGIN}px`;
+    Object.assign(menu.style, { position: "absolute", left: "0", top: "0", maxHeight });
+    const { offsetWidth: menuWidth, offsetHeight: menuHeight } = menu;
+    const places = placeMenu({ start, width, height, menuWidth, menuHeight, screenWidth, screenHeight });
+    end = places.end;
+    Object.assign(menu.style, {
+      left: `${places.left}px`,
+      top: `${places.top}px`,
+      transformOrigin: `${places.originX}% ${places.isAbove ? 100 : 0}%`,
+    });
+    menu.dataset.side = places.isAbove ? "top" : "bottom";
+    boxes = items.map((item) => {
+      const top = places.top + topIn(menu, item);
+      const { left } = places;
+      return { item, left, right: left + menuWidth, top, bottom: top + item.offsetHeight };
+    });
+  };
 
-  return {
+  const look: HoldLook = {
     delay: 340,
     onPress: () => squeeze.to(0.94, { stiffness: 130, damping: 23 }),
     onRelease: () => squeeze.to(1, { onRest: () => trigger.style.removeProperty("scale") }),
     show({ layer, menu, items }, point) {
       clear();
-      start = placeOf();
-      const { offsetWidth: width, offsetHeight: height } = trigger;
-      const vw = trigger.ownerDocument.documentElement.clientWidth;
-      const vh = trigger.ownerDocument.defaultView!.innerHeight;
-      Object.assign(menu.style, { position: "absolute", left: "0", top: "0", maxHeight: `${vh - 2 * MARGIN}px` });
-      const { offsetWidth: menuWidth, offsetHeight: menuHeight } = menu;
-
-      const scale = Math.max(
-        0.2,
-        Math.min(MOST, 1 + GROWTH / Math.max(width, height), (vw - 2 * MARGIN) / width, (vh - 2 * MARGIN - GAP - menuHeight) / height),
-      );
-      const w = width * scale;
-      const h = height * scale;
-      const centre = start.x + (width * start.scale) / 2;
-      const x = clamp(centre - w / 2, MARGIN, vw - MARGIN - w);
-      const top = Math.max(MARGIN, start.y + (height * start.scale - h) / 2);
-      const drop = GAP + menuHeight;
-      // Below, or above when only that has room. If neither has, everything moves up.
-      const isAbove = top + h + drop > vh - MARGIN && Math.min(top, vh - MARGIN - h) - drop >= MARGIN;
-      const y = isAbove ? Math.min(top, vh - MARGIN - h) : Math.max(MARGIN, Math.min(top, vh - MARGIN - h - drop));
-      end = { x, y, scale };
-
-      const middle = x + w / 2;
-      const off = middle - vw / 2;
-      const left = clamp(Math.abs(off) < 40 ? middle - menuWidth / 2 : off < 0 ? x : x + w - menuWidth, MARGIN, vw - MARGIN - menuWidth);
-      const menuTop = isAbove ? y - drop : y + h + GAP;
-      Object.assign(menu.style, {
-        left: `${left}px`,
-        top: `${menuTop}px`,
-        transformOrigin: `${clamp(((middle - left) / menuWidth) * 100, 20, 80)}% ${isAbove ? 100 : 0}%`,
-      });
-      menu.dataset.side = isAbove ? "top" : "bottom";
-      boxes = items.map((item) => {
-        let itemTop = menuTop;
-        for (let element: HTMLElement | null = item; element && element !== menu; element = element.offsetParent as HTMLElement | null)
-          itemTop += element.offsetTop;
-        return { item, left, right: left + menuWidth, top: itemTop, bottom: itemTop + item.offsetHeight };
-      });
-      under = itemAt(point);
-
-      const look = getComputedStyle(trigger);
-      lift = trigger.ownerDocument.createElement("div");
-      lift.setAttribute("data-hold-lift", "");
-      lift.setAttribute("aria-hidden", "true");
-      Object.assign(lift.style, { position: "absolute", left: "0", top: "0", pointerEvents: "none" });
-      body = trigger.ownerDocument.createElement("div");
-      body.setAttribute("data-hold-body", "");
-      Object.assign(body.style, { width: `${width}px`, height: `${height}px`, transformOrigin: "0 0", borderRadius: look.borderRadius });
-      for (const name of INHERITED) body.style[name] = look[name];
-      body.append(copyOf(trigger));
-      lift.append(body);
-      layer.insertBefore(lift, menu);
+      start = placeOf(trigger);
+      place(menu, items);
+      under = itemAt(boxes, point);
+      lifted = liftCopy(trigger, layer, menu);
       flight.set(0);
       trigger.style.opacity = "0";
       // The menu starts small: its first style has to be seen before it opens.
@@ -135,9 +121,9 @@ function menuLook(trigger: HTMLElement): HoldLook {
     move({ mark }, point, from) {
       hang = { x: resist(point.x - from.x, 14), y: resist(point.y - from.y, 10) };
       pull.set(1);
-      const item = itemAt(point);
+      const item = itemAt(boxes, point);
       if (item !== under) under = undefined;
-      mark(item && item !== under && !item.matches(":disabled, [aria-disabled=true]") ? item : undefined);
+      mark(item && item !== under && isUsable(item) ? item : undefined);
     },
     letGo() {
       pull.to(0);
@@ -150,7 +136,7 @@ function menuLook(trigger: HTMLElement): HoldLook {
       // The page may have changed below: it flies to where the trigger is now.
       const velocity = flight.velocity();
       flight.stop();
-      start = placeOf();
+      start = placeOf(trigger);
       flight.to(0, {
         velocity,
         stiffness: 340,
@@ -162,28 +148,15 @@ function menuLook(trigger: HTMLElement): HoldLook {
       });
     },
     async dismiss() {
-      if (!lift) return;
-      lift.style.transformOrigin = `${end.x + (trigger.offsetWidth * end.scale) / 2}px ${end.y + (trigger.offsetHeight * end.scale) / 2}px`;
-      await play(
-        lift,
-        [
-          { opacity: 1, scale: "1" },
-          { opacity: 0, scale: "0.4" },
-        ],
-        260,
-      );
-      lift?.remove();
-      lift = body = undefined;
+      if (!lifted) return;
+      const { lift } = lifted;
+      lift.style.transformOrigin = middleOf(end, trigger);
+      await play(lift, GOING, 260);
+      drop();
     },
     comeBack() {
       clear();
-      void trigger.animate(
-        [
-          { opacity: 0, scale: "0.8" },
-          { opacity: 1, scale: "1" },
-        ],
-        { duration: 320, easing: FLUID },
-      );
+      void trigger.animate(COMING_BACK, { duration: 320, easing: FLUID });
     },
     reset() {
       squeeze.stop();
@@ -191,6 +164,30 @@ function menuLook(trigger: HTMLElement): HoldLook {
       clear();
     },
   };
+  return look;
 }
 
-export const attachHoldMenu = (trigger: HTMLElement, options: HoldMenuOptions = {}): HoldController => attachHoldLayer(trigger, options, menuLook(trigger));
+/** Where the trigger is in the window, and how large it is seen. */
+const placeOf = (trigger: HTMLElement): Place => {
+  const box = trigger.getBoundingClientRect();
+  return { x: box.left, y: box.top, scale: box.width / Math.max(1, trigger.offsetWidth) };
+};
+
+/** The middle of the lifted element as a `transform-origin`. */
+const middleOf = ({ x, y, scale }: Place, { offsetWidth, offsetHeight }: HTMLElement): string =>
+  `${x + (offsetWidth * scale) / 2}px ${y + (offsetHeight * scale) / 2}px`;
+
+/** How far an action is below the top of the menu, through every box between them. */
+const topIn = (menu: HTMLElement, item: HTMLElement): number => {
+  let top = 0;
+  let element: HTMLElement | null = item;
+  while (element && element !== menu) {
+    top += element.offsetTop;
+    element = element.offsetParent as HTMLElement | null;
+  }
+  return top;
+};
+
+/** The action under a finger, if there is one. */
+const itemAt = (boxes: ActionBox[], { x, y }: HoldPoint): HTMLElement | undefined =>
+  boxes.find((box) => x >= box.left && x < box.right && y >= box.top && y < box.bottom)?.item;

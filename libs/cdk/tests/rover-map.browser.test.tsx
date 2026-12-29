@@ -144,3 +144,50 @@ test("a robot of the garden is not seen in the home", async () => {
   const garden = await mount(mower, "garden");
   expect(garden.robotAt(100, 300)).toBe(true);
 });
+
+test("another track than before: straight to it from where it is, and then along it", async () => {
+  const track: RoverPoint[] = [
+    [40, 40, false],
+    [100, 40, true],
+  ];
+  const { ground, report, robotAt } = await mount({ id: "v", dock: DOCK, at: [100, 40], track });
+  await sleep(500);
+  report({
+    id: "v",
+    dock: DOCK,
+    at: [180, 40],
+    track: [
+      [180, 110, false],
+      [180, 40, true],
+    ],
+  });
+  await sleep(1000);
+  expect(robotAt(180, 40)).toBe(true);
+  expect(isBlue(ground(174, 75))).toBe(true);
+  // Nothing is left of the old one.
+  expect(isBlue(ground(70, 46))).toBe(false);
+});
+
+test("a robot that is gone is not drawn, a new one stands where it is at once", async () => {
+  const { report, robotAt, step } = await mount({ id: "v", dock: DOCK });
+  report({ id: "w", dock: [40, 40] });
+  await sleep(60);
+  expect(robotAt(168, 218)).toBe(false);
+  expect(robotAt(40, 40)).toBe(true);
+  await sleep(300);
+  const count = step.mock.calls.length;
+  await sleep(200);
+  expect(step.mock.calls.length).toBe(count);
+});
+
+test("caught on its way: it still gets to where it was reported", async () => {
+  const { body, report, robotAt } = await mount({ id: "v", dock: DOCK });
+  await sleep(400);
+  report({ id: "v", dock: DOCK, at: [168, 160] });
+  await sleep(100);
+  report({ id: "v", dock: DOCK, at: [168, 150], isCaught: true });
+  await sleep(900);
+  expect(robotAt(168, 150)).toBe(true);
+  const [r, , b] = body(168, 150);
+  expect(r! - b!).toBeGreaterThan(150);
+});

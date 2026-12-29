@@ -177,4 +177,77 @@ describe("undo bar", () => {
     bars[1]!.undo();
     expect(rows[1]!.offsetHeight).toBe(60);
   });
+
+  it("commit() before the time is over deletes once", async () => {
+    const { log } = mount({ duration: 60_000 });
+    bars[0]!.remove();
+    await sleep(100);
+    bars[0]!.commit();
+    bars[0]!.commit();
+    await sleep(500);
+    expect(log).toEqual(["pending 0", "gone 0", "commit 0"]);
+  });
+
+  it("the skin follows a bar that gets wider while it waits, on its way and at rest", async () => {
+    const { part } = mount({ duration: Infinity });
+    const side = () => {
+      const [, right] = /inset\(0px ([^)]*?(?:\([^)]*\))?) /.exec(part(0, "skin").style.clipPath) ?? [];
+      return right;
+    };
+    bars[0]!.remove();
+    await sleep(700);
+    expect(side()).toBe("calc(50% - 100px)");
+    part(0, "pill").style.width = "260px";
+    await sleep(100);
+    expect(side()).toBe("calc(50% - 130px)");
+    bars[1]!.remove();
+    await sleep(60);
+    part(1, "pill").style.width = "120px";
+    await sleep(700);
+    expect(part(1, "skin").style.clipPath).toContain("calc(50% - 60px)");
+    // Not a bar any more: nothing may be written.
+    bars[0]!.undo();
+    await sleep(700);
+    part(0, "pill").style.width = "100px";
+    await sleep(100);
+    expect(part(0, "skin").style.clipPath).toBe("");
+  });
+
+  it("says the reason of the failure, and dismiss() takes it away", async () => {
+    const { log, rows, part } = mount({
+      onCommit: () => Promise.reject(new Error("in use")),
+      errorMessage: (error: unknown) => `Not deleted: ${(error as Error).message}`,
+    });
+    bars[0]!.remove();
+    await sleep(1000);
+    expect(part(0, "status").textContent).toBe("Not deleted: in use");
+    bars[0]!.dismiss();
+    expect([rows[0]!.dataset.state, part(0, "status").textContent]).toEqual(["idle", ""]);
+    expect(log.at(-1)).toBe("idle 0");
+  });
+
+  it("without a trigger, Undo gives the focus to what had it, else to the first control of the row", async () => {
+    const { rows, part } = mount({ duration: Infinity });
+    part(0, "content").innerHTML = `<a href="#a" id="open">Open</a> <button id="more">More</button>`;
+    host!.querySelector<HTMLElement>("#more")!.focus();
+    bars[0]!.remove();
+    expect(document.activeElement).toBe(part(0, "button"));
+    bars[0]!.undo();
+    expect(document.activeElement!.id).toBe("more");
+    // From a menu that is gone by then.
+    const item = document.createElement("button");
+    rows[0]!.append(item);
+    item.focus();
+    bars[0]!.remove();
+    item.remove();
+    part(0, "button").focus();
+    bars[0]!.undo();
+    expect(document.activeElement!.id).toBe("open");
+  });
+
+  it("a row without its content says what is missing", () => {
+    const row = document.createElement("div");
+    row.dataset.undoBar = "";
+    expect(() => attachUndoBar(row)).toThrow(/data-undo-content/);
+  });
 });

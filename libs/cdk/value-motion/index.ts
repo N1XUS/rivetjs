@@ -22,7 +22,7 @@ const STEP = "0.5em";
 const ARRIVE = "cubic-bezier(.22, 1, .36, 1)";
 const WORDS: TextAnimation = { by: "letter", stagger: 0, duration: COME, delay: WAIT, from: { y: 0.5 }, leave: { duration: LEAVE } };
 
-const PRESSABLE = "button, a[href], [tabindex]";
+const PRESSABLE = "button, a[href], [tabindex], [data-fold]";
 
 interface Shown {
   text: string;

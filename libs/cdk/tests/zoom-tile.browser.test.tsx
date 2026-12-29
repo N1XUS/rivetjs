@@ -150,12 +150,16 @@ describe("zoom tile", () => {
     finger(window, "pointermove", 2, 200, 120);
     finger(window, "pointerup", 2, 200, 120);
     finger(window, "pointerup", 1, 80, 120);
-    await sleep(90);
+    // Held still, so a slow machine cannot make a step of it.
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 90;
+    }
     const width = content.getBoundingClientRect().width;
     expect(width).toBeGreaterThan(210);
     finger(handle, "pointerdown", 1, 80, 120);
     finger(handle, "pointerdown", 2, 120, 120);
-    expect(Math.abs(content.getBoundingClientRect().width - width)).toBeLessThan(45);
+    expect(Math.abs(content.getBoundingClientRect().width - width)).toBeLessThan(2);
     finger(window, "pointerup", 2, 120, 120);
     finger(window, "pointerup", 1, 80, 120);
     await sleep(600);
@@ -177,6 +181,55 @@ describe("zoom tile", () => {
     await sleep(600);
     expect(layer()).toBeNull();
     expect(log.filter((each) => each === "open" || each === "closed")).toEqual(["open", "closed", "open", "closed"]);
+  });
+
+  it("a size the app wrote on the tile is there again afterwards", async () => {
+    const { tile, layer } = mount();
+    zoom!.open();
+    await sleep(100);
+    zoom!.close();
+    await sleep(600);
+    expect(layer()).toBeNull();
+    expect([tile.style.width, tile.style.height]).toEqual(["200px", "150px"]);
+  });
+
+  it("an overlay of the app lies over the big one: its buttons work, a press beside it closes, Tab reaches it", async () => {
+    const { tile, handle, layer } = mount();
+    handle.insertAdjacentHTML(
+      "afterend",
+      '<div data-zoom-overlay hidden style="position:absolute;inset:0;pointer-events:none"><button id="save" style="pointer-events:auto">Save</button></div>',
+    );
+    const overlay = tile.querySelector<HTMLElement>("[data-zoom-overlay]")!;
+    const save = overlay.querySelector<HTMLElement>("#save")!;
+    let saved = 0;
+    save.addEventListener("click", () => saved++);
+    handle.focus();
+    handle.click();
+    await sleep(400);
+    expect(overlay.parentElement).toBe(layer());
+    expect(getComputedStyle(overlay).opacity).toBe("1");
+    finger(save, "pointerdown", 1, 10, 10);
+    finger(save, "pointerup", 1, 10, 10);
+    save.click();
+    expect([saved, zoom!.isOpen]).toEqual([1, true]);
+    const tab = (shiftKey = false) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true }));
+    tab();
+    expect(document.activeElement).toBe(save);
+    expect(zoom!.isOpen).toBe(true);
+    tab();
+    expect(document.activeElement).toBe(handle);
+    tab(true);
+    expect(document.activeElement).toBe(save);
+    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(handle);
+    await sleep(600);
+    expect(layer()).toBeNull();
+    expect([overlay.parentElement, overlay.hidden, overlay.previousElementSibling]).toEqual([tile, true, handle]);
+    handle.click();
+    await sleep(300);
+    layer()!.querySelector<HTMLElement>("[data-zoom-backdrop]")!.click();
+    expect(zoom!.isOpen).toBe(false);
   });
 
   it("two clicks open it, one does not; two slow ones do not either", async () => {

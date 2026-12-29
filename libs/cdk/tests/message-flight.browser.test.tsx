@@ -345,3 +345,38 @@ for (const direction of ["ltr", "rtl"])
     await vi.waitFor(() => expect(copies()).toEqual([]));
     expect(getComputedStyle(box.children[1]!).opacity).toBe("1");
   });
+
+it("files sent with the text fly from beside the field to their places in the message", async () => {
+  fill(2);
+  const file = (name: string) =>
+    `<span data-flight-piece="${name}" style="display:inline-block;flex:none;width:140px;height:32px;background:#eee">${name}</span>`;
+  const composer = document.createElement("div");
+  composer.innerHTML = `<div data-flight-row style="display:flex;width:300px;overflow-x:auto">${file("a.pdf")}${file("b.png")}${file("c.csv")}</div>`;
+  field.before(composer);
+  composer.append(field);
+  const row = composer.firstElementChild as HTMLElement;
+  const starts = [...row.children].map((element) => element.getBoundingClientRect().left);
+  const { top } = row.getBoundingClientRect();
+  field.value = "Look";
+  flyMessage(composer, OPTIONS);
+  field.value = "";
+  row.replaceChildren();
+  const message = add(`<div class="you" data-role="user"><div class="files">${file("a.pdf")}${file("b.png")}${file("c.csv")}</div><p>Look</p></div>`);
+  await micro();
+  freeze(0);
+  const lifted = copies().filter((copy) => copy.dataset.flightPiece);
+  expect(lifted.map((copy) => copy.dataset.flightPiece)).toEqual(["a.pdf", "b.png"]);
+  lifted.forEach((copy, i) => {
+    const rect = copy.getBoundingClientRect();
+    near([rect.left, rect.top], [starts[i]!, top]);
+  });
+  // The third one was out of sight: it comes from the side, in its place.
+  const [a, , c] = [...message.querySelectorAll<HTMLElement>("[data-flight-piece]")];
+  expect(a!.style.opacity).toBe("0");
+  expect(getComputedStyle(c!).opacity).toBe("0");
+  expect(row.hasAttribute("data-flown")).toBe(true);
+  document.getAnimations().forEach((animation) => animation.play());
+  await vi.waitFor(() => expect(copies()).toEqual([]), 2000);
+  expect(a!.style.opacity).toBe("");
+  await vi.waitFor(() => expect(row.hasAttribute("data-flown")).toBe(false), 1000);
+});

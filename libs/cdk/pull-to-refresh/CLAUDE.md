@@ -4,15 +4,29 @@
 
 `@rivetjs/cdk/pull-to-refresh`: `attachPullToRefresh(root, options)` → `{ isRefreshing, refresh, setRefreshing, press, cancel, destroy }`. Base = `../gestures`. ui = `@rivetjs/ui/pull-to-refresh`. Spec `docs/design/specs/2026-12-23-touch-components-design.md`.
 
-## DOM contract
+## Files
 
-- `[data-pull-to-refresh]` > `[data-pull-indicator]` (28 px box, 16 px from the top) + `[data-pull-content]` (above it).
+| File          | What                                                               |
+| ------------- | ------------------------------------------------------------------ |
+| `types.ts`    | options, controller                                                |
+| `attach.ts`   | the pull, the mark, loading. Start here                            |
+| `arrivals.ts` | rows that come in on top: by how much they push the first one down |
+
+## Markup
+
+```
+[data-pull-to-refresh]          the scroll container, or inside of one, or a part of the page
+  [data-pull-indicator]         28 px high, 16 px from the top, any width; gets --pull-progress
+  [data-pull-content]           above it: what moves
+```
+
 - State on the root: `data-pulling` (first move until at rest: `will-change`), `data-armed`, `data-refreshing` (also from the server: CSS then holds the content at 60 px).
-- `--pull-progress` is on the indicator, not on the root: an inherited variable on the root would restyle the whole list on every frame. Everything else uses `onProgress`.
+- `--pull-progress` is on the indicator, not on the root: an inherited variable on the root would restyle the whole list on every frame. Everything else uses `onProgress`, or `onArmedChange(isArmed)` for the mark alone.
 
 ## Numbers
 
 - List = 0.6 × finger up to 60 px, then resistance (70 px limit). Armed at 56 px = progress 1, back at 46. Waits at 60.
+- Let go while armed, but disabled or cancelled (`pointercancel`) in the meantime: goes back, never loads.
 
 ## Invariants
 
@@ -31,4 +45,4 @@
 
 ## Tests
 
-- `../tests/pull-to-refresh.browser.test.tsx`; ui `libs/ui/tests/pull-to-refresh.server.test.tsx`; real touch: ui-docs examples `pull-to-refresh-*`.
+- `../tests/pull-to-refresh.browser.test.tsx`, `../tests/pull-to-refresh-interrupted.browser.test.tsx`; ui `libs/ui/tests/pull-to-refresh{,.server}.test.tsx`; real touch: ui-docs examples `pull-to-refresh-*`.

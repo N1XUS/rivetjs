@@ -304,8 +304,16 @@ test("scrubber: drag, hover, cancel, keys", () => {
   assert.equal(track.style.getPropertyValue("--scrub-hover"), "0.2500");
   scrubber.onPointerLeave(at(0));
   assert.equal(scrubber.hovered(), undefined);
+  const slider = track.querySelector("input")!;
+  const focused: unknown[] = [];
+  const focus = slider.focus.bind(slider);
+  slider.focus = (how) => {
+    focused.push(how);
+    focus(how);
+  };
   scrubber.onPointerDown(at(200));
-  assert.equal(window.document.activeElement as unknown, track.querySelector("input"));
+  assert.ok((window.document.activeElement as unknown) === slider);
+  assert.deepEqual(focused, [{ preventScroll: true, focusVisible: false }], "no ring after a press");
   scrubber.onPointerMove(at(400));
   scrubber.onPointerUp(at(400));
   assert.deepEqual(log.splice(0), [
@@ -327,7 +335,17 @@ test("scrubber: drag, hover, cancel, keys", () => {
   key("ArrowRight");
   assert.equal(toggles, 2);
   assert.equal(prevented, 3, "M is not taken when nothing can be muted");
-  assert.deepEqual(log, [["commit", 25]]);
+  assert.deepEqual(log.splice(0), [["commit", 25]]);
+  key("ArrowRight", { shiftKey: true });
+  key("ArrowDown", { shiftKey: true });
+  assert.deepEqual(
+    log,
+    [
+      ["commit", 30],
+      ["commit", 10],
+    ],
+    "Shift + arrow goes as far as a page key",
+  );
 });
 
 const words = [0, 0.4, 1, 2.5].map((start) => ({ start }));
@@ -396,4 +414,30 @@ test("transcript: marks move with time, one tab stop, keys and presses seek", as
   await tick();
   transcript.show(5);
   assert.deepEqual(marks("data-active"), ["new"]);
+});
+
+test("transcript: a link, a button or a field inside a word keeps its click and its keys", async () => {
+  const seeks: number[] = [];
+  const transcript = createTranscript({ onSeek: (time) => seeks.push(time) });
+  const box = window.document.createElement("div") as unknown as HTMLElement;
+  box.innerHTML =
+    '<span data-word data-start="1">one <button id="note">note</button><input id="field"></span> <span data-word data-start="2"><b id="plain">two</b></span>';
+  window.document.body.append(box as never);
+  disposers.push(transcript.connect(box));
+  box.addEventListener("click", (event) => transcript.onClick(event));
+  box.addEventListener("keydown", (event) => transcript.onKeyDown(event));
+  const at = (id: string) => box.querySelector<HTMLElement>(`#${id}`)!;
+  const press = (id: string, key: string) => {
+    const event = new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+    at(id).dispatchEvent(event as never);
+    return event.defaultPrevented;
+  };
+  at("note").click();
+  assert.deepEqual([press("note", "Enter"), press("note", " "), press("field", "ArrowLeft"), press("field", " ")], [false, false, false, false]);
+  assert.deepEqual(seeks, []);
+  // From a button the arrows still go on through the words, and markup that is not a control is part of the word.
+  assert.equal(press("note", "ArrowRight"), true);
+  assert.equal(window.document.activeElement as unknown, at("plain").parentElement);
+  at("plain").click();
+  assert.deepEqual(seeks, [2]);
 });

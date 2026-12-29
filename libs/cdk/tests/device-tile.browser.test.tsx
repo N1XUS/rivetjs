@@ -11,7 +11,7 @@ afterEach(() => {
   host?.remove();
 });
 
-const TILE = `<div data-device-tile><div data-device-face><span data-device-level></span><button data-device-expand></button><span data-device-icon><i>i</i></span><span data-device-name>Coffee</span><span data-device-status>82 W</span><button data-device-power></button><button data-device-close></button><div data-device-panel><button class="chip"></button></div></div></div>`;
+const TILE = `<div data-device-tile><div data-device-face><span data-device-level></span><button data-device-expand></button><span data-device-icon><i data-device-icon-face>i</i></span><span data-device-name>Coffee</span><span data-device-status>82 W</span><button data-device-power></button><button data-device-close></button><div data-device-panel><button class="chip"></button></div></div></div>`;
 
 function mount(count = 4) {
   host = document.createElement("div");
@@ -88,6 +88,17 @@ describe("device tile", () => {
     expect(part(1, "panel").getAttribute("style") ?? "").toBe("");
   });
 
+  it("a tile that gives its turn away leaves nothing of the way on its panel", async () => {
+    const { part, toggle } = mount();
+    toggle(0, true);
+    await sleep(900);
+    toggle(0, false);
+    await sleep(60);
+    toggle(3, true);
+    expect(part(0, "panel").style.getPropertyValue("--device-tile-seen")).toBe("");
+    await sleep(900);
+  });
+
   it("Escape closes; the switch keeps the focus it has", async () => {
     const { roots, tiles, states, toggle, part } = mount();
     part(0, "power").focus();
@@ -124,5 +135,31 @@ describe("device tile", () => {
     part(0, "icon").firstElementChild!.getAnimations()[0]!.finish();
     tiles[0]!.refresh();
     expect(hops()).toBe(0);
+  });
+
+  it("takes pieces of an app along, and does without the ones that are not there", async () => {
+    const { roots, toggle, part } = mount(2);
+    for (const name of ["icon", "name", "power", "status", "level"]) part(1, name).remove();
+    const extra = document.createElement("b");
+    extra.setAttribute("data-device-extra", "");
+    extra.style.cssText = "position:absolute;right:10px;top:10px;width:20px;height:20px";
+    part(1, "face").append(extra);
+    // A tile in the details of another one keeps its own parts.
+    part(1, "panel").innerHTML = `<div data-device-tile><div data-device-face><i data-device-extra id="inner"></i></div></div>`;
+    const before = extra.getBoundingClientRect();
+    toggle(1, true);
+    const seen = extra.getBoundingClientRect();
+    expect(seen.left).toBeCloseTo(before.left, 0);
+    expect(seen.top).toBeCloseTo(before.top, 0);
+    expect(roots[1]!.querySelector<HTMLElement>("#inner")!.style.transform).toBe("");
+    await sleep(900);
+    expect(extra.style.transform).toBe("");
+    expect(extra.getBoundingClientRect().left).toBeGreaterThan(before.left - 1);
+    // Nothing to focus but what is there.
+    expect(document.activeElement).toBe(part(1, "close"));
+    part(1, "expand").remove();
+    toggle(1, false);
+    await sleep(900);
+    expect(part(1, "panel").offsetWidth).toBe(0);
   });
 });

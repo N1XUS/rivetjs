@@ -107,19 +107,28 @@ describe("springs", () => {
     expect(rests).toBe(0);
   });
 
-  it("is caught at the place of the next picture, where keyframes play on; what a script draws, where it is", () => {
+  it("is caught at the place of the next picture, where keyframes play on; what a script draws, where it is", async () => {
     const element = box();
-    let now = 1000;
+    const start = performance.now();
+    let now = start;
     const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
     try {
       const samples = [0, 10, 20, 30, 40, 50];
       const shown = springValue(0, { pose: (n) => [[element, { transform: `translateX(${n}px)` }]] });
       const drawn = springValue(0, { draw: () => {} });
       for (const value of [shown, drawn]) value.to(50, { samples });
-      now += 2000 / 60;
-      expect([shown.get(), drawn.get()].map(Math.round)).toEqual([30, 20]);
-      for (const value of [shown, drawn]) value.stop();
-      expect([shown.get(), drawn.get()].map(Math.round)).toEqual([30, 20]);
+      now = start + 2000 / 60;
+      expect(drawn.get()).toBeCloseTo(20, 0);
+      drawn.stop();
+      expect(drawn.get()).toBeCloseTo(20, 0);
+      // Keyframes begin with the next picture, however long that takes.
+      expect(shown.get()).toBe(0);
+      const [flight] = element.getAnimations();
+      await flight!.ready;
+      now = Number(flight!.startTime) + 2000 / 60;
+      expect(shown.get()).toBeCloseTo(30, 0);
+      shown.stop();
+      expect(shown.get()).toBeCloseTo(30, 0);
       expect(xOf(element)).toBeCloseTo(30, 0);
     } finally {
       clock.mockRestore();

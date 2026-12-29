@@ -19,7 +19,7 @@ function mount(options: Partial<EnergyFlowOptions> = {}, value = "24") {
   host.innerHTML = `<style>[data-energy-day]{position:relative;width:240px;height:70px;touch-action:pan-y}[data-energy-dot]{position:absolute;inset:0}path{stroke-dasharray:.01 16}</style>
 <div data-energy-flow><svg>${ENERGY_STREAMS.map((name) => `<g data-energy-stream="${name}"><path></path><path></path></g>`).join("")}</svg>
 <div data-energy-place="sun"><span data-energy-value></span></div><div data-energy-place="home"><span data-energy-value></span></div>
-<b data-energy-time></b><span data-energy-text></span><div data-energy-day><span data-energy-dot></span><input type="range" min="0" max="48" value="24"></div></div>`;
+<b data-energy-time></b><span data-energy-text></span><div data-energy-day><span data-energy-dot></span><input data-energy-input type="range" min="0" max="48" value="24"></div></div>`;
   document.body.append(host);
   const root = host.querySelector<HTMLElement>("[data-energy-flow]")!;
   const seen: (number | null)[] = [];
@@ -163,5 +163,129 @@ describe("energy flow", () => {
     const drift = find("stream=sunHome").children[1]!.getAnimations();
     expect(drift).toHaveLength(1);
     expect(drift[0]!.effect!.getComputedTiming().endTime).toBe(6300);
+  });
+
+  it("a place that comes later, or is made anew, gets its number and its store", async () => {
+    const { root, flow, settings, find } = mount();
+    const words = settings.words;
+    settings.words = (moment, flows, at) => {
+      const said = words(moment, flows, at);
+      return { ...said, store: "80%", values: { ...said.values, car: String(moment.car ?? 0) }, idle: new Set(moment.car ? [] : ["car"]) };
+    };
+    settings.moments = MOMENTS.map((moment) => ({ ...moment, car: moment.at < 12 * HOUR ? 2 : 0 }));
+    find("place=home").remove();
+    root
+      .querySelector("svg")!
+      .insertAdjacentHTML(
+        "afterend",
+        `<div data-energy-place="home"><span data-energy-value></span></div><div data-energy-place="car"><span data-energy-value></span><i data-energy-store></i></div>`,
+      );
+    flow.refresh();
+    await sleep(500);
+    expect(find("place=home").textContent).toBe("1.0");
+    expect(find("place=car").textContent).toBe("080%");
+    expect(find("place=car").hasAttribute("data-idle")).toBe(true);
+  });
+
+  it("works without any of its parts, and finds them when they come", async () => {
+    const { root, flow, settings, find } = mount();
+    detach!();
+    const pieces = [find("time"), find("text"), find("place=sun"), find("day")];
+    const places = pieces.map((piece) => piece.nextSibling);
+    for (const piece of pieces) piece.remove();
+    find("[data-energy-value]").remove();
+    const seen: string[] = [];
+    const next = attachEnergyFlow(root, { ...settings, onView: ({ words, at }) => void seen.push(`${at / HOUR} ${words.time}`) });
+    detach = () => next.destroy();
+    expect(next).not.toBe(flow);
+    next.look(6 * HOUR);
+    await sleep(1200);
+    expect(seen.at(-1)).toBe("6 6.0");
+    pieces.forEach((piece, i) => root.insertBefore(piece, places[i]?.isConnected ? places[i]! : null));
+    next.refresh();
+    await sleep(500);
+    expect([find("time").textContent, find("text").textContent]).toEqual(["6.0", "grid"]);
+    // The day that came later is under the finger again.
+    send(find("day"), "pointerdown", 60);
+    send(window, "pointermove", 70);
+    send(window, "pointermove", 140);
+    expect(find("time").textContent).toBe("13.0");
+    send(window, "pointerup", 140);
+  });
+
+  it("looks at a moment that somebody else sets, once, and tells nobody what they said themselves", async () => {
+    const { flow, seen, find, root } = mount();
+    flow.look(18 * HOUR);
+    await sleep(1200);
+    expect(find("time").textContent).toBe("18.0");
+    expect(root.hasAttribute("data-away")).toBe(true);
+    const count = seen.length;
+    flow.look(18 * HOUR);
+    await sleep(80);
+    expect(seen.length).toBe(count);
+    flow.look(null);
+    await sleep(1500);
+    expect(find("time").textContent).toBe("12.0");
+    expect(seen.at(-1)).toBe(null);
+  });
+
+  it("an app that sends back what it is told does not stop the time on its way", async () => {
+    let send: (at: number | null) => void = () => {};
+    const { flow, find } = mount({ onScrub: (at) => send(at) });
+    send = (at) => flow.look(at);
+    flow.look(18 * HOUR);
+    await sleep(1200);
+    expect(find("time").textContent).toBe("18.0");
+    flow.goNow();
+    await sleep(1500);
+    expect(find("time").textContent).toBe("12.0");
+  });
+});
+
+describe("energy flow, one thing in the middle of another", () => {
+  it("new data under a finger: the numbers change, the moment stays at the finger", async () => {
+    const { day, find, flow, settings } = mount();
+    send(day, "pointerdown", 120);
+    send(window, "pointermove", 110);
+    send(window, "pointermove", 80);
+    const at = find("time").textContent;
+    settings.moments = MOMENTS.map((moment) => ({ ...moment, home: 3 }));
+    settings.now = 12.5 * HOUR;
+    flow.refresh();
+    flow.look(20 * HOUR);
+    await sleep(600);
+    expect(find("time").textContent).toBe(at);
+    expect(find("place=home").textContent).toBe("3.0");
+    send(window, "pointermove", 70);
+    expect(Number(find("time").textContent)).toBeLessThan(Number(at));
+    send(window, "pointerup", 70);
+  });
+
+  it("new data on top of new data goes on from what is seen", async () => {
+    const { flow, settings, width } = mount();
+    const before = width("sunHome");
+    settings.moments = MOMENTS.map((moment) => ({ ...moment, home: 3 }));
+    flow.refresh();
+    await sleep(100);
+    const middle = width("sunHome");
+    settings.moments = MOMENTS;
+    flow.refresh();
+    expect(Math.abs(width("sunHome") - middle)).toBeLessThan(before);
+    await sleep(700);
+    expect(width("sunHome")).toBeCloseTo(before, 1);
+  });
+
+  it("taken away under a finger it stops: no drift, no more words", async () => {
+    const { day, find, flow, root } = mount();
+    send(day, "pointerdown", 120);
+    send(window, "pointermove", 110);
+    send(window, "pointermove", 80);
+    const at = find("time").textContent;
+    flow.destroy();
+    send(window, "pointermove", 40);
+    send(window, "pointerup", 40);
+    await sleep(200);
+    expect(find("time").textContent).toBe(at);
+    expect([...root.querySelectorAll("path")].flatMap((path) => path.getAnimations())).toHaveLength(0);
   });
 });

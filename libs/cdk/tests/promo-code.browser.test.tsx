@@ -322,6 +322,133 @@ describe("amounts", () => {
   });
 });
 
+describe("a code that nobody typed", () => {
+  it("is asked about from the closed pill, once, and leaves the focus where it is", async () => {
+    const { asked, onApply } = question();
+    const { promo, input, answers } = mount({ onApply });
+    const chip = host!.querySelector<HTMLElement>("form > button")!;
+    chip.focus();
+    promo.apply("spring 10");
+    promo.apply("other");
+    promo.apply();
+    expect(asked.map(({ code }) => code)).toEqual(["SPRING10"]);
+    expect([promo.state, input.value]).toEqual(["checking", "SPRING10"]);
+    asked[0]!.answer({ status: "refused", reason: "Not today" });
+    await sleep(420);
+    expect(promo.state).toBe("editing");
+    expect(document.activeElement).toBe(chip);
+    promo.apply("ten");
+    expect(asked[1]!.code).toBe("TEN");
+    asked[1]!.answer(TEN);
+    await sleep(420);
+    expect(promo.state).toBe("accepted");
+    expect(answers.at(-1)).toEqual(["TEN", TEN]);
+  });
+
+  it("takes the place of an accepted one, which stays when no answer came", async () => {
+    const { asked, onApply } = question();
+    const { root, promo, input, get, row, removed } = mount({ onApply });
+    promo.show("TEN", TEN);
+    await sleep(300);
+    promo.apply("TEN");
+    expect(asked.length).toBe(0);
+    promo.apply("twenty");
+    expect(promo.state).toBe("checking");
+    asked[0]!.fail(new Error("offline"));
+    await sleep(420);
+    expect([promo.state, input.value, root.dataset.note, row.hidden]).toEqual(["accepted", "TEN", "failed", false]);
+    promo.apply("twenty");
+    asked[1]!.answer({ status: "accepted", amount: 2000 });
+    await sleep(1200);
+    expect([get("name").textContent, get("off").textContent, get("text").textContent]).toEqual(["TWENTY", "−€20.00", "TWENTY"]);
+    expect(removed).toEqual([]);
+  });
+
+  it("does nothing while it is disabled, and what the app says is still shown", () => {
+    let asked = 0;
+    const { promo } = mount({ onApply: () => (asked++, TEN), isDisabled: true });
+    promo.apply("ten");
+    promo.open();
+    expect([promo.state, asked]).toEqual(["idle", 0]);
+    promo.show("TEN", TEN);
+    promo.remove();
+    expect(promo.state).toBe("accepted");
+  });
+});
+
+describe("parts", () => {
+  const options = {
+    onApply: () => TEN,
+    checkingText: "",
+    acceptedText: (code: string) => `${code} accepted`,
+    removedText: "",
+    failedText: () => "",
+    removeFailedText: () => "",
+  };
+  it("may all be missing", async () => {
+    host = document.createElement("div");
+    host.innerHTML = `<div data-promo-code data-state="idle"><p data-promo-discount hidden><b data-promo-name></b></p><i role="status" data-promo-status></i></div>`;
+    document.body.append(host);
+    const root = host.firstElementChild as HTMLElement;
+    const promo = attachPromoCode(root, { ...options, isSilent: true });
+    detach = () => promo.destroy();
+    promo.apply("ten");
+    expect(promo.state).toBe("accepted");
+    await sleep(200);
+    expect(root.textContent).toBe("TENTEN accepted");
+    promo.open();
+    promo.remove();
+    expect(promo.state).toBe("idle");
+  });
+
+  it("are found when they come later", async () => {
+    const { promo, root, get } = mount({ onApply: () => ({ status: "refused", reason: "Over" }) });
+    get("note").remove();
+    get("apply").remove();
+    const note = document.createElement("p");
+    note.dataset.promoNote = "";
+    root.append(note);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.promoApply = "";
+    get("end").append(button);
+    get<HTMLInputElement>("input").focus();
+    get<HTMLInputElement>("input").value = "old";
+    button.click();
+    expect(root.dataset.note).toBe("refused");
+    await sleep(700);
+    expect(note.textContent).toBe("Over");
+    expect(promo.state).toBe("editing");
+  });
+
+  it("give way to a handler of the app that said no", () => {
+    let asked = 0;
+    const { get, input, promo } = mount({ onApply: () => (asked++, TEN) });
+    type(input, "ten");
+    get("apply").addEventListener("click", (event) => event.preventDefault(), { once: true });
+    get("apply").click();
+    input.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
+    key(input, "Enter");
+    expect([asked, promo.state]).toEqual([0, "editing"]);
+    get("apply").click();
+    expect(asked).toBe(1);
+  });
+
+  it("tells the app why, and measures the button at the end", async () => {
+    const notes: unknown[] = [];
+    const { input, get } = mount({ onApply: () => ({ status: "waiting", reason: "€10 more" }), onNote: (kind, reason) => void notes.push([kind, reason]) });
+    get("apply").style.width = "96px";
+    type(input, "ten");
+    expect(get("pill").style.getPropertyValue("--promo-code-end")).toBe("96px");
+    key(input, "Enter");
+    type(input, "tens");
+    expect(notes).toEqual([
+      ["waiting", "€10 more"],
+      [null, ""],
+    ]);
+  });
+});
+
 describe("an app that was faster than the code", () => {
   it("shows an answer that was there before it", () => {
     const { promo, input, note } = mount({ answer: TEN });

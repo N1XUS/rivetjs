@@ -1,5 +1,5 @@
 // `@rivetjs/cdk/radial-dial`: a round dial that turns like a knob. Behaviour only; `@rivetjs/ui/radial-dial` adds the look.
-export { attachRadialDial, type RadialDialController, type RadialDialOptions } from "./attach.ts";
+export { attachRadialDial } from "./attach.ts";
 export {
   dialAngle,
   dialDigits,
@@ -16,3 +16,4 @@ export {
   type DialMark,
   type DialRange,
 } from "./scale.ts";
+export type { RadialDialController, RadialDialOptions } from "./types.ts";

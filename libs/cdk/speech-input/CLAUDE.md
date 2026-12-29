@@ -4,7 +4,19 @@
 
 `@rivetjs/cdk/speech-input`: dictation steps, from a press to text. Styled layer: `libs/ui/src/components/speech-input`. Docs: `apps/cdk-docs/content/foundations/speech-input.md`. Spec: `docs/design/specs/2026-12-23-voice-components-design.md`.
 
-`speech.ts` = everything (event-time code that reads `window` / `document`; in a `.tsx` file the compiler rejects that, RV2001); `index.tsx` re-exports it.
+## Files
+
+| File            | What                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| `index.tsx`     | exports only. The rest is `.ts`: event-time code that reads `window` and `document` (RV2001 in a `.tsx` file) |
+| `types.ts`      | props, status, what is open while a dictation runs                                                            |
+| `state.ts`      | `createSpeechState`, status, level, going to the next step                                                    |
+| `recording.ts`  | the way from start to text: start, finish, transcribe, cancel, retry. Start here                              |
+| `input.ts`      | opens the stream, records it, closes everything                                                               |
+| `clock.ts`      | seconds, countdown, silence, the limit                                                                        |
+| `hold.ts`       | records while a button is down                                                                                |
+| `events.ts`     | press, keys, shortcut → what to do                                                                            |
+| `focus-part.ts` | moves the focus between the buttons                                                                           |
 
 ## API
 

@@ -22,6 +22,8 @@ RAC `Switch`, `SwitchField` + `SwitchButton`: visually hidden `<input type=check
 - live props (P5), resume: `Switch` renders `SwitchButton` by a direct call (see `checkbox/` — component spread of a forwarding props object re-created the region on a resumed page); state / aria creation under `untrack`
 - SwitchField server slot probe (CDK-PINS 2026-10-12): `probeSlots(values, () => rp.children())` before rendering (as CheckboxField): the input renders before its `Text slot="description"`, so the server input names the description id the client render links; inside another field's probe `SwitchField` returns `null`. Its children render twice on the server — unmeasured; follow-up: measure (ssr-bench / micro, CheckboxField has the same pattern) before changing (CDK-PINS review 2026-10-12 #5).
 
+- `drag.ts` `attachSwitchDrag(label, { parts, isSelected, onChange })` (2026-12-26): pull / flick the thumb; `--switch-at`, `data-at`, `data-dragging` on the track while pulled; let go, `data-released` and a spring on the same `--switch-at` (speed of the finger, drawn per frame; what swings past the end squeezes the thumb by `transform`) until it rests. One number on purpose: place and colour as two animations came apart by a picture in Safari. A native `change` on the way gives the place back to the stylesheet (`land`). ui loads it on the first press (`switch-drag.ts`). Tests `tests/radio-motion.browser.test.tsx`.
+
 ## Commands
 - `npx vitest run --project cdk-browser libs/cdk/tests/switch.browser.test.tsx`
 

@@ -204,3 +204,40 @@ test("approval: follow moves focus only when it was inside, and speaks a result 
   assert.deepEqual(spoken, ["answered"]);
   dispose();
 });
+
+test("approval: approve hands over its detail, undo asks again, a refused undo keeps the answer", async () => {
+  const seen: unknown[] = [];
+  let refuses = true;
+  const { value: flow, dispose } = make({
+    onApprove: (detail) => void seen.push(detail),
+    onUndo: (status) => (seen.push(status), refuses ? Promise.reject(new Error("too late")) : undefined),
+  });
+  flow.approve("always");
+  assert.equal(flow.status(), "approved");
+  assert.equal(flow.actionDetail(), "always");
+  flow.undo();
+  await wait();
+  assert.equal(flow.status(), "approved");
+  assert.match(String(flow.error()), /too late/);
+  refuses = false;
+  flow.undo();
+  assert.equal(flow.status(), "pending");
+  assert.equal(flow.error(), undefined);
+  flow.undo();
+  assert.deepEqual(seen, ["always", "approved", "approved"], "nothing to take back while it asks");
+  dispose();
+});
+
+test("approval: retry runs the action that failed, with the same detail", async () => {
+  const seen: unknown[] = [];
+  const { value: flow, dispose } = make({ onApprove: (detail) => (seen.push(detail), seen.length === 1 ? Promise.reject(new Error("offline")) : undefined) });
+  flow.retry();
+  assert.deepEqual(seen, [], "nothing was tried yet");
+  flow.approve("once");
+  await wait();
+  assert.equal(flow.status(), "pending");
+  flow.retry();
+  assert.equal(flow.status(), "approved");
+  assert.deepEqual(seen, ["once", "once"]);
+  dispose();
+});

@@ -14,12 +14,22 @@ afterEach(() => {
   host?.remove();
 });
 
-function mount({ count = 60, columns = 4, selected = [] as string[], dir = "ltr", isFixed = false, options = {} as Partial<SelectGridOptions> } = {}) {
+function mount({
+  count = 60,
+  columns = 4,
+  selected = [] as string[],
+  dir = "ltr",
+  isFixed = false,
+  options = {} as Partial<SelectGridOptions>,
+  headings = [] as number[],
+  disabled = [] as number[],
+} = {}) {
   host = document.createElement("div");
   host.dir = dir;
   host.innerHTML = `<style>${CSS}</style><div class="scroll"><div data-select-grid style="--select-grid-columns:${columns}">${Array.from(
     { length: count },
-    (_, i) => `<button data-select-item data-key="${i}">${i}</button>`,
+    (_, i) =>
+      `${headings.includes(i) ? '<h3 data-select-heading style="grid-column:1/-1;margin:0;height:30px">Month</h3>' : ""}<button data-select-item data-key="${i}"${disabled.includes(i) ? " disabled" : ""}>${i}</button>`,
   ).join("")}</div></div>`;
   document.body.append(host);
   const grid = host.querySelector<HTMLElement>("[data-select-grid]")!;
@@ -44,7 +54,7 @@ function mount({ count = 60, columns = 4, selected = [] as string[], dir = "ltr"
   });
   grid.addEventListener("click", (event) => {
     const item = (event.target as Element).closest<HTMLElement>("[data-select-item]");
-    if (item) control.toggle(item);
+    if (item) control.activate(item);
   });
   grid.addEventListener("keydown", control.key);
   grid.addEventListener("focusin", control.focus);
@@ -104,6 +114,32 @@ describe("select grid", () => {
     send(window, "pointermove", at(5));
     send(window, "pointerup", at(5));
     expect(keys()).toEqual([6]);
+  });
+
+  it("survives an app that takes the grid away while the finger is on it", () => {
+    const errors: string[] = [];
+    const note = (event: ErrorEvent): void => {
+      event.preventDefault();
+      errors.push(event.message);
+    };
+    window.addEventListener("error", note);
+    let changes = 0;
+    const view = mount({
+      options: {
+        onSelectionChange() {
+          if (++changes === 2) view.control.destroy();
+        },
+      },
+    });
+    const { grid, items, at } = view;
+    send(items[1]!, "pointerdown", at(1), { pointerType: "mouse" });
+    send(grid, "pointermove", at(2), { pointerType: "mouse" });
+    send(grid, "pointermove", at(3), { pointerType: "mouse" });
+    send(grid, "pointerup", at(3), { pointerType: "mouse" });
+    window.removeEventListener("error", note);
+    expect(changes).toBe(2);
+    expect(errors.join()).toBe("");
+    expect(grid.hasAttribute("data-selecting")).toBe(false);
   });
 
   it("starts in any direction with a mouse", () => {
@@ -206,6 +242,11 @@ describe("select grid", () => {
     expect(keys()).toEqual([2, 3, 4, 5, 9]);
     key("ArrowDown", { shiftKey: true });
     expect(keys()).toEqual([5, 6, 9]);
+    // Escape ends the range too: the next Shift + arrow starts a new one.
+    key("Escape", { shiftKey: true });
+    expect(keys()).toEqual([]);
+    key("ArrowRight", { shiftKey: true });
+    expect(keys()).toEqual([6, 7]);
     key("End");
     expect(document.activeElement).toBe(items[9]);
     items[7]!.focus();
@@ -231,6 +272,124 @@ describe("select grid", () => {
     grid.append(items[5]!.cloneNode(true));
     await Promise.resolve();
     expect([...grid.querySelectorAll<HTMLElement>("[data-select-item]")].filter((item) => item.tabIndex === 0)).toEqual([items[0]]);
+  });
+
+  it("opens an item with a tap until something is selected, and selects with a hold", async () => {
+    const opened: string[] = [];
+    const { items, at, keys } = mount({ options: { onAction: (id) => opened.push(id) } });
+    const click = (i: number, detail = 1) => items[i]!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail }));
+    click(2);
+    expect([opened, keys()]).toEqual([["2"], []]);
+    send(items[1]!, "pointerdown", at(1));
+    await sleep(340);
+    send(window, "pointerup", at(1));
+    // The click after the hold is neither.
+    click(1);
+    expect([opened, keys()]).toEqual([["2"], [1]]);
+    click(3);
+    expect([opened, keys()]).toEqual([["2"], [1, 3]]);
+    click(1);
+    click(3);
+    click(3);
+    expect([opened, keys()]).toEqual([["2", "3"], []]);
+  });
+
+  it("opens with Enter and selects with Space when there is something to open", () => {
+    const opened: string[] = [];
+    const { items, keys } = mount({ options: { onAction: (id) => opened.push(id) } });
+    const press = (name: string) => {
+      const down = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(down);
+      // What the browser does with a button.
+      if (!down.defaultPrevented && (name === "Enter" || name === " "))
+        document.activeElement!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 0 }));
+    };
+    items[4]!.focus();
+    press(" ");
+    expect([opened, keys()]).toEqual([[], [4]]);
+    press("Enter");
+    expect([opened, keys()]).toEqual([["4"], [4]]);
+    press(" ");
+    press("ArrowRight");
+    press("Enter");
+    expect([opened, keys()]).toEqual([["4", "5"], []]);
+    // A click of a screen reader is a tap.
+    items[6]!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 0 }));
+    expect(opened).toEqual(["4", "5", "6"]);
+  });
+
+  it("goes up and down over a heading to the picture that stands there", () => {
+    // Row 1: 0 1 2 3, row 2: 4 5, heading, row 3: 6 7 8 9, row 4: 10 11 (disabled).
+    const { items } = mount({ count: 12, headings: [0, 6], disabled: [11] });
+    const at = () => items.indexOf(document.activeElement as HTMLElement);
+    items[1]!.focus();
+    const way = ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp", "ArrowUp", "ArrowUp"].map((name) => (key(name), at()));
+    expect(way).toEqual([5, 7, 10, 10, 6, 4, 0]);
+    items[3]!.focus();
+    key("ArrowDown");
+    expect(at()).toBe(5);
+  });
+
+  it("takes headings and pictures that cannot be selected along when the columns change", async () => {
+    const { grid } = mount({ count: 12, headings: [0, 6], disabled: [2] });
+    const all = [...grid.children] as HTMLElement[];
+    const places = () => all.map((each) => each.getBoundingClientRect().top);
+    const before = places();
+    grid.style.setProperty("--select-grid-columns", "3");
+    await Promise.resolve();
+    const heading = all[7]!;
+    expect(heading.dataset.selectHeading).toBe("");
+    expect(heading.getAnimations()).toHaveLength(1);
+    expect(all[3]!.getAnimations()).toHaveLength(1);
+    // Still where they were.
+    places().forEach((top, i) => expect(Math.abs(top - before[i]!)).toBeLessThan(3));
+  });
+
+  it("begins a new range after a click and after a key without Shift", () => {
+    const { items, keys } = mount({ count: 12 });
+    items[1]!.focus();
+    key("ArrowRight", { shiftKey: true });
+    key("ArrowRight", { shiftKey: true });
+    expect(keys()).toEqual([1, 2, 3]);
+    key("ArrowRight");
+    key("ArrowRight");
+    key("ArrowRight", { shiftKey: true });
+    expect(keys()).toEqual([1, 2, 3, 5, 6]);
+    items[9]!.focus();
+    items[9]!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+    key("ArrowRight", { shiftKey: true });
+    expect(keys()).toEqual([1, 2, 3, 5, 6, 9, 10]);
+  });
+
+  it("changes the columns with the wheel of a trackpad pinch, after enough of it in one direction", () => {
+    const { grid, state } = mount({ columns: 4 });
+    const roll = (deltaY: number, ctrlKey = true) => {
+      const event = new WheelEvent("wheel", { deltaY, ctrlKey, bubbles: true, cancelable: true, clientX: 50, clientY: 50 });
+      grid.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(roll(100, false)).toBe(false);
+    expect(state.columns).toBe(4);
+    expect(roll(20)).toBe(true);
+    // Back again: it starts from nothing.
+    roll(-20);
+    expect(state.columns).toBe(4);
+    roll(-20);
+    expect(state.columns).toBe(3);
+    roll(30);
+    expect(state.columns).toBe(4);
+  });
+
+  it("listens to nothing any more once it is destroyed", async () => {
+    const { control, items, at, keys, state, grid } = mount();
+    control.destroy();
+    send(items[1]!, "pointerdown", at(1));
+    await sleep(340);
+    send(window, "pointermove", at(3));
+    send(window, "pointerup", at(3));
+    grid.dispatchEvent(new WheelEvent("wheel", { deltaY: 90, ctrlKey: true, bubbles: true, cancelable: true }));
+    expect(keys()).toEqual([]);
+    expect(state.columns).toBe(4);
   });
 
   it("mirrors the arrows in right-to-left, and does nothing when disabled", async () => {

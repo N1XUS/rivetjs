@@ -6,12 +6,19 @@
 
 ## Files
 
-| File | What |
-| --- | --- |
-| `index.tsx` | Re-exports only. The rest is `.ts`: event-time code that reads browser globals, which the compiler rejects in a component module (RV2001). |
-| `player.ts` | `createAudioPlayer(options)`, `AudioPlayerContext`: status, buffering, position, speed, mute, errors + retry, exclusivity, Media Session. |
-| `scrub.ts` | `createScrubber` (pointer + keyboard on a track), `timeForKey`, `timeAtPoint`, `ARROW_SECONDS`. |
-| `transcript.ts` | `activeWordAt` (binary search), `followWords` (marks + own-box scrolling), `createTranscript` (one tab stop, arrow keys, press seeks). |
+| File                                | What                                                                                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.tsx`                         | exports only. The rest is `.ts`: event-time code that reads browser globals, which the compiler rejects in a component module (RV2001) |
+| `player.ts`                         | `createAudioPlayer(options)`: puts the pieces below together. Start here                                                               |
+| `types.ts`, `context.ts`            | what an app passes and gets; `AudioPlayerContext`                                                                                      |
+| `playback.ts`                       | what one player knows: status, failure, one player at a time                                                                           |
+| `start.ts`                          | play from a press, retry                                                                                                               |
+| `connect.ts`, `audio-events.ts`     | takes an `<audio>` in and lets it go; what each of its events means                                                                    |
+| `buffering.ts`, `position.ts`       | the waiting mark; the position per frame and `--audio-progress`                                                                        |
+| `media-controls.ts`                 | Media Session: lock screen and media keys                                                                                              |
+| `scrub.ts`, `scrub-time.ts`         | `createScrubber` (pointer and keyboard on a track); point or key → time, `ARROW_SECONDS`                                               |
+| `transcript.ts`, `word-keys.ts`     | `createTranscript`: one tab stop, a press seeks; the arrow keys                                                                        |
+| `follow-words.ts`, `active-word.ts` | `followWords`: marks and scrolling of its own box; `activeWordAt`, a binary search                                                     |
 
 Tests: `libs/cdk/tests/audio-player.test.ts` on `libs/cdk/tests/fake-audio.ts` (media element with a clock the test turns; ui tests reuse it).
 
@@ -29,4 +36,7 @@ Tests: `libs/cdk/tests/audio-player.test.ts` on `libs/cdk/tests/fake-audio.ts` (
 - Recordings can report `Infinity` as length: the `duration` option covers them.
 - A frame is requested only while playing. Leaving the page pauses the sound and gives Media Session back.
 - Arrow keys move 5 s, 1 s when the recording is under 30 s. Page keys 10 %. Right-to-left swaps Left / Right.
+- A button, link or field inside the track or inside a word keeps its press and its keys (`scrub.ts`, `transcript.ts`, `word-keys.ts`).
+- A press on the track focuses its slider for the arrow keys, without a ring (`focusVisible: false`: Safari draws one after a touch).
+- `followWords` reads its words again when words come, go or get another `data-start`.
 - Only the focused word carries `role="button"`: hundreds of buttons would break reading by line.

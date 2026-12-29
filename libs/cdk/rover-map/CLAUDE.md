@@ -6,8 +6,17 @@
 
 ## Files
 
-- `path.ts` pure: `roverPath` (A* on squares of 4 units + string pulling between parts, lanes inside them), `roverAt(path, distance)`, `roverArea`. For estimates, demos, tests; a real robot reports its track.
-- `scene.ts` `createRoverScene(plan, read)` → `{ step, under, over }` for `attachHomeMap`; `ROVER_WIDTH`, `ROVER_SIZE` (server SVG of ui uses both).
+| File                            | What                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `scene.ts`                      | `createRoverScene(plan, read)` → `{ step, under, over }` for `attachHomeMap`. Start here                               |
+| `robot.ts`                      | what a robot reported, and where it is drawn                                                                           |
+| `glide.ts`                      | the way between two reports                                                                                            |
+| `draw-ground.ts`                | picks, track, dock; `ROVER_WIDTH`                                                                                      |
+| `draw-robot.ts`                 | the robot; `ROVER_SIZE` (server SVG of ui uses both)                                                                   |
+| `path.ts`                       | pure: `roverPath`, `roverAt(path, distance)`, `roverArea`. For estimates, demos, tests; a real robot reports its track |
+| `grid.ts`, `ways.ts`, `heap.ts` | squares of 4 units that are free; A* on them + string pulling between parts                                            |
+| `lanes.ts`                      | lanes inside a room or a zone                                                                                          |
+| `track.ts`                      | `RoverPoint`, lengths along a track, `goesOn`                                                                          |
 
 ## Invariants
 

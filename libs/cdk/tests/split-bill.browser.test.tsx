@@ -22,7 +22,7 @@ function mount(options: Partial<SplitBillOptions> = {}, first?: SplitBillValue, 
   host.dir = dir;
   host.innerHTML = `<div data-split-bill style="width:412px"><b data-split-total>86.40</b>
 <div data-split-bar style="position:relative;height:90px;container-type:inline-size;direction:ltr">
-${PEOPLE.map((id) => `<div data-split-part="${id}" style="position:absolute;inset:0;overflow:hidden;border-radius:18px;transform-origin:100% 50%"><i style="position:absolute;inset:0;border-radius:18px;background:teal"></i></div><i data-split-photo="${id}" style="position:absolute;left:0;top:50%;width:44px;height:44px"></i>`).join("")}
+${PEOPLE.map((id) => `<div data-split-part="${id}" style="position:absolute;inset:0;overflow:hidden;border-radius:18px;transform-origin:100% 50%"><i data-split-fill style="position:absolute;inset:0;border-radius:18px;background:teal"></i></div><i data-split-photo="${id}" style="position:absolute;left:0;top:50%;width:44px;height:44px"></i>`).join("")}
 ${PEOPLE.slice(1)
   .map((id) => `<div data-split-handle="${id}" role="slider" tabindex="0" style="position:absolute;left:0;top:0;bottom:0;width:44px"></div>`)
   .join("")}</div>
@@ -32,14 +32,16 @@ ${PEOPLE.map((id) => `<button data-split-person="${id}" aria-pressed="true"><spa
   const live: SplitBillValue[] = [];
   const done: SplitBillValue[] = [];
   const refused: string[] = [];
-  const state = { total: 8640 };
+  const state = { total: 8640, people: PEOPLE };
   const split = attachSplitBill(
     root,
     {
       get total() {
         return state.total;
       },
-      people: PEOPLE,
+      get people() {
+        return state.people;
+      },
       format: (amount) => (amount / 100).toFixed(2),
       handleLabel: (a, b) => `Between ${a} and ${b}`,
       handleText: (a, x, b, y) => `${a} ${x}, ${b} ${y}`,
@@ -70,6 +72,38 @@ ${PEOPLE.map((id) => `<button data-split-person="${id}" aria-pressed="true"><spa
 const key = (target: Element, name: string) => target.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
 
 describe("split bill", () => {
+  it("a held line stays with its two people when somebody before them goes", async () => {
+    const { split, state, drag, of } = mount();
+    await drag("kai", 30);
+    state.people = PEOPLE.filter((id) => id !== "you");
+    for (const name of ["part", "person"]) of(name, "you").remove();
+    of("handle", "mia").remove();
+    split.refresh();
+    const { mia } = split.value as Record<string, number>;
+    send(window, "pointermove", 240);
+    send(window, "pointermove", 260);
+    const value = split.value as Record<string, number>;
+    expect(value["mia"]).toBe(mia);
+    expect(value["noor"]!).toBeGreaterThan(value["kai"]!);
+    expect(Object.values(value).reduce((all, one) => all + one, 0)).toBe(8640);
+    send(window, "pointerup", 260);
+  });
+
+  it("stands still when the sum becomes nothing under the finger", async () => {
+    const { split, state, root, drag } = mount();
+    await drag("mia", 30);
+    state.total = 0;
+    split.refresh();
+    send(window, "pointermove", 260);
+    send(window, "pointerup", 260);
+    await sleep(700);
+    expect(root.innerHTML).not.toContain("NaN");
+    state.total = 8640;
+    split.refresh();
+    await sleep(700);
+    expect(Object.values(split.value as Record<string, number>).reduce((all, one) => all + one, 0)).toBe(8640);
+  });
+
   it("moves the line with the finger, and only the two beside it pay differently", async () => {
     const { split, live, done, middle, drag, text, of } = mount();
     const start = middle("mia");
@@ -171,6 +205,86 @@ describe("split bill", () => {
     await sleep(60);
     // (160 - 12) / 4 - 14 of 44.
     expect(of("photo", "mia").style.transform).toMatch(/scale\(0\.5\d*\)$/);
+  });
+
+  it("moves the color, whatever else stands in a part", async () => {
+    const { split, root, of } = mount();
+    split.destroy();
+    of("part", "mia").insertAdjacentHTML("afterbegin", "<em>Paid</em>");
+    const again = attachSplitBill(root, { total: 8640, people: PEOPLE, format: String, handleLabel: () => "", handleText: () => "" });
+    detach = () => again.destroy();
+    again.even();
+    await sleep(900);
+    expect(root.querySelector("em")!.style.transform).toBe("");
+    expect(of("part", "mia").querySelector<HTMLElement>("[data-split-fill]")!.style.transform).toContain("translateX");
+  });
+
+  it("gives one person an amount, and the others share the rest as before", async () => {
+    const { split, live, done } = mount({}, { you: 4320, mia: 2160, noor: 2160 });
+    split.setAmount("mia", 2640);
+    expect(split.value).toEqual({ you: 4000, mia: 2640, noor: 2000 });
+    expect([live.length, done.length]).toEqual([1, 1]);
+    split.setAmount("kai", 640);
+    expect(split.value.kai).toBe(640);
+    expect(sum(split.value)).toBe(8640);
+    split.setAmount("you", 99999);
+    expect(split.value).toEqual({ you: 8640, mia: 0, noor: 0, kai: 0 });
+    split.setAmount("you", 8637);
+    expect(split.value).toEqual({ you: 8637, mia: 1, noor: 1, kai: 1 });
+    split.setAmount("nobody", 5);
+    split.setAmount("you", NaN);
+    expect(split.value.you).toBe(8637);
+  });
+
+  it("lets people come and go while it runs", async () => {
+    const { split, root, state, of, drag, live } = mount({}, { you: 4320, mia: 2160, noor: 2160 });
+    for (const part of ["part", "photo", "handle", "person"]) of(part, "kai").remove();
+    state.people = ["you", "mia", "noor"];
+    split.refresh();
+    expect(split.value).toEqual({ you: 4320, mia: 2160, noor: 2160 });
+    expect(live).toHaveLength(0);
+    // The one who paid the most is taken away: the others pay it as they shared the rest.
+    for (const part of ["part", "photo", "person"]) of(part, "you").remove();
+    state.people = ["mia", "noor"];
+    split.refresh();
+    expect(split.value).toEqual({ mia: 4320, noor: 4320 });
+    expect(of("handle", "mia").inert).toBe(true);
+    root
+      .querySelector("[data-split-bar]")!
+      .insertAdjacentHTML(
+        "beforeend",
+        `<div data-split-part="ada"><i data-split-fill></i></div><i data-split-photo="ada"></i><div data-split-handle="ada" style="position:absolute;left:0;width:44px;height:90px"></div>`,
+      );
+    root.insertAdjacentHTML("beforeend", `<button data-split-person="ada"><span data-split-amount style="display:inline-block">0.00</span></button>`);
+    state.people = ["mia", "noor", "ada"];
+    split.refresh();
+    expect([of("person", "ada").getAttribute("aria-pressed"), of("handle", "ada").inert]).toEqual(["false", true]);
+    of("person", "ada").click();
+    await sleep(900);
+    expect(split.value).toEqual({ mia: 2880, noor: 2880, ada: 2880 });
+    expect(of("person", "ada").textContent).toContain("28.80");
+    await drag("ada", 30);
+    send(window, "pointerup", 233);
+    expect(split.value.noor).toBeGreaterThan(2880);
+  });
+
+  it("does without a bar, a list or a total", () => {
+    const { split, root } = mount();
+    split.destroy();
+    const only = (keep: string) => {
+      const part = document.createElement("div");
+      part.append(...[...root.querySelectorAll(keep)].map((element) => element.cloneNode(true)));
+      const alone = attachSplitBill(part, { total: 900, people: PEOPLE, format: String, handleLabel: () => "", handleText: () => "" });
+      alone.toggle("kai");
+      alone.even();
+      alone.refresh();
+      expect(alone.value).toEqual({ you: 300, mia: 300, noor: 300 });
+      alone.destroy();
+    };
+    only("[data-split-person]");
+    only("[data-split-bar]");
+    only("nothing");
+    detach = undefined;
   });
 
   it("writes places a server can write too", () => {

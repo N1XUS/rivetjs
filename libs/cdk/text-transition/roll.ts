@@ -1,7 +1,7 @@
 // `rollNumber`: every digit is a wheel on a spring. A new value only moves the target of each wheel, so a number that changes
 // again while it turns keeps its speed.
 // - A column belongs to a place (units, tens, first decimal …), not to a position in the string: 999 → 1,000 adds a column and
-//   a separator on the left, the others turn on.
+//   a separator on the left, the others turn on. In a text of several numbers ("1 h 59 min") every number has its own places.
 // - `motion: "step"` goes straight to the next digit: its wheel has only the rows it has shown, not the ten digits.
 // - `delay` and `stagger` let the changed digits start one after the other, and one number after another.
 // - In a font whose digits are not equally wide, a place travels to the width of its new digit instead of taking it at once.
@@ -148,12 +148,32 @@ interface Glyph {
   key: string;
 }
 
+/** Between two digits it says that they belong to two numbers: "1 h 59 min", "12/20", "9:59". */
+const DIVIDES = /[\p{L}/:]/u;
+
 /** The characters of a formatted number, each with the place it stands for. */
 function glyphsOf(text: string, decimal: string, isFromStart: boolean): Glyph[] {
   const chars = [...text];
   const isDigit = chars.map((char) => DIGIT.test(char));
   const first = isDigit.indexOf(true);
   const end = isDigit.lastIndexOf(true);
+  if (!isFromStart && first >= 0) {
+    // Several numbers: each has places of its own, counted from the last number on, so the words between them stand still.
+    const starts = [0];
+    let hasWord = false;
+    for (let i = first; i <= end; i++) {
+      if (DIVIDES.test(chars[i]!)) hasWord = true;
+      else if (isDigit[i] && hasWord) {
+        starts.push(i);
+        hasWord = false;
+      }
+    }
+    if (starts.length > 1)
+      return starts.flatMap((start, n) =>
+        // The last number is named as if it stood alone: "59 min" turns on when "1 h" comes before it.
+        glyphsOf(chars.slice(start, starts[n + 1]).join(""), decimal, false).map((glyph) => ({ ...glyph, key: `${starts.length - 1 - n || ""}${glyph.key}` })),
+      );
+  }
   if (first < 0) return chars.map((char, i) => ({ text: char, key: `p${chars.length - i}${char}` }));
   const point = chars.lastIndexOf(decimal, end);
   const comma = point > first ? point : end + 1;

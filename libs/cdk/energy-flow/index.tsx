@@ -1,22 +1,7 @@
-// `@rivetjs/cdk/energy-flow`: where the power of a home goes, at any moment of a day. Behaviour and the drawing as plain data;
-// `@rivetjs/ui/energy-flow` adds the look.
-export { attachEnergyFlow, energyDotPlace, type EnergyFlowController, type EnergyFlowOptions, type EnergyWords } from "./attach.ts";
-export {
-  ENERGY_DAY,
-  ENERGY_STREAMS,
-  energyAt,
-  energyDay,
-  energyFlows,
-  energyGrid,
-  energyLayout,
-  energyMix,
-  energyPlaces,
-  energyRibbons,
-  type EnergyDay,
-  type EnergyFlows,
-  type EnergyLayout,
-  type EnergyMoment,
-  type EnergyPlace,
-  type EnergyRibbon,
-  type EnergyStream,
-} from "./picture.ts";
+export { attachEnergyFlow } from "./attach.ts";
+export { ENERGY_DAY, energyDay, energyDotPlace, type EnergyDay } from "./day.ts";
+export { ENERGY_STREAMS, energyFlows, energyGrid, type EnergyFlows, type EnergyStream } from "./flows.ts";
+export { energyLayout, type EnergyLayout } from "./layout.ts";
+export { energyAt, energyMix, energyPlaces, type EnergyMoment, type EnergyPlace } from "./moments.ts";
+export { energyRibbons, type EnergyRibbon } from "./ribbons.ts";
+export type { EnergyFlowController, EnergyFlowOptions, EnergyFlowView, EnergyWords } from "./types.ts";

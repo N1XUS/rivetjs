@@ -251,6 +251,7 @@ function SelectPartsInner(input: SelectPartsInnerInput) {
       onSelectionChange: (keys) => selectListChange(state, listKeys, keys, buttonRef()),
     }),
     controlled: true,
+    allAsKeys: true,
   };
   // The listbox shows the current value however the menu opened, and follows it while open.
   effect(() => syncListSelection(state, listKeys, selectedKeys(state)));

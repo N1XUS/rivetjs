@@ -1,95 +1,36 @@
-// A button that has to be held. Reads its parts by attribute, so any markup works:
-//   button[data-hold-button]
-//     [data-hold-labels]                              what the button says
-//     [data-hold-fill] > [data-hold-fill-content]     a filled layer that comes in from the side; its content stands still and gets
-//                                                     a copy of the labels while there is a fill
-//     [data-hold-ring=first] > *, [data-hold-ring=second] > *     or a ring of two half circles
-// The fill is one linear animation the browser runs on its own, off the main thread; letting go turns it into a spring.
-import { attachHold, clamp, directionOf, reducesMotion, springValue, tick, type Gesture } from "../gestures/index.tsx";
+import { attachHold, clamp, reducesMotion, tick } from "../gestures/index.tsx";
+import { createFill } from "./fill.ts";
+import type { HoldButtonController, HoldButtonOptions, HoldButtonState } from "./types.ts";
 
-/** `hint`: pressed too shortly, say what to do. */
-export type HoldButtonState = "idle" | "holding" | "hint" | "busy" | "done";
-
-export interface HoldButtonOptions {
-  /** How long to hold, in ms. @default 1100 */
-  duration?: number;
-  isDisabled?: boolean;
-  /** No tick in the hand. */
-  isSilent?: boolean;
-  /** Held long enough. The button stays filled while the promise is open; a rejected one lets it go back. */
-  onHold?: () => unknown;
-  onStateChange?: (state: HoldButtonState, error?: unknown) => void;
-  /** How long `done` stays, in ms. `Infinity`: until `reset()`. @default 1600 */
-  resetAfter?: number;
-}
-
-export interface HoldButtonController extends Gesture {
-  readonly state: HoldButtonState;
-  /** `keydown` and `keyup`: Space and Enter hold too. */
-  key(event: KeyboardEvent): void;
-  /** A click no finger made, such as one of a screen reader. */
-  click(event: MouseEvent): void;
-  reset(): void;
-}
-
-/** The finger may leave the button by this much. */
-const MARGIN = 24;
+/** How long to hold when the host says nothing, in milliseconds. */
+const DURATION = 1100;
+/** How long the answer stays when the host says nothing, in milliseconds. */
+const RESET_AFTER = 1600;
+/** How long the hint stays, in milliseconds. */
 const HINT = 2000;
+/** The finger may leave the button by this many pixels. */
+const MARGIN = 24;
 /** Let go before this share of the time: it was a press, not a change of mind. */
 const SHORT = 0.35;
 
 const controllers = new WeakMap<HTMLElement, HoldButtonController>();
 
+/** Makes a button act only after it was held for a while. Letting go before that takes everything back. */
 export function attachHoldButton(button: HTMLElement, options: HoldButtonOptions = {}): HoldButtonController {
   const existing = controllers.get(button);
   if (existing) return existing;
-  const part = (name: string): HTMLElement | null => button.querySelector<HTMLElement>(`[data-hold-${name}]`);
-  const fill = part("fill");
-  const content = part("fill-content");
-  const labels = part("labels");
-  const rings = [...button.querySelectorAll<HTMLElement>("[data-hold-ring] > *")];
-
+  const fill = createFill(button);
   let state: HoldButtonState = "idle";
-  let sign: 1 | -1 = 1;
-  let box: DOMRect | undefined;
-  let key: string | undefined;
-  /** The run to the end: when it was, or would have been, at 0. */
-  let run: { start: number; duration: number; animations: Animation[] } | undefined;
+  /** One clock for all: the end of the hold, of the hint and of the answer. */
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** Counts the questions: an answer that comes after a reset or the end belongs to nobody. */
+  let turn = 0;
+  /** The button in the window, measured at the press. */
+  let box: DOMRect | undefined;
+  /** The key that holds the button now. */
+  let heldKey: string | undefined;
 
-  type Styled = [HTMLElement, Record<string, string | number>];
-  const pose = (value: number): Styled[] => {
-    const share = clamp(value, 0, 1);
-    const parts: Styled[] = [];
-    // One pixel more: buttons are rarely a whole number of pixels wide, and the rest would shine through at the edge.
-    const shift = (side: number): string => `translate3d(calc(${side * (1 - share) * 100}% + ${side * (1 - share)}px), 0, 0)`;
-    if (fill) parts.push([fill, { transform: shift(-sign) }]);
-    if (content) parts.push([content, { transform: shift(sign) }]);
-    // Each half of the ring turns behind a still window: the first one in the first half of the time.
-    rings.forEach((ring, i) => {
-      const part = clamp(share * 2 - i, 0, 1);
-      parts.push([ring, { transform: `rotate(${(part - 1) * 180}deg)` }], [ring.parentElement!, { opacity: part ? 1 : 0 }]);
-    });
-    return parts;
-  };
-  const squeeze = (value: number): Styled[] => [[button, { transform: value ? `scale(${1 - 0.03 * clamp(value, 0, 1)})` : "" }]];
-  const fillValue = springValue(0, { pose, precision: 0.01 });
-  /** How far the button is pressed in. It comes out again when the time is over, the fill stays. */
-  const pressValue = springValue(0, { pose: squeeze, precision: 0.01 });
-
-  const progress = (): number => (run ? clamp((performance.now() - run.start) / run.duration, 0, 1) : fillValue.get());
-  /** Stops the run where it is and hands the value to the spring. */
-  const settle = (): number => {
-    const value = progress();
-    clearTimeout(timer);
-    const animations = run?.animations;
-    const wasHeld = run !== undefined;
-    run = undefined;
-    fillValue.set(value);
-    if (wasHeld) pressValue.set(value);
-    animations?.forEach((animation) => animation.cancel());
-    return value;
-  };
+  /** Writes a state, and tells the host about it. */
   const setState = (next: HoldButtonState, error?: unknown): void => {
     if (next === state && error === undefined) return;
     state = next;
@@ -97,116 +38,93 @@ export function attachHoldButton(button: HTMLElement, options: HoldButtonOptions
     else button.setAttribute("data-state", next);
     options.onStateChange?.(next, error);
   };
-  /** An answer that comes after a reset or the end belongs to nobody. */
-  let turn = 0;
-  const back = (): void => {
-    button.setAttribute("data-active", "");
-    pressValue.to(0, { velocity: 0, stiffness: 180, damping: 24 });
-    fillValue.to(0, {
-      velocity: 0,
-      stiffness: 180,
-      damping: 24,
-      onRest: () => {
-        button.removeAttribute("data-active");
-        content?.replaceChildren();
-      },
-    });
-  };
-  const buzz = (ms: number): void => {
-    if (!options.isSilent) tick(ms);
+  /** Stops clock and fill where they are, and returns how much is filled. */
+  const stop = (): number => {
+    clearTimeout(timer);
+    return fill.stop();
   };
 
-  /** For the eye only. A copy made now and not a second set of labels in the page: names stay single, and it is up to date. */
-  const copy = (): void => {
-    if (!content || !labels) return;
-    const twin = labels.cloneNode(true) as HTMLElement;
-    for (const element of [twin, ...twin.querySelectorAll("[id]")]) element.removeAttribute("id");
-    content.replaceChildren(twin);
-  };
+  /** Starts to hold, from where the fill is. `since`: when the press happened, which may be a while ago. */
   const begin = (since: number): void => {
     if (state === "busy" || state === "done") return;
-    const from = settle();
-    sign = directionOf(button);
-    const duration = Math.max(1, options.duration ?? 1100);
+    const from = stop();
+    const duration = Math.max(1, options.duration ?? DURATION);
     const rested = clamp(performance.now() - since, 0, duration);
     const start = performance.now() - from * duration - rested;
-    button.setAttribute("data-active", "");
-    copy();
+    fill.prepare();
     setState("holding");
-    const first = clamp((performance.now() - start) / duration, 0, 1);
-    // Half way the ring changes over, so that moment needs a keyframe of its own.
-    const stops = first < 0.5 ? [first, 0.5, 1] : [first, 1];
-    // A half of the ring is there at once when its time begins, it does not fade in.
-    const frames = stops.map((value) =>
-      [...pose(value), ...squeeze(value)].map(([element, style]): Styled => [element, "opacity" in style ? { ...style, easing: "steps(1, start)" } : style]),
-    );
-    const left = (1 - first) * duration;
-    run = { start, duration, animations: [] };
-    // Not a decoration: with reduced motion it still shows how long to hold.
-    if (typeof button.animate === "function")
-      run.animations = frames[0]!.map(([element], i) =>
-        element.animate(frames.map((parts, at) => ({ ...parts[i]![1], offset: first < 1 ? (stops[at]! - first) / (1 - first) : at })) as Keyframe[], {
-          duration: left,
-          fill: "forwards",
-        }),
-      );
-    timer = setTimeout(finish, left);
+    timer = setTimeout(finish, fill.run(start, duration));
   };
+  /** Lets go before the time is over. A short press gets the hint, a change of mind gets nothing. */
   const release = (isCancelled = false): void => {
     if (state !== "holding") return;
-    const value = settle();
-    back();
+    const value = stop();
+    fill.goBack();
     if (isCancelled || value > SHORT) setState("idle");
     else hint();
   };
+  /** Says for a moment what to do. */
   const hint = (): void => {
     setState("hint");
     clearTimeout(timer);
     timer = setTimeout(() => state === "hint" && setState("idle"), HINT);
   };
+  /** Goes back to how it was, from every state. */
   const reset = (): void => {
     if (state === "idle") return;
-    settle();
-    back();
+    stop();
+    fill.goBack();
     setState("idle");
   };
-  const done = (): void => {
-    setState("done");
-    button.removeAttribute("data-active");
-    const after = options.resetAfter ?? 1600;
-    if (Number.isFinite(after)) timer = setTimeout(reset, after);
-  };
+
+  /** Held long enough: acts, and waits for the answer. */
   const finish = (): void => {
     // Disabled while it was held.
     if (options.isDisabled) return release(true);
-    settle();
-    fillValue.set(1);
-    pressValue.to(0, { velocity: 0, damping: 24 });
-    buzz(24);
+    stop();
+    fill.complete();
+    if (!options.isSilent) tick(24);
     let answer: unknown;
     try {
       answer = options.onHold?.();
     } catch (error) {
       return fail(error);
     }
-    if (typeof (answer as PromiseLike<unknown> | undefined)?.then !== "function") return done();
+    if (isPromise(answer)) waitFor(answer);
+    else succeed();
+  };
+  /** Stays filled until the promise settles, unless something else happens before. */
+  const waitFor = (answer: PromiseLike<unknown>): void => {
     setState("busy");
     const mine = ++turn;
-    (answer as PromiseLike<unknown>).then(
-      () => mine === turn && state === "busy" && done(),
-      (error: unknown) => mine === turn && state === "busy" && fail(error),
+    /** Whether this is still the answer the button waits for. */
+    const isAwaited = (): boolean => mine === turn && state === "busy";
+    answer.then(
+      () => isAwaited() && succeed(),
+      (error: unknown) => isAwaited() && fail(error),
     );
   };
+  /** Shows that it happened, and goes back after a while. */
+  const succeed = (): void => {
+    setState("done");
+    button.removeAttribute("data-active");
+    const after = options.resetAfter ?? RESET_AFTER;
+    if (Number.isFinite(after)) timer = setTimeout(reset, after);
+  };
+  /** Goes back with a shake, and tells the host why. */
   const fail = (error: unknown): void => {
-    back();
+    fill.goBack();
     setState("idle", error ?? new Error("The action failed"));
-    if (reducesMotion()) return;
-    button.animate?.(
-      [0, -6, 4, -2, 0].map((shift) => ({ translate: `${shift}px` })),
-      { duration: 320, easing: "ease-out" },
-    );
+    if (!reducesMotion()) shake(button);
   };
 
+  /** Ends the hold when the finger is well outside of the button. */
+  const checkInside = ({ clientX: x, clientY: y }: PointerEvent): void => {
+    if (!box) return;
+    const isBeside = x < box.left - MARGIN || x > box.right + MARGIN;
+    const isAboveOrBelow = y < box.top - MARGIN || y > box.bottom + MARGIN;
+    if (isBeside || isAboveOrBelow) release(true);
+  };
   const hold = attachHold(button, {
     // The gesture only tracks the finger; the time is counted here, because it goes on from where the fill is.
     delay: 0,
@@ -217,18 +135,13 @@ export function attachHoldButton(button: HTMLElement, options: HoldButtonOptions
       begin(event.timeStamp || performance.now());
     },
     onHold() {},
-    onMove(event) {
-      if (!box) return;
-      const isOut =
-        event.clientX < box.left - MARGIN || event.clientX > box.right + MARGIN || event.clientY < box.top - MARGIN || event.clientY > box.bottom + MARGIN;
-      if (isOut) release(true);
-    },
+    onMove: checkInside,
     onEnd: (_, end) => release(end.isCancelled),
     onAbandon: () => release(),
   });
-
+  /** The focus is gone, and the `keyup` goes with it. */
   const blur = (): void => {
-    key = undefined;
+    heldKey = undefined;
     release(true);
   };
   button.addEventListener("blur", blur);
@@ -244,12 +157,12 @@ export function attachHoldButton(button: HTMLElement, options: HoldButtonOptions
       // A button would be clicked by them.
       event.preventDefault();
       if (event.type === "keyup") {
-        if (key === event.key) release();
-        key = undefined;
+        if (heldKey === event.key) release();
+        heldKey = undefined;
         return;
       }
-      if (event.repeat || key || options.isDisabled) return;
-      key = event.key;
+      if (event.repeat || heldKey || options.isDisabled) return;
+      heldKey = event.key;
       begin(performance.now());
     },
     click(event) {
@@ -260,14 +173,21 @@ export function attachHoldButton(button: HTMLElement, options: HoldButtonOptions
       turn++;
       hold.destroy();
       button.removeEventListener("blur", blur);
-      settle();
-      clearTimeout(timer);
-      fillValue.set(0);
-      pressValue.set(0);
-      content?.replaceChildren();
+      stop();
+      fill.destroy();
       controllers.delete(button);
     },
   };
   controllers.set(button, self);
   return self;
 }
+
+/** Whether an answer comes later. */
+const isPromise = (answer: unknown): answer is PromiseLike<unknown> =>
+  typeof (answer as PromiseLike<unknown> | undefined)?.then === "function";
+
+/** A short shake from side to side: that did not work. */
+const shake = (button: HTMLElement): void => {
+  const frames = [0, -6, 4, -2, 0].map((shift) => ({ translate: `${shift}px` }));
+  button.animate?.(frames, { duration: 320, easing: "ease-out" });
+};

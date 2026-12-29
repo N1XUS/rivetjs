@@ -252,12 +252,21 @@ describe("a range that changes", () => {
     await press(october(5));
     await rest();
     await over(october(11));
-    await wait(70);
+    // Held still, so a slow machine cannot make a step of it.
+    const holdAt = (ms: number): void => {
+      for (const animation of document.getAnimations()) {
+        animation.pause();
+        animation.currentTime = ms;
+      }
+    };
+    holdAt(70);
     const seen = marks()[0]!.x;
     const band = bands()[0]!.right;
     await over(october(6));
-    expect(Math.abs(marks()[0]!.x - seen)).toBeLessThan(12);
-    expect(Math.abs(bands()[0]!.right - band)).toBeLessThan(12);
+    holdAt(0);
+    expect(Math.abs(marks()[0]!.x - seen)).toBeLessThan(2);
+    expect(Math.abs(bands()[0]!.right - band)).toBeLessThan(2);
+    for (const animation of document.getAnimations()) animation.play();
     await rest();
     expect(october(6).getAttribute("data-selection-end")).toBe("true");
   });
@@ -282,6 +291,8 @@ describe("a range that changes", () => {
             .map((each) => [part, (each.effect as KeyframeEffect).getKeyframes().map((frame) => new DOMMatrixReadOnly(String(frame.transform)).e)] as const),
         );
     const first = new Map(frames());
+    // Keyframes begin with the next picture. Here that is this moment of the clock.
+    for (const animation of document.getAnimations()) animation.startTime = now;
     more = 50;
     over(6);
     await settle();

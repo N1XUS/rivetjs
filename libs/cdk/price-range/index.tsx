@@ -1,6 +1,8 @@
-// `@rivetjs/cdk/price-range`: a price range on a graph of the products. Behaviour only; `@rivetjs/ui/price-range` adds the look.
-export { attachPriceRange, handlePlaces, priceFieldDigits, priceFieldText, type PriceRangeController, type PriceRangeOptions } from "./attach.ts";
-export { dotPaths, formOf, graphPaths, MOST_DOTS, piecePaths, PRICE_FORMS, USUAL_SIZE, type GraphPaths, type GraphSize, type PriceForm } from "./graph.ts";
+export { attachPriceRange } from "./attach.ts";
+export { priceFieldDigits, priceFieldText } from "./field-text.ts";
+export { dotPaths, formOf, graphPaths, MOST_DOTS, piecePaths, PRICE_FORMS, USUAL_SIZE } from "./graph.ts";
+export type { GraphPaths, GraphSize, PriceForm } from "./graph.ts";
+export { handlePlaces } from "./handles.ts";
 export {
   countInRange,
   endsOf,
@@ -11,8 +13,6 @@ export {
   restOf,
   stepFrom,
   valueOf,
-  type PriceRangeValue,
-  type PriceScale,
-  type PriceShelf,
-  type PriceSource,
 } from "./shelf.ts";
+export type { PriceRangeValue, PriceScale, PriceShelf, PriceSource } from "./shelf.ts";
+export type { PriceRangeController, PriceRangeOptions } from "./types.ts";

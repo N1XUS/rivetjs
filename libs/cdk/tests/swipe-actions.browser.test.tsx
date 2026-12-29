@@ -187,6 +187,87 @@ describe("swipe actions", () => {
     expect(document.activeElement).toBe(next.querySelector("a"));
   });
 
+  it("opens actions as wide as `--swipe-actions-size` says, labels in the middle", async () => {
+    const { all } = mount({ width: 320 });
+    const { row, swipe: self, content } = all[0]!;
+    host!.style.setProperty("--swipe-actions-size", "88px");
+    for (const label of row.querySelectorAll<HTMLElement>("[data-swipe-action-label]")) label.style.width = "88px";
+    self.open("start");
+    await sleep(700);
+    expect(xOf(content)).toBe(166);
+    host!.style.width = "390px";
+    self.close();
+    await sleep(700);
+    self.open("start");
+    await sleep(700);
+    expect(xOf(content)).toBe(176);
+    const [first] = row.querySelectorAll<HTMLElement>("[data-swipe-side=start] [data-swipe-action]");
+    expect(xOf(first!.querySelector("[data-swipe-action-label]")!)).toBe(0);
+  });
+
+  it("dismisses in a list whose rows stand by a transform of their own, as in a virtual list", async () => {
+    const { all } = mount();
+    const items = all.map(({ row }) => row.closest("li")!);
+    items.forEach((item, i) => (item.style.cssText = `position:absolute;width:100%;transform:translateY(${i * 60}px)`));
+    const top = (item: Element) => Math.round(item.getBoundingClientRect().top - items[0]!.getBoundingClientRect().top);
+    all[0]!.swipe.act(all[0]!.row.querySelector<HTMLElement>("[data-swipe-action=archive]")!, () => {}, { isDismissing: true });
+    await sleep(170);
+    expect(top(items[2]!) - top(items[1]!)).toBe(60);
+    expect(top(items[1]!)).toBeGreaterThan(5);
+    await sleep(300);
+    expect([top(items[1]!), top(items[2]!)]).toEqual([0, 60]);
+  });
+
+  it("brings a dismissed row back the way it left: the gap opens, the row slides in, the list grows with it", async () => {
+    const { all } = mount();
+    const list = host!.querySelector("ul")!;
+    const item = document.getElementById("r0")!;
+    const next = document.getElementById("r1")!;
+    const full = list.offsetHeight;
+    all[0]!.swipe.act(item.querySelector<HTMLElement>("[data-swipe-action=archive]")!, () => item.remove(), { isDismissing: true });
+    await sleep(250);
+    // On the way out the list gets shorter with the gap, not at its end.
+    expect(list.offsetHeight).toBeLessThan(full - 5);
+    expect(list.offsetHeight).toBeGreaterThan(full - 60);
+    await sleep(700);
+    expect(list.offsetHeight).toBe(full - 60);
+    all[0]!.swipe.destroy();
+    const top = next.getBoundingClientRect().top;
+    // An undo: a new element with the same message.
+    const again = item.cloneNode(true) as HTMLElement;
+    again.querySelectorAll<HTMLElement>("[style]").forEach((each) => each.removeAttribute("style"));
+    list.prepend(again);
+    const row = again.querySelector<HTMLElement>("[data-swipe-actions]")!;
+    const content = row.querySelector<HTMLElement>("[data-swipe-content]")!;
+    detach.push(() => attachSwipeActions(row).destroy());
+    attachSwipeActions(row);
+    expect(Math.round(next.getBoundingClientRect().top)).toBe(Math.round(top));
+    expect(list.offsetHeight).toBe(full - 60);
+    expect(xOf(content)).toBeLessThan(-380);
+    await sleep(1200);
+    expect(xOf(content)).toBe(0);
+    expect(Math.round(next.getBoundingClientRect().top - top)).toBe(60);
+    expect(list.offsetHeight).toBe(full);
+    expect([list, next, again].flatMap((element) => element.getAnimations())).toHaveLength(0);
+    expect(row.hasAttribute("data-swiping")).toBe(false);
+  });
+
+  it("another new row in the list is simply there", async () => {
+    const { all } = mount();
+    const item = document.getElementById("r0")!;
+    all[0]!.swipe.act(item.querySelector<HTMLElement>("[data-swipe-action=archive]")!, () => item.remove(), { isDismissing: true });
+    await sleep(700);
+    const other = item.cloneNode(true) as HTMLElement;
+    other.querySelector("a")!.textContent = "Another message";
+    other.querySelectorAll<HTMLElement>("[style]").forEach((each) => each.removeAttribute("style"));
+    host!.querySelector("ul")!.prepend(other);
+    const row = other.querySelector<HTMLElement>("[data-swipe-actions]")!;
+    detach.push(() => attachSwipeActions(row).destroy());
+    attachSwipeActions(row);
+    expect(xOf(row.querySelector("[data-swipe-content]")!)).toBe(0);
+    expect(document.getElementById("r1")!.getAnimations()).toHaveLength(0);
+  });
+
   it("comes back when the app keeps the row", async () => {
     const { all } = mount();
     const { row, swipe: self, content } = all[0]!;

@@ -128,12 +128,20 @@ export function springValue(initial: number, options: SpringValueOptions): Sprin
     if (index >= last) return run.target;
     return run.samples[index]! + (run.samples[index + 1]! - run.samples[index]!) * (position - index);
   };
-  const at = (ms: number): number => (flight ? sampleAt(flight, performance.now() - flight.start + ms) : rest);
+  /**
+   * How long a flight has been on its way. Keyframes begin with the next picture, and a busy page makes that one late: they are asked for
+   * their own start.
+   */
+  const passed = ({ animations: [first], start }: Flight): number => {
+    if (!first) return performance.now() - start;
+    return typeof first.startTime === "number" ? performance.now() - first.startTime : Number(first.currentTime ?? 0);
+  };
+  const at = (ms: number): number => (flight ? sampleAt(flight, passed(flight) + ms) : rest);
   /**
    * Keyframes play on while the page works on a press: caught at the place of this moment, a thing steps back, up to 25 px in Safari after
-   * a flick (measured). So the value is the one of the next picture.
+   * a flick (measured). So the value is the one of the next picture. Keyframes that have not begun show their first picture then.
    */
-  const seen = (): number => at(flight?.animations.length ? FRAME : 0);
+  const seen = (): number => at(typeof flight?.animations[0]?.startTime === "number" ? FRAME : 0);
   const write = (value: number): void => {
     if (pose) for (const [element, styles] of pose(value, 0)) Object.assign(element.style, styles);
     draw?.(value);
@@ -193,7 +201,7 @@ export function springValue(initial: number, options: SpringValueOptions): Sprin
       }
       const next = (): void => {
         if (flight !== run) return;
-        const ms = performance.now() - run.start;
+        const ms = passed(run);
         if (ms >= duration) return first ? undefined : arrive();
         const value = sampleAt(run, ms);
         if (!first) draw?.(value);

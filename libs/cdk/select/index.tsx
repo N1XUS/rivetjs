@@ -254,6 +254,7 @@ function SelectPreset<M extends SelectionMode = "single">(input: { props: Select
       onSelectionChange: (keys) => selectListChange(state, listKeys, keys, rootRef()),
     }),
     controlled: true,
+    allAsKeys: true,
   };
   const aria = selectProps(props, state);
   const ids = aria.ids;

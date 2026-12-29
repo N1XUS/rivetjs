@@ -1,4 +1,6 @@
-// Lazy entry of the live announcer: the approval flow imports it with its first message, so a card nobody answers loads none of it.
+// A module of its own, so that a card nobody answers loads no announcer.
 import { announce } from "../announcer/live-announcer.ts";
 
-export const speak = (message: string, assertiveness: "polite" | "assertive"): void => announce(message, assertiveness);
+/** Speaks a message to screen readers, politely or at once. */
+export const speak = (message: string, assertiveness: "polite" | "assertive"): void =>
+  announce(message, assertiveness);

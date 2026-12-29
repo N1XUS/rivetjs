@@ -136,3 +136,15 @@ it("a countdown that is cut short runs on from where it is, and the shackle wait
   await wait(700);
   expect(bow()).toBeCloseTo(0, 0);
 });
+
+it("a sign of the app nods in place of the padlock, and without a ring the hold still counts", async () => {
+  lock.destroy();
+  button.innerHTML = "<b data-lock-glyph>door</b>";
+  lock = attachDoorLock(button, { face: "locked", duration: HOLD, isSilent: true, ...calls });
+  await touch("touchStart", [150, 250]);
+  await wait(HOLD + 60);
+  await touch("touchEnd");
+  expect(calls.onUnlock).toHaveBeenCalledTimes(1);
+  lock.show("unlocked", 200);
+  expect(button.querySelector("b")!.getAnimations().length).toBe(1);
+});

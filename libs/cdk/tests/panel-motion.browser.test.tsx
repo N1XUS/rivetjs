@@ -7,7 +7,7 @@ import { Menu, MenuItem, MenuTrigger, SubmenuTrigger, type SubmenuTriggerProps }
 import { Modal } from "../modal/index.tsx";
 import { attachGlide, attachPanelMotion, attachTooltipMotion, drillIn } from "../panel-motion/index.ts";
 import { attachRowMark } from "../row-mark/index.ts";
-import { closedCut } from "../panel-motion/panel.ts";
+import { closedCut } from "../panel-motion/cut.ts";
 import { Popover, type PopoverProps } from "../popover/index.tsx";
 import { PreviewTrigger } from "../preview-trigger/index.tsx";
 import { _resetTooltips } from "../state/tooltip.ts";

@@ -317,6 +317,8 @@ describe("days, months, years", () => {
     await settle();
     hold(80 + 1000 / 60);
     const width = box(grid()).width;
+    // Running again, begun at that moment of the clock.
+    for (const animation of document.getAnimations()) animation.startTime = start;
     now = start + 80;
     showView(state!, views!, "days");
     await settle();

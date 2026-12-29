@@ -851,6 +851,11 @@ export function overlayPosition(props: AriaPositionProps): PositionAria {
       style.maxHeight = (window.visualViewport?.height ?? window.innerHeight) + "px";
     }
 
+    // Before measuring: a popup as wide as its trigger would be placed by its narrower first width.
+    const triggerWidth = getRect(target, false).width + "px";
+    style.setProperty("--trigger-width", triggerWidth);
+    style.setProperty("--rv-trigger-width", triggerWidth);
+
     const rect = getTargetRect?.(target);
     const asked = translateRTL(placement, props.direction ?? directionOf(target));
     const side = isSettled && shouldFlip === true ? untrack(placementSignal) : null;
@@ -877,9 +882,6 @@ export function overlayPosition(props: AriaPositionProps): PositionAria {
     style.top = style.bottom = style.left = style.right = unset;
     for (const key of Object.keys(position.position) as (keyof Position)[]) style[key] = position.position[key] + "px";
     style.maxHeight = position.maxHeight != null ? position.maxHeight + "px" : "";
-    const triggerWidth = getRect(target, false).width + "px";
-    style.setProperty("--trigger-width", triggerWidth);
-    style.setProperty("--rv-trigger-width", triggerWidth);
     style.setProperty("--rv-available-height", position.maxHeight + "px");
     style.setProperty("--trigger-anchor-point", `${position.triggerAnchorPoint.x}px ${position.triggerAnchorPoint.y}px`);
     overlay.setAttribute("data-placement", position.placement);

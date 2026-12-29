@@ -79,6 +79,18 @@ describe("what a page shows", () => {
     });
     expect(orderView({ ...state, window: null })).toMatchObject({ detail: "", axis: null, isClose: false });
   });
+  it("lets the app write a time, in every place or only in one", () => {
+    const minutes = (time: Date) => `in ${(time.getTime() - Date.parse(at("13:15"))) / 60_000} min`;
+    const now: OrderState = { ...state, window: [at("13:35"), at("14:30")], formatTime: (time, place) => (place === "window" ? minutes(time) : undefined) };
+    expect(orderView(now)).toMatchObject({ detail: "in 20 min – in 75 min" });
+    expect(orderView(now).notes[0]!.time).toBe("Tue 13:10");
+    expect(orderView({ ...now, window: [at("13:35"), at("13:35")] }).detail).toBe("in 20 min");
+    expect(orderView({ ...now, formatTime: (_, place) => (place === "axis" ? "x" : undefined) })).toMatchObject({
+      detail: "13:35–14:30",
+      axis: { marks: expect.arrayContaining([expect.objectContaining({ text: "x" })]) },
+    });
+    expect(orderView({ ...state, detail: (_, { from, to }) => `after ${from}, before ${to}` }).detail).toBe("after 12:00, before 17:00");
+  });
   it("writes notes with their times", () => {
     expect(orderView(state).notes[0]).toMatchObject({ time: "Tue 13:10", dateTime: "2026-12-29T12:10:00.000Z", text: "In the van", isProblem: false });
   });

@@ -25,7 +25,8 @@ export interface TextRevealOptions {
 export function followText(source: () => string, target: Signal<string>, options: TextRevealOptions = {}): () => void {
   const media = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : undefined;
   const speed = options.speed ?? 80;
-  let previous = untrack(source);
+  // What is on screen, not the source: a page that wakes up may have a new text already.
+  let previous = untrack(target);
   let wasStreaming = false;
   let pending: string[] = [];
   let frame = 0;

@@ -11,6 +11,7 @@
 - The copy carries the bubble's own box styles (`LOOK`): rules scoped to an ancestor do not reach it. Rules for what is inside the bubble must not depend on an ancestor outside it.
 - One line on both sides = the same letters; otherwise the typed text fades over into the bubble. Lines are measured (canvas), not taken from the height of the field: a field may be taller than its text.
 - `data-flight-line="<name>"` beside the field and in the bubble (`board`): the line in the copy starts on the one beside the field, colour and size too; more words there (a wider box) fade as a tail; its first place hides its text for 300 ms, the box may still be closing. Parts of the bubble around such lines fade their ground, not their opacity. Only when the typed text flies.
+- `data-flight-piece="<name>"` beside the field and in the message, outside its bubble (files): each piece has its own copy and flies to its own place; one that was scrolled out of `data-flight-row` comes from the side. If no name matches, nothing flies. The row gets `data-flown` for 400 ms: ui skips its own entrance.
 - Several waiting: the one with the same text wins, else the oldest.
 - The real bubble is `opacity: 0` until the copy lands; `end()` restores its inline value.
 - Reduced motion, a hidden page or no WAAPI: no flight, the conversation goes to its end.

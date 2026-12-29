@@ -42,7 +42,7 @@ function mount(options: Partial<CandleChartOptions> = {}, top = 0) {
   host.innerHTML = `<div data-candle-chart><b data-candle-price style="display:inline-block">x</b><i data-candle-note></i>
 <div data-candle-plot style="position:relative;width:364px;height:300px"><canvas data-candle-canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>
 ${["ink", "muted", "line", "up", "down", "accent", "surface"].map((name) => `<i data-candle-color="${name}" style="color:${name === "up" ? "rgb(0,160,0)" : name === "down" ? "rgb(200,0,0)" : "gray"}"></i>`).join("")}
-<input type="range" min="0"></div></div>`;
+<input data-candle-input type="range" min="0"></div></div>`;
   document.body.append(host);
   const root = host.querySelector<HTMLElement>("[data-candle-chart]")!;
   const state: Partial<CandleChartOptions> = { data: make(600), size: 1 };
@@ -249,5 +249,208 @@ describe("candle chart", () => {
     await sleep(500);
     expect(drawn).toHaveBeenCalled();
     expect(find("[data-candle-price]").firstChild!.textContent).toBe("109.00");
+  });
+
+  it("keeps marks at their price and their time, and out of sight they are hidden", async () => {
+    const { plot, chart, state, range } = mount();
+    const mark = (name: string, price?: number, minute?: number) => {
+      const element = document.createElement("i");
+      element.style.cssText = "position:absolute;left:0;top:0;width:10px;height:10px";
+      element.dataset.candleMark = name;
+      if (price !== undefined) element.dataset.price = String(price);
+      if (minute !== undefined) element.dataset.time = String(START + minute * MINUTE);
+      plot.append(element);
+      const at = () => {
+        const [own, box] = [element.getBoundingClientRect(), plot.getBoundingClientRect()];
+        return [own.left - box.left, own.top - box.top] as const;
+      };
+      return { element, at };
+    };
+    await sleep(500);
+    const both = mark("both", 100, 590);
+    const price = mark("price", 101);
+    const time = mark("time", undefined, 580);
+    const far = mark("far", 400);
+    chart.refresh();
+    await sleep(60);
+    // A candle is 9 px wide, the free place at the end 18 px; the marks are ten candles apart.
+    expect(both.at()[0] - time.at()[0]).toBeCloseTo(90, 0);
+    expect(price.at()[0]).toBe(0);
+    expect(time.at()[1]).toBe(0);
+    expect(price.at()[1]).toBeLessThan(both.at()[1]);
+    expect([both, price, time, far].map(({ element }) => element.hidden)).toEqual([false, false, false, true]);
+    const [x] = both.at();
+    send(plot, "pointerdown", 100);
+    send(window, "pointermove", 106);
+    send(window, "pointermove", 142);
+    await sleep(40);
+    expect(both.at()[0] - x).toBeCloseTo(36, 0);
+    await sleep(100);
+    send(window, "pointerup", 142);
+    state.size = 5;
+    chart.refresh();
+    await sleep(1800);
+    expect(both.element.hidden).toBe(false);
+    for (let i = 0; i < 6; i++) {
+      send(plot, "pointerdown", 20);
+      send(window, "pointermove", 30);
+      send(window, "pointermove", 290);
+      await sleep(100);
+      send(window, "pointerup", 290);
+    }
+    await sleep(60);
+    expect(range()[1]).toBeLessThan(580);
+    expect([both, time].map(({ element }) => element.hidden)).toEqual([true, true]);
+  });
+
+  it("leaves a button in the plot its press", async () => {
+    const { plot, range } = mount();
+    await sleep(60);
+    const button = document.createElement("button");
+    plot.append(button);
+    const [, end] = range();
+    send(button, "pointerdown", 100);
+    send(window, "pointermove", 106);
+    send(window, "pointermove", 286);
+    await sleep(40);
+    expect(range()[1]).toBe(end);
+    send(window, "pointerup", 286);
+  });
+
+  it("writes into a price and a note that come later, and says when the newest candle is away", async () => {
+    const away: boolean[] = [];
+    const { root, plot, chart, state, find } = mount({ onAway: (isAway) => away.push(isAway) });
+    find("[data-candle-price]").remove();
+    find("[data-candle-note]").remove();
+    await sleep(100);
+    root.insertAdjacentHTML("afterbegin", "<b data-candle-price style='display:inline-block'></b><i data-candle-note></i>");
+    state.last = { ...make(600)[599]!, close: 97 };
+    chart.refresh();
+    await sleep(100);
+    expect(find("[data-candle-price]").firstChild!.textContent).toBe("97.00");
+    expect(find("[data-candle-note]").textContent).toBe("Coffee");
+    send(plot, "pointerdown", 100);
+    send(window, "pointermove", 106);
+    send(window, "pointermove", 220);
+    await sleep(150);
+    send(window, "pointerup", 220);
+    await sleep(60);
+    chart.now();
+    await sleep(900);
+    expect(away).toEqual([true, false]);
+  });
+
+  it("zooms with plus and minus, and a wheel pans sideways or zooms about the pointer", async () => {
+    const { chart, plot, input, range } = mount();
+    input.addEventListener("keydown", (event) => chart.key(event));
+    await sleep(60);
+    const count = () => range()[1] - range()[0];
+    const press = (key: string, init: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent("keydown", { key, cancelable: true, ...init });
+      input.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const first = count();
+    expect([press("+"), press("=")]).toEqual([true, true]);
+    await sleep(1200);
+    expect(count()).toBeLessThan(first * 0.55);
+    expect([press("-"), press("_")]).toEqual([true, true]);
+    await sleep(1200);
+    expect(count()).toBe(first);
+    expect([press("+", { ctrlKey: true }), press("-", { metaKey: true }), press("Escape"), press("ArrowLeft")]).toEqual([false, false, false, false]);
+    const turn = (init: WheelEventInit) => {
+      const { left, top } = plot.getBoundingClientRect();
+      const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, clientX: left + 150, clientY: top + 100, ...init });
+      plot.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const [from, to] = range();
+    expect(turn({ deltaY: 90 })).toBe(false);
+    expect(turn({ deltaX: -90, deltaY: 20 })).toBe(true);
+    // The free place at the end is two candles wide, and the line between two of them counts for both.
+    expect([from - range()[0], to - range()[1]]).toEqual([10, 7]);
+    const middle = () => (range()[0] + (150 / 300) * count()) | 0;
+    const under = middle();
+    expect(turn({ ctrlKey: true, deltaY: -40 })).toBe(true);
+    expect(count()).toBeLessThan(first * 0.75);
+    expect(Math.abs(middle() - under)).toBeLessThan(3);
+  });
+
+  it("pans on with one of two fingers, and forgets a finger that never came up", async () => {
+    const { plot, range } = mount();
+    await sleep(60);
+    send(plot, "pointerdown", 100);
+    send(plot, "pointerdown", 200, 100, "touch", 2, false);
+    send(window, "pointerup", 100);
+    const [, end] = range();
+    send(window, "pointermove", 290, 100, "touch", 2, false);
+    expect(range()[1]).toBeLessThan(end - 6);
+    // The end of finger 2 is lost; the next first finger starts anew.
+    const [, before] = range();
+    send(plot, "pointerdown", 100, 100, "touch", 3);
+    send(window, "pointermove", 280, 100, "touch", 2, false);
+    expect(range()[1]).toBe(before);
+    send(window, "pointermove", 106, 100, "touch", 3);
+    send(window, "pointermove", 151, 100, "touch", 3);
+    expect(range()[1]).toBe(before - 5);
+    send(window, "pointercancel", 151, 100, "touch", 3);
+    await sleep(100);
+    expect(range()[1]).toBe(before - 5);
+  });
+
+  it("comes back when other data is shorter, and leaves a finger alone that pans while a price comes", async () => {
+    const { root, plot, chart, state, range } = mount();
+    await sleep(60);
+    send(plot, "pointerdown", 100);
+    send(window, "pointermove", 106);
+    send(window, "pointermove", 286);
+    const held = range();
+    state.last = { time: START + 600 * MINUTE, open: 95, high: 96, low: 94, close: 95.5 };
+    chart.refresh();
+    await sleep(120);
+    expect(range()).toEqual(held);
+    send(window, "pointerup", 286);
+    await sleep(60);
+    expect(root.hasAttribute("data-away")).toBe(true);
+    state.last = undefined;
+    state.data = make(200);
+    chart.refresh();
+    await sleep(60);
+    expect(root.hasAttribute("data-away")).toBe(false);
+    // As before: it stays at the old place until something moves it.
+    chart.now();
+    await sleep(1500);
+    expect(range()[1]).toBe(199);
+  });
+
+  it("brings a candle that is read into sight, and is quiet after it was destroyed in the hand", async () => {
+    const { chart, input, plot, range, read, find } = mount();
+    await sleep(60);
+    input.value = "100";
+    chart.input();
+    await sleep(40);
+    expect(read.at(-1)).toBe(100);
+    expect(range()[0]).toBeLessThanOrEqual(100);
+    expect(range()[0]).toBeGreaterThan(92);
+    input.value = "160";
+    chart.input();
+    await sleep(40);
+    expect(read.at(-1)).toBe(160);
+    expect(range()[1]).toBeGreaterThanOrEqual(160);
+    chart.blur();
+    await sleep(40);
+    expect(read.at(-1)).toBeNull();
+    const before = range();
+    send(plot, "pointerdown", 150);
+    chart.destroy();
+    const drawn = vi.spyOn(CanvasRenderingContext2D.prototype, "clearRect");
+    await sleep(320);
+    send(window, "pointermove", 250);
+    send(plot, "pointermove", 250, 100, "mouse");
+    await sleep(60);
+    expect(read.at(-1)).toBeNull();
+    expect(range()).toEqual(before);
+    expect(find("[data-candle-note]").textContent).toBe("Coffee");
+    expect(drawn).not.toHaveBeenCalled();
   });
 });

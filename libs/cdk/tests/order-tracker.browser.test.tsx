@@ -36,7 +36,7 @@ function mount(first: OrderState = base) {
 <ul>${[0, 1, 2]
     .map(
       (i) =>
-        `<li data-order-note ${view.notes[i] ? "" : "data-none"} style="height:30px"><time datetime="${view.notes[i]?.dateTime ?? ""}">${view.notes[i]?.time ?? ""}</time><span data-order-text>${view.notes[i]?.text ?? ""}</span></li>`,
+        `<li data-order-note ${view.notes[i] ? "" : "data-none"} style="height:30px"><time data-order-time datetime="${view.notes[i]?.dateTime ?? ""}">${view.notes[i]?.time ?? ""}</time><span data-order-text>${view.notes[i]?.text ?? ""}</span></li>`,
     )
     .join("")}</ul><div role="status" data-order-status></div></div>`;
   document.body.append(host);
@@ -50,6 +50,16 @@ function mount(first: OrderState = base) {
 }
 
 describe("the road", () => {
+  it("leaves an open parcel open when more news come before it is at rest", async () => {
+    const { root, show } = mount({ ...base, step: "nearby" });
+    show({ step: "home" });
+    const end = performance.now() + 3000;
+    while (root.dataset.parcel !== "delivered" && performance.now() < end) await sleep(5);
+    expect(root.dataset.parcel).toBe("delivered");
+    show({ step: "home", title: "Enjoy" });
+    expect(root.dataset.parcel).toBe("delivered");
+  });
+
   it("turns a stop on when the parcel is there", async () => {
     const { root, get, reached, all, show } = mount({ ...base, step: "packed" });
     show({ step: "nearby" });
@@ -131,5 +141,62 @@ describe("the window and the notes", () => {
     await sleep(600);
     expect(get("status").textContent).toBe("Nearby. 4 stops before you");
     expect(get("title").textContent).toContain("Nearby");
+  });
+});
+
+describe("content of the app", () => {
+  it("leaves its own time and its own words alone, and tells about them", async () => {
+    const view = orderView({ ...base, step: "packed" });
+    host = document.createElement("div");
+    host.innerHTML = `<div data-order-tracker data-parcel="packed" data-status="onTime"><h3><a href="#x">Order 4417</a></h3>
+<div data-order-road><div data-order-tile style="width:56px;height:56px"></div><ol>${view.labels
+      .map((_, i) => `<li data-order-stop ${i === 0 ? "data-reached" : ""}><b>${i}</b></li>`)
+      .join("")}</ol></div>
+<ul><li data-order-note style="height:60px"><time datetime="2020-01-01">1 Jan</time><time data-order-time datetime="${view.notes[0]!.dateTime}">${view.notes[0]!.time}</time><span data-order-text>${view.notes[0]!.text}</span></li>
+<li data-order-note style="height:30px"><i>own</i></li></ul><p role="status" data-order-status></p></div>`;
+    document.body.append(host);
+    const root = host.querySelector<HTMLElement>("[data-order-tracker]")!;
+    const reached: number[] = [];
+    const given: string[][] = [];
+    const tracker = attachOrderTracker(root, { first: view, onReach: (at) => reached.push(at), onNotes: (all) => given.push(all.map((note) => note.text)) });
+    detach = () => tracker.destroy();
+    // Nothing is new: nothing is said, though the words are not in the page.
+    tracker.show(orderView({ ...base, step: "packed" }));
+    await sleep(500);
+    expect(root.querySelector("[data-order-status]")!.textContent).toBe("");
+    expect(given).toEqual([]);
+    tracker.show(orderView({ ...base, step: "nearby", title: "Nearby", notes: [{ time: at("13:10"), text: "In the van" }, ...notes] }));
+    const [own, ours] = root.querySelectorAll("time");
+    expect([own!.textContent, own!.dateTime, ours!.textContent]).toEqual(["1 Jan", "2020-01-01", "Tue 13:10"]);
+    expect(root.querySelector("h3")!.innerHTML).toBe('<a href="#x">Order 4417</a>');
+    expect(root.querySelector("i")!.textContent).toBe("own");
+    expect(given).toEqual([["In the van", "Left the warehouse", "Packed"]]);
+    expect(reached).toEqual([]);
+    await sleep(1800);
+    expect(reached).toEqual([1, 2]);
+    expect(root.querySelector("[data-order-status]")!.textContent).toBe("Nearby. 12:00–17:00");
+  });
+
+  it("waits for new heights before the notes move", async () => {
+    const { all, root } = mount();
+    detach!();
+    const [top, next] = all("note") as [HTMLElement, HTMLElement];
+    const tracker = attachOrderTracker(root, { onNotes: () => (top.style.height = "80px") });
+    detach = () => tracker.destroy();
+    tracker.show(orderView({ ...base, notes: [{ time: at("13:10"), text: "In the van" }, ...notes] }));
+    await Promise.resolve();
+    // From its old place, 80 px higher now.
+    expect((next.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]!.transform).toBe("translate3d(0px, -80px, 0px)");
+  });
+
+  it("works with nothing but the notes", async () => {
+    host = document.createElement("div");
+    host.innerHTML = `<div data-order-tracker><ul><li data-order-note data-none><time data-order-time></time><span data-order-text></span></li></ul></div>`;
+    document.body.append(host);
+    const tracker = attachOrderTracker(host.firstElementChild as HTMLElement);
+    detach = () => tracker.destroy();
+    tracker.show(orderView({ ...base, step: "home", title: "Home" }));
+    expect(host.textContent).toBe("Tue 07:10Left the warehouse");
+    await sleep(500);
   });
 });

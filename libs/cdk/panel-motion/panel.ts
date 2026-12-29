@@ -10,21 +10,13 @@
 // - Which side it comes from is read from the places of panel and anchor, so a flipped panel comes from the side it is on.
 import { clamp, directionOf, reducesMotion } from "../gestures/utils.ts";
 import { springValue } from "../gestures/spring.ts";
+import { CLOSING, OPENING, SEEN, closedCut, joined } from "./cut.ts";
 import { copyInto, framesOf, frontOf, type Cut, type Styled } from "./frames.ts";
-import { borrowStyles, inStyles, isDrawn, paced, px, put, ramp, scaleOf, shadowOf } from "./layers.ts";
+import { borrowStyles, inStyles, isDrawn, px, put, ramp, scaleOf, shadowOf } from "./layers.ts";
 import type { Box, PanelMotionController, PanelSource } from "./types.ts";
 
-/** Open looks finished after 200 ms, closed after 130. */
-const OPENING = paced(25);
-const CLOSING = paced(36);
 /** Longer than two frames between the start of an opening and its first picture: the page was busy, the way starts again. */
 const LATE = 34;
-/** A panel never starts narrower than this. */
-const NARROWEST = 40;
-/** How much of its height is there at the start: about one line. */
-const LINE = [24, 36] as const;
-/** A panel beside a row: this share of its width is still cut off at the start. */
-const BESIDE = 0.55;
 /** Reduced motion, or nothing left to go back into. */
 const FADE = 100;
 /** A part comes along only when it is this close, sideways: a long way across the page is too much motion. */
@@ -77,39 +69,6 @@ const handles = new WeakMap<HTMLElement, PanelHandle>();
 /** The motion of a panel, for what is laid into it. */
 export const handleOf = (panel: HTMLElement): PanelHandle | undefined => handles.get(panel);
 
-/** Which part of a panel of this size is seen when it is closed. */
-export function closedCut(panel: Box, anchor: Box, side: string | null): Cut & { x: number; y: number } {
-  const isBeside = side === "left" || side === "right";
-  const line = Math.min(panel.height, clamp(anchor.height, ...LINE));
-  const least = isBeside ? line : Math.min(panel.width, NARROWEST);
-  /** Both ends of a side that runs along the anchor. */
-  const ends = (from: number, size: number, at: number, length: number, keep: number): [number, number] => {
-    const first = clamp(at - from, 0, size - keep);
-    const second = clamp(from + size - at - length, 0, size - keep);
-    // A point has no width: what is seen lies around it.
-    const over = Math.max(0, first + second - (size - keep));
-    const share = Math.min(first, over / 2);
-    const rest = Math.min(second, over - share);
-    return [first - Math.min(first, over - rest), second - rest];
-  };
-  if (isBeside) {
-    const [top, bottom] = ends(panel.top, panel.height, anchor.top, anchor.height, least);
-    const far = panel.width * BESIDE;
-    return side === "right" ? { top, bottom, left: 0, right: far, x: -10, y: 0 } : { top, bottom, left: far, right: 0, x: 10, y: 0 };
-  }
-  const [left, right] = ends(panel.left, panel.width, anchor.left, anchor.width, least);
-  const most = panel.height - line;
-  // A panel without enough room lies over its anchor (`shouldPush`): it runs out of the edge of the anchor both ways.
-  if (side === "top") {
-    const gap = anchor.top - panel.top - panel.height;
-    const over = clamp(-gap, 0, most);
-    return { left, right, top: most - over, bottom: over, x: 0, y: over ? 0 : clamp(gap, 0, 16) + 2 };
-  }
-  const gap = panel.top - anchor.top - anchor.height;
-  const over = side === "bottom" ? clamp(-gap, 0, most) : 0;
-  return { left, right, top: over, bottom: most - over, x: 0, y: side === "bottom" && !over ? -clamp(gap, 0, 16) - 2 : 0 };
-}
-
 const isElement = (node: Element): node is HTMLElement => "style" in node;
 
 /** The parts of a panel that hold its words, without the ones that travel on their own. */
@@ -130,25 +89,6 @@ function isCutOff(part: Element, panel: Element): boolean {
   }
   return true;
 }
-
-type Curve = (at: number) => number;
-interface Light {
-  panel: Curve;
-  words: Curve;
-}
-
-/** How much is seen on the way. The words of an opening panel wait until there is room for them, those of a closing one go first. */
-const SEEN: Record<0 | 1, Light> = {
-  1: { panel: (at) => ramp(at, 0, 0.23), words: (at) => ramp(at, 0.37, 0.37) },
-  0: { panel: (at) => ramp(at, 0, 0.37), words: (at) => ramp(at, 0.6, 0.37) },
-};
-
-/** `curve` from `at` on, stretched so that it begins with what is seen: nothing jumps when a panel turns round. */
-const joined = (curve: Curve, at: number, seen: number, to: 0 | 1): Curve => {
-  const here = curve(at);
-  if (to) return here < 1 ? (k) => seen + (1 - seen) * ramp(curve(k), here, 1 - here) : (k) => seen + (1 - seen) * ramp(k, at, 1 - at);
-  return here > 0 ? (k) => Math.min(1, (seen * curve(k)) / here) : (k) => seen * ramp(k, 0, at);
-};
 
 const isOnScreen = (box: Box): boolean => box.left <= innerWidth && box.top <= innerHeight && box.left + box.width >= 0 && box.top + box.height >= 0;
 

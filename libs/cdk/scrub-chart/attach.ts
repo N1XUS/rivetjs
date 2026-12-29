@@ -1,262 +1,107 @@
-// Reading a line chart with a finger, two fingers, a mouse or keys. Reads its parts by attribute, so any markup works:
-//   [data-scrub-chart]
-//     [data-scrub-plot]                                        the box the points are placed in
-//       [data-scrub-line]                                      the drawing
-//       [data-scrub-range] > * > *                             two windows and a place for a copy of the drawing: the part being read.
-//                                                              Leave it out when the drawing changes while it is read
-//       [data-scrub-mark=from], [data-scrub-mark=to]           hairline and dot; `[data-scrub-dot]` in them moves up and down
-//       input[type=range]                                      one step per point: keys and assistive technology
-// The box is measured when reading starts; after that only transforms are written.
-import { claimTouch, clamp, isSideways, tick, type Gesture } from "../gestures/index.tsx";
+import { clamp, ownPart, tick } from "../gestures/index.tsx";
+import { createFingers } from "./fingers.ts";
+import { createPicture, KIND } from "./picture.ts";
+import { createPlotBox } from "./plot-box.ts";
+import type { ScrubChartController, ScrubChartOptions, ScrubReading } from "./types.ts";
 
-export interface ScrubReading {
-  /** The point being read. With two fingers the later one. */
-  index: number;
-  /** The earlier point of two that are compared. */
-  from?: number;
-}
-
-export interface ScrubChartOptions {
-  /** Where the points are in the box: `0, 0` is top left, `1, 1` bottom right. In the order of x. */
-  points: readonly { x: number; y: number }[];
-  /** No ticks in the hand. */
-  isSilent?: boolean;
-  /** `null`: nobody reads any more. Called once per point. */
-  onScrub?: (reading: ScrubReading | null) => void;
-  /** What a screen reader hears. */
-  valueText: (reading: ScrubReading) => string;
-}
-
-export interface ScrubChartController extends Gesture {
-  readonly reading: ScrubReading | null;
-  /** A mouse over the plot. */
-  hover(event: PointerEvent): void;
-  /** `keydown` of the range input: Shift compares, Escape ends. */
-  key(event: KeyboardEvent): void;
-  /** `input` of the range input. */
-  input(event?: Event): void;
-  /** The focus left. */
-  blur(): void;
-  /** The data changed. */
-  refresh(): void;
-}
-
-/** A finger that rests this long reads, also without moving. Shorter, and a scroll over the chart would flash. */
-const REST = 150;
-const THRESHOLD = 6;
-/** Points this far apart in pixels: the mark glides from one to the next instead of jumping. */
-const SPARSE = 12;
-
-interface Finger {
-  x: number;
-  y: number;
-  /** Where it went down. A mouse compares with it. */
-  fromX: number;
-  fromY: number;
-}
+/** The keys that move a range input. */
+const STEPS = /^(Arrow|Home$|End$|Page)/;
 
 const controllers = new WeakMap<HTMLElement, ScrubChartController>();
 
+/** Tells whether two readings show the same points. */
+const isSameReading = (one: ScrubReading | null, other: ScrubReading | null): boolean =>
+  one?.index === other?.index && one?.from === other?.from;
+
+/** Makes a reading of two points in any order. The same point twice is one point. */
+const readingOf = (one: number, other: number): ScrubReading =>
+  one === other ? { index: one } : { index: Math.max(one, other), from: Math.min(one, other) };
+
+/** Lets a line be read with a finger, two fingers, a mouse or keys. Its parts are listed in CLAUDE.md. */
 export function attachScrubChart(root: HTMLElement, options: ScrubChartOptions): ScrubChartController {
   const existing = controllers.get(root);
   if (existing) return existing;
-  const part = (name: string): HTMLElement => root.querySelector<HTMLElement>(`[data-scrub-${name}]`)!;
-  const plot = part("plot");
-  const outer = root.querySelector<HTMLElement>("[data-scrub-range]");
-  const inner = outer?.firstElementChild as HTMLElement | undefined;
-  const copy = inner?.firstElementChild as HTMLElement | undefined;
-  const marks = [part("mark=from"), part("mark=to")] as const;
-  const dots = marks.map((mark) => mark.querySelector<HTMLElement>("[data-scrub-dot]")!);
-  const input = root.querySelector<HTMLInputElement>("input[type=range]")!;
-  const view = root.ownerDocument.defaultView!;
 
+  const plot = ownPart(root, KIND, "[data-scrub-plot]");
+  if (!plot) throw new Error("attachScrubChart: the root needs [data-scrub-plot]");
+  const { ownerDocument: document } = root;
+  // Without one there are no keys, and everything else works.
+  const input =
+    ownPart<HTMLInputElement>(root, KIND, "[data-scrub-input]") ?? document.createElement("input");
+  const box = createPlotBox(plot, options);
+  const picture = createPicture(root, box, options);
   let reading: ScrubReading | null = null;
-  let box: DOMRect | undefined;
-  /** Fingers, or the mouse with its button down. */
-  const fingers = new Map<number, Finger>();
-  let isReading = false;
-  let mouse: number | undefined;
-  /** Shift was held: compare with this point. */
+  /** The point that Shift and the keys compare with. */
   let anchor: number | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let seen: PointerEvent | undefined;
 
-  const last = (): number => options.points.length - 1;
-  const measure = (): DOMRect => (box ??= plot.getBoundingClientRect());
-  const forgetBox = (): void => {
-    box = undefined;
-  };
-  const nearest = (clientX: number): number => {
-    const { left, width } = measure();
-    const at = (clientX - left) / (width || 1);
-    const { points } = options;
-    // The first point at or after it, by halves; then the nearer one of the two around.
-    let low = 0;
-    let high = last();
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      if (points[middle]!.x < at) low = middle + 1;
-      else high = middle;
-    }
-    return low > 0 && at - points[low - 1]!.x < points[low]!.x - at ? low - 1 : low;
-  };
+  /** The last point of the line, `-1` when there is none. */
+  const lastIndex = (): number => options.points.length - 1;
 
-  const place = (next: ScrubReading): void => {
-    const { width, height } = measure();
-    const { points } = options;
-    const from = points[next.from ?? 0]!;
-    const to = points[next.index]!;
-    const start = next.from === undefined ? 0 : from.x * width;
-    const end = to.x * width;
-    // A window whose right edge is at `end`, in it one whose left edge is at `start`, and the drawing back in its place.
-    if (copy) {
-      outer!.style.transform = `translate3d(${end - width}px, 0, 0)`;
-      inner!.style.transform = `translate3d(${start - end + width}px, 0, 0)`;
-      copy.style.transform = `translate3d(${-start}px, 0, 0)`;
-    }
-    [from, to].forEach((point, i) => {
-      marks[i]!.style.transform = `translate3d(${point.x * width}px, 0, 0)`;
-      dots[i]!.style.transform = `translate3d(0, ${point.y * height}px, 0)`;
-    });
-  };
-  const describe = (next: ScrubReading): void => {
+  /** Has the range input stand on a point and say it. */
+  function describe(next: ScrubReading): void {
     input.value = String(next.index);
     input.setAttribute("aria-valuetext", options.valueText(next));
-  };
-  const show = (next: ScrubReading | null, isTouch = false): void => {
-    if (last() < 0) return;
-    if (next && next.from === next.index) next = { index: next.index };
-    if (next?.index === reading?.index && next?.from === reading?.from && !next === !reading) return;
+  }
+
+  /** Shows another reading, or with `null` the whole line, and tells the app. */
+  function show(next: ScrubReading | null): void {
+    if (lastIndex() < 0 || isSameReading(next, reading)) return;
     const before = reading;
     reading = next;
-    if (!next) {
-      root.removeAttribute("data-reading");
-      root.removeAttribute("data-gliding");
-      copy?.replaceChildren();
-      describe({ index: last() });
-    } else {
-      if (!before) copy?.replaceChildren(part("line").cloneNode(true));
-      const isSparse = measure().width / Math.max(1, last()) >= SPARSE;
-      // Not on the way in, and not when the second mark appears: they are simply there.
-      root.toggleAttribute("data-gliding", isSparse && before !== null && (before.from === undefined) === (next.from === undefined));
-      place(next);
-      root.setAttribute("data-reading", next.from === undefined ? "point" : "range");
-      describe(next);
-      if (isTouch && !options.isSilent) tick(4);
-    }
+    if (next) picture.show(next, before);
+    else picture.clear();
+    describe(next ?? { index: lastIndex() });
     options.onScrub?.(next);
-  };
-
-  const read = (): void => {
-    if (!isReading) return;
-    const [first, second] = [...fingers.values()];
-    if (!first) return;
-    const isMouse = mouse !== undefined;
-    const a = nearest(first.x);
-    const b = second ? nearest(second.x) : isMouse ? nearest(first.fromX) : a;
-    show(a === b ? { index: a } : { index: Math.max(a, b), from: Math.min(a, b) }, !isMouse);
-  };
-  const begin = (): void => {
-    clearTimeout(timer);
-    if (isReading) return;
-    isReading = true;
-    anchor = undefined;
-    forgetBox();
-    root.ownerDocument.getSelection()?.removeAllRanges();
-    read();
-  };
-  const listen = (isOn: boolean): void => {
-    const change = isOn ? "addEventListener" : "removeEventListener";
-    view[change]("pointermove", move as EventListener);
-    view[change]("pointerup", up as EventListener);
-    view[change]("pointercancel", up as EventListener);
-  };
-  const drop = (id: number): void => {
-    if (!fingers.delete(id) || fingers.size) return;
-    clearTimeout(timer);
-    listen(false);
-    isReading = false;
-  };
-  const down = (event: PointerEvent): void => {
-    if (event === seen) return;
-    seen = event;
-    const isMouse = event.pointerType === "mouse";
-    // The handler of the page may sit further out than the plot.
-    // A first finger: whatever is still counted was lost.
-    if (event.isPrimary) for (const id of [...fingers.keys()]) drop(id);
-    if (event.button !== 0 || fingers.size === 2 || !options.points.length || !plot.contains(event.target as Node)) return;
-    if (!fingers.size) listen(true);
-    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY, fromX: event.clientX, fromY: event.clientY });
-    mouse = isMouse ? event.pointerId : undefined;
-    if (isMouse) {
-      // Or the browser would select the text around the chart.
-      event.preventDefault();
-      // The keys go on from here. A mouse needs no ring for that.
-      input.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-    }
-    if (isMouse || fingers.size === 2) {
-      begin();
-      read();
-    } else timer = setTimeout(begin, Math.max(0, REST - Math.max(0, performance.now() - event.timeStamp) || 0));
-  };
-  function move(event: PointerEvent): void {
-    const finger = fingers.get(event.pointerId);
-    if (!finger) return;
-    finger.x = event.clientX;
-    finger.y = event.clientY;
-    if (!isReading) {
-      const dx = finger.x - finger.fromX;
-      const dy = finger.y - finger.fromY;
-      if (Math.hypot(dx, dy) < THRESHOLD) return;
-      // Up or down: the page scrolls.
-      if (!isSideways(dx, dy)) return drop(event.pointerId);
-      begin();
-    }
-    read();
   }
-  function up(event: PointerEvent): void {
-    if (!fingers.has(event.pointerId)) return;
-    const wasReading = isReading;
-    drop(event.pointerId);
-    if (!wasReading) return;
-    if (fingers.size) return read();
-    if (event.type === "pointerup" && event.pointerType === "mouse") return hover(event);
+
+  /** Reads the point under a mouse without its button. Only a mouse can be over something without touching it. */
+  function hover(event: PointerEvent): void {
+    if (event.pointerType !== "mouse" || fingers.isDown()) return;
+    if (!reading) box.forget();
+    if (event.type === "pointerleave" || !box.contains(event)) return show(null);
+    anchor = undefined;
+    show({ index: box.nearest(event.clientX) });
+  }
+
+  const fingers = createFingers(plot, {
+    hasPoints: () => options.points.length > 0,
+    // A mouse needs no ring for that.
+    takeFocus: () => input.focus({ preventScroll: true, focusVisible: false } as FocusOptions),
+    begin() {
+      anchor = undefined;
+      box.forget();
+      document.getSelection()?.removeAllRanges();
+    },
+    read(x, otherX, isMouse) {
+      if (lastIndex() < 0) return;
+      const index = box.nearest(x);
+      const next = readingOf(index, otherX === undefined ? index : box.nearest(otherX));
+      if (!isMouse && !options.isSilent && !isSameReading(next, reading)) tick(4);
+      show(next);
+    },
+    end(event) {
+      if (event.type === "pointerup" && event.pointerType === "mouse") hover(event);
+      else show(null);
+    },
+  });
+
+  /** Ends a reading, whoever reads. */
+  function cancel(): void {
+    fingers.dropAll();
     show(null);
   }
-  /** Only a mouse can be over something without touching it. */
-  const hover = (event: PointerEvent): void => {
-    if (event.pointerType !== "mouse" || fingers.size) return;
-    if (!reading) forgetBox();
-    const { left, right, top, bottom } = measure();
-    const isInside = event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
-    if (event.type === "pointerleave" || !isInside) return show(null);
-    anchor = undefined;
-    show({ index: nearest(event.clientX) });
-  };
-  const release = claimTouch(
-    plot,
-    (dx, dy, event) => fingers.size > 0 && (isReading || event.touches.length > 1 || (Math.hypot(dx, dy) >= THRESHOLD && isSideways(dx, dy))),
-  );
-  /** The system menu of a long touch. */
-  const menu = (event: Event): void => {
-    if (fingers.size && mouse === undefined) event.preventDefault();
-  };
-  plot.addEventListener("pointerdown", down);
+
+  const view = document.defaultView!;
   plot.addEventListener("pointermove", hover);
   plot.addEventListener("pointerleave", hover);
-  plot.addEventListener("contextmenu", menu);
-  view.addEventListener("scroll", forgetBox, { capture: true, passive: true });
-  view.addEventListener("resize", forgetBox);
+  view.addEventListener("scroll", box.forget, { capture: true, passive: true });
+  view.addEventListener("resize", box.forget);
 
-  const cancel = (): void => {
-    for (const id of [...fingers.keys()]) drop(id);
-    show(null);
-  };
-  const self: ScrubChartController = {
+  const controller: ScrubChartController = {
     get reading() {
       return reading;
     },
-    press: down,
+    press: fingers.press,
     hover,
     cancel,
     key(event) {
@@ -264,42 +109,37 @@ export function attachScrubChart(root: HTMLElement, options: ScrubChartOptions):
         event.preventDefault();
         anchor = undefined;
         show(null);
-      } else if (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End" || event.key.startsWith("Page")) {
-        if (event.shiftKey) anchor ??= reading?.index ?? last();
-        else anchor = undefined;
+      } else if (STEPS.test(event.key)) {
+        anchor = event.shiftKey ? (anchor ?? reading?.index ?? lastIndex()) : undefined;
       }
     },
     input() {
-      const index = clamp(Math.round(input.valueAsNumber) || 0, 0, last());
-      forgetBox();
-      if (anchor === undefined) return show({ index });
+      const index = clamp(Math.round(input.valueAsNumber) || 0, 0, lastIndex());
+      box.forget();
+      show(readingOf(index, anchor ?? index));
       // The value of the input is the point that moves. It may be the earlier one.
-      const other = anchor;
-      show({ index: Math.max(index, other), from: Math.min(index, other) });
-      input.value = String(index);
+      if (anchor !== undefined) input.value = String(index);
     },
     blur() {
       anchor = undefined;
-      if (!fingers.size) show(null);
+      if (!fingers.isDown()) show(null);
     },
     refresh() {
-      forgetBox();
-      input.max = String(Math.max(0, last()));
+      box.forget();
+      input.max = String(Math.max(0, lastIndex()));
       if (reading) show(null);
-      else if (last() >= 0) describe({ index: last() });
+      else if (lastIndex() >= 0) describe({ index: lastIndex() });
     },
     destroy() {
       cancel();
-      release();
-      plot.removeEventListener("pointerdown", down);
+      fingers.destroy();
       plot.removeEventListener("pointermove", hover);
       plot.removeEventListener("pointerleave", hover);
-      plot.removeEventListener("contextmenu", menu);
-      view.removeEventListener("scroll", forgetBox, { capture: true });
-      view.removeEventListener("resize", forgetBox);
+      view.removeEventListener("scroll", box.forget, { capture: true });
+      view.removeEventListener("resize", box.forget);
       controllers.delete(root);
     },
   };
-  controllers.set(root, self);
-  return self;
+  controllers.set(root, controller);
+  return controller;
 }

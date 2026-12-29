@@ -24,7 +24,7 @@ afterEach(() => {
 const STYLE = `
 .mb { position: relative; display: inline-block; font: 500 16px/20px monospace }
 .mb button[data-morph-press] { position: relative; z-index: 1; display: block; height: 48px; padding: 0 24px; border: 0; background: none; font: inherit }
-.mb[data-status=card] button[data-morph-press] { visibility: hidden }
+.mb[data-status=card] > button[data-morph-press] { visibility: hidden }
 .place { position: absolute; inset: 0; display: grid; grid-template: 100% / 100%; place-items: center }
 .start .place { justify-items: start } .end .place { justify-items: end }
 .shape { position: relative; width: max-content; height: 48px; border-radius: 24px; overflow: clip; translate: var(--morph-button-shift, 0px) 0; background: rgb(0 0 255); max-width: calc(100vw - 32px) }
@@ -50,7 +50,7 @@ const STYLE = `
 .amount { position: absolute; inset-inline-end: 24px }
 .mb:not([data-status=pending]) .amount { opacity: 0 }
 .card { display: none; box-sizing: border-box; min-width: 288px; height: 88px; padding: 12px 12px 12px 88px }
-.mb[data-status=card] .card, .mb[data-leaving] .card { display: flex }
+.mb[data-status=card] > * > * > .card, .mb[data-leaving] > * > * > .card { display: flex }
 .loader { position: absolute; inset-inline-end: 20px; top: 14px; width: 20px; height: 20px }
 .loader[data-loader-line=spin] { animation: turn 720ms linear infinite } @keyframes turn { to { rotate: -360deg } }
 .error { position: absolute; top: 100%; left: 0; width: 300px; margin: 0 }
@@ -64,7 +64,7 @@ function mount(look: "bar" | "word", options: MorphButtonOptions = {}, given: Pa
   host = document.createElement("div");
   host.style.cssText = "padding:120px 0;text-align:center";
   const bar = `<span class="bar" data-morph-bar><span class="fill" data-morph-fill></span></span><span class="amount" data-morph-amount></span>
-    <span class="photo" data-morph-photo></span><span class="disc" data-morph-disc><svg viewBox="0 0 24 24"><path d="${LOADER_CHECK}"></path></svg></span>`;
+    <span class="photo" data-morph-photo></span><span class="disc" data-morph-disc><svg data-morph-check viewBox="0 0 24 24"><path d="${LOADER_CHECK}"></path></svg></span>`;
   const loader = `<svg class="loader" data-morph-loader viewBox="0 0 24 24"><path d="${LOADER_TRACK.path}"></path></svg>`;
   host.innerHTML = `<style>${STYLE}</style><div class="mb ${options.align ?? "center"}" data-morph-button data-status="${status}" data-look="${look}">
     <div class="place" data-morph-place><p class="error" data-morph-error>No connection</p><div class="shape" data-morph-shape>
@@ -290,6 +290,122 @@ describe("morph button", () => {
       }
   });
 
+  /** The label of the button as the app wrote it, with elements in it. */
+  const rich = (root: HTMLElement) => {
+    const label = root.querySelector<HTMLElement>("[data-morph-label]")!;
+    label.innerHTML = 'Pay <b>$24</b><span hidden=""> now</span>';
+    label.style.display = "inline-block";
+    return label;
+  };
+
+  it("a label with elements in it goes and comes back as it is, never as letters", async () => {
+    const all = mount("word");
+    const label = rich(all.root);
+    const style = document.createElement("style");
+    style.textContent = ".mb:not([data-status=idle]) [data-morph-label], .mb[data-moving] [data-morph-label] { opacity: 0 }";
+    host!.append(style);
+    const opacity = () => Number(getComputedStyle(label).opacity);
+    all.morph.go("pending");
+    expect(all.words()).not.toContain("Pay");
+    expect(opacity()).toBeCloseTo(1, 1);
+    await sleep(50);
+    expect(opacity()).toBeGreaterThan(0);
+    await settled(all.morph);
+    expect(opacity()).toBe(0);
+    expect(all.words()).toBe("Sending");
+    all.morph.go("idle");
+    expect(all.words()).not.toContain("Pay");
+    expect(opacity()).toBe(0);
+    // Turned round while it comes: from what is seen, no jump.
+    await vi.waitFor(() => expect(opacity()).toBeGreaterThan(0.2), { interval: 4 });
+    const seen = opacity();
+    all.morph.go("pending");
+    expect(Math.abs(opacity() - seen)).toBeLessThan(0.15);
+    all.morph.go("idle");
+    await settled(all.morph);
+    expect(opacity()).toBe(1);
+    expect(label.innerHTML).toBe('Pay <b>$24</b><span hidden=""> now</span>');
+    expectClean(all);
+  });
+
+  it("writes how much is done the way it is told, also when the bar fills up", async () => {
+    const { morph, root } = mount("bar", { format: (percent) => `${Math.round(percent / 10)} of 10 files` });
+    const read = () => root.querySelector("[data-morph-amount]")!.textContent;
+    morph.go("pending");
+    morph.progress(30);
+    await vi.waitFor(() => expect(read()).toBe("3 of 10 files"));
+    morph.go("done");
+    await vi.waitFor(() => expect(read()).toBe("10 of 10 files"));
+    await settled(morph);
+  });
+
+  it("opened while the disc already covers it, the card changes its color at once below", async () => {
+    const { morph, root, shape, get } = mount("bar");
+    morph.go("pending");
+    await settled(morph);
+    morph.go("done");
+    const isCovered = () => new DOMMatrix(getComputedStyle(get("[data-morph-disc]")).transform).a > 0.95;
+    for (const end = performance.now() + 3000; !isCovered() && performance.now() < end;) await frame();
+    expect(root.hasAttribute("data-moving")).toBe(true);
+    host!.querySelector("style")!.append(".mb[data-status=card] .shape { background: rgb(255 255 255) }");
+    const animate = vi.spyOn(shape, "animate");
+    morph.go("card");
+    const colors = animate.mock.calls.filter(([frames]) => JSON.stringify(frames).includes("backgroundColor"));
+    expect(colors).toHaveLength(1);
+    expect((colors[0]![1] as KeyframeAnimationOptions).duration).toBeLessThan(150);
+    await settled(morph);
+  });
+
+  it("draws only a check that is marked: another icon comes in with its disc", async () => {
+    const { morph, root, get } = mount("bar");
+    get("[data-morph-disc]").innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 4h16"></path></svg>';
+    detach!();
+    const own = attachMorphButton(root);
+    detach = () => own.destroy();
+    expect(morph.isMoving).toBe(false);
+    own.go("pending");
+    own.go("done");
+    await sleep(60);
+    expect(get("[data-morph-disc] path").getAnimations()).toEqual([]);
+    expect(get("[data-morph-disc]").getAnimations()).toHaveLength(1);
+    await settled(own);
+  });
+
+  it("a loader that only waits goes when the answer comes, and an icon takes its place", async () => {
+    const { morph, root, get } = mount("word");
+    detach!();
+    get("[data-morph-loader]").setAttribute("data-morph-loader", "wait");
+    get("[data-morph-loader]").insertAdjacentHTML("afterend", '<span data-morph-done style="position:absolute">ok</span>');
+    const own = attachMorphButton(root);
+    detach = () => own.destroy();
+    expect(morph.isMoving).toBe(false);
+    own.go("pending");
+    await settled(own);
+    own.go("done");
+    await settled(own);
+    expect(get("[data-morph-loader]").hasAttribute("data-loader-line")).toBe(false);
+  });
+
+  it("leaves another morph button in its card alone, and goes past what cannot be seen in it", async () => {
+    const { morph, root, get } = mount("bar");
+    const inner = root.cloneNode(true) as HTMLElement;
+    inner.querySelector("[data-undo]")!.setAttribute("data-morph-item", "");
+    get("[data-morph-card]").prepend(inner);
+    detach!();
+    const own = attachMorphButton(root);
+    detach = () => own.destroy();
+    expect(morph.isMoving).toBe(false);
+    const press = root.querySelector<HTMLElement>(":scope > [data-morph-press]")!;
+    press.focus();
+    own.go("card");
+    // The children of the card arrive, not the parts of the one inside.
+    expect(inner.getAnimations()).toHaveLength(2);
+    expect(inner.querySelector("[data-undo]")!.getAnimations()).toEqual([]);
+    // The hidden card of the inner one stands before its button.
+    expect(document.activeElement).toBe(inner.querySelector("[data-morph-press]"));
+    await settled(own);
+  });
+
   it("moves the focus into the card and back, and keeps it while it waits", async () => {
     const { morph, get } = mount("bar");
     const button = get<HTMLButtonElement>("[data-morph-press]");
@@ -444,6 +560,20 @@ describe("morph button: pull", () => {
     await settled(all.morph);
     return all;
   };
+
+  it("lets go when the card closes under the finger", async () => {
+    const { morph, box, get } = await open();
+    pull(get("b"), [20, 20], false);
+    morph.go("idle");
+    await settled(morph);
+    const rest = box();
+    send(window, "pointermove", 420);
+    expect(Math.abs(box().top - rest.top)).toBeLessThan(1);
+    send(window, "pointerup", 420, 2);
+    await settled(morph);
+    expect(morph.status).toBe("idle");
+    expect(Math.abs(box().top - rest.top)).toBeLessThan(1);
+  });
 
   it("goes with the finger, one to one, without layout, and comes back from a short pull", async () => {
     const { morph, box, shape, get } = await open();
