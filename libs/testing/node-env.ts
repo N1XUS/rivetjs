@@ -1,6 +1,7 @@
 // Vitest setup file: a plain `node` process environment. Undo the `NODE_ENV=test` Vitest sets, so builds,
 // dev servers and libraries that read NODE_ENV behave as under `node --test`.
 import { registerHooks } from "node:module";
+import "./assert-nodes.ts";
 import { installPlaywrightGuard } from "./headless-cursor.ts";
 
 if (process.env.NODE_ENV === "test") delete process.env.NODE_ENV;

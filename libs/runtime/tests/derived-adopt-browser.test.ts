@@ -608,6 +608,67 @@ compiled("UNKEYED boundary (non-data keyed state) adopts over the server nodes; 
   });
 });
 
+// Short lists (2026-12-26): a collection is a `computed` of an outer boundary and its build pass is evaluated for the first time in the
+// trial run of an inner one; in the adopt run it is cached. What the pass creates must not count in either run: counted in the trial only,
+// every answer after it was shifted (a list of one or two rows lost its rows at the first hover).
+const CACHED_BUILD_PAGE = `import { computed, signal } from "@rivetjs/reactivity";
+import { _rUnrecorded } from "@rivetjs/runtime/resume-format";
+export function List(props: { count: () => number }) {
+  const at = signal("none");
+  const isOpen = signal(true);
+  const rows = props.count();
+  return (
+    <div id="list" onClick={() => at.set("row")}>
+      {rows === 0 ? <p id="empty">Nothing</p> : null}
+      {isOpen() ? <b id="row">{rows} rows</b> : null}
+      <i id="at">{at()}</i>
+    </div>
+  );
+}
+export function Host() {
+  const names = signal(["Ann", "Bob"]);
+  const count = computed(() => {
+    let found = 0;
+    _rUnrecorded(() => {
+      for (const name of names()) {
+        found++;
+        void (<li class={name}>{names().length ? <u>{name}</u> : null}</li>);
+      }
+    });
+    return found;
+  });
+  return <List count={count} />;
+}
+`;
+compiled("a build pass cached by an outer boundary and first read in the trial run of an inner one does not shift the adoption", async () => {
+  const resume = { module: "src/page.tsx", boundaries: ["Host", "List"], independent: ["Host"] };
+  const server = compile(CACHED_BUILD_PAGE, { target: "server", filename: "page.tsx", resume } as never);
+  const dom = compile(CACHED_BUILD_PAGE, { target: "dom", filename: "page.tsx", resume } as never);
+  assert.deepEqual(server.diagnostics, []);
+  assert.deepEqual(dom.diagnostics, []);
+  const { Host } = await importServer<{ Host: () => ServerValue }>(server.code);
+  const symbols = { "src/page.tsx#Host": "/page.js", "src/page.tsx#List": "/page.js" };
+  const html = (await derivedToString(() => Host(), { manifest: { ...manifest, symbols } })) as string;
+  const served = {
+    ...DERIVED_BUILD,
+    "/": "<!doctype html><html><body>" + html + "</body></html>",
+    "/rt.js": 'export { default } from "/dom-derived.ts";',
+    "/page.js": rewrite(dom.code),
+  };
+  await withPage(served, async (page) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => message.type() !== "log" && errors.push(message.text()));
+    await page.goto("http://rivet.test/");
+    await tag(page, ["#list", "#row", "#at"]);
+    await page.click("#row");
+    await page.waitForFunction(() => document.querySelector("#at")?.textContent === "row");
+    assert.equal(await text(page, "#row"), "2 rows");
+    assert.deepEqual(await tagged(page, ["#list", "#row", "#at"]), [true, true, true]);
+    assert.deepEqual(errors, []);
+  });
+});
+
 // DERIVED-S writes list-plan rows without ids (`<!--r[-->…<!--]-->`, the tape): rows are claimed by balance, never by id.
 test("lazy rows: id-less row markers (DERIVED-S list tape) adopt and materialise the same", async () => {
   const served = await files(6);

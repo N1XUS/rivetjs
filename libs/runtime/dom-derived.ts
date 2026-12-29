@@ -2891,13 +2891,23 @@ const runtime: DerivedRuntime = {
     // its recorder: its boundaries run their bodies (they register), its `signal()`s are plain (no key counted) and its
     // lists are client lists — a build pass run inside a probe left its items as holes and cached an empty collection
     // that the adopt run then rendered (collection-host recreate, DERIVED-C).
+    // Nothing it creates is a node of the page, so it does not count in the trial or the adopt run either: a pass cached by an
+    // outer unit's `computed` runs in the first of them only, and every answer after it was shifted (short lists, 2026-12-26).
     _setUnrecorded((fn) => {
-      const u = cur;
+      const u = cur,
+        { node, slot, live, classValue } = _adoption;
       cur = null;
+      _adoption.node = _adoption.slot = null;
+      _adoption.live = false;
+      _adoption.classValue = undefined;
       try {
         return fn();
       } finally {
         cur = u;
+        _adoption.node = node;
+        _adoption.slot = slot;
+        _adoption.live = live;
+        _adoption.classValue = classValue;
       }
     });
     _adoption.async = asyncHook as typeof _adoption.async;

@@ -819,6 +819,8 @@ export function _pureAnnotate(id: string, code: string, query = ""): string | nu
   const match = /[/\\]node_modules[/\\]tailwind-variants[/\\]dist[/\\](index|lite|chunk-[\w-]+)\.js$/.exec(id);
   if (!match) return null;
   const file = match[1]!;
+  // A copy in the lite graph (`liteCopy`) is laid out as its original; what it imports becomes a copy again when resolved.
+  query = query.replace(/(?:^|&)rivet-lite(?=&|$)/, "");
   if (file.startsWith("chunk-")) {
     // The state copy and the merge module's helper copies import the merge-side copies (`_MERGE_ONLY`) of the other chunks:
     // statements upstream's `tv` keeps in a shared helper chunk stay out of the merge side's chunk.
@@ -948,6 +950,25 @@ async function resolveFact(ctx: { resolve: Rollup.PluginContext["resolve"] }, sp
  * `importer` rather than an import of the module graph. Import guards skip these. */
 export const _factsResolve = (specifier: string, importer: string | undefined): boolean =>
   importer !== undefined && factsInFlight.has(importer + "\0" + specifier);
+/** The file a package's private import (`imports` in its package.json) names in a production browser build, or null. */
+const privateImports = new Map<string, Record<string, unknown> | null>();
+export function _browserImport(importer: string, spec: string): string | null {
+  for (let dir = dirname(importer); ; dir = dirname(dir)) {
+    let imports = privateImports.get(dir);
+    if (imports === undefined) {
+      const file = join(dir, "package.json");
+      imports = existsSync(file) ? ((JSON.parse(readFileSync(file, "utf8")) as { imports?: Record<string, unknown> }).imports ?? {}) : null;
+      privateImports.set(dir, imports);
+    }
+    if (imports) {
+      let target = imports[spec];
+      while (target && typeof target === "object")
+        target = Object.entries(target).find(([condition]) => condition === "browser" || condition === "import" || condition === "default")?.[1];
+      return typeof target === "string" && target.startsWith(".") ? resolve(dir, target) : null;
+    }
+    if (dir === dirname(dir)) return null;
+  }
+}
 /** Virtual stylesheet of a module's css`` blocks: `<module path>` + this suffix. */
 export const _STYLE_SUFFIX = ".rivet.css";
 const DEFAULT_LAYERS = "theme, base, components, utilities";
@@ -1375,6 +1396,40 @@ function rivetPlugin(
     }
     return placed;
   };
+  /**
+   * What a module loads in the browser, whichever build asks: a package's private import (`#server`) may name another file on the
+   * server. Decisions about a page's bytes change what is rendered, so both builds have to come to the same one. A file only the
+   * browser has is read here, with what it imports in turn; all others are in the walked graph.
+   */
+  const browserEdges = async (
+    ctx: Rollup.PluginContext,
+    facts: ReadonlyMap<string, ModuleFacts>,
+    graph: ReadonlyMap<string, ReadonlyMap<string, string>>,
+  ): Promise<(file: string, kind: "statics" | "dynamics") => string[]> => {
+    const own = new Map<string, Map<string, string>>();
+    const read = new Map<string, ModuleFacts>();
+    const pending = [...facts.keys()];
+    const known = new Set(pending);
+    for (let file; (file = pending.pop()) !== undefined;) {
+      const walked = facts.get(file);
+      const f = walked ?? moduleFacts(await sourceOf(ctx, file), file, { refs: true });
+      if (!walked) read.set(file, f);
+      const map = new Map<string, string>();
+      for (const spec of [...f.statics, ...f.dynamics]) {
+        let to = spec.startsWith("#") ? _browserImport(file, spec) : null;
+        if (!to && !walked) {
+          const hit = await resolveFact(ctx, spec, file);
+          to = hit && !hit.external ? hit.id.split("?")[0]! : null;
+        }
+        if (!to) continue;
+        map.set(spec, to);
+        if (!known.has(to) && /\.[cm]?[jt]sx?$/.test(to) && !/[/\\]node_modules[/\\]/.test(to) && existsSync(to)) (known.add(to), pending.push(to));
+      }
+      if (map.size) own.set(file, map);
+    }
+    return (file, kind) =>
+      [...((facts.get(file) ?? read.get(file))?.[kind] ?? [])].flatMap((spec) => own.get(file)?.get(spec) ?? graph.get(file)?.get(spec) ?? []);
+  };
   /** Walk the resume module graph from `resume.modules` (facts with `boundaries`), close the boundary facts over it (`boundaryFacts`; route modules' default exports are independent roots) and keep each module's verdicts. */
   const derivedWalk = async (ctx: Rollup.PluginContext): Promise<void> => {
     const facts = new Map<string, ModuleFacts>(),
@@ -1582,6 +1637,7 @@ function rivetPlugin(
         }
       const proof = verdicts.callSites;
       const staticOf = new Map<string, Set<string>>();
+      const loads = await browserEdges(ctx, facts, graph);
       const lite = litePlan({
         texts,
         facts,
@@ -1598,8 +1654,8 @@ function rivetPlugin(
           ? {}
           : {
               pages: [...routeFiles],
-              edges: (file: string) => [...(facts.get(file)?.statics ?? [])].flatMap((spec) => graph.get(file)?.get(spec) ?? []),
-              dynamicEdges: (file: string) => [...(facts.get(file)?.dynamics ?? [])].flatMap((spec) => graph.get(file)?.get(spec) ?? []),
+              edges: (file: string) => loads(file, "statics"),
+              dynamicEdges: (file: string) => loads(file, "dynamics"),
               packageOf: (file: string) => sourcePackage(file)?.dir ?? null,
               isStatic: (id: string) => {
                 const at = id.lastIndexOf("?");

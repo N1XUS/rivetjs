@@ -580,7 +580,14 @@ export function litePlan(input: LitePlanInput): LitePlan {
           if (!meets(seen, bad)) continue;
           for (const f of mine)
             if (seen.has(f) && !stays.has(f)) {
-              trace?.(root.id.slice(root.id.lastIndexOf("?") + 1), f, "page keeps root", page);
+              trace?.(
+                root.id.slice(root.id.lastIndexOf("?") + 1),
+                f,
+                "page keeps root",
+                page,
+                "because of",
+                [...seen].find((file) => bad.has(file)),
+              );
               stays.add(f);
               bad.add(f);
               changed = true;

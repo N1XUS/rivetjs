@@ -225,6 +225,8 @@ export interface DerivedRender {
   listen: string[];
   /** Selectors of the shell's document click listeners (`data-g`). */
   clicks: string;
+  /** An element names shortcuts of the whole window (`data-wk`, `_windowKeys`). */
+  chords: boolean;
   /** `Async`s whose load was pending (DERIVED-C2): every one, those changed since the last flush. */
   asyncs: DerivedAsyncState[];
   changed: Set<DerivedAsyncState>;
@@ -352,6 +354,7 @@ export function createDerived(): DerivedRender {
     boot: false,
     listen: [],
     clicks: "",
+    chords: false,
     asyncs: [],
     changed: new Set(),
     ready: [],
@@ -983,6 +986,10 @@ _trigger.on = (when, kind) => {
   if (!flag) return listen(b, "*");
   b.flags |= flag;
   ctx.boot = true;
+};
+_trigger.keys = () => {
+  const ctx = useContext(DERIVED);
+  if (ctx) ctx.chords = true;
 };
 // A spread listener prop (`onPointerEnter` forwarded through cdk props): its type, unless the loader delegates it anyway.
 const listenerTypes = new Map<string, string>();
@@ -3101,11 +3108,16 @@ const loaderOf = (variant: number, cut: number): string =>
  * listened types cover every record the loader can meet (no `Async`: a streamed record listens to everything; no shell
  * cache render, no island); 4 the `invalid` / `contextmenu` hold without either in `data-events`; 8 the document click
  * listeners' match without `data-g`; 16 the hover hold + pruning outside intent pages; 32 the run decoder without runs; 64 the
- * `data-boot` checks without `data-boot`.
+ * window shortcuts without a `data-wk` in the shell; 128 the `data-boot` checks without `data-boot`.
  */
 function loaderCuts(ctx: DerivedRender, tail: FlushTail, events: string, hasRuns: boolean, boot: string | null, intent: boolean): number {
   let cut =
-    (/(?:^| )(?:invalid|contextmenu)(?: |$)/.test(events) ? 0 : 4) | (ctx.clicks ? 0 : 8) | (intent ? 0 : 16) | (hasRuns ? 0 : 32) | (boot === null ? 64 : 0);
+    (/(?:^| )(?:invalid|contextmenu)(?: |$)/.test(events) ? 0 : 4) |
+    (ctx.clicks ? 0 : 8) |
+    (intent ? 0 : 16) |
+    (hasRuns ? 0 : 32) |
+    (ctx.chords || ctx.base || ctx.sources ? 0 : 64) |
+    (boot === null ? 128 : 0);
   if (ctx.listened && !ctx.asyncs.length && ctx.base === 0 && ctx.sources === null && !ctx.lean.length && !tail.i) {
     let typed = false,
       keys = !tail.k,

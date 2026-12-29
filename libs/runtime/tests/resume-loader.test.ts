@@ -4,6 +4,7 @@ import { brotliCompressSync } from "node:zlib";
 import { minifiedDerived, minifiedDerivedDrag, minifiedDerivedLater, minifiedDerivedStream, minifiedDerivedVisible } from "../build-loader.ts";
 import {
   DERIVED_LOADER,
+  DERIVED_LOADER_CUTS,
   DERIVED_LOADER_DRAG,
   DERIVED_LOADER_LATER,
   DERIVED_LOADER_LATER_DRAG,
@@ -58,43 +59,53 @@ import {
 // other text compresses as before): 1,870 B br plain (+17), 2,054 visible (+24), 1,934 lazy (+2), 2,111 visible+lazy (+4),
 // 2,244 / 2,426 / 2,324 / 2,505 drag (+2 / +1 / +10 / +6); in page context −72 B br over 10 ui-docs frames (mixed ±30 per
 // page, brotli noise): budgets 1,870 plain, 2,054 visible, 2,111 visible+lazy, 2,505 its drag variant.
-test("shipped derived loader is current, inline-safe and fits 1,870 B brotli", async () => {
+// SHORTCUTS (2026-12-28): the first press of a window shortcut (`data-wk`) is sent to the element that names it: +86 B br plain (1,950),
+// 2,118 visible, 2,032 lazy, 2,195 visible+lazy, 2,341 / 2,498 / 2,421 / 2,580 drag. Cut 6 takes it out again on every page without such
+// an element, so those keep the budgets they had (visible+lazy 2,112, +1 of brotli noise).
+/** Checks a loader against two budgets: as it is, and as the pages get it whose elements name no shortcut. */
+function fits(loader: string, budget: number, plainBudget: number): number {
+  const plain = DERIVED_LOADER_CUTS[6]!.reduce((code, [from, to]) => code.replace(from, () => to), loader);
+  const size = brotliCompressSync(loader).length;
+  const plainSize = brotliCompressSync(plain).length;
+  assert.ok(size <= budget, `minified ${size} B`);
+  assert.ok(plainSize <= plainBudget, `minified ${plainSize} B on a page without shortcuts`);
+  return size;
+}
+
+test("shipped derived loader is current, inline-safe and fits 1,950 B brotli, 1,870 B without shortcuts", async () => {
   assert.equal(DERIVED_LOADER, await minifiedDerived(), "stale resume-loader-derived.min.ts: run node libs/runtime/build-loader.ts");
   assert.ok(!/<\/script|<!--/i.test(DERIVED_LOADER));
-  const size = brotliCompressSync(DERIVED_LOADER).length;
-  assert.ok(size <= 1870, `minified ${size} B`);
+  const size = fits(DERIVED_LOADER, 1950, 1870);
   console.log(`derived loader brotli: ${size} B`);
 });
 
 // ZERO ABI-SPLIT visible-only boot: the loader of a `data-boot="<ids>"` page = the loader above with `derivedVisibleBoot`
 // spliced in at its `data-boot` start (the other pages' loader is unchanged): 1,768 B brotli at landing (+184 B); 1,823 B
 // with SLIDER-KEY's `data-rk` hold; 1,953 B with the LITE-BOOT prime (it skips `data-boot` pages, the code ships anyway).
-test("shipped visible-boot loader is current, inline-safe and fits 2,054 B brotli", async () => {
+test("shipped visible-boot loader is current, inline-safe and fits 2,118 B brotli, 2,054 B without shortcuts", async () => {
   assert.equal(DERIVED_LOADER_VISIBLE, await minifiedDerivedVisible(), "stale resume-loader-derived.min.ts: run node libs/runtime/build-loader.ts");
   assert.ok(!/<\/script|<!--/i.test(DERIVED_LOADER_VISIBLE));
   assert.ok(DERIVED_LOADER_VISIBLE.includes(".dataset.boot?(function("));
   new Function(DERIVED_LOADER_VISIBLE);
-  const size = brotliCompressSync(DERIVED_LOADER_VISIBLE).length;
-  assert.ok(size <= 2054, `minified ${size} B`);
+  const size = fits(DERIVED_LOADER_VISIBLE, 2118, 2054);
   console.log(`derived visible-boot loader brotli: ${size} B`);
 });
 
 // IDLE-PREFETCH lazy-part loaders: the loader of a page with `data-fl` = the loader above with `derivedFetchLater` spliced
 // in place of its fetch-ahead link loop (pages without lazy parts keep the plain loader): 1,719 B brotli at landing
 // (+83 B over the 1,636 B loader), 1,894 B with the visible boot too. LITE-BOOT prime: 1,840 / 2,022 B.
-test("shipped lazy-part loaders are current, inline-safe and fit 1,940 / 2,111 B brotli", async () => {
+test("shipped lazy-part loaders are current, inline-safe and fit 2,032 / 2,195 B brotli, 1,940 / 2,112 B without shortcuts", async () => {
   assert.equal(DERIVED_LOADER_LATER, await minifiedDerivedLater(), "stale resume-loader-derived.min.ts: run node libs/runtime/build-loader.ts");
   assert.equal(DERIVED_LOADER_VISIBLE_LATER, await minifiedDerivedLater(true), "stale resume-loader-derived.min.ts: run node libs/runtime/build-loader.ts");
-  for (const [loader, budget] of [
-    [DERIVED_LOADER_LATER, 1940],
-    [DERIVED_LOADER_VISIBLE_LATER, 2111],
+  for (const [loader, budget, plainBudget] of [
+    [DERIVED_LOADER_LATER, 2032, 1940],
+    [DERIVED_LOADER_VISIBLE_LATER, 2195, 2112],
   ] as const) {
     assert.ok(!/<\/script|<!--/i.test(loader));
     assert.ok(loader.includes(".dataset.fl.split("), "the lazy-part fetch is spliced in");
     assert.ok(!loader.includes('.split(" ").map(e=>l.head.append('), "in place of the plain link loop");
     new Function(loader);
-    const size = brotliCompressSync(loader).length;
-    assert.ok(size <= budget, `minified ${size} B`);
+    const size = fits(loader, budget, plainBudget);
     console.log(`derived lazy-part loader brotli: ${size} B`);
   }
   assert.ok(DERIVED_LOADER_VISIBLE_LATER.includes(".dataset.boot?(function("));
@@ -103,12 +114,12 @@ test("shipped lazy-part loaders are current, inline-safe and fit 1,940 / 2,111 B
 // COLD-DND drag loaders (pages whose `data-events` lists a drag type): each loader variant with `derivedDrag` spliced in
 // (`$d` made first, asked before `rt?.on`, called on the held event); every other page keeps its loader byte for byte.
 // At landing (2026-11-01): 2,204 / 2,388 / 2,273 / 2,451 B brotli (+389 / +399 / +384 / +380 B over their plain variants).
-test("shipped drag loaders are current, inline-safe and fit 2,258 / 2,426 / 2,333 / 2,505 B brotli", async () => {
-  for (const [drag, plain, budget] of [
-    [DERIVED_LOADER_DRAG, DERIVED_LOADER, 2258],
-    [DERIVED_LOADER_VISIBLE_DRAG, DERIVED_LOADER_VISIBLE, 2426],
-    [DERIVED_LOADER_LATER_DRAG, DERIVED_LOADER_LATER, 2333],
-    [DERIVED_LOADER_VISIBLE_LATER_DRAG, DERIVED_LOADER_VISIBLE_LATER, 2505],
+test("shipped drag loaders are current, inline-safe and fit 2,341 / 2,498 / 2,421 / 2,580 B brotli, 2,258 / 2,426 / 2,333 / 2,505 B without shortcuts", async () => {
+  for (const [drag, plain, budget, plainBudget] of [
+    [DERIVED_LOADER_DRAG, DERIVED_LOADER, 2341, 2258],
+    [DERIVED_LOADER_VISIBLE_DRAG, DERIVED_LOADER_VISIBLE, 2498, 2426],
+    [DERIVED_LOADER_LATER_DRAG, DERIVED_LOADER_LATER, 2421, 2333],
+    [DERIVED_LOADER_VISIBLE_LATER_DRAG, DERIVED_LOADER_VISIBLE_LATER, 2580, 2505],
   ] as const) {
     assert.equal(drag, await minifiedDerivedDrag(plain), "stale resume-loader-derived.min.ts: run node libs/runtime/build-loader.ts");
     assert.ok(!/<\/script|<!--/i.test(drag));
@@ -116,8 +127,7 @@ test("shipped drag loaders are current, inline-safe and fit 2,258 / 2,426 / 2,33
     assert.equal(drag.split("$d(").length, 3, "asked before the runtime runs an event live, called on the held one");
     assert.ok(!plain.includes("$d"), "the plain loader carries none of it");
     new Function(drag);
-    const size = brotliCompressSync(drag).length;
-    assert.ok(size <= budget, `minified ${size} B`);
+    const size = fits(drag, budget, plainBudget);
     console.log(`derived drag loader brotli: ${size} B (+${size - brotliCompressSync(plain).length} B)`);
   }
 });
