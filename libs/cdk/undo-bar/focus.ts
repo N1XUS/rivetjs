@@ -12,7 +12,7 @@ export const holderIn = (root: HTMLElement): HTMLElement | null => {
 
 /** The way back is where the focus goes when the row folds. */
 export const focusBar = (root: HTMLElement, pill: HTMLElement): void =>
-  moveFocus(partOf(root, "button") ?? pill.querySelector<HTMLElement>(CONTROLS));
+  moveFocus(partOf<HTMLElement>(root, "button") ?? pill.querySelector<HTMLElement>(CONTROLS));
 
 /** Gives the focus back to the row: to its trigger, else to what had it `before`, else to its first control. */
 export const focusRow = (content: HTMLElement, before: HTMLElement | null): void =>
