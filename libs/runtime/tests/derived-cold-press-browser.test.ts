@@ -75,7 +75,7 @@ const ring = (page: Page): Promise<boolean> => page.evaluate(() => !!document.ac
 const idle = (page: Page): Promise<unknown> =>
   page.waitForFunction(() => /\[native code\]/.test(Function.prototype.toString.call(EventTarget.prototype.addEventListener)), undefined, { timeout: 5000 });
 
-async function cold(run: (page: Page) => Promise<void>): Promise<void> {
+async function cold(run: (page: Page) => Promise<void>, touch = false): Promise<void> {
   await withPage(
     await served(),
     async (page) => {
@@ -86,7 +86,7 @@ async function cold(run: (page: Page) => Promise<void>): Promise<void> {
       await run(page);
       assert.deepEqual(errors, []);
     },
-    { delays: { "/page.js": 400 } },
+    { delays: { "/page.js": 400 }, touch },
   );
 }
 
@@ -184,4 +184,17 @@ compiled("cold hover: the synthetic enters follow the browser's order (every poi
       ["html", "body", "main", "hover"].map((el) => "pointerenter " + el).concat(["html", "body", "main", "hover"].map((el) => "mouseenter " + el)),
     );
   });
+});
+
+compiled("cold tap: the mouse events a browser makes up after it enter nothing", async () => {
+  await cold(async (page) => {
+    await page.evaluate(() => {
+      const log: string[] = ((window as unknown as { enters: string[] }).enters = []);
+      window.addEventListener("pointerenter", (event) => event.isTrusted || log.push((event.target as Element).id), true);
+    });
+    await page.tap("#hover");
+    await page.waitForFunction(() => document.querySelector("#clicks")!.textContent === "1", undefined, { timeout: 5000 });
+    await idle(page);
+    assert.deepEqual(await page.evaluate(() => (window as unknown as { enters: string[] }).enters), []);
+  }, true);
 });

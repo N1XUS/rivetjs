@@ -248,6 +248,29 @@ export function copyIn(a: Align, node: Node): Node {
   pair(node, twin);
   return twin;
 }
+/**
+ * Puts the probe's run of text and comments (`fr`) where the server's (`lr`) stands. A text the server wrote stays the same
+ * node, cut in two where the probe has two: a press that wakes the page has this very text under the pointer, and Safari
+ * gives no `click` once the node it was pressed on has left the page, even for a moment.
+ */
+export function takeRun(a: Align, fr: Node[], lr: Node[], at: Node, before: Node | null): void {
+  a.copied = true;
+  const old = lr.slice();
+  let j = 0;
+  for (const n of fr) {
+    const text = n.nodeType === 3 ? (n as Text).data : "";
+    const k = text ? old.findIndex((o, i) => i >= j && o.nodeType === 3 && (o as Text).data.startsWith(text)) : -1;
+    if (k < 0) {
+      at.insertBefore(copyIn(a, n), old[j] ?? before);
+      continue;
+    }
+    while (j < k) at.removeChild(old[j++]!);
+    const same = old[j++] as Text;
+    if (same.data.length > text.length) old.splice(j, 0, same.splitText(text.length));
+    a.map.set(n, same);
+  }
+  while (j < old.length) at.removeChild(old[j++]!);
+}
 const isComment = (node: Node): boolean => node.nodeType === 8;
 // Align the probe's children `fl` with the server's `ll` (children of `at`, before `ref`): same elements pair up level by
 // level; a level whose elements differ, or a text run between elements that differs, is replaced by copies of the probe's.
@@ -287,9 +310,7 @@ function align(a: Align, fl: Node[], ll: Node[], at: Node, ref: Node | null): vo
     else {
       if (DEV && a.verify && textOf(fr) !== textOf(lr))
         a.first ??= "text " + JSON.stringify(lr.map((n) => (n as CharacterData).data).join("")) + " where the browser renders " + JSON.stringify(textOf(fr));
-      const before = e < fe.length ? le[e]! : ref;
-      for (const n of lr) at.removeChild(n);
-      for (const n of fr) at.insertBefore(copyIn(a, n), before);
+      takeRun(a, fr, lr, at, e < fe.length ? le[e]! : ref);
     }
     if (e < fe.length) {
       const f = fl[fi++]!,

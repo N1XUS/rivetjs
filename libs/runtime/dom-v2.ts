@@ -473,26 +473,28 @@ function assign(parent: Parent, value: unknown, slot: Slot, marker: Node | null)
       if (typeof value === "function" || (Array.isArray(value) && hasAccessor(value))) inner = value;
     }
     // Derived builds: a lazily adopted `<For>` (`dom-derived.ts`) keeps the server rows the slot holds.
-    if (
-      inner === null &&
-      !(DERIVED && value !== null && typeof value === "object" && _adoption.keep?.has(value)) &&
-      value !== null &&
-      typeof value === "object"
-    ) {
+    if (inner === null && !(DERIVED && staysPut(value)) && value !== null && typeof value === "object") {
       // A `_for` node list is flat already (its own array, kept as the slot's current: see `_for`'s accessor).
       // Dropped at once: a module-level reference would retain a cleared list's nodes.
       if (value === forNodes) ((nodes = value as Node[]), (forNodes = null));
-      else lists = flatten(Array.isArray(value) ? value : [value], (nodes = []), null);
+      else lists = flatten(Array.isArray(value) && !(DERIVED && keeps(value)) ? value : [value], (nodes = []), null);
     }
   } finally {
     insertionParent = outer;
   }
-  if (DERIVED && value !== null && typeof value === "object" && _adoption.keep?.has(value)) return;
+  if (DERIVED && staysPut(value)) return;
   // Follow the marker, not `parent`: content first bound in a detached fragment (an `Output`, a row) moves with its
   // anchors, and an inner update must insert where the marker is now (`tests/dom-v2-children-browser.test.ts` movedParent).
   if (inner !== null) return nestedAt(parent, inner, slot, marker);
   place(parent, value, nodes, lists, slot, marker);
 }
+/** True for a value the derived runtime asks for its nodes (`_adoption.keep`): a list, a boundary, an `Async`, an island. */
+const keeps = (value: unknown): boolean => value !== null && typeof value === "object" && _adoption.keep?.has(value) === true;
+/**
+ * True for a kept value whose nodes the slot holds already. A boundary's nodes (an array) do so only while its parent
+ * adopts; the same array shown again later is inserted like any other.
+ */
+const staysPut = (value: unknown): boolean => keeps(value) && (_adoption.live === true || !Array.isArray(value));
 // Show an evaluated value in `slot`: a scalar as one text node, else its flattened `nodes` (`lists`: the lists they took).
 function place(parent: Parent, value: unknown, nodes: Node[] | null, lists: unknown[] | null, slot: Slot, marker: Node | null): void {
   // Unwrap a derived lazy snapshot once, before replacement can mutate its DOM range.
@@ -551,8 +553,8 @@ function flatten(value: readonly unknown[], nodes: Node[], lists: unknown[] | nu
     while (typeof item === "function") item = (item as () => unknown)();
     if (item == null || item === true || item === false) continue;
     // Derived builds: a lazily adopted list inside an array (or a cell) stands for its server rows.
-    let kept: boolean | undefined = false;
-    if (Array.isArray(item) || (kept = DERIVED && _adoption.keep?.has(item as object))) {
+    let kept = false;
+    if ((kept = DERIVED && keeps(item)) || Array.isArray(item)) {
       const at = nodes.length,
         list = kept || item === forNodes;
       if (item === forNodes) forNodes = null;
@@ -573,7 +575,7 @@ function relisted(current: Node[], lists: unknown[]): Node[] {
   for (let k = lists.length - 3; k >= 0; k -= 3) {
     const at = lists[k] as number,
       list = lists[k + 1] as Node[] | { n(): Node[] };
-    current = current.slice(0, at).concat(Array.isArray(list) ? list : list.n(), current.slice(at + (lists[k + 2] as number)));
+    current = current.slice(0, at).concat("n" in list ? list.n() : list, current.slice(at + (lists[k + 2] as number)));
   }
   return current;
 }

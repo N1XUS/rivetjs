@@ -82,10 +82,14 @@ for (const [name, before, row, after, isHeld] of [
       const kept = await page.evaluate(async () => {
         const row = document.querySelectorAll("li")[1];
         document.getElementById("one")!.click();
-        await new Promise((done) => setTimeout(done, 100));
+        // One row of three is left; a slow machine takes its time.
+        for (let i = 0; i < 100 && document.querySelectorAll("li").length !== 1; i++) await new Promise((done) => setTimeout(done, 20));
         return row === document.querySelector("li");
       });
       assert.equal(kept, true, "row kept");
+      const one = ["one", "B"];
+      const none = before.includes("Nothing") || after.includes("Nothing") ? ["none", "Nothing"] : ["none"];
+      const all = ["all", "C", "A2", "D"];
       const seen: string[][] = [];
       for (const first of [
         ["one", "none", "all"],
@@ -95,13 +99,12 @@ for (const [name, before, row, after, isHeld] of [
         await page.goto("http://rivet.test/");
         for (const id of first) {
           await page.click("#" + id);
-          await page.waitForTimeout(60);
+          const wanted = [one, none, all].find(([name]) => name === id)!.slice(1);
+          const isThere = (texts: string[]) => [...document.querySelectorAll("li")].map((li) => li.textContent).join() === texts.join();
+          await page.waitForFunction(isThere, wanted, { timeout: 5000 }).catch(() => {});
           seen.push([id, ...(await page.locator("li").allTextContents())]);
         }
       }
-      const one = ["one", "B"];
-      const none = before.includes("Nothing") || after.includes("Nothing") ? ["none", "Nothing"] : ["none"];
-      const all = ["all", "C", "A2", "D"];
       assert.deepEqual(seen, [one, none, all, none, all, one, all, one, none], html as string);
       assert.deepEqual(errors, []);
     });
@@ -131,7 +134,7 @@ test("derived: rows with a false Show in a component's children are taken over i
       const kept = await page.evaluate(async () => {
         const rows = [...document.querySelectorAll("li")];
         document.getElementById("mark")!.click();
-        await new Promise((done) => setTimeout(done, 150));
+        for (let i = 0; i < 100 && !document.querySelectorAll("li")[19]!.textContent!.endsWith("x"); i++) await new Promise((done) => setTimeout(done, 20));
         return [...document.querySelectorAll("li")].every((row, i) => row === rows[i]);
       });
       assert.equal(kept, true);

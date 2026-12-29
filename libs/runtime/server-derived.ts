@@ -3116,7 +3116,7 @@ function loaderCuts(ctx: DerivedRender, tail: FlushTail, events: string, hasRuns
     (ctx.clicks ? 0 : 8) |
     (intent ? 0 : 16) |
     (hasRuns ? 0 : 32) |
-    (ctx.chords || ctx.base || ctx.sources ? 0 : 64) |
+    (ctx.chords || ctx.base ? 0 : 64) |
     (boot === null ? 128 : 0);
   if (ctx.listened && !ctx.asyncs.length && ctx.base === 0 && ctx.sources === null && !ctx.lean.length && !tail.i) {
     let typed = false,
