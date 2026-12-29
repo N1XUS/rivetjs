@@ -1,0 +1,14 @@
+#!/bin/sh
+# Before a push: format, copied code, and the test files this push changes. CI repeats the big suites once.
+# On after `npm ci` (package.json "prepare"). Skip once with `git push --no-verify`.
+zero=0000000000000000000000000000000000000000
+while read -r _ local_sha _ remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  base=$remote_sha
+  git merge-base --is-ancestor "$base" "$local_sha" 2>/dev/null || base=$(git merge-base "$local_sha" origin/main) || exit 1
+  [ "$base" = "$local_sha" ] && continue
+  node scripts/gates/run.ts --base "$base" --only format,quality,changed-tests < /dev/null || {
+    echo "push stopped: fix the lines above, or push with --no-verify"
+    exit 1
+  }
+done

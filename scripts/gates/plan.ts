@@ -39,7 +39,12 @@ export interface PlanOptions {
   updateBaselines: boolean;
   /** Base ref (format check). */
   base: string;
+  /** Also plans `changed-tests`: only the changed test files, for the hook before a push. */
+  changedTests?: boolean;
 }
+
+/** Whether vitest runs this file by itself, unlike the helpers beside it. */
+export const isTestFile = (file: string): boolean => /\.test\.tsx?$/.test(file);
 
 /** Changed paths never fed to the planner: `docs-kit api apps/ui-docs` rewrites it before the ui-docs typecheck. */
 export const IGNORED_FILES = new Set(["apps/ui-docs/src/generated/api.json"]);
@@ -281,6 +286,16 @@ export function plan(options: PlanOptions): Gate[] {
     // After an update the check measures run-to-run variance (growth within the tolerance = noise).
     add({ id: "size", command: "npm run size-report -- --check", heavy: true, kind: "size", why: "size-report scope affected" });
   }
+  const changedTests = options.changedTests ? files.filter(isTestFile) : [];
+  if (changedTests.length)
+    add({
+      id: "changed-tests",
+      command: `npx vitest run ${changedTests.map(shellQuote).join(" ")} --maxWorkers=1`,
+      heavy: true,
+      kind: "vitest",
+      env: VITEST_ENV,
+      why: "changed test files",
+    });
   add({ id: "format", command: `node scripts/format-check.ts --base ${shellQuote(options.base)}`, why: "always" });
   return gates;
 }

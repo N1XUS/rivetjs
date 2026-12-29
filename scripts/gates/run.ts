@@ -480,8 +480,17 @@ async function main(): Promise<number> {
   }
   const files = options.files ?? (options.mode === "all" ? [] : changedFiles(options.base));
   const projects = loadProjects(options.graph);
-  const common = { files, projects, tests: options.tests, updateBaselines: options.updateBaselines, base: options.base };
-  const planned = plan({ ...common, mode: options.mode });
+  const common = {
+    files,
+    projects,
+    tests: options.tests,
+    updateBaselines: options.updateBaselines,
+    base: options.base,
+    changedTests: options.only.includes("changed-tests"),
+  };
+  // A test file this change deletes cannot run.
+  const runnable = { ...common, files: common.changedTests ? files.filter((file) => existsSync(join(root, file))) : files };
+  const planned = plan({ ...runnable, mode: options.mode });
   const catalog = options.mode === "all" ? planned : plan({ ...common, mode: "all" });
   const gates = select(planned, catalog, options.only, options.skip);
   const { touched, affected } =
