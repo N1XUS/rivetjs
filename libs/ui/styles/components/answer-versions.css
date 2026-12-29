@@ -1,0 +1,55 @@
+/* -------------------------------------------------------------------------------------------------
+ * AnswerVersions Component Styles
+ * Block: answer-versions; elements: __content, __bar (__again > __turn, __pager > (__step > __arrow, __count))
+ * State: turn [data-turned]
+ * `@rivetjs/cdk/answer-versions` moves the text and what stands below it.
+ * -----------------------------------------------------------------------------------------------*/
+
+.answer-versions {
+  @apply relative w-full min-w-0;
+}
+
+.answer-versions__content {
+  @apply w-full min-w-0;
+}
+
+.answer-versions__bar {
+  @apply mt-2 flex items-center gap-0.5 text-muted;
+
+  /* The first icon stands under the first letter. */
+  margin-inline-start: calc(var(--spacing) * -2);
+}
+
+.answer-versions__pager {
+  @apply ms-auto flex items-center text-muted;
+
+  &[hidden] {
+    @apply hidden;
+  }
+}
+
+.answer-versions__count {
+  @apply text-sm leading-5 whitespace-nowrap tabular-nums;
+}
+
+.answer-versions .answer-versions__again,
+.answer-versions .answer-versions__step {
+  @apply text-muted;
+}
+
+.answer-versions__arrow {
+  [dir="rtl"] & {
+    scale: -1 1;
+  }
+}
+
+.answer-versions__turn {
+  @apply pointer-events-none;
+
+  /* Back to the start at once: after a whole turn it looks the same. */
+  &[data-turned="true"] {
+    rotate: -1turn;
+    transition: rotate calc(var(--motion-enter-duration) * 1.6) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+}

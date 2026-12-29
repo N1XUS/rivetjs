@@ -39,7 +39,8 @@
 }
 
 .scene-button__icon {
-  @apply contents;
+  /* A page that wakes up under the finger makes the icon anew, and Safari loses a tap whose target is gone. */
+  @apply pointer-events-none contents;
 
   > svg {
     @apply size-5 shrink-0;

@@ -146,6 +146,14 @@
   @apply pointer-events-none absolute inset-0 size-full max-w-none object-cover;
 
   object-position: 50% 60%;
+
+  /* Something of the app: a video, a canvas, a `<picture>`. */
+  & > :is(img, video, canvas, picture),
+  & > picture > img {
+    @apply block size-full max-w-none object-cover;
+
+    object-position: inherit;
+  }
 }
 
 /* The slats --------------------------------------------------------------------------------- */

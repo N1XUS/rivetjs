@@ -1,19 +1,20 @@
+import { SpeechInputBar } from "./bar.tsx";
+import type { SpeechInputBarProps } from "./bar.tsx";
 import {
-  SpeechInputBar,
   SpeechInputCancelButton,
   SpeechInputConfirmButton,
-  SpeechInputLabel,
   SpeechInputRetryButton,
-  SpeechInputRoot,
-  SpeechInputTimer,
   SpeechInputTrigger,
-  SpeechInputWaveform,
-} from "./speech-input.tsx";
-import type { SpeechInputBarProps, SpeechInputButtonProps, SpeechInputRootProps, SpeechInputTextProps, SpeechInputWaveformProps } from "./speech-input.tsx";
+} from "./buttons.tsx";
+import type { SpeechInputButtonProps, SpeechInputConfirmButtonProps } from "./buttons.tsx";
+import { SpeechInputRoot } from "./root.tsx";
+import type { SpeechInputRootProps } from "./root.tsx";
+import { SpeechInputLabel, SpeechInputTimer } from "./texts.tsx";
+import type { SpeechInputTextProps } from "./texts.tsx";
+import { SpeechInputWaveform } from "./waveform.tsx";
+import type { SpeechInputWaveformProps } from "./waveform.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Talk instead of typing: one button that becomes a recorder with a level, a clock, Cancel and Done. */
 export const SpeechInput = Object.assign(SpeechInputRoot, {
   Root: SpeechInputRoot,
   Bar: SpeechInputBar,
@@ -26,6 +27,7 @@ export const SpeechInput = Object.assign(SpeechInputRoot, {
   RetryButton: SpeechInputRetryButton,
 });
 
+/** The props of the parts by name, such as `SpeechInput["BarProps"]`. */
 export type SpeechInput = {
   Props: SpeechInputRootProps;
   RootProps: SpeechInputRootProps;
@@ -35,42 +37,24 @@ export type SpeechInput = {
   TimerProps: SpeechInputTextProps;
   WaveformProps: SpeechInputWaveformProps;
   CancelButtonProps: SpeechInputButtonProps;
-  ConfirmButtonProps: SpeechInputButtonProps;
+  ConfirmButtonProps: SpeechInputConfirmButtonProps;
   RetryButtonProps: SpeechInputButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export {
-  SpeechInputRoot,
-  SpeechInputBar,
-  SpeechInputTrigger,
-  SpeechInputLabel,
-  SpeechInputTimer,
-  SpeechInputWaveform,
-  SpeechInputCancelButton,
-  SpeechInputConfirmButton,
-  SpeechInputRetryButton,
-} from "./speech-input.tsx";
+export { speechInputVariants } from "../../../styles/src/components/speech-input/index.ts";
+export type { SpeechInputVariants } from "../../../styles/src/components/speech-input/index.ts";
 export type {
-  SpeechInputRootProps,
-  SpeechInputRootProps as SpeechInputProps,
-  SpeechInputBarProps,
-  SpeechInputButtonProps,
-  SpeechInputTextProps,
-  SpeechInputWaveformProps,
-  SpeechInputVariant,
-  SpeechInputLabels,
   SpeechInputMode,
   SpeechInputStatus,
-  SpeechInputStart,
-  SpeechInputTake,
-} from "./speech-input.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
-export { speechInputVariants } from "../../../styles/src/components/speech-input/index.ts";
-
-export type { SpeechInputVariants } from "../../../styles/src/components/speech-input/index.ts";
+  SpeechStart as SpeechInputStart,
+  SpeechTake as SpeechInputTake,
+} from "@rivetjs/cdk/speech-input";
+export * from "./bar.tsx";
+export * from "./buttons.tsx";
+export { useSpeechInput } from "./context.ts";
+export type { SpeechInputLabels } from "./labels.ts";
+export { SpeechInputRoot } from "./root.tsx";
+export type { SpeechInputRootProps, SpeechInputRootProps as SpeechInputProps } from "./root.tsx";
+export * from "./texts.tsx";
+export type { SpeechInputControls, SpeechInputSlot, SpeechInputVariant } from "./types.ts";
+export * from "./waveform.tsx";

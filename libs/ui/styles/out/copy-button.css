@@ -46,6 +46,16 @@
     }
   }
 
+  span.copy-button__copy {
+    place-items: center;
+    display: inline-grid;
+  }
+
+  span.copy-button__copy > svg {
+    width: calc(var(--spacing, .25rem) * 4);
+    height: calc(var(--spacing, .25rem) * 4);
+  }
+
   .copy-button__check, .copy-button__alert, .copy-button[data-status] .copy-button__copy {
     filter: blur(3px);
     opacity: 0;

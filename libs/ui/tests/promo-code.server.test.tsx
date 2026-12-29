@@ -73,3 +73,44 @@ test("promo code SSR: the field alone, disabled", async () => {
   assert.match(html, /data-disabled="true"/);
   assert.doesNotMatch(html, /promo-code__summary/);
 });
+
+test("promo code SSR: a note of the app before the field still describes it, parts stand alone", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <PromoCode onApply={() => null} defaultCode="OLD" defaultAnswer={{ status: "refused", reason: "This code has ended." }}>
+        <PromoCode.Note>
+          {(note) => (
+            <>
+              {note.reason()} <a href="/terms">{note.kind()}</a>
+            </>
+          )}
+        </PromoCode.Note>
+        <PromoCode.Offer code="SPRING10" />
+        <PromoCode.Field>
+          <PromoCode.Pill>
+            <PromoCode.Input id="mine" data-slot="own" />
+          </PromoCode.Pill>
+        </PromoCode.Field>
+      </PromoCode>
+    )),
+  );
+  const field = tag(html, "data-promo-input");
+  const id = field.match(/aria-describedby="([^"]+)"/)![1];
+  assert.match(html, new RegExp(`<p[^>]*id="${id}"[^>]*>This code has ended\\. <a href="/terms">refused</a></p>`));
+  assert.doesNotMatch(html, /data-promo-note/);
+  assert.match(field, /data-slot="own"/);
+  assert.doesNotMatch(field, /aria-label/);
+  assert.match(html, />Use SPRING10</);
+  assert.doesNotMatch(html, /data-promo-apply/);
+});
+
+test("promo code SSR: without a field", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <PromoCode onApply={() => null} defaultCode="TEN" defaultAnswer={{ status: "accepted", amount: 1000 }} locale="en-US">
+        <PromoCode.Discount>{(discount) => <dt>{`${discount.name()}: ${discount.off()}`}</dt>}</PromoCode.Discount>
+      </PromoCode>
+    )),
+  );
+  assert.match(html, /<dt>TEN: -\$10\.00<\/dt>/);
+});

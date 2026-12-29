@@ -1,17 +1,9 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no message actions). Feature set inspired by commercial UI kits' public
-// ChatMessageActions docs (root action group + `Action` icon buttons for copy / retry / rating / share, own icons);
-// independent implementation, Rivet-authored styles.
-// - Root = `role="group"` named by `aria-label` (default "Message actions"). `Action` = ui Button (ghost, sm, icon-only
-//   defaults; give it an `aria-label`). Rivet extra `Copy`: copies `text` with `@rivetjs/cdk/clipboard` `copy` and shows a
-//   check for 2 s (`data-copied` on the button, icons swapped by CSS: no signal, nothing runs before the press); its
-//   accessible name switches to `copiedLabel` while copied. `aria-pressed` toggles (thumbs up / down) are plain
-//   `Action`s with `aria-pressed`. Copy behaviour: `../../utils/copy-feedback.tsx`.
 import { Icon } from "@rivetjs/kit/icon";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { Check, Copy } from "lucide";
 
 import { chatMessageActionsVariants } from "../../../styles/src/components/chat-message-actions/index.ts";
-import { composeSlotClassName } from "../../utils/compose.tsx";
+import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { copyWithFeedback } from "../../utils/copy-feedback.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import { ButtonRoot } from "../button/button.tsx";
@@ -19,13 +11,17 @@ import type { ButtonRootProps } from "../button/button.tsx";
 
 const SLOTS = chatMessageActionsVariants();
 
+/** Props of the row of buttons under a message. */
 interface ChatMessageActionsRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children"> {
-  /** @default "Message actions" */
+  /** Names the group of buttons for screen readers. @default "Message actions" */
   "aria-label"?: string;
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** The buttons in your order: `Copy`, `Feedback`, and an `Action` for anything else. */
   children?: Content;
 }
 
+/** The row of small buttons under a message: copy it, say if it helped, or an action of your own. */
 const ChatMessageActionsRoot = (props: ChatMessageActionsRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children", "aria-label"]);
   return (
@@ -41,11 +37,13 @@ const ChatMessageActionsRoot = (props: ChatMessageActionsRootProps): JSX.Element
   );
 };
 
+/** Props of one button in the row, those of `Button`. */
 type ChatMessageActionProps = ButtonRootProps;
 
+/** A small ghost button for one icon, for anything the app offers. Give it an `aria-label`. */
 const ChatMessageAction = (props: ChatMessageActionProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "variant", "size", "isIconOnly"]);
-  const cls = composeSlotClassName(SLOTS.action, typeof local.class === "string" ? local.class : undefined);
+  const cls = composeTwRenderProps(local.class as never, SLOTS.action());
   return (
     <ButtonRoot
       variant={local.variant ?? "ghost"}
@@ -58,26 +56,43 @@ const ChatMessageAction = (props: ChatMessageActionProps): JSX.Element => {
   );
 };
 
+/** Props of the button that copies the message. */
 interface ChatMessageCopyProps extends Omit<ChatMessageActionProps, "children" | "onPress"> {
-  /** Text written to the clipboard. */
+  /** Icons of your own in place of ours. The button carries `data-copied` while it shows that it worked. */
+  children?: Content;
+  /** What goes to the clipboard. A function is read at the press, for a message that is still growing. */
   text: string | (() => string);
-  /** @default "Copy" */
+  /** Names the button for screen readers. @default "Copy" */
   "aria-label"?: string;
-  /** Accessible name while the check shows. @default "Copied" */
+  /** The name of the button while the check shows. @default "Copied" */
   copiedLabel?: string;
   /** Spoken when the browser refuses the copy; the message is selected then, ready for Ctrl+C / Cmd+C. @default "Couldn’t copy, text selected" */
   failedLabel?: string;
   /** Called after the copy with whether the clipboard accepted it. */
   onCopy?: (copied: boolean) => void;
-  /** Icon size (px). @default 16 */
+  /** The size of our two icons in px. @default 16 */
   iconSize?: number;
 }
 
+/**
+ * Finds the text of the message the button belongs to, which is selected when the browser refuses the copy.
+ */
 const messageOf = (button: Element): Element | null | undefined =>
   button.closest('[data-slot="chat-message"]')?.querySelector('[data-slot="chat-message-content"]');
 
+/**
+ * The button that puts the message on the clipboard. Its icon becomes a check for a moment when it worked.
+ */
 const ChatMessageCopy = (props: ChatMessageCopyProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["text", "aria-label", "copiedLabel", "failedLabel", "onCopy", "iconSize"]);
+  const [local, rest] = splitLive(props, [
+    "text",
+    "aria-label",
+    "copiedLabel",
+    "failedLabel",
+    "onCopy",
+    "iconSize",
+    "children",
+  ]);
   const label = local["aria-label"] ?? "Copy";
   const copiedLabel = local.copiedLabel ?? "Copied";
   const failedLabel = local.failedLabel;
@@ -88,13 +103,24 @@ const ChatMessageCopy = (props: ChatMessageCopyProps): JSX.Element => {
     <ChatMessageAction
       aria-label={label}
       data-copy-button=""
-      onPress={(event: { target: EventTarget | null }) =>
-        copyWithFeedback(event.target, typeof text === "function" ? text() : text, { label, copiedLabel, failedLabel }, onCopy, undefined, messageOf)
+      onPress={(event) =>
+        copyWithFeedback(
+          event.target,
+          typeof text === "function" ? text() : text,
+          { label, copiedLabel, failedLabel },
+          onCopy,
+          1400,
+          messageOf,
+        )
       }
       {...rest}
     >
-      <Icon icon={Copy} size={size} class={SLOTS.copyIcon()} aria-hidden="true" />
-      <Icon icon={Check} size={size} class={SLOTS.copiedIcon()} aria-hidden="true" />
+      {local.children ?? (
+        <>
+          <Icon icon={Copy} size={size} class={SLOTS.copyIcon()} aria-hidden="true" />
+          <Icon icon={Check} size={size} class={SLOTS.copiedIcon()} aria-hidden="true" />
+        </>
+      )}
     </ChatMessageAction>
   );
 };

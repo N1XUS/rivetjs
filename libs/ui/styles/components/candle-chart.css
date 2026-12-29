@@ -2,7 +2,7 @@
  * CandleChart Component Styles
  * Block: candle-chart
  * Elements: __head > (__now > (__price, __note)), __body > (__plot > (__still > (__row > __value, __tag, __frame > (__picture > (__up,
- *   __down, __line), __hour)), __canvas, __color, __input, __back), __scroll > __table)
+ *   __down, __line), __hour)), __canvas, __color, __input, __mark, __back), __scroll > __table)
  * State: [data-drawn] once the canvas has a picture, [data-away] while the newest candle is off to the right, [data-kind]
  * Variables: --candle-chart-height, --candle-chart-axis (written by the component); --candle-chart-up, --candle-chart-down,
  *   --candle-chart-accent, --candle-chart-surface
@@ -187,6 +187,35 @@
 
 .candle-chart__input {
   @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
+}
+
+/* Something of the app. The cdk moves it; a price alone is a row across the chart, a time alone a column. */
+.candle-chart__mark {
+  @apply absolute;
+
+  &[data-price]:not([data-time]) {
+    @apply left-0;
+
+    right: var(--candle-chart-axis);
+    translate: 0 -50%;
+  }
+
+  &[data-time]:not([data-price]) {
+    @apply top-0;
+
+    bottom: 30px;
+    translate: -50% 0;
+  }
+
+  &[data-price][data-time] {
+    @apply w-max;
+
+    translate: -50% -50%;
+  }
+
+  &[hidden] {
+    @apply hidden;
+  }
 }
 
 .candle-chart__back {

@@ -220,3 +220,33 @@ test("breadcrumbs: an id-less entry never takes the key of an explicit id equal 
   assert.equal(items[2]!.getAttribute("data-current"), "true");
   r.unmount();
 });
+
+test("breadcrumbs: one separator of the app is copied for every entry, and only the first gets the original", () => {
+  const own = document.createElement("b");
+  own.textContent = "/";
+  const r = render(() => <Fixture separator={own} />);
+  const marks = [...r.container.querySelectorAll("[data-slot=breadcrumbs-separator]")];
+  assert.equal(marks.length, 2);
+  assert.deepEqual(
+    marks.map((mark) => mark.textContent),
+    ["/", "/"],
+  );
+  assert.equal(new Set(r.container.querySelectorAll("b")).size, 2);
+  r.unmount();
+});
+
+test("breadcrumbs: a live list keeps the element of an entry whose label changes", async () => {
+  const { signal } = await import("@rivetjs/reactivity");
+  const label = signal("Docs");
+  const r = render(() => <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: label(), href: "/docs" }, { label: "Here" }]} />);
+  const before = [...r.container.querySelectorAll("li")];
+  label.set("Guides");
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const after = [...r.container.querySelectorAll("li")];
+  assert.deepEqual(
+    after.map((entry) => entry.textContent),
+    ["Home", "Guides", "Here"],
+  );
+  assert.ok(before[0] === after[0]);
+  r.unmount();
+});

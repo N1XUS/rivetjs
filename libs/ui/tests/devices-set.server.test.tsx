@@ -79,9 +79,7 @@ test("device tile SSR: a switch with a name, the fill, and what an open one has 
       <DeviceTile.Group>
         <DeviceTile name="TV" value={true} status="82 W" detail="0.32 kWh today">
           <DeviceTile.History aria-label="Power today" values={[0, 2, 4]} labels={["0", "Now"]} />
-          <DeviceTile.Timer options={[15, 60, 90]} value={60}>
-            Switches off at 16:10
-          </DeviceTile.Timer>
+          <DeviceTile.Timer label="Switches off at 16:10" options={[15, 60, 90]} value={60} />
         </DeviceTile>
         <DeviceTile name="Fan" value={false} asked={true} />
         <DeviceTile name="Washer" value={true} progress={0.4} />
@@ -89,7 +87,7 @@ test("device tile SSR: a switch with a name, the fill, and what an open one has 
       </DeviceTile.Group>
     )),
   );
-  assert.match(html, /<button[^>]*role="switch"[^>]*aria-checked="true"[^>]*aria-label="TV"/);
+  assert.match(html, /<button[^>]*role="switch"[^>]*aria-label="TV"[^>]*aria-checked="true"/);
   assert.match(html, /aria-label="TV, details"/);
   // Only the one with details opens.
   assert.equal(count(html, /data-device-expand/g), 1);
@@ -246,7 +244,11 @@ test("tv remote SSR: with a screen its focused picture is in the middle; alone t
   const html = plain(
     await renderToString(() => (
       <TvRemote name="TV" volume={0.3} onVolumeChange={() => {}} onPowerChange={() => {}}>
-        <TvRemote.Shelves rows={[{ title: "Films", items }]} defaultFocused={{ row: 0, column: 2 }} progress={0.4} />
+        <TvRemote.Screen>
+          <TvRemote.Shelves rows={[{ title: "Films", items }]} defaultFocused={{ row: 0, column: 2 }} progress={0.4} />
+        </TvRemote.Screen>
+        <TvRemote.Controls />
+        <TvRemote.Keys />
       </TvRemote>
     )),
   );
@@ -254,7 +256,7 @@ test("tv remote SSR: with a screen its focused picture is in the middle; alone t
   assert.equal(count(html, /data-focused/g), 1);
   assert.match(html, /role="status"[^>]*>Film c</);
   assert.match(html, /data-tv-level[^>]*translateY\(70/);
-  assert.match(html, /aria-valuetext="30 %"/);
+  assert.match(html, /aria-valuetext="30%"/);
   assert.match(html, /aria-label="Switch off"/);
   assert.doesNotMatch(html, /aria-label="(Home|Play|Mute)"|NaN|undefined/);
   const alone = plain(await renderToString(() => <TvRemote name="TV" value={false} onPowerChange={() => {}} />));

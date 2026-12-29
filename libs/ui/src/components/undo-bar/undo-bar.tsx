@@ -1,38 +1,35 @@
-// UndoBar: a list row that folds into a small bar when it is deleted, and waits there for a change of mind.
-// Spec: docs/design/specs/2026-12-24-small-components-design.md.
-// - Behaviour is `attachUndoBar` of `@rivetjs/cdk/undo-bar`; this file is markup, labels and who knows that the row is deleted.
-// - The server renders the row and the hidden bar. Nothing runs before the first press.
-import { Button } from "@rivetjs/cdk/button";
 import { attachUndoBar } from "@rivetjs/cdk/undo-bar";
-import type { UndoBarController } from "@rivetjs/cdk/undo-bar";
-import { Icon } from "@rivetjs/kit/icon";
-import { createContext, onCleanup, signal, untrack, useContext } from "@rivetjs/reactivity";
+import type { UndoBarController, UndoBarOptions, UndoBarState } from "@rivetjs/cdk/undo-bar";
+import { onCleanup, signal, untrack } from "@rivetjs/reactivity";
 import type { Signal } from "@rivetjs/reactivity";
-import { clientEffect, Provider, ref as createRef } from "@rivetjs/runtime/dom";
+import { bindRef, clientEffect, Provider, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
-import { Trash2 } from "lucide";
 
 import { undoBarVariants } from "../../../styles/src/components/undo-bar/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
-import { ButtonRoot } from "../button/button.tsx";
-import type { ButtonRootProps } from "../button/button.tsx";
+import type { PartProps } from "../../utils/part-props.ts";
+import { UndoBarBar } from "./bar.tsx";
+import { UndoBarContext } from "./context.ts";
+import type { UndoBarContextValue, UndoBarControls } from "./context.ts";
+import { DEFAULT_LABELS } from "./labels.ts";
+import type { UndoBarLabels, UndoBarWord } from "./labels.ts";
 
 const SLOTS = undoBarVariants();
 
-type DivProps = Omit<JSX.IntrinsicElements["div"], "class" | "children" | "ref"> & { class?: string; children?: Content };
-
-const UndoBarContext = createContext<{ bar?: () => UndoBarController | undefined }>({});
-
-/* -------------------------------------------------------------------------------------------------
- * UndoBar Root
- * -----------------------------------------------------------------------------------------------*/
-interface UndoBarRootProps extends DivProps {
-  /** `UndoBar.Content`: the row. */
+/** What an app passes to delete the row for real, and to know where it stands. */
+export interface UndoBarRootProps extends PartProps<"div"> {
+  /** `UndoBar.Content`: the row, and an `UndoBar.Error` if you want one of your own. */
   children?: Content;
+  /**
+   * What the row folds into, as a function: an `UndoBar.Bar` with your own parts.
+   *
+   * @default UndoBar.Bar with Ring, Label and Undo
+   */
+  bar?: (bar: UndoBarControls) => Content;
   /** The row is deleted, or waits to be. A value, an accessor or a two-way Signal. Change it from outside to fold or to unfold the row. */
   isDeleted?: boolean | Signal<boolean> | (() => boolean);
-  /** `true` when the row folds, `false` when it comes back. */
+  /** Called with `true` when the row folds and with `false` when it comes back. */
   onDeletedChange?: (isDeleted: boolean) => void;
   /**
    * How many milliseconds the bar waits. `Infinity` waits until something else ends it.
@@ -47,66 +44,92 @@ interface UndoBarRootProps extends DivProps {
   onCommit?: () => unknown;
   /** Taken back with the button in the bar. */
   onUndo?: () => void;
-  /** Text of the bar. @default "Deleted" */
-  label?: string;
-  /** @default "Undo" */
-  undoLabel?: string;
-  /** What a screen reader hears when the row folds. In a list, say which one: "Harbour photos deleted". @default label */
+  /** Called with every change. `"failed"` comes with what `onCommit` was rejected with. */
+  onStateChange?: (state: UndoBarState, error?: unknown) => void;
+  /** What a screen reader hears when the row folds. In a list, say which one: "Harbour photos deleted". @default labels.deleted */
   announcement?: string;
-  /** Shown in the row and said when `onCommit` failed. @default "Could not delete it. Try again." */
-  errorLabel?: string;
+  /** The words, for another language or another tone. */
+  labels?: Partial<UndoBarLabels>;
 }
 
-const UndoBarRoot = (props: UndoBarRootProps): JSX.Element => {
+/** A deletion that failed, for the message in the row. */
+interface Failure {
+  /** What `onCommit` was rejected with. */
+  error: unknown;
+}
+
+/** A list row that folds into a small bar when it is deleted, and waits there for a change of mind. */
+export const UndoBarRoot = (props: UndoBarRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, [
     "announcement",
+    "bar",
     "children",
     "class",
     "duration",
-    "errorLabel",
     "isDeleted",
-    "label",
+    "labels",
     "onCommit",
     "onDeletedChange",
+    "onStateChange",
     "onUndo",
-    "undoLabel",
+    "ref",
   ]);
   const root = createRef<HTMLDivElement>();
   const own = signal(false);
+  /** Whether the row is deleted: what the app says, else what we know. */
   const isDeleted = (): boolean => {
     const given = local.isDeleted;
     return (typeof given === "function" ? given() : given) ?? own();
   };
-  const label = (): string => local.label ?? "Deleted";
-  const announcement = (): string => local.announcement ?? label();
+  /** Looks up a word of the bar: the one of the app, or ours. */
+  const word = (name: UndoBarWord): string => local.labels?.[name] ?? DEFAULT_LABELS[name];
+  /** What a screen reader hears when the row folds. */
+  const announcement = (): string => local.announcement ?? word("deleted");
+  /** What the row says when `onCommit` failed with this error. */
+  const messageOf = (error: unknown): string => {
+    const text = local.labels?.failed ?? DEFAULT_LABELS.failed;
+    return typeof text === "function" ? text(error) : text;
+  };
   const wasDeleted = untrack(isDeleted);
+  const state = signal<UndoBarState>(wasDeleted ? "gone" : "idle");
+  /** Why the last deletion failed. A box, because the reason itself may be `undefined`. */
+  const failed = signal<Failure | undefined>(undefined);
 
-  let bar: UndoBarController | undefined;
-  const attach = (): UndoBarController | undefined =>
+  /** Stores whether the row is deleted where that is held, and tells the app. */
+  const setDeleted = (next: boolean): void => {
+    if (untrack(isDeleted) === next) return;
+    const given = untrack(() => local.isDeleted);
+    if (given === undefined) own.set(next);
+    else if (typeof given === "function" && "set" in given) given.set(next);
+    local.onDeletedChange?.(next);
+  };
+  /** Connects the behaviour to the props and signals here. Getters keep a live prop live. */
+  const createOptions = (): UndoBarOptions => {
+    const options: UndoBarOptions = {
+      get duration() {
+        return untrack(() => local.duration);
+      },
+      get announcement() {
+        return untrack(announcement);
+      },
+      errorMessage: (error) => untrack(() => messageOf(error)),
+      onCommit: () => local.onCommit?.(),
+      onUndo: () => local.onUndo?.(),
+      onStateChange(to, error) {
+        failed.set(to === "failed" ? { error } : undefined);
+        state.set(to);
+        local.onStateChange?.(to, error);
+        setDeleted(to === "pending" || to === "gone");
+      },
+    };
+    return options;
+  };
+  let attached: UndoBarController | undefined;
+  /** Attaches the behaviour at its first use, so that a page nobody touches runs nothing. */
+  const controller = (): UndoBarController | undefined =>
     untrack(() => {
       const element = root();
-      if (!element) return undefined;
-      return (bar ??= attachUndoBar(element, {
-        get duration() {
-          return untrack(() => local.duration);
-        },
-        get announcement() {
-          return untrack(announcement);
-        },
-        get errorMessage() {
-          return untrack(() => local.errorLabel ?? "Could not delete it. Try again.");
-        },
-        onCommit: () => local.onCommit?.(),
-        onUndo: () => local.onUndo?.(),
-        onStateChange(state) {
-          const next = state === "pending" || state === "gone";
-          if (untrack(isDeleted) === next) return;
-          const given = untrack(() => local.isDeleted);
-          if (given === undefined) own.set(next);
-          else if (typeof given === "function" && "set" in given) given.set(next);
-          local.onDeletedChange?.(next);
-        },
-      }));
+      return element ? (attached ??= attachUndoBar(element, createOptions())) : undefined;
     });
   let last = wasDeleted;
   clientEffect(
@@ -114,90 +137,51 @@ const UndoBarRoot = (props: UndoBarRootProps): JSX.Element => {
       const next = isDeleted();
       if (next === last) return;
       last = next;
-      if (next) attach()?.remove();
-      else attach()?.undo();
+      if (next) controller()?.remove();
+      else controller()?.undo();
     },
     { when: "interaction" },
   );
-  onCleanup(() => bar?.destroy());
+  onCleanup(() => attached?.destroy());
+
+  const controls: UndoBarControls = {
+    state,
+    error: () => failed()?.error,
+    remove: () => controller()?.remove(),
+    undo: () => controller()?.undo(),
+    commit: () => controller()?.commit(),
+  };
+  const context: UndoBarContextValue = {
+    controls,
+    dismiss: () => controller()?.dismiss(),
+    word,
+    announcement,
+    failure() {
+      const given = failed();
+      return given ? messageOf(given.error) : "";
+    },
+  };
+  /** Draws the bar of the app, or ours. A function: the parts in it read the context. */
+  const bar = (): Content => local.bar?.(controls) ?? <UndoBarBar />;
 
   return (
     <div
-      {...rest}
-      ref={root}
-      class={composeSlotClassName(SLOTS.base, local.class)}
       data-slot="undo-bar"
+      {...rest}
+      ref={(element) => {
+        (root as unknown as Signal<HTMLElement>).set(element);
+        bindRef(element, local.ref as never);
+      }}
+      class={composeSlotClassName(SLOTS.base, local.class)}
       data-state={wasDeleted ? "gone" : "idle"}
       data-undo-bar=""
     >
       <div aria-hidden="true" class={SLOTS.skin()} data-slot="undo-bar-skin" data-undo-skin="" />
-      <Provider token={UndoBarContext} value={{ bar: attach }}>
+      <Provider token={UndoBarContext} value={context}>
         {local.children}
+        {bar()}
       </Provider>
-      <div role="group" aria-label={announcement()} class={SLOTS.pill()} data-slot="undo-bar-pill" data-undo-pill="">
-        <svg aria-hidden="true" class={SLOTS.ring()} data-slot="undo-bar-ring" fill="none" viewBox="0 0 20 20">
-          <circle class={SLOTS.track()} cx="10" cy="10" r="8" />
-          <circle class={SLOTS.time()} cx="10" cy="10" data-undo-ring="" r="8" />
-        </svg>
-        <span dir="auto" class={SLOTS.label()} data-slot="undo-bar-label">
-          {label()}
-        </span>
-        {/* The cdk Button: of two quick taps Safari sends the first one no `click`, its press sends it itself. */}
-        <Button class={SLOTS.undo()} data-slot="undo-bar-undo" data-undo-button="" onPress={() => attach()?.undo()}>
-          {local.undoLabel ?? "Undo"}
-        </Button>
-      </div>
       <div role="status" class={SLOTS.status()} data-slot="undo-bar-status" data-undo-status="" />
     </div>
   );
 };
-
-/* -------------------------------------------------------------------------------------------------
- * UndoBar Content
- * -----------------------------------------------------------------------------------------------*/
-interface UndoBarContentProps extends DivProps {
-  /** What the row shows, with an `UndoBar.Trigger` in it. */
-  children?: Content;
-}
-
-const UndoBarContent = (props: UndoBarContentProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  return (
-    <div {...rest} class={composeSlotClassName(SLOTS.content, local.class)} data-slot="undo-bar-content" data-undo-content="">
-      {local.children}
-    </div>
-  );
-};
-
-/* -------------------------------------------------------------------------------------------------
- * UndoBar Trigger
- * -----------------------------------------------------------------------------------------------*/
-interface UndoBarTriggerProps extends Omit<ButtonRootProps, "class"> {
-  /** Say what it deletes: "Delete Harbour photos". */
-  "aria-label"?: string;
-  class?: string;
-}
-
-const UndoBarTrigger = (props: UndoBarTriggerProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "onPress"]);
-  const context = useContext(UndoBarContext);
-  return (
-    <ButtonRoot
-      isIconOnly
-      variant="ghost"
-      {...rest}
-      class={composeSlotClassName(SLOTS.trigger, local.class)}
-      data-slot="undo-bar-trigger"
-      data-undo-trigger=""
-      onPress={(event) => {
-        local.onPress?.(event);
-        context.bar?.()?.remove();
-      }}
-    >
-      {local.children ?? <Icon icon={Trash2} />}
-    </ButtonRoot>
-  );
-};
-
-export { UndoBarRoot, UndoBarContent, UndoBarTrigger };
-export type { UndoBarRootProps, UndoBarContentProps, UndoBarTriggerProps };

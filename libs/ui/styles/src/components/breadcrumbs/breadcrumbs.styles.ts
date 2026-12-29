@@ -1,5 +1,6 @@
 // Ported from HeroUI v3.2.6 packages/styles/src/components/breadcrumbs/breadcrumbs.styles.ts (Apache-2.0, © 2025 NextUI Inc.).
 // Rivet: modified, see TWEAKS.md
+import "../../../out/link.css";
 import "../../../out/breadcrumbs.css";
 import type {VariantProps} from "tailwind-variants";
 

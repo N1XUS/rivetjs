@@ -286,3 +286,42 @@ test("Step shorthand: title / description parts, press moves the step, check onc
   assert.equal(qa(r.container, "li")[0]!.getAttribute("data-status"), "complete");
   r.unmount();
 });
+
+test("currentStep: a Signal behind a prop of the app, forward and back; left out it starts at defaultStep", async () => {
+  const current = signal(2);
+  const r = render(() => <Fixture currentStep={current} />);
+  assert.deepEqual(statuses(r.container), ["complete", "complete", "active"]);
+  current.set(0);
+  await flush();
+  assert.deepEqual(statuses(r.container), ["active", "inactive", "inactive"]);
+  // A Signal can be written, so the steps are buttons without `onStepChange` too.
+  q(steps(r.container)[1]!, "button")!.click();
+  await flush();
+  assert.equal(current(), 1);
+  assert.deepEqual(statuses(r.container), ["complete", "active", "inactive"]);
+  r.unmount();
+  const own = render(() => <Fixture currentStep={undefined} defaultStep={1} />);
+  assert.deepEqual(statuses(own.container), ["complete", "active", "inactive"]);
+  assert.equal(q(own.container, "button"), null);
+  own.unmount();
+});
+
+test("Step: children win over title and description, a title alone makes all parts, nothing makes an empty step", () => {
+  const r = render(() => (
+    <Stepper>
+      <Stepper.Step title="No" description="No">
+        <b>Own</b>
+      </Stepper.Step>
+      <Stepper.Step title="Only a title" />
+      <Stepper.Step />
+    </Stepper>
+  ));
+  const [own, titled, empty] = steps(r.container);
+  assert.equal(own!.textContent, "Own");
+  assert.equal(titled!.textContent, "2Only a title");
+  assert.equal(q(titled!, '[data-slot="stepper-description"]'), null);
+  assert.ok(q(titled!, '[data-slot="stepper-separator"]'));
+  assert.equal(empty!.textContent, "");
+  assert.equal(q(empty!, '[data-slot="stepper-indicator"]'), null);
+  r.unmount();
+});

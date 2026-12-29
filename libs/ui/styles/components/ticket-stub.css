@@ -8,6 +8,7 @@
 .ticket-stub {
   @apply relative w-full max-w-68;
 
+  @apply ground-surface;
   --ticket-stub-background: var(--surface);
   --ticket-stub-radius: 22px;
   /* The main part comes to the middle of the place the ticket had. */
@@ -102,6 +103,12 @@
 
     transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) 0.4s;
   }
+}
+
+/* One of an app in the main part takes the place of ours. */
+.ticket-stub__main:has(.ticket-stub__stamp:not([data-default])) > .ticket-stub__stamp[data-default],
+.ticket-stub__main:has(.ticket-stub__spinner:not([data-default])) > .ticket-stub__spinner[data-default] {
+  @apply hidden;
 }
 
 /* Only a reader of the page hears it, until something went wrong. */

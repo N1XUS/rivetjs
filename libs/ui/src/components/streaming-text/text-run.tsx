@@ -1,6 +1,3 @@
-// Rivet-authored: the common character renderer for StreamingText and live Markdown text.
-// Pacing belongs to the caller. Snapshot the animation state when a character row is created so existing letters
-// never replay and initial server text never fades in. Keep this renderer internal to the component package.
 import { textGraphemes } from "@rivetjs/cdk/chat/text-reveal";
 import { untrack } from "@rivetjs/reactivity";
 import { For } from "@rivetjs/runtime/dom";
@@ -10,22 +7,45 @@ import { composeSlotClassName } from "../../utils/compose.tsx";
 
 const SLOTS = streamingTextVariants();
 
+/** Props of the letters that `StreamingText` and a live `Markdown` have in common. */
 interface StreamingTextRunProps {
+  /** The text that is written by now, at the pace of whoever uses this. */
   content: () => string;
+  /** Whether letters are being written, so that new ones fade in. */
   isRevealing: () => boolean;
-  /** Optional semantic hook; the character's animation always comes from StreamingText. */
+  /**
+   * One more class on each letter, for whoever has to find them. The motion always comes from
+   * `StreamingText`.
+   */
   characterClass?: string;
 }
 
+/**
+ * The line behind the last letter. It takes no room and stands in the middle of the letters, whatever the
+ * font.
+ */
+export const StreamingTextCaret = (props: {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+}): JSX.Element => (
+  <span
+    class={composeSlotClassName(SLOTS.caret, props.class)}
+    aria-hidden="true"
+    data-slot="streaming-text-caret"
+  />
+);
+
+/** The letters of a text, each in an element of its own, so that a new one fades in where it stays. */
 export const StreamingTextRun = (props: StreamingTextRunProps): JSX.Element => {
   const content = props.content;
   const isRevealing = props.isRevealing;
   const characterClass = composeSlotClassName(SLOTS.character, props.characterClass);
-  // Appended text re-segments from the second-to-last grapheme only (a stream re-segmenting its whole text per update
-  // was O(n²)): grapheme boundaries (UAX #29) depend on the text before them, so an append can only extend the last
-  // cluster; one more is kept as margin. Any other change segments the whole text.
+  // An append can only change the last grapheme, so all but two are kept: cutting the whole text anew is O(n²).
   let text = "",
     characters: string[] = [];
+  // Per letter, whether it came while the text was written. Those from the start did not and never fade in.
+  const arrived: boolean[] = [];
+  /** The text cut into what people see as letters, so that emoji and letters with marks stay whole. */
   const graphemes = (): string[] => {
     const next = content();
     if (next === text) return characters;
@@ -38,13 +58,18 @@ export const StreamingTextRun = (props: StreamingTextRunProps): JSX.Element => {
     } else out = textGraphemes(next);
     text = next;
     characters = out;
+    if (arrived.length > out.length) arrived.length = out.length;
     return out;
   };
+  if (!untrack(isRevealing)) for (let i = untrack(graphemes).length; i-- > 0;) arrived[i] = false;
   return (
     <span data-slot="streaming-text-run">
       <For each={graphemes} by={(_character: string, index: number) => index}>
-        {(character: () => string) => (
-          <span class={characterClass} data-new={untrack(isRevealing) ? "true" : undefined}>
+        {(character: () => string, index: () => number) => (
+          <span
+            class={characterClass}
+            data-new={untrack(() => (arrived[index()] ??= isRevealing())) ? "true" : undefined}
+          >
             {character()}
           </span>
         )}

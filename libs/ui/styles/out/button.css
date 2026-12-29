@@ -59,14 +59,8 @@
   }
 
   .button:focus-visible:not([data-focused]), .button[data-focus-visible="true"] {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .button:disabled, .button[aria-disabled="true"] {
@@ -80,8 +74,9 @@
   }
 
   .button:active, .button[data-pressed="true"] {
+    --button-rise: .34;
     background-color: var(--button-bg-pressed);
-    transform: scale(.97);
+    transform: var(--button-press, scale(.97));
   }
 
   @media (hover: hover) {
@@ -96,6 +91,49 @@
     height: calc(var(--spacing, .25rem) * 4);
     flex-shrink: 0;
     align-self: center;
+  }
+
+  :where(.button) {
+    --button-rise: 1;
+    --button-slant: 1;
+    --button-body: var(--button-bg);
+    --button-side: var(--button-body);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    :where(.button) {
+      --button-side: color-mix(in oklab, var(--button-body) 74%, black);
+    }
+  }
+
+  :where(.button) {
+    --button-cast: var(--button-body);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    :where(.button) {
+      --button-cast: color-mix(in oklab, var(--button-body) 40%, transparent);
+    }
+  }
+
+  :where(.button) {
+    --button-light: var(--button-body);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    :where(.button) {
+      --button-light: color-mix(in oklab, var(--button-body) 55%, white);
+    }
+  }
+
+  :where(.button) {
+    --button-lift: calc(var(--button-depth) * var(--button-rise));
+    --button-shadow: inset 0 calc(var(--button-depth) / 3) 0 var(--button-light), calc(var(--button-lift) * var(--button-slant) / 6) calc(var(--button-lift) / 3) 0 var(--button-side),
+    calc(var(--button-lift) * var(--button-slant) / 3) calc(var(--button-lift) * 2 / 3) 0 var(--button-side), calc(var(--button-lift) * var(--button-slant) / 2) var(--button-lift) 0 var(--button-side),
+    var(--button-lift) calc(var(--button-lift) * 2) calc(var(--button-lift) * 2) var(--button-cast),
+    calc(var(--button-lift) * 2.7) calc(var(--button-lift) * 4.7) calc(var(--button-lift) * 6.7) calc(var(--button-lift) * -2) var(--button-cast);
+    --tw-shadow: var(--button-shadow, 0 0 #0000);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
   .button--sm {
@@ -147,15 +185,63 @@
 
   .button--secondary {
     --button-bg: var(--default);
-    --button-bg-hover: var(--default-hover);
-    --button-bg-pressed: var(--default-hover);
+    --button-bg-hover: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .button--secondary {
+      --button-bg-hover: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
+  }
+
+  .button--secondary {
+    --button-bg-pressed: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .button--secondary {
+      --button-bg-pressed: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
+  }
+
+  .button--secondary {
     --button-fg: var(--accent-soft-foreground);
+  }
+
+  .button--secondary, .button--tertiary {
+    --button-side: var(--button-bg);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .button--secondary, .button--tertiary {
+      --button-side: color-mix(in oklab, var(--button-bg) 84%, black);
+    }
+  }
+
+  .button--secondary, .button--tertiary {
+    --button-light: oklch(100% 0 0 / .6);
+    --button-cast: oklch(0% 0 0 / .14);
   }
 
   .button--tertiary {
     --button-bg: var(--default);
-    --button-bg-hover: var(--default-hover);
-    --button-bg-pressed: var(--default-hover);
+    --button-bg-hover: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .button--tertiary {
+      --button-bg-hover: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
+  }
+
+  .button--tertiary {
+    --button-bg-pressed: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .button--tertiary {
+      --button-bg-pressed: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
   }
 
   .button--ghost, .button--outline {
@@ -163,6 +249,8 @@
     --button-bg-hover: var(--default);
     --button-bg-pressed: var(--default);
     --button-fg: var(--default-foreground);
+    --button-depth: initial;
+    --button-press: initial;
   }
 
   .button--outline {
@@ -190,6 +278,18 @@
     --button-bg-hover: var(--danger-soft-hover);
     --button-bg-pressed: var(--danger-soft-hover);
     --button-fg: var(--danger-soft-foreground);
+    --button-side: var(--danger);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .button--danger-soft {
+      --button-side: color-mix(in oklab, var(--danger) 26%, color-mix(in oklab, var(--default) 90%, black));
+    }
+  }
+
+  .button--danger-soft {
+    --button-light: oklch(100% 0 0 / .6);
+    --button-cast: oklch(0% 0 0 / .14);
   }
 
   .button--brand {
@@ -346,23 +446,10 @@
   syntax: "*";
   inherits: false
 }
-@property --tw-ring-shadow {
+@property --tw-shadow {
   syntax: "*";
   inherits: false;
   initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
 }
 @property --tw-inset-shadow {
   syntax: "*";
@@ -379,15 +466,10 @@
   inherits: false;
   initial-value: 0 0 #0000;
 }
-@property --tw-shadow {
+@property --tw-ring-shadow {
   syntax: "*";
   inherits: false;
   initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }
 @property --tw-border-style {
   syntax: "*";

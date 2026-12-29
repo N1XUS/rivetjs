@@ -145,7 +145,7 @@
   @apply shadow-overlay;
   --button-bg: var(--overlay);
   --button-bg-hover: var(--default);
-  --button-bg-pressed: var(--default-hover);
+  --button-bg-pressed: --theme(--color-default-hover);
   --button-fg: var(--overlay-foreground);
 }
 

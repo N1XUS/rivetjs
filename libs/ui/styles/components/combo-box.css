@@ -30,10 +30,11 @@
 
     /* Focus state (input.css only has focus-visible, but combo-box also needs focus) */
     &:focus,
-    &[data-focus] {
+    &[data-focus],
+    &[data-focus-in-list] {
       @apply status-focused-field;
       border-color: var(--field-border-focus);
-      background-color: var(--field-focus);
+      background-color: var(--field-fill, var(--field-focus));
     }
 
     /* Disabled state */
@@ -47,6 +48,66 @@
 
 .combo-box__input-group {
   @apply relative isolate inline-flex items-center;
+}
+
+/* With tags in it the group is the field and the row of tags in one, and the input only the place to type: it takes all the room behind the
+   newest tag, never less than a few letters need. Tags without room wrap out of sight (see selected-tags.css). */
+.combo-box__input-group:has(> .selected-tags) {
+  --around: calc(var(--spacing) * 4 + var(--border-width-field) * 2);
+  --height: calc(1lh + var(--around));
+  --typing: var(--combo-box-typing-width, 4.5rem);
+  --selected-tags-edge: calc((var(--height) - var(--selected-tags-height)) / 2 - var(--border-width-field));
+  --selected-tags-line-gap: var(--height);
+  --selected-tags-free: calc(var(--typing) + var(--selected-tags-gap));
+  --selected-tags-radius: max(0px, calc(var(--field-radius) - var(--selected-tags-edge)));
+  @apply flex-row-reverse flex-wrap content-start justify-end rounded-field border field-ground pe-7 field-text text-field-foreground;
+  height: var(--height);
+  border-width: var(--border-width-field);
+  border-color: var(--field-border);
+  row-gap: var(--selected-tags-line-gap);
+  column-gap: var(--selected-tags-gap);
+  padding-block: var(--selected-tags-edge);
+  padding-inline-start: calc(var(--selected-tags-edge) + var(--room));
+  overflow-x: visible;
+  overflow-y: clip;
+
+  @media (pointer: coarse) {
+    --height: max(calc(1lh + var(--around)), 2.75rem);
+  }
+
+  &:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
+    --around: calc(var(--spacing) * 3 + var(--border-width-field) * 2);
+  }
+
+  /* The ground is that of its input. */
+  &:has(> .input--secondary) {
+    --ground-white: ;
+  }
+
+  &:has(> .selected-tags:empty) {
+    padding-inline-start: calc(var(--spacing) * 2);
+  }
+
+  &:focus-within,
+  &:has([data-focus-in-list]) {
+    @apply status-focused-field;
+    border-color: var(--field-border-focus);
+  }
+
+  & > .selected-tags:not(:empty) {
+    display: contents;
+  }
+
+  & > [data-slot="input"] {
+    @apply rounded-none border-0 bg-transparent p-0 ps-1 shadow-none outline-none ring-0;
+    /* First in a row that runs backwards: always behind the newest tag. */
+    order: -9999;
+    flex: 1 0 var(--typing);
+    width: var(--typing);
+    min-width: var(--typing);
+    height: var(--selected-tags-height);
+    min-height: 0;
+  }
 }
 
 .combo-box__value {
@@ -79,7 +140,7 @@
   /* Focus visible state */
   &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
-    @apply rounded ring-2 ring-focus ring-offset-2 ring-offset-background outline-none;
+    @apply rounded focus-ring;
   }
 
   /* Pressed state */

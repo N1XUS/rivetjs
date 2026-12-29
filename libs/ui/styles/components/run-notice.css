@@ -1,0 +1,56 @@
+/* -------------------------------------------------------------------------------------------------
+ * RunNotice Component Styles
+ * Block: run-notice; elements: __fold > __line (run-mark, __text, __seat > __action)
+ * States: block [data-open], [data-reason="stopped | offline | limit | failed | restored"], seat [data-gone]
+ * -----------------------------------------------------------------------------------------------*/
+
+.run-notice {
+  @apply w-full min-w-0 text-sm leading-5 text-foreground outline-none;
+
+  display: grid;
+  grid-template: 0fr / minmax(0, 1fr);
+  opacity: 0;
+  transition:
+    grid-template var(--motion-collapse-duration) var(--motion-collapse-ease),
+    opacity var(--motion-collapse-duration) var(--motion-collapse-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+/* It comes out from under the text: the line stands at the bottom of what is open. */
+.run-notice__fold {
+  @apply flex min-h-0 min-w-0 flex-col justify-end;
+
+  /* Only the upper edge cuts: shadows and focus rings at the other three stay whole. */
+  clip-path: inset(0 -100vw -100vh);
+}
+
+.run-notice__line {
+  @apply flex w-full min-w-0 items-center gap-2.5;
+
+  /* Room below for the ring of a focused button. */
+  padding-block: 14px 4px;
+}
+
+.run-notice__text {
+  @apply min-w-0 flex-1 font-medium text-balance wrap-break-word;
+}
+
+.run-notice__seat {
+  @apply shrink-0;
+
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-gone="true"] {
+    opacity: 0;
+  }
+
+  &:has(> [data-slot] > [data-words=""]) {
+    @apply hidden;
+  }
+}

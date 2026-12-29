@@ -32,7 +32,7 @@
 }
 
 .pull-to-refresh__indicator {
-  @apply pointer-events-none absolute inset-x-0 top-4 mx-auto grid size-7 place-items-center text-accent opacity-0;
+  @apply pointer-events-none absolute inset-x-0 top-4 mx-auto grid h-7 w-fit min-w-7 place-items-center text-accent opacity-0;
 }
 
 .pull-to-refresh__ring {

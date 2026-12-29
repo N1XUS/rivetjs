@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * ScrubChart Component Styles
  * Block: scrub-chart (--default | --accent | --success | --danger); elements: __readout > (__value, __details > (__change, __label)),
- * __plot > (__line > (__area, __stroke), __range > __window > __copy, __dot--end, __mark > __dot, __input)
+ * __plot > (__line > (__area, __stroke), __range > __window > __copy, __dot--end, __point > __pin, __mark--tip > __tip, __mark > __dot, __input)
  * State: [data-edge] from edge to edge, [data-reading="point" | "range"], [data-gliding] while the marks go from point to point
  * `@rivetjs/cdk/scrub-chart` moves windows and marks by transform and puts a copy of the line into __copy.
  * -----------------------------------------------------------------------------------------------*/
@@ -47,13 +47,14 @@
   @apply inline-flex items-center gap-1 font-medium text-foreground tabular-nums;
 
   & svg {
-    @apply hidden size-4 shrink-0;
+    @apply size-4 shrink-0;
   }
 
-  &[data-direction="up"] svg:nth-of-type(1),
-  &[data-direction="none"] svg:nth-of-type(2),
-  &[data-direction="down"] svg:nth-of-type(3) {
-    @apply block;
+  /* All three arrows are there, one is seen. */
+  &:not([data-direction="up"]) > [data-when="up"],
+  &:not([data-direction="none"]) > [data-when="none"],
+  &:not([data-direction="down"]) > [data-when="down"] {
+    @apply hidden;
   }
 }
 
@@ -142,6 +143,51 @@
 .scrub-chart[data-reading] .scrub-chart__mark[data-scrub-mark="to"],
 .scrub-chart[data-reading="range"] .scrub-chart__mark[data-scrub-mark="from"] {
   opacity: 1;
+}
+
+/* Words that go with the finger. As far to the left and right as the box goes. */
+.scrub-chart__plot:has(.scrub-chart__mark--tip) {
+  @apply mt-5;
+
+  container-type: inline-size;
+}
+
+.scrub-chart__mark--tip::before {
+  content: none;
+}
+
+/* Before the first reading it has no place yet: right to left the page would scroll to it. */
+.scrub-chart:not([data-reading]) .scrub-chart__mark--tip {
+  @apply hidden;
+}
+
+.scrub-chart__tip {
+  @apply absolute bottom-full left-0 mb-1.5 w-max rounded-full bg-default px-2.5 py-1 text-xs font-medium whitespace-nowrap text-foreground tabular-nums;
+
+  max-width: 100cqi;
+  translate: clamp(-1 * var(--scrub-chart-at, 0px), -50%, 100cqi - var(--scrub-chart-at, 0px) - 100%);
+}
+
+/* Stands on the line, the middle of it on the point. */
+.scrub-chart__point {
+  @apply absolute grid place-items-center;
+
+  translate: -50% -50%;
+
+  &[hidden] {
+    @apply hidden;
+  }
+}
+
+.scrub-chart__pin {
+  @apply block rounded-full;
+
+  width: var(--scrub-chart-dot);
+  height: var(--scrub-chart-dot);
+  background: var(--scrub-chart-surface);
+  box-shadow:
+    inset 0 0 0 3px var(--scrub-chart-color),
+    0 0 0 2px var(--scrub-chart-surface);
 }
 
 /* A ring in the colour of the ground keeps the dot apart from the line. */

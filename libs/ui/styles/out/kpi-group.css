@@ -7,6 +7,9 @@
     --tw-shadow: var(--surface-shadow);
     min-width: 0;
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     border-radius: min(28px, var(--radius-3xl));
     display: flex;
   }

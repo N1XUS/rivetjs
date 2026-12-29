@@ -58,10 +58,48 @@ test("delivery picker SSR: the same price every day, and no day at all", async (
   assert.doesNotMatch(html, / checked/);
 });
 
+test("delivery picker SSR: faces, words and dates of an app", async () => {
+  const html = await renderToString(() => (
+    <DeliveryPicker
+      ways={[door, shop]}
+      currency="EUR"
+      locale="en-US"
+      labels={{ closed: "off" }}
+      formatDay={(date, part) => (date === "2026-12-28" && part !== "number" ? "Today" : undefined)}
+    >
+      <DeliveryPicker.Goal>
+        <DeliveryPicker.GoalText class="mine" />
+      </DeliveryPicker.Goal>
+      <DeliveryPicker.Days>
+        {(day) => (
+          <DeliveryPicker.Day class="own" day={day()}>
+            {day().price === "off" ? <i>closed</i> : <DeliveryPicker.DayNumber />}
+          </DeliveryPicker.Day>
+        )}
+      </DeliveryPicker.Days>
+      <DeliveryPicker.Summary>
+        <DeliveryPicker.Cost />
+        <DeliveryPicker.Chosen />
+      </DeliveryPicker.Summary>
+    </DeliveryPicker>
+  )).then(plain);
+  assert.match(html, /<p[^>]*class="delivery-picker__goal-text mine"/);
+  assert.doesNotMatch(html, /delivery-picker__(goal-track|option|weekday|well|ways)/);
+  assert.equal(html.match(/class="delivery-picker__day own"/g)?.length, 3);
+  // The third day has no number, so there is none in the circle either.
+  assert.match(html, /data-delivery-lit=""[^>]*><span>28<\/span><span>29<\/span><span><\/span><\/span>/);
+  assert.match(html, /aria-label="Today, €4\.90"/);
+  assert.match(html, /€4\.90<\/span><span[^>]*>Today, 12 to 17/);
+  await assert.rejects(
+    renderToString(() => <DeliveryPicker.Cost />),
+    /DeliveryPicker\.Cost outside DeliveryPicker/,
+  );
+});
+
 test("a row that wakes up inside a click does not take the choice back", () => {
   // A row of a resumed page runs with its first event. With a bare `click` (VoiceOver on a Mac, voice control) the browser has checked the
   // radio by then, and `checked={…}` would write what stood there before.
-  const source = readFileSync(new URL("../src/components/delivery-picker/delivery-picker.tsx", import.meta.url), "utf8");
+  const source = ["day.tsx", "options.tsx"].map((file) => readFileSync(new URL(`../src/components/delivery-picker/${file}`, import.meta.url), "utf8")).join("");
   assert.equal(source.match(/type="radio"/g)?.length, 2);
   assert.equal(source.match(/\bdefaultChecked=/g)?.length, 2);
   assert.doesNotMatch(source, /\bchecked=/);

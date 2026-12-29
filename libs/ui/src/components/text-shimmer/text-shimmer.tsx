@@ -1,11 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no text shimmer). Feature set inspired by commercial UI kits' public
-// TextShimmer docs (shimmering label for streaming / thinking states, `currentColor`, text at 45% alpha, a sweeping
-// highlight that only animates `translate`, `--spread`, solid text under reduced motion); independent implementation,
-// Rivet-authored styles.
-// - Markup: one span; CSS paints its own text with a moving gradient (`background-clip: text`, transparent fill), so
-//   there is no duplicated text node (screen readers read it once, no positioned layers to escape the root).
-// - Pure markup + CSS animation: no script. `data-active="false"` turns the gradient off in CSS (an `isActive` accessor
-//   toggles one attribute, nothing re-renders).
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { textShimmerVariants } from "../../../styles/src/components/text-shimmer/index.ts";
@@ -15,24 +7,36 @@ import { splitLive } from "../../utils/live.tsx";
 
 const BASE = textShimmerVariants().base();
 
+/** Props of a label that shimmers while something is going on. */
 interface TextShimmerProps extends Omit<JSX.IntrinsicElements["span"], "class" | "children"> {
-  /** The label (short text). */
+  /** The label, a short text such as "Thinking". */
   children?: Content;
-  /** Classes of the root (colour and text size utilities work: the shimmer uses `currentColor`). */
+  /** Added to our class. Colour and size of the text work here: the light takes the colour of the text. */
   class?: string;
-  /** Whether the highlight sweeps (default `true`); `false` renders the text solid. A value or an accessor (reactive). */
+  /**
+   * Whether the light sweeps, a value or an accessor. `false` shows the text in its full colour.
+   *
+   * @default true
+   */
   isActive?: boolean | (() => boolean);
 }
 
+/** A band of light that sweeps over a short label while something is going on. */
 const TextShimmerRoot = (props: TextShimmerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "isActive"]);
+  /** Whether the light sweeps now. */
   const active = (): boolean => {
     const value = local.isActive;
     return (typeof value === "function" ? value() : value) !== false;
   };
   return (
     // Joined, not tailwind-merged: tailwind-merge reads `text-shimmer` as a text colour and drops it next to `text-muted`.
-    <span class={local.class ? `${BASE} ${local.class}` : BASE} data-slot="text-shimmer" data-active={() => (active() ? "true" : "false")} {...rest}>
+    <span
+      class={local.class ? `${BASE} ${local.class}` : BASE}
+      data-slot="text-shimmer"
+      data-active={() => (active() ? "true" : "false")}
+      {...rest}
+    >
       {local.children}
     </span>
   );

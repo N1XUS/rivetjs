@@ -1,0 +1,184 @@
+/* What is chosen in a field, as tags in one line. The line never gets higher: tags without room wrap below it, out of sight, and the
+   newest of those shows its counter in their place. So the first picture is right without a script, at any width and font.
+
+   Order: the newest tag comes first for the flex layout (`order`, set per tag) and the row runs backwards, so the newest ones keep their
+   place next to the field and the oldest wrap. In the page, and for a screen reader, the oldest is first. */
+.selected-tags,
+.combo-box__input-group:has(> .selected-tags) {
+  /* A tag is a little higher than a line of text and gives that back, so a field is as high with tags as with words, at any font. */
+  --selected-tags-rise: calc(var(--spacing) * 0.5);
+  --selected-tags-height: calc(1lh + var(--selected-tags-rise) * 2);
+  --selected-tags-gap: var(--spacing);
+  --count: var(--selected-tags-count-width, calc(var(--digits, 1) * 1ch + 1.4rem));
+  --room: calc(var(--count) + var(--selected-tags-gap));
+
+  @media (pointer: coarse) {
+    --selected-tags-rise: var(--spacing);
+  }
+
+  &:where([data-density="compact"] *):not(:where([data-density="comfortable"] *)) {
+    --selected-tags-rise: 0px;
+  }
+}
+
+.selected-tags[data-digits="2"],
+.combo-box__input-group:has(> .selected-tags[data-digits="2"]) {
+  --digits: 2;
+}
+
+.selected-tags[data-digits="3"],
+.combo-box__input-group:has(> .selected-tags[data-digits="3"]) {
+  --digits: 3;
+}
+
+.selected-tags {
+  @apply relative flex min-w-0 flex-row-reverse flex-wrap content-start justify-end;
+  flex: 0 1 auto;
+  height: var(--selected-tags-height);
+  margin-block: calc(var(--selected-tags-rise) * -1);
+  margin-inline-start: var(--selected-tags-start, 0);
+  column-gap: var(--selected-tags-gap);
+  padding-inline-start: var(--room);
+  overflow-x: visible;
+  overflow-y: clip;
+
+  &:empty {
+    @apply hidden;
+  }
+}
+
+/* Takes the room, never moves: the motion measures it. */
+.selected-tags__item {
+  /* Room that stays free behind the newest tag. */
+  --free: var(--selected-tags-free, 0px);
+  @apply flex min-w-0 flex-none;
+  max-width: calc(100% - var(--free));
+  height: var(--selected-tags-height);
+
+  /* The oldest tag has room to its left only while nothing is folded: it stands where the counter would. */
+  &:nth-child(1 of [data-fold-item]:not([hidden])) {
+    max-width: calc(100% + var(--room) - var(--free));
+    margin-inline-start: calc(var(--room) * -1);
+  }
+}
+
+.selected-tags__tag {
+  @apply flex min-w-0 flex-1;
+}
+
+.selected-tags__body {
+  @apply flex min-w-0 flex-1 items-center bg-default font-medium text-default-foreground;
+  border-radius: var(--selected-tags-radius, var(--radius-md));
+  padding-inline: calc(var(--spacing) * 2.25);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  &:has(.selected-tags__remove) {
+    padding-inline-end: calc(var(--spacing) * 0.75);
+  }
+
+  /* The next Backspace takes it out. */
+  &[data-marked] {
+    @apply bg-accent-soft text-accent-soft-foreground;
+  }
+}
+
+.selected-tags__words {
+  @apply flex min-w-0 flex-1 items-center gap-1;
+}
+
+.selected-tags__text {
+  @apply min-w-0 truncate;
+}
+
+.selected-tags__remove {
+  @apply relative isolate flex size-5 shrink-0 touch-target items-center justify-center bg-transparent p-0 text-inherit opacity-60 outline-none;
+  cursor: var(--cursor-interactive);
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    background-color var(--motion-state-duration) var(--motion-state-ease);
+  border-radius: max(0px, calc(var(--selected-tags-radius, var(--radius-md)) - var(--spacing) * 0.75));
+
+  & svg {
+    @apply size-3.5;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default-hover opacity-100;
+    }
+  }
+}
+
+/* Every tag brings the number that is right when it is the first one folded. The next ones lie under it, so it is opaque and all have one
+   width. It is lifted from the line of its tag to the visible one. */
+.selected-tags__count {
+  @apply absolute flex items-center justify-center bg-default font-medium text-default-foreground tabular-nums;
+  z-index: 1;
+  inset-inline-start: var(--selected-tags-edge, 0px);
+  width: var(--count);
+  height: var(--selected-tags-height);
+  translate: 0 calc(-100% - var(--selected-tags-line-gap, 0px));
+  border-radius: var(--selected-tags-radius, var(--radius-md));
+
+  /* Enter opens what is chosen. The colour of a marked tag, laid on the field: other counters lie under it. */
+  &[data-marked] {
+    @apply text-accent-soft-foreground;
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--field-focus);
+  }
+
+  .combo-box &,
+  .autocomplete & {
+    cursor: var(--cursor-interactive);
+  }
+
+  /* The plus stays before the number, right to left too. */
+  & [data-fold-number] {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+/* Above a list that shows only what is chosen. */
+.selected-tags__title {
+  @apply flex items-center justify-between gap-2 text-xs text-muted;
+
+  /* On one line with the words of the rows: the rim of the list and the padding of a row. */
+  --rim: calc(var(--spacing) * 1.5);
+  --row-pad: calc(var(--spacing) * 2.5);
+  padding-inline-start: calc(var(--rim) + var(--row-pad));
+  /* Less the padding of the button; as far from the top, so its round end nests in the corner of the panel. */
+  --inset: calc(var(--rim) + var(--row-pad) - var(--spacing) * 2);
+  padding-inline-end: var(--inset);
+  padding-top: var(--inset);
+
+  @media (pointer: coarse) {
+    --row-pad: calc(var(--spacing) * 3);
+  }
+
+  /* A search field below has a ring too: the two do not touch. */
+  &:has(+ [data-slot="search-field"]) {
+    @apply pb-1;
+  }
+}
+
+/* The row the keys come back to keeps its mark, but only one thing on the screen has the ring. */
+.selected-tags__title:has(.selected-tags__show-all:focus-visible) ~ * [data-focus-visible="true"][data-focus-visible] {
+  outline-color: transparent;
+}
+
+.selected-tags__show-all {
+  @apply relative isolate touch-target rounded-full bg-transparent px-2 py-1 font-medium text-accent outline-none;
+  cursor: var(--cursor-interactive);
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default-hover;
+    }
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+    outline-offset: 0px;
+  }
+}

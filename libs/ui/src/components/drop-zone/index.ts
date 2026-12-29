@@ -1,8 +1,13 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): drag-and-drop upload area + file list on `@rivetjs/cdk/drop-zone`; feature
-// set scoped from public docs of commercial UI kits, independent implementation (see `drop-zone.tsx`).
 import {
   DropZoneArea,
   DropZoneDescription,
+  DropZoneIcon,
+  DropZoneInput,
+  DropZoneLabel,
+  DropZoneRoot,
+  DropZoneTrigger,
+} from "./drop-zone.tsx";
+import {
   DropZoneFileFormatIcon,
   DropZoneFileInfo,
   DropZoneFileItem,
@@ -14,28 +19,23 @@ import {
   DropZoneFileProgressTrack,
   DropZoneFileRemoveTrigger,
   DropZoneFileRetryTrigger,
-  DropZoneIcon,
-  DropZoneInput,
-  DropZoneLabel,
-  DropZoneRoot,
-  DropZoneTrigger,
-} from "./drop-zone.tsx";
+} from "./file-list.tsx";
 import type {
   DropZoneAreaProps,
   DropZoneDivProps,
-  DropZoneFileFormatIconProps,
-  DropZoneFileItemProps,
-  DropZoneFileListProps,
-  DropZoneFileTriggerProps,
   DropZoneInputProps,
   DropZoneRootProps,
   DropZoneSpanProps,
   DropZoneTriggerProps,
 } from "./drop-zone.tsx";
+import type {
+  DropZoneFileFormatIconProps,
+  DropZoneFileItemProps,
+  DropZoneFileListProps,
+  DropZoneFileTriggerProps,
+} from "./file-list.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** An area for files that are dropped, pasted or picked, with a list of them below. */
 export const DropZone = Object.assign(DropZoneRoot, {
   Root: DropZoneRoot,
   Area: DropZoneArea,
@@ -57,6 +57,7 @@ export const DropZone = Object.assign(DropZoneRoot, {
   FileRemoveTrigger: DropZoneFileRemoveTrigger,
 });
 
+/** The props of all parts by name, such as `DropZone["FileItemProps"]`. */
 export type DropZone = {
   Props: DropZoneRootProps;
   RootProps: DropZoneRootProps;
@@ -71,9 +72,6 @@ export type DropZone = {
   FileTriggerProps: DropZoneFileTriggerProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   DropZoneRoot,
   DropZoneArea,
@@ -82,6 +80,8 @@ export {
   DropZoneDescription,
   DropZoneInput,
   DropZoneTrigger,
+} from "./drop-zone.tsx";
+export {
   DropZoneFileList,
   DropZoneFileItem,
   DropZoneFileFormatIcon,
@@ -93,7 +93,7 @@ export {
   DropZoneFileProgressFill,
   DropZoneFileRetryTrigger,
   DropZoneFileRemoveTrigger,
-} from "./drop-zone.tsx";
+} from "./file-list.tsx";
 export type {
   DropZoneRootProps,
   DropZoneRootProps as DropZoneProps,
@@ -102,16 +102,15 @@ export type {
   DropZoneSpanProps,
   DropZoneInputProps,
   DropZoneTriggerProps,
+} from "./drop-zone.tsx";
+export type {
   DropZoneFileListProps,
   DropZoneFileItemProps,
   DropZoneFileStatus,
   DropZoneFileFormatIconProps,
   DropZoneFileTriggerProps,
-} from "./drop-zone.tsx";
+} from "./file-list.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { dropZoneVariants } from "../../../styles/src/components/drop-zone/index.ts";
 
 export type { DropZoneVariants } from "../../../styles/src/components/drop-zone/index.ts";

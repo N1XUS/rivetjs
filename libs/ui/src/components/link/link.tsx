@@ -1,14 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/link/link.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/Link` → `@rivetjs/cdk/link` (`render` prop, function `class` /
-//   `children` with accessor render props); React types → Rivet JSX types.
-// - `LinkContext` carries plain data `{ inLink: true }` instead of the tv `slots` object (no variants: one memoized `linkVariants()`);
-//   resumable token `rv-ui-link`, default `{}` (= outside a `Link`: `LinkIcon` gets only its class). The root element is built inside
-//   the provider (Rivet JSX is eager).
-// - `LinkIcon`: upstream's inline `ExternalLinkIcon` svg (9px) → lucide `ArrowUpRight` via `@rivetjs/kit/icon` (9px,
-//   `data-slot="link-default-icon"`); visual diff in `libs/ui/CLAUDE.md` Known diffs. `dataAttr(!children)` inlined.
-// - Live props: parts read props lazily (`splitLive` = runtime `splitProps`, never a destructure); the composed class is a local (a plain value for cdk `Link`), so a live `class` goes in as a render-prop function (`renderClass`); static props keep the `composeTwRenderProps` result.
-// - Bodies cast `props` to the default-element shape before splitting (generic intersection = TS2590).
 import { Link as LinkPrimitive } from "@rivetjs/cdk/link";
 import type { LinkProps as LinkPrimitiveProps } from "@rivetjs/cdk/link";
 import { Icon } from "@rivetjs/kit/icon";
@@ -24,35 +14,39 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
 
-/* ------------------------------------------------------------------------------------------------
- * Link Context
- * --------------------------------------------------------------------------------------------- */
+/** What the root shares with the icon inside. Empty for an icon that stands outside of a `Link`. */
 interface LinkContext {
-  /** `true` inside a `Link`; `undefined` (the `{}` default) outside. */
+  /** Set inside of a `Link`: parts outside of one take only the classes of the app. */
   inLink?: boolean;
 }
 
+/** Connects the link with the icon inside. */
 const LinkContext = createContext<LinkContext>({});
 
+/** What every `Link` shares, the same for all because it has no choices. */
 const LINK_CONTEXT_VALUE: LinkContext = { inLink: true };
 
-/** `linkVariants()` has no variants: one slots object for every Link (tv slot functions are pure). */
+/** The classes of all parts, made once for the first link of the page. */
 let SLOTS: ReturnType<typeof linkVariants> | undefined;
+/** Gives the classes of all parts, and makes them the first time it is asked. */
 const linkSlots = (): ReturnType<typeof linkVariants> => (SLOTS ??= linkVariants());
 
-/** Upstream `use(LinkContext).slots`: `undefined` outside a `Link`. */
-const useSlots = (): ReturnType<typeof linkVariants> | undefined => (useContext(LinkContext).inLink ? linkSlots() : undefined);
+/** Gives a part its classes, or `undefined` when it stands outside of a `Link`. */
+const useSlots = (): ReturnType<typeof linkVariants> | undefined =>
+  useContext(LinkContext).inLink ? linkSlots() : undefined;
 
-/* ------------------------------------------------------------------------------------------------
- * Link Root
- * --------------------------------------------------------------------------------------------- */
+/** Props of the link: where it goes, where it opens, and whether it can be used. */
 interface LinkRootProps extends LinkPrimitiveProps, LinkVariants {}
 
+/** A link in the look of the library. The line under its words comes with the pointer or a press. */
 const LinkRoot = (props: LinkRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
-  const classOf = (): string | ((values: never) => string) => composeTwRenderProps(local.class as never, linkSlots().base());
+  /** The class of the link, ours and the app's together. */
+  const classOf = (): string | ((values: never) => string) =>
+    composeTwRenderProps(local.class as never, linkSlots().base());
   const cls = hasLiveProp(local, ["class"]) ? (values: unknown) => renderClass(classOf(), values) : classOf();
 
+  /** The link with its icon, made inside the provider because JSX makes its elements at once. */
   const content = () => (
     <LinkPrimitive data-slot="link" {...rest} class={cls as never}>
       {local.children}
@@ -66,31 +60,36 @@ const LinkRoot = (props: LinkRootProps): JSX.Element => {
   );
 };
 
-/* ------------------------------------------------------------------------------------------------
- * Link Icon
- * --------------------------------------------------------------------------------------------- */
+/** Props of the icon beside the words, whatever element it is drawn as. */
 interface LinkIconProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+  /** An icon of yours in place of the arrow. @default an arrow to the upper right */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `LinkIcon` props for the default element (`span`). */
+/** Props of the icon that is drawn as a `span`, the default. */
 type LinkIconSpanProps = LinkIconProps & Omit<JSX.IntrinsicElements["span"], keyof LinkIconProps>;
 
-const LinkIcon = <E extends keyof JSX.IntrinsicElements = "span">(props: LinkIconProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** A small icon beside the words of a link, for example to say that it leads to another site. */
+const LinkIcon = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: LinkIconProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as LinkIconSpanProps, ["children", "class"]);
   const slots = useSlots();
 
   return (
-    <dom.span class={composeSlotClassName(slots?.icon, local.class)} data-default-icon={!local.children ? "true" : undefined} data-slot="link-icon" {...rest}>
+    <dom.span
+      class={composeSlotClassName(slots?.icon, local.class)}
+      data-default-icon={!local.children ? "true" : undefined}
+      data-slot="link-icon"
+      {...rest}
+    >
       {local.children ?? <Icon icon={ArrowUpRight} size={9} data-slot="link-default-icon" />}
     </dom.span>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { LinkRoot, LinkIcon };
 
 export type { LinkRootProps, LinkIconProps, LinkIconSpanProps };

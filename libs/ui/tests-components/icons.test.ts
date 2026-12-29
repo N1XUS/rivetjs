@@ -57,7 +57,14 @@ for (const [name, slot] of Object.entries(SLOTS))
           .map((el) => {
             const r = el.getBoundingClientRect();
             const cs = getComputedStyle(el);
-            return { w: r.width, h: r.height, margin: cs.margin, stroke: parseFloat(cs.strokeWidth), shown: r.width > 0 && cs.visibility !== "hidden" };
+            // The size it is laid out with: the clear button of an empty field waits turned and small.
+            return {
+              w: parseFloat(cs.width),
+              h: parseFloat(cs.height),
+              margin: cs.margin,
+              stroke: parseFloat(cs.strokeWidth),
+              shown: r.width > 0 && cs.visibility !== "hidden",
+            };
           })
           .filter((b) => b.shown),
       );

@@ -41,3 +41,23 @@ test("select grid SSR: values and signals", async () => {
   assert.match(html, /data-key="pine"[^>]*aria-pressed="true"/);
   assert.match(html, /data-key="dune"[^>]*aria-pressed="false"/);
 });
+
+test("select grid SSR: a heading between the items, own check mark", async () => {
+  const html = await renderToString(() => (
+    <SelectGrid aria-label="Photos" defaultSelectedKeys={["pine"]} style={{ color: "red" }}>
+      <SelectGrid.Heading level={2}>October</SelectGrid.Heading>
+      <SelectGrid.Item id="pine">
+        {(item) => (
+          <>
+            <SelectGrid.Media>Pine</SelectGrid.Media>
+            <SelectGrid.Check>{item.position() + 1}</SelectGrid.Check>
+          </>
+        )}
+      </SelectGrid.Item>
+    </SelectGrid>
+  ));
+  assert.match(html, /<div[^>]*role="heading"[^>]*aria-level="2"[^>]*data-select-heading=""[^>]*>October/);
+  assert.match(html, /data-slot="select-grid-check"[^>]*>(<!--[^>]*-->)*1/);
+  assert.match(html, /style="[^"]*color:\s?red/);
+  assert.doesNotMatch(html, /<svg/);
+});

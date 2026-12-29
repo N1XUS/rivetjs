@@ -10,6 +10,9 @@
   .swipe-back__under, .swipe-back__page {
     overscroll-behavior-y: contain;
     background-color: var(--background);
+    --default: var(--default-on-background);
+    --default-muted-step: 0%;
+    --ground-white: initial;
     --tw-outline-style: none;
     outline-style: none;
     position: absolute;

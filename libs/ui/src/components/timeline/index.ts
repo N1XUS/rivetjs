@@ -1,6 +1,11 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): read-only chronology; feature set inspired by commercial UI kits' public Timeline
-// docs, independent implementation (see `timeline.tsx`).
-import { TimelineConnector, TimelineContent, TimelineItem, TimelineMarker, TimelineRail, TimelineRoot } from "./timeline.tsx";
+import {
+  TimelineConnector,
+  TimelineContent,
+  TimelineItem,
+  TimelineMarker,
+  TimelineRail,
+  TimelineRoot,
+} from "./timeline.tsx";
 import type {
   TimelineConnectorProps,
   TimelineContentProps,
@@ -10,9 +15,7 @@ import type {
   TimelineRootProps,
 } from "./timeline.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Events in the order they happened, along a line, for a history or a log. */
 export const Timeline = Object.assign(TimelineRoot, {
   Root: TimelineRoot,
   Item: TimelineItem,
@@ -22,6 +25,7 @@ export const Timeline = Object.assign(TimelineRoot, {
   Content: TimelineContent,
 });
 
+/** The props of all parts by name, such as `Timeline["ItemProps"]`. */
 export type Timeline = {
   Props: TimelineRootProps;
   RootProps: TimelineRootProps;
@@ -32,10 +36,15 @@ export type Timeline = {
   ContentProps: TimelineContentProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { TimelineRoot, TimelineItem, TimelineRail, TimelineMarker, TimelineConnector, TimelineContent, useTimelineItem } from "./timeline.tsx";
+export {
+  TimelineRoot,
+  TimelineItem,
+  TimelineRail,
+  TimelineMarker,
+  TimelineConnector,
+  TimelineContent,
+  useTimelineItem,
+} from "./timeline.tsx";
 export type {
   TimelineRootProps,
   TimelineRootProps as TimelineProps,
@@ -50,9 +59,6 @@ export type {
   TimelineItemContextValue,
 } from "./timeline.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { timelineVariants } from "../../../styles/src/components/timeline/index.ts";
 
 export type { TimelineVariants } from "../../../styles/src/components/timeline/index.ts";

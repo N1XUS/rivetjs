@@ -1,23 +1,3 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no stepper). Feature set (parts, prop names / defaults, data
-// attributes, CSS variable names) scoped from public docs of commercial UI kits; independent implementation. Behaviour =
-// `@rivetjs/cdk/stepper` (port of Angular CDK stepper, MIT, © Google LLC) in its `list` semantics; look = HeroUI tokens
-// (vendored-format tv slots in `styles/src/components/stepper/`, BEM CSS `styles/components/stepper.css`, both Rivet-authored).
-// Rivet:
-// - `Stepper` = cdk `Stepper semantics="list"` (`ol`, `aria-current="step"` on the current `li`); interactive only with
-//   `onStepChange` (or a two-way Signal `currentStep`): otherwise the cdk read-only mode (plain `div` headers, "Display Only").
-// - `Stepper.Step` = cdk `Step` (`li`) + cdk `StepHeader` (`button.stepper__step-button[data-clickable]`, or a `div`
-//   read-only) wrapping the step's children; `data-status` (inactive / active / complete) is index-based: steps before the
-//   current one are complete.
-// - Default indicator content: the step number, lucide `Check` (stroke draw-in, CSS) once complete — in a `Show`, so the
-//   check is created once per completion (a current-step change never redraws earlier checks); `Stepper.Icon` without
-//   children = a bullet dot (CSS `:empty`).
-// - `Stepper.Separator` `progress` 0–1 (default: 1 when the step is complete, else 0) drives a CSS `transform` transition
-//   (`motion-reduce` disables it); hidden on the last step by CSS (`:last-child`) unless `force`.
-// - Step children may be a function `({ index, status, isLast }) => …` (accessors), = `useStepperStep()`.
-// - Shorthand (identity spec §4.2, plan T22): a Step without children and with `title` (+ `description`) renders
-//   Indicator + Content(Title, Description) + Separator.
-// - Live props: `class` on every part is read lazily (`splitLive`); `currentStep` live → an accessor for the cdk state.
-//   `orientation` / `size` are read once (the cdk state + list markup are created once).
 import { Icon } from "@rivetjs/kit/icon";
 import {
   Step as StepPrimitive,
@@ -28,7 +8,13 @@ import {
   stepperSelectedIndex,
   useStep,
 } from "@rivetjs/cdk/stepper";
-import type { StepProps as CdkStepProps, StepRenderProps, StepperOrientation, StepperProps as CdkStepperProps, StepperRenderProps } from "@rivetjs/cdk/stepper";
+import type {
+  StepProps as CdkStepProps,
+  StepRenderProps,
+  StepperOrientation,
+  StepperProps as CdkStepperProps,
+  StepperRenderProps,
+} from "@rivetjs/cdk/stepper";
 import { createContext, useContext, type Signal } from "@rivetjs/reactivity";
 import { Provider, Show } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -41,90 +27,113 @@ import { composeSlotClassName } from "../../utils/compose.tsx";
 import { hasLiveProp, splitLive } from "../../utils/live.tsx";
 import { DEV } from "#dev";
 
-/* ------------------------------------------------------------------------------------------------
- * Context
- * --------------------------------------------------------------------------------------------- */
+/** What the root shares with the parts inside. */
 type StepperUiContext = {
-  /** Set by `Stepper`. */
+  /** Set inside of a `Stepper`. */
   inStepper?: boolean;
 };
 
+/** Tells a part that it stands inside of a `Stepper`. */
 const StepperUiContext = createContext<StepperUiContext>({});
 
+/** The functions that give the class of each part. */
 type StepperSlots = ReturnType<typeof stepperVariants>;
+/** The classes of all parts, made once for the first stepper of the page. */
 let SLOTS: StepperSlots | undefined;
-/** Element slots do not depend on variants (modifiers sit on the root class only): one module-level slots object. */
+/** Gives the classes of all parts. They are the same for every look: size and direction change only the class of the root. */
 const slots = (): StepperSlots => (SLOTS ??= stepperVariants({}));
 
 const ROOT_CONTEXT: StepperUiContext = { inStepper: true };
 
+/** The value of a `data-*` attribute that is there or not. */
 const dataAttr = (condition: boolean | undefined): "true" | undefined => (condition ? "true" : undefined);
 
-/* ------------------------------------------------------------------------------------------------
- * Step status
- * --------------------------------------------------------------------------------------------- */
-/** Status of a step relative to the current one. */
+/** Where a step stands: before the current one it is complete, after it inactive. */
 export type StepperStepStatus = "inactive" | "active" | "complete";
 
-/** The nearest step's index, status and last-ness (accessors). */
+/** What a step knows of itself. Every entry is read when it is called, and follows the current step. */
 export interface StepperStepState {
-  /** Zero-based index. */
+  /** Which step it is, the first one is 0. */
   index: () => number;
-  /** `complete` before the current step, `active` for it, `inactive` after it. `[data-status]` */
+  /** `complete` before the current step, `active` for it, `inactive` after it. Also written as `data-status`. */
   status: () => StepperStepStatus;
-  /** Whether this is the last step (exact once every step rendered: client side; server: `false`). */
+  /** Whether it is the last step. On the server always `false`: the steps after it are not known there yet. */
   isLast: () => boolean;
 }
 
-const statusOf = (index: number, current: number): StepperStepStatus => (index < current ? "complete" : index === current ? "active" : "inactive");
+/** Tells from the two places how a step stands to the current one. */
+const statusOf = (index: number, current: number): StepperStepStatus => {
+  if (index < current) return "complete";
+  return index === current ? "active" : "inactive";
+};
 
-/** The nearest `Stepper.Step`'s state (throws outside one). */
+/** What the step around knows of itself, for parts of your own. Throws outside of a `Stepper.Step`. */
 export function useStepperStep(): StepperStepState {
   const step = useStep();
-  // The step context carries its stepper (the server renders nested providers' children later: read it from the nearest one).
+  // Taken from the step and not from the stepper around: the server renders the children of a provider later.
   const stepper = useContext(StepContext)!.stepper;
   return {
     index: () => step.index(),
     status: () => statusOf(step.index(), stepperSelectedIndex(stepper)),
     isLast: () => step.isLast(),
-  };
+  } satisfies StepperStepState;
 }
 
-/* -------------------------------------------------------------------------------------------------
- * Stepper Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the whole stepper: which step is the current one, and how the list looks. */
 interface StepperRootProps extends StepperVariants {
-  /** Layout direction. @default "horizontal" */
+  /** Steps side by side, or one below the other. @default "horizontal" */
   orientation?: StepperOrientation;
-  /** Index of the current step (controlled): a value (live prop), a two-way Signal or an accessor. */
+  /** The current step, the first one is 0: a number, or a function that gives one. A Signal is also written when a step is pressed. */
   currentStep?: number | Signal<number> | (() => number);
-  /** Initial step (uncontrolled). @default 0 */
+  /** The current step at the start, when the stepper keeps it itself. @default 0 */
   defaultStep?: number;
-  /** Called with the clicked step's index; makes the steps interactive (buttons). */
+  /** Called with the step that was pressed. With it the steps are buttons, without it they only show. */
   onStepChange?: (index: number) => void;
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** Added to the style of the list. */
   style?: CdkStepperProps["style"];
+  /** The id of the list element. */
   id?: string;
+  /** The steps, each a `Stepper.Step`. */
   children?: Content;
+  /** What screen readers say for the list, when no text on the page names it. */
   "aria-label"?: string;
+  /** The id of the text on the page that names the list. */
   "aria-labelledby"?: string;
+  /** Any `data-*` attribute reaches the list element. */
   [attribute: `data-${string}`]: unknown;
 }
 
+/** The current step as the cdk takes it: a Signal or a function as it is, a number the app changes as a function that reads it. */
+const currentOf = (local: Pick<StepperRootProps, "currentStep">): StepperRootProps["currentStep"] => {
+  const initial = local.currentStep;
+  if (initial === undefined || typeof initial === "function") return initial;
+  return hasLiveProp(local, ["currentStep"]) ? () => local.currentStep as number : initial;
+};
+
+/** A list of steps that shows how far one has come. With `onStepChange` or a Signal the steps can be pressed. */
 const StepperRoot = (props: StepperRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "orientation", "size", "currentStep", "defaultStep", "onStepChange"]);
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "orientation",
+    "size",
+    "currentStep",
+    "defaultStep",
+    "onStepChange",
+  ]);
   const orientation = local.orientation ?? "horizontal";
   const size = local.size ?? "md";
+  /** The class of the list, ours and the app's together. */
   const classOf = () => stepperVariants({ orientation, size }).base({ class: local.class });
   const cls = hasLiveProp(local, ["class"]) ? (_values: StepperRenderProps) => classOf() : classOf();
-  // A Signal / accessor (also handed through a parent's prop getter) goes to the cdk as is; a live number → an accessor;
-  // undefined (also a forwarded unset prop) = uncontrolled.
-  const initial = local.currentStep;
-  const current =
-    initial === undefined || typeof initial === "function" ? initial : hasLiveProp(local, ["currentStep"]) ? () => local.currentStep as number : initial;
+  const current = currentOf(local);
   const onStepChange = local.onStepChange;
-  const interactive = !!onStepChange || (typeof current === "function" && typeof (current as Signal<number>).set === "function");
-  // A function: Rivet JSX builds nodes eagerly, the parts must be created inside the provider.
+  const interactive =
+    !!onStepChange ||
+    (typeof current === "function" && typeof (current as Signal<number>).set === "function");
+  /** The list with its steps, made inside the provider because JSX makes its elements at once. */
   const content = () => (
     <StepperPrimitive
       data-slot="stepper"
@@ -132,7 +141,7 @@ const StepperRoot = (props: StepperRootProps): JSX.Element => {
       semantics="list"
       isReadOnly={!interactive}
       orientation={orientation}
-      selectedIndex={current as StepperRootProps["currentStep"]}
+      selectedIndex={current}
       defaultSelectedIndex={local.defaultStep ?? 0}
       onSelectedIndexChange={onStepChange ? (index: number) => onStepChange(index) : undefined}
       class={cls as never}
@@ -147,53 +156,72 @@ const StepperRoot = (props: StepperRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Stepper Step
- * -----------------------------------------------------------------------------------------------*/
+/** Props of one step: its words, or its parts in your order. */
 interface StepperStepProps {
-  /** Step content (Indicator / Content / Separator), or a function of the step state. */
+  /** Mark, words and line of the step in your order. A function gets what the step knows of itself. */
   children?: Content | ((state: StepperStepState) => Content);
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** Added to the style of the list item. */
   style?: CdkStepProps["style"];
+  /** The id of the list item. */
   id?: string;
-  /** Accessible name of the step button (default: its text content). */
+  /** What screen readers say for the button. @default its text */
   "aria-label"?: string;
-  /** Classes of the inner step button. */
+  /** Added to the classes of the button inside the list item. */
   buttonClass?: string;
-  /** Shorthand (no children): the step Title; the Indicator, Content and Separator render too. */
+  /** The name of the step. Only without `children`, when mark, words and line are drawn too. */
   title?: Content;
-  /** Shorthand (no children): the step Description under the Title. */
+  /** A line of help under the name. Only without `children`. */
   description?: Content;
+  /** Any `data-*` attribute reaches the list item. */
   [attribute: `data-${string}`]: unknown;
 }
 
+/** One step of the list: a button when the steps can be pressed, else plain. */
 const StepperStep = (props: StepperStepProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "buttonClass", "aria-label", "title", "description"]);
-  if (DEV && local.children !== undefined) DEV.shorthandIgnored("Stepper.Step", local, ["title", "description"]);
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "buttonClass",
+    "aria-label",
+    "title",
+    "description",
+  ]);
+  if (DEV && local.children !== undefined)
+    DEV.shorthandIgnored("Stepper.Step", local, ["title", "description"]);
   const stepper = useContext(StepperContext)!;
   const interactive = !stepper.readOnly;
+  /** How this step stands to the current one. */
   const status = (values: StepRenderProps) => statusOf(values.index(), stepperSelectedIndex(stepper));
   const children = local.children;
-  const body = () =>
-    children === undefined && local.title !== undefined ? (
-      <>
-        <StepperIndicator />
-        <StepperContent>
-          <StepperTitle>{local.title}</StepperTitle>
-          {local.description !== undefined && <StepperDescription>{local.description}</StepperDescription>}
-        </StepperContent>
-        <StepperSeparator />
-      </>
-    ) : typeof children === "function" && !isSlot(children) ? (
-      (children as (state: StepperStepState) => Content)(useStepperStep())
-    ) : (
-      (children as Content)
-    );
+  /** Our own mark, words and line, or what the app wrote. */
+  const body = (): Content => {
+    if (children === undefined && local.title !== undefined)
+      return (
+        <>
+          <StepperIndicator />
+          <StepperContent>
+            <StepperTitle>{local.title}</StepperTitle>
+            {local.description !== undefined && <StepperDescription>{local.description}</StepperDescription>}
+          </StepperContent>
+          <StepperSeparator />
+        </>
+      );
+    if (typeof children === "function" && !isSlot(children))
+      return (children as (state: StepperStepState) => Content)(useStepperStep());
+    return children as Content;
+  };
   return (
     <StepPrimitive
       {...rest}
       render={(attrs, values) => (
-        <li {...(attrs as {})} class={composeSlotClassName(slots().step, local.class)} data-slot="stepper-step" data-status={status(values)} />
+        <li
+          {...(attrs as {})}
+          class={composeSlotClassName(slots().step, local.class)}
+          data-slot="stepper-step"
+          data-status={status(values)}
+        />
       )}
     >
       <StepHeader
@@ -208,23 +236,28 @@ const StepperStep = (props: StepperStepProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Stepper Indicator
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the mark of a step, together with everything a `span` takes. */
 interface StepperIndicatorProps extends Omit<JSX.IntrinsicElements["span"], "children"> {
-  /** Replaces the default number / check. */
+  /** A mark of yours in place of ours. @default the number of the step, a check mark once it is complete */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** The round mark of a step. Hidden from screen readers, which hear the place in the list. */
 const StepperIndicator = (props: StepperIndicatorProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const step = useStepperStep();
   const hasChildren = "children" in props && props.children !== undefined;
   return (
-    <span {...rest} class={composeSlotClassName(slots().indicator, local.class)} data-slot="stepper-indicator" data-status={step.status()} aria-hidden="true">
-      {/* `Show` (truthiness memo), not a ternary: a ternary child re-runs on every current-step change and would re-create
-          the check of every completed step (replaying its stroke draw). */}
+    <span
+      {...rest}
+      class={composeSlotClassName(slots().indicator, local.class)}
+      data-slot="stepper-indicator"
+      data-status={step.status()}
+      aria-hidden="true"
+    >
+      {/* `Show` and not a ternary: that would draw the check of every complete step again whenever the current one changes. */}
       {hasChildren ? (
         local.children
       ) : (
@@ -236,15 +269,15 @@ const StepperIndicator = (props: StepperIndicatorProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Stepper Icon / Content / Title / Description
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the icon and of the words, together with everything a `span` takes. */
 interface StepperTextProps extends Omit<JSX.IntrinsicElements["span"], "children"> {
+  /** What stands in the part. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** An icon inside the indicator; without children a bullet dot. */
+/** An icon in the mark. Without children it is a dot. */
 const StepperIcon = (props: StepperTextProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
@@ -254,6 +287,7 @@ const StepperIcon = (props: StepperTextProps): JSX.Element => {
   );
 };
 
+/** The place for the words of a step. */
 const StepperContent = (props: StepperTextProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
@@ -263,6 +297,7 @@ const StepperContent = (props: StepperTextProps): JSX.Element => {
   );
 };
 
+/** The name of a step. */
 const StepperTitle = (props: StepperTextProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
@@ -272,32 +307,39 @@ const StepperTitle = (props: StepperTextProps): JSX.Element => {
   );
 };
 
+/** A line of help under the name. */
 const StepperDescription = (props: StepperTextProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
-    <span {...rest} class={composeSlotClassName(slots().description, local.class)} data-slot="stepper-description">
+    <span
+      {...rest}
+      class={composeSlotClassName(slots().description, local.class)}
+      data-slot="stepper-description"
+    >
       {local.children}
     </span>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Stepper Separator
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the line to the next step, together with everything a `span` takes. */
 interface StepperSeparatorProps extends Omit<JSX.IntrinsicElements["span"], "children"> {
-  /** Fill 0–1. Default: 1 when the step is complete, else 0. */
+  /** How far the line is filled, 0 to 1. @default 1 once the step is complete, else 0 */
   progress?: number;
-  /** Render on the last step too. */
+  /** Shows the line after the last step too. */
   force?: boolean;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** The line to the next step. It fills when the step is complete. */
 const StepperSeparator = (props: StepperSeparatorProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "progress", "force"]);
   const step = useStepperStep();
+  /** How far the line is filled, 0 to 1. */
   const progress = () => {
-    const p = local.progress;
-    return p === undefined ? (step.status() === "complete" ? 1 : 0) : Math.min(1, Math.max(0, p));
+    const own = local.progress;
+    if (own !== undefined) return Math.min(1, Math.max(0, own));
+    return step.status() === "complete" ? 1 : 0;
   };
   return (
     <span
@@ -307,12 +349,36 @@ const StepperSeparator = (props: StepperSeparatorProps): JSX.Element => {
       data-force={dataAttr(local.force)}
       aria-hidden="true"
     >
-      <span class={slots().separatorTrack()} data-slot="stepper-separator-track" data-complete={dataAttr(progress() >= 1)}>
-        <span class={slots().separatorFill()} data-slot="stepper-separator-fill" style={{ "--stepper-separator-progress": String(progress()) }} />
+      <span
+        class={slots().separatorTrack()}
+        data-slot="stepper-separator-track"
+        data-complete={dataAttr(progress() >= 1)}
+      >
+        <span
+          class={slots().separatorFill()}
+          data-slot="stepper-separator-fill"
+          style={{ "--stepper-separator-progress": String(progress()) }}
+        />
       </span>
     </span>
   );
 };
 
-export { StepperRoot, StepperStep, StepperIndicator, StepperIcon, StepperContent, StepperTitle, StepperDescription, StepperSeparator, StepperUiContext };
-export type { StepperRootProps, StepperStepProps, StepperIndicatorProps, StepperTextProps, StepperSeparatorProps };
+export {
+  StepperRoot,
+  StepperStep,
+  StepperIndicator,
+  StepperIcon,
+  StepperContent,
+  StepperTitle,
+  StepperDescription,
+  StepperSeparator,
+  StepperUiContext,
+};
+export type {
+  StepperRootProps,
+  StepperStepProps,
+  StepperIndicatorProps,
+  StepperTextProps,
+  StepperSeparatorProps,
+};

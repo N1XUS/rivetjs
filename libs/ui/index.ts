@@ -124,6 +124,7 @@ export * from "./src/components/color-field/index.ts";
 export * from "./src/components/color-swatch-picker/index.ts";
 export * from "./src/components/color-picker/index.ts";
 export * from "./src/components/disclosure-group/index.ts";
+export * from "./src/components/aside/index.ts";
 export * from "./src/components/autocomplete/index.ts";
 export * from "./src/components/accordion/index.ts";
 export * from "./src/components/pagination/index.ts";
@@ -302,6 +303,13 @@ export * from "./src/components/transcript/index.ts";
 // Agent cards
 export * from "./src/components/approval-card/index.ts";
 export * from "./src/components/agent-plan/index.ts";
+export * from "./src/components/terminal/index.ts";
+export * from "./src/components/diff-review/index.ts";
+export * from "./src/components/branches/index.ts";
+export * from "./src/components/subagents/index.ts";
+export * from "./src/components/run-notice/index.ts";
+export * from "./src/components/checkpoint/index.ts";
+export * from "./src/components/answer-versions/index.ts";
 export * from "./src/components/generating-frame/index.ts";
 
 // Small animated / data components
@@ -362,4 +370,9 @@ export * from "./src/components/rover-map/index.ts";
 export * from "./src/components/price-range/index.ts";
 export * from "./src/components/promo-code/index.ts";
 export * from "./src/components/delivery-picker/index.ts";
+export * from "./src/components/effort-slider/index.ts";
+export * from "./src/components/model-picker/index.ts";
+export * from "./src/components/context-meter/index.ts";
+export * from "./src/components/artifact-card/index.ts";
+export * from "./src/components/selection-actions/index.ts";
 export * from "./src/components/order-tracker/index.ts";

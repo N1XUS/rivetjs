@@ -12,11 +12,13 @@
   }
 
   .transaction-row {
+    border-radius: var(--transaction-row-corner);
     width: 100%;
     color: var(--foreground);
     -webkit-tap-highlight-color: transparent;
+    --transaction-row-amount-top: 12px;
+    --transaction-row-corner: var(--transaction-row-radius, calc(var(--radius) * 2.25));
     --transaction-row-direction: 1;
-    border-radius: 18px;
     flex: none;
     list-style-type: none;
     position: relative;
@@ -30,9 +32,12 @@
 
   .transaction-row__surface {
     pointer-events: none;
+    border-radius: var(--transaction-row-corner);
     background-color: var(--surface-secondary);
     opacity: 0;
-    border-radius: 18px;
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
     position: absolute;
     inset: 0;
   }
@@ -44,20 +49,20 @@
   .transaction-row__head {
     align-items: flex-start;
     gap: calc(var(--spacing, .25rem) * 3);
+    border-radius: var(--transaction-row-corner);
     width: 100%;
     padding-inline: calc(var(--spacing, .25rem) * 2.5);
     padding-top: calc(var(--spacing, .25rem) * 2.5);
     text-align: start;
     --tw-outline-style: none;
     touch-action: manipulation;
-    border-radius: 18px;
     outline-style: none;
     min-height: 68px;
     display: flex;
     position: relative;
   }
 
-  .transaction-row__head:is(button) {
+  .transaction-row__head:is(button, a) {
     cursor: var(--cursor-interactive);
   }
 
@@ -67,7 +72,7 @@
   }
 
   [data-open] > .transaction-row__head {
-    min-height: 106px;
+    min-height: max(106px, calc(65px + var(--transaction-row-amount-height, 24px) * var(--transaction-row-scale)));
   }
 
   .transaction-row__thumb {
@@ -82,7 +87,7 @@
     transform-origin: 100% 0;
   }
 
-  [data-open] > .transaction-row__head > .transaction-row__thumb {
+  [data-open] > .transaction-row__head .transaction-row__thumb {
     transform: translate(calc(6px * var(--transaction-row-direction)), 6px) scale(1.5);
   }
 
@@ -183,7 +188,7 @@
     }
   }
 
-  [data-open] > .transaction-row__head > .transaction-row__thumb > .transaction-row__badge {
+  [data-open] > .transaction-row__head .transaction-row__thumb .transaction-row__badge {
     transform: scale(.666667);
   }
 
@@ -218,7 +223,7 @@
     display: flex;
   }
 
-  [data-open] > .transaction-row__head > .transaction-row__name {
+  [data-open] > .transaction-row__head .transaction-row__name {
     transform: translate(calc(30px * var(--transaction-row-direction)), 2px);
   }
 
@@ -242,8 +247,6 @@
   }
 
   .transaction-row__amount {
-    margin-inline-end: calc(var(--spacing, .25rem) * .5);
-    margin-top: calc(var(--spacing, .25rem) * 3);
     font-size: var(--text-base, 1rem);
     line-height: var(--tw-leading, var(--text-base--line-height, calc(1.5 / 1)));
     --tw-font-weight: var(--font-weight-semibold, 600);
@@ -251,6 +254,8 @@
     white-space: nowrap;
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+    margin-inline-end: calc(var(--spacing, .25rem) * .5);
+    margin-top: var(--transaction-row-amount-top);
     font-kerning: none;
     transform-origin: 100% 0;
     unicode-bidi: plaintext;
@@ -262,8 +267,8 @@
     transform-origin: 0 0;
   }
 
-  [data-open] > .transaction-row__head > .transaction-row__amount {
-    transform: translate(calc((var(--transaction-row-scale) * 100% + 112px - 100cqi) * var(--transaction-row-direction)), 37px) scale(var(--transaction-row-scale));
+  [data-open] > .transaction-row__head .transaction-row__amount {
+    transform: translate(calc((var(--transaction-row-scale) * 100% + 112px - 100cqi) * var(--transaction-row-direction)), calc(49px - var(--transaction-row-amount-top))) scale(var(--transaction-row-scale));
   }
 
   [data-income] .transaction-row__amount {

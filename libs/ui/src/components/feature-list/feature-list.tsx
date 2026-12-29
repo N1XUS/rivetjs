@@ -1,8 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no feature list). Perks / plan features as a `ul` with a leading
-// icon per item (Rivet-authored, SHOWCASE-2: the pricing and product pages hand-built check lists).
-// - `FeatureList` = `ul` (`color`: the icons' colour, `success` default / `accent` / `default` = muted), `.Item` = `li`
-//   with a lucide icon (`icon`, default `Check`; decorative, `aria-hidden`) and the label.
-// - Pure markup: no state, no script.
 import type { IconNode } from "@rivetjs/kit/icon";
 import { Icon } from "@rivetjs/kit/icon";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -15,26 +10,38 @@ import { splitLive } from "../../utils/live.tsx";
 
 const SLOTS = featureListVariants();
 
-interface FeatureListRootProps extends Omit<JSX.IntrinsicElements["ul"], "class" | "color">, FeatureListVariants {
+/** Props of the list, which also colors the icons of all lines. */
+interface FeatureListRootProps
+  extends Omit<JSX.IntrinsicElements["ul"], "class" | "color">, FeatureListVariants {
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** A list of short lines with an icon in front, such as what a plan includes. */
 const FeatureListRoot = (props: FeatureListRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "color"]);
   return (
-    <ul class={featureListVariants({ color: local.color }).base({ class: local.class })} data-slot="feature-list" {...rest}>
+    <ul
+      class={featureListVariants({ color: local.color }).base({ class: local.class })}
+      data-slot="feature-list"
+      {...rest}
+    >
       {local.children}
     </ul>
   );
 };
 
+/** Props of one line with its icon. */
 interface FeatureListItemProps extends Omit<JSX.IntrinsicElements["li"], "class"> {
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** The text of the line, such as "Unlimited projects". */
   children?: Content;
-  /** Leading lucide icon. @default Check */
+  /** The icon in front of the text, from lucide. Screen readers skip it. @default Check */
   icon?: IconNode;
 }
 
+/** One line of the list. The icon stays at the first line when the text wraps. */
 const FeatureListItem = (props: FeatureListItemProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "icon"]);
   return (

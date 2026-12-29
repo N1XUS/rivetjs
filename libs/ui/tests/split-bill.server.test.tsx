@@ -40,3 +40,46 @@ test("split bill SSR: uneven, one of them is out", async () => {
   assert.match(noor!, /aria-label="Between You and Noor"/);
   assert.match(noor!, /aria-valuenow="2000"/);
 });
+
+test("split bill SSR: a bar alone, a first letter that is an emoji, a person of the app", async () => {
+  const bar = plain(
+    await renderToString(() => (
+      <SplitBill people={[{ id: "a", name: "🦊 Fox" }, ...people]} total={8000}>
+        <SplitBill.Bar />
+      </SplitBill>
+    )),
+  );
+  assert.match(bar, />🦊<\/span>/);
+  assert.equal(bar.match(/data-split-fill/g)?.length, 4);
+  assert.doesNotMatch(bar, /split-bill-(?:head|people|footer|even|total)/);
+  const rows = plain(
+    await renderToString(() => (
+      <SplitBill people={people} total={9000} aria-label="Bill">
+        <SplitBill.People aria-label="Friends">
+          {(person) => (
+            <SplitBill.Person class="mine" person={person()} style={{ "--gap": "2px" }}>
+              {(row) => `${row.name()} owes ${row.amount()}`}
+            </SplitBill.Person>
+          )}
+        </SplitBill.People>
+      </SplitBill>
+    )),
+  );
+  assert.match(rows, /aria-label="Friends"/);
+  assert.doesNotMatch(rows, /Who pays/);
+  assert.match(rows, /class="split-bill__person mine"/);
+  assert.match(rows, /--split-bill-color:\s*teal;\s*--gap:\s*2px/);
+  assert.match(rows, />Noor owes \$30\.00</);
+});
+
+test("split bill SSR: one person cannot be pressed, the others can", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <SplitBill people={people} total={9000}>
+        <SplitBill.People>{(person) => <SplitBill.Person disabled={person().id === "mia"} person={person()} />}</SplitBill.People>
+      </SplitBill>
+    )),
+  );
+  assert.match(html.match(/<button[^>]*data-split-person="mia"[^>]*>/)![0], / disabled/);
+  assert.doesNotMatch(html.match(/<button[^>]*data-split-person="you"[^>]*>/)![0], / disabled/);
+});

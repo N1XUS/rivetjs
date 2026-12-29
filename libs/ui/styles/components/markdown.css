@@ -67,8 +67,10 @@
   transition: text-decoration-color var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
-  &:hover {
-    @apply decoration-accent;
+  @media (hover: hover) {
+    &:hover {
+      @apply decoration-accent;
+    }
   }
 
   &:focus-visible {
@@ -144,32 +146,10 @@
   @apply my-0;
 }
 
-/* Streaming caret: a thin vertical line, with a slow opacity-only blink (removed when the stream ends). */
-.markdown__caret {
-  @apply ms-1 inline-block bg-current;
-  width: 1px;
-  height: 1em;
-  vertical-align: -0.12em;
-  border-radius: 1px;
-  animation: markdown-caret-blink 1.4s var(--ease-out, ease-out) infinite;
-}
-
-@keyframes markdown-caret-blink {
-  0%,
-  100% {
-    opacity: 0.6;
-  }
-  50% {
-    opacity: 0.08;
-  }
+/* The caret is that of StreamingText; the text it stands in is its frame, so it scrolls along. */
+.markdown__live {
+  position: relative;
 }
 
 /* Live text uses StreamingText's character renderer and stylesheet. No additional block animation: multiplying
  * paragraph opacity with character opacity would make the same text fade differently from StreamingText. */
-
-@media (prefers-reduced-motion: reduce) {
-  .markdown__caret {
-    animation: none;
-    opacity: 0;
-  }
-}

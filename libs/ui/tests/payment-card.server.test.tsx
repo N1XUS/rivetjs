@@ -45,3 +45,39 @@ test("payment card SSR: frozen, other words, nothing to freeze", async () => {
   const simple = plain(await renderToString(() => <PaymentCard {...card} />));
   assert.doesNotMatch(simple, /payment-card-freeze/);
 });
+
+test("payment card SSR: other groups, a longer code, parts of the app", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <PaymentCard {...card} groups={[4, 6, 5]} codeLength={4} labels={{ unfrozen: "Aktiv" }} style={{ "--payment-card-width": "300px" }}>
+        <PaymentCard.Card aria-label="Mine" />
+        <PaymentCard.Note>
+          <a href="tel:1">Call us</a>
+        </PaymentCard.Note>
+      </PaymentCard>
+    )),
+  );
+  assert.match(html, /•••• •••••• •2841/);
+  assert.match(html, /data-card-code[^>]*>••••</);
+  assert.match(html, /role="group" aria-label="Mine"|aria-label="Mine"[^>]*role="group"/);
+  assert.match(html, /payment-card-note[^>]*><a href="tel:1">Call us<\/a><\/p>/);
+  assert.match(html, /--payment-card-width:300px/);
+  assert.doesNotMatch(html, /payment-card-actions|data-card-line/);
+});
+
+test("payment card SSR: a detail that cannot be copied", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <PaymentCard {...card}>
+        <PaymentCard.Card>
+          <PaymentCard.Back>
+            <PaymentCard.Detail disabled field="holder" />
+            <PaymentCard.Detail field="expiry" />
+          </PaymentCard.Back>
+        </PaymentCard.Card>
+      </PaymentCard>
+    )),
+  );
+  assert.match(html.match(/<button[^>]*data-card-detail="holder"[^>]*>/)![0], / disabled/);
+  assert.doesNotMatch(html.match(/<button[^>]*data-card-detail="expiry"[^>]*>/)![0], / disabled/);
+});

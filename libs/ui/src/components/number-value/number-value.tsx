@@ -1,15 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no number display). Feature set inspired by commercial UI kits' public
-// Number Value docs (locale-aware decimal / currency / percent / unit / compact formatting, sign display, prefix /
-// suffix, render function); independent implementation, Rivet-authored styles on HeroUI tokens.
-// - Formatting: `Intl.NumberFormat(locale, options)` cached per locale + options (`cachedIntl`); options = the
-//   convenience props (`style`, `currency`, `unit`, `notation`, `signDisplay`, `minimumFractionDigits`,
-//   `maximumFractionDigits`) overridden by `formatOptions`. `locale` defaults to the nearest cdk `I18nProvider` (cdk
-//   `useLocale`: `<html lang>` / "en-US" on the server).
-// - `style` is the number format style (as Intl), not the inline style attribute (the root takes no inline `style`).
-// - Content: `prefix` / `suffix` props (shorthand), a render function child `(formatted) => …`, or compound children with
-//   `NumberValue.Prefix` / `NumberValue.Value` / `NumberValue.Suffix` in reading order (Rivet children are nodes, not
-//   inspectable descriptions, so the value slot is explicit; no children = the formatted value alone).
-// - `value` may be live (signal / accessor): only the text binding updates. Pure markup: no state, no script.
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -21,67 +9,100 @@ import { numberValueVariants } from "../../../styles/src/components/number-value
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 
+/** The classes of all parts, made once. */
 const SLOTS = numberValueVariants();
 
+/** The number and how it is written. The names are those of `Intl.NumberFormat`. */
 interface NumberValueFormatProps {
-  /** The number to format (a live prop / accessor updates the text). */
+  /** The number to show. When it is live, only the text changes. */
   value: number | (() => number);
-  /** Format style. @default "decimal" */
+  /**
+   * What the number is: a plain number, money, a share (0.5 is 50 %) or an amount with a unit. Not the inline
+   * style.
+   * @default "decimal"
+   */
   style?: "decimal" | "currency" | "percent" | "unit";
-  /** ISO 4217 code, required with `style="currency"`. */
+  /** Code of the money, such as `"EUR"`. Needed with `style="currency"`. */
   currency?: string;
-  /** Unit identifier (`"kilometer-per-hour"`, `"degree"` …), required with `style="unit"`. */
+  /** Name of the unit, such as `"kilometer-per-hour"` or `"degree"`. Needed with `style="unit"`. */
   unit?: string;
-  /** @default "standard" */
+  /** How large numbers are written, such as `"compact"` for 1.2M. @default "standard" */
   notation?: "standard" | "compact" | "scientific" | "engineering";
+  /** When a plus or minus is shown, such as `"exceptZero"` for a change up or down. */
   signDisplay?: "auto" | "always" | "exceptZero" | "never" | "negative";
+  /** Digits after the decimal sign that are always shown, with zeros at the end when needed. */
   minimumFractionDigits?: number;
+  /** Digits after the decimal sign at most. The rest is rounded. */
   maximumFractionDigits?: number;
-  /** Overrides the locale of the nearest `I18nProvider`. */
+  /** The language it is written in, such as `"de-DE"`. Without it the one of the nearest `I18nProvider`. */
   locale?: string;
-  /** `Intl.NumberFormatOptions`, merged over the convenience props. */
+  /** More options of `Intl.NumberFormat`. They win over the props above. */
   formatOptions?: Intl.NumberFormatOptions;
 }
 
+/** Props of a number written the way the reader's language does it. */
 interface NumberValueRootProps
-  extends NumberValueFormatProps, Omit<JSX.IntrinsicElements["span"], "class" | "children" | "style" | "prefix">, NumberValueVariants {
-  /** Text before the number (shorthand for `NumberValue.Prefix`). */
+  extends
+    NumberValueFormatProps,
+    Omit<JSX.IntrinsicElements["span"], "class" | "children" | "style" | "prefix">,
+    NumberValueVariants {
+  /** Text before the number, smaller and quieter than it. Not used together with children. */
   prefix?: Content;
-  /** Text after the number (shorthand for `NumberValue.Suffix`). */
+  /** Text after the number, smaller and quieter than it. Not used together with children. */
   suffix?: Content;
-  /** Compound parts (`Prefix` / `Value` / `Suffix`) or `(formatted) => content`. */
+  /**
+   * The parts `Prefix`, `Value` and `Suffix` in your order, or a function that gets the written number and
+   * returns what is shown.
+   */
   children?: Content | ((formatted: string) => Content);
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-const OPTION_KEYS = ["style", "currency", "unit", "notation", "signDisplay", "minimumFractionDigits", "maximumFractionDigits"] as const;
+/** The props that go to `Intl.NumberFormat` as they are. */
+const OPTION_KEYS = [
+  "style",
+  "currency",
+  "unit",
+  "notation",
+  "signDisplay",
+  "minimumFractionDigits",
+  "maximumFractionDigits",
+] as const;
 
-/** The formatted text of `props` (plain module function: a binding calling it captures only `props` + `locale`). */
+/** Writes the number as text, for a place that takes no element, such as a title. */
 function formatNumberValue(props: NumberValueFormatProps, locale: string): string {
   const options: Record<string, unknown> = {};
   for (const key of OPTION_KEYS) if (props[key] !== undefined) options[key] = props[key];
   const extra = props.formatOptions;
   if (extra) Object.assign(options, extra);
   const v = props.value;
-  return cachedIntl(Intl.NumberFormat, props.locale ?? locale, options as Intl.NumberFormatOptions).format(typeof v === "function" ? v() : v);
+  return cachedIntl(Intl.NumberFormat, props.locale ?? locale, options as Intl.NumberFormatOptions).format(
+    typeof v === "function" ? v() : v,
+  );
 }
 
-/** What `NumberValue.Value` reads: the formatted text (getter over the root's live props). */
+/** What the number shares with the parts inside. */
 interface NumberValueContextValue {
+  /** The written number, `undefined` outside of a `NumberValue`. */
   readonly formatted?: string;
 }
+/** Connects the number with the parts inside. */
 const NumberValueContext = createContext<NumberValueContextValue>({});
 
+/** A number written the way the reader's language does it, as money, a share, an amount or short. */
 const NumberValueRoot = (props: NumberValueRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "isTabular", "prefix", "suffix"]);
   const [fmt, attrs] = splitLive(rest, [...OPTION_KEYS, "value", "locale", "formatOptions"]);
   const locale = useLocale().locale;
   const ctx: NumberValueContextValue = {
+    /** Read again on every use, as the number is live. */
     get formatted() {
       return formatNumberValue(fmt as NumberValueFormatProps, locale);
     },
   };
   const children = local.children;
+  /** What stands inside: your function, your parts, or prefix, number and suffix. */
   const body = (): JSX.Element => {
     if (typeof children === "function") {
       const render = children as (formatted: string) => Content;
@@ -108,15 +129,24 @@ const NumberValueRoot = (props: NumberValueRootProps): JSX.Element => {
   };
   return (
     <Provider token={NumberValueContext} value={ctx}>
-      <span class={numberValueVariants({ isTabular: local.isTabular }).base({ class: local.class })} data-slot="number-value" {...attrs}>
+      <span
+        class={numberValueVariants({ isTabular: local.isTabular }).base({ class: local.class })}
+        data-slot="number-value"
+        {...attrs}
+      >
         {body()}
       </span>
     </Provider>
   );
 };
 
-type NumberValuePartProps = Omit<JSX.IntrinsicElements["span"], "class"> & { class?: string };
+/** Props of the parts that are drawn as a `span`. */
+type NumberValuePartProps = Omit<JSX.IntrinsicElements["span"], "class"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+};
 
+/** Text before the number, smaller and quieter than it, for a place of its own among the parts. */
 const NumberValuePrefix = (props: NumberValuePartProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
@@ -126,6 +156,7 @@ const NumberValuePrefix = (props: NumberValuePartProps): JSX.Element => {
   );
 };
 
+/** Text after the number, smaller and quieter than it, for a place of its own among the parts. */
 const NumberValueSuffix = (props: NumberValuePartProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
@@ -135,7 +166,7 @@ const NumberValueSuffix = (props: NumberValuePartProps): JSX.Element => {
   );
 };
 
-/** The formatted number of the enclosing `NumberValue`. */
+/** The written number itself, for a `NumberValue` with parts of yours around it. */
 const NumberValueValue = (props: Omit<NumberValuePartProps, "children">): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
   const ctx = useContext(NumberValueContext);

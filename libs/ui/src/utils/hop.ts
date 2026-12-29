@@ -3,8 +3,10 @@
 import { animateAfter, reducesMotion } from "@rivetjs/cdk/gestures";
 
 interface HopOptions {
-  /** How high, as a share of its own height. */
+  /** How high, as a share of its own height. Below 0: down and back. */
   height: number;
+  /** Degrees it leans at the top. @default 0 */
+  turn?: number;
   /** How large at the top. */
   scale: number;
   duration: number;
@@ -12,9 +14,9 @@ interface HopOptions {
   wait?: number;
 }
 
-export function hop(element: Element, { height, scale, duration, wait = 0 }: HopOptions): void {
+export function hop(element: Element, { height, turn = 0, scale, duration, wait = 0 }: HopOptions): void {
   if (reducesMotion() || typeof element.animate !== "function") return;
-  const at = (share: number, size: string): string => `translateY(${-height * share * 100}%) scale(${size})`;
+  const at = (share: number, size: string): string => `translateY(${-height * share * 100}%) rotate(${turn * share}deg) scale(${size})`;
   animateAfter(
     element,
     wait,

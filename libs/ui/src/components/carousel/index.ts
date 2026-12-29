@@ -1,34 +1,18 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no carousel): compound `Carousel` in the HeroUI index.ts shape over
-// `@rivetjs/cdk/carousel` (embla-carousel 8.6.0 port, MIT, © David Jerleke); styles Rivet-authored in `styles/`.
-import {
-  CarouselContent,
-  CarouselCounter,
-  CarouselDot,
-  CarouselDots,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  CarouselRoot,
-  CarouselRotationControl,
-  CarouselThumbnail,
-  CarouselThumbnails,
-} from "./carousel.tsx";
+import { CarouselContent, CarouselItem, CarouselRoot } from "./carousel.tsx";
+import type { CarouselContentProps, CarouselItemProps, CarouselRootProps } from "./carousel.tsx";
+import { CarouselNext, CarouselPrevious, CarouselRotationControl } from "./controls.tsx";
+import type { CarouselControlProps, CarouselRotationControlProps } from "./controls.tsx";
+import { CarouselCounter } from "./counter.tsx";
+import type { CarouselCounterProps } from "./counter.tsx";
+import { CarouselDot, CarouselDots, CarouselThumbnail, CarouselThumbnails } from "./tabs.tsx";
 import type {
-  CarouselContentProps,
-  CarouselControlProps,
-  CarouselCounterProps,
   CarouselDotProps,
   CarouselDotsProps,
-  CarouselItemProps,
-  CarouselRootProps,
-  CarouselRotationControlProps,
   CarouselThumbnailProps,
   CarouselThumbnailsProps,
-} from "./carousel.tsx";
+} from "./tabs.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Slides in a row that people drag, step through or let run. */
 export const Carousel = Object.assign(CarouselRoot, {
   Root: CarouselRoot,
   Content: CarouselContent,
@@ -43,6 +27,7 @@ export const Carousel = Object.assign(CarouselRoot, {
   Counter: CarouselCounter,
 });
 
+/** The props of all parts by name, such as `Carousel["ItemProps"]`. */
 export type Carousel = {
   Props: CarouselRootProps;
   RootProps: CarouselRootProps;
@@ -58,9 +43,6 @@ export type Carousel = {
   CounterProps: CarouselCounterProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   CarouselContent,
   CarouselCounter,
@@ -75,24 +57,22 @@ export {
   CarouselThumbnails,
 };
 
+export type { CarouselOrientation } from "./context.ts";
 export type {
-  CarouselOrientation,
   CarouselRootProps,
   CarouselRootProps as CarouselProps,
   CarouselContentProps,
   CarouselItemProps,
-  CarouselControlProps,
-  CarouselRotationControlProps,
+} from "./carousel.tsx";
+export type { CarouselControlProps, CarouselRotationControlProps } from "./controls.tsx";
+export type {
   CarouselDotsProps,
   CarouselDotProps,
   CarouselThumbnailsProps,
   CarouselThumbnailProps,
-  CarouselCounterProps,
-} from "./carousel.tsx";
+} from "./tabs.tsx";
+export type { CarouselCounterProps } from "./counter.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { carouselVariants } from "../../../styles/src/components/carousel/index.ts";
 
 export type { CarouselVariants } from "../../../styles/src/components/carousel/index.ts";

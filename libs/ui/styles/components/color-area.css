@@ -184,6 +184,8 @@
   /* Focus state */
   &[data-focus-visible="true"] {
     @apply status-focused;
+    /* The ground is a colour, maybe that of the ring: the gap is filled, a little under the ring too */
+    box-shadow: 0 0 0 3px var(--background);
   }
 
   /* Dragging state */

@@ -2,7 +2,7 @@
  * OrderBook Component Styles
  * Block: order-book
  * Elements: __head > (__label, __pause), __body > (__ladder > (__titles, __row > (__bar, __price, __amount > __number),
- *   __middle > (__now, __words)), __input)
+ *   __middle > (__now, __words | __middle-content)), __input)
  * State: [data-ordering] on the block while an order is marked, [data-side="ask" | "bid"] and [data-reached] on a row, aria-pressed on __pause
  * Variables: --order-book-row, --order-book-middle (written by the component); --order-book-up, --order-book-down
  * `@rivetjs/cdk/order-book` writes the place of a row and the length of its bar; the transitions here move them.
@@ -42,8 +42,8 @@
     @apply motion-reduce:transition-none;
   }
 
-  &[aria-pressed="false"] > svg:last-child,
-  &[aria-pressed="true"] > svg:first-child {
+  &[aria-pressed="false"] > svg:last-child:not(:first-child),
+  &[aria-pressed="true"] > svg:first-child:not(:last-child) {
     @apply opacity-0;
 
     scale: 0.4;
@@ -110,7 +110,7 @@
     transform-origin: 0 0;
   }
 
-  .order-book__row[data-reached] > & {
+  .order-book__row[data-reached] & {
     background: color-mix(in oklab, var(--order-book-color) 34%, transparent);
   }
 }
@@ -120,7 +120,7 @@
 
   color: var(--order-book-color);
 
-  .order-book__row[data-reached] > & {
+  .order-book__row[data-reached] & {
     @apply text-foreground;
   }
 }
@@ -139,6 +139,11 @@
   @apply absolute inset-x-0 flex items-center justify-between gap-3 px-2.5 text-sm tabular-nums;
 
   height: var(--order-book-middle);
+}
+
+/* What an app draws there. */
+.order-book__middle-content {
+  @apply flex min-w-0 flex-1 items-center justify-between gap-3;
 }
 
 .order-book__now {

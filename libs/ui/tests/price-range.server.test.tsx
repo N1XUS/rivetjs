@@ -82,3 +82,30 @@ test("price range SSR: nothing in the range, dots, a symbol after the number", a
   assert.match(local, /₴/);
   assert.match(local, /aria-label="Від"/);
 });
+
+test("price range SSR: fields with labels, content on the handles, words of an app", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <PriceRange values={values} max={20000} defaultValue={[1200, null]} currency="EUR" locale="en-US" labels={{ open: (max) => `over ${max}` }}>
+        <PriceRange.Action>{(state) => <b>{state.count()} shoes</b>}</PriceRange.Action>
+        <PriceRange.Field class="mine" end="to">
+          <em>To</em>
+          <PriceRange.Input aria-label="Up to" placeholder="no limit" />
+        </PriceRange.Field>
+        <PriceRange.Graph handle={(state) => <i>{state.price()}</i>} />
+      </PriceRange>
+    )),
+  );
+  assert.match(html, /<b>8 shoes<\/b>/);
+  assert.doesNotMatch(html, /data-price-show/);
+  assert.match(html, /<label[^>]*class="price-range__field mine"[^>]*><em>To<\/em><input/);
+  assert.match(html, /--price-range-room/);
+  assert.match(tags(html, "data-price-field=")[0]!, /aria-label="Up to"/);
+  assert.match(tags(html, "data-price-field=")[0]!, /value="over 200"/);
+  assert.match(html, /<i>€12<\/i>/);
+  assert.match(html, /<i>over €200<\/i>/);
+  await assert.rejects(
+    renderToString(() => <PriceRange.Count />),
+    /PriceRange\.Count outside PriceRange/,
+  );
+});

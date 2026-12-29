@@ -19,6 +19,12 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 const VACUUM: Robot = { id: "v", name: "Vacuum", state: "idle", dock: [168, 218], order: [] };
 const MOWER: Robot = { id: "m", name: "Mower", place: "garden", state: "idle", dock: [-34, 320], order: [] };
 
+const live = (robots: () => Robot[]): Pick<Props, "robots"> => ({
+  get robots() {
+    return robots();
+  },
+});
+
 function mount(given: Partial<Props> = {}) {
   const robots = signal<Robot[]>([VACUUM, MOWER]);
   const heard: string[] = [];
@@ -141,4 +147,23 @@ test("rover map: pale while the robot has not answered, red when it does not", a
   part("kitchen").click();
   await flush();
   assert.equal(says(), "2 rooms");
+});
+
+test("rover map: a robot that comes later has its name, its ground and its rooms; a new name is shown", async () => {
+  const robots = signal<Robot[]>([VACUUM]);
+  const { root, find } = mount(live(robots));
+  const names = () => [...root.querySelectorAll(".rover-map__robots [role=radio]")].map((one) => one.textContent);
+  assert.deepEqual([names(), !!find("[data-home-map-part=front]")], [[], false]);
+  robots.set([VACUUM, MOWER]);
+  await flush();
+  assert.deepEqual(names(), ["Vacuum", "Mower"]);
+  assert.ok(find("[data-home-map-part=front]").hasAttribute("data-away"));
+  const hall = find("[data-home-map-part=hall]");
+  robots.set([{ ...VACUUM, name: "Downstairs" }, MOWER]);
+  await flush();
+  assert.deepEqual(names(), ["Downstairs", "Mower"]);
+  assert.equal(find("[data-home-map-part=hall]"), hall);
+  robots.set([{ ...VACUUM, name: "Downstairs" }]);
+  await flush();
+  assert.deepEqual([names(), !!find("[data-home-map-part=front]")], [[], false]);
 });

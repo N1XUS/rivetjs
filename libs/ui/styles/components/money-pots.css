@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * MoneyPots Component Styles
  * Block: money-pots
- * Elements: __hint, __pots > __pot > (__tank > (__water, __canvas, __goal), __name > (__word, __check), __amount, __of), __drops > __size,
+ * Elements: __hint, __pots > __pot > (__tank > (__water, __canvas, __goal, __inside), __name > (__word, __check), __amount, __of), __drops > __size,
  *   __drop > __body > __carried, __hidden
  * State: [data-held], [data-falling] on the block; [data-over], [data-done], [data-waiting], aria-pressed on a pot; [data-moving] on a tank
  * Variables: --money-pots-height, --money-pots-drop-color (written by the cdk on __body)
@@ -48,12 +48,12 @@
 
   height: var(--money-pots-height);
 
-  .money-pots__pot[data-over] > &,
-  .money-pots__pot[aria-pressed="true"] > & {
+  .money-pots__pot[data-over] &,
+  .money-pots__pot[aria-pressed="true"] & {
     box-shadow: 0 0 0 2px var(--accent);
   }
 
-  .money-pots__pot:focus-visible > & {
+  .money-pots__pot:focus-visible & {
     @apply focus-ring;
   }
 }
@@ -100,6 +100,11 @@
   height: 2px;
   opacity: 0.4;
   background: linear-gradient(to right, var(--foreground) 14px, transparent 14px calc(100% - 14px), var(--foreground) calc(100% - 14px));
+}
+
+/* Content of an app in the glass. A press on it is one on the pot. */
+.money-pots__inside {
+  @apply pointer-events-none absolute inset-0 grid place-items-center;
 }
 
 .money-pots__name {

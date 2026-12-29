@@ -251,3 +251,43 @@ test("prompt-input: flight gets the composer before onSubmit, from Enter and fro
   assert.deepEqual(seen, ["flight prompt-input a\nb", "a\nb", "flight prompt-input c", "c"]);
   unmount();
 });
+
+test("prompt-input: handlers of the app run first and can refuse a key", async () => {
+  const seen: string[] = [];
+  const submitted: string[] = [];
+  const r = render(() => (
+    <PromptInput defaultValue="Go" onSubmit={(v) => submitted.push(v)} style={{ color: "red" }}>
+      <PromptInput.TextArea
+        onKeyDown={(event: KeyboardEvent) => {
+          seen.push(event.key);
+          if (seen.length === 1) event.preventDefault();
+        }}
+      />
+    </PromptInput>
+  ));
+  const root = r.container.querySelector("[data-slot=prompt-input]") as HTMLElement;
+  assert.equal(root.style.getPropertyValue("--prompt-input-max-height"), "240px");
+  assert.equal(root.style.color, "red");
+  const field = r.container.querySelector("textarea")!;
+  key(field, "Enter");
+  assert.equal(submitted.length, 0);
+  key(field, "Enter");
+  assert.equal(submitted.join(), "Go");
+  r.unmount();
+});
+
+test("prompt-input: files in the row", async () => {
+  const files = signal([{ id: 1, name: "a.pdf" }]);
+  const r = render(() => (
+    <PromptInput>
+      <PromptInput.Attachments items={files()}>{(file: { name: string }) => <span>{file.name}</span>}</PromptInput.Attachments>
+    </PromptInput>
+  ));
+  const list = r.container.querySelector("[data-attachment-list]")!;
+  const first = list.firstElementChild;
+  files.set([...files(), { id: 2, name: "b.png" }]);
+  await flush();
+  assert.equal(list.textContent, "a.pdfb.png");
+  assert.ok(list.firstElementChild === first);
+  r.unmount();
+});

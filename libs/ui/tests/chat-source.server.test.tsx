@@ -1,5 +1,4 @@
-// Server-target suite: `ChatSource` / `ChatSources` SSR (Rivet-authored; feature set inspired by HeroUI Pro's public
-// ChatSource docs): URL pill (domain title, initial fallback), favicon, document source, grouped disclosure, favicons stack.
+// `ChatSource` and `ChatSources` as the server sends them.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { renderToString } from "@rivetjs/runtime/testing/server";
@@ -56,4 +55,20 @@ test("chat-source SSR: initial badge is one whole upper-case character", async (
   const initials = [...html.matchAll(/chat-source__icon-fallback[^>]*>([^<]*)</g)].map((m) => m[1]);
   // `charAt(0)` split the surrogate pair (lone surrogate), "ß" upper-cased to two letters, leading space / "" left it blank.
   assert.deepEqual(initials, ["😀", "S", "R", "?", "𝒳"]);
+});
+
+test("chat-sources SSR: made of data", async () => {
+  const sources = [{ href: "https://a.dev", title: "First" }, { href: "https://b.dev", title: "Second" }, { title: "notes.pdf" }];
+  const html = await renderToString(() => <ChatSources sources={sources} labels={{ count: (count) => `${count} Quellen` }} />);
+  assert.match(html, /3 Quellen/);
+  assert.equal(html.match(/data-slot="chat-source"/g)?.length, 3);
+  assert.equal(html.match(/chat-sources__favicon\b/g)?.length, 3);
+  const own = await renderToString(() => (
+    <ChatSources sources={sources}>
+      <ChatSources.Content>
+        <ChatSources.List>{(source, index) => <b>{`${index}:${source.title}`}</b>}</ChatSources.List>
+      </ChatSources.Content>
+    </ChatSources>
+  ));
+  assert.match(own, /<b>0:First<\/b><b>1:Second<\/b><b>2:notes.pdf<\/b>/);
 });

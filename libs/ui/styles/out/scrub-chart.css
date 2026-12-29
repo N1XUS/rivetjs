@@ -71,11 +71,10 @@
     width: calc(var(--spacing, .25rem) * 4);
     height: calc(var(--spacing, .25rem) * 4);
     flex-shrink: 0;
-    display: none;
   }
 
-  .scrub-chart__change[data-direction="up"] svg:first-of-type, .scrub-chart__change[data-direction="none"] svg:nth-of-type(2), .scrub-chart__change[data-direction="down"] svg:nth-of-type(3) {
-    display: block;
+  .scrub-chart__change:not([data-direction="up"]) > [data-when="up"], .scrub-chart__change:not([data-direction="none"]) > [data-when="none"], .scrub-chart__change:not([data-direction="down"]) > [data-when="down"] {
+    display: none;
   }
 
   .scrub-chart__label {
@@ -194,6 +193,61 @@
     opacity: 1;
   }
 
+  .scrub-chart__plot:has(.scrub-chart__mark--tip) {
+    margin-top: calc(var(--spacing, .25rem) * 5);
+    container-type: inline-size;
+  }
+
+  .scrub-chart__mark--tip:before {
+    content: none;
+  }
+
+  .scrub-chart:not([data-reading]) .scrub-chart__mark--tip {
+    display: none;
+  }
+
+  .scrub-chart__tip {
+    margin-bottom: calc(var(--spacing, .25rem) * 1.5);
+    background-color: var(--default);
+    width: max-content;
+    padding-inline: calc(var(--spacing, .25rem) * 2.5);
+    padding-block: var(--spacing, .25rem);
+    font-size: var(--text-xs, .75rem);
+    line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
+    --tw-font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium, 500);
+    white-space: nowrap;
+    color: var(--foreground);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+    max-width: 100cqi;
+    translate: clamp(-1 * var(--scrub-chart-at, 0px), -50%, 100cqi - var(--scrub-chart-at, 0px) - 100%);
+    border-radius: 3.40282e38px;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+  }
+
+  .scrub-chart__point {
+    place-items: center;
+    display: grid;
+    position: absolute;
+    translate: -50% -50%;
+  }
+
+  .scrub-chart__point[hidden] {
+    display: none;
+  }
+
+  .scrub-chart__pin {
+    width: var(--scrub-chart-dot);
+    height: var(--scrub-chart-dot);
+    background: var(--scrub-chart-surface);
+    box-shadow: inset 0 0 0 3px var(--scrub-chart-color), 0 0 0 2px var(--scrub-chart-surface);
+    border-radius: 3.40282e38px;
+    display: block;
+  }
+
   .scrub-chart__dot {
     width: var(--scrub-chart-dot);
     height: var(--scrub-chart-dot);
@@ -243,14 +297,8 @@
 
   .scrub-chart__plot:has( > .scrub-chart__input:focus-visible) {
     border-radius: calc(var(--radius) * 1);
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 }
 @property --tw-leading {
@@ -284,52 +332,4 @@
 @property --tw-numeric-fraction {
   syntax: "*";
   inherits: false
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-outline-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
 }

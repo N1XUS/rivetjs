@@ -1,6 +1,11 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): inline dropdown; feature set scoped from public docs of commercial UI kits,
-// independent implementation (see `inline-select.tsx`).
-import { InlineSelectIndicator, InlineSelectItem, InlineSelectPopover, InlineSelectRoot, InlineSelectTrigger, InlineSelectValue } from "./inline-select.tsx";
+import {
+  InlineSelectIndicator,
+  InlineSelectItem,
+  InlineSelectPopover,
+  InlineSelectRoot,
+  InlineSelectTrigger,
+  InlineSelectValue,
+} from "./inline-select.tsx";
 import type {
   InlineSelectIndicatorProps,
   InlineSelectItemProps,
@@ -10,9 +15,7 @@ import type {
   InlineSelectValueProps,
 } from "./inline-select.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A select inside of a text: it has the font of the words around it and no field. */
 export const InlineSelect = Object.assign(InlineSelectRoot, {
   Root: InlineSelectRoot,
   Trigger: InlineSelectTrigger,
@@ -22,6 +25,7 @@ export const InlineSelect = Object.assign(InlineSelectRoot, {
   Item: InlineSelectItem,
 });
 
+/** The props of all parts by name, such as `InlineSelect["TriggerProps"]`. */
 export type InlineSelect<M extends "single" | "multiple" = "single", T extends object = object> = {
   Props: InlineSelectRootProps<M, T>;
   RootProps: InlineSelectRootProps<M, T>;
@@ -32,9 +36,6 @@ export type InlineSelect<M extends "single" | "multiple" = "single", T extends o
   ItemProps: InlineSelectItemProps<T>;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   InlineSelectRoot,
   InlineSelectTrigger,
@@ -55,9 +56,6 @@ export type {
   InlineSelectValueRenderProps,
 } from "./inline-select.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { inlineSelectVariants } from "../../../styles/src/components/inline-select/index.ts";
 
 export type { InlineSelectVariants } from "../../../styles/src/components/inline-select/index.ts";

@@ -1,3 +1,5 @@
+// Rivet: loaded before this component's stylesheet: rules here override it at equal specificity (TWEAKS.md TW-121).
+import "../../../out/segment.css";
 import "../../../out/delivery-picker.css";
 import type {VariantProps} from "tailwind-variants";
 

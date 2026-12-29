@@ -261,8 +261,10 @@
     transition: background-color var(--motion-state-duration) var(--motion-state-ease);
   }
 
-  &:hover > [data-slot="sheet-handle-bar"] {
-    @apply bg-default-foreground/30;
+  @media (hover: hover) {
+    &:hover > [data-slot="sheet-handle-bar"] {
+      @apply bg-default-foreground/30;
+    }
   }
 }
 

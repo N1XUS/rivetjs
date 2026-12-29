@@ -1,5 +1,5 @@
-export { ZoomTileRoot as ZoomTile, ZoomTileRoot } from "./zoom-tile.tsx";
-export type { ZoomTileRootProps, ZoomTileRootProps as ZoomTileProps } from "./zoom-tile.tsx";
+export { ZoomTileRoot as ZoomTile, ZoomTileRoot, useZoomTile } from "./zoom-tile.tsx";
+export type { ZoomTileRootProps, ZoomTileRootProps as ZoomTileProps, ZoomTileState } from "./zoom-tile.tsx";
 
 /* -------------------------------------------------------------------------------------------------
  * Variants

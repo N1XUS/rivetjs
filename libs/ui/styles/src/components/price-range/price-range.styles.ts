@@ -23,6 +23,7 @@ export const priceRangeVariants = tv({
     slider: "price-range__slider",
     status: "price-range__status",
     symbol: "price-range__symbol",
+    tip: "price-range__tip",
   },
 });
 

@@ -9,7 +9,6 @@ export const textAreaVariants = tv({
   base: "textarea",
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   variants: {
     fullWidth: {

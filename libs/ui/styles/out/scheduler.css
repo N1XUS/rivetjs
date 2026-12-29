@@ -177,8 +177,10 @@
     border: 0;
   }
 
-  .scheduler__more:hover {
-    background: var(--accent-soft);
+  @media (hover: hover) {
+    .scheduler__more:hover {
+      background: var(--accent-soft);
+    }
   }
 
   .scheduler .rv-SchedulerTimeGrid-scroller {
@@ -325,7 +327,16 @@
   }
 
   .scheduler__event[data-color="default"] {
-    --scheduler-event-bg: var(--default-soft);
+    --scheduler-event-bg: var(--default-soft, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .scheduler__event[data-color="default"] {
+      --scheduler-event-bg: var(--default-soft, color-mix(in oklab, var(--default) 50%, transparent));
+    }
+  }
+
+  .scheduler__event[data-color="default"] {
     --scheduler-event-fg: var(--default-soft-foreground);
     --scheduler-event-bar: var(--default-foreground);
   }
@@ -529,7 +540,10 @@
   .scheduler__more-overlay {
     --scheduler-panel-radius: min(32px, var(--radius-3xl));
     --r-inner: max(var(--r-min), calc(var(--scheduler-panel-radius) - 8px));
-    background: var(--overlay);
+    background-color: var(--overlay);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     color: var(--foreground);
     border-radius: var(--scheduler-panel-radius);
     box-shadow: var(--overlay-shadow);

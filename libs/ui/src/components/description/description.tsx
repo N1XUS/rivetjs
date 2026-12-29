@@ -1,9 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/description/description.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `className` → `class` (string); `react-aria-components/Text` → `@rivetjs/cdk/text`; `@heroui/styles` → vendored
-//   `styles/`. `useHasTextSlot` / `FieldSlotsGate` dropped: cdk collection parts are not mounted in a hidden build pass
-//   (`isHiddenPart` returns null inside `Text`), so the slot is always available (`libs/ui/CLAUDE.md` Known diffs).
-// Live props: `class` is read lazily (`splitLive`); the composed class is a local (a plain value for cdk `Text`), so when one of them is a live
-//   getter (`hasLiveProp`) the class goes in as a function (`renderClass`, bound by the cdk element); static props keep the string path.
 import { Text } from "@rivetjs/cdk/text";
 import type { TextProps } from "@rivetjs/cdk/text";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -13,15 +8,15 @@ import { descriptionVariants } from "../../../styles/src/components/description/
 import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
 
-/* -------------------------------------------------------------------------------------------------
- * Description Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the line of help, those of a cdk `Text`. */
 interface DescriptionRootProps extends TextProps, DescriptionVariants {}
 
+/** A line of help under a field. Inside of a field, screen readers read it together with the input. */
 const DescriptionRoot = (props: DescriptionRootProps): JSX.Element => {
-  // Server slot probe of the enclosing field (`@rivetjs/cdk/slot-probe`; browser: the constant `false`, folded away): no classes.
+  // The cdk Text answers for the field: it notes that there is a line of help and draws nothing.
   if (slotProbing) return Text({ slot: props.slot ?? "description", id: props.id }) as JSX.Element;
   const [local, rest] = splitLive(props, ["children", "class"]);
+  /** The class of the help, ours and the app's together. */
   const classOf = (): string | ((values: never) => string) => descriptionVariants({ class: local.class });
   const cls = hasLiveProp(local, ["class"]) ? (values: unknown) => renderClass(classOf(), values) : classOf();
 
@@ -32,9 +27,6 @@ const DescriptionRoot = (props: DescriptionRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { DescriptionRoot };
 
 export type { DescriptionRootProps };

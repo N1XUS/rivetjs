@@ -1,215 +1,152 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no sidebar). Compound API in the HeroUI shape (`Sidebar.Header`,
-// `Sidebar.Menu`, `Sidebar.MenuButton`, …) mapping 1:1 to the shadcn/ui Sidebar parts (shadcn@4.21.4, MIT, © 2023 shadcn)
-// of `@rivetjs/cdk/sidebar` + its Rivet extensions (MenuTrigger / MenuIndicator / MenuActions / MenuChip / Pages / Page;
-// feature set scoped from public docs of commercial UI kits, independent implementation).
 import {
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupAction,
-  SidebarGroupContent,
-  SidebarGroupLabel,
+  SidebarRoot,
+  SidebarTrigger,
   SidebarHeader,
+  SidebarFooter,
+  SidebarContent,
+  SidebarSeparator,
   SidebarInput,
-  SidebarInset,
-  SidebarMenu,
+} from "./panel.tsx";
+import type {
+  SidebarRootProps,
+  SidebarContentProps,
+  SidebarSeparatorProps,
+  SidebarInputProps,
+} from "./panel.tsx";
+import { SidebarGroup, SidebarGroupLabel, SidebarGroupAction, SidebarGroupContent } from "./group.tsx";
+import type { SidebarGroupProps, SidebarGroupLabelProps, SidebarGroupActionProps } from "./group.tsx";
+import { SidebarMenu, SidebarMenuItem, SidebarMenuSub, SidebarMenuFlyout } from "./item.tsx";
+import type { SidebarMenuProps, SidebarMenuItemProps, SidebarMenuSubProps } from "./item.tsx";
+import { SidebarMenuButton, SidebarMenuSubButton, SidebarMenuTrigger } from "./row.tsx";
+import type { SidebarMenuButtonProps, SidebarMenuSubButtonProps, SidebarMenuTriggerProps } from "./row.tsx";
+import {
+  SidebarMenuIndicator,
+  SidebarMenuExpand,
+  SidebarMenuBadge,
+  SidebarMenuChip,
   SidebarMenuAction,
   SidebarMenuActions,
-  SidebarMenuChip,
-  SidebarMenuIndicator,
-  SidebarMenuTrigger,
-  SidebarPage,
-  SidebarPages,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarMenuSkeleton,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  SidebarProvider,
-  SidebarRail,
-  SidebarRoot,
-  SidebarSeparator,
-  SidebarTrigger,
-} from "./sidebar.tsx";
+} from "./row-parts.tsx";
 import type {
-  SidebarContentProps,
-  SidebarFooterProps,
-  SidebarGroupActionProps,
-  SidebarGroupContentProps,
-  SidebarGroupLabelProps,
-  SidebarGroupProps,
-  SidebarHeaderProps,
-  SidebarInputProps,
-  SidebarInsetProps,
-  SidebarMenuActionProps,
-  SidebarMenuActionsProps,
-  SidebarMenuChipProps,
   SidebarMenuIndicatorProps,
-  SidebarMenuTriggerProps,
-  SidebarPageProps,
-  SidebarPagesProps,
+  SidebarMenuExpandProps,
   SidebarMenuBadgeProps,
-  SidebarMenuButtonProps,
-  SidebarMenuItemProps,
-  SidebarMenuProps,
+  SidebarMenuChipProps,
+  SidebarMenuActionProps,
   SidebarMenuSkeletonProps,
-  SidebarMenuSubButtonProps,
-  SidebarMenuSubItemProps,
-  SidebarMenuSubProps,
-  SidebarProviderProps,
-  SidebarRailProps,
-  SidebarRootProps,
-  SidebarSeparatorProps,
-  SidebarTriggerProps,
-} from "./sidebar.tsx";
+} from "./row-parts.tsx";
+import { SidebarPages, SidebarPage } from "./pages.tsx";
+import type { SidebarPagesProps, SidebarPageProps } from "./pages.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The menu of an `AppLayout`, with its parts. `MenuSubItem` is an item like any other, under the name of its place. */
 export const Sidebar = Object.assign(SidebarRoot, {
   Root: SidebarRoot,
-  Provider: SidebarProvider,
   Trigger: SidebarTrigger,
-  Rail: SidebarRail,
-  Inset: SidebarInset,
-  Input: SidebarInput,
   Header: SidebarHeader,
   Footer: SidebarFooter,
-  Separator: SidebarSeparator,
   Content: SidebarContent,
+  Separator: SidebarSeparator,
+  Input: SidebarInput,
   Group: SidebarGroup,
   GroupLabel: SidebarGroupLabel,
   GroupAction: SidebarGroupAction,
   GroupContent: SidebarGroupContent,
   Menu: SidebarMenu,
   MenuItem: SidebarMenuItem,
+  MenuSub: SidebarMenuSub,
+  MenuSubItem: SidebarMenuItem,
+  MenuFlyout: SidebarMenuFlyout,
   MenuButton: SidebarMenuButton,
-  MenuAction: SidebarMenuAction,
-  MenuActions: SidebarMenuActions,
-  MenuChip: SidebarMenuChip,
+  MenuSubButton: SidebarMenuSubButton,
   MenuTrigger: SidebarMenuTrigger,
   MenuIndicator: SidebarMenuIndicator,
+  MenuExpand: SidebarMenuExpand,
+  MenuBadge: SidebarMenuBadge,
+  MenuChip: SidebarMenuChip,
+  MenuAction: SidebarMenuAction,
+  MenuActions: SidebarMenuActions,
+  MenuSkeleton: SidebarMenuSkeleton,
   Pages: SidebarPages,
   Page: SidebarPage,
-  MenuBadge: SidebarMenuBadge,
-  MenuSkeleton: SidebarMenuSkeleton,
-  MenuSub: SidebarMenuSub,
-  MenuSubItem: SidebarMenuSubItem,
-  MenuSubButton: SidebarMenuSubButton,
 });
 
+/** Types of the parts, under the names of the parts. */
 export type Sidebar = {
   Props: SidebarRootProps;
   RootProps: SidebarRootProps;
-  ProviderProps: SidebarProviderProps;
-  TriggerProps: SidebarTriggerProps;
-  RailProps: SidebarRailProps;
-  InsetProps: SidebarInsetProps;
-  InputProps: SidebarInputProps;
-  HeaderProps: SidebarHeaderProps;
-  FooterProps: SidebarFooterProps;
-  SeparatorProps: SidebarSeparatorProps;
   ContentProps: SidebarContentProps;
+  SeparatorProps: SidebarSeparatorProps;
+  InputProps: SidebarInputProps;
   GroupProps: SidebarGroupProps;
   GroupLabelProps: SidebarGroupLabelProps;
   GroupActionProps: SidebarGroupActionProps;
-  GroupContentProps: SidebarGroupContentProps;
   MenuProps: SidebarMenuProps;
   MenuItemProps: SidebarMenuItemProps;
+  MenuSubProps: SidebarMenuSubProps;
   MenuButtonProps: SidebarMenuButtonProps;
-  MenuActionProps: SidebarMenuActionProps;
-  MenuActionsProps: SidebarMenuActionsProps;
-  MenuChipProps: SidebarMenuChipProps;
+  MenuSubButtonProps: SidebarMenuSubButtonProps;
   MenuTriggerProps: SidebarMenuTriggerProps;
   MenuIndicatorProps: SidebarMenuIndicatorProps;
+  MenuExpandProps: SidebarMenuExpandProps;
+  MenuBadgeProps: SidebarMenuBadgeProps;
+  MenuChipProps: SidebarMenuChipProps;
+  MenuActionProps: SidebarMenuActionProps;
+  MenuSkeletonProps: SidebarMenuSkeletonProps;
   PagesProps: SidebarPagesProps;
   PageProps: SidebarPageProps;
-  MenuBadgeProps: SidebarMenuBadgeProps;
-  MenuSkeletonProps: SidebarMenuSkeletonProps;
-  MenuSubProps: SidebarMenuSubProps;
-  MenuSubItemProps: SidebarMenuSubItemProps;
-  MenuSubButtonProps: SidebarMenuSubButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Components
- * -----------------------------------------------------------------------------------------------*/
 export {
-  SidebarContent,
+  SidebarRoot,
+  SidebarTrigger,
+  SidebarHeader,
   SidebarFooter,
+  SidebarContent,
+  SidebarSeparator,
+  SidebarInput,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarGroupAction,
   SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInput,
-  SidebarInset,
   SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuFlyout,
+  SidebarMenuButton,
+  SidebarMenuSubButton,
+  SidebarMenuTrigger,
+  SidebarMenuIndicator,
+  SidebarMenuExpand,
+  SidebarMenuBadge,
+  SidebarMenuChip,
   SidebarMenuAction,
   SidebarMenuActions,
-  SidebarMenuChip,
-  SidebarMenuIndicator,
-  SidebarMenuTrigger,
-  SidebarPage,
-  SidebarPages,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarMenuSkeleton,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  SidebarProvider,
-  SidebarRail,
-  SidebarRoot,
-  SidebarSeparator,
-  SidebarTrigger,
+  SidebarPages,
+  SidebarPage,
 };
-
 export type {
-  SidebarContentProps,
-  SidebarFooterProps,
-  SidebarGroupActionProps,
-  SidebarGroupContentProps,
-  SidebarGroupLabelProps,
-  SidebarGroupProps,
-  SidebarHeaderProps,
-  SidebarInputProps,
-  SidebarInsetProps,
-  SidebarMenuActionProps,
-  SidebarMenuActionsProps,
-  SidebarMenuChipProps,
-  SidebarMenuIndicatorProps,
-  SidebarMenuTriggerProps,
-  SidebarPageProps,
-  SidebarPagesProps,
-  SidebarMenuBadgeProps,
-  SidebarMenuButtonProps,
-  SidebarMenuItemProps,
-  SidebarMenuProps,
-  SidebarMenuSkeletonProps,
-  SidebarMenuSubButtonProps,
-  SidebarMenuSubItemProps,
-  SidebarMenuSubProps,
-  SidebarProviderProps,
-  SidebarRailProps,
   SidebarRootProps,
-  SidebarRootProps as SidebarProps,
+  SidebarContentProps,
   SidebarSeparatorProps,
-  SidebarTriggerProps,
+  SidebarInputProps,
+  SidebarGroupProps,
+  SidebarGroupLabelProps,
+  SidebarGroupActionProps,
+  SidebarMenuProps,
+  SidebarMenuItemProps,
+  SidebarMenuSubProps,
+  SidebarMenuButtonProps,
+  SidebarMenuSubButtonProps,
+  SidebarMenuTriggerProps,
+  SidebarMenuIndicatorProps,
+  SidebarMenuExpandProps,
+  SidebarMenuBadgeProps,
+  SidebarMenuChipProps,
+  SidebarMenuActionProps,
+  SidebarMenuSkeletonProps,
+  SidebarPagesProps,
+  SidebarPageProps,
 };
-
-/* -------------------------------------------------------------------------------------------------
- * State (behaviour from @rivetjs/cdk/sidebar)
- * -----------------------------------------------------------------------------------------------*/
-export { useSidebar, useSidebarPages, sidebarCookieOpen } from "@rivetjs/cdk/sidebar";
-export type { SidebarContextValue, SidebarPagesContextValue } from "@rivetjs/cdk/sidebar";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
-export { sidebarVariants } from "../../../styles/src/components/sidebar/index.ts";
-
-export type { SidebarVariants } from "../../../styles/src/components/sidebar/index.ts";
+export { useSidebarPages } from "@rivetjs/cdk/sidebar/pages";

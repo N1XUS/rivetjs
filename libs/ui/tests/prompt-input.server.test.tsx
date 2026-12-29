@@ -43,7 +43,7 @@ test("prompt-input SSR: ready + empty", async () => {
   assert.match(html, /<textarea[^>]*placeholder="What do you want to know\?"/);
   assert.match(html, /aria-label="Send message"/);
   assert.match(html, /<button[^>]*prompt-input__send[^>]*disabled|<button[^>]*disabled[^>]*prompt-input__send/);
-  assert.equal(html.match(/prompt-input__send-icon/g)?.length, 4);
+  assert.equal(html.match(/prompt-input__send-icon/g)?.length, 2);
   assert.match(html, /role="region" aria-label="Queued prompts" data-actions="hover"/);
   assert.match(html, /aria-label="Remove from queue"/);
   assert.match(html, /<p class="prompt-input__footer"/);

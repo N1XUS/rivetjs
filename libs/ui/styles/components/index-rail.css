@@ -1,6 +1,6 @@
 /* -------------------------------------------------------------------------------------------------
  * IndexRail Component Styles
- * Block: index-rail > __letter > __dot, __label
+ * Block: index-rail > (__letter > __dot, __label), __watch
  * State: [data-open] on the block, [data-active] while a thumb or a spring moves the letters, [data-shown="true" | "false" | "none"] on a letter while a thumb or the focus is on the rail
  * Variables: --index-rail-count on the block, --index-rail-index on a letter (both written by the component)
  * -----------------------------------------------------------------------------------------------*/
@@ -81,4 +81,9 @@
   @apply size-[3px] rounded-full bg-current;
 
   opacity: calc(0.45 * var(--dot));
+}
+
+/* Nothing to see: it tells the script when the rail comes into view. */
+.index-rail__watch {
+  @apply pointer-events-none absolute inset-0;
 }

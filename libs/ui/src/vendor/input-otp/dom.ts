@@ -32,6 +32,9 @@ export function injectStyles(nonce: string | undefined): void {
     styleEl.sheet,
     `@supports (-webkit-touch-callout: none) { [data-input-otp] { letter-spacing: -.6em !important; font-weight: 100 !important; font-stretch: ultra-condensed; font-optical-sizing: none !important; left: -1px !important; right: 1px !important; } }`,
   );
+  // Rivet: iOS draws an edge of the selected digit itself, in the caret's colour without its transparency: the text goes out of the field.
+  // Only while one is selected: an empty field has no Paste menu then.
+  safeInsertRule(styleEl.sheet, `@supports (-webkit-touch-callout: none) { [data-input-otp-selected] { text-indent: -2em !important; } }`);
   // PWM badges
   safeInsertRule(styleEl.sheet, `[data-input-otp] + * { pointer-events: all !important; }`);
 }

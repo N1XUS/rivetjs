@@ -1,9 +1,12 @@
-// VoiceOrb: the round face of a voice call. Spec: docs/design/specs/2026-12-23-voice-components-design.md.
-// - Not a layer: a square of its own with a name (`role="img"`) that follows the state. The states melt into each other; the
-//   drawing is `orbField` of `@rivetjs/cdk/effects`, started when the orb scrolls into view.
-// - Shapes are a module of their own, loaded with the first `shape`. Until then, and for good if it cannot load, the orb is a
-//   circle; the shape grows out of it.
-import { drawEffect, orbField, stopEffect, type EffectLook, type EffectPalette, type EffectPalettes, type OrbState } from "@rivetjs/cdk/effects";
+import {
+  drawEffect,
+  orbField,
+  stopEffect,
+  type EffectLook,
+  type EffectPalette,
+  type EffectPalettes,
+  type OrbState,
+} from "@rivetjs/cdk/effects";
 import type { OrbFigureController, OrbShape } from "@rivetjs/cdk/effects/orb-shapes";
 import type { VoiceSource } from "@rivetjs/cdk/voice";
 import { onCleanup, untrack } from "@rivetjs/reactivity";
@@ -12,6 +15,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { voiceOrbVariants } from "../../../styles/src/components/voice-orb/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
+import { styleOf } from "../../utils/given-style.ts";
 import { splitLive } from "../../utils/live.tsx";
 
 const SLOTS = voiceOrbVariants();
@@ -24,6 +28,7 @@ const LABELS: Record<OrbState, string> = {
   ended: "Call ended",
 };
 
+/** Props of the orb, together with everything a `div` takes. */
 interface VoiceOrbRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children"> {
   /**
    * What the call is doing. `"listening"` and `"speaking"` follow `voice`; `"ended"` calms down to a quiet, smaller ring.
@@ -50,27 +55,48 @@ interface VoiceOrbRootProps extends Omit<JSX.IntrinsicElements["div"], "class" |
    */
   palette?: EffectPalette | EffectPalettes;
   /**
-   * What the light draws: `"circle"`, `"smile"`, `"sad"`, `"heart"`, `"star"`, `"triangle"`, `"bolt"`, `"check"`, any SVG (a whole
-   * file, some of its elements, or the `d` of a path), or `{ strokes, palette, move }`. A change pours over, also halfway.
+   * What the light draws: `"circle"`, `"smile"`, `"sad"`, `"heart"`, `"star"`, `"triangle"`, `"bolt"`,
+   * `"check"`, any SVG (a whole file, some of its elements, or the `d` of a path), or
+   * `{ strokes, palette, move }`. A change pours over, also halfway.
    *
    * @default "circle"
    */
   shape?: OrbShape;
-  /** Speed factor. @default 1 */
+  /** How fast the light moves, as a factor. @default 1 */
   speed?: number;
   /** Holds the motion where it is. @default false */
   isPaused?: boolean;
   /** Accessible name. By default it says the state: "Assistant is speaking". */
   label?: string;
+  /** The names of the states in another language. What is missing stays English. */
+  labels?: Partial<Record<OrbState, string>>;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** The round face of a voice call. It is an image for screen readers, whose name says what the call is doing. */
 const VoiceOrbRoot = (props: VoiceOrbRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "style", "state", "size", "voice", "look", "palette", "shape", "speed", "isPaused", "label", "aria-label"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "style",
+    "state",
+    "size",
+    "voice",
+    "look",
+    "palette",
+    "shape",
+    "speed",
+    "isPaused",
+    "label",
+    "labels",
+    "aria-label",
+  ]);
   const canvas = createRef<HTMLDivElement>();
+  /** Draws everything but a circle, once its code is there. */
   let figure: OrbFigureController | undefined;
   let isGone = false;
-  const draw = () => {
+  /** Starts the drawing, or gives the running one the new values. */
+  const draw = (): void => {
     const element = canvas();
     if (!element || isGone) return;
     drawEffect(element, orbField, {
@@ -83,22 +109,24 @@ const VoiceOrbRoot = (props: VoiceOrbRootProps): JSX.Element => {
       figure,
     });
   };
+  /** Loads the code for shapes. Until then, and when that fails, the orb is a circle. */
+  const loadFigure = (): void => {
+    import("@rivetjs/cdk/effects/orb-shapes").then(
+      ({ createOrbFigure }) => {
+        figure ??= createOrbFigure();
+        untrack(() => {
+          figure!.show(local.shape);
+          draw();
+        });
+      },
+      (error) => reportError(error),
+    );
+  };
   clientEffect(
     () => {
       const shape = local.shape;
       if (figure) figure.show(shape);
-      else if (shape && shape !== "circle") {
-        import("@rivetjs/cdk/effects/orb-shapes").then(
-          ({ createOrbFigure }) => {
-            figure ??= createOrbFigure();
-            untrack(() => {
-              figure!.show(local.shape);
-              draw();
-            });
-          },
-          (error) => reportError(error),
-        );
-      }
+      else if (shape && shape !== "circle") loadFigure();
       draw();
     },
     { when: "visible" },
@@ -112,20 +140,31 @@ const VoiceOrbRoot = (props: VoiceOrbRootProps): JSX.Element => {
     <div
       {...rest}
       role="img"
-      aria-label={local["aria-label"] ?? local.label ?? LABELS[local.state ?? "idle"]}
+      aria-label={
+        local["aria-label"] ??
+        local.label ??
+        local.labels?.[local.state ?? "idle"] ??
+        LABELS[local.state ?? "idle"]
+      }
       class={composeSlotClassName(SLOTS.base, local.class)}
       data-paused={local.isPaused ? "true" : undefined}
-      data-shape={local.shape === undefined ? undefined : typeof local.shape === "string" && /^[a-z]+$/.test(local.shape) ? local.shape : "custom"}
+      data-shape={shapeName(local.shape)}
       data-slot="voice-orb"
       data-state={local.state ?? "idle"}
       style={{
         ...(local.size === undefined ? {} : { "--voice-orb-size": `${local.size}px` }),
-        ...((local.style as object | undefined) ?? {}),
+        ...styleOf(local.style),
       }}
     >
       <div ref={canvas} class={SLOTS.canvas()} data-slot="voice-orb-canvas" />
     </div>
   );
+};
+
+/** The name of a shape for styles, `"custom"` for a drawing of the app. */
+const shapeName = (shape: OrbShape | undefined): string | undefined => {
+  if (shape === undefined) return undefined;
+  return typeof shape === "string" && /^[a-z]+$/.test(shape) ? shape : "custom";
 };
 
 export { VoiceOrbRoot };

@@ -1,0 +1,398 @@
+/* -------------------------------------------------------------------------------------------------
+ * Branches Component Styles
+ * Block: branches
+ * Elements: __header > (__icon, __repository, __current > __word, __undo),
+ *   __graph > __sheet > (__lines, __rows > __commit > (__text > (__press, __title, __description), __names > ((__name > __mark) | __fold), __actions > (__action, __id))),
+ *   __footer > (__status, __buttons > __button > __word)
+ * States: __commit [data-open], [data-empty], [data-stopped], [data-pale]; __name [aria-pressed], [data-held], [data-drop]; __fold [aria-expanded];
+ *   __sheet [data-dragging]; __status [data-stopped]
+ * Variables: --branches-line-0 … -4 (colours of the lines, 0 = the main branch), --branches-on (words on the current name, black or white by default), --branches-ground (inside of a
+ *   hollow dot), --branches-row (height of a row). Set by the component: --branches-color, --branches-indent, --branches-height, --branches-size
+ * `@rivetjs/cdk/branches` writes transform and opacity on the pieces of a commit, and draws in __lines.
+ * -----------------------------------------------------------------------------------------------*/
+
+/* A length, so that every piece in it reads the same one, whatever its own font. */
+@property --branches-row {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 44px;
+}
+
+.branches {
+  @apply relative flex w-full min-w-0 flex-col bg-surface text-surface-foreground shadow-surface select-none no-highlight;
+
+  /* The accent of a dark theme is made for a filled button: as a line and as words it has to be lighter. */
+  --branches-line-0: light-dark(var(--accent), oklch(from var(--accent) max(l, 0.66) c h));
+  --branches-line-1: light-dark(#7c3aed, #a78bfa);
+  --branches-line-2: light-dark(#0b8577, #3ecfb8);
+  --branches-line-3: light-dark(#c2560c, #f59a52);
+  --branches-line-4: light-dark(#c02672, #f472b6);
+  --branches-ground: var(--surface);
+  /* A title, a line in 0.8 of its size, and 6px around them. */
+  --branches-row: max(44px, 1lh + 1.2em + 6px);
+  --branches-unit: calc(var(--branches-row) / 44);
+
+  border-radius: min(32px, var(--radius-3xl));
+  font-size: 0.9375rem;
+  line-height: calc(4 / 3);
+  -webkit-touch-callout: none;
+}
+
+.branches__header {
+  @apply flex shrink-0 items-center gap-2 border-b border-separator;
+
+  min-height: 56px;
+  padding-block: 8px;
+  padding-inline: 16px 10px;
+}
+
+.branches__icon {
+  @apply grid shrink-0 place-items-center text-muted;
+
+  & svg {
+    @apply size-[18px];
+  }
+}
+
+.branches__repository {
+  @apply min-w-0 shrink truncate font-semibold;
+}
+
+.branches__current {
+  @apply flex min-w-0 flex-1 gap-1 whitespace-nowrap text-muted;
+}
+
+.branches__undo {
+  @apply shrink-0 text-muted;
+}
+
+/* Scrolls when the block has a height. */
+.branches__graph {
+  @apply relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto;
+
+  container-type: inline-size;
+
+  /* The rows are moved to where they were: the browser must not scroll as well. */
+  overflow-anchor: none;
+  scrollbar-width: none;
+  mask-image: linear-gradient(#000 calc(100% - 20px), #0000);
+}
+
+.branches__sheet {
+  @apply relative;
+
+  padding-block: calc(8 * var(--branches-unit)) calc(12 * var(--branches-unit));
+
+  &[data-dragging] {
+    @apply cursor-grabbing;
+  }
+}
+
+.branches__lines {
+  @apply pointer-events-none absolute start-0 bottom-0 overflow-visible;
+
+  width: calc(var(--branches-indent) * var(--branches-unit));
+  height: calc(var(--branches-height) * var(--branches-unit));
+
+  @variant rtl {
+    transform: scaleX(-1);
+  }
+
+  & path,
+  & circle {
+    fill: none;
+    stroke: var(--branches-color);
+    stroke-linecap: round;
+    stroke-width: 2;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      stroke var(--motion-state-duration) var(--motion-state-ease),
+      fill var(--motion-state-duration) var(--motion-state-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  & [data-branches-dot] {
+    fill: var(--branches-color);
+
+    &[data-hollow] {
+      fill: var(--branches-ground);
+    }
+
+    &[data-stopped] {
+      stroke: var(--warning-soft-foreground);
+    }
+  }
+
+  & [data-branches-preview] {
+    opacity: 0;
+    stroke-dasharray: 1 6;
+
+    &[data-shown] {
+      opacity: 1;
+    }
+  }
+
+  & [data-pale] {
+    opacity: 0.28;
+  }
+}
+
+.branches__rows {
+  @apply m-0 list-none p-0;
+}
+
+.branches__commit {
+  @apply relative m-0 flex flex-wrap content-start;
+
+  height: calc(var(--branches-row) * var(--branches-size, 1));
+  padding-inline: calc(var(--branches-indent) * var(--branches-unit)) 14px;
+}
+
+.branches__text {
+  @apply relative flex min-w-0 flex-1 basis-0 flex-col justify-center;
+
+  height: var(--branches-row);
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* The button lies under what is drawn, so a link or a button in a row of your own keeps its press. */
+  & > :not(.branches__press) {
+    @apply pointer-events-none relative;
+  }
+
+  & :is(a, button:not(.branches__press), input, select, textarea) {
+    pointer-events: auto;
+  }
+}
+
+.branches__press {
+  @apply absolute inset-0 m-0 rounded-lg bg-transparent p-0 outline-none;
+
+  cursor: var(--cursor-interactive);
+
+  &:focus-visible {
+    @apply status-focused;
+
+    outline-offset: -2px;
+  }
+}
+
+.branches__title,
+.branches__description {
+  @apply block overflow-hidden whitespace-nowrap;
+
+  mask-image: linear-gradient(to left, #0000, #000 18px);
+  transition:
+    color var(--motion-state-duration) var(--motion-state-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* Beside the graph, also words that run against the page. */
+  text-align: match-parent;
+
+  /* An ellipsis cuts English and Arabic each at its own end, a fade has one side. (`:dir()` is no help: builds turn it into `:lang()`.) */
+  @variant rtl {
+    mask-image: none;
+    text-overflow: ellipsis;
+  }
+
+  .branches__commit[data-pale] & {
+    opacity: 0.4;
+  }
+}
+
+.branches__title {
+  .branches__commit[data-empty] & {
+    @apply text-muted;
+  }
+
+  @media (hover: hover) {
+    .branches__press:hover ~ & {
+      @apply text-accent-soft-foreground;
+    }
+  }
+}
+
+.branches__description {
+  @apply text-muted;
+
+  font-size: 0.8em;
+  line-height: 1.5;
+
+  .branches__commit[data-stopped] & {
+    @apply text-warning-soft-foreground;
+  }
+}
+
+.branches__names {
+  @apply flex shrink-0 items-center gap-1.5 ps-1.5;
+
+  max-width: 70%;
+  height: var(--branches-row);
+}
+
+.branches__name,
+.branches__fold {
+  @apply relative m-0 flex min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap outline-none;
+
+  height: calc(28 * var(--branches-unit));
+  padding-inline: 8px 10px;
+  border-radius: calc(14 * var(--branches-unit));
+  font-size: calc(13em / 15);
+  font-weight: 500;
+
+  /* Easier to hit than it looks. */
+  &::before {
+    @apply absolute;
+
+    content: "";
+    inset: -8px -2px;
+  }
+
+  & svg {
+    @apply pointer-events-none size-3.5 shrink-0;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+/* A name is pulled in any direction, so a finger on it does not scroll. Beside it the list scrolls. */
+.branches__name {
+  @apply min-w-10 shrink;
+
+  background: color-mix(in srgb, var(--branches-color) 13%, var(--branches-ground));
+  color: color-mix(in srgb, var(--branches-color) 82%, var(--foreground));
+  cursor: var(--cursor-interactive);
+  touch-action: none;
+
+  &::after {
+    @apply pointer-events-none absolute inset-0;
+
+    content: "";
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--branches-color);
+    opacity: 0;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[aria-pressed="true"] {
+    @apply z-[2];
+
+    background: var(--branches-color);
+    /* Dark words on a light colour, light ones on a dark one, also when it is yours. */
+    color: var(--branches-on, oklch(from var(--branches-color) clamp(0.18, (0.62 - l) * 1000, 1) 0 h));
+  }
+
+  &[data-drop]::after {
+    opacity: 1;
+    scale: 1.12 1.22;
+  }
+
+  &[data-held] {
+    @apply z-[4] cursor-grabbing;
+
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+  }
+
+  &:disabled {
+    @apply cursor-default;
+  }
+
+  @media (hover: hover) {
+    &:hover:not([data-held], :disabled)::after {
+      opacity: 1;
+    }
+  }
+}
+
+.branches__word {
+  @apply min-w-0 truncate;
+}
+
+.branches__fold {
+  @apply bg-default text-muted tabular-nums;
+
+  cursor: var(--cursor-interactive);
+
+  /* Both icons are there, one of them is seen. */
+  &[aria-expanded="true"] > :nth-child(2),
+  &[aria-expanded="false"] > :nth-child(1) {
+    @apply hidden;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply text-foreground;
+    }
+  }
+}
+
+.branches__actions {
+  @apply flex basis-full items-start gap-1.5 whitespace-nowrap;
+
+  margin-top: calc(-2 * var(--branches-unit));
+}
+
+.branches__actions .branches__action {
+  @apply h-8 px-3 text-[0.8125rem];
+
+  & svg {
+    @apply size-3.5;
+  }
+
+  /* 44px to hit. */
+  &::before {
+    @apply absolute;
+
+    content: "";
+    inset: -6px 0;
+  }
+}
+
+/* It says "Copied" itself: no tick, and no room for one. */
+.branches__actions .branches__id {
+  @apply font-mono;
+
+  & > [data-slot="copy-button-icon"] {
+    @apply hidden;
+  }
+}
+
+/* The words need the room more. */
+@container (max-width: 360px) {
+  .branches .branches__mark {
+    @apply hidden;
+  }
+}
+
+.branches__footer {
+  @apply shrink-0 border-t border-separator px-4 pt-3 pb-4;
+}
+
+.branches__status {
+  @apply mb-2.5 text-muted;
+
+  min-height: 20px;
+  font-size: calc(14em / 15);
+  line-height: 20px;
+
+  &[data-stopped] {
+    @apply text-warning-soft-foreground;
+  }
+}
+
+.branches__buttons {
+  @apply grid gap-2;
+
+  /* One above the other where their words would be cut. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+}
+
+.branches__buttons .branches__button {
+  @apply h-10 w-full min-w-0 px-3;
+}

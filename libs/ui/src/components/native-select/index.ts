@@ -1,6 +1,10 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): native `<select>` field; feature set scoped from public docs of commercial UI kits,
-// independent implementation (see `native-select.tsx`).
-import { NativeSelectIndicator, NativeSelectOptGroup, NativeSelectOption, NativeSelectRoot, NativeSelectTrigger } from "./native-select.tsx";
+import {
+  NativeSelectIndicator,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+  NativeSelectRoot,
+  NativeSelectTrigger,
+} from "./native-select.tsx";
 import type {
   NativeSelectIndicatorSpanProps,
   NativeSelectOptGroupProps,
@@ -9,9 +13,7 @@ import type {
   NativeSelectTriggerProps,
 } from "./native-select.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A field with the list of the browser itself, for short plain choices, and the picker of a phone. */
 export const NativeSelect = Object.assign(NativeSelectRoot, {
   Root: NativeSelectRoot,
   Trigger: NativeSelectTrigger,
@@ -20,6 +22,7 @@ export const NativeSelect = Object.assign(NativeSelectRoot, {
   OptGroup: NativeSelectOptGroup,
 });
 
+/** The props of all parts by name, such as `NativeSelect["TriggerProps"]`. */
 export type NativeSelect = {
   Props: NativeSelectRootProps;
   RootProps: NativeSelectRootProps;
@@ -29,9 +32,6 @@ export type NativeSelect = {
   OptGroupProps: NativeSelectOptGroupProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   NativeSelectRoot,
   NativeSelectTrigger,
@@ -52,9 +52,6 @@ export type {
   NativeSelectRenderProps,
 } from "./native-select.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { nativeSelectVariants } from "../../../styles/src/components/native-select/index.ts";
 
 export type { NativeSelectVariants } from "../../../styles/src/components/native-select/index.ts";

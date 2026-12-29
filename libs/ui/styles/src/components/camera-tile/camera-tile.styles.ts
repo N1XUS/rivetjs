@@ -30,6 +30,7 @@ export const cameraTileVariants = tv({
     status: "camera-tile__status",
     tag: "camera-tile__tag",
     talk: "camera-tile__talk",
+    thumbnail: "camera-tile__thumbnail",
     track: "camera-tile__track",
     view: "camera-tile__view",
   },

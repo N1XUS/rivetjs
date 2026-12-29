@@ -194,6 +194,9 @@
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
     color: var(--foreground);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     box-shadow: var(--surface-shadow);
     transition: box-shadow var(--motion-state-duration) var(--motion-state-ease);
     flex-direction: column;

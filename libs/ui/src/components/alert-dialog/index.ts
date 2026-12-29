@@ -1,36 +1,30 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/alert-dialog/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the part prop types (`AlertDialogIconDivProps` for the generic icon); `@heroui/styles` →
-// vendored `styles/`.
+import { AlertDialogBackdrop, AlertDialogContainer, AlertDialogDialog } from "./layers.tsx";
 import {
-  AlertDialogBackdrop,
   AlertDialogBody,
   AlertDialogCloseTrigger,
-  AlertDialogContainer,
-  AlertDialogDialog,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogHeading,
   AlertDialogIcon,
-  AlertDialogRoot,
-  AlertDialogTrigger,
-} from "./alert-dialog.tsx";
+} from "./parts.tsx";
+import { AlertDialogRoot, AlertDialogTrigger } from "./root.tsx";
 import type {
   AlertDialogBackdropProps,
-  AlertDialogBodyProps,
-  AlertDialogCloseTriggerProps,
   AlertDialogContainerProps,
   AlertDialogDialogProps,
+} from "./layers.tsx";
+import type {
+  AlertDialogBodyProps,
+  AlertDialogCloseTriggerProps,
   AlertDialogFooterProps,
   AlertDialogHeaderProps,
   AlertDialogHeadingProps,
   AlertDialogIconDivProps,
-  AlertDialogRootProps,
-  AlertDialogTriggerProps,
-} from "./alert-dialog.tsx";
+} from "./parts.tsx";
+import type { AlertDialogRootProps, AlertDialogTriggerProps } from "./root.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A dialog over the page with a question that has to be answered before the user goes on. */
 export const AlertDialog = Object.assign(AlertDialogRoot, {
   Root: AlertDialogRoot,
   Trigger: AlertDialogTrigger,
@@ -45,6 +39,7 @@ export const AlertDialog = Object.assign(AlertDialogRoot, {
   CloseTrigger: AlertDialogCloseTrigger,
 });
 
+/** The props of all parts by name, such as `AlertDialog["IconProps"]`. */
 export type AlertDialog = {
   Props: AlertDialogRootProps;
   RootProps: AlertDialogRootProps;
@@ -60,9 +55,6 @@ export type AlertDialog = {
   CloseTriggerProps: AlertDialogCloseTriggerProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   AlertDialogRoot,
   AlertDialogTrigger,
@@ -81,20 +73,21 @@ export type {
   AlertDialogRootProps,
   AlertDialogRootProps as AlertDialogProps,
   AlertDialogTriggerProps,
+} from "./root.tsx";
+export type {
   AlertDialogBackdropProps,
   AlertDialogContainerProps,
   AlertDialogDialogProps,
+} from "./layers.tsx";
+export type {
   AlertDialogHeaderProps,
   AlertDialogHeadingProps,
   AlertDialogBodyProps,
   AlertDialogFooterProps,
   AlertDialogIconProps,
   AlertDialogCloseTriggerProps,
-} from "./alert-dialog.tsx";
+} from "./parts.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { alertDialogVariants } from "../../../styles/src/components/alert-dialog/index.ts";
 
 export type { AlertDialogVariants } from "../../../styles/src/components/alert-dialog/index.ts";

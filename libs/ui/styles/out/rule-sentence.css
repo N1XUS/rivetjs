@@ -51,6 +51,10 @@
     display: flex;
   }
 
+  .rule-sentence__head > .switch:last-child {
+    margin-inline-start: auto;
+  }
+
   .rule-sentence__name {
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -128,10 +132,10 @@
     letter-spacing: inherit;
     color: var(--rule-sentence-ink);
     transition: color var(--motion-state-duration) var(--motion-state-ease);
-    margin: 0;
     background-color: #0000;
     border-width: 0;
     outline-style: none;
+    margin: 0;
     margin-inline: 1px;
     padding: 4px 10px;
     line-height: 28px;
@@ -156,14 +160,8 @@
   }
 
   .rule-sentence__slot:focus-visible > .rule-sentence__plate {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .rule-sentence__slot[data-empty] {
@@ -294,12 +292,12 @@
     display: flex;
   }
 
-  .rule-sentence__run > :first-child {
+  .rule-sentence__run-when {
     --tw-font-weight: var(--font-weight-medium, 500);
     font-weight: var(--font-weight-medium, 500);
   }
 
-  .rule-sentence__run > :last-child {
+  .rule-sentence__run-text {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--muted);
@@ -307,12 +305,12 @@
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .rule-sentence__run > :last-child {
+    .rule-sentence__run-text {
       color: color-mix(in oklab, var(--muted) 72%, var(--foreground));
     }
   }
 
-  .rule-sentence__run[data-failed] > :last-child {
+  .rule-sentence__run[data-failed] > .rule-sentence__run-text {
     color: var(--danger);
   }
 
@@ -364,7 +362,13 @@
 
   @media (hover: hover) {
     .rule-sentence__option:hover {
-      background: var(--default-hover);
+      background: var(--default-hover, var(--default));
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .rule-sentence__option:hover {
+        background: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+      }
     }
 
     .rule-sentence__option[aria-selected="true"]:hover {
@@ -373,14 +377,8 @@
   }
 
   .rule-sentence__option:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .rule-sentence__control {
@@ -479,14 +477,8 @@
   }
 
   .rule-sentence__try:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .rule-sentence__try:disabled {
@@ -503,30 +495,35 @@
     position: relative;
   }
 
-  .rule-sentence__icons > svg {
+  .rule-sentence__icons > svg, .rule-sentence__icons > [data-icon] > svg {
     width: 100%;
     height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  .rule-sentence__icons > [data-icon] {
     transition: opacity var(--motion-state-duration) var(--motion-state-ease), transform var(--motion-enter-duration) var(--motion-enter-ease);
     position: absolute;
     inset: 0;
   }
 
-  .rule-sentence__icons > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .rule-sentence__icons > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .rule-sentence__icons > svg:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+  .rule-sentence__icons > [data-icon]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .rule-sentence__icons > [data-icon]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .rule-sentence__icons > [data-icon]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
     transition-property: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rule-sentence__icons > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .rule-sentence__icons > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .rule-sentence__icons > svg:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+    .rule-sentence__icons > [data-icon]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .rule-sentence__icons > [data-icon]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .rule-sentence__icons > [data-icon]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       transition-property: none;
     }
   }
 
-  .rule-sentence__icons > svg:nth-child(2), .rule-sentence__icons[data-turned] > svg:first-child {
+  .rule-sentence__icons > [data-icon="on"], .rule-sentence__icons[data-turned] > [data-icon="off"] {
     opacity: 0;
     transform: scale(.5) rotate(-40deg);
   }
 
-  .rule-sentence__icons[data-turned] > svg:nth-child(2) {
+  .rule-sentence__icons[data-turned] > [data-icon="on"] {
     opacity: 1;
     transform: none;
   }
@@ -564,49 +561,6 @@
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }
 @property --tw-leading {
   syntax: "*";

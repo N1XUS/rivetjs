@@ -35,7 +35,7 @@ test("checkbox upstream SSR: renders without hydration mismatch when defaultSele
   assert.match(html, /type="checkbox"/);
   assert.match(html, /\bchecked\b/);
   assert.match(html, /data-slot="checkbox-default-indicator--checkmark"/);
-  assert.match(html, /stroke-dashoffset="48"/);
+  assert.match(html, /data-mark="on"/);
 });
 
 test("checkbox SSR: indeterminate dash, disabled, variant + class", async () => {
@@ -327,4 +327,45 @@ test("shorthand precedence (T21): explicit children win over label / description
   } finally {
     console.warn = warn;
   }
+});
+
+const NATIVE = { $native: 1 } as {};
+
+test("plain HTML SSR: a proven Checkbox / Switch is an input without its script, with what the form needs", async () => {
+  const box = await renderToString(() => (
+    <Checkbox {...NATIVE} defaultSelected isDisabled name="terms" value="yes" id="t" aria-label="Terms" data-x="1" class="mine" label="Terms" />
+  ));
+  assert.match(box, /<div[^>]* data-x="1"[^>]* data-native=""/);
+  assert.match(box, /<input(?=[^>]* checked)(?=[^>]* disabled)(?=[^>]* name="terms")(?=[^>]* value="yes")(?=[^>]* id="t")(?=[^>]* aria-label="Terms")[^>]*>/);
+  assert.match(box, /<label[^>]* data-nc=""/);
+  const turn = await renderToString(() => (
+    <Switch {...NATIVE} defaultSelected isDisabled name="wifi" value="on" id="w" aria-describedby="help" data-x="1" size="lg" label="Wi-Fi" />
+  ));
+  assert.match(turn, /<div[^>]* data-x="1"[^>]* data-native=""/);
+  assert.match(
+    turn,
+    /<input(?=[^>]* checked)(?=[^>]* disabled)(?=[^>]* name="wifi")(?=[^>]* value="on")(?=[^>]* id="w")(?=[^>]* aria-describedby="help")(?=[^>]* role="switch")[^>]*>/,
+  );
+  assert.doesNotMatch(turn, /data-switch-(track|thumb)/);
+});
+
+test("plain HTML SSR: anything the browser cannot do alone keeps the full Checkbox / Switch", async () => {
+  const isNative = async (fn: () => unknown) => / data-native=""/.test(await renderToString(fn as never));
+  assert.equal(await isNative(() => <Switch {...NATIVE} label="A" />), true);
+  assert.equal(await isNative(() => <Switch label="A" />), false);
+  assert.equal(await isNative(() => <Switch {...NATIVE} label="A" description="Help" />), false);
+  assert.equal(await isNative(() => <Switch {...NATIVE} label="A" onChange={() => {}} />), false);
+  assert.equal(await isNative(() => <Switch {...NATIVE} label="A" aria-hidden="true" />), false);
+  assert.equal(await isNative(() => <Switch {...NATIVE} label="A" isPending />), false);
+  assert.equal(await isNative(() => <Checkbox {...NATIVE} label="A" />), true);
+  assert.equal(await isNative(() => <Checkbox {...NATIVE} label="A" isIndeterminate />), false);
+  assert.equal(await isNative(() => <Checkbox {...NATIVE} label="A" description="Help" />), false);
+  assert.equal(
+    await isNative(() => (
+      <CheckboxGroup aria-label="G">
+        <Checkbox {...NATIVE} label="A" value="a" />
+      </CheckboxGroup>
+    )),
+    false,
+  );
 });

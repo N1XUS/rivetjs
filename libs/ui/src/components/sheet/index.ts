@@ -1,20 +1,14 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no sheet). Feature set scoped from public docs of commercial UI kits;
-// independent implementation. `@rivetjs/ui/sheet`: compound `Sheet.*`, named parts, prop types, `sheetVariants`.
+import { SheetDialog } from "./dialog.tsx";
+import { SheetBackdrop, SheetContent } from "./layers.tsx";
 import {
-  SheetBackdrop,
   SheetBody,
   SheetClose,
   SheetCloseTrigger,
-  SheetContent,
-  SheetDialog,
   SheetFooter,
   SheetHandle,
   SheetHeader,
   SheetHeading,
-  SheetNestedRoot,
-  SheetRoot,
-  SheetTrigger,
-} from "./sheet.tsx";
+} from "./parts.tsx";
 import type {
   SheetBackdropProps,
   SheetCloseProps,
@@ -26,11 +20,10 @@ import type {
   SheetPartDivProps,
   SheetRootProps,
   SheetTriggerProps,
-} from "./sheet.tsx";
+} from "./props.ts";
+import { SheetNestedRoot, SheetRoot, SheetTrigger } from "./root.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A panel at one edge of the window that a finger can move to snap points or push out. */
 export const Sheet = Object.assign(SheetRoot, {
   Root: SheetRoot,
   NestedRoot: SheetNestedRoot,
@@ -47,6 +40,7 @@ export const Sheet = Object.assign(SheetRoot, {
   Close: SheetClose,
 });
 
+/** The props of all parts by name, such as `Sheet["RootProps"]`. */
 export type Sheet = {
   Props: SheetRootProps;
   RootProps: SheetRootProps;
@@ -64,9 +58,6 @@ export type Sheet = {
   CloseProps: SheetCloseProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   SheetRoot,
   SheetNestedRoot,
@@ -97,13 +88,9 @@ export type {
   SheetBodyProps,
   SheetFooterProps,
   SheetCloseProps,
-  SheetPlacement,
-  SheetSnapPoint,
-} from "./sheet.tsx";
+} from "./props.ts";
+export type { SheetPlacement, SheetSnapPoint } from "./sheet-state.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { sheetVariants } from "../../../styles/src/components/sheet/index.ts";
 
 export type { SheetVariants } from "../../../styles/src/components/sheet/index.ts";

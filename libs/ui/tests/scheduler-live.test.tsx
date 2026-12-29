@@ -51,3 +51,40 @@ test("scheduler: live variant, density, all class hooks, lane override and toolb
   assert.ok(root.querySelector(".scheduler__toolbar"));
   r.unmount();
 });
+
+test("scheduler: the number of events above each other follows the density until the app sets it", async () => {
+  const density = signal<"compact" | "default" | "comfortable" | undefined>(undefined);
+  const lanes = signal<number | "auto" | undefined>(undefined);
+  const r = render(() => <Scheduler id="lanes" defaultDate="2031-03-10" density={density()} visibleLanes={lanes()} />);
+  const shown = () => /--rv-scheduler-visible-lanes: ?(\d+)/.exec(document.querySelector("#lanes .rv-SchedulerMonth")!.getAttribute("style")!)![1];
+  const seen = [shown()];
+  for (const next of ["compact", "default", "comfortable"] as const) {
+    density.set(next);
+    await flush();
+    seen.push(shown());
+  }
+  lanes.set(1);
+  await flush();
+  seen.push(shown());
+  lanes.set("auto");
+  await flush();
+  seen.push(shown());
+  assert.deepEqual(seen, ["4", "3", "4", "5", "1", "5"]);
+  r.unmount();
+});
+
+test("scheduler: a class of the app reaches one part and leaves the others alone; without it ours stay", async () => {
+  const names = signal<{ cell?: string; title?: string } | undefined>({ cell: "mine" });
+  const r = render(() => <Scheduler id="names" defaultDate="2031-03-10" classNames={names()} />);
+  const part = (name: string) => document.querySelector(`#names .scheduler__${name}`)!;
+  assert.ok(part("cell").classList.contains("mine"));
+  assert.ok(!part("title").classList.contains("mine"));
+  names.set({ title: "yours" });
+  await flush();
+  assert.ok(!part("cell").classList.contains("mine"));
+  assert.ok(part("title").classList.contains("yours"));
+  names.set(undefined);
+  await flush();
+  assert.ok(part("title") && !part("title").classList.contains("yours"));
+  r.unmount();
+});

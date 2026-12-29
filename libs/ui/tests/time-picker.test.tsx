@@ -146,6 +146,21 @@ test("time-picker: a disabled field disables the trigger", () => {
   unmount();
 });
 
+test("time-picker: a field that is switched off or on later takes the trigger with it", async () => {
+  const off = signal(false);
+  const { unmount } = render(() => <Picker isDisabled={off} defaultValue="07:30:00" />);
+  const button = trigger() as HTMLButtonElement;
+  assert.equal(button.disabled, false);
+  off.set(true);
+  await flush();
+  assert.equal(trigger(), button);
+  assert.equal(button.disabled, true);
+  off.set(false);
+  await flush();
+  assert.equal(button.disabled, false);
+  unmount();
+});
+
 test("time-picker: parts outside a picker get only their own class; Wheels keep their slot classes", () => {
   const { unmount } = render(() => (
     <div>

@@ -90,7 +90,7 @@ test("copy button: refused, the source is selected and the message says so", asy
   assert.equal(labelOf(button), "Try again");
   assert.equal(message(), "Couldn’t copy, text selected");
   assert.equal(tip(), "Couldn’t copy, text selected");
-  assert.equal(document.activeElement, field);
+  assert.equal(document.activeElement === field, true, "focus");
   await wait(120);
   assert.equal(labelOf(button), "Copy key");
   field.remove();
@@ -115,4 +115,31 @@ test("copy button: disabled does nothing; unmounting ends the reset", async () =
   await wait(10);
   unmount();
   await wait(80);
+});
+
+test("copy button: own icon and name; the state is told to the app; the check stays", async () => {
+  const seen: unknown[] = [];
+  const { button } = mount(() => (
+    <CopyButton text="x" icon={<i id="own" />} labels={{ copy: "Kopieren" }} copiedFor={60} onStatusChange={(status) => seen.push(status)} />
+  ));
+  assert.equal(button.getAttribute("aria-label"), "Kopieren");
+  assert.ok(button.querySelector(".copy-button__copy > #own"));
+  assert.ok(button.querySelector("svg.copy-button__check"));
+  press(button);
+  await wait();
+  assert.deepEqual(seen, ["copied"]);
+  await wait(100);
+  assert.deepEqual(seen, ["copied", undefined]);
+});
+
+test("copy button: no icon at rest with null, ours with undefined", () => {
+  const none = mount(() => (
+    <CopyButton text="x" icon={null}>
+      Copy link
+    </CopyButton>
+  ));
+  assert.equal(none.button.querySelector(".copy-button__copy")!.childElementCount, 0);
+  unmount();
+  const ours = mount(() => <CopyButton text="x" icon={undefined} />);
+  assert.equal(ours.button.querySelectorAll(".copy-button__copy svg").length, 1);
 });

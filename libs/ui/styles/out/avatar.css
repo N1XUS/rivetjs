@@ -122,13 +122,28 @@
   }
 
   .avatar--soft .avatar__fallback--default {
-    background-color: var(--default-soft);
+    background-color: var(--default-soft, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .avatar--soft .avatar__fallback--default {
+      background-color: var(--default-soft, color-mix(in oklab, var(--default) 50%, transparent));
+    }
+  }
+
+  .avatar--soft .avatar__fallback--default {
     color: var(--default-soft-foreground);
   }
 
   .avatar--soft .avatar__fallback--danger {
     background-color: var(--danger-soft);
     color: var(--danger-soft-foreground);
+  }
+
+  .avatar__fallback.avatar__fallback--named {
+    --avatar-deep-chroma: calc(.145 - .028 * max(0, cos((var(--avatar-deep-hue) - 195) * 1deg)));
+    color: oklch(.27 .1 var(--avatar-deep-hue));
+    background: linear-gradient(calc(155deg + var(--avatar-tilt) * 1deg) in oklab, oklch(.87 .085 var(--avatar-hue)) 8%, oklch(.72 var(--avatar-deep-chroma) var(--avatar-deep-hue)) 92%);
   }
 }
 @property --tw-leading {

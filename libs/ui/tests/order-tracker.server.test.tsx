@@ -56,3 +56,50 @@ test("a style that is made again keeps what the behaviour has written", () => {
   assert.deepEqual(keptStyle(element, first), { "--order-place": "0.6667", "--order-from": "0.1" });
   assert.deepEqual(keptStyle(null, first), first);
 });
+
+test("order tracker SSR: own title, stop, note and parcel, without the attributes the cdk writes to", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <OrderTracker
+        steps={steps}
+        step="nearby"
+        title="Nearby"
+        window={[at("13:35"), at("14:30")]}
+        notes={[{ id: "van", time: at("13:10"), text: "In the van" }]}
+        timeZone="Europe/Berlin"
+        locale="en-GB"
+      >
+        <OrderTracker.Header>
+          <OrderTracker.Title level={2} aria-label="Order 4417">
+            {(state) => <a href="#4417">{state.title()}</a>}
+          </OrderTracker.Title>
+          <OrderTracker.Detail>{(state) => `Before ${state.to()}`}</OrderTracker.Detail>
+        </OrderTracker.Header>
+        <OrderTracker.Road
+          style={{ "margin-top": "8px" }}
+          stops={(stop, index) => (
+            <OrderTracker.Stop index={index}>{({ isReached, isCurrent }) => `${stop().id} ${isReached()} ${isCurrent()}`}</OrderTracker.Stop>
+          )}
+        >
+          <OrderTracker.Parcel>{(state) => state.parcel()}</OrderTracker.Parcel>
+        </OrderTracker.Road>
+        <OrderTracker.Notes count={2}>
+          {(note) => <OrderTracker.Note note={note()}>{(state) => `${state.id()} ${state.time()}`}</OrderTracker.Note>}
+        </OrderTracker.Notes>
+      </OrderTracker>
+    )),
+  );
+  assert.match(html, /<div role="heading" aria-level="2" dir="auto" aria-label="Order 4417" class="order-tracker__title"><a href="#4417">Nearby<\/a><\/div>/);
+  assert.match(html, /<p dir="auto" class="order-tracker__detail">Before 14:30<\/p>/);
+  assert.match(html, /style="[^"]*--order-place:0\.6667[^"]*margin-top:8px/);
+  assert.match(html, /packed true false.*sent true false.*nearby true true.*home false false/s);
+  assert.match(html, /class="order-tracker__face"[^>]*>packed</);
+  assert.match(html, /van Tue 13:10/);
+  assert.doesNotMatch(html, /data-order-(title|detail|label|time|text)|undefined/);
+});
+
+test("order tracker SSR: our title and line have a direction of their own", async () => {
+  const html = await order();
+  assert.match(html, /<div[^>]* dir="auto"[^>]* data-order-title/);
+  assert.match(html, /<p[^>]*dir="auto"[^>]* data-order-detail/);
+});

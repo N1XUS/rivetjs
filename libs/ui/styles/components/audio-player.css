@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * AudioPlayer Component Styles
- * Block: audio-player (parts: meta > title / description / actions, controls > play-button / waveform / time / speed-button /
- *   volume-button, error > error-icon / error-text > error-title / error-description, retry-button)
+ * Block: audio-player (parts: meta > title / description / actions, controls > play-button / waveform / time / extra /
+ *   speed-button / volume-button, error > error-icon / error-text > error-title / error-description, retry-button)
  * Modifiers: --card, --compact (a 48 px pill)
  * States on the root: [data-status="idle" | "playing" | "paused" | "ended" | "error"], [data-playing], [data-buffering],
  *   [data-muted], [data-short] (under 10 s), [data-disabled="true"], [data-color="accent" | "default" | "current"]
@@ -115,6 +115,97 @@
   }
 }
 
+/* Buttons of the app: the row gets one more column where they stand, only when they are there. Too narrow, they get a row. */
+.audio-player__extra {
+  @apply flex items-center gap-1;
+}
+
+@container audio-player (width >= 320px) {
+  .audio-player--card .audio-player__controls:has(> .audio-player__extra) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+
+    & > :not(.audio-player__play-button, .audio-player__waveform) {
+      grid-row: 2;
+    }
+
+    & > .audio-player__extra {
+      grid-column: 3;
+    }
+  }
+
+  /* Before the time. The first column stays as wide as the play button. */
+  .audio-player--card .audio-player__controls:has(> .audio-player__extra[data-placement="start"]) {
+    grid-template-columns: var(--audio-player-play-size) auto minmax(0, 1fr) auto auto auto;
+
+    & > .audio-player__extra {
+      grid-column: 4;
+    }
+
+    & > .audio-player__extra[data-placement="start"] {
+      grid-column: 1 / span 2;
+    }
+
+    & > .audio-player__time {
+      grid-column: 3;
+    }
+  }
+}
+
+@container audio-player (width < 320px) {
+  .audio-player--card .audio-player__extra {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .audio-player--card .audio-player__controls:has(> .audio-player__extra[data-placement="start"]) > .audio-player__extra[data-placement="end"] {
+    justify-self: end;
+  }
+}
+
+.audio-player--compact .audio-player__controls:has(> .audio-player__extra) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.audio-player--compact .audio-player__controls:has(> .audio-player__extra[data-placement="start"]) {
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+}
+
+/* A round button at the end stands as far from it as the play button from the start. */
+.audio-player--compact .audio-player__controls:has(> .audio-player__extra[data-placement="end"]) {
+  padding-inline-end: var(--audio-player-inset);
+}
+
+@container audio-player (width < 360px) {
+  /* Named columns: whoever has a row of its own is placed first and would take the column of the bars. */
+  .audio-player--compact .audio-player__extra {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+
+  .audio-player--compact .audio-player__controls:has(> .audio-player__extra) > .audio-player__waveform {
+    grid-column: 2;
+  }
+
+  .audio-player--compact .audio-player__controls:has(> .audio-player__extra[data-placement="start"]) {
+    & > .audio-player__waveform {
+      grid-column: 3;
+    }
+
+    & > .audio-player__time {
+      grid-column: 3;
+    }
+
+    & > .audio-player__extra[data-placement="start"] {
+      grid-column: 2;
+    }
+
+    & > .audio-player__extra[data-placement="end"] {
+      grid-column: 4;
+    }
+  }
+}
+
 .audio-player .audio-player__play-button {
   @apply min-w-0 rounded-full p-0;
 
@@ -126,8 +217,10 @@
 .audio-player .audio-player__speed-button {
   @apply min-w-0 text-muted;
 
-  &:hover {
-    @apply text-foreground;
+  @media (hover: hover) {
+    &:hover {
+      @apply text-foreground;
+    }
   }
 }
 
@@ -221,6 +314,17 @@
 /* As high as the controls it stands in for. */
 .audio-player--card .audio-player__error {
   min-height: calc(var(--audio-player-play-size) + 40px);
+}
+
+/* Two buttons and little room: the text keeps the first row, the buttons take the next one. */
+@container audio-player (width < 400px) {
+  .audio-player--card .audio-player__error:has(> .audio-player__error-text + * + *) {
+    @apply flex-wrap justify-end;
+
+    & > .audio-player__error-text {
+      flex-basis: calc(100% - 28px);
+    }
+  }
 }
 
 .audio-player--compact .audio-player__error {

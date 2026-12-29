@@ -108,7 +108,7 @@
     stroke-linecap: round;
   }
 
-  .undo-bar__undo {
+  .undo-bar__undo, .undo-bar__commit {
     cursor: pointer;
     height: 100%;
     padding-inline: calc(var(--spacing, .25rem) * 4);
@@ -121,9 +121,36 @@
     flex-shrink: 0;
   }
 
-  .undo-bar__undo:focus-visible {
+  :is(.undo-bar__undo, .undo-bar__commit):focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: -4px;
+  }
+
+  .undo-bar__commit {
+    color: var(--muted);
+  }
+
+  .undo-bar__undo + .undo-bar__commit {
+    margin-inline-start: calc(var(--spacing, .25rem) * -4);
+  }
+
+  @media (hover: hover) {
+    .undo-bar__commit:hover {
+      color: var(--danger-soft-foreground);
+    }
+  }
+
+  .undo-bar__error {
+    padding-inline: calc(var(--spacing, .25rem) * 4);
+    padding-bottom: calc(var(--spacing, .25rem) * 3);
+    font-size: var(--text-sm, .875rem);
+    line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
+    color: var(--danger-soft-foreground);
+    display: none;
+  }
+
+  .undo-bar[data-state="failed"] > .undo-bar__error {
+    display: block;
   }
 
   .undo-bar__status {
@@ -138,7 +165,7 @@
     overflow: hidden;
   }
 
-  .undo-bar[data-state="failed"] > .undo-bar__status {
+  .undo-bar[data-state="failed"]:not(:has( > [data-undo-error])) > .undo-bar__status {
     clip-path: none;
     white-space: normal;
     width: auto;

@@ -237,8 +237,10 @@
     @apply size-3;
   }
 
-  .data-grid__column[data-allows-sorting="true"]:hover &:not([data-direction]) {
-    @apply opacity-50;
+  @media (hover: hover) {
+    .data-grid__column[data-allows-sorting="true"]:hover &:not([data-direction]) {
+      @apply opacity-50;
+    }
   }
 }
 

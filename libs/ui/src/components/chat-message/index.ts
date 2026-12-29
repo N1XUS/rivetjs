@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): assistant / user message layouts; feature set inspired by commercial UI kits'
-// public ChatMessage docs, independent implementation (see `chat-message.tsx`).
 import {
   ChatMessageActionsRow,
   ChatMessageAssistant,
@@ -11,11 +9,14 @@ import {
   ChatMessageQuote,
   ChatMessageUser,
 } from "./chat-message.tsx";
-import type { ChatMessageAvatarProps, ChatMessagePartProps, ChatMessageQuoteProps, ChatMessageRootProps } from "./chat-message.tsx";
+import type {
+  ChatMessageAvatarProps,
+  ChatMessagePartProps,
+  ChatMessageQuoteProps,
+  ChatMessageRootProps,
+} from "./chat-message.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component (namespace: two roots)
- * -----------------------------------------------------------------------------------------------*/
+/** The layouts of one message in a chat: an answer over the full width, or the bubble of a person. */
 export const ChatMessage = {
   Assistant: ChatMessageAssistant,
   User: ChatMessageUser,
@@ -28,6 +29,7 @@ export const ChatMessage = {
   Meta: ChatMessageMeta,
 };
 
+/** The props of the parts by name, such as `ChatMessage["AvatarProps"]`. */
 export type ChatMessage = {
   RootProps: ChatMessageRootProps;
   AvatarProps: ChatMessageAvatarProps;
@@ -35,9 +37,6 @@ export type ChatMessage = {
   QuoteProps: ChatMessageQuoteProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   ChatMessageAssistant,
   ChatMessageUser,
@@ -49,11 +48,13 @@ export {
   ChatMessageActionsRow,
   ChatMessageMeta,
 } from "./chat-message.tsx";
-export type { ChatMessageRootProps, ChatMessageAvatarProps, ChatMessagePartProps, ChatMessageQuoteProps } from "./chat-message.tsx";
+export type {
+  ChatMessageRootProps,
+  ChatMessageAvatarProps,
+  ChatMessagePartProps,
+  ChatMessageQuoteProps,
+} from "./chat-message.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { chatMessageVariants } from "../../../styles/src/components/chat-message/index.ts";
 
 export type { ChatMessageVariants } from "../../../styles/src/components/chat-message/index.ts";

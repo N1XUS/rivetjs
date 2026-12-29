@@ -1,5 +1,6 @@
 // Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no chat loader). Feature set inspired by HeroUI Pro's
 // public ChatLoader docs; independent implementation on HeroUI tokens.
+import "../../../out/skeleton.css";
 import "../../../out/chat-loader.css";
 import type {VariantProps} from "tailwind-variants";
 

@@ -28,7 +28,7 @@ test("dates: SSR markup + HeroUI CSS", () =>
     const seen = watch(page);
     await page.goto(s.origin + "/dates");
     assert.match((await page.getAttribute("#df [data-slot=date-field]", "class")) ?? "", /^date-field/);
-    assert.match((await page.getAttribute("#df [data-slot=date-input-group]", "class")) ?? "", /date-input-group--primary/);
+    assert.match((await page.getAttribute("#df [data-slot=date-input-group]", "class")) ?? "", /^date-input-group(?! date-input-group--)/);
     assert.equal(await page.textContent(seg("#df", "month")), "8");
     assert.equal(await page.textContent(seg("#df", "day")), "15");
     assert.equal(await page.textContent(seg("#tf", "minute")), "30");

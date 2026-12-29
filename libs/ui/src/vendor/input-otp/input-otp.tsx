@@ -7,7 +7,8 @@
 // - one transparent `<input data-input-otp>` (absolute, `letter-spacing: -.5em`, `font-size: var(--root-height)`) over the
 //   container `div[data-input-otp-container][translate=no]` (`position: relative`, `pointer-events: none`); `autocomplete`
 //   `one-time-code` default, `inputmode` default (Rivet: `numeric`, or `text` when `pattern` accepts letters), `spellcheck` false default, `pattern` = the regexp source,
-//   `aria-placeholder` = `placeholder`, `data-input-otp-placeholder-shown` / `-mss` / `-mse` mirrors;
+//   `aria-placeholder` = `placeholder`, `data-input-otp-placeholder-shown` / `-mss` / `-mse` mirrors,
+//   `-selected` (Rivet: a digit is selected; iOS moves the unseen text away);
 // - typing: value sliced to `maxLength`, rejected (input keeps the old value) when it does not match `pattern`; a shorter value
 //   dispatches `selectionchange` on the document (cut / delete fire none); `onComplete(value)` when the value grows to
 //   `maxLength`; paste: `pasteTransformer` (any platform) or iOS → manual insert / replace at the selection;
@@ -98,6 +99,8 @@ export type OTPInputBaseProps = Omit<InputAttributes, "value" | "onChange" | "ma
   nonce?: string;
   /** The hidden input element (upstream `forwardRef`). */
   ref?: ((element: HTMLInputElement) => void) | Signal<HTMLInputElement | undefined>;
+  /** Rivet: called with the container at the first interaction; what it returns runs when the field goes. */
+  onContainer?: (container: HTMLDivElement) => () => void;
 };
 
 export type InputOTPRenderFn = (props: RenderProps) => Content;
@@ -224,6 +227,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
     "pushPasswordManagerStrategy",
     "pasteTransformer",
     "containerClass",
+    "onContainer",
     "noScriptCSSFallback",
     "nonce",
     "render",
@@ -349,6 +353,15 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
     () => {
       const input = inputRef();
       if (input) untrack(() => bindRef(input, local.ref as ((element: Element) => void) | undefined));
+    },
+    { when: "interaction" },
+  );
+
+  // Rivet: motion of the boxes, which are not this component's own.
+  clientEffect(
+    () => {
+      const container = containerRef();
+      return container && untrack(() => local.onContainer?.(container));
     },
     { when: "interaction" },
   );
@@ -509,6 +522,7 @@ export const OTPInput = (props: OTPInputProps): JSX.Element => {
             data-input-otp-placeholder-shown={value().length === 0 || undefined}
             data-input-otp-mss={mirrorSelectionStart() ?? undefined}
             data-input-otp-mse={mirrorSelectionEnd() ?? undefined}
+            data-input-otp-selected={mirrorSelectionStart() !== mirrorSelectionEnd() || undefined}
             inputMode={local.inputMode ?? (acceptsLetters() ? "text" : "numeric")}
             autoCapitalize={local.autoCapitalize ?? (acceptsLetters() ? "off" : undefined)}
             {...({ autocorrect: local.autoCorrect ?? (acceptsLetters() ? "off" : undefined) } as {})}

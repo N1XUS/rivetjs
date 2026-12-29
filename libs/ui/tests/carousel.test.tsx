@@ -186,3 +186,68 @@ test("carousel: live size / placement / class update the same nodes", async () =
   assert.equal(q(r.container, "#live-next"), next);
   r.unmount();
 });
+
+test("carousel: a selected thumbnail outside its strip is scrolled into it, dots never scroll", async () => {
+  const r = render(() => (
+    <Carousel aria-label="Strip" tabs id="strip">
+      <Carousel.Content>
+        <Carousel.Item>A</Carousel.Item>
+        <Carousel.Item>B</Carousel.Item>
+      </Carousel.Content>
+      <Carousel.Thumbnails>{(index) => <span>{index}</span>}</Carousel.Thumbnails>
+      <StateProbe />
+    </Carousel>
+  ));
+  await flush();
+  const state = probed!;
+  layout(state, 2);
+  await flush();
+  const strip = q(r.container, '[data-slot="carousel-thumbnails"]');
+  const thumbs = strip.querySelectorAll<HTMLElement>('[data-slot="carousel-thumbnail"]');
+  const scrolls: ScrollToOptions[] = [];
+  strip.scrollBy = ((options: ScrollToOptions) => scrolls.push(options)) as never;
+  strip.getBoundingClientRect = () => new DOMRect(0, 0, 100, 50);
+  thumbs[0]!.getBoundingClientRect = () => new DOMRect(10, 0, 50, 50);
+  thumbs[1]!.getBoundingClientRect = () => new DOMRect(80, -10, 50, 50);
+  state.onSelect?.(0);
+  assert.deepEqual(scrolls, [], "it is in the strip already");
+  state.onSelect?.(1);
+  assert.deepEqual(
+    scrolls.map(({ left, top }) => [left, top]),
+    [[34, -14]],
+  );
+  strip.setAttribute("data-slot", "carousel-dots");
+  state.onSelect?.(1);
+  assert.equal(scrolls.length, 1);
+  r.unmount();
+});
+
+test("carousel: live variant and class of the buttons update the same nodes, own content replaces the icon", async () => {
+  const variant = signal<"tertiary" | "primary">("tertiary");
+  const extra = signal("a");
+  const r = render(() => (
+    <Carousel aria-label="Buttons" size="lg">
+      <Carousel.Content>
+        <Carousel.Item class={extra()}>A</Carousel.Item>
+      </Carousel.Content>
+      <Carousel.Previous id="prev" variant={variant()} class={extra()} />
+      <Carousel.Next id="next" size="sm">
+        more
+      </Carousel.Next>
+    </Carousel>
+  ));
+  await flush();
+  const previous = q(r.container, "#prev");
+  assert.equal(previous.className, "button button--icon-only button--lg button--tertiary carousel__control carousel__previous a");
+  const next = q(r.container, "#next");
+  assert.match(next.className, /button--sm/);
+  assert.equal(next.textContent, "more");
+  assert.equal(next.querySelector("svg"), null);
+  variant.set("primary");
+  extra.set("b");
+  await flush();
+  assert.equal(q(r.container, "#prev"), previous);
+  assert.match(previous.className, /button--primary.*carousel__previous b$/);
+  assert.match(q(r.container, '[data-slot="carousel-item"]').className, / b$/);
+  r.unmount();
+});

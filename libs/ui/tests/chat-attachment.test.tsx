@@ -115,3 +115,64 @@ test("chat-attachment-input: a live isDisabled follows the value (drop, picker, 
   assert.deepEqual(got, [["a.png"], ["a.png"]]);
   r.unmount();
 });
+
+test("chat-attachment-group: files from items keep their elements when one goes", async () => {
+  const { signal } = await import("@rivetjs/reactivity");
+  const { ChatAttachmentGroup } = mod;
+  const files = signal([{ name: "a.pdf" }, { name: "b.png" }, { name: "c.csv" }]);
+  const r = render(() => (
+    <ChatAttachmentGroup items={files()}>{(file: { name: string }) => <ChatAttachment name={file.name} size={10} />}</ChatAttachmentGroup>
+  ));
+  const names = () => [...r.container.querySelectorAll("[data-slot=chat-attachment]")].map((el) => el.textContent);
+  assert.equal(names().join(), "a.pdf,b.png,c.csv");
+  const last = r.container.querySelectorAll("[data-slot=chat-attachment]")[2]!;
+  files.set([files()[0]!, files()[2]!]);
+  await flush();
+  assert.equal(names().join(), "a.pdf,c.csv");
+  assert.ok(r.container.querySelectorAll("[data-slot=chat-attachment]")[1] === last);
+  assert.equal(last.getAttribute("data-flight-piece"), "c.csv");
+  r.unmount();
+});
+
+test("chat-attachment-group: with the keyboard the next file takes the focus of the one that goes, then the field does", async () => {
+  const { signal } = await import("@rivetjs/reactivity");
+  const { PromptInput } = await import("../src/components/prompt-input/index.ts");
+  const files = signal(["a.pdf", "b.png", "c.csv"].map((name) => ({ name })));
+  const drop = (name: string) => files.set(files().filter((file) => file.name !== name));
+  const r = render(() => (
+    <PromptInput>
+      <PromptInput.Attachments items={files()}>
+        {(file: { name: string }) => <ChatAttachment name={file.name} onRemove={() => drop(file.name)} />}
+      </PromptInput.Attachments>
+      <PromptInput.TextArea />
+    </PromptInput>
+  ));
+  const button = (name: string) => r.container.querySelector<HTMLElement>(`[aria-label="Remove ${name}"]`)!;
+  const held = () => document.activeElement?.getAttribute("aria-label");
+  for (const [gone, next] of [
+    ["b.png", "Remove c.csv"],
+    ["c.csv", "Remove a.pdf"],
+  ] as const) {
+    button(gone).focus();
+    drop(gone);
+    await flush();
+    assert.equal(held(), next);
+  }
+  drop("a.pdf");
+  await flush();
+  assert.equal(document.activeElement?.tagName, "TEXTAREA");
+  r.unmount();
+});
+
+test("chat-attachment: a card shows the size, a chip does not", () => {
+  const r = render(() => (
+    <>
+      <ChatAttachment name="a.pdf" size={1536} />
+      <ChatAttachment name="b.pdf" size={1536} layout="card" />
+    </>
+  ));
+  const [chip, card] = r.container.querySelectorAll("[data-slot=chat-attachment]");
+  assert.equal(chip!.textContent, "a.pdf");
+  assert.equal(card!.textContent, "b.pdf1.5 KB");
+  r.unmount();
+});

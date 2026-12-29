@@ -1,23 +1,18 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/form/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof FormRoot>` → `FormRootProps`.
 import { FormRoot } from "./form.tsx";
 import type { FormRootProps } from "./form.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A form that checks its fields and shows what the server found wrong with them. */
 export const Form = Object.assign(FormRoot, {
   Root: FormRoot,
 });
 
+/** The props of the form by name, as `Form["Props"]`. */
 export type Form = {
   Props: FormRootProps;
   RootProps: FormRootProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { FormRoot };
 
 export type { FormRootProps, FormRootProps as FormProps } from "./form.tsx";

@@ -67,3 +67,20 @@ test("avatar: accessor src on a resumed page re-probes on change (fallback while
       [],
     );
   }));
+
+test("avatar: a name that changes brings its own initials and colours", () =>
+  onPage(async (page) => {
+    const seen = watch(page);
+    await page.goto(s.origin + "/avatar");
+    const colors = () => page.$eval("#a-name-fb", (el) => getComputedStyle(el).backgroundImage);
+    assert.equal(await page.textContent("#a-name-fb"), "IH");
+    const before = await colors();
+    assert.match(before, /^linear-gradient/);
+    await page.click("#a-name-next");
+    await page.waitForFunction(() => document.querySelector("#a-name-fb")?.textContent === "TW", null, { timeout: 10000 });
+    assert.notEqual(await colors(), before);
+    assert.deepEqual(
+      seen.errors.filter((e) => !/missing-avatar|404|Failed to load resource/.test(e)),
+      [],
+    );
+  }));

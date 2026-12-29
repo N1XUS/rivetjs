@@ -71,14 +71,23 @@
 
   .card--default {
     background-color: var(--surface);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
   }
 
   .card--secondary {
     background-color: var(--surface-secondary);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
   }
 
   .card--tertiary {
     background-color: var(--surface-tertiary);
+    --default: var(--default-on-tertiary);
+    --default-muted-step: 9%;
+    --ground-white: initial;
   }
 }
 @property --tw-shadow {

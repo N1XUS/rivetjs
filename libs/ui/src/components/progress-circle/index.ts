@@ -1,6 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/progress-circle/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof ProgressCircleX>` → the default-element prop types (`ProgressCircleTrackSvgProps`, …); `@heroui/styles`
-// → vendored `styles/`.
 import type {
   ProgressCircleCheckProps,
   ProgressCircleFillCircleCircleProps,
@@ -18,9 +16,7 @@ import {
   ProgressCircleTrackCircle,
 } from "./progress-circle.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A ring that shows how far some work has come, or that it goes on. */
 export const ProgressCircle = Object.assign(ProgressCircleRoot, {
   Root: ProgressCircleRoot,
   Track: ProgressCircleTrack,
@@ -30,6 +26,7 @@ export const ProgressCircle = Object.assign(ProgressCircleRoot, {
   Output: ProgressCircleOutput,
 });
 
+/** The props of all parts by name, such as `ProgressCircle["OutputProps"]`. */
 export type ProgressCircle = {
   Props: ProgressCircleRootProps;
   RootProps: ProgressCircleRootProps;
@@ -40,10 +37,14 @@ export type ProgressCircle = {
   OutputProps: ProgressCircleOutputSpanProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { ProgressCircleRoot, ProgressCircleTrack, ProgressCircleTrackCircle, ProgressCircleFillCircle, ProgressCircleCheck, ProgressCircleOutput };
+export {
+  ProgressCircleRoot,
+  ProgressCircleTrack,
+  ProgressCircleTrackCircle,
+  ProgressCircleFillCircle,
+  ProgressCircleCheck,
+  ProgressCircleOutput,
+};
 
 export type {
   ProgressCircleRootProps,
@@ -55,9 +56,6 @@ export type {
   ProgressCircleOutputProps,
 } from "./progress-circle.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { progressCircleVariants } from "../../../styles/src/components/progress-circle/index.ts";
 
 export type { ProgressCircleVariants } from "../../../styles/src/components/progress-circle/index.ts";

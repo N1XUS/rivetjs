@@ -1,22 +1,19 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): 3D tilting card with a pointer-tracked holographic glare; feature set
-// scoped from public docs of commercial UI kits, independent implementation (see `holo-card.tsx`).
 import {
   HoloCardContent,
   HoloCardFrame,
   HoloCardImage,
   HoloCardInset,
   HoloCardPattern,
-  HoloCardRoot,
   HoloCardRotator,
   HoloCardShine,
   HoloCardShinePattern,
   HoloCardSurface,
-} from "./holo-card.tsx";
-import type { HoloCardContentProps, HoloCardDivProps, HoloCardRootProps } from "./holo-card.tsx";
+} from "./layers.tsx";
+import type { HoloCardContentProps, HoloCardDivProps } from "./layers.tsx";
+import { HoloCardRoot } from "./root.tsx";
+import type { HoloCardRootProps } from "./root.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A card that tilts in space and shines like a trading card, built from layers that you choose. */
 export const HoloCard = Object.assign(HoloCardRoot, {
   Root: HoloCardRoot,
   Rotator: HoloCardRotator,
@@ -30,6 +27,7 @@ export const HoloCard = Object.assign(HoloCardRoot, {
   ShinePattern: HoloCardShinePattern,
 });
 
+/** The props of the parts by name, `HoloCard["DivProps"]` for every layer without props of its own. */
 export type HoloCard = {
   Props: HoloCardRootProps;
   RootProps: HoloCardRootProps;
@@ -37,9 +35,6 @@ export type HoloCard = {
   DivProps: HoloCardDivProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   HoloCardRoot,
   HoloCardRotator,
@@ -51,12 +46,8 @@ export {
   HoloCardContent,
   HoloCardShine,
   HoloCardShinePattern,
-} from "./holo-card.tsx";
-export type { HoloCardRootProps, HoloCardRootProps as HoloCardProps, HoloCardContentProps, HoloCardDivProps } from "./holo-card.tsx";
+};
+export type { HoloCardRootProps, HoloCardRootProps as HoloCardProps, HoloCardContentProps, HoloCardDivProps };
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { holoCardVariants } from "../../../styles/src/components/holo-card/index.ts";
-
 export type { HoloCardVariants } from "../../../styles/src/components/holo-card/index.ts";

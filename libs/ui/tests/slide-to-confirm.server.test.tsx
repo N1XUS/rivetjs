@@ -5,7 +5,7 @@ import { renderToString } from "@rivetjs/runtime/testing/server";
 import { SlideToConfirm } from "../src/components/slide-to-confirm/index.ts";
 
 test("slide to confirm SSR: a slider at 0 with a name, parts of the cdk contract, an empty live region", async () => {
-  const html = await renderToString(() => <SlideToConfirm class="mine" label="Slide to pay $12" actionLabel="Pay $12" doneLabel="Paid" />);
+  const html = await renderToString(() => <SlideToConfirm class="mine" label="Slide to pay $12" labels={{ action: "Pay $12", done: "Paid" }} />);
   assert.match(html, /<div[^>]*class="slide-to-confirm slide-to-confirm--accent mine"[^>]*data-slide-to-confirm/);
   const slider = html.match(/<div[^>]*role="slider"[^>]*>/)?.[0] ?? "";
   assert.match(slider, /aria-label="Slide to pay \$12"/);
@@ -19,7 +19,7 @@ test("slide to confirm SSR: a slider at 0 with a name, parts of the cdk contract
 });
 
 test("slide to confirm SSR: colour, disabled", async () => {
-  const html = await renderToString(() => <SlideToConfirm label="Slide to delete" actionLabel="Delete" color="danger" isDisabled />);
+  const html = await renderToString(() => <SlideToConfirm label="Slide to delete" labels={{ action: "Delete" }} color="danger" isDisabled />);
   assert.match(html, /slide-to-confirm--danger/);
   assert.match(html, /aria-disabled="true"/);
   assert.match(html, /tabindex="-1"/i);

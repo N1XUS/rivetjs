@@ -1,0 +1,189 @@
+/* -------------------------------------------------------------------------------------------------
+ * ArtifactCard Component Styles
+ * Block: artifact-card (parts: frame / surface > head > icon + title + description, open, actions + close, body)
+ * States: surface [data-state="closed|open|closing"]
+ * Variables: --artifact-card-radius, --artifact-card-surface
+ * -----------------------------------------------------------------------------------------------*/
+
+.artifact-card {
+  @apply relative w-full;
+
+  --artifact-card-radius: var(--r-card, calc(var(--radius) * 2.5));
+  --artifact-card-surface: var(--surface);
+}
+
+.artifact-card__frame {
+  @apply relative overflow-clip;
+}
+
+/* One element for the card and the page. The page takes the frame, corners included. */
+.artifact-card__surface {
+  @apply relative flex min-h-16 flex-col text-foreground;
+
+  border-radius: var(--artifact-card-radius);
+
+  &:not([data-state="closed"]) {
+    @apply absolute z-50 min-h-0;
+  }
+
+  &[data-state="open"] {
+    @apply inset-0;
+
+    border-radius: inherit;
+  }
+
+  /* The ground is larger than the element while that still has to shrink. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--reshape-top, 0px)) calc(-1 * var(--reshape-right, 0px)) calc(-1 * var(--reshape-bottom, 0px))
+      calc(-1 * var(--reshape-left, 0px));
+    background: var(--artifact-card-surface);
+    border-radius: inherit;
+  }
+
+  isolation: isolate;
+}
+
+.artifact-card__head {
+  @apply relative flex min-w-0 items-center gap-3 self-start p-3;
+
+  max-width: calc(100% - var(--spacing) * 12);
+
+  [data-state="open"] > & {
+    @apply ps-4;
+  }
+
+  /* The words. */
+  > span:not([class]) {
+    @apply min-w-0;
+  }
+}
+
+.artifact-card__icon {
+  @apply grid size-10 shrink-0 place-items-center bg-accent-soft text-accent-soft-foreground;
+
+  border-radius: max(var(--r-min, 0px), calc(var(--artifact-card-radius) - var(--spacing) * 3));
+
+  & > svg {
+    @apply size-5;
+  }
+}
+
+.artifact-card__title {
+  @apply block truncate text-[0.9375rem] leading-[1.375rem] font-semibold;
+}
+
+.artifact-card__description {
+  @apply block truncate text-sm leading-5 text-muted;
+}
+
+/* The whole card can be pressed; what is seen of the button is its icon. */
+/* Twice: over `.button`, whichever sheet comes last. */
+.artifact-card__open.artifact-card__open {
+  @apply absolute inset-0 flex items-center justify-end pe-4 text-muted no-highlight;
+
+  border-radius: inherit;
+
+  & > svg {
+    @apply size-4;
+
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease) 130ms;
+  }
+
+  /* As high as the card was: the icon stays in its corner while it fades. */
+  [data-state="open"] > & {
+    @apply pointer-events-none invisible bottom-auto h-16;
+
+    transition: visibility 0s var(--motion-state-duration);
+  }
+
+  :not([data-state="closed"]) > & > svg {
+    transition-delay: 0ms;
+  }
+
+  [data-state="open"] > & > svg {
+    opacity: 0;
+  }
+}
+
+.artifact-card__surface[data-state="closed"] {
+  transition: scale var(--motion-move-duration) var(--motion-move-ease);
+
+  /* Around the whole card, and not before it has its size again. */
+  &[data-state="closed"]:has(> .artifact-card__open[data-focus-visible="true"]) {
+    @apply status-focused;
+  }
+
+  &:has(> .artifact-card__open[data-pressed="true"]) {
+    scale: 0.985;
+  }
+}
+
+.artifact-card__actions {
+  @apply absolute end-3 top-3 flex h-10 items-center gap-1;
+
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-enter-duration) cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  :not([data-state="open"]) > & {
+    @apply pointer-events-none;
+
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  [data-state="open"] > & {
+    transition-delay: 120ms;
+  }
+}
+
+.artifact-card__body {
+  @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2 pb-5;
+
+  /* Under the title, not under the icon. */
+  padding-inline-start: calc(var(--spacing) * 17);
+
+  /* Stays where it was read, so it keeps its padding too. */
+  [data-state="closing"] > & {
+    @apply pointer-events-none absolute top-0 left-0;
+
+    opacity: 0;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  }
+}
+
+@keyframes artifact-card-part {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.artifact-card__body > * {
+  animation: artifact-card-part var(--motion-enter-duration) var(--motion-enter-ease) 90ms backwards;
+
+  &:nth-child(2) {
+    animation-delay: 130ms;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 170ms;
+  }
+
+  &:nth-child(n + 4) {
+    animation-delay: 210ms;
+  }
+}
+
+.artifact-card__surface,
+.artifact-card__surface * {
+  @apply motion-reduce:transition-none;
+}
+
+.artifact-card__body > * {
+  @apply motion-reduce:animate-none;
+}

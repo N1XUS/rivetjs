@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * RuleSentence Component Styles
  * Block: rule-sentence
- * Elements: __head > __name, __stage > (__text > (__whole, __word, __slot > (__plate, __value)), __place > (__runs > __run,
+ * Elements: __head > __name, __stage > (__text > (__whole, __word, __slot > (__plate, __value)), __place > (__runs > __run > (__run-when, __run-text),
  *   __options > __option, __control), __layer), __foot > (__status, __try > __icons)
  * State: [data-open] a slot is open, [data-disabled] the rule is off, on the block; [aria-expanded], [aria-busy], [data-empty], [data-lit],
  *   [data-stopped] on __slot; [aria-selected] on __option; [data-failed] on __run; [data-bad] on __status
@@ -20,6 +20,11 @@
 
 .rule-sentence__head {
   @apply flex min-h-11 items-center justify-between gap-3 font-semibold;
+}
+
+/* A switch alone stays where it is next to a name. */
+.rule-sentence__head > .switch:last-child {
+  margin-inline-start: auto;
 }
 
 .rule-sentence__name {
@@ -176,18 +181,18 @@
   @apply flex justify-between gap-3 border-0 border-t border-solid border-separator whitespace-nowrap tabular-nums;
 
   padding: 9px 0;
+}
 
-  & > :first-child {
-    @apply font-medium;
-  }
+.rule-sentence__run-when {
+  @apply font-medium;
+}
 
-  & > :last-child {
-    @apply truncate;
+.rule-sentence__run-text {
+  @apply truncate;
 
-    color: color-mix(in oklab, var(--muted) 72%, var(--foreground));
-  }
+  color: color-mix(in oklab, var(--muted) 72%, var(--foreground));
 
-  &[data-failed] > :last-child {
+  .rule-sentence__run[data-failed] > & {
     @apply text-danger;
   }
 }
@@ -216,7 +221,7 @@
 
   @media (hover: hover) {
     &:hover {
-      background: var(--default-hover);
+      background: --theme(--color-default-hover);
     }
 
     &[aria-selected="true"]:hover {
@@ -297,8 +302,13 @@
   width: 18px;
   height: 18px;
 
-  & > svg {
+  & > svg,
+  & > [data-icon] > svg {
     @apply absolute inset-0 size-full;
+  }
+
+  & > [data-icon] {
+    @apply absolute inset-0;
 
     transition:
       opacity var(--motion-state-duration) var(--motion-state-ease),
@@ -306,14 +316,14 @@
     @apply motion-reduce:transition-none;
   }
 
-  & > svg:nth-child(2),
-  &[data-turned] > svg:first-child {
+  & > [data-icon="on"],
+  &[data-turned] > [data-icon="off"] {
     @apply opacity-0;
 
     transform: scale(0.5) rotate(-40deg);
   }
 
-  &[data-turned] > svg:nth-child(2) {
+  &[data-turned] > [data-icon="on"] {
     @apply opacity-100;
 
     transform: none;

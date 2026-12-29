@@ -1,7 +1,6 @@
-// Stars that fill one after the other and hop. Spec: docs/design/specs/2026-12-24-numbers-design.md.
-// The page fills them by itself (radios and CSS). This only plays the way there, so a rating works without it, and a page that wakes up
-// with this very press shows the stars filled already and lets them hop.
-import { attachDrag, directionOf, isInView, reducesMotion, springSamples, springValue, type Gesture, type SpringValue } from "@rivetjs/cdk/gestures";
+import { directionOf, isInView, reducesMotion, springSamples, springValue } from "@rivetjs/cdk/gestures";
+import type { SpringValue } from "@rivetjs/cdk/gestures";
+
 import { hop } from "../../utils/hop.ts";
 
 /** Milliseconds from one star to the next. */
@@ -13,16 +12,92 @@ const FILL = { stiffness: 1156, damping: 68 };
 const DRAIN = { stiffness: 900, damping: 60 };
 /** What CSS has begun to fill longer ago than this was seen already. */
 const JUST_NOW = 50;
+/** Samples of a spring in one millisecond. */
+const SAMPLES_PER_MS = 0.06;
 
-const itemsOf = (root: Element): HTMLElement[] => [...root.querySelectorAll<HTMLElement>("[data-slot=rating-item]")];
+/** How one star gets full or empty. */
+interface StarMove {
+  /** Whether the star fills, instead of getting empty. */
+  isMore: boolean;
+  /** Milliseconds until it begins, so that the stars go one after the other. */
+  wait: number;
+  /** 1 from left to right, -1 from right to left. */
+  way: number;
+}
 
 const springs = new WeakMap<Element, SpringValue>();
 
-/** The window over the filled star and the star in it move against each other. */
-function fillOf(item: HTMLElement, from: number, way: number): SpringValue | undefined {
+/** Lists the stars of a rating, the first one first. */
+export const itemsOf = (root: Element): HTMLElement[] => [
+  ...root.querySelectorAll<HTMLElement>("[data-slot=rating-item]"),
+];
+
+/** Finds the window over the filled star; an app that draws its own stars has none. */
+const windowOf = (item: Element | undefined): HTMLElement | null | undefined =>
+  item?.querySelector<HTMLElement>("[data-slot=rating-window]");
+
+/**
+ * Plays the way from one value to another. The page fills the stars by itself (radios and CSS), so a rating works without it.
+ * `isHeld`: a finger is on the stars, so nothing waits.
+ */
+export function playStars(root: HTMLElement, from: number, to: number, isHeld = false): void {
+  if (from === to || reducesMotion() || !isInView(root)) return;
+  const items = itemsOf(root);
+  const isMore = to > from;
+  const low = Math.min(from, to);
+  const high = Math.max(from, to);
+  const isFresh = hasJustBegun(items[low]);
+  const way = directionOf(root);
+  const height = HOP.height * starShareOf(items[0]);
+  for (let i = low; i < high; i++) {
+    const item = items[i];
+    if (!item) return;
+    const inOrder = isMore ? (i - low) * FILL_APART : (high - 1 - i) * DRAIN_APART;
+    const wait = isHeld ? 0 : inOrder;
+    if (isFresh) moveFill(item, { isMore, wait, way });
+    if (isMore) hop(item, { ...HOP, height, wait });
+  }
+}
+
+/** Tells whether CSS begins to fill a star right now. A page that wakes up with this very press shows it filled already. */
+const hasJustBegun = (item: Element | undefined): boolean =>
+  !!windowOf(item)
+    ?.getAnimations?.()
+    .some((animation) => Number(animation.currentTime ?? 0) < JUST_NOW);
+
+/** Compares a star with its item, which is larger under a finger: the hop is as high as the star says. */
+function starShareOf(item: HTMLElement | undefined): number {
+  const star = windowOf(item);
+  return star ? star.clientHeight / (item!.offsetHeight || 1) : 1;
+}
+
+/** Fills or empties one star with a spring, from where it stands now. */
+function moveFill(item: HTMLElement, { isMore, wait, way }: StarMove): void {
+  const target = isMore ? 100 : 0;
+  const spring = springOf(item, 100 - target, way);
+  if (!spring) return;
+  const start = spring.get();
+  const stillness = Array<number>(Math.round(wait * SAMPLES_PER_MS)).fill(start);
+  const samples = springSamples(start, target, {
+    velocity: spring.velocity(),
+    ...(isMore ? FILL : DRAIN),
+  });
+  spring.to(target, {
+    samples: [...stillness, ...samples],
+    // From here on CSS holds the star.
+    onRest() {
+      const outer = windowOf(item);
+      for (const part of [outer, outer?.firstElementChild as HTMLElement | null | undefined])
+        part?.style.removeProperty("translate");
+    },
+  });
+}
+
+/** Gets the spring of a star: the one that moves, or a new one. The window and the star in it move against each other. */
+function springOf(item: HTMLElement, from: number, way: number): SpringValue | undefined {
   const known = springs.get(item);
   if (known?.isMoving) return known;
-  const outer = item.querySelector<HTMLElement>("[data-slot=rating-window]");
+  const outer = windowOf(item);
   const inner = outer?.firstElementChild as HTMLElement | null | undefined;
   if (!outer || !inner) return undefined;
   const spring = springValue(from, {
@@ -33,74 +108,4 @@ function fillOf(item: HTMLElement, from: number, way: number): SpringValue | und
   });
   springs.set(item, spring);
   return spring;
-}
-
-/** `isHeld`: a finger is on the stars, so nothing waits. */
-export function playStars(root: HTMLElement, from: number, to: number, isHeld = false): void {
-  if (from === to || reducesMotion() || !isInView(root)) return;
-  const items = itemsOf(root);
-  const isMore = to > from;
-  const [low, high] = isMore ? [from, to] : [to, from];
-  const outer = items[low]?.querySelector("[data-slot=rating-window]");
-  const isFresh = !!outer?.getAnimations?.().some((animation) => Number(animation.currentTime ?? 0) < JUST_NOW);
-  const way = directionOf(root);
-  // An item is larger than its star under a finger. The hop is as high as the star says.
-  const star = items[0]?.querySelector("[data-slot=rating-window]");
-  const share = star ? star.clientHeight / (items[0]!.offsetHeight || 1) : 1;
-  for (let i = low; i < high; i++) {
-    const item = items[i];
-    if (!item) break;
-    const wait = isHeld ? 0 : isMore ? (i - low) * FILL_APART : (high - 1 - i) * DRAIN_APART;
-    if (isFresh) {
-      const spring = fillOf(item, isMore ? 0 : 100, way);
-      const target = isMore ? 100 : 0;
-      if (spring) {
-        const start = spring.get();
-        const samples = springSamples(start, target, { velocity: spring.velocity(), ...(isMore ? FILL : DRAIN) });
-        spring.to(target, {
-          samples: [...Array<number>(Math.round(wait * 0.06)).fill(start), ...samples],
-          onRest() {
-            for (const part of [
-              item.querySelector<HTMLElement>("[data-slot=rating-window]")!,
-              item.querySelector<HTMLElement>("[data-slot=rating-window] > *")!,
-            ])
-              part.style.removeProperty("translate");
-          },
-        });
-      }
-    }
-    if (isMore) hop(item, { ...HOP, height: HOP.height * share, wait });
-  }
-}
-
-/** A finger that slides over the stars. The page is told once, when it lifts. */
-export function slideStars(root: HTMLElement, valueOf: () => number): Gesture {
-  let before = 0;
-  let now = 0;
-  const radios = (): HTMLInputElement[] => [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")];
-  const show = (value: number, isHeld: boolean): void => {
-    if (value === now) return;
-    radios().forEach((radio, i) => (radio.checked = i + 1 === value));
-    playStars(root, now, value, isHeld);
-    now = value;
-  };
-  return attachDrag(root, {
-    axis: "x",
-    threshold: 7,
-    onStart() {
-      before = now = valueOf();
-      root.setAttribute("data-dragging", "true");
-    },
-    onMove(_, event) {
-      const items = itemsOf(root).map((item) => item.getBoundingClientRect());
-      const isRtl = directionOf(root) < 0;
-      const passed = items.filter((box) => (isRtl ? event.clientX < box.right : event.clientX > box.left)).length;
-      show(Math.max(1, passed), true);
-    },
-    onEnd({ isCancelled }) {
-      if (isCancelled) show(before, false);
-      else if (now !== before) radios()[now - 1]?.dispatchEvent(new Event("change", { bubbles: true }));
-      root.removeAttribute("data-dragging");
-    },
-  });
 }

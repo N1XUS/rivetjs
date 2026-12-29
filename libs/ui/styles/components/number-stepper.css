@@ -53,7 +53,7 @@
  * Element: group - the pill holding the buttons and the value
  */
 .number-stepper__group {
-  @apply inline-flex w-fit items-center gap-1 rounded-full bg-default p-1;
+  @apply inline-flex w-fit items-center gap-1 rounded-full bg-default p-1 shadow-[var(--track-shadow,0_0_#0000)];
 
   height: var(--number-stepper-height);
 
@@ -75,7 +75,7 @@
  * Element: button - decrement / increment
  */
 .number-stepper__button {
-  @apply relative flex shrink-0 touch-target items-center justify-center rounded-full bg-surface text-foreground shadow-surface outline-none select-none no-highlight;
+  @apply relative flex shrink-0 touch-target items-center justify-center rounded-full bg-surface text-foreground shadow-[var(--knob-shadow,var(--surface-shadow))] outline-none select-none no-highlight;
   -webkit-touch-callout: none;
 
   width: var(--number-stepper-button);
@@ -90,14 +90,14 @@
   @apply motion-reduce:transition-none;
 
   & svg {
-    width: calc(var(--number-stepper-button) * 0.55);
-    height: calc(var(--number-stepper-button) * 0.55);
+    width: round(var(--number-stepper-button) * 0.55, 2px);
+    height: round(var(--number-stepper-button) * 0.55, 2px);
   }
 
   @media (hover: hover) {
     &:hover:not([data-disabled="true"]),
     &[data-hovered="true"]:not([data-disabled="true"]) {
-      @apply bg-surface-secondary;
+      background-color: var(--surface-secondary);
     }
   }
 
@@ -125,7 +125,8 @@
   min-width: var(--number-stepper-value-width);
   /* Rivet (TW-195): field text — the size variant on desktop, at least 16 px on touch (iOS focus zoom); the input inherits it. */
   --rv-field-font-size: var(--number-stepper-font-size);
-  --rv-field-line-height: 1.5;
+  /* Whole and even: with an odd line the browser puts the digits half a pixel below the middle (TW-293). */
+  --rv-field-line-height: round(up, 1.5em, 2px);
   @apply field-text;
   height: 100%;
 }

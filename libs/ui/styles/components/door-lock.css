@@ -114,6 +114,11 @@
   .door-lock[data-state="unlocked"] & {
     color: var(--door-lock-open);
   }
+
+  /* A sign of the app, in the place of the padlock. */
+  > svg {
+    @apply size-full overflow-visible;
+  }
 }
 
 .door-lock__bow {
@@ -150,6 +155,8 @@
 .door-lock__hint {
   @apply flex flex-wrap items-center justify-center gap-x-2 text-muted;
 
+  /* A lock that is disabled has no words here. */
+  min-height: 22px;
   font-size: 0.9375rem;
   line-height: 22px;
   font-variant-numeric: tabular-nums;

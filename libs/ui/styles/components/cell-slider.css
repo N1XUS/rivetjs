@@ -115,7 +115,7 @@
 }
 
 .cell-slider__output {
-  @apply shrink-0 text-muted tabular-nums;
+  @apply shrink-0 text-default-muted tabular-nums;
 }
 
 /**

@@ -9,7 +9,6 @@ import {tv} from "../../utils/tv.ts";
 export const nativeSelectVariants = tv({
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   slots: {
     base: "native-select",

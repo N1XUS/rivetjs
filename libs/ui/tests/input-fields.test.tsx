@@ -392,3 +392,48 @@ test("number-field: custom stepper children replace the icon; live variant in pl
   assert.equal(NumberField, NumberFieldRoot);
   assert.equal(NumberField.Root, NumberFieldRoot);
 });
+
+test("number-field: a number with the separators of another language is read, and rounded to a step between the limits", async () => {
+  const { I18nProvider } = await import("@rivetjs/cdk/i18n-provider");
+  const value = signal(0);
+  const r = render(() => (
+    <I18nProvider locale="de-DE">
+      <NumberField label="Betrag" minValue={0} maxValue={2000} step={0.5} value={value} />
+    </I18nProvider>
+  ));
+  document.body.appendChild(r.container);
+  const input = slot(r.container, "number-field-input") as HTMLInputElement;
+  const enter = async (text: string) => {
+    input.focus();
+    input.value = "";
+    type(input, text);
+    input.blur();
+    await flush();
+    return [value(), input.value];
+  };
+  assert.deepEqual(await enter("1.234,6"), [1234.5, "1.234,5"]);
+  assert.deepEqual(await enter("9.999"), [2000, "2.000"]);
+  assert.deepEqual(await enter("12,75"), [13, "13"]);
+  r.unmount();
+  (r.container as Element).remove();
+});
+
+test("number-field: with and without motion, pulled or not, a step is a step; only the pulled one says so", async () => {
+  for (const isAnimated of [undefined, true, false])
+    for (const isScrubbable of [undefined, true, false]) {
+      const value = signal(4);
+      const r = render(() => <NumberField label="Rows" isAnimated={isAnimated} isScrubbable={isScrubbable} step={2} value={value} />);
+      document.body.appendChild(r.container);
+      const name = `${isAnimated} ${isScrubbable}`;
+      assert.equal(slot(r.container, "number-field")!.getAttribute("data-scrubbable"), isScrubbable ? "true" : null, name);
+      assert.equal(!!slot(r.container, "number-field-scrub-icon"), isScrubbable === true, name);
+      press(slot(r.container, "number-field-increment-button")!);
+      await flush();
+      const up = value();
+      press(slot(r.container, "number-field-decrement-button")!);
+      await flush();
+      assert.deepEqual([up, value()], [6, 4], name);
+      r.unmount();
+      (r.container as Element).remove();
+    }
+});

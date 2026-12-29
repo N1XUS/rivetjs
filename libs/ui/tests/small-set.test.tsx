@@ -9,7 +9,7 @@ import { installOverlayDom } from "./install-overlay-dom.ts";
 const window = installOverlayDom();
 const { render } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
-const { TicketStub } = await import("../src/components/ticket-stub/index.ts");
+const { TicketStub, useTicketStub } = await import("../src/components/ticket-stub/index.ts");
 const { ZoomTile } = await import("../src/components/zoom-tile/index.ts");
 const { Tour } = await import("../src/components/tour/index.ts");
 const { StoryViewer } = await import("../src/components/story-viewer/index.ts");
@@ -42,7 +42,7 @@ test("ticket stub: a click without a pointer tears it once, the signal is writte
   const isTorn = signal(false);
   const seen: boolean[] = [];
   let count = 0;
-  const r = render(() => <Ticket isTorn={isTorn} onTornChange={(next) => seen.push(next)} onTear={() => void count++} stampLabel="Gone" />);
+  const r = render(() => <Ticket isTorn={isTorn} onTornChange={(next) => seen.push(next)} onTear={() => void count++} labels={{ used: "Gone" }} />);
   q("[data-ticket-part]")!.click();
   await wait();
   assert.deepEqual([q("[data-ticket-stub]")!.dataset["state"], isTorn(), count, seen], ["used", true, 1, [true]]);
@@ -62,10 +62,77 @@ test("ticket stub: used somewhere else it tears without asking; refused it says 
   await wait();
   assert.deepEqual([q("[data-ticket-stub]")!.dataset["state"], count], ["used", 0]);
   r.unmount();
-  r = render(() => <Ticket onTear={() => Promise.reject(new Error("no"))} errorLabel="Offline" />);
+  r = render(() => <Ticket onTear={() => Promise.reject(new Error("no"))} labels={{ failed: "Offline" }} />);
   q("[data-ticket-part]")!.click();
   await wait();
   assert.deepEqual([q("[data-ticket-stub]")!.dataset["state"], q("[data-ticket-status]")!.textContent], ["failed", "Offline"]);
+  r.unmount();
+});
+
+test("ticket stub: its state outside and inside, a new ticket by a button of the app, a stub that comes back", async () => {
+  const states: string[] = [];
+  const torn: boolean[] = [];
+  const hasStub = signal(true);
+  const reason = new Error("Sold twice");
+  let isGood = false;
+  const Desk = () => {
+    const { state, tear, reset } = useTicketStub();
+    return (
+      <p>
+        <b id="state">{state()}</b>
+        <button id="tear" onClick={() => tear()} />
+        <button id="reset" onClick={() => reset()} />
+      </p>
+    );
+  };
+  const r = render(() => (
+    <TicketStub
+      onTear={() => (isGood ? undefined : Promise.reject(reason))}
+      onStateChange={(state, error) => states.push(error ? `${state}: ${(error as Error).message}` : state)}
+      onTornChange={(next) => torn.push(next)}
+      labels={{ failed: (error) => `${(error as Error).message}!` }}
+    >
+      <TicketStub.Main>Low Tide</TicketStub.Main>
+      {hasStub() ? <TicketStub.Stub>Tear</TicketStub.Stub> : null}
+      <Desk />
+    </TicketStub>
+  ));
+  const text = (selector: string) => q(selector)!.textContent;
+  q("#tear")!.click();
+  await wait();
+  assert.deepEqual([text("#state"), text("[data-ticket-status]"), states], ["failed", "Sold twice!", ["waiting", "failed: Sold twice"]]);
+  isGood = true;
+  q("#tear")!.click();
+  await wait();
+  assert.deepEqual([text("#state"), torn], ["used", [true]]);
+  q("#reset")!.click();
+  await wait();
+  assert.deepEqual([text("#state"), torn, q("[data-ticket-stub]")!.dataset["state"]], ["whole", [true, false], "whole"]);
+  hasStub.set(false);
+  await wait();
+  q("#tear")!.click();
+  assert.equal(text("#state"), "whole");
+  hasStub.set(true);
+  await wait();
+  q("[data-ticket-part]")!.click();
+  await wait();
+  assert.equal(text("#state"), "used");
+  r.unmount();
+});
+
+test("ticket stub: without a stub it is simply used, and whole again", async () => {
+  const isTorn = signal(false);
+  const r = render(() => (
+    <TicketStub isTorn={isTorn}>
+      <TicketStub.Main>Low Tide</TicketStub.Main>
+    </TicketStub>
+  ));
+  const root = q("[data-ticket-stub]")!;
+  for (const next of [true, false]) {
+    isTorn.set(next);
+    await wait();
+    assert.deepEqual([root.dataset["state"], root.hasAttribute("data-torn")], [next ? "used" : "whole", next]);
+  }
   r.unmount();
 });
 
@@ -99,11 +166,12 @@ const STEPS = [
 ];
 test("tour: the text before is gone before the next one can be read", async () => {
   // Both stand on the same lines: at once they cannot be read.
-  const code = await readFile(new URL("../src/components/tour/tour.tsx", import.meta.url), "utf8");
+  const code = await readFile(new URL("../src/components/tour/words.tsx", import.meta.url), "utf8");
   const recipe = /const NEXT_TEXT: TextAnimation = \{[^;]*delay: (\d+)[^;]*leave: \{ duration: (\d+), stagger: 0 \}/.exec(code);
   assert.ok(recipe, "the recipe of the text");
   assert.ok(Number(recipe[2]) - Number(recipe[1]) <= 20);
-  assert.match(code, /<TextSwapRoot animation="status">\{step\(\)\.title\}/);
+  assert.match(code, /<TextSwapRoot animation="status">\{step\(\)\.title as string\}/);
+  assert.match(code, /<TextSwapRoot animation=\{NEXT_TEXT\}>\{step\(\)\.text as string\}/);
 });
 
 test("tour: steps without a target are left out, also of the count; the last one says Done", async () => {
@@ -182,7 +250,7 @@ test("story viewer: opens from a face, keys go on to the next person, seen faces
   key("Escape");
   await wait();
   assert.equal(q("[data-story-viewer]"), null);
-  assert.deepEqual(log, ["open mia", "seen mia", "seen kai", "open undefined"]);
+  assert.deepEqual(log, ["open mia", "seen mia", "open kai", "seen kai", "open undefined"]);
   assert.equal(document.activeElement?.getAttribute("data-story-trigger"), "kai");
   r.unmount();
 });

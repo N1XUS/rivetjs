@@ -120,6 +120,9 @@
     height: fit-content;
     font-size: var(--text-sm, .875rem);
     line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     --tw-outline-style: none;
     --command-radius: min(32px, var(--radius-3xl));
     border-radius: var(--command-radius);
@@ -301,7 +304,13 @@
   }
 
   .command__item[data-pressed="true"] {
-    background-color: var(--default-hover);
+    background-color: var(--default-hover, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .command__item[data-pressed="true"] {
+      background-color: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+    }
   }
 
   .command__item[data-disabled="true"] {

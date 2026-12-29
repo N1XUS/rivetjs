@@ -9,7 +9,7 @@ import { installDom } from "./install-dom.ts";
 installDom();
 
 const { render } = await import("@rivetjs/runtime/testing");
-const { For } = await import("@rivetjs/runtime/dom");
+const { For, Show } = await import("@rivetjs/runtime/dom");
 const { signal, useContext } = await import("@rivetjs/reactivity");
 const { Avatar } = await import("../src/components/avatar/index.ts");
 const { AvatarGroup, AvatarGroupRoot, AvatarGroupCount, AvatarGroupContext, AVATAR_GROUP_CHILD, avatarGroupVariants } =
@@ -273,5 +273,54 @@ test("avatar-group (Rivet): mount is O(n): each Avatar's visibility is evaluated
   items.set(items().slice(1));
   assert.deepEqual(texts(r.container), ["1", "2", "3", `+${N - 4}`]);
   assert.ok(calls <= N, `a removal evaluated visibility ${calls}× for ${N - 1} avatars`);
+  r.unmount();
+});
+
+test("avatar-group (Rivet): one from the middle leaves, one comes back in: the count and the kept avatars follow", () => {
+  const items = signal(["A", "B", "C", "D"]);
+  const r = render(() => (
+    <AvatarGroup max={2}>
+      <For each={items} by={(t: string) => t}>
+        {(t: () => string) => (
+          <Avatar id={`m-${t()}`}>
+            <Avatar.Fallback>{t()}</Avatar.Fallback>
+          </Avatar>
+        )}
+      </For>
+    </AvatarGroup>
+  ));
+  const a = r.container.querySelector("#m-A")!;
+  assert.deepEqual(texts(r.container), ["A", "B", "+2"]);
+  items.set(["A", "C", "D"]);
+  assert.deepEqual(texts(r.container), ["A", "C", "+1"]);
+  items.set(["A", "C"]);
+  assert.deepEqual(texts(r.container), ["A", "C"]);
+  items.set(["A", "C", "E", "F", "G"]);
+  assert.deepEqual(texts(r.container), ["A", "C", "+3"]);
+  items.set([]);
+  assert.deepEqual(texts(r.container), []);
+  items.set(["A", "B", "C"]);
+  assert.deepEqual(texts(r.container), ["A", "B", "+1"]);
+  assert.notEqual(r.container.querySelector("#m-A"), a);
+  r.unmount();
+});
+
+test("avatar-group (Rivet): a Count of the app comes and goes, the automatic one steps back and returns", () => {
+  const hasOwn = signal(false);
+  const r = render(() => (
+    <AvatarGroup max={1}>
+      {["A", "B", "C"].map((t) => (
+        <Avatar>
+          <Avatar.Fallback>{t}</Avatar.Fallback>
+        </Avatar>
+      ))}
+      <Show when={hasOwn}>{() => <AvatarGroup.Count>+99</AvatarGroup.Count>}</Show>
+    </AvatarGroup>
+  ));
+  assert.deepEqual(texts(r.container), ["A", "+2"]);
+  hasOwn.set(true);
+  assert.deepEqual(texts(r.container), ["A", "+99"]);
+  hasOwn.set(false);
+  assert.deepEqual(texts(r.container), ["A", "+2"]);
   r.unmount();
 });

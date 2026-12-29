@@ -1,4 +1,5 @@
 import "../../../out/home-map.css";
+import "../../../out/segment.css";
 import "../../../out/rover-map.css";
 import type {VariantProps} from "tailwind-variants";
 

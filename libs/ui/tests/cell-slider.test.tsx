@@ -98,8 +98,8 @@ const output = (container: ParentNode) => container.querySelector("output")!.tex
 const face = (container: ParentNode) => container.querySelector("[data-slot=cell-slider]")!.getAttribute("data-face");
 const level = (container: ParentNode, name: string) =>
   container.querySelector<HTMLElement>("[data-slot=cell-slider-track]")!.style.getPropertyValue(`--cell-slider-${name}`);
-const key = (container: ParentNode, name: string) =>
-  container.querySelector("input[type=range]")!.dispatchEvent(Object.assign(new Event("keydown", { bubbles: true, cancelable: true }), { key: name }));
+const key = (container: ParentNode, name: string, more: object = {}) =>
+  container.querySelector("input[type=range]")!.dispatchEvent(Object.assign(new Event("keydown", { bubbles: true, cancelable: true }), { key: name, ...more }));
 
 test("cell-slider: tap=toggle — Enter turns it off and back to what it was, arrows go by keyStep, words by valueLabel", async () => {
   const value = signal(40);
@@ -122,6 +122,21 @@ test("cell-slider: tap=toggle — Enter turns it off and back to what it was, ar
   await flush();
   assert.equal(value(), 50);
   assert.deepEqual(ends, [0, 40, 50]);
+  r.unmount();
+});
+
+test("cell-slider: tap=toggle — Shift with an arrow goes by as many key steps as a page key", async () => {
+  const value = signal(20);
+  const r = render(() => <CellSlider tap="toggle" label="Fan" keyStep={5} value={value} />);
+  for (const [name, end] of [
+    ["ArrowUp", 30],
+    ["ArrowRight", 40],
+    ["ArrowDown", 30],
+  ] as const) {
+    key(r.container, name, { shiftKey: true });
+    await flush();
+    assert.equal(value(), end);
+  }
   r.unmount();
 });
 
@@ -212,5 +227,79 @@ test("cell-slider: tap=toggle — between two steps the fill is where the pill i
   assert.equal(value() % 20, 0);
   // happy-dom reports an animation that is cancelled as an error: let it come to rest.
   await new Promise((resolve) => setTimeout(resolve, 900));
+  r.unmount();
+});
+
+const press = (container: ParentNode, name: string, more: Record<string, unknown> = {}) => {
+  const event = Object.assign(new Event("keydown", { bubbles: true, cancelable: true }), { key: name, ...more });
+  container.querySelector("input[type=range]")!.dispatchEvent(event);
+  return event;
+};
+
+test("cell-slider: tap=toggle — a held Enter counts once, with Ctrl it is not ours, all four arrows go by keyStep", async () => {
+  const value = signal(43);
+  const r = render(() => <CellSlider tap="toggle" label="Fan" keyStep={10} value={value} />);
+  assert.equal(press(r.container, "Enter", { ctrlKey: true }).defaultPrevented, false);
+  assert.equal(value(), 43);
+  for (const [name, next] of [
+    ["ArrowUp", 50],
+    ["ArrowDown", 40],
+    ["ArrowRight", 50],
+    ["ArrowLeft", 40],
+  ] as const) {
+    assert.equal(press(r.container, name).defaultPrevented, true);
+    await flush();
+    assert.equal(value(), next, name);
+  }
+  press(r.container, "Enter");
+  assert.equal(press(r.container, "Enter", { repeat: true }).defaultPrevented, true);
+  await flush();
+  assert.equal(value(), 0);
+  r.unmount();
+});
+
+test("cell-slider: tap=toggle — Home and End go to the ends, off by a key keeps nothing to come back to", async () => {
+  const value = signal(40);
+  const r = render(() => <CellSlider tap="toggle" label="Fan" step={5} value={value} />);
+  for (const [name, next] of [
+    ["End", 100],
+    ["Home", 0],
+  ] as const) {
+    press(r.container, name);
+    await flush();
+    assert.equal(value(), next, name);
+  }
+  press(r.container, "Enter");
+  await flush();
+  assert.equal(value(), 100);
+  r.unmount();
+});
+
+test("cell-slider: tap=toggle — disabled and enabled again, keys and taps follow at once", async () => {
+  const value = signal(40);
+  const isDisabled = signal(false);
+  const r = render(() => <CellSlider tap="toggle" isDisabled={isDisabled()} label="Fan" keyStep={10} value={value} />);
+  press(r.container, "ArrowUp");
+  isDisabled.set(true);
+  await flush();
+  press(r.container, "ArrowUp");
+  press(r.container, "Enter");
+  await flush();
+  assert.equal(value(), 50);
+  isDisabled.set(false);
+  await flush();
+  press(r.container, "Enter");
+  await flush();
+  assert.equal(value(), 0);
+  r.unmount();
+});
+
+test("cell-slider: a device without a value of the app stands on what it was moved to", async () => {
+  const calls: number[] = [];
+  const r = render(() => <CellSlider label="Lamp" defaultValue={30} asked={undefined} onChange={(v: number) => calls.push(v)} />);
+  assert.deepEqual([output(r.container), face(r.container), level(r.container, "level")], ["30", "ok", "0.3000"]);
+  press(r.container, "End");
+  await flush();
+  assert.deepEqual([output(r.container), level(r.container, "true"), calls], ["100", "1.0000", [100]]);
   r.unmount();
 });

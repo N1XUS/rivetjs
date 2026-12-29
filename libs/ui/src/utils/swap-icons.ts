@@ -1,6 +1,8 @@
 // An icon that is replaced in its cell (a folder that opens) fades into the next one: the old one goes while the new one grows into its
 // place. Whoever renders the cell knows nothing about it: the page says which elements came and went.
 
+import { cloneWithoutIds } from "@rivetjs/cdk/gestures";
+
 /** `cell` is the selector of the elements an icon stands in, alone or in a wrapper of its own. */
 export function swapIcons(root: HTMLElement, cell: string, isAnimated: () => boolean): { destroy(): void } {
   const observer = new MutationObserver((records) => {
@@ -20,10 +22,9 @@ export function swapIcons(root: HTMLElement, cell: string, isAnimated: () => boo
       // An icon next to something else has no cell of its own to fade in.
       if (at.childElementCount > 1) continue;
       // A copy: the app may put the same element back at the next press.
-      const was = old.cloneNode(true) as HTMLElement | SVGElement;
+      const was = cloneWithoutIds(old) as HTMLElement | SVGElement;
       was.setAttribute("data-icon-was", "");
       was.setAttribute("aria-hidden", "true");
-      was.removeAttribute("id");
       was.style.position = "absolute";
       at.append(was);
       was.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).onfinish = () => was.remove();

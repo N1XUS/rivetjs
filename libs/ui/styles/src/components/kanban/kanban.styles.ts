@@ -1,5 +1,6 @@
 // Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no kanban). Feature set inspired by HeroUI Pro's public
 // Kanban docs (`.kanban__*` parts, sizes sm / md / lg); independent implementation.
+import "../../../out/button.css";
 import "../../../out/kanban.css";
 import type {VariantProps} from "tailwind-variants";
 

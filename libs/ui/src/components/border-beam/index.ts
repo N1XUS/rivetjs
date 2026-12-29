@@ -1,27 +1,20 @@
 import { BorderBeamRoot } from "./border-beam.tsx";
 import type { BorderBeamRootProps } from "./border-beam.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Light that travels along the edge of the box it stands in. */
 export const BorderBeam = Object.assign(BorderBeamRoot, {
   Root: BorderBeamRoot,
 });
 
+/** The props by name, such as `BorderBeam["RootProps"]`. */
 export type BorderBeam = {
   Props: BorderBeamRootProps;
   RootProps: BorderBeamRootProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { BorderBeamRoot } from "./border-beam.tsx";
+export { BorderBeamRoot };
 export type { BorderBeamRootProps, BorderBeamRootProps as BorderBeamProps } from "./border-beam.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { borderBeamVariants } from "../../../styles/src/components/border-beam/index.ts";
 
 export type { BorderBeamVariants } from "../../../styles/src/components/border-beam/index.ts";

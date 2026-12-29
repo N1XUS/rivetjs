@@ -11,7 +11,7 @@ import { assertSameHtml } from "./same-html.ts";
 
 test("checkbox-button-group SSR: root, cards, selection, parts", async () => {
   const html = await renderToString(() => (
-    <CheckboxButtonGroup defaultValue={["team"]} name="plan" layout="grid">
+    <CheckboxButtonGroup defaultValue={["team"]} name="plan" layout="block">
       <Label>Plan</Label>
       <CheckboxButtonGroup.Item value="solo">
         <CheckboxButtonGroup.Indicator />
@@ -34,7 +34,7 @@ test("checkbox-button-group SSR: root, cards, selection, parts", async () => {
   ));
   const root = /<div[^>]*data-slot="checkbox-button-group"[^>]*>/.exec(html)?.[0] ?? "";
   assert.match(root, /role="group"/);
-  assert.match(root, /class="checkbox-button-group checkbox-button-group--grid"/);
+  assert.match(root, /class="checkbox-button-group checkbox-button-group--block"/);
   const labels = html.match(/<label[^>]*data-slot="checkbox-button-group-item"[^>]*>/g) ?? [];
   assert.equal(labels.length, 3);
   for (const l of labels) assert.match(l, /class="checkbox-button-group__item"/);
@@ -66,13 +66,13 @@ test("checkbox-button-group SSR: root, cards, selection, parts", async () => {
   assert.match(inputs[0]!, new RegExp(`aria-describedby="[^"]*${descId}`));
 });
 
-test("checkbox-button-group SSR: flex layout default", async () => {
+test("checkbox-button-group SSR: inline layout default", async () => {
   const html = await renderToString(() => (
     <CheckboxButtonGroup aria-label="A">
       <CheckboxButtonGroup.Item value="a">A</CheckboxButtonGroup.Item>
     </CheckboxButtonGroup>
   ));
-  assert.match(html, /class="checkbox-button-group checkbox-button-group--flex"/);
+  assert.match(html, /class="checkbox-button-group checkbox-button-group--inline"/);
 });
 
 test("shorthand SSR (T21): label / description / items = Label, Description and one card per item (icon optional)", async () => {

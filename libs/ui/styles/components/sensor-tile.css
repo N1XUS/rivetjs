@@ -2,7 +2,7 @@
  * SensorTile Component Styles
  * Blocks: sensor-tile-group, sensor-tile
  * Elements: __back, __plot > (__band, __line > __stop, __window > __copy, __marks > __mark, __dot), __hours > __hour, __water > __wave,
- *   __name, __value, __note, __action, __live, __input
+ *   __name, __value, __note, __text (our words in a __value or __note of an app), __extra (a piece of an app), __action, __live, __input
  * State: [data-raised] the tile has an alarm and is in front; [data-alarm="on" | "over"]; [data-reading], [data-held] while somebody reads;
  *   [data-level="warning" | "danger"] on the block (value, dot), on __note and __stop; [data-on], [data-ahead] on __mark
  * Variables: --sensor-tile-surface, --sensor-tile-line, --sensor-tile-band, --sensor-tile-water
@@ -312,6 +312,35 @@
   font-size: 13px;
   line-height: 18px;
   color: var(--sensor-tile-quiet);
+}
+
+/* Beside something of an app: as wide as the words. */
+.sensor-tile__text {
+  @apply relative inline-block whitespace-nowrap;
+}
+
+/* A piece of an app. The finger goes to the tile under it, unless there is something to press in it. */
+.sensor-tile__extra {
+  @apply pointer-events-none absolute;
+
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    visibility var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  /* A row has no room for it. */
+  .sensor-tile-group:has([data-raised]) .sensor-tile:not([data-raised]) > & {
+    @apply invisible opacity-0;
+  }
+}
+
+.sensor-tile__name,
+.sensor-tile__value,
+.sensor-tile__note,
+.sensor-tile__extra {
+  & :is(a, button, input, select, label, [role="button"]) {
+    @apply pointer-events-auto;
+  }
 }
 
 /* Words that change on every frame, or turn into others: a box that does not depend on them. */

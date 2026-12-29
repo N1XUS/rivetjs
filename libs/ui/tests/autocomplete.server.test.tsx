@@ -42,7 +42,7 @@ const Fixture = (props: { defaultOpen?: boolean }) => (
 test("autocomplete SSR (upstream): closed renders the trigger group, placeholder and indicator button", async () => {
   const html = await renderToString(() => <Fixture />);
   assert.match(html, /data-slot="autocomplete"/);
-  assert.match(html, /class="autocomplete autocomplete--primary"/);
+  assert.match(html, /class="autocomplete"/);
   assert.match(html, /data-slot="autocomplete-trigger"/);
   assert.match(html, /class="autocomplete__trigger"/);
   assert.match(html, /role="group"/);

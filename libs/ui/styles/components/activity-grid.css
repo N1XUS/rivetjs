@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * ActivityGrid Component Styles
  * Block: activity-grid (parts: scroller / grid / months / month / row / weekday / day / tooltip / legend / scale / swatches)
- * State: day [data-level="0".."4"], grid [data-weekdays="true"]
+ * State: day [data-level="0".."4"] [aria-selected="true"], grid [data-weekdays="true"], scroller [data-pressable]
  * Variables: --activity-grid-color, --activity-grid-day-size (largest square)
  * -----------------------------------------------------------------------------------------------*/
 
@@ -86,7 +86,9 @@
 }
 
 .activity-grid__day {
-  @apply aspect-square min-w-0 rounded-[3px] bg-default outline-none;
+  @apply aspect-square min-w-0 bg-default outline-none;
+
+  border-radius: var(--activity-grid-day-radius, 3px);
 
   &[data-level="1"] {
     background: color-mix(in oklab, var(--activity-grid-color) 28%, var(--surface));
@@ -104,9 +106,21 @@
     background: var(--activity-grid-color);
   }
 
-  .activity-grid__scroller &:hover {
-    outline: 1.5px solid var(--foreground);
+  &[aria-selected="true"] {
+    outline: 2px solid var(--activity-grid-color);
     outline-offset: 1px;
+  }
+
+  /* A tap leaves :hover behind. */
+  @media (hover: hover) {
+    .activity-grid__scroller &:hover {
+      outline: 1.5px solid var(--foreground);
+      outline-offset: 1px;
+    }
+  }
+
+  [data-pressable] & {
+    cursor: var(--cursor-interactive);
   }
 
   &:focus-visible {

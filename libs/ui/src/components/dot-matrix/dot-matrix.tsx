@@ -1,10 +1,6 @@
-// DotMatrix: a mound of small dots at the bottom of a box that rises with a voice. Spec:
-// docs/design/specs/2026-12-23-voice-components-design.md.
-// - A layer for any box, like `BorderBeam`: it fills its parent behind the content (`:has(> .effect)`, effect.css). The server
-//   renders the empty layer; `@rivetjs/cdk/effects` draws in it once it scrolls into view.
 import { drawEffect, dotsField, stopEffect } from "@rivetjs/cdk/effects";
 import { onCleanup } from "@rivetjs/reactivity";
-import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
+import { bindRef, clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { dotMatrixVariants } from "../../../styles/src/components/dot-matrix/index.ts";
@@ -14,20 +10,23 @@ import { splitLive } from "../../utils/live.tsx";
 
 const SLOTS = dotMatrixVariants();
 
+/** Props of the mound of dots at the bottom of the box it stands in. */
 interface DotMatrixRootProps extends EffectProps {
   /**
-   * `"voice"`: the mound rises and widens with `voice` (without it, it breathes quietly). `"pulse"`: it swells and falls.
-   * `"rotate"`: it wanders from side to side. `"none"`: it stays at one height.
+   * What moves the dots. `"voice"`: the mound rises and widens with `voice`, without it it breathes quietly.
+   * `"pulse"`: it swells and falls. `"rotate"`: it wanders from side to side. `"none"`: it stays at one
+   * height.
    *
    * @default "voice"
    */
   motion?: EffectProps["motion"];
-  /** Height of the mound, as a factor. @default 1 */
+  /** How high the mound reaches: `2` is twice as high. @default 1 */
   size?: number;
 }
 
+/** A mound of small dots at the bottom of a box, behind its content, that rises and widens with a voice. */
 const DotMatrixRoot = (props: DotMatrixRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", ...EFFECT_KEYS]);
+  const [local, rest] = splitLive(props, ["class", "ref", ...EFFECT_KEYS]);
   const layer = createRef<HTMLDivElement>();
   clientEffect(
     () => {
@@ -43,7 +42,10 @@ const DotMatrixRoot = (props: DotMatrixRootProps): JSX.Element => {
   return (
     <div
       {...rest}
-      ref={layer}
+      ref={(element) => {
+        bindRef(element, layer as never);
+        bindRef(element, local.ref as never);
+      }}
       aria-hidden="true"
       class={composeSlotClassName(SLOTS.base, local.class)}
       data-active={local.isActive === false ? "false" : undefined}

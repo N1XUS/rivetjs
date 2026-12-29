@@ -28,11 +28,36 @@ test("swipe reply SSR: a reaction is there from the start, parts that are off ar
   assert.doesNotMatch(none, /<button/);
 });
 
+test("swipe reply SSR: a message that is off turns every button off, and one button can be off by itself", async () => {
+  const off = (html: string, part: string): boolean => new RegExp(`<button[^>]*data-slot="swipe-reply-${part}"[^>]*>`).exec(html)![0].includes(" disabled");
+  const buttons = (disabled: boolean) => (
+    <SwipeReply.Actions>
+      <SwipeReply.ReplyButton disabled={disabled} />
+      <SwipeReply.ReactButton disabled={disabled} />
+      <SwipeReply.Action disabled={disabled}>Copy</SwipeReply.Action>
+      <SwipeReply.Count reaction="heart" count={2} disabled={disabled} />
+    </SwipeReply.Actions>
+  );
+  const parts = ["reply-button", "react-button", "action", "count"];
+  for (const [isDisabled, disabled] of [
+    [true, false],
+    [false, true],
+    [false, false],
+  ] as const) {
+    const html = await renderToString(() => (
+      <SwipeReply isDisabled={isDisabled} onReply={() => {}} renderActions={() => buttons(disabled)}>
+        Hi
+      </SwipeReply>
+    ));
+    for (const part of parts) assert.equal(off(html, part), isDisabled || disabled, part);
+  }
+});
+
 test("swipe reply quote SSR: closed and open", async () => {
   const closed = await renderToString(() => <SwipeReply.Quote text={null} />);
   assert.match(closed, /data-reply-quote/);
   assert.doesNotMatch(closed, /data-open/);
-  const open = await renderToString(() => <SwipeReply.Quote text="Coffee first?" author="Ola" dismissLabel="Never mind" />);
+  const open = await renderToString(() => <SwipeReply.Quote text="Coffee first?" author="Ola" labels={{ dismiss: "Never mind" }} />);
   assert.match(open, /data-open/);
   assert.match(open, /Ola/);
   assert.match(open, /Coffee first\?/);

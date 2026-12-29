@@ -1,17 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no floating TOC). Feature set inspired by commercial UI kits' public Floating
-// TOC docs (a compact bar indicator per section that opens a floating list of sections on hover or press: root `placement`
-// left / right, `triggerMode` hover / press, `open` / `defaultOpen` / `onOpenChange` (Rivet: `isOpen`, the overlay naming), `openDelay` 200 / `closeDelay` 300;
-// parts `.Trigger`, `.Bar` (`active`, `level`), `.Content` (popover, `offset` 8), `.Item` (`active`, `level`); classes
-// `.floating-toc__*`, `--floating-toc-*` variables); independent implementation, Rivet-authored styles.
-// - Root = cdk `DialogTrigger` (`trigger` = "hover" with `delay` / `closeDelay`, or "press"); `isOpen` may be a two-way Signal.
-//   Context `rv-ui-floating-toc` carries plain data (`placement`, `triggerMode`).
-// - `.Trigger` = cdk `Button` (`.floating-toc__trigger`, `data-placement`) holding the bars; `.Bar` = `span` with
-//   `data-active` and `--floating-toc-level`.
-// - `.Content` = cdk `Popover`: placement derived from the root (`right` → "left", `left` → "right"), non-modal in hover mode. The box,
-//   the rows and the motion are those of `Dropdown`: the panel comes out of the bars (`@rivetjs/cdk/panel-motion`), one mark follows the
-//   pointer (`@rivetjs/cdk/row-mark`). `.floating-toc__list` inside it scrolls.
-// - `.Item` = cdk `Button` (`data-active`, `--floating-toc-level` indent); a press closes the content (both modes).
-// - Which section is active is the app's state (e.g. an IntersectionObserver in the page): pass `active` to bars and items.
 import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
 import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@rivetjs/cdk/button";
 import { DialogTrigger as DialogTriggerPrimitive, OverlayTriggerStateContext } from "@rivetjs/cdk/dialog";
@@ -33,40 +19,56 @@ import { portalTheme } from "../../utils/portal-theme.ts";
 
 const SLOTS = floatingTocVariants();
 
+/** What the root shares with its parts, so that bars and list know their side. */
 interface FloatingTocContext {
+  /** The side of the page the bars stand on. */
   placement?: "left" | "right";
+  /** What opens the list. After a press the page behind waits until it is closed. */
   triggerMode?: "hover" | "press";
 }
 
 const FloatingTocContext = createContext<FloatingTocContext>({});
 
-/* -------------------------------------------------------------------------------------------------
- * FloatingToc Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the bars and their list as a whole. */
 interface FloatingTocRootProps {
-  /** Side of the page the TOC sits on. @default "right" */
+  /** The side of the page the bars stand on. The list opens to the other one. @default "right" */
   placement?: "left" | "right";
-  /** What opens the content. @default "hover" */
+  /** What opens the list: the pointer over the bars, or a press on them. @default "hover" */
   triggerMode?: "hover" | "press";
-  /** Controlled open state (a value or a two-way Signal). */
+  /** Whether the list is open: a value or a two-way Signal. */
   isOpen?: boolean | Signal<boolean>;
-  /** Initial open state. */
+  /** Shows the list at the start, while you do not set `isOpen`. @default false */
   defaultOpen?: boolean;
-  /** Open state changed. */
+  /** Called with the new state when the list opens or closes. */
   onOpenChange?: (open: boolean) => void;
-  /** Hover mode: delay (ms) before opening. @default 200 */
+  /**
+   * How long the pointer has to rest on the bars before the list opens, in ms. Only with `"hover"`.
+   *
+   * @default 200
+   */
   openDelay?: number;
-  /** Hover mode: delay (ms) before closing once the pointer / focus left. @default 300 */
+  /** How long the list stays after the pointer has left, in ms. Only with `"hover"`. @default 300 */
   closeDelay?: number;
-  /** `.Trigger` and `.Content`. */
+  /** `FloatingToc.Trigger` with the bars and `FloatingToc.Content` with the list. */
   children?: Content;
 }
 
+/** The sections of a long page as short bars at its side, which open into a list of their names. */
 const FloatingTocRoot = (props: FloatingTocRootProps): JSX.Element => {
-  const [local] = splitLive(props, ["children", "placement", "triggerMode", "isOpen", "defaultOpen", "onOpenChange", "openDelay", "closeDelay"]);
+  const [local] = splitLive(props, [
+    "children",
+    "placement",
+    "triggerMode",
+    "isOpen",
+    "defaultOpen",
+    "onOpenChange",
+    "openDelay",
+    "closeDelay",
+  ]);
   const placement = local.placement ?? "right";
   const triggerMode = local.triggerMode ?? "hover";
   const value: FloatingTocContext = { placement, triggerMode };
+  /** The markup, in a function because the parts in it read the context. */
   const content = () => (
     <DialogTriggerPrimitive
       trigger={triggerMode}
@@ -86,17 +88,18 @@ const FloatingTocRoot = (props: FloatingTocRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * FloatingToc Trigger
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button with the bars, those of the cdk `Button`. */
 interface FloatingTocTriggerProps extends ButtonPrimitiveProps {
+  /** One `FloatingToc.Bar` for each section. */
   children?: Content;
 }
 
+/** The stack of bars at the side of the page, a button that opens the list. */
 const FloatingTocTrigger = (props: FloatingTocTriggerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children"]);
   const context = useContext(FloatingTocContext);
-  const cls = composeTwRenderProps(local.class as never, SLOTS.trigger()) as string | ((values: ButtonRenderProps) => string);
+  const cls = composeTwRenderProps(local.class as never, SLOTS.trigger()) as
+    string | ((values: ButtonRenderProps) => string);
   return (
     <ButtonPrimitive
       aria-label="Table of contents"
@@ -110,17 +113,17 @@ const FloatingTocTrigger = (props: FloatingTocTriggerProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * FloatingToc Bar
- * -----------------------------------------------------------------------------------------------*/
+/** Props of one bar in the stack. */
 interface FloatingTocBarProps extends Omit<JSX.IntrinsicElements["span"], "class" | "children"> {
+  /** Added to our classes, and wins over them. */
   class?: string;
-  /** The current section. */
+  /** Whether this is the section somebody reads now. Its bar is longer. @default false */
   active?: boolean;
-  /** Nesting depth (1 = top level); deeper bars are shorter. @default 1 */
+  /** How deep the section lies, from 1 at the top. Deeper bars are shorter. @default 1 */
   level?: number;
 }
 
+/** One section as a short bar. It is hidden from screen readers, which get the list. */
 const FloatingTocBar = (props: FloatingTocBarProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "active", "level"]);
   return (
@@ -135,24 +138,29 @@ const FloatingTocBar = (props: FloatingTocBarProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * FloatingToc Content
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the panel with the list, those of the cdk `Popover`. */
 interface FloatingTocContentProps extends Omit<
   PopoverPrimitiveProps,
   "children" | "isOpen" | "defaultOpen" | "onOpenChange" | "triggerRef" | "motion" | "drillIn"
 > {
+  /** One `FloatingToc.Item` for each section. */
   children?: Content;
   /**
-   * The panel comes out of the bars and goes back into them, one mark follows the pointer. `false`: a short fade, as styles alone can do
-   * it. Read once.
+   * Lets the panel come out of the bars and go back into them, and one mark follow the pointer. `false`: a
+   * short fade, as styles alone can do it. Read once.
+   *
    * @default true
    */
   isAnimated?: boolean;
 }
 
-/** What scrolls in the panel. Its own component: it exists while the panel is open. */
-const FloatingTocList = (props: { isAnimated: boolean; children?: Content }): JSX.Element => {
+/** What scrolls in the panel. A component of its own, because it only exists while the panel is open. */
+const FloatingTocList = (props: {
+  /** Whether one mark follows the pointer from row to row. */
+  isAnimated: boolean;
+  /** The rows of the list, one for each section. */
+  children?: Content;
+}): JSX.Element => {
   const list = ref<HTMLDivElement>();
   if (props.isAnimated)
     clientEffect(
@@ -171,11 +179,13 @@ const FloatingTocList = (props: { isAnimated: boolean; children?: Content }): JS
   );
 };
 
+/** The panel with the names of the sections, beside the bars. */
 const FloatingTocContent = (props: FloatingTocContentProps): JSX.Element => {
   portalTheme();
   const [local, rest] = splitLive(props, ["class", "children", "offset", "placement", "isAnimated"]);
   const context = useContext(FloatingTocContext);
-  const cls = composeTwRenderProps(local.class as never, SLOTS.content()) as string | ((values: PopoverRenderProps) => string);
+  const cls = composeTwRenderProps(local.class as never, SLOTS.content()) as
+    string | ((values: PopoverRenderProps) => string);
   const isAnimated = local.isAnimated !== false;
   const placement = local.placement ?? (context.placement === "left" ? "right top" : "left top");
   return (
@@ -193,22 +203,24 @@ const FloatingTocContent = (props: FloatingTocContentProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * FloatingToc Item
- * -----------------------------------------------------------------------------------------------*/
+/** Props of one row in the list, those of the cdk `Button`. */
 interface FloatingTocItemProps extends ButtonPrimitiveProps {
-  /** The current section. */
+  /** Whether this is the section somebody reads now, which marks its row. @default false */
   active?: boolean;
-  /** Nesting depth (1 = top level); deeper items are indented. @default 1 */
+  /** How deep the section lies, from 1 at the top. Deeper rows stand further in. @default 1 */
   level?: number;
+  /** The name of the section, as it stands on the page. */
   children?: Content;
 }
 
+/** One section in the list. A press closes the list, `onPress` is where the app scrolls to it. */
 const FloatingTocItem = (props: FloatingTocItemProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "children", "active", "level", "onPress"]);
   const state = useContext(OverlayTriggerStateContext) as OverlayTriggerState | null | undefined;
-  const cls = composeTwRenderProps(local.class as never, SLOTS.item()) as string | ((values: ButtonRenderProps) => string);
+  const cls = composeTwRenderProps(local.class as never, SLOTS.item()) as
+    string | ((values: ButtonRenderProps) => string);
   const handlers = {
+    /** Runs the handler of the app, then closes the list. */
     onPress: (e: PressEvent) => {
       local.onPress?.(e);
       // Both modes: in hover mode focus stays inside the list after a press, which would hold it open.
@@ -231,4 +243,10 @@ const FloatingTocItem = (props: FloatingTocItemProps): JSX.Element => {
 };
 
 export { FloatingTocRoot, FloatingTocTrigger, FloatingTocBar, FloatingTocContent, FloatingTocItem };
-export type { FloatingTocRootProps, FloatingTocTriggerProps, FloatingTocBarProps, FloatingTocContentProps, FloatingTocItemProps };
+export type {
+  FloatingTocRootProps,
+  FloatingTocTriggerProps,
+  FloatingTocBarProps,
+  FloatingTocContentProps,
+  FloatingTocItemProps,
+};

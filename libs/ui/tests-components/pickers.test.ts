@@ -40,7 +40,7 @@ const valueText = async (page: Page, id: string) => {
 test("select: SSR markup + CSS", () =>
   onPage(async (page) => {
     assert.equal(await page.getAttribute("[data-testid=sel]", "data-slot"), "select");
-    assert.match((await page.getAttribute("[data-testid=sel]", "class")) ?? "", /^select select--primary/);
+    assert.match((await page.getAttribute("[data-testid=sel]", "class")) ?? "", /^select(?! select--)/);
     assert.equal(await page.getAttribute("#sel-trigger", "class"), "select__trigger");
     assert.equal(await valueText(page, "sel"), "California");
     assert.ok(await page.$("[data-testid=sel] [data-slot=select-clear-button] svg"));
@@ -131,7 +131,7 @@ test("combo-box: SSR markup + CSS", () =>
     assert.match((await page.getAttribute("[data-testid=cb]", "class")) ?? "", /^combo-box/);
     assert.equal(await page.getAttribute("[data-testid=cb] [data-slot=combo-box-input-group]", "class"), "combo-box__input-group");
     assert.equal(await page.getAttribute("#cb-input", "role"), "combobox");
-    assert.equal(await page.getAttribute("#cb-input", "class"), "input input--primary");
+    assert.equal(await page.getAttribute("#cb-input", "class"), "input");
     assert.equal(await page.getAttribute("#cb-trigger", "class"), "combo-box__trigger");
     assert.ok(await page.$("#cb-trigger [data-slot=combo-box-trigger-default-icon]"));
     // `.combo-box__trigger` sits inside the input (absolute, end-0); the input gets end padding for it.
@@ -172,7 +172,7 @@ test("combo-box: focusing the input opens the menu; Escape closes it", () =>
 test("autocomplete: SSR markup + CSS", () =>
   onPage(async (page) => {
     assert.equal(await page.getAttribute("[data-testid=ac]", "data-slot"), "autocomplete");
-    assert.match((await page.getAttribute("[data-testid=ac]", "class")) ?? "", /^autocomplete autocomplete--primary/);
+    assert.match((await page.getAttribute("[data-testid=ac]", "class")) ?? "", /^autocomplete(?! autocomplete--)/);
     assert.equal(await page.getAttribute("[data-testid=ac] [data-slot=autocomplete-trigger]", "class"), "autocomplete__trigger");
     assert.equal(await page.$eval("[data-testid=ac] [data-slot=autocomplete-value]", (el) => el.textContent!.trim()), "Select an animal");
     assert.equal(await page.getAttribute("[data-testid=ac] [data-slot=autocomplete-clear-button]", "data-empty"), "true");

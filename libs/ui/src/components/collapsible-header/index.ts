@@ -17,9 +17,7 @@ import type {
   CollapsibleHeaderActionsProps,
 } from "./collapsible-header.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A page header that folds into a bar while people scroll. */
 export const CollapsibleHeader = Object.assign(CollapsibleHeaderRoot, {
   Root: CollapsibleHeaderRoot,
   Cover: CollapsibleHeaderCover,
@@ -30,6 +28,7 @@ export const CollapsibleHeader = Object.assign(CollapsibleHeaderRoot, {
   Actions: CollapsibleHeaderActions,
 });
 
+/** The props of all parts by name, such as `CollapsibleHeader["TitleProps"]`. */
 export type CollapsibleHeader = {
   Props: CollapsibleHeaderRootProps;
   RootProps: CollapsibleHeaderRootProps;
@@ -41,9 +40,6 @@ export type CollapsibleHeader = {
   ActionsProps: CollapsibleHeaderActionsProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   CollapsibleHeaderRoot,
   CollapsibleHeaderCover,
@@ -64,9 +60,6 @@ export type {
   CollapsibleHeaderRootProps as CollapsibleHeaderProps,
 } from "./collapsible-header.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { collapsibleHeaderVariants } from "../../../styles/src/components/collapsible-header/index.ts";
 
 export type { CollapsibleHeaderVariants } from "../../../styles/src/components/collapsible-header/index.ts";

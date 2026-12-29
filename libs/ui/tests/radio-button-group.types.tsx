@@ -5,7 +5,7 @@ import { signal } from "@rivetjs/reactivity";
 import { RadioButtonGroup } from "../src/components/radio-button-group/index.ts";
 import type { RadioButtonGroupProps } from "../src/components/radio-button-group/index.ts";
 
-const props: RadioButtonGroup["Props"] = { layout: "grid", defaultValue: "a", isRequired: true, orientation: "horizontal" };
+const props: RadioButtonGroup["Props"] = { layout: "block", defaultValue: "a", isRequired: true, orientation: "horizontal" };
 const rootProps: RadioButtonGroupProps = props;
 const value = signal<string | null>("a");
 

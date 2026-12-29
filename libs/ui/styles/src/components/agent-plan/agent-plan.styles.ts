@@ -1,3 +1,4 @@
+import "../run-mark/run-mark.styles.ts";
 import "../../../out/agent-plan.css";
 import type {VariantProps} from "tailwind-variants";
 
@@ -5,6 +6,8 @@ import {tv} from "../../utils/tv.ts";
 
 export const agentPlanVariants = tv({
   slots: {
+    action: "agent-plan__action",
+    bar: "agent-plan__bar",
     base: "agent-plan",
     content: "agent-plan__content",
     count: "agent-plan__count",
@@ -21,11 +24,12 @@ export const agentPlanVariants = tv({
     itemStatus: "agent-plan__item-status",
     itemText: "agent-plan__item-text",
     itemTitle: "agent-plan__item-title",
+    itemWords: "agent-plan__item-words",
     list: "agent-plan__list",
-    mark: "agent-plan__mark",
     marker: "agent-plan__marker",
     progress: "agent-plan__progress",
-    retry: "agent-plan__fold agent-plan__retry",
+    retry: "agent-plan__retry",
+    segment: "agent-plan__segment",
     title: "agent-plan__title",
     track: "agent-plan__track",
   },

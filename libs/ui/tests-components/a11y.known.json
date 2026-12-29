@@ -1,7 +1,4 @@
 {
-  "/app-layout-sheet light": [
-    "aria-required-attr"
-  ],
   "/carousel light": [
     "color-contrast"
   ],
@@ -30,23 +27,14 @@
   "/selection-indicator light": [
     "aria-valid-attr-value"
   ],
-  "/sidebar-resize light": [
-    "aria-required-attr"
-  ],
   "/tabs light": [
     "aria-valid-attr-value"
   ],
   "/visual/checkbox light": [
     "color-contrast"
   ],
-  "/visual/chip light": [
-    "color-contrast"
-  ],
   "/visual/list-box light": [
     "aria-required-children"
-  ],
-  "/app-layout-sheet dark": [
-    "aria-required-attr"
   ],
   "/data-grid dark": [
     "aria-required-attr"
@@ -75,9 +63,6 @@
   ],
   "/selection-indicator dark": [
     "aria-valid-attr-value"
-  ],
-  "/sidebar-resize dark": [
-    "aria-required-attr"
   ],
   "/tabs dark": [
     "aria-valid-attr-value"

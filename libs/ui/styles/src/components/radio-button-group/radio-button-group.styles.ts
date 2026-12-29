@@ -1,5 +1,4 @@
-// Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no card-style radio group). Feature set inspired by HeroUI
-// Pro's public docs (RadioButtonGroup `layout` flex / grid); independent implementation on HeroUI tokens.
+// Classes of RadioButtonGroup (`layout` inline / block).
 // Rivet: loaded before this component's stylesheet: rules here override it at equal specificity (TWEAKS.md TW-121).
 import "../../../out/label.css";
 import "../../../out/radio-button-group.css";
@@ -9,7 +8,7 @@ import {tv} from "../../utils/tv.ts";
 
 export const radioButtonGroupVariants = tv({
   defaultVariants: {
-    layout: "flex",
+    layout: "inline",
   },
   slots: {
     base: "radio-button-group",
@@ -21,11 +20,11 @@ export const radioButtonGroupVariants = tv({
   },
   variants: {
     layout: {
-      flex: {
-        base: "radio-button-group--flex",
+      inline: {
+        base: "radio-button-group--inline",
       },
-      grid: {
-        base: "radio-button-group--grid",
+      block: {
+        base: "radio-button-group--block",
       },
     },
   },

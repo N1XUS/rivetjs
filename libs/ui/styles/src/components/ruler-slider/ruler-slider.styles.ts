@@ -12,6 +12,7 @@ export const rulerSliderVariants = tv({
     input: "ruler-slider__input",
     label: "ruler-slider__label",
     major: "ruler-slider__marks ruler-slider__marks--major",
+    mark: "ruler-slider__mark",
     minor: "ruler-slider__marks ruler-slider__marks--minor",
     needle: "ruler-slider__needle",
     number: "ruler-slider__number",

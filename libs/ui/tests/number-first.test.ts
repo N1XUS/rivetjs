@@ -1,11 +1,15 @@
 // "12 to 17" or "3 files deleted" in a right-to-left page: without a direction of its own the number goes to the wrong end ("files
 // deleted 3"). Every text of these components that can begin with a number brings it along: `dir="auto"` where it changes with motion
-// (the moving copy asks the element), `unicode-bidi: plaintext` elsewhere.
+// (the moving copy asks the element; OrderTracker: `order-tracker.server.test.tsx`), `unicode-bidi: plaintext` elsewhere.
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 
-const source = (name: string) => readFile(new URL(`../src/components/${name}/${name}.tsx`, import.meta.url), "utf8");
+const source = async (name: string): Promise<string> => {
+  const folder = new URL(`../src/components/${name}/`, import.meta.url);
+  const files = (await readdir(folder)).filter((file) => file.endsWith(".tsx"));
+  return (await Promise.all(files.map((file) => readFile(new URL(file, folder), "utf8")))).join("\n");
+};
 const sheet = (name: string) => readFile(new URL(`../styles/components/${name}.css`, import.meta.url), "utf8");
 const block = (css: string, selector: string): string => {
   const start = `\n${css}`.indexOf(`\n${selector} {`);
@@ -15,13 +19,12 @@ const block = (css: string, selector: string): string => {
 
 test("texts that change with motion have a direction of their own and keep their side", async () => {
   for (const [name, slots] of Object.entries({
-    "order-tracker": ["title", "detail"],
     "delivery-picker": ["goalText", "chosen"],
     "promo-code": ["note"],
     "undo-bar": ["label"],
   })) {
     const code = await source(name);
-    for (const slot of slots) assert.match(code, new RegExp(`dir="auto" class=\\{SLOTS\\.${slot}\\(\\)\\}`), `${name} ${slot}`);
+    for (const slot of slots) assert.match(code, new RegExp(`dir="auto"[^>]*SLOTS\\.${slot}\\b`), `${name} ${slot}`);
   }
   assert.match(block(await sheet("order-tracker"), ".order-tracker__title,\n.order-tracker__detail"), /text-align: match-parent/);
   assert.match(block(await sheet("delivery-picker"), ".delivery-picker__goal-text"), /text-align: match-parent/);

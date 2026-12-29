@@ -38,3 +38,21 @@ test("a status from outside renders on the server", async () => {
   expect(html).toContain("Microphone access is off");
   expect(tag(html, "retry-button")).not.toContain("data-hidden");
 });
+
+test("own pieces are in the first picture, the bar says its layout", async () => {
+  const html = await renderToString(() => (
+    <SpeechInput onTranscribe={onTranscribe}>
+      <SpeechInput.Bar layout="free">
+        <SpeechInput.Label>{(speech) => <b>{speech.defaultChildren()}</b>}</SpeechInput.Label>
+        <SpeechInput.Trigger>
+          <i>own</i>
+        </SpeechInput.Trigger>
+      </SpeechInput.Bar>
+    </SpeechInput>
+  ));
+  const text = html.replace(/<!--.*?-->/g, "");
+  expect(text).toContain("<b>Press the mic and speak</b>");
+  expect(tag(html, "bar")).toContain('data-layout="free"');
+  expect(text.indexOf("own")).toBeGreaterThan(text.indexOf("Press the mic"));
+  expect(await renderToString(() => <SpeechInput onTranscribe={onTranscribe} />)).not.toContain("data-layout");
+});

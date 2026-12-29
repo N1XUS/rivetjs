@@ -1,8 +1,8 @@
 /* -------------------------------------------------------------------------------------------------
  * WateringZones Component Styles
  * Block: watering-zones
- * Elements: __stage > (__map, __settings > __setting), __line, __live, __time > (__back > __rests, __row > (__name, __lane > (__outline, __fill >
- *   (__planned, __done), __grip), __value), __pump > (__pump-name, __pressure > (__band, __limit, __curve, __coming, __past, __lost, __rail > __dot), __knobs >
+ * Elements: __stage > (__map, __settings > __setting > __setting-label), __line, __live, __time > (__back > __rests, __row > (__name, __lane > (__outline, __fill >
+ *   (__planned, __done), __grip), __value), __zone-actions, __pump > (__pump-name, __pressure > (__band, __limit, __curve, __coming, __past, __lost, __rail > __dot), __knobs >
  *   __knob), __axis > (__hours, __rail > __now)), __actions > (__go, __gear) > __icons
  * State: [data-locked], [data-skipped] on the block; [data-open], [data-has-map] on __stage; [data-bad] on __line, __dot and __now; [data-live] on __time;
  *   [data-dim], [data-held] on __row; [data-away] on __grip and the times; [data-held] on __limit and __knob; [data-state] on __go; [data-turned] on __icons
@@ -97,11 +97,6 @@
     visibility var(--motion-exit-duration) var(--motion-enter-ease);
   @apply motion-reduce:transition-none;
 
-  & > :first-child {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
   & .number-stepper__group {
     width: 100%;
   }
@@ -124,7 +119,7 @@
       transition-delay: 88ms;
     }
 
-    &:nth-child(3) {
+    &:nth-child(n + 3) {
       transition-delay: 116ms;
     }
 
@@ -133,6 +128,11 @@
       translate: 0 9px;
     }
   }
+}
+
+.watering-zones__setting-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Two lines are always free, so nothing jumps when a sentence gets longer. */
@@ -163,6 +163,11 @@
   font-size: 13px;
   line-height: 1.2;
   direction: ltr;
+
+  /* Buttons of an app after the values. */
+  &:has(> .watering-zones__zone-actions) {
+    grid-template-columns: fit-content(36%) minmax(0, 1fr) auto auto;
+  }
 }
 
 .watering-zones__back {
@@ -195,7 +200,7 @@
   @apply relative grid cursor-ew-resize items-center rounded-lg outline-none;
 
   grid-row: var(--watering-zones-row);
-  grid-column: 1 / -1;
+  grid-column: 1 / 4;
   grid-template-columns: subgrid;
   touch-action: pan-y;
 
@@ -206,6 +211,14 @@
   .watering-zones[data-locked] & {
     cursor: var(--cursor-interactive);
   }
+}
+
+/* Beside the row, not in it. */
+.watering-zones__zone-actions {
+  @apply flex items-center;
+
+  grid-row: var(--watering-zones-row);
+  grid-column: 4;
 }
 
 .watering-zones__name {
@@ -248,10 +261,6 @@
     height: 1px;
     background: var(--separator);
     content: "";
-  }
-
-  .watering-zones__row:first-of-type > &::before {
-    display: none;
   }
 
   [data-dim] > & > svg {
@@ -319,16 +328,16 @@
     grid-area: 1 / 1;
   }
 
-  & > :first-child {
+  & > [data-watering-value-room] {
     visibility: hidden;
   }
 
-  & > :last-child {
+  & > [data-watering-value] {
     transition: opacity var(--motion-state-duration) var(--motion-state-ease);
     @apply motion-reduce:transition-none;
   }
 
-  .watering-zones[data-skipped] & > :last-child {
+  .watering-zones[data-skipped] & > [data-watering-value] {
     opacity: 0.4;
   }
 }
@@ -336,7 +345,7 @@
 .watering-zones__pump {
   @apply grid items-stretch;
 
-  grid-column: 1 / -1;
+  grid-column: 1 / 4;
   grid-template-columns: subgrid;
   margin-top: 8px;
 }
@@ -582,12 +591,14 @@
 .watering-zones__gear {
   @apply shrink-0;
 
+  /* Alone it stays at its end. */
+  margin-inline-start: auto;
   width: 48px;
 }
 
 /* One icon turns away while the other comes. */
 .watering-zones__icons {
-  @apply grid shrink-0;
+  @apply pointer-events-none grid shrink-0;
 
   & > svg {
     grid-area: 1 / 1;
@@ -599,13 +610,13 @@
     @apply motion-reduce:transition-none;
   }
 
-  & > :last-child,
-  &[data-turned] > :first-child {
+  & > [data-icon="on"],
+  &[data-turned] > [data-icon="off"] {
     opacity: 0;
     transform: scale(0.5) rotate(-40deg);
   }
 
-  &[data-turned] > :last-child {
+  &[data-turned] > [data-icon="on"] {
     opacity: 1;
     transform: none;
   }

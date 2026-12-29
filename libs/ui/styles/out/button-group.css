@@ -20,7 +20,13 @@
   }
 
   .button-group .button {
+    --button-slant: 0;
+    --button-cast: transparent;
     border-radius: 0;
+  }
+
+  .button-group--vertical .button:not(:nth-child(1 of .button)) {
+    --button-light: transparent;
   }
 
   .button-group--horizontal .button:nth-child(1 of .button) {

@@ -5,7 +5,9 @@ import {tv} from "../../utils/tv.ts";
 
 export const holdFanVariants = tv({
   slots: {
+    area: "hold-fan__area",
     backdrop: "hold-fan__backdrop",
+    button: "hold-fan__button",
     dot: "hold-fan__dot",
     item: "hold-fan__item",
     itemLabel: "hold-fan__item-label",

@@ -48,6 +48,12 @@
     }
   }
 
+  /* The shadow a theme gives a track (Rivet, TW-305), around the free ends too: they are the border of the track. */
+  .slider__track::after {
+    content: "";
+    @apply pointer-events-none absolute rounded-[inherit] shadow-[var(--track-shadow,0_0_#0000)];
+  }
+
   .slider__fill {
     @apply pointer-events-none absolute bg-accent;
   }
@@ -102,7 +108,7 @@
 
     /* after: Visible thumb element */
     &::after {
-      @apply relative z-10 rounded-lg bg-accent-foreground text-black shadow-field;
+      @apply relative z-10 rounded-lg bg-accent-foreground text-black shadow-[var(--knob-shadow,var(--field-shadow))];
       content: "";
 
       /**
@@ -187,6 +193,10 @@
       /* Add transparent borders to provide space for thumb at edges */
       @apply border-x-[calc(var(--slider-thumb-length)/2)] border-x-transparent;
 
+      &::after {
+        inset: 0 calc(var(--slider-thumb-length) / -2);
+      }
+
       &[data-fill-start="true"] {
         @apply border-s-accent;
       }
@@ -264,6 +274,10 @@
       @apply h-full w-5;
       /* Add transparent borders to provide space for thumb at edges */
       @apply border-y-[calc(var(--slider-thumb-length)/2)] border-y-transparent;
+
+      &::after {
+        inset: calc(var(--slider-thumb-length) / -2) 0;
+      }
       justify-self: center;
 
       &[data-fill-start="true"] {

@@ -28,6 +28,16 @@ test("census: of ui's own modules only the scheduler can hand a resolver an over
   assert.deepEqual(flagged, ["src/components/scheduler/scheduler.tsx"]);
 });
 
+test("the scheduler asks for tailwind-merge only where an app hands it classes", () => {
+  const file = join(ui, "src/components/scheduler/scheduler.tsx");
+  const sites = classOverrideSites(readFileSync(file, "utf8"), file, { merge: (value) => cn(value) as string, joins: new Map() });
+  assert.ok(sites.length > 0);
+  assert.deepEqual(
+    sites.filter((site) => !site.conditional),
+    [],
+  );
+});
+
 test("utility cores: text-shimmer imports the merge provider itself", () => {
   const code = readFileSync(join(ui, "src/components/text-shimmer/text-shimmer.tsx"), "utf8");
   assert.match(code, /^import "\.\.\/\.\.\/\.\.\/styles\/src\/utils\/tv-merge\.ts";$/m);

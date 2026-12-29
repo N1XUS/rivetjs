@@ -156,6 +156,29 @@ test("Rivet: useDisclosureGroupNavigation (accessors, previous / next, bounds)",
   assert.equal(e.currentIndex(), -1);
 });
 
+test("Rivet: useDisclosureGroupNavigation goes on from the last open section, and opens the first when all are closed", () => {
+  const keys = signal(new Set<string | number>());
+  const nav = useDisclosureGroupNavigation({
+    expandedKeys: keys,
+    itemIds: ["a", "b", "c"],
+    allowsMultipleExpanded: true,
+    onExpandedChange: (next) => keys.set(next),
+  });
+  assert.equal(nav.isNextDisabled(), false);
+  nav.onNext();
+  assert.deepEqual([...keys()], ["a"]);
+  nav.onNext();
+  nav.onNext();
+  assert.deepEqual([...keys()], ["a", "b", "c"]);
+  assert.equal(nav.isNextDisabled(), true);
+  nav.onNext();
+  assert.deepEqual([...keys()], ["a", "b", "c"]);
+  assert.equal(nav.isPrevDisabled(), true);
+  keys.set(new Set(["b", "c"]));
+  nav.onPrevious();
+  assert.deepEqual([...keys()].sort(), ["a", "b", "c"]);
+});
+
 test("Rivet: index exports the compound part, named part, variants and hook", () => {
   assert.equal(DisclosureGroup.Root, ui.DisclosureGroupRoot);
   assert.equal(typeof ui.disclosureGroupVariants, "function");

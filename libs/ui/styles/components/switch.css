@@ -1,18 +1,70 @@
 /* Ported from HeroUI v3.2.6 packages/styles/components/switch.css (Apache-2.0, © 2025 NextUI Inc.). */
 /* Rivet: modified, see TWEAKS.md */
+/* Rivet (TW-292): 0 off, 1 on, and everything between. The only thing about a switch that moves: the place of the thumb, the side it is
+   longer on and the colour of the track are computed from it, so they are of one moment. As transitions of their own they were not:
+   Safari shows a `translate` one picture before a colour, and most of the way is done in that picture. */
+@property --switch-at {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* How much of the "on" colour is there at the end: less while an answer is waited for */
+@property --switch-fill {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/* The colours of both ends. Registered, so that hover and press fade. */
+@property --switch-track-off {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --switch-track-on {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* The stretch of a pressed thumb */
+@property --switch-grow {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Switch base styles */
 .switch {
-  @apply flex flex-col items-start gap-1 no-highlight;
+  @apply relative flex flex-col items-start gap-1 no-highlight;
 
   /* Cursor */
   cursor: var(--cursor-interactive);
 
+  /* Rivet: the sizes in one place, larger on touch (TW-278) */
+  --switch-width: 2.5rem;
+  --switch-height: 1.25rem;
+  --switch-radius: var(--radius-xl);
+  --switch-thumb: 1.375rem;
+  --switch-thumb-height: 1rem;
+  --switch-thumb-radius: var(--radius-lg);
+
+  @media (pointer: coarse) {
+    --switch-width: 3.25rem;
+    --switch-height: 1.75rem;
+    --switch-radius: calc(var(--radius-xl) * 1.4);
+    --switch-thumb: 1.75rem;
+    --switch-thumb-height: 1.5rem;
+    --switch-thumb-radius: calc(var(--radius-lg) * 1.5);
+  }
+
   /* Default tokens for switch control states */
   --switch-control-bg: var(--default);
-  --switch-control-bg-hover: color-mix(in oklab, var(--switch-control-bg), transparent 20%);
-  --switch-control-bg-pressed: var(--switch-control-bg-hover);
   --switch-control-bg-checked: var(--accent);
-  --switch-control-bg-checked-hover: var(--accent-hover);
+  /* `--switch-control-bg-hover`, `-pressed` and `-checked-hover` can be set too; else they come from the colour above, also from one
+     that is set on the control (Rivet, TW-292) */
 
   /* Disabled state */
   &[data-disabled="true"] {
@@ -30,27 +82,11 @@
 
   /* Field-level help text below the control + label row */
   & > [data-slot="description"] {
-    @apply w-full min-w-0 ps-[calc(2.5rem+0.75rem)];
+    @apply w-full min-w-0 ps-[calc(var(--switch-width)+0.75rem)];
   }
 
   & > [data-slot="field-error"] {
-    @apply w-full min-w-0 ps-[calc(2.5rem+0.75rem)] text-xs text-muted;
-  }
-
-  &.switch--sm > [data-slot="description"] {
-    @apply ps-[calc(2rem+0.75rem)];
-  }
-
-  &.switch--sm > [data-slot="field-error"] {
-    @apply ps-[calc(2rem+0.75rem)];
-  }
-
-  &.switch--lg > [data-slot="description"] {
-    @apply ps-[calc(3rem+0.75rem)];
-  }
-
-  &.switch--lg > [data-slot="field-error"] {
-    @apply ps-[calc(3rem+0.75rem)];
+    @apply w-full min-w-0 ps-[calc(var(--switch-width)+0.75rem)] text-xs text-muted;
   }
 
   /* Disabled + Selected state */
@@ -69,7 +105,21 @@
 
 /* Size variants - default is medium */
 .switch--sm {
-  /* Small size modifier */
+  --switch-width: 2rem;
+  --switch-height: 1rem;
+  --switch-radius: var(--radius-lg);
+  --switch-thumb: 1.03125rem;
+  --switch-thumb-height: 0.75rem;
+  --switch-thumb-radius: var(--radius-md);
+
+  @media (pointer: coarse) {
+    --switch-width: 2.625rem;
+    --switch-height: 1.375rem;
+    --switch-radius: calc(var(--radius-lg) * 1.4);
+    --switch-thumb: 1.375rem;
+    --switch-thumb-height: 1.125rem;
+    --switch-thumb-radius: calc(var(--radius-md) * 1.5);
+  }
 }
 
 .switch--md {
@@ -77,7 +127,20 @@
 }
 
 .switch--lg {
-  /* Large size modifier */
+  --switch-width: 3rem;
+  --switch-height: 1.5rem;
+  --switch-thumb: 1.71875rem;
+  --switch-thumb-height: 1.25rem;
+  --switch-thumb-radius: var(--radius-xl);
+
+  @media (pointer: coarse) {
+    --switch-width: 3.75rem;
+    --switch-height: 2rem;
+    --switch-radius: calc(var(--radius-xl) * 1.4);
+    --switch-thumb: 2rem;
+    --switch-thumb-height: 1.75rem;
+    --switch-thumb-radius: calc(var(--radius-xl) * 1.2);
+  }
 }
 
 /* Switch control (track) */
@@ -85,18 +148,33 @@
   /* Default size (medium) */
   /* A size container: the thumb reads the track width (`cqi`). */
   container-type: inline-size;
-  @apply relative flex shrink-0 items-center overflow-hidden rounded-xl;
-  height: 1.25rem; /* 20px on desktop (14px base), 20px on mobile (16px base) - scales with font-size */
-  width: 2.5rem; /* 35px on desktop, 40px on mobile - scales with font-size */
+  @apply relative flex shrink-0 items-center overflow-hidden;
+  height: var(--switch-height);
+  width: var(--switch-width);
+  border-radius: var(--switch-radius);
 
-  background-color: var(--switch-control-bg);
+  @apply shadow-[var(--track-shadow,0_0_#0000)];
+
+  /* Hover and press set the colours of the ends, the state sets how much of each is seen */
+  --switch-shade-off: var(--switch-control-bg-hover, color-mix(in oklab, var(--switch-control-bg), transparent 20%));
+  --switch-shade-on: var(--switch-control-bg-checked-hover, color-mix(in oklab, var(--switch-control-bg-checked) 90%, var(--accent-foreground) 10%));
+  --switch-track-off: var(--switch-control-bg);
+  --switch-track-on: var(--switch-control-bg-checked);
+  --switch-at: 0;
+  background-color: color-mix(in oklab, var(--switch-track-on) calc(var(--switch-at) * var(--switch-fill) * 100%), var(--switch-track-off));
+
+  /* Which icon is seen (Rivet, TW-278) */
+  --switch-on: 0;
 
   /**
    * Transitions
    * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
    */
   transition:
-    background-color var(--motion-state-duration) var(--motion-state-ease),
+    --switch-at var(--motion-indicator-duration) var(--motion-indicator-ease),
+    --switch-fill var(--motion-state-duration) var(--motion-state-ease),
+    --switch-track-off var(--motion-state-duration) var(--motion-state-ease),
+    --switch-track-on var(--motion-state-duration) var(--motion-state-ease),
     box-shadow var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
@@ -108,78 +186,74 @@
     @apply status-focused;
   }
 
-  /* Hover states */
-  .switch:hover &,
-  .switch:has([data-slot="switch-content"][data-hovered="true"]) &,
-  .switch [data-slot="switch-content"][data-hovered="true"] & {
-    background-color: var(--switch-control-bg-hover);
-  }
+  /* Hover and pressed states, of a mouse only: after a tap a phone goes on saying "hover" and, for a moment, "active". Under a finger
+     the thumb answers the press. */
+  @media (hover: hover) {
+    .switch:hover &,
+    .switch [data-slot="switch-content"][data-hovered="true"] & {
+      --switch-track-off: var(--switch-shade-off);
+      --switch-track-on: var(--switch-shade-on);
+    }
 
-  /* Pressed states */
-  .switch:active &,
-  .switch:has([data-slot="switch-content"][data-pressed="true"]) &,
-  .switch [data-slot="switch-content"][data-pressed="true"] & {
-    background-color: var(--switch-control-bg-pressed);
-    @apply motion-reduce:transform-none;
+    .switch:active &,
+    .switch [data-slot="switch-content"][data-pressed="true"] & {
+      --switch-track-off: var(--switch-control-bg-pressed, var(--switch-shade-off));
+      --switch-track-on: var(--switch-shade-on);
+    }
   }
 
   /* Checked states (Rivet, TW-156: a native switch — `[data-native]`, no JS — reads its input's `:checked`) */
   .switch[aria-checked="true"] &,
   .switch[data-selected="true"] &,
   .switch[data-native]:has(input:checked) & {
-    background-color: var(--switch-control-bg-checked);
+    --switch-at: 1;
+    --switch-on: 1;
+  }
+}
+
+/* Rivet (TW-278): asked for and not answered yet */
+.switch[data-pending="true"] .switch__control {
+  --switch-fill: 0.45;
+}
+
+/* Rivet (TW-278): under the finger, and on the way from there, the script says where the thumb is */
+.switch .switch__control:is([data-dragging], [data-released]) {
+  transition-property: --switch-fill, --switch-track-off, --switch-track-on, box-shadow;
+}
+
+/* The icon changes halfway. The classes stand there three times: the minifier of a build puts the list of the "on" state into one
+   `:is()`, which then weighs as much as its heaviest part. */
+.switch.switch.switch .switch__control[data-dragging] {
+  &[data-at="on"] {
+    --switch-on: 1;
   }
 
-  /* Checked + Hover states */
-  .switch[aria-checked="true"]:hover &,
-  .switch[data-selected="true"]:hover &,
-  .switch[aria-checked="true"][data-hovered="true"] &,
-  .switch[data-selected="true"][data-hovered="true"] &,
-  .switch:has([data-slot="switch-content"][data-hovered="true"])[data-selected="true"] &,
-  .switch[data-native]:has(input:checked):hover & {
-    background-color: var(--switch-control-bg-checked-hover);
-  }
-
-  /* Checked + Pressed states */
-  .switch[aria-checked="true"]:active &,
-  .switch[data-selected="true"]:active &,
-  .switch[aria-checked="true"][data-pressed="true"] &,
-  .switch[data-selected="true"][data-pressed="true"] &,
-  .switch:has([data-slot="switch-content"][data-pressed="true"])[data-selected="true"] &,
-  .switch[data-native]:has(input:checked):active & {
-    background-color: var(--switch-control-bg-checked-hover);
+  &[data-at="off"] {
+    --switch-on: 0;
   }
 }
 
 /* Switch content — the clickable label (control + label text) */
 .switch__content {
-  @apply relative inline-flex touch-target cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
-}
+  @apply relative inline-flex touch-target help-target cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
 
-/* Size-specific control dimensions */
-.switch--sm .switch__control {
-  @apply rounded-lg;
-  height: 1rem; /* ~14px on desktop, ~16px on mobile */
-  width: 2rem; /* ~32px on desktop, ~36px on mobile */
-}
-
-.switch--md .switch__control {
-  /* No styles as this is the default size */
-}
-
-.switch--lg .switch__control {
-  height: 1.5rem; /* ~21px on desktop, ~24px on mobile */
-  width: 3rem; /* ~48px on desktop, ~56px on mobile */
+  /* Rivet: sideways the finger pulls the thumb, the page keeps up and down */
+  &:not([data-nc]) {
+    touch-action: pan-y;
+  }
 }
 
 /* Switch thumb */
 .switch__thumb {
-  /* Default size (medium). The slide is a `translate` (runs off the main thread), mirrored in RTL. */
-  --switch-thumb-width: 1.375rem;
+  /* Pressed, the thumb is longer towards the middle: at the far end its start moves, in between both. The way: track width - thumb - the
+     2 px inset of both ends. */
   --switch-thumb-dir: 1;
-  @apply ms-0.5 flex origin-center rounded-lg bg-white text-black shadow-field;
-  height: 1rem; /* ~14px on desktop, ~16px on mobile */
-  width: var(--switch-thumb-width); /* ~19px on desktop, ~22px on mobile */
+  @apply relative flex origin-center bg-white text-black shadow-[var(--knob-shadow,var(--field-shadow))];
+  height: var(--switch-thumb-height);
+  width: calc(var(--switch-thumb) + var(--switch-grow));
+  margin-inline-start: calc(0.125rem - var(--switch-grow) * var(--switch-at));
+  translate: calc((100cqi - var(--switch-thumb) - var(--spacing)) * var(--switch-at) * var(--switch-thumb-dir));
+  border-radius: var(--switch-thumb-radius);
 
   @variant rtl {
     --switch-thumb-dir: -1;
@@ -190,45 +264,97 @@
    * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
    */
   transition:
-    translate var(--motion-indicator-duration) var(--motion-indicator-ease),
+    --switch-grow var(--motion-indicator-duration) var(--motion-indicator-ease),
     background-color var(--motion-state-duration) var(--motion-state-ease),
     color var(--motion-state-duration) var(--motion-state-ease),
     box-shadow var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
-  /* Selected/checked state: track width - thumb - the 2 px inset of both ends */
+  /* Selected/checked state */
   .switch[aria-checked="true"] &,
   .switch[data-selected="true"] &,
   .switch[data-native]:has(input:checked) & {
-    translate: calc((100cqi - var(--switch-thumb-width) - var(--spacing)) * var(--switch-thumb-dir));
-    @apply bg-accent-foreground text-accent;
-    box-shadow:
-      0px 0px 5px 0px rgb(0 0 0 / 0.02),
-      0px 2px 10px 0px rgb(0 0 0 / 0.06),
-      0px 0px 1px 0px rgb(0 0 0 / 0.3);
+    @apply bg-accent-foreground;
+    /* The icon has the colour of its switch, also of one with a colour of its own (Rivet, TW-292) */
+    color: var(--switch-control-bg-checked);
+    box-shadow: var(--knob-shadow, 0px 0px 5px 0px rgb(0 0 0 / 0.02), 0px 2px 10px 0px rgb(0 0 0 / 0.06), 0px 0px 1px 0px rgb(0 0 0 / 0.3));
   }
 
-  .switch:active &,
-  .switch[data-pressed="true"] & {
+  .switch .switch__content[data-pressed="true"] &,
+  .switch .switch__control[data-dragging] & {
+    --switch-grow: calc(var(--switch-height) * 0.24);
+  }
+
+  /* Without the script (native, or not here yet). Not on touch: "active" outlives the finger there, and the thumb would stop short of
+     its end, still long, and go the rest in a second step. */
+  @media (hover: hover) {
+    .switch .switch__content:active & {
+      --switch-grow: calc(var(--switch-height) * 0.24);
+    }
+  }
+
+  .switch.switch.switch .switch__control[data-at="off"] & {
+    @apply shadow-[var(--knob-shadow,var(--field-shadow))];
+  }
+
+  /* Rivet (TW-278): the ring of a switch that waits. It closes and goes when the answer is there. */
+  &::after {
+    content: "";
+    @apply absolute inset-0 m-auto size-[calc(var(--switch-thumb-height)*0.62)] rounded-full border-muted opacity-0;
+    border-width: calc(var(--switch-thumb-height) * 0.1);
+    scale: 0.6;
+    transition:
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease),
+      border-color var(--motion-state-duration) var(--motion-state-ease);
+  }
+
+  .switch[data-pending="true"] &::after {
+    border-top-color: transparent;
+    opacity: 1;
+    scale: 1;
+    animation: switch-ring 800ms linear infinite;
+    /* What is answered at once shows no ring */
+    transition-delay: var(--motion-state-duration);
   }
 }
 
-/* Size-specific thumb dimensions */
-.switch--sm .switch__thumb {
-  @apply rounded-md;
-  height: 0.75rem; /* ~10.5px on desktop, ~12px on mobile */
-  --switch-thumb-width: 1.03125rem; /* ~14.4px on desktop, ~16.5px on mobile - maintains 1.375:1 ratio */
-}
-
-.switch--lg .switch__thumb {
-  @apply rounded-xl;
-  height: 1.25rem; /* ~17.5px on desktop, ~20px on mobile */
-  --switch-thumb-width: 1.71875rem; /* ~24px on desktop, ~27.5px on mobile - maintains 1.375:1 ratio */
+@keyframes switch-ring {
+  to {
+    rotate: 360deg;
+  }
 }
 
 /* Switch thumb content container */
 .switch__thumb > * {
   @apply flex size-full items-center justify-center;
+}
+
+/* Rivet (TW-278): one icon for each state: the old one turns away small, the new one turns in a moment later */
+.switch__icon[data-when] {
+  --icon-in: var(--switch-on);
+  @apply absolute inset-0;
+
+  opacity: var(--icon-in);
+  scale: calc(0.4 + 0.6 * var(--icon-in));
+  rotate: calc((1 - var(--icon-in)) * 90deg);
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease) calc(var(--motion-state-duration) * 0.33 * var(--icon-in)),
+    scale var(--motion-move-duration) var(--motion-move-ease) calc(var(--motion-state-duration) * 0.33 * var(--icon-in)),
+    rotate var(--motion-move-duration) var(--motion-move-ease) calc(var(--motion-state-duration) * 0.33 * var(--icon-in));
+  @apply motion-reduce:transition-none;
+
+  &[data-when="off"] {
+    --icon-in: calc(1 - var(--switch-on));
+    rotate: calc((1 - var(--icon-in)) * -90deg);
+  }
+}
+
+.switch__icon {
+  .switch[data-pending="true"] & {
+    opacity: 0;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease) var(--motion-state-duration);
+  }
 }
 
 .switch [data-slot="label"] {
@@ -240,5 +366,5 @@
 }
 
 .switch [data-slot="description"] {
-  @apply cursor-default select-none;
+  @apply cursor-[inherit] select-none;
 }

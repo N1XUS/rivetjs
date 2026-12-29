@@ -1,6 +1,6 @@
 /* -------------------------------------------------------------------------------------------------
  * OrderTracker Component Styles
- * Block: order-tracker; elements: __header > (__title, __detail), __road > (__tile > (__goods, __flap x 2, __parcel, __tick), __way,
+ * Block: order-tracker; elements: __header > (__title, __detail), __road > (__tile > (__goods, __flap x 2, __parcel, __tick) or __face, __way,
  * __line, __stops > __stop > __label), __axis > (__rail > __window, __marks), __notes > __note > (__time, __text), __announcer
  * State: [data-status="onTime" | "late" | "failed"], [data-parcel="open" | "packed" | "delivered"], [data-close] the window is an hour
  * or less; [data-long] on the road: words that need room; [data-reached] and [aria-current] on a stop, [data-none] on the axis and a note, [data-problem] on a note
@@ -159,6 +159,23 @@
   }
 }
 
+/* `OrderTracker.Parcel`: something else rides there. No box, no lid, no tick. */
+.order-tracker__face {
+  @apply absolute inset-0 grid place-items-center;
+}
+
+.order-tracker__tile:has(> .order-tracker__goods > .order-tracker__face) {
+  @apply overflow-visible bg-transparent;
+
+  & > .order-tracker__goods {
+    @apply block bg-transparent;
+  }
+
+  & > :not(.order-tracker__goods) {
+    @apply hidden;
+  }
+}
+
 .order-tracker__way,
 .order-tracker__line {
   @apply absolute block h-1 rounded-full bg-default;
@@ -237,6 +254,11 @@
     justify-self: end;
     margin-inline-end: calc(var(--half) * -1);
   }
+}
+
+/* Something of the app under a dot: as wide as it is, in the middle. */
+.order-tracker__stop > :not(.order-tracker__label) {
+  width: max-content;
 }
 
 /* Too many words for the room: only the one where the parcel is. The others are still read out. */

@@ -48,14 +48,14 @@ test("press, speak, done: parts trade places, focus follows, each step is said o
   let answer = (_: string): void => {};
   show(() => <SpeechInput {...demo} onTranscribe={() => new Promise<string>((resolve) => (answer = resolve))} onText={(text) => texts.push(text)} />);
   assert.deepEqual(shown(), ["trigger", "label"]);
-  assert.equal(document.querySelector(".waveform"), null);
+  assert.equal(document.querySelector(".waveform") === null, true);
   part("trigger").focus();
   press(part("trigger"));
   await flush(250);
   assert.equal(root().getAttribute("data-status"), "recording");
   assert.deepEqual(shown(), ["cancel-button", "timer", "confirm-button"]);
   assert.ok(document.querySelector(".waveform"));
-  assert.equal(document.activeElement, part("confirm-button"));
+  assert.equal(document.activeElement === part("confirm-button"), true, "focus");
   assert.equal(part("confirm-button").getAttribute("aria-label"), "Stop recording");
   assert.equal(part("timer").textContent, "0:00");
   assert.equal(said(), "Recording");
@@ -63,13 +63,13 @@ test("press, speak, done: parts trade places, focus follows, each step is said o
   await flush();
   assert.equal(said(), "Transcribing…");
   assert.deepEqual(shown(), ["cancel-button", "label", "confirm-button"]);
-  assert.equal(document.activeElement, part("confirm-button"));
+  assert.equal(document.activeElement === part("confirm-button"), true, "focus");
   answer("Book a table for two");
   await flush();
   assert.deepEqual(texts, ["Book a table for two"]);
   assert.deepEqual(shown(), ["trigger", "label"]);
   assert.equal(part("label").textContent, "Book a table for two");
-  assert.equal(document.activeElement, part("trigger"));
+  assert.equal(document.activeElement === part("trigger"), true, "focus");
 });
 
 test("Escape throws the dictation away and gives the focus back", async () => {
@@ -82,7 +82,7 @@ test("Escape throws the dictation away and gives the focus back", async () => {
   await flush();
   assert.equal(canceled, 1);
   assert.equal(root().getAttribute("data-status"), "idle");
-  assert.equal(document.activeElement, part("trigger"));
+  assert.equal(document.activeElement === part("trigger"), true, "focus");
 });
 
 test("a failed transcription offers another try with the same audio", async () => {
@@ -127,6 +127,16 @@ test("the countdown shows every second and is said once", async () => {
   assert.equal(said(), "Stopping in 3");
 });
 
+test("a countdown that begins at two says two", async () => {
+  show(() => <SpeechInput {...demo} maxDuration={1700} onTranscribe={() => "Done"} />);
+  press(part("trigger"));
+  await flush(250);
+  assert.equal(said(), "Stopping in 2");
+  await flush(700);
+  assert.equal(part("timer").textContent, "Stopping in 1");
+  assert.equal(said(), "Stopping in 2");
+});
+
 test("hold: the button stays under the finger, release sends", async () => {
   show(() => <SpeechInput {...demo} mode="hold" onTranscribe={() => "Held"} />);
   down(part("trigger"));
@@ -158,7 +168,7 @@ test("own children, disabled, and a part outside", async () => {
   press(part("trigger"));
   await flush();
   assert.equal(root().getAttribute("data-status"), "idle");
-  assert.throws(() => render(() => <SpeechInput.Trigger />), /must be inside a SpeechInput/);
+  assert.throws(() => render(() => <SpeechInput.Trigger />), /SpeechInput.Trigger outside SpeechInput/);
 });
 
 test("labels are live", async () => {
@@ -167,4 +177,132 @@ test("labels are live", async () => {
   labels.set({ hint: "Натисніть і говоріть" });
   await flush();
   assert.equal(part("label").textContent, "Натисніть і говоріть");
+});
+
+/* -------------------------------------------------------------------------------------------------
+ * The app draws a piece itself
+ * -----------------------------------------------------------------------------------------------*/
+test("a button of the app outside starts and stops the dictation", async () => {
+  let speech: ReturnType<typeof M.useSpeechInput> | undefined;
+  show(() => (
+    <div>
+      <button type="button" id="own" onClick={() => (speech!.status() === "recording" ? speech!.finish() : speech!.start())}>
+        Dictate
+      </button>
+      <SpeechInput {...demo} controlsRef={(controls) => (speech = controls)} onTranscribe={() => "From outside"} />
+    </div>
+  ));
+  const own = document.getElementById("own")!;
+  own.focus();
+  own.click();
+  await flush(250);
+  assert.equal(root().getAttribute("data-status"), "recording");
+  assert.equal(document.activeElement === own, true, "the focus stays where the press was");
+  own.click();
+  await flush();
+  assert.equal(speech!.text(), "From outside");
+  assert.equal(speech!.status(), "ready");
+});
+
+test("useSpeechInput: state and actions deep inside, and a clear error outside", async () => {
+  const Deep = () => {
+    const speech = M.useSpeechInput();
+    return (
+      <button type="button" id="deep" onClick={() => speech.start()}>
+        {speech.status()}
+      </button>
+    );
+  };
+  show(() => (
+    <SpeechInput {...demo} onTranscribe={() => ""}>
+      <SpeechInput.Bar>
+        <SpeechInput.Trigger />
+        <Deep />
+      </SpeechInput.Bar>
+    </SpeechInput>
+  ));
+  const deep = document.getElementById("deep")!;
+  assert.equal(deep.textContent, "idle");
+  deep.click();
+  await flush(60);
+  assert.equal(deep.textContent, "recording");
+  assert.throws(() => show(() => <Deep />), /useSpeechInput outside SpeechInput/);
+  assert.throws(() => show(() => <SpeechInput.Label />), /SpeechInput\.Label outside SpeechInput/);
+});
+
+test("own label, clock and icon follow the state; the button keeps its name", async () => {
+  const status = signal<"idle" | "denied" | "recording">("idle");
+  show(() => (
+    <SpeechInput status={status()} onTranscribe={() => ""}>
+      <SpeechInput.Bar>
+        <SpeechInput.Trigger>{(speech) => <i data-own={speech.status()} />}</SpeechInput.Trigger>
+        <SpeechInput.Label>
+          {(speech) => (
+            <>
+              {speech.defaultChildren()}
+              {speech.status() === "denied" ? <a href="/help">Help</a> : null}
+            </>
+          )}
+        </SpeechInput.Label>
+        <SpeechInput.Timer>{(speech) => <b>{`${speech.seconds()} s`}</b>}</SpeechInput.Timer>
+      </SpeechInput.Bar>
+    </SpeechInput>
+  ));
+  assert.equal(part("trigger").querySelector("[data-own]")!.getAttribute("data-own"), "idle");
+  assert.equal(part("trigger").getAttribute("aria-label"), "Dictate");
+  assert.equal(part("label").textContent, "Press the mic and speak");
+  status.set("denied");
+  await flush();
+  assert.equal(part("trigger").querySelector("[data-own]")!.getAttribute("data-own"), "denied");
+  assert.equal(part("label").textContent, "Microphone access is offHelp");
+  assert.equal(said(), "Microphone access is off");
+  status.set("recording");
+  await flush();
+  assert.equal(part("timer").textContent, "0 s");
+  assert.equal(part("timer").getAttribute("role"), "timer");
+});
+
+test("the app's handlers run first, and what is off stays off", async () => {
+  const heard: string[] = [];
+  show(() => (
+    <SpeechInput {...demo} mode="hold" onKeyDown={(event) => (heard.push(event.key), event.preventDefault())} onTranscribe={() => ""} status="recording">
+      <SpeechInput.Bar>
+        <SpeechInput.Trigger onContextMenu={() => heard.push("menu")} />
+      </SpeechInput.Bar>
+    </SpeechInput>
+  ));
+  const menu = new W.MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+  part("trigger").dispatchEvent(menu);
+  assert.equal(menu.defaultPrevented, true);
+  part("trigger").dispatchEvent(new W.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.deepEqual(heard, ["menu", "Escape"]);
+  view!.unmount();
+
+  show(() => (
+    <SpeechInput isDisabled status="failed" onTranscribe={() => ""}>
+      <SpeechInput.Bar>
+        <SpeechInput.Trigger isDisabled={false} />
+      </SpeechInput.Bar>
+    </SpeechInput>
+  ));
+  assert.equal((part("trigger") as HTMLButtonElement).disabled, true);
+  view!.unmount();
+
+  show(() => (
+    <SpeechInput status="failed" onTranscribe={() => ""}>
+      <SpeechInput.Bar>
+        <SpeechInput.RetryButton isDisabled />
+      </SpeechInput.Bar>
+    </SpeechInput>
+  ));
+  assert.equal((part("retry-button") as HTMLButtonElement).disabled, true);
+});
+
+test("Escape that the app refused keeps the recording", async () => {
+  show(() => <SpeechInput {...demo} onKeyDown={(event) => event.preventDefault()} onTranscribe={() => ""} />);
+  press(part("trigger"));
+  await flush(60);
+  part("confirm-button").dispatchEvent(new W.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await flush();
+  assert.equal(root().getAttribute("data-status"), "recording");
 });

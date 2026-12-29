@@ -50,6 +50,7 @@
     --delivery-height: 96px;
     --delivery-circle: 18px;
     --delivery-gap: calc(var(--spacing) * 2);
+    --delivery-radius: var(--radius-2xl);
     --delivery-side: 1;
   }
 
@@ -132,7 +133,6 @@
 
   .delivery-picker__days[data-scrolls] {
     overscroll-behavior-x: contain;
-    scroll-initial-target: nearest;
     scrollbar-width: none;
     touch-action: auto;
     overflow-x: auto;
@@ -175,7 +175,7 @@
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 
-  .delivery-picker__day:has( > .delivery-picker__radio:checked) {
+  .delivery-picker__days[data-scrolls] .delivery-picker__day:has( > .delivery-picker__radio:checked) {
     scroll-initial-target: nearest;
   }
 
@@ -192,6 +192,18 @@
     margin: 0;
     position: absolute;
     inset: 0;
+  }
+
+  :where(.delivery-picker__day, .delivery-picker__option) :where(a, button) {
+    position: relative;
+  }
+
+  .delivery-picker__track:not(:has(.delivery-picker__date)) > .delivery-picker__lit {
+    display: none;
+  }
+
+  .delivery-picker__track:not(:has(.delivery-picker__date)) > .delivery-picker__day:has( > .delivery-picker__radio:checked) {
+    background: var(--delivery-chosen-color);
   }
 
   .delivery-picker__well {
@@ -310,7 +322,7 @@
     translate: 0 -.02em;
   }
 
-  .delivery-picker__day[data-closed] > .delivery-picker__date {
+  .delivery-picker__day[data-closed] .delivery-picker__date {
     color: inherit;
   }
 
@@ -341,7 +353,7 @@
   }
 
   @media (hover: hover) {
-    .delivery-picker:not([data-held]) .delivery-picker__day:not([data-closed]):hover > .delivery-picker__date:before {
+    .delivery-picker:not([data-held]) .delivery-picker__day:not([data-closed]):hover .delivery-picker__date:before {
       opacity: 1;
     }
   }
@@ -409,7 +421,7 @@
     align-content: center;
     justify-items: center;
     gap: calc(var(--spacing, .25rem) * .5);
-    border-radius: calc(var(--radius) * 2);
+    border-radius: var(--delivery-radius);
     background-color: var(--default);
     padding-inline: calc(var(--spacing, .25rem) * 2);
     padding-block: calc(var(--spacing, .25rem) * 2);
@@ -450,7 +462,13 @@
 
   @media (hover: hover) {
     .delivery-picker__option:not([data-full]):not(:has( > .delivery-picker__radio:checked)):hover {
-      background-color: var(--default-hover);
+      background-color: var(--default-hover, var(--default));
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .delivery-picker__option:not([data-full]):not(:has( > .delivery-picker__radio:checked)):hover {
+        background-color: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+      }
     }
   }
 
@@ -473,7 +491,7 @@
     width: 100%;
   }
 
-  .delivery-picker__option[data-full] > .delivery-picker__name {
+  .delivery-picker__option[data-full] .delivery-picker__name {
     text-decoration-line: line-through;
   }
 
@@ -487,7 +505,7 @@
 
   .delivery-picker__mark {
     pointer-events: none;
-    border-radius: calc(var(--radius) * 2);
+    border-radius: var(--delivery-radius);
     --step-x: calc(100% + var(--delivery-gap));
     box-shadow: inset 0 0 0 2px var(--delivery-color);
     transform: translate3d(calc(var(--delivery-option-column) * var(--step-x) * var(--delivery-side)), calc(var(--delivery-option-row) * (100% + var(--delivery-gap))), 0);

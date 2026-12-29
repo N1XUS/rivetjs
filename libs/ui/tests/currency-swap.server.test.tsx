@@ -56,3 +56,31 @@ test("currency swap SSR: another language, no decimals, disabled, nothing extra"
   assert.equal(html.match(/<(input|button)[^>]*disabled/g)?.length, 3);
   assert.doesNotMatch(html, /data-currency-pick=|data-currency-line|currency-swap-hold/);
 });
+
+test("currency swap SSR: parts in another order, own content in a side", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <CurrencySwap defaultValue={{ from: "EUR", to: "USD", amount: 25000 }} currencies={["EUR", "USD"]} rate={rate}>
+        <CurrencySwap.Picks>
+          <CurrencySwap.Pick currency="USD">Dollar</CurrencySwap.Pick>
+        </CurrencySwap.Picks>
+        <CurrencySwap.Sides class="mine">
+          <CurrencySwap.Side role="pay">{(side) => <p>{`${side.role()} ${side.currency()} ${side.amount()} ${side.text()}`}</p>}</CurrencySwap.Side>
+          <CurrencySwap.Side role="get" />
+        </CurrencySwap.Sides>
+        <CurrencySwap.Rate>
+          <CurrencySwap.Quote>{(state) => <b>{state.text()}</b>}</CurrencySwap.Quote>
+        </CurrencySwap.Rate>
+      </CurrencySwap>
+    )),
+  );
+  assert.ok(html.indexOf(">Dollar<") < html.indexOf('data-currency-side="EUR"'));
+  assert.match(html, /aria-pressed="true"[^>]*>Dollar</);
+  assert.match(html, /<p>pay EUR 25000 250\.00<\/p>/);
+  assert.match(html, /<b>1 EUR = 1\.0860 USD<\/b>/);
+  assert.equal(html.match(/<input/g)?.length, 1);
+  await assert.rejects(
+    renderToString(() => <CurrencySwap.Coin />),
+    /CurrencySwap\.Coin outside CurrencySwap/,
+  );
+});

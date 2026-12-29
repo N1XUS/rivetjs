@@ -3,7 +3,7 @@
  * Block: split-bill
  * Elements: __head > (__title, __total), __bar > (__part > __fill, __photo > (__picture | __initials), __handle > __grip), __people > __person >
  *   (__check, __name, __amount), __footer > __button, __hidden
- * State: [data-disabled] on the block, [data-dragging] on a handle, [aria-pressed] on a person
+ * State: [data-disabled] on the block, [data-in] on a part and a handle (takes part), [data-dragging] on a handle, [aria-pressed] on a person
  * Variables: --split-bill-height, --split-bill-radius, --split-bill-color (on a part, a photo and a person)
  * `@rivetjs/cdk/split-bill` moves __part, __fill, __photo and __handle by transform.
  * -----------------------------------------------------------------------------------------------*/

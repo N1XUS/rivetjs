@@ -10,7 +10,8 @@ installOverlayDom();
 
 const { render } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
-const { AudioPlayer, AudioPlayerRoot } = await import("../src/components/audio-player/index.ts");
+const { AudioPlayer, AudioPlayerRoot, useAudioPlayer } = await import("../src/components/audio-player/index.ts");
+const { I18nProvider } = await import("@rivetjs/cdk/i18n-provider");
 const { Transcript } = await import("../src/components/transcript/index.ts");
 const W = window as unknown as { PointerEvent: typeof PointerEvent; MouseEvent: typeof MouseEvent; KeyboardEvent: typeof KeyboardEvent };
 
@@ -41,7 +42,21 @@ const setup = async (view: () => unknown, duration = 100) => {
 
 test("exports", () => {
   assert.equal(AudioPlayer, AudioPlayerRoot);
-  for (const part of ["Meta", "Title", "Description", "Actions", "Controls", "PlayButton", "Waveform", "Time", "SpeedButton", "VolumeButton", "Error"] as const)
+  for (const part of [
+    "Meta",
+    "Title",
+    "Description",
+    "Actions",
+    "Controls",
+    "PlayButton",
+    "Waveform",
+    "Time",
+    "SpeedButton",
+    "VolumeButton",
+    "Error",
+    "Extra",
+    "RetryButton",
+  ] as const)
     assert.equal(typeof AudioPlayer[part], "function", part);
 });
 
@@ -149,7 +164,7 @@ test("a file that fails: alert, focus to Retry and back to Play", async () => {
   assert.match(alert.textContent!, /Audio unavailable.*The file could not be loaded\..*Retry/);
   assert.deepEqual(reasons, ["unsupported"]);
   const retry = part("audio-player-retry-button")!;
-  assert.equal(document.activeElement, retry);
+  assert.equal(document.activeElement === retry, true, "focus");
   press(retry);
   await flush();
   assert.equal(media.loads, 1);
@@ -160,9 +175,9 @@ test("a file that fails: alert, focus to Retry and back to Play", async () => {
   press(retry);
   media.load(100);
   await flush();
-  assert.equal(part("audio-player-error"), null);
+  assert.equal(part("audio-player-error") === null, true);
   assert.equal(root.dataset.status, "playing");
-  assert.equal(document.activeElement, play);
+  assert.equal(document.activeElement === play, true, "focus");
 });
 
 test("an error elsewhere does not take the focus", async () => {
@@ -171,7 +186,7 @@ test("an error elsewhere does not take the focus", async () => {
   media.fail(2);
   await flush();
   assert.ok(part("audio-player-error"));
-  assert.equal(document.activeElement, document.body);
+  assert.equal(document.activeElement === document.body, true, "focus");
 });
 
 test("a second player pauses the first; compact shows what is left", async () => {
@@ -294,4 +309,136 @@ test("labels: error texts, and the transcript in its own words", async () => {
   assert.match(error, /Немає звуку/);
   assert.match(error, /Файл не відкрився\./);
   assert.match(error, /Ще раз/);
+});
+
+/* -------------------------------------------------------------------------------------------------
+ * The app draws a piece itself
+ * -----------------------------------------------------------------------------------------------*/
+test("useAudioPlayer: a button of the app acts on the player; parts outside say so", async () => {
+  const Skip = () => {
+    const player = useAudioPlayer();
+    return (
+      <button type="button" id="skip" onClick={() => player.seek(player.position() + 15)}>
+        {`from ${player.seconds()}`}
+      </button>
+    );
+  };
+  const { root, media, part } = await setup(() => (
+    <AudioPlayer src="/a.mp3">
+      <AudioPlayer.Controls>
+        <AudioPlayer.PlayButton />
+        <AudioPlayer.Time />
+        <AudioPlayer.Extra>
+          <Skip />
+        </AudioPlayer.Extra>
+      </AudioPlayer.Controls>
+    </AudioPlayer>
+  ));
+  const skip = root.querySelector<HTMLElement>("#skip")!;
+  skip.click();
+  await flush();
+  assert.equal(media.element.currentTime, 15);
+  assert.equal(skip.textContent, "from 15");
+  assert.equal(part("audio-player-extra")!.dataset.placement, "end");
+  assert.throws(() => render(() => <Skip />), /useAudioPlayer outside AudioPlayer/);
+  assert.throws(() => render(() => <AudioPlayer.PlayButton />), /AudioPlayer\.PlayButton outside AudioPlayer/);
+});
+
+test("own icons and time follow the player; names and presses stay", async () => {
+  const { root, play, part } = await setup(() => (
+    <AudioPlayer src="/a.mp3">
+      <AudioPlayer.PlayButton>{(player) => <i data-own={player.status()} />}</AudioPlayer.PlayButton>
+      <AudioPlayer.Time format="elapsed">
+        {(player) => (
+          <b>
+            {player.text()} of {player.duration()}
+          </b>
+        )}
+      </AudioPlayer.Time>
+      <AudioPlayer.SpeedButton>{(player) => <>Speed {player.defaultChildren()}</>}</AudioPlayer.SpeedButton>
+      <AudioPlayer.VolumeButton>
+        <i>vol</i>
+      </AudioPlayer.VolumeButton>
+    </AudioPlayer>
+  ));
+  assert.equal(play.getAttribute("aria-label"), "Play");
+  press(play);
+  await flush();
+  assert.equal(root.querySelector("[data-own]")!.getAttribute("data-own"), "playing");
+  assert.equal(play.getAttribute("aria-label"), "Pause");
+  assert.equal(part("audio-player-time")!.textContent, "0:00 of 100");
+  press(part("audio-player-speed-button")!);
+  await flush();
+  assert.equal(part("audio-player-speed-button")!.textContent, "Speed 1.25×");
+  assert.equal(part("audio-player-volume-button")!.textContent, "vol");
+});
+
+test("onTimeChange: whole seconds, once each", async () => {
+  const seen: number[] = [];
+  const { media, play } = await setup(() => <AudioPlayer src="/a.mp3" onTimeChange={(seconds) => seen.push(seconds)} />);
+  press(play);
+  await flush();
+  for (const time of [0.4, 1.1, 1.6, 2.2]) {
+    media.advance(time - media.element.currentTime);
+    await flush();
+  }
+  assert.deepEqual(seen, [1, 2]);
+});
+
+test("own error: text with a link, two buttons or none of ours; the focus finds its way", async () => {
+  const withButtons = await setup(() => (
+    <AudioPlayer src="/a.mp3">
+      <AudioPlayer.Controls />
+      <AudioPlayer.Error title={<b>Gone</b>} description={<>See</>} icon={null}>
+        <a href="/file" id="download">
+          Download
+        </a>
+        <AudioPlayer.RetryButton>Again</AudioPlayer.RetryButton>
+      </AudioPlayer.Error>
+    </AudioPlayer>
+  ));
+  withButtons.play.focus();
+  withButtons.media.fail(4);
+  await flush();
+  assert.equal(document.activeElement === withButtons.part("audio-player-retry-button"), true, "focus");
+  assert.equal(withButtons.part("audio-player-error")!.textContent, "GoneSeeDownloadAgain");
+  assert.equal(withButtons.root.querySelector("svg.lucide-circle-alert") === null, true);
+
+  const withLink = await setup(() => (
+    <AudioPlayer src="/b.mp3">
+      <AudioPlayer.Controls />
+      <AudioPlayer.Error>
+        <a href="/file" id="only">
+          Download
+        </a>
+      </AudioPlayer.Error>
+    </AudioPlayer>
+  ));
+  withLink.play.focus();
+  withLink.media.fail(4);
+  await flush();
+  assert.equal(document.activeElement?.id, "only");
+
+  const withText = await setup(() => (
+    <AudioPlayer src="/c.mp3">
+      <AudioPlayer.Controls />
+      <AudioPlayer.Error>
+        <span>Ask Mia</span>
+      </AudioPlayer.Error>
+    </AudioPlayer>
+  ));
+  withText.play.focus();
+  withText.media.fail(4);
+  await flush();
+  assert.equal(document.activeElement === withText.part("audio-player-error"), true, "focus");
+});
+
+test("the speed in the language of the page", async () => {
+  const { part } = await setup(() => (
+    <I18nProvider locale="de-DE">
+      <AudioPlayer src="/a.mp3" defaultPlaybackRate={1.25} />
+    </I18nProvider>
+  ));
+  assert.equal(part("audio-player-speed-button")!.textContent, "1,25×");
+  assert.equal(part("audio-player-speed-button")!.getAttribute("aria-label"), "1,25× speed");
 });

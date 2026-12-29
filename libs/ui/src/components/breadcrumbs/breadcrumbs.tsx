@@ -1,25 +1,8 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/breadcrumbs/breadcrumbs.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/Breadcrumbs` → `@rivetjs/cdk/breadcrumbs` (render props are
-//   accessors: `isCurrent()`); `@heroui/styles` → vendored `styles/`.
-// - `BreadcrumbsContext` carries plain data `{ inBreadcrumbs, separator }` instead of `{ slots, separator }` (`breadcrumbsVariants` has
-//   no variants: one module-level slots object); resumable token `rv-ui-breadcrumbs`, default `{}` → an Item outside Breadcrumbs gets
-//   only the caller's `class` (= upstream `slots?.x`).
-// - Default separator: upstream inline `IconChevronRight` svg → lucide `ChevronRight` (16px, `data-slot="breadcrumbs-separator"`).
-// - Custom `separator`: Rivet JSX has no `cloneElement`; the separator renders inside a `span` carrying the slot class +
-//   `data-slot="breadcrumbs-separator"` (upstream sets both on the cloned element). A function `separator={() => <…/>}` is called per
-//   item; a DOM node value is cloned per item (an element can only be in one place).
-// - Function children (`typeof children === "function"`, upstream: called with `{}`) → `!isSlot(children)`. Rivet extension: they
-//   get `{ isCurrent, separator }` (`isCurrent` accessor, `separator()` renders the item's separator) so a custom item (e.g. an
-//   `@rivetjs/ui/inline-select` switcher) keeps the separator; upstream's `{}` call ignores both.
-// - Item: `class` → render-prop function (the composed class is a local, a plain value for cdk; also defers the context read to render time, see Item). Root `class` is composed into a local string (a plain value for cdk `Breadcrumbs`, which reads a live `class` in place): not re-composed.
-// - Rivet addition (no HeroUI counterpart): `overflowMode="collapse"` + `showRoot` / `maxVisibleItems` / `defaultVisibleItems` /
-//   `renderOverflow` from the cdk Breadcrumbs (React Spectrum collapsing, `@rivetjs/cdk/overflow`); the overflow `<li>` gets the
-//   `breadcrumbs__item` class and the item separator after `renderOverflow(items)`. An Item with string / number children
-//   passes them as `textValue` (the overflow menu label).
-// - Rivet addition (identity spec §4.2, plan T22): `items` without children renders one `Breadcrumbs.Item` per
-//   `BreadcrumbsItemData` (`{ id?, label, href?, isDisabled? }`; key = `id`, else the entry's index); `items` + a render function = cdk.
-import { Breadcrumb as BreadcrumbPrimitive, Breadcrumbs as BreadcrumbsPrimitive } from "@rivetjs/cdk/breadcrumbs";
+import {
+  Breadcrumb as BreadcrumbPrimitive,
+  Breadcrumbs as BreadcrumbsPrimitive,
+} from "@rivetjs/cdk/breadcrumbs";
 import type {
   BreadcrumbProps as BreadcrumbPrimitiveProps,
   BreadcrumbRenderProps,
@@ -40,41 +23,55 @@ import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import type { LinkRootProps } from "../link/link.tsx";
 import { LinkRoot as Link } from "../link/link.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Breadcrumbs Context
- * -----------------------------------------------------------------------------------------------*/
+/** What stands between two entries. A function returns a new one for each entry. */
 type BreadcrumbsSeparator = Content | (() => Content);
 
-/** Rivet extension: what a `Breadcrumbs.Item` function child gets (upstream: `{}`). */
+/** What a function child of an entry gets, to draw the entry another way. */
 interface BreadcrumbsItemRenderProps extends BreadcrumbRenderProps {
-  /** Renders the item separator (default chevron or the root's `separator`). */
+  /** Returns the separator after this entry: the one of the root, or our arrow. */
   separator: () => Content;
 }
 
+/** What the root shares with its entries. Empty for entries that stand outside of a `Breadcrumbs`. */
 type BreadcrumbsContext = {
-  /** Rivet: set by `Breadcrumbs` (upstream: `slots`). */
+  /** Set inside of a `Breadcrumbs`: entries outside of one take only the classes of the app. */
   inBreadcrumbs?: boolean;
+  /** The separator that the app gave, `undefined` for our arrow. */
   separator?: BreadcrumbsSeparator;
 };
 
+/** Connects the root with the entries inside. */
 const BreadcrumbsContext = createContext<BreadcrumbsContext>({});
 
+/** The functions that give the class of each part. */
 type BreadcrumbsSlots = ReturnType<typeof breadcrumbsVariants>;
 let SLOTS: BreadcrumbsSlots | undefined;
+/** The classes of all parts, made once for the first breadcrumbs of the page. */
 const breadcrumbsSlots = (): BreadcrumbsSlots => (SLOTS ??= breadcrumbsVariants({}));
-/** Upstream `use(BreadcrumbsContext).slots`: `undefined` outside a `Breadcrumbs`. */
-const slotsOf = (context: BreadcrumbsContext): BreadcrumbsSlots | undefined => (context.inBreadcrumbs ? breadcrumbsSlots() : undefined);
+/** The classes for an entry, `undefined` outside of a `Breadcrumbs`. */
+const slotsOf = (context: BreadcrumbsContext): BreadcrumbsSlots | undefined =>
+  context.inBreadcrumbs ? breadcrumbsSlots() : undefined;
 
-/** The item separator: the default chevron or the root's `separator` (wrapped in the separator slot). */
+/** The separator of the app for one entry. An element is copied, because it can only stand in one place. */
+function ownSeparator(separator: BreadcrumbsSeparator): Content {
+  if (typeof separator === "function") return (separator as () => Content)();
+  const isElement = typeof Node !== "undefined" && (separator as unknown) instanceof Node;
+  return isElement ? ((separator as unknown as Node).cloneNode(true) as never) : separator;
+}
+
+/** The separator after an entry: our arrow, or the one that the app gave to the root. */
 function separatorOf(context: BreadcrumbsContext): Content {
   const separator = context.separator;
-  if (!separator) return <Icon icon={ChevronRight} size={16} class={slotsOf(context)?.separator()} data-slot="breadcrumbs-separator" />;
-  const node =
-    typeof separator === "function"
-      ? (separator as () => Content)()
-      : typeof Node !== "undefined" && separator instanceof Node
-        ? separator.cloneNode(true)
-        : separator;
+  if (!separator)
+    return (
+      <Icon
+        icon={ChevronRight}
+        size={16}
+        class={slotsOf(context)?.separator()}
+        data-slot="breadcrumbs-separator"
+      />
+    );
+  const node = ownSeparator(separator);
   return (
     <span class={slotsOf(context)?.separator()} data-slot="breadcrumbs-separator">
       {node as never}
@@ -82,25 +79,31 @@ function separatorOf(context: BreadcrumbsContext): Content {
   );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * Breadcrumbs Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the whole row: its entries as children or as `items`, and what stands between them. */
 interface BreadcrumbsRootProps<T = object> extends BreadcrumbsPrimitiveProps<T>, BreadcrumbsVariants {
+  /** What stands between two entries. A function returns a new one for each entry. @default an arrow */
   separator?: BreadcrumbsSeparator;
 }
 
-/** Rivet: an `items` entry rendered without a render function (`<Breadcrumbs items={[…]} />`). */
+/** One entry of `items`, when no function draws the entries. */
 interface BreadcrumbsItemData {
-  /** Collection key; without it the entry's index (stable across label edits, not across reorders). */
+  /**
+   * Tells the entry apart from the others, for a list whose order changes.
+   * @default its place in the list
+   */
   id?: string | number;
+  /** The words of the entry, also in the menu of folded entries. */
   label: string;
+  /** The address of the page that the entry leads to. */
   href?: string;
+  /** Keeps people from following this entry. */
   isDisabled?: boolean;
 }
 
-/** Rivet: `items` without a render function — an entry without `id` is keyed by its index (stable across label / href edits;
- *  a reorder of id-less entries moves keys with positions: give `id` for reorderable lists). An index some entry already
- *  uses as its explicit `id` becomes `#<index>` (then `##<index>`, …) so keys stay unique. */
+/**
+ * Gives every entry an `id`: its place in the list where the app gave none, so that a new label or address
+ * keeps the element. When another entry has that number as its `id`, a `#` goes before it.
+ */
 const keyedItems = (items: Iterable<BreadcrumbsItemData> | undefined): BreadcrumbsItemData[] | undefined => {
   if (items === undefined) return undefined;
   const list = Array.from(items);
@@ -115,20 +118,26 @@ const keyedItems = (items: Iterable<BreadcrumbsItemData> | undefined): Breadcrum
   });
 };
 
+/** The way from the start page to this one, as a row of links. The last entry is the page itself. */
 const BreadcrumbsRoot = <T extends object = object>(props: BreadcrumbsRootProps<T>): JSX.Element => {
-  const [local, rest] = splitLive(props as BreadcrumbsRootProps<object>, ["children", "class", "separator", "renderOverflow"]);
+  const [local, rest] = splitLive(props as BreadcrumbsRootProps<object>, [
+    "children",
+    "class",
+    "separator",
+    "renderOverflow",
+  ]);
   const context: BreadcrumbsContext = hasLiveProp(local, ["separator"])
     ? {
         inBreadcrumbs: true,
+        /** Read by the entries when asked, so a live prop changes them in place. */
         get separator() {
           return local.separator;
         },
       }
     : { inBreadcrumbs: true, separator: local.separator };
-  // the composed root class is a local string, a plain value for cdk Breadcrumbs (RAC: `className` string on the list).
   const cls = composeSlotClassName(breadcrumbsSlots().base, local.class);
-  // Rivet addition (overflowMode="collapse"): the overflow item is an item (class + separator after it).
   const userOverflow = local.renderOverflow;
+  /** The entry in place of the folded ones, with a separator after it as every other entry. */
   const renderOverflow = (items: BreadcrumbsOverflowItem[]): Content => (
     <>
       {userOverflow?.(items) as never}
@@ -136,14 +145,20 @@ const BreadcrumbsRoot = <T extends object = object>(props: BreadcrumbsRootProps<
     </>
   );
   const overflowClass = breadcrumbsSlots().item();
-  // Rivet: `items` without a render function (a local const: the collection build captures it on resumed pages).
+  /** Draws one entry of `items`. Made here and not outside, because a page from the server keeps it. */
   const renderItem = (item: BreadcrumbsItemData): Content => (
     <BreadcrumbsItem href={item.href} isDisabled={item.isDisabled}>
       {item.label}
     </BreadcrumbsItem>
   );
-  // id-less entries keyed by index; a live `items` reaches the cdk as an accessor (the cdk reads a plain value once).
+  /** The entries of `items` as they are now, each with an `id`. */
   const itemsOf = () => keyedItems(rest.items as Iterable<BreadcrumbsItemData> | undefined);
+  /** The entries for the cdk part. A live list goes on as a function, because a plain one is read once. */
+  const givenItems = () => {
+    if (local.children !== undefined) return rest.items;
+    return hasLiveProp(rest, ["items"]) ? itemsOf : itemsOf();
+  };
+  /** The row itself, made inside of the provider so that its entries find the context. */
   const content = () => (
     <BreadcrumbsPrimitive
       data-slot="breadcrumbs"
@@ -151,7 +166,7 @@ const BreadcrumbsRoot = <T extends object = object>(props: BreadcrumbsRootProps<
       overflowClass={overflowClass}
       {...(rest as BreadcrumbsPrimitiveProps<object>)}
       class={cls}
-      items={(local.children === undefined ? (hasLiveProp(rest, ["items"]) ? itemsOf : itemsOf()) : rest.items) as never}
+      items={givenItems() as never}
       children={(local.children ?? (rest.items !== undefined ? renderItem : undefined)) as never}
     />
   );
@@ -163,35 +178,43 @@ const BreadcrumbsRoot = <T extends object = object>(props: BreadcrumbsRootProps<
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Breadcrumbs Item
- * -----------------------------------------------------------------------------------------------*/
+/** Props of one entry of the row. */
 interface BreadcrumbsItemProps extends Omit<BreadcrumbPrimitiveProps, "children"> {
-  /** Link content, or a function replacing the link + separator (Rivet: gets `{ isCurrent, isDisabled, separator }`). */
+  /** What stands in the link, or a function that draws link and separator itself. */
   children?: Content | ((values: BreadcrumbsItemRenderProps) => Content);
 }
 
-type BreadcrumbsItemAllProps = BreadcrumbsItemProps & Omit<LinkRootProps, "class" | "children" | "render" | "style">;
+/** Props of one entry, together with those of the link in it, such as `href`. */
+type BreadcrumbsItemAllProps = BreadcrumbsItemProps &
+  Omit<LinkRootProps, "class" | "children" | "render" | "style">;
 
+/** One entry: a link with the separator after it. The last one is the page itself and has no separator. */
 const BreadcrumbsItem = (props: BreadcrumbsItemAllProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
-  // Rivet: the context is read where the item renders (class / children render props), not in this body, which a
-  // collection build pass runs (on a resumed page: the captured collection computed, re-created under the providers it
-  // was created in — runtime `v` entries — when the overflow (`overflowMode="collapse"`) re-creates a row).
-  // Rivet: plain text children name the item in the Breadcrumbs overflow menu.
   const children = local.children;
-  const textValue = typeof children === "string" || typeof children === "number" ? String(children) : undefined;
+  /** The name of the entry in the menu of folded entries. */
+  const textValue =
+    typeof children === "string" || typeof children === "number" ? String(children) : undefined;
 
+  // The context is read where the entry is drawn: this body also runs when the list only counts its entries.
+  /** Our class and the one of the app, which may depend on the state of the entry. */
   const cls = (values: BreadcrumbRenderProps): string =>
     renderClass(
-      composeTwRenderProps(local.class as never, slotsOf(useContext(BreadcrumbsContext))?.item()) as string | ((v: BreadcrumbRenderProps) => string),
+      composeTwRenderProps(local.class as never, slotsOf(useContext(BreadcrumbsContext))?.item()) as
+        string | ((v: BreadcrumbRenderProps) => string),
       values,
     );
 
   return (
-    <BreadcrumbPrimitive class={cls as never} data-slot="breadcrumbs-item" textValue={textValue} {...(rest as BreadcrumbPrimitiveProps)}>
+    <BreadcrumbPrimitive
+      class={cls as never}
+      data-slot="breadcrumbs-item"
+      textValue={textValue}
+      {...(rest as BreadcrumbPrimitiveProps)}
+    >
       {(values: BreadcrumbRenderProps) => {
         const context = useContext(BreadcrumbsContext);
+        /** The separator after this entry, made anew at each call. */
         const renderSeparator = (): Content => separatorOf(context);
         if (typeof local.children === "function" && !isSlot(local.children)) {
           return (local.children as (v: BreadcrumbsItemRenderProps) => Content)({
@@ -214,9 +237,6 @@ const BreadcrumbsItem = (props: BreadcrumbsItemAllProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { BreadcrumbsRoot, BreadcrumbsItem };
 
 export type {

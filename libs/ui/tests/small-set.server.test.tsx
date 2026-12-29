@@ -9,7 +9,7 @@ import { ZoomTile } from "../src/components/zoom-tile/index.ts";
 
 const plain = (html: string): string => html.replace(/<!--.*?-->/g, "");
 const Ticket = (props: { isTorn?: boolean; isDisabled?: boolean }) => (
-  <TicketStub class="mine" {...props} stampLabel="On board">
+  <TicketStub class="mine" {...props} labels={{ used: "On board" }}>
     <TicketStub.Main>Skye</TicketStub.Main>
     <TicketStub.Stub>Tear here</TicketStub.Stub>
   </TicketStub>
@@ -30,6 +30,25 @@ test("ticket stub SSR: used before, the stub has fallen", async () => {
   assert.match(html, /data-state="used"/);
   assert.match(html, /data-torn/);
   assert.match(plain(await renderToString(() => <Ticket isDisabled />)), /<button[^>]*\bdisabled\b/);
+});
+
+test("ticket stub SSR: a stamp of an app stands in the ticket, ours after it", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <TicketStub isDisabled style={{ color: "red" }}>
+        <TicketStub.Main>
+          Skye
+          <TicketStub.Stamp class="logo">14 June</TicketStub.Stamp>
+          <TicketStub.Spinner>…</TicketStub.Spinner>
+        </TicketStub.Main>
+        <TicketStub.Stub disabled={false}>Tear</TicketStub.Stub>
+      </TicketStub>
+    )),
+  );
+  assert.match(html, /class="ticket-stub__stamp logo"[^>]*data-ticket-stamp[^>]*>14 June</);
+  assert.ok(html.indexOf("14 June") < html.indexOf("data-default"));
+  assert.match(html, /<button[^>]*\bdisabled\b/);
+  await assert.rejects(async () => renderToString(() => <TicketStub.Stamp />), /TicketStub\.Stamp outside TicketStub/);
 });
 
 test("zoom tile SSR: the content and a named button over it", async () => {
@@ -55,7 +74,7 @@ test("story viewer SSR: the faces, named, one of them seen; no viewer", async ()
     { id: "mia", name: "Mia", image: "/mia.webp", items: [{ src: "/a.webp" }] },
     { id: "kai", name: "Kai", image: "/kai.webp", items: [{ src: "/b.webp" }], isSeen: true },
   ];
-  const html = plain(await renderToString(() => <StoryViewer stories={stories} storyLabel={(name) => `Story of ${name}`} />));
+  const html = plain(await renderToString(() => <StoryViewer stories={stories} labels={{ story: (name) => `Story of ${name}` }} />));
   assert.match(html, /<button[^>]*aria-label="Story of Mia"/);
   assert.equal(html.match(/data-seen/g)?.length, 1);
   assert.match(html, /src="\/kai\.webp"/);

@@ -81,7 +81,8 @@ export const VISUAL: VisualEntry[] = [
   { name: "select", examples: ["select-default", "select-shorthand"], open: "[data-slot=select-trigger]" },
   { name: "select-variants", examples: ["select-variants", "select-with-description"], rtl: true },
   { name: "combo-box", examples: ["combo-box-default"], open: "[data-slot=combo-box-trigger]" },
-  // Morph icons (TW-149): default chevrons closed (all five pickers) + open per picker; Navbar burger closed / open.
+  // Morph icons (TW-149): default chevrons closed (all five pickers) + open per picker; Navbar burger closed
+  // (its button is there on a phone only; the cross is in `morph-icons.test.ts`).
   {
     name: "morph-chevron",
     examples: ["select-indicator", "combo-box-indicator", "autocomplete-indicator", "cell-select-indicator", "native-select-indicator"],
@@ -91,7 +92,6 @@ export const VISUAL: VisualEntry[] = [
   { name: "autocomplete-indicator-open", examples: ["autocomplete-indicator"], open: "[data-slot=autocomplete-trigger]" },
   { name: "cell-select-indicator-open", examples: ["cell-select-indicator"], open: "[data-slot=cell-select-trigger]" },
   { name: "navbar-menu-toggle", examples: ["navbar-menu-toggle"] },
-  { name: "navbar-menu-toggle-open", examples: ["navbar-menu-toggle"], open: "[data-slot=navbar-menu-toggle]" },
   { name: "list-box", examples: ["list-box-with-sections"] },
   { name: "dropdown", examples: ["dropdown-with-icons"], open: "button" },
   { name: "dropdown-selection", examples: ["dropdown-with-single-selection"], open: "button" },

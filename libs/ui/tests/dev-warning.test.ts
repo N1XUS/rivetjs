@@ -24,6 +24,7 @@ const DEV_WARNINGS: [entry: string, message: string, devTargets: ("dom" | "serve
     "children and label/items both given; children win",
     ["dom", "server"],
   ],
+  [fileURLToPath(new URL("../src/components/bar-list/bar-list.tsx", import.meta.url)), "BarList: hand-written rows need `max`", ["dom", "server"]],
 ];
 const { rolldown } = (await import(createRequire(root + "package.json").resolve("rolldown"))) as typeof import("rolldown");
 
@@ -92,6 +93,27 @@ test("a render that drops the ref warns in development only", async () => {
   const dev = await refRun(true);
   assert.equal(dev.length, 1);
   assert.ok(dev[0].startsWith(MESSAGE));
+});
+
+test("hand-written BarList rows without a maximum: one warning per list, none with `max`", () => {
+  const script = `
+    import { Window } from "happy-dom";
+    const w = new Window(); for (const k of ["window", "document", "Node", "Element", "HTMLElement"]) globalThis[k] = k === "window" ? w : w[k];
+    const warns = []; console.warn = (m) => warns.push(m);
+    const { BarList } = await import(${JSON.stringify(fileURLToPath(new URL("../src/components/bar-list/index.ts", import.meta.url)))});
+    const { render } = await import("@rivetjs/runtime/testing");
+    const rows = () => [BarList.Item({ label: "One", value: 5 }), BarList.Item({ label: "Two", value: 3 })];
+    render(() => BarList({ get children() { return rows(); } }));
+    render(() => BarList({ max: 5, get children() { return rows(); } }));
+    console.log(JSON.stringify(warns));`;
+  const out = execFileSync(
+    process.execPath,
+    ["--conditions=development", "--import", "@rivetjs/runtime/testing/register", "--input-type=module", "-e", script],
+    { cwd: root, env: { ...process.env, RIVET_TEST_TARGET: "dom", NODE_OPTIONS: "" }, encoding: "utf8" },
+  ).trim();
+  const warns = JSON.parse(out.split("\n").pop()!) as string[];
+  assert.equal(warns.length, 1);
+  assert.match(warns[0]!, /BarList: hand-written rows need `max`/);
 });
 
 // Shorthand precedence (`utils/shorthand.ts`): children + a shorthand prop warn in development only, children alone do not;

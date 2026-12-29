@@ -9,6 +9,7 @@ export const orderTrackerVariants = tv({
     announcer: "order-tracker__announcer",
     axis: "order-tracker__axis",
     detail: "order-tracker__detail",
+    face: "order-tracker__face",
     flap: "order-tracker__flap",
     goods: "order-tracker__goods",
     header: "order-tracker__header",

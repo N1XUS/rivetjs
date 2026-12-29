@@ -1,10 +1,12 @@
 /* -------------------------------------------------------------------------------------------------
  * PromoCode Component Styles
  * Block: promo-code; elements: __field > (__pill > (__skin, __icon > (__tag, __tick), __invite, __text, __input, __end > (__apply >
- * (__arrow, __circle), __remove)), __note), __summary > __line > (__label, __amount), __status
+ * (__arrow | __word, __circle), __remove)), __note), __offer, __summary > __line > (__label, __amount > __old), __status
  * State: [data-state="idle" | "editing" | "checking" | "accepted"], [data-note="refused" | "waiting" | "failed"], [data-active],
  * [data-disabled];
- * [data-total] and [data-discount] on a line
+ * [data-total] and [data-discount] on a line; [data-own] on a button with content of the app; [data-applied] on an offer
+ * Variables: --promo-code-background, --promo-code-accepted, --promo-code-accepted-foreground, --promo-code-end (room for the button at
+ * the end; the cdk measures it when the state changes)
  * How wide the pill is in a state is here; `@rivetjs/cdk/promo-code` plays the way from one width to the next.
  * -----------------------------------------------------------------------------------------------*/
 
@@ -14,6 +16,7 @@
   --promo-code-background: var(--default);
   --promo-code-accepted: var(--success-soft);
   --promo-code-accepted-foreground: var(--success-soft-foreground);
+  --promo-code-end: 44px;
 
   &[data-disabled="true"] {
     @apply status-disabled;
@@ -57,6 +60,13 @@
 
 .promo-code__icon {
   @apply pointer-events-none absolute start-4 top-4 grid size-5;
+
+  /* A picture of the app is as large as an icon. */
+  & > * {
+    @apply max-h-full max-w-full;
+
+    grid-area: 1 / 1;
+  }
 
   & > svg {
     @apply size-5;
@@ -120,14 +130,17 @@
 
 /* The accepted code. It takes the place of the field in one frame, so its letters stand exactly where they stood in there. */
 .promo-code__text {
-  @apply pointer-events-none invisible absolute top-0 left-0 block max-w-full truncate pr-[54px] pl-[46px] text-base font-medium whitespace-pre opacity-0;
+  @apply pointer-events-none invisible absolute top-0 left-0 block max-w-full truncate pl-[46px] text-base font-medium whitespace-pre opacity-0;
 
+  padding-right: calc(var(--promo-code-end) + 10px);
   direction: ltr;
   letter-spacing: 0.03em;
   line-height: 52px;
 
   @variant rtl {
-    @apply right-0 left-auto pr-[46px] pl-[54px];
+    @apply right-0 left-auto pr-[46px];
+
+    padding-left: calc(var(--promo-code-end) + 10px);
   }
 
   .promo-code[data-state="accepted"] & {
@@ -144,14 +157,17 @@
 }
 
 .promo-code__input {
-  @apply absolute inset-y-0 start-0 w-full rounded-full border-0 bg-transparent ps-[46px] pe-[52px] text-base font-medium outline-none;
+  @apply absolute inset-y-0 start-0 w-full rounded-full border-0 bg-transparent ps-[46px] text-base font-medium outline-none;
 
+  padding-inline-end: calc(var(--promo-code-end) + 8px);
   direction: ltr;
   letter-spacing: 0.03em;
 
   /* The letters are Latin, the pill begins on the other side. */
   @variant rtl {
-    @apply pr-[46px] pl-[52px] text-right;
+    @apply pr-[46px] text-right;
+
+    padding-left: calc(var(--promo-code-end) + 8px);
   }
 
   &::placeholder {
@@ -173,12 +189,19 @@
 }
 
 .promo-code__end {
-  @apply absolute end-1 top-1 block size-11;
+  @apply absolute end-1 top-1 grid h-11 min-w-11;
 }
 
 .promo-code__apply,
 .promo-code__remove {
-  @apply absolute inset-0 grid cursor-(--cursor-interactive) place-items-center rounded-full outline-none;
+  @apply relative grid h-11 min-w-11 cursor-(--cursor-interactive) place-items-center justify-self-end rounded-full outline-none;
+
+  grid-area: 1 / 1;
+
+  /* A word needs room at both ends; an icon fits into the circle with it. */
+  &[data-own] {
+    @apply px-3 text-sm font-semibold whitespace-nowrap;
+  }
 
   transition:
     opacity var(--motion-move-duration) var(--motion-move-ease),
@@ -225,6 +248,17 @@
 
   &:not([inert]):is(:active, [data-pressed="true"]) {
     scale: 0.93;
+  }
+}
+
+.promo-code__word {
+  @apply inline-flex items-center gap-1.5;
+
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  .promo-code[data-state="checking"] & {
+    @apply opacity-0;
   }
 }
 
@@ -293,6 +327,50 @@
   }
 }
 
+/* The surface of the closed pill, smaller: it is the short way into it. */
+.promo-code__offer {
+  @apply relative inline-flex min-h-9 w-fit cursor-(--cursor-interactive) items-center gap-1.5 self-start rounded-full px-3.5 text-sm font-medium outline-none no-highlight;
+
+  background: var(--promo-code-background);
+  transition:
+    background-color var(--motion-state-duration) var(--motion-state-ease),
+    color var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  /* 44 px for a finger. */
+  &::before {
+    @apply absolute inset-x-0 -inset-y-1;
+
+    content: "";
+  }
+
+  & > svg {
+    @apply size-4 shrink-0;
+  }
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+
+  @media (hover: hover) {
+    &:not([aria-disabled="true"]):hover {
+      background: color-mix(in oklab, var(--foreground) 6%, var(--promo-code-background));
+    }
+  }
+
+  &:not([aria-disabled="true"]):is(:active, [data-pressed="true"]) {
+    scale: 0.97;
+  }
+
+  &[data-applied] {
+    @apply cursor-default;
+
+    background: var(--promo-code-accepted);
+    color: var(--promo-code-accepted-foreground);
+  }
+}
+
 .promo-code__summary {
   @apply m-0 flex flex-col;
 }
@@ -339,6 +417,17 @@
 
   .promo-code__line[data-total] > & {
     @apply text-2xl font-semibold;
+  }
+}
+
+.promo-code__old {
+  @apply me-2 text-sm font-normal text-muted;
+
+  transition: opacity var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  @starting-style {
+    opacity: 0;
   }
 }
 

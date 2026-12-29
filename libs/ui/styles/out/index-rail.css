@@ -106,6 +106,12 @@
     background-color: currentColor;
     border-radius: 3.40282e38px;
   }
+
+  .index-rail__watch {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
 }
 @property --tw-leading {
   syntax: "*";

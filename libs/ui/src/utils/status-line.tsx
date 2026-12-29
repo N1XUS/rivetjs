@@ -8,13 +8,17 @@ import { onCleanup, signal, untrack } from "@rivetjs/reactivity";
 import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
-export interface StatusLineProps {
+import { splitLive } from "./live.tsx";
+
+/** The other attributes go to its `span`. */
+export interface StatusLineProps extends Omit<JSX.IntrinsicElements["span"], "class" | "children" | "ref"> {
   words: string;
   isInstant?: boolean;
   class?: string;
 }
 
 export const StatusLine = (props: StatusLineProps): JSX.Element => {
+  const [, rest] = splitLive(props, ["class", "isInstant", "words"]);
   const line = createRef<HTMLSpanElement>();
   const first = signal(untrack(() => props.words));
   clientEffect(
@@ -35,7 +39,7 @@ export const StatusLine = (props: StatusLineProps): JSX.Element => {
     if (node) stopTextSwap(node);
   });
   return (
-    <span ref={line} class={props.class} data-words={props.words}>
+    <span {...rest} ref={line} class={props.class} data-words={props.words}>
       {first()}
     </span>
   );

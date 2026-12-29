@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { installDom } from "./install-dom.ts";
 
 // The gestures read styles and frames, which Node does not have.
+import type { SceneStepState } from "@rivetjs/cdk/device";
 const page = installDom() as unknown as Record<string, unknown>;
 for (const name of ["getComputedStyle", "HTMLButtonElement"]) (globalThis as Record<string, unknown>)[name] ??= page[name];
 // Its animations reject a promise when they are cancelled. Without them everything goes there at once.
@@ -18,11 +19,11 @@ const { render } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
 const { createDevice, createScenes, sceneStep } = await import("@rivetjs/cdk/device");
 const { LightPad, LightPadRoot, LightPadField } = await import("../src/components/light-pad/index.ts");
-const { SceneButton, SceneButtonRoot, SceneButtonStatus } = await import("../src/components/scene-button/index.ts");
+const { SceneButton, SceneButtonRoot, SceneButtonStatus, useSceneButton } = await import("../src/components/scene-button/index.ts");
 const { LightTile, LightTileRoot } = await import("../src/components/light-tile/index.ts");
 const { BlindControl, BlindControlRoot } = await import("../src/components/blind-control/index.ts");
-const { ClimateDial, ClimateDialRoot } = await import("../src/components/climate-dial/index.ts");
-const { DoorLock, DoorLockRoot } = await import("../src/components/door-lock/index.ts");
+const { ClimateDial, ClimateDialRoot, useClimateDial } = await import("../src/components/climate-dial/index.ts");
+const { DoorLock, DoorLockRoot, useDoorLock } = await import("../src/components/door-lock/index.ts");
 const { HomePlan, HomePlanRoot } = await import("../src/components/home-plan/index.ts");
 type LightValue = import("@rivetjs/cdk/light-tone").LightValue;
 
@@ -320,6 +321,96 @@ test("climate dial: at rest it is the day, a change wakes it, and it goes back w
   unmount();
 });
 
+test("climate dial: a plan that comes later finds the clock, and the ring becomes the day", async () => {
+  const plan = signal<{ at: number; value: number }[]>([]);
+  const { container, unmount } = render(() => <ClimateDial label="Room" hasVeil={false} room={21} value={21} plan={plan()} />);
+  const root = slot(container, "climate-dial")!;
+  await flush();
+  assert.equal(root.dataset.resting, undefined);
+  plan.set([
+    { at: 7, value: 21 },
+    { at: 23, value: 18 },
+  ]);
+  await flush();
+  assert.equal(root.dataset.resting, "true");
+  assert.equal(root.querySelectorAll("[data-now]").length, 1);
+  unmount();
+});
+
+test("climate dial: a layout of the app, with its own step, sign and words, also deep inside", async () => {
+  const target = signal(21);
+  const [ends, order]: [number[], string[]] = [[], []];
+  const lost = signal(false);
+  const isLocked = signal(false);
+  let root: HTMLElement | undefined;
+  const Deep = () => {
+    const climate = useClimateDial();
+    return <em data-t="deep">{`${climate.mode()} ${climate.format(climate.wanted())}`}</em>;
+  };
+  const { container, unmount } = render(() => (
+    <ClimateDial
+      ref={(element: HTMLElement) => (root = element)}
+      aria-label="Heat pump"
+      label="Room"
+      room={21}
+      value={target}
+      isDisabled={isLocked()}
+      isUnanswered={lost()}
+      formatDegrees={(value) => `${value.toFixed(1)}\u202f°C`}
+      onChangeEnd={(value) => ends.push(value)}
+      onRetry={() => order.push("retry")}
+    >
+      {(climate) => (
+        <>
+          <button data-t="boost" onClick={() => climate.step(2)}>
+            Boost
+          </button>
+          <button data-t="too-far" onClick={() => climate.set(99)}>
+            Sauna
+          </button>
+          <ClimateDial.Stepper aria-label="Steps">
+            <ClimateDial.Status>
+              <ClimateDial.StatusIcon>{(icon) => <b data-t="sign">{icon.mode()}</b>}</ClimateDial.StatusIcon>
+              <span data-t="own">{climate.status()}</span>
+            </ClimateDial.Status>
+            <ClimateDial.IncrementButton aria-label="Warmer" />
+          </ClimateDial.Stepper>
+          <ClimateDial.RetryButton onClick={() => order.push("app")}>Once more</ClimateDial.RetryButton>
+          <Deep />
+        </>
+      )}
+    </ClimateDial>
+  ));
+  const at = (name: string) => container.querySelector<HTMLElement>(`[data-t=${name}]`)!;
+  assert.equal(root, slot(container, "climate-dial"));
+  assert.equal(root!.getAttribute("aria-label"), "Heat pump");
+  assert.equal(slot(container, "radial-dial"), null);
+  assert.equal(at("deep").textContent, "hold 21.0\u202f°C");
+  press(at("boost"));
+  await flush();
+  assert.equal(target(), 22);
+  assert.deepEqual(ends, [22]);
+  assert.equal(at("sign").textContent, "heat");
+  assert.equal(at("own").textContent, "Warming up");
+  assert.equal(at("deep").textContent, "heat 22.0\u202f°C");
+  assert.equal(container.querySelector("[role=status]")!.textContent, "Warming up");
+  press(at("too-far"));
+  assert.equal(target(), 30);
+  assert.equal(slot(container, "climate-dial-retry"), null);
+  lost.set(true);
+  await flush();
+  assert.equal(container.querySelectorAll("[role=status]").length, 1);
+  assert.equal(container.querySelector("[role=status]")!.textContent, "No answer");
+  press(slot(container, "climate-dial-retry"));
+  assert.deepEqual(order, ["app", "retry"]);
+  isLocked.set(true);
+  await flush();
+  press(at("boost"));
+  assert.equal(target(), 30);
+  assert.equal((slot(container, "climate-dial-retry") as HTMLButtonElement).disabled, true);
+  unmount();
+});
+
 test("blind control: buttons and keys ask, and say it once; the slats have their own keys", async () => {
   const [open, tilt] = [signal(0.4), signal(0.25)];
   const [ends, turns]: number[][] = [[], []];
@@ -399,5 +490,284 @@ test("door lock: one press asks for another, the door opens when the lock says s
   await later(1100);
   assert.deepEqual(asks, [false, true]);
   assert.equal(root.dataset.state, "locking");
+  unmount();
+});
+
+test("blind control: the buttons speak the language of the labels, also when it changes", async () => {
+  const labels = signal({ open: "Offen", half: "Halb", closed: "Zu" });
+  const { container, unmount } = render(() => <BlindControl label="Blind" labels={labels()} />);
+  const names = () => [...container.querySelectorAll("[data-slot=blind-control-stop]")].map((one) => one.textContent);
+  assert.deepEqual(names(), ["Offen", "Halb", "Zu"]);
+  labels.set({ open: "Ouvert", half: "Moitié", closed: "Fermé" });
+  await flush();
+  assert.deepEqual(names(), ["Ouvert", "Moitié", "Fermé"]);
+  unmount();
+});
+
+test("door lock: disabled it names only how the door is, or the reason of the app", async () => {
+  const isOff = signal(true);
+  const { container, unmount } = render(() => (
+    <>
+      <DoorLock label="Door" isDisabled={isOff()} />
+      <DoorLock label="Cellar" isDisabled={isOff()} defaultValue={false} labels={{ disabled: "No key for this door" }} />
+    </>
+  ));
+  const [door, cellar] = [...container.querySelectorAll<HTMLElement>("[data-slot=door-lock]")];
+  const name = (root: HTMLElement) => slot(root, "door-lock-button")!.getAttribute("aria-label");
+  const hint = (root: HTMLElement) => slot(root, "door-lock-hint")!.querySelector("[data-words]")!.getAttribute("data-words");
+  assert.equal(name(door!), "Door: Locked");
+  assert.equal(hint(door!), "");
+  assert.equal(name(cellar!), "Cellar: Unlocked");
+  assert.equal(hint(cellar!), "No key for this door");
+  isOff.set(false);
+  await flush();
+  assert.equal(name(door!), "Door: Hold to unlock");
+  assert.equal(hint(cellar!), "Tap to lock");
+  unmount();
+});
+
+test("door lock: a garage with a sign and lines of the app; the button may come and go", async () => {
+  const locked = signal(false);
+  const [isOff, hasButton, lost] = [signal(false), signal(true), signal(false)];
+  const log: unknown[] = [];
+  let root: HTMLElement | undefined;
+  const Deep = () => {
+    const door = useDoorLock();
+    return <em data-t="deep">{`${door.face()} ${door.seconds()} ${door.status()}`}</em>;
+  };
+  const { container, unmount } = render(() => (
+    <DoorLock
+      ref={(element: HTMLElement) => (root = element)}
+      label="Garage"
+      value={locked}
+      isDisabled={isOff()}
+      isUnanswered={lost()}
+      relockAfter={1}
+      onRetry={() => log.push("retry")}
+      onChange={(next) => log.push(next)}
+    >
+      {(door) => (
+        <>
+          <Deep />
+          {hasButton() ? (
+            <DoorLock.Button aria-describedby="why" onClick={(event) => (log.push("app"), lost() && event.preventDefault())}>
+              <DoorLock.Glyph>{(glyph) => <b data-t="sign">{glyph.face()}</b>}</DoorLock.Glyph>
+            </DoorLock.Button>
+          ) : null}
+          <button data-t="shut" onClick={() => door.lock()}>
+            Shut
+          </button>
+          <DoorLock.RetryButton>Again</DoorLock.RetryButton>
+        </>
+      )}
+    </DoorLock>
+  ));
+  const at = (name: string) => container.querySelector<HTMLElement>(`[data-t=${name}]`)!;
+  assert.equal(root, slot(container, "door-lock"));
+  assert.equal(at("sign").textContent, "unlocked");
+  assert.equal(slot(container, "door-lock-text"), null);
+  assert.equal(container.querySelectorAll("[role=status]").length, 1);
+  press(at("shut"));
+  assert.equal(locked(), true);
+  await flush();
+  assert.equal(at("sign").textContent, "locked");
+  press(at("shut"));
+  assert.deepEqual(log.splice(0), [true]);
+  // Without its button the time still runs, and a new one works.
+  hasButton.set(false);
+  locked.set(false);
+  await flush();
+  assert.match(at("deep").textContent!, /^unlocked 1/);
+  await later(1100);
+  assert.deepEqual(log.splice(0), [true]);
+  assert.equal(locked(), true);
+  hasButton.set(true);
+  await flush();
+  press(slot(container, "door-lock-button"));
+  press(slot(container, "door-lock-button"));
+  assert.deepEqual(log.splice(0), ["app", "app", false]);
+  lost.set(true);
+  await flush();
+  press(slot(container, "door-lock-button"));
+  assert.deepEqual(log.splice(0), ["app"]);
+  press(slot(container, "door-lock-retry"));
+  assert.deepEqual(log.splice(0), ["retry"]);
+  isOff.set(true);
+  await flush();
+  press(at("shut"));
+  press(slot(container, "door-lock-retry"));
+  assert.deepEqual(log, []);
+  assert.equal(locked(), false);
+  unmount();
+});
+
+test("scene button: a dot for every device there is now, and an icon that is made once", async () => {
+  const steps = signal<SceneStepState[]>(["done", "asked"]);
+  let made = 0;
+  const icon = () => {
+    made++;
+    return <svg />;
+  };
+  const { container, unmount } = render(() => (
+    <SceneButton icon={icon()} steps={steps()}>
+      Leave
+    </SceneButton>
+  ));
+  const dots = () => [...container.querySelectorAll("i")];
+  const [first] = dots();
+  steps.set(["done", "done", "rest"]);
+  await flush();
+  assert.deepEqual(
+    dots().map((dot) => dot.dataset.state),
+    ["done", "done", "rest"],
+  );
+  assert.ok(dots()[0] === first);
+  steps.set(["rest"]);
+  await flush();
+  assert.equal(dots().length, 1);
+  assert.equal(made, 1);
+  unmount();
+});
+
+test("scene button: own pieces in the button, an own line below it, and another try from it", async () => {
+  vi.useFakeTimers();
+  try {
+    let isDown = true;
+    const [lamp, blind] = [
+      createDevice({ value: 0, send: async () => {} }),
+      createDevice({ value: 1, send: () => (isDown ? Promise.reject(new Error("Down")) : Promise.resolve()) }),
+    ];
+    const set = createScenes({ night: { name: "Good night", steps: [sceneStep("Lamp", lamp, 1), sceneStep("Blind", blind, 0)] } });
+    const Deep = () => {
+      const scene = useSceneButton();
+      return <em data-t="deep">{`${scene.done()} of ${scene.steps().length}`}</em>;
+    };
+    const { container, unmount } = render(() => (
+      <>
+        <SceneButton scene={set.scenes.night} icon={<svg />}>
+          {(scene) => (
+            <>
+              <SceneButton.Label class="mine" />
+              <Deep />
+              <b data-t="on">{scene.isOn() ? "on" : "off"}</b>
+            </>
+          )}
+        </SceneButton>
+        <SceneButton.Status scenes={set} labels={{ retry: "Again" }}>
+          {(status) => (
+            <>
+              <b data-t="line">{status.text() || "All well"}</b>
+              <SceneButton.RetryButton />
+            </>
+          )}
+        </SceneButton.Status>
+      </>
+    ));
+    const at = (name: string) => container.querySelector<HTMLElement>(`[data-t=${name}]`)!.textContent;
+    const button = slot(container, "scene-button")!;
+    assert.equal(slot(container, "scene-button-label")!.textContent, "Good night");
+    assert.equal(slot(container, "scene-button-icon"), null);
+    assert.equal(slot(container, "scene-button-dots"), null);
+    assert.equal(at("line"), "All well");
+    press(button);
+    await vi.advanceTimersByTimeAsync(400);
+    assert.equal(at("on"), "on");
+    assert.equal(at("deep"), "1 of 2");
+    assert.equal(at("line"), "Blind didn’t answer");
+    assert.match(container.querySelector("[role=status]")!.textContent!, /Blind didn’t answer/);
+    isDown = false;
+    assert.equal(slot(container, "scene-button-retry")!.textContent, "Again");
+    press(slot(container, "scene-button-retry"));
+    await vi.advanceTimersByTimeAsync(400);
+    assert.equal(at("deep"), "2 of 2");
+    assert.equal(slot(container, "scene-button-retry"), null);
+    unmount();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("blind control: a window that is taken away and drawn again shows the blind of now and can be pulled", async () => {
+  const isShown = signal(true);
+  const open = signal(1);
+  const tilt = signal(0);
+  const { container, unmount } = render(() => (
+    <BlindControl.Root label="Bedroom blind" tilt={tilt} value={open}>
+      {isShown() ? <BlindControl.Scene /> : null}
+    </BlindControl.Root>
+  ));
+  const pull = (by: number) => {
+    const rail = container.querySelector<HTMLElement>("[data-blind-rail]")!;
+    const send = (type: string, y: number) =>
+      rail.dispatchEvent(
+        new (page.PointerEvent as typeof PointerEvent)(type, { bubbles: true, pointerId: 1, pointerType: "touch", isPrimary: true, clientX: 0, clientY: y }),
+      );
+    send("pointerdown", 0);
+    send("pointermove", by / 2);
+    send("pointermove", by);
+    send("pointerup", by);
+  };
+  pull(60);
+  await flush();
+  const before = open();
+  assert.ok(before < 1, `the first window: ${before}`);
+  tilt.set(0.75);
+  open.set(0.5);
+  await flush();
+  isShown.set(false);
+  await flush();
+  isShown.set(true);
+  await flush();
+  const { style } = container.querySelector<HTMLElement>("[data-slot=blind-control-scene]")!;
+  assert.equal(style.getPropertyValue("--blind-control-open"), "0.5000");
+  assert.equal(style.getPropertyValue("--blind-control-tilt"), "0.7500");
+  pull(60);
+  await flush();
+  assert.ok(open() < 0.5, `the second window: ${open()}`);
+  unmount();
+});
+
+test("scene button: a second press on its way asks nobody again, the app hears of it", async () => {
+  vi.useFakeTimers();
+  try {
+    let asked = 0;
+    let heard = 0;
+    const lamp = createDevice({ value: 0, send: () => (asked++, new Promise<void>((resolve) => setTimeout(resolve, 300))) });
+    const set = createScenes({ movie: { name: "Movie night", steps: [sceneStep("Lamp", lamp, 0.3)] } });
+    const { container, unmount } = render(() => (
+      <SceneButton.Group aria-label="Scenes">
+        <SceneButton scene={set.scenes.movie} onPress={() => heard++} />
+      </SceneButton.Group>
+    ));
+    assert.equal(container.querySelector("[role=group]")!.getAttribute("data-slot"), "scene-button-group");
+    const button = slot(container, "scene-button")!;
+    press(button);
+    await vi.advanceTimersByTimeAsync(100);
+    press(button);
+    await vi.advanceTimersByTimeAsync(600);
+    assert.deepEqual([asked, heard], [1, 2]);
+    unmount();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("scene button: disabled and on without an icon, its dots are hidden from screen readers", () => {
+  const { container, unmount } = render(() => (
+    <SceneButton isOn isDisabled steps={["done", "unanswered"]} class="mine">
+      Leave
+    </SceneButton>
+  ));
+  const button = slot(container, "scene-button")!;
+  assert.equal(button.getAttribute("aria-pressed"), "true");
+  assert.ok(button.hasAttribute("disabled"));
+  assert.match(button.className, /scene-button.* mine/);
+  assert.equal(slot(container, "scene-button-icon"), null);
+  assert.equal(slot(container, "scene-button-label")!.textContent, "Leave");
+  assert.equal(slot(container, "scene-button-dots")!.getAttribute("aria-hidden"), "true");
+  assert.deepEqual(
+    [...button.querySelectorAll("i")].map((dot) => dot.getAttribute("data-state")),
+    ["done", "unanswered"],
+  );
   unmount();
 });

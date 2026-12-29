@@ -1,24 +1,21 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): token input for `PromptInput` (mentions / commands / tags), feature set
-// inspired by the "Token Input" section of commercial UI kits' public PromptInput docs, independent implementation (see
-// `prompt-input-tokens.tsx`). Own subpath, not on the `PromptInput` compound: a composer without tokens ships none of
-// this code (zero-cost: a compound static, or a re-export from the `prompt-input` barrel, puts it in that chunk).
-export {
-  usePromptInputTokens,
-  PromptInputTokenInput,
-  PromptInputTokens,
-  PromptInputTokenSuggestions,
-  PromptInputTokenSuggestion,
-  PromptInputToken,
-} from "./prompt-input-tokens.tsx";
+// A subpath of its own, not a part of the `PromptInput` compound: a composer without tokens ships none of this code.
 export type {
-  PromptInputTokensOptions,
-  PromptInputTokensState,
-  PromptInputTokensProps,
-  PromptInputTokenInputProps,
-  PromptInputTokenSuggestionsProps,
+  PromptSegment,
+  PromptTextSegment,
+  PromptTokenSegment,
+  PromptTokenValue,
+} from "@rivetjs/cdk/chat";
+export { PromptInputTokens } from "./context.tsx";
+export type { PromptInputTokensProps } from "./context.tsx";
+export { PromptInputTokenSuggestion, PromptInputTokenSuggestions } from "./suggestions.tsx";
+export type {
   PromptInputTokenSuggestionProps,
-  PromptInputTokenProps,
-  PromptTokenAnchor,
+  PromptInputTokenSuggestionsProps,
   PromptTokenPlacement,
-} from "./prompt-input-tokens.tsx";
-export type { PromptSegment, PromptTextSegment, PromptTokenSegment, PromptTokenValue } from "@rivetjs/cdk/chat";
+} from "./suggestions.tsx";
+export { PromptInputTokenInput } from "./token-input.tsx";
+export type { PromptInputTokenInputProps } from "./token-input.tsx";
+export { PromptInputToken } from "./token.tsx";
+export type { PromptInputTokenProps } from "./token.tsx";
+export type { PromptInputTokensOptions, PromptInputTokensState, PromptTokenAnchor } from "./types.ts";
+export { usePromptInputTokens } from "./use-tokens.ts";

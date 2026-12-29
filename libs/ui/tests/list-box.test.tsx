@@ -205,3 +205,50 @@ test("list-box: virtualized 10k window, keyboard scrolling, selection and typeah
     r.unmount();
   }
 });
+
+test("list-box: a function draws the mark, a live look changes the class in place", async () => {
+  const { signal } = await import("@rivetjs/reactivity");
+  const look = signal<"default" | "danger">("default");
+  const r = render(() => (
+    <ListBox aria-label="Users" selectionMode="multiple">
+      <ListBox.Item id="bob" textValue="Bob" variant={look()}>
+        Bob
+        <ListBox.ItemIndicator>{({ isSelected }) => <b>{isSelected() ? "yes" : "no"}</b>}</ListBox.ItemIndicator>
+      </ListBox.Item>
+    </ListBox>
+  ));
+  const [bob] = options(r.container);
+  const mark = () => bob!.querySelector("[data-slot=list-box-item-indicator]")!;
+  assert.equal(mark().textContent, "no");
+  press(bob!);
+  await flush();
+  assert.equal(mark().textContent, "yes");
+  look.set("danger");
+  await flush();
+  assert.ok(options(r.container)[0] === bob);
+  assert.match(bob!.className, /list-box-item--danger/);
+  r.unmount();
+});
+
+test("list-box: an icon of the app stands in the mark in place of the check, a disabled option cannot be chosen", async () => {
+  const r = render(() => (
+    <ListBox aria-label="Users" selectionMode="multiple" disabledKeys={["bob"]}>
+      <ListBox.Item id="bob" textValue="Bob">
+        Bob
+        <ListBox.ItemIndicator class="mine">
+          <i id="own" />
+        </ListBox.ItemIndicator>
+      </ListBox.Item>
+    </ListBox>
+  ));
+  const [bob] = options(r.container);
+  const mark = bob!.querySelector("[data-slot=list-box-item-indicator]")!;
+  assert.match(mark.className, /list-box-item__indicator mine/);
+  assert.ok(mark.querySelector("#own"));
+  assert.equal(mark.querySelector("svg"), null);
+  press(bob!);
+  await flush();
+  assert.equal(bob!.getAttribute("aria-disabled"), "true");
+  assert.equal(mark.getAttribute("data-visible"), null);
+  r.unmount();
+});

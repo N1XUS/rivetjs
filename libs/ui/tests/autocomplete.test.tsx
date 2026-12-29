@@ -175,7 +175,7 @@ test("autocomplete: index exports", () => {
   assert.equal(Autocomplete.Filter, A.AutocompleteFilter);
   assert.equal(Autocomplete.ClearButton, A.AutocompleteClearButton);
   assert.equal(Autocomplete.Item, A.AutocompleteItem);
-  assert.equal(A.autocompleteVariants().base(), "autocomplete autocomplete--primary");
+  assert.equal(A.autocompleteVariants().base(), "autocomplete");
 });
 
 test("autocomplete (upstream): exposes data-slots and BEM block", async () => {
@@ -227,6 +227,21 @@ test("autocomplete (upstream): exposes ClearButton and calls onClear", async () 
   assert.equal(listbox(), null);
   assert.equal(clearButton().getAttribute("data-empty"), "true");
   assert.equal(clearButton().getAttribute("aria-hidden"), "true");
+});
+
+test("autocomplete: a mark of the app replaces the cross of the clear button", async () => {
+  await mount(() => (
+    <Autocomplete aria-label="Pet" defaultValue="cat">
+      <Autocomplete.Trigger>
+        <Autocomplete.Value />
+        <Autocomplete.ClearButton>
+          <b>Clear</b>
+        </Autocomplete.ClearButton>
+      </Autocomplete.Trigger>
+    </Autocomplete>
+  ));
+  assert.equal(clearButton().textContent, "Clear");
+  assert.equal(q('[data-slot="autocomplete-clear-button-icon"]'), null);
 });
 
 test("autocomplete (upstream): supports disabled state", async () => {
@@ -355,4 +370,109 @@ test("autocomplete (Rivet): items + render function, default filter (case- and a
   await flush();
   assert.equal(value(), "zurich");
   r.unmount();
+});
+
+const searchField = () => q("input[type=search]") as HTMLInputElement;
+const keyOn = async (el: Element, name: string) => {
+  const KE = (window as unknown as { KeyboardEvent: typeof KeyboardEvent }).KeyboardEvent;
+  el.dispatchEvent(new KE("keydown", { key: name, bubbles: true, cancelable: true }));
+  el.dispatchEvent(new KE("keyup", { key: name, bubbles: true, cancelable: true }));
+  await flush();
+};
+
+test("autocomplete: arrows walk through the options while the focus stays in the search field, Enter chooses, Escape changes nothing", async () => {
+  // Node defines CustomEvent too; the marked option is told with one, and it must belong to happy-dom.
+  globalThis.CustomEvent = window.CustomEvent as unknown as typeof CustomEvent;
+  const changes: unknown[] = [];
+  await mount(() => <AutocompleteExample onChange={(k) => changes.push(k)} />);
+  press(q('[data-slot="autocomplete-value"]')!);
+  await flush();
+  const field = searchField();
+  field.focus();
+  const active = () => document.getElementById(field.getAttribute("aria-activedescendant") ?? "")?.textContent?.trim();
+  await keyOn(field, "ArrowDown");
+  const first = active();
+  assert.ok(first, "an option is marked");
+  await keyOn(field, "ArrowDown");
+  assert.notEqual(active(), first);
+  await keyOn(field, "ArrowUp");
+  assert.equal(active(), first);
+  assert.equal(document.activeElement, field);
+  await keyOn(field, "Enter");
+  assert.equal(changes.length, 1);
+  assert.equal(listbox(), null);
+  press(q('[data-slot="autocomplete-value"]')!);
+  await flush();
+  await keyOn(searchField(), "Escape");
+  assert.equal(listbox(), null);
+  assert.equal(changes.length, 1);
+});
+
+test("autocomplete: options in sections are filtered, a list without a match says so, and all come back", async () => {
+  const { Header } = await import("../src/components/header/index.ts");
+  await mount(() => (
+    <Autocomplete data-testid="autocomplete" placeholder="Pick">
+      <Label>Food</Label>
+      <Autocomplete.Trigger>
+        <Autocomplete.Value />
+        <Autocomplete.Indicator />
+      </Autocomplete.Trigger>
+      <Autocomplete.Popover>
+        <Autocomplete.Filter filter={(text, input) => contains(text, input)}>
+          <SearchField autoFocus aria-label="Search" />
+          <ListBox renderEmptyState={() => <p data-testid="none">Nothing found</p>}>
+            <ListBox.Section>
+              <Header>Fruit</Header>
+              <Autocomplete.Item id="apple">Apple</Autocomplete.Item>
+            </ListBox.Section>
+            <ListBox.Section>
+              <Header>Roots</Header>
+              <Autocomplete.Item id="beet">Beet</Autocomplete.Item>
+            </ListBox.Section>
+          </ListBox>
+        </Autocomplete.Filter>
+      </Autocomplete.Popover>
+    </Autocomplete>
+  ));
+  press(q('[data-slot="autocomplete-value"]')!);
+  await flush();
+  const names = () => options().map((o) => o.textContent!.trim());
+  assert.deepEqual(names(), ["Apple", "Beet"]);
+  typeInto(searchField(), "b");
+  await flush();
+  assert.deepEqual(names(), ["Beet"]);
+  typeInto(searchField(), "xx");
+  await flush();
+  assert.ok(q("[data-testid=none]"));
+  const field = searchField();
+  field.value = "";
+  field.dispatchEvent(new (window as unknown as { InputEvent: typeof InputEvent }).InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
+  await flush();
+  assert.deepEqual(names(), ["Apple", "Beet"]);
+});
+
+test("autocomplete: a click of the app on the trigger comes first, a press on the clear button does not reach it", async () => {
+  const order: string[] = [];
+  await mount(() => (
+    <Autocomplete data-testid="autocomplete" aria-label="Animal" defaultValue="cat" onClear={() => order.push("cleared")}>
+      <Autocomplete.Trigger onClick={() => order.push(listbox() ? "open" : "closed")}>
+        <Autocomplete.Value />
+        <Autocomplete.ClearButton onClick={() => order.push("button")} />
+        <Autocomplete.Indicator />
+      </Autocomplete.Trigger>
+      <Autocomplete.Popover>
+        <ListBox>
+          <Autocomplete.Item id="cat">Cat</Autocomplete.Item>
+        </ListBox>
+      </Autocomplete.Popover>
+    </Autocomplete>
+  ));
+  press(clearButton());
+  await flush();
+  assert.deepEqual(order, ["cleared", "button"]);
+  assert.equal(listbox(), null);
+  press(q('[data-slot="autocomplete-value"]')!);
+  await flush();
+  assert.deepEqual(order, ["cleared", "button", "closed"]);
+  assert.ok(listbox());
 });

@@ -1,8 +1,8 @@
 /* -------------------------------------------------------------------------------------------------
  * LayeredCard Component Styles
  * Block: layered-card
- * Elements: __view > __stop, __top > __bar, __back, __card > __skin, __indicator > __ring, __title > __trigger > __handle, __label,
- *   __arrow; __close, __refresh, __status
+ * Elements: __view > __stop, __top > __bar, __back, __card > __skin, __indicator > __ring, __title > (__heading >) __trigger > __handle,
+ *   __label, __arrow; __close, __refresh, __status
  * State on the block: [data-position], [data-away], [data-settling], [data-moving], [data-front], [data-full], [data-armed],
  *   [data-refreshing]
  * Variables: --layered-card-peek (shows at rest), --layered-card-bar-height, --layered-card-background, --layered-card-radius;
@@ -171,6 +171,23 @@
   }
 }
 
+/* The words are the button, and parts of the app stand beside it. The handle stays in the middle of the card. */
+.layered-card__title[data-row] {
+  @apply flex items-center pe-4;
+
+  & > :not(.layered-card__heading) {
+    @apply mt-3 shrink-0;
+  }
+
+  & .layered-card__trigger {
+    @apply static pe-3;
+  }
+}
+
+.layered-card__heading {
+  @apply m-0 min-w-0 flex-1;
+}
+
 .layered-card__trigger {
   @apply relative flex w-full cursor-pointer items-center justify-between gap-3 px-6 pt-6 pb-3 text-start text-lg font-semibold tracking-tight outline-none;
 
@@ -307,6 +324,14 @@
   .layered-card:is([data-front], [data-position="back"]) & {
     visibility: visible;
   }
+}
+
+/* In the bar it is there whenever the bar is. */
+.layered-card__bar .layered-card__close {
+  @apply static -me-3 opacity-100;
+
+  visibility: inherit;
+  scale: 1;
 }
 
 /* For the keyboard and screen readers. In sight as soon as the keyboard is on it. */

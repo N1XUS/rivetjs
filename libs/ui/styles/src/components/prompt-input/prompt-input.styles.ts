@@ -1,5 +1,5 @@
-// Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no message composer). Feature set inspired by
-// public docs of commercial UI kits; independent styles.
+// Slots of `PromptInput`.
+import "../../../out/button.css";
 import "../../../out/prompt-input.css";
 import type {VariantProps} from "tailwind-variants";
 
@@ -8,6 +8,7 @@ import {tv} from "../../utils/tv.ts";
 export const promptInputVariants = tv({
   slots: {
     action: "prompt-input__action",
+    attachmentList: "prompt-input__attachment-list",
     attachments: "prompt-input__attachments",
     base: "prompt-input",
     content: "prompt-input__content",

@@ -1,21 +1,27 @@
-// AgentPlan: the steps an agent works through.
-import { AgentPlanContent, AgentPlanHeader, AgentPlanItem, AgentPlanList, AgentPlanProgress, AgentPlanRoot } from "./agent-plan.tsx";
-import type { AgentPlanContentProps, AgentPlanHeaderProps, AgentPlanItemProps, AgentPlanListProps, AgentPlanRootProps } from "./agent-plan.tsx";
+import { AgentPlanCount, AgentPlanHeader, AgentPlanIndicator, AgentPlanTitle } from "./header.tsx";
+import type { AgentPlanHeaderProps } from "./header.tsx";
+import { AgentPlanContent, AgentPlanItem, AgentPlanList } from "./list.tsx";
+import type { AgentPlanContentProps, AgentPlanItemProps, AgentPlanListProps } from "./list.tsx";
+import { AgentPlanProgress } from "./progress.tsx";
+import { AgentPlanPreset, AgentPlanRoot } from "./root.tsx";
+import type { AgentPlanProps, AgentPlanRootProps } from "./root.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
-export const AgentPlan = Object.assign(AgentPlanRoot, {
+/** The whole plan from `steps`. `AgentPlan.Root` is the empty one: compose the parts inside it for your own layout. */
+export const AgentPlan = Object.assign(AgentPlanPreset, {
   Root: AgentPlanRoot,
   Header: AgentPlanHeader,
+  Title: AgentPlanTitle,
+  Count: AgentPlanCount,
+  Indicator: AgentPlanIndicator,
   Progress: AgentPlanProgress,
   Content: AgentPlanContent,
   List: AgentPlanList,
   Item: AgentPlanItem,
 });
 
+/** The props of the parts by name, such as `AgentPlan["ItemProps"]`. */
 export type AgentPlan = {
-  Props: AgentPlanRootProps;
+  Props: AgentPlanProps;
   RootProps: AgentPlanRootProps;
   HeaderProps: AgentPlanHeaderProps;
   ContentProps: AgentPlanContentProps;
@@ -23,25 +29,13 @@ export type AgentPlan = {
   ItemProps: AgentPlanItemProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Components
- * -----------------------------------------------------------------------------------------------*/
-export { AgentPlanRoot, AgentPlanHeader, AgentPlanProgress, AgentPlanContent, AgentPlanList, AgentPlanItem, agentPlanStatus } from "./agent-plan.tsx";
-export type {
-  AgentPlanStatus,
-  AgentPlanStep,
-  AgentPlanLabels,
-  AgentPlanRootProps,
-  AgentPlanRootProps as AgentPlanProps,
-  AgentPlanHeaderProps,
-  AgentPlanContentProps,
-  AgentPlanListProps,
-  AgentPlanItemProps,
-} from "./agent-plan.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { agentPlanVariants } from "../../../styles/src/components/agent-plan/index.ts";
-
 export type { AgentPlanVariants } from "../../../styles/src/components/agent-plan/index.ts";
+export { useAgentPlan } from "./context.ts";
+export * from "./header.tsx";
+export type { AgentPlanLabels } from "./labels.ts";
+export * from "./list.tsx";
+export * from "./progress.tsx";
+export * from "./root.tsx";
+export { agentPlanStatus } from "./status.ts";
+export type { AgentPlanStatus, AgentPlanStep } from "./types.ts";

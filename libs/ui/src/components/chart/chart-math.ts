@@ -1,12 +1,13 @@
-// Rivet-authored chart geometry (pure functions, no DOM): "nice" axis ticks and SVG paths in a 0…100 viewBox.
-// Monotone cubic interpolation = the Fritsch–Carlson method (1980): tangents limited so the curve never overshoots
-// between two points (no fake peaks / dips in the data).
-
+/** A place in a drawing of 100 by 100, counted from the top left. */
 export interface Point {
+  /** Distance from the left edge. */
   x: number;
+  /** Distance from the top edge. */
   y: number;
 }
 
+/** Sizes a step of an axis may have, times a power of ten. */
+const NICE_STEPS = [1, 2, 2.5, 5];
 const MAX_TICKS = 1000;
 
 /** Finite number from a datum value; `null` / `undefined` / `""` / non-numeric / infinite → `undefined` (a missing value). */
@@ -33,7 +34,7 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
   const raw = (max - min) / Math.max(1, count);
   const power = 10 ** Math.floor(Math.log10(raw));
   const unit = raw / power;
-  const step = (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 2.5 ? 2.5 : unit <= 5 ? 5 : 10) * power;
+  const step = (NICE_STEPS.find((nice) => unit <= nice) ?? 10) * power;
   const start = Math.floor(min / step) * step;
   const ticks: number[] = [];
   // Bounded: below float resolution (e.g. 1e17 … 1e17 + 16) `v + step === v` and the walk would never advance.
@@ -46,6 +47,7 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
   return ticks;
 }
 
+/** Writes a number for a path, with two decimals at most. */
 const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
 
 /** Straight segments through the points. */
@@ -53,7 +55,7 @@ export function linearPath(points: Point[]): string {
   return points.map((p, i) => `${i ? "L" : "M"}${fmt(p.x)} ${fmt(p.y)}`).join(" ");
 }
 
-/** Monotone cubic (Fritsch–Carlson) through points with increasing x. */
+/** Monotone cubic (Fritsch–Carlson, 1980) through points with increasing x. It never rises above the data or falls below it. */
 export function monotonePath(points: Point[]): string {
   const n = points.length;
   if (n < 3) return linearPath(points);
@@ -67,7 +69,11 @@ export function monotonePath(points: Point[]): string {
   for (let i = 1; i < n - 1; i++) {
     const a = slope[i - 1]!;
     const b = slope[i]!;
-    tangent.push(a * b <= 0 ? 0 : (3 * (dx[i - 1]! + dx[i]!)) / ((2 * dx[i]! + dx[i - 1]!) / a + (dx[i]! + 2 * dx[i - 1]!) / b));
+    tangent.push(
+      a * b <= 0
+        ? 0
+        : (3 * (dx[i - 1]! + dx[i]!)) / ((2 * dx[i]! + dx[i - 1]!) / a + (dx[i]! + 2 * dx[i - 1]!) / b),
+    );
   }
   tangent.push(slope[n - 2]!);
   let d = `M${fmt(points[0]!.x)} ${fmt(points[0]!.y)}`;

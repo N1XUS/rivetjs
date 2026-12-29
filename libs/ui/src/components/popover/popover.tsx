@@ -1,24 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/popover/popover.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components` → `@rivetjs/cdk` (`dialog` `DialogTrigger` / `Dialog`,
-//   `heading`, `popover`, `overlay-arrow`, `interactions/pressable`); `@heroui/styles` → vendored `styles/`.
-// - `PopoverContext` carries plain data `{ inPopover: true }` instead of the tv `slots` object (`popoverVariants` has no
-//   variants, so the slots are one module-level object): resumable token `rv-ui-popover`, default `{}` → parts outside a
-//   `Popover` get only the caller's `class` (= upstream `slots?.x`). `Popover.Content` does not re-provide it (upstream
-//   re-provides the same value: a no-op).
-// - `SurfaceContext` `{ variant: "default" }` is provided around the cdk `Popover` (its lazy children render inside it).
-// - `Popover.Arrow`: upstream's default inline `<svg><path d=…/></svg>` → a CSS-shaped tip (`span`, `clip-path`, `background:
-//   var(--overlay)`; icon rule: no hand-written SVG geometry) carrying the same `data-slot="popover-overlay-arrow"` (the vendored
-//   rotate-per-placement rules apply). Custom children are not cloned (Rivet JSX has no element clone): give the child
-//   `data-slot="popover-overlay-arrow"` yourself.
-// - `Popover.Trigger`: cdk `Pressable` takes a render-function child (no clone): the `dom.div` spreads its press / focus props.
-// - Live `class` → a render-prop function for the cdk part (the composed class is a local: it reaches the cdk part as a plain value); static `class` stays a string.
-// - Rivet (identity spec §4.2, T19): `Popover.Content` = cdk Popover + `Popover.Dialog` (the Dialog carries no own choice in
-//   the upstream demos); `title` renders a `Popover.Heading` first (the dialog's `aria-labelledby`); children may be a
-//   function of the dialog render props (`{ close }`). `dialog={false}` = the upstream part (no Dialog: write your own
-//   `Popover.Dialog` to style or label it). A `Popover.Dialog` inside a folded Content renders only its children (its
-//   own props are not applied: the Content already made the dialog); the scope is a plain context created in the same
-//   render as its readers (resume-safe).
 import { Dialog as DialogPrimitive, DialogTrigger as PopoverTriggerPrimitive } from "@rivetjs/cdk/dialog";
 import type { DialogProps as DialogPrimitiveProps, DialogTriggerProps } from "@rivetjs/cdk/dialog";
 import { Heading as HeadingPrimitive } from "@rivetjs/cdk/heading";
@@ -45,34 +25,37 @@ import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import { SurfaceContext } from "../surface/index.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Popover Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the popover tells its parts. Empty for parts that stand outside of a `Popover`. */
 type PopoverContext = {
-  /** Rivet: set by `Popover` (upstream: `slots`). */
+  /** Set inside of a `Popover`: parts outside of one take only the classes of the app. */
   inPopover?: boolean;
 };
 
+/** Connects the popover with the parts inside. */
 const PopoverContext = createContext<PopoverContext>({});
 
+/** The functions that give the class of each part. */
 type PopoverSlots = ReturnType<typeof popoverVariants>;
 let SLOTS: PopoverSlots | undefined;
-/** Upstream `use(PopoverContext).slots`: `popoverVariants()` inside a `Popover`, `undefined` outside. */
-const slotsOf = (context: PopoverContext): PopoverSlots | undefined => (context.inPopover ? (SLOTS ??= popoverVariants()) : undefined);
+/** The classes for a part, `undefined` outside of a `Popover`. */
+const slotsOf = (context: PopoverContext): PopoverSlots | undefined =>
+  context.inPopover ? (SLOTS ??= popoverVariants()) : undefined;
 
 const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
 const ROOT_CONTEXT: PopoverContext = { inPopover: true };
-/** Rivet: the dialog render props of a folded `Popover.Content` (an explicit `Popover.Dialog` inside renders only its children). */
+/**
+ * Set by a `Popover.Content` that has made the dialog, so that a `Popover.Dialog` inside does not make a
+ * second.
+ */
 const FoldedDialogContext = createContext<DialogRenderProps | null>(null);
 
-/* -------------------------------------------------------------------------------------------------
- * Popover Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the root, which holds what opens the panel and the panel itself. */
 type PopoverRootProps = DialogTriggerProps;
 
+/** A panel beside a button that opens it. The first child is the button, then follows a `Popover.Content`. */
 const PopoverRoot = (props: PopoverRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children"]);
-  // A function: Rivet JSX builds nodes eagerly, the trigger must be created inside the provider.
+  /** The popover itself, made inside of the provider so that its parts find the context. */
   const content = () => (
     <PopoverTriggerPrimitive data-slot="popover-root" {...rest}>
       {local.children}
@@ -86,31 +69,48 @@ const PopoverRoot = (props: PopoverRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Popover Content
- * -----------------------------------------------------------------------------------------------*/
-interface PopoverContentProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn">, PopoverVariants {
+/** Props of the panel, which also say on which side of the button it opens. */
+interface PopoverContentProps
+  extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn">, PopoverVariants {
   /**
-   * The panel comes out of its button and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * The panel comes out of its button and goes back into it. `false`: a short fade, as styles alone can do
+   * it. Read once.
    * @default true
    */
   isAnimated?: boolean;
-  /** Content; with the folded Dialog also a function of the dialog render props (`{ close }`). */
+  /**
+   * What stands in the panel, or a function that gets `close` and returns it. The function needs the dialog,
+   * so it does not work with `dialog={false}`.
+   */
   children?: Content | ((opts: DialogRenderProps) => Content);
-  /** Rivet: wrap the content in a `Popover.Dialog` (`false`: the cdk Popover only, write your own Dialog). @default true */
+  /**
+   * Whether the panel makes its dialog itself. `false` when you write a `Popover.Dialog` of your own, for a
+   * class or a name of its own.
+   * @default true
+   */
   dialog?: boolean;
-  /** Rivet: a `Popover.Heading` before the content (labels the dialog). */
+  /**
+   * A heading above the content, which also names the dialog for screen readers. Only while the panel makes
+   * its dialog.
+   */
   title?: Content;
 }
 
+/** The panel that opens beside the button. It closes on Escape and on a press outside. */
 const PopoverContent = (props: PopoverContentProps): JSX.Element => {
   portalTheme();
   const [local, rest] = splitLive(props, ["children", "class", "dialog", "isAnimated", "title"]);
   const context = useContext(PopoverContext);
-  const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.base()) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
+  /** Our class and the one of the app, which may depend on the state of the panel. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.base()) as
+      string | ((v: PopoverRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
+    : classOf();
   const children = local.children;
   const title = local.title;
+  /** What stands in the dialog that we make: the heading of `title`, then your children. */
   const body = (renderProps: DialogRenderProps): Content => (
     <Provider token={FoldedDialogContext} value={renderProps}>
       {title !== undefined && <PopoverHeading>{title}</PopoverHeading>}
@@ -118,7 +118,7 @@ const PopoverContent = (props: PopoverContentProps): JSX.Element => {
     </Provider>
   );
   const folded = local.dialog !== false;
-  // Built inside the cdk Popover (its overlay / dialog contexts); an own Dialog (`dialog={false}`) is never folded away.
+  /** What stands in the panel: the dialog that we make, or your children as they are. */
   const inner = (): Content =>
     folded ? (
       <DialogPart>{body}</DialogPart>
@@ -128,6 +128,7 @@ const PopoverContent = (props: PopoverContentProps): JSX.Element => {
       </Provider>
     );
   const motion = local.isAnimated === false ? undefined : attachPanelMotion;
+  /** The panel itself, made inside of the provider so that its parts find the context. */
   const content = () => (
     <PopoverPrimitive {...rest} class={cls as never} motion={motion}>
       {inner()}
@@ -141,14 +142,16 @@ const PopoverContent = (props: PopoverContentProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Popover Arrow
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the arrow that points from the panel to its button. */
 type PopoverArrowProps = Omit<OverlayArrowProps, "children"> & {
+  /**
+   * A tip of yours in place of ours. Give it `data-slot="popover-overlay-arrow"`, so that it turns with the
+   * side.
+   */
   children?: Content;
 };
 
-/** The default tip: 12×12 box, triangle in the upper 8px (upstream svg viewBox), filled with the overlay colour. */
+/** Our tip: a triangle of 12 by 8 px in the color of the panel. */
 const ARROW_STYLE = {
   display: "block",
   width: "12px",
@@ -157,9 +160,16 @@ const ARROW_STYLE = {
   "clip-path": "polygon(0 0, 100% 0, 50% 66.667%)",
 };
 
+/** The arrow that points from the panel to its button, on whichever side the panel opens. */
 const PopoverArrow = (props: PopoverArrowProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
-  const arrow = () => (local.children !== undefined ? local.children : <span aria-hidden="true" data-slot="popover-overlay-arrow" style={ARROW_STYLE} />);
+  /** The tip of the app, or ours when there is none. */
+  const arrow = () =>
+    local.children !== undefined ? (
+      local.children
+    ) : (
+      <span aria-hidden="true" data-slot="popover-overlay-arrow" style={ARROW_STYLE} />
+    );
 
   return (
     <OverlayArrow data-slot="popover-overlay-arrow-group" {...rest} class={local.class}>
@@ -168,22 +178,28 @@ const PopoverArrow = (props: PopoverArrowProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Popover Dialog
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the dialog inside the panel. */
 type PopoverDialogProps = Omit<DialogPrimitiveProps, "children" | "class"> & {
+  /** What stands in the dialog, or a function that gets `close` and returns it. */
   children: DialogPrimitiveProps["children"];
+  /** Added to our classes, and wins over them. */
   class?: string;
 };
 
+/**
+ * The dialog inside the panel, for a `Popover.Content` with `dialog={false}`. In another one it draws only
+ * its children, without its class and attributes.
+ */
 const PopoverDialog = (props: PopoverDialogProps): JSX.Element => {
   const folded = useContext(FoldedDialogContext);
   return folded ? (renderSlot(props.children, folded) as JSX.Element) : <DialogPart {...props} />;
 };
 
+/** The dialog itself, both for a `Popover.Dialog` of yours and for the one that the panel makes. */
 const DialogPart = (props: PopoverDialogProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(PopoverContext);
+  /** The class of the dialog, ours and the app's together. */
   const classOf = () => composeSlotClassName(slotsOf(context)?.dialog, local.class) ?? "";
   const cls = hasLiveProp(local, ["class"]) ? () => classOf() : classOf();
 
@@ -194,18 +210,25 @@ const DialogPart = (props: PopoverDialogProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Popover Trigger
- * -----------------------------------------------------------------------------------------------*/
-interface PopoverTriggerProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the element that opens the panel. */
+interface PopoverTriggerProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** What people press, such as an avatar or a card. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `PopoverTrigger` props for the default element (`div`). */
-type PopoverTriggerDivProps = PopoverTriggerProps & Omit<JSX.IntrinsicElements["div"], keyof PopoverTriggerProps>;
+/** Props of the trigger that is drawn as a `div`, the default. */
+type PopoverTriggerDivProps = PopoverTriggerProps &
+  Omit<JSX.IntrinsicElements["div"], keyof PopoverTriggerProps>;
 
-const PopoverTrigger = <E extends keyof JSX.IntrinsicElements = "div">(props: PopoverTriggerProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** Opens the panel from something that is no button, such as an avatar. Screen readers call it a button. */
+const PopoverTrigger = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: PopoverTriggerProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as PopoverTriggerDivProps, ["children", "class"]);
   const context = useContext(PopoverContext);
 
@@ -227,25 +250,33 @@ const PopoverTrigger = <E extends keyof JSX.IntrinsicElements = "div">(props: Po
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Popover Heading
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the heading, which also names the dialog for screen readers. */
 type PopoverHeadingProps = HeadingPrimitiveProps & {};
 
+/** The title of the panel, which also names the dialog for screen readers. */
 const PopoverHeading = (props: PopoverHeadingProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(PopoverContext);
 
   return (
-    <HeadingPrimitive slot="title" {...rest} class={composeSlotClassName(slotsOf(context)?.heading, local.class)}>
+    <HeadingPrimitive
+      slot="title"
+      {...rest}
+      class={composeSlotClassName(slotsOf(context)?.heading, local.class)}
+    >
       {local.children}
     </HeadingPrimitive>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { PopoverRoot, PopoverTrigger, PopoverDialog, PopoverArrow, PopoverContent, PopoverHeading };
 
-export type { PopoverRootProps, PopoverTriggerProps, PopoverTriggerDivProps, PopoverDialogProps, PopoverArrowProps, PopoverContentProps, PopoverHeadingProps };
+export type {
+  PopoverRootProps,
+  PopoverTriggerProps,
+  PopoverTriggerDivProps,
+  PopoverDialogProps,
+  PopoverArrowProps,
+  PopoverContentProps,
+  PopoverHeadingProps,
+};

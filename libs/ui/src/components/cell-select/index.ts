@@ -1,6 +1,12 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): settings-row select; feature set scoped from public docs of commercial UI kits,
-// independent implementation (see `cell-select.tsx`).
-import { CellSelectIndicator, CellSelectItem, CellSelectLabel, CellSelectPopover, CellSelectRoot, CellSelectTrigger, CellSelectValue } from "./cell-select.tsx";
+import {
+  CellSelectIndicator,
+  CellSelectItem,
+  CellSelectLabel,
+  CellSelectPopover,
+  CellSelectRoot,
+  CellSelectTrigger,
+  CellSelectValue,
+} from "./cell-select.tsx";
 import type {
   CellSelectIndicatorProps,
   CellSelectItemProps,
@@ -11,9 +17,7 @@ import type {
   CellSelectValueProps,
 } from "./cell-select.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A cell of a settings list that shows what is chosen and opens a list to choose from. */
 export const CellSelect = Object.assign(CellSelectRoot, {
   Root: CellSelectRoot,
   Trigger: CellSelectTrigger,
@@ -24,6 +28,7 @@ export const CellSelect = Object.assign(CellSelectRoot, {
   Item: CellSelectItem,
 });
 
+/** The props of all parts by name, such as `CellSelect["TriggerProps"]`. */
 export type CellSelect<M extends "single" | "multiple" = "single", T extends object = object> = {
   Props: CellSelectRootProps<M, T>;
   RootProps: CellSelectRootProps<M, T>;
@@ -35,9 +40,6 @@ export type CellSelect<M extends "single" | "multiple" = "single", T extends obj
   ItemProps: CellSelectItemProps<T>;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   CellSelectRoot,
   CellSelectTrigger,
@@ -60,9 +62,6 @@ export type {
   CellSelectValueRenderProps,
 } from "./cell-select.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { cellSelectVariants } from "../../../styles/src/components/cell-select/index.ts";
 
 export type { CellSelectVariants } from "../../../styles/src/components/cell-select/index.ts";

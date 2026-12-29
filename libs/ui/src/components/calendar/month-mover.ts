@@ -1,111 +1,103 @@
-// `motion` of a cdk calendar whose module comes on demand: until it is there the calendar works and stands still.
-//
-// It is asked for at the first pointer or key event in a calendar, not with the component's code: a built page runs that code when it is
-// idle, and a page nobody touches would pay for it, as would a panel for its opening. A mouse is over the calendar long before it presses, a
-// finger is down while the module comes.
-import type { AttachCalendarMotion, CalendarMotion, CalendarMotionOptions, MovingGrid } from "@rivetjs/cdk/calendar/motion";
+import type {
+  AttachCalendarMotion,
+  CalendarMotion,
+  CalendarMotionOptions,
+  MovingGrid,
+} from "@rivetjs/cdk/calendar/motion";
 
-type Attach = (state: Parameters<AttachCalendarMotion>[0], options: CalendarMotionOptions) => CalendarMotion;
+import { onDemand } from "./on-demand.ts";
+import type { OnDemand } from "./on-demand.ts";
 
-/** `click`: a screen reader may send nothing else. */
-const INPUTS = ["pointerover", "pointerdown", "keydown", "click"] as const;
-let input: Promise<void> | undefined;
-/** Somebody is at a calendar: from now on. */
-const firstInput = (): Promise<void> =>
-  (input ??= new Promise((resolve) => {
-    const look = ({ target }: Event): void => {
-      if (!(target instanceof Element && target.closest("[data-calendar-motion]"))) return;
-      for (const type of INPUTS) document.removeEventListener(type, look, true);
-      resolve();
-    };
-    for (const type of INPUTS) document.addEventListener(type, look, { capture: true, passive: true });
-  }));
+/** The function of a cdk module that moves the months of a calendar. */
+type Attach = (state: CalendarState, options: CalendarMotionOptions) => CalendarMotion;
 
-/** A module that is asked for by the first input. */
-export interface OnDemand<T> {
-  /** For a page that has such a calendar in its markup. A press that was there before this code waits for the module, and moves. */
-  wake(): Promise<unknown> | undefined;
-  /** There, without a promise around it. */
-  readonly it: T | undefined;
-  /** `undefined`: it does not arrive (offline, a deploy in between). The calendar works and stands still. */
-  ask(): Promise<T | undefined>;
+/** The state of a cdk calendar, as its motion gets it. */
+type CalendarState = Parameters<AttachCalendarMotion>[0];
+
+/** Moves months with a module that comes on demand. */
+interface MonthMover {
+  /** Asks for the module on a page that has a calendar in its markup. */
+  wake: OnDemand<Attach>["wake"];
+  /** Makes the `motion` of a cdk calendar. */
+  move: (options: CalendarMotionOptions) => AttachCalendarMotion;
 }
-export function onDemand<T>(load: () => Promise<T>): OnDemand<T> {
-  let it: T | undefined;
-  const ready = (): Promise<T | undefined> =>
-    load().then(
-      (loaded) => (it = loaded),
-      () => undefined,
-    );
-  const ask = (): Promise<T | undefined> => firstInput().then(ready);
-  return {
-    wake() {
-      // Not `navigator.userActivation`: a page that runs a script for a test counts as active there.
-      const events = performance.eventCounts;
-      if (events?.get("pointerdown") || events?.get("keydown")) return ready();
-      void ask();
-      return undefined;
-    },
-    get it() {
-      return it;
-    },
-    ask,
+
+/** `load` gives the function of the module that moves the months. Until it is there the calendar works and stands still. */
+export function monthMover(load: () => Promise<Attach>): MonthMover {
+  const attach = onDemand(load);
+  const mover: MonthMover = {
+    wake: attach.wake,
+    move: (options) => (state) =>
+      attach.loaded ? attach.loaded(state, options) : awaitedMotion(state, options, attach.ask),
   };
+  return mover;
 }
 
-/** `load` gives the function of the module that moves the months. */
-export function monthMover(load: () => Promise<Attach>): { wake: OnDemand<Attach>["wake"]; move(options: CalendarMotionOptions): AttachCalendarMotion } {
-  const module = onDemand(load);
-  const move =
-    (options: CalendarMotionOptions): AttachCalendarMotion =>
-    (state) => {
-      if (module.it) return module.it(state, options);
-      const grids: { source: MovingGrid; key?: string; ask?: ReturnType<CalendarMotion["grid"]> }[] = [];
-      let motion: CalendarMotion | undefined;
-      let isGone = false;
-      let isStill = false;
-      let isAsked = false;
-      // Switched off: not loaded, until it is switched on and a month changes.
-      const start = (): void => {
-        if (isAsked || options.isDisabled) return;
-        isAsked = true;
-        void module.ask().then((attach) => {
-          if (isGone || !attach) return;
-          motion = attach(state, options);
-          if (isStill) motion.still(true);
-          for (const grid of grids) {
-            grid.ask = motion.grid(grid.source);
-            // The rows that are there.
-            if (grid.key !== undefined) grid.ask(grid.key);
-          }
-        });
+/** A grid that was there before the module. */
+interface AwaitedGrid {
+  /** The grid as the calendar described it. */
+  source: MovingGrid;
+  /** The first date it shows, as a key. Missing until its rows were drawn. */
+  key?: string;
+  /** Asks the motion for the rows of a key. Missing until the module is there. */
+  rowsFor?: ReturnType<CalendarMotion["grid"]>;
+}
+
+/** Stands in for a motion whose module is on its way: remembers what it is told and passes it on when the module is there. */
+function awaitedMotion(
+  state: CalendarState,
+  options: CalendarMotionOptions,
+  ask: OnDemand<Attach>["ask"],
+): CalendarMotion {
+  const grids: AwaitedGrid[] = [];
+  let motion: CalendarMotion | undefined;
+  let isAsked = false;
+  let isStill = false;
+  let isGone = false;
+
+  /** Hands everything over to the module that has come. */
+  const takeOver = (attach: Attach | undefined): void => {
+    if (isGone || !attach) return;
+    motion = attach(state, options);
+    if (isStill) motion.still(true);
+    for (const grid of grids) {
+      grid.rowsFor = motion.grid(grid.source);
+      // The rows that are there already.
+      if (grid.key !== undefined) grid.rowsFor(grid.key);
+    }
+  };
+  /** Asks for the module once. A calendar that is switched off loads nothing until it is switched on and a month changes. */
+  const start = (): void => {
+    if (isAsked || options.isDisabled) return;
+    isAsked = true;
+    void ask().then(takeOver);
+  };
+
+  start();
+  const standIn: CalendarMotion = {
+    grid(source) {
+      const grid: AwaitedGrid = { source, rowsFor: motion?.grid(source) };
+      grids.push(grid);
+      return (key) => {
+        grid.key = key;
+        start();
+        return grid.rowsFor?.(key);
       };
-      start();
-      return {
-        grid(source) {
-          const grid: (typeof grids)[number] = { source, ...(motion ? { ask: motion.grid(source) } : {}) };
-          grids.push(grid);
-          return (key) => {
-            grid.key = key;
-            start();
-            return grid.ask?.(key);
-          };
-        },
-        press: (event) => motion?.press(event) ?? true,
-        retitle: (isBack) => motion?.retitle(isBack),
-        end: () => motion?.end(),
-        still(is) {
-          isStill = is;
-          motion?.still(is);
-        },
-        get isMoving() {
-          return motion?.isMoving ?? false;
-        },
-        destroy() {
-          isGone = true;
-          motion?.destroy();
-        },
-      };
-    };
-  return { wake: module.wake, move };
+    },
+    press: (event) => motion?.press(event) ?? true,
+    retitle: (isBack) => motion?.retitle(isBack),
+    end: () => motion?.end(),
+    still(is) {
+      isStill = is;
+      motion?.still(is);
+    },
+    get isMoving() {
+      return motion?.isMoving ?? false;
+    },
+    destroy() {
+      isGone = true;
+      motion?.destroy();
+    },
+  };
+  return standIn;
 }

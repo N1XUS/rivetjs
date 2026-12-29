@@ -8,7 +8,7 @@ const window = installOverlayDom();
 const { render } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
 const M = await import("../src/components/mic-selector/index.ts");
-const { MicSelector } = M;
+const { MicSelector, useMicSelector } = M;
 
 const DEVICES = [
   { id: "built-in", label: "MacBook Pro Microphone", isDefault: true, kind: "built-in" as const, groupId: "1" },
@@ -44,7 +44,7 @@ afterEach(async () => {
 });
 
 test("exports: every part is on the compound and named", () => {
-  for (const part of ["Root", "MuteButton", "Trigger", "Popover", "List", "Item", "LevelMeter", "Status"] as const)
+  for (const part of ["Root", "MuteButton", "Trigger", "Popover", "List", "Item", "LevelMeter", "Status", "Alert", "Value", "Indicator", "Footer"] as const)
     assert.equal(MicSelector[part], M[`MicSelector${part}`]);
 });
 
@@ -167,12 +167,12 @@ test("disabled: nothing opens, nothing mutes", async () => {
   press(slot("trigger"));
   press(slot("mute-button"));
   await flush();
-  assert.equal(q("[role=dialog]"), null);
-  assert.equal(q('[data-slot="mic-selector"]')!.getAttribute("data-muted"), null);
+  assert.equal(q("[role=dialog]") === null, true);
+  assert.equal(q('[data-slot="mic-selector"]')!.getAttribute("data-muted") === null, true);
 });
 
 test("a part outside a MicSelector says so", () => {
-  assert.throws(() => render(() => <MicSelector.Trigger />), /must be inside a MicSelector/);
+  assert.throws(() => render(() => <MicSelector.Trigger />), /MicSelector\.Trigger outside MicSelector/);
 });
 
 test("the round button says that it is muted; labels are live", async () => {
@@ -184,4 +184,124 @@ test("the round button says that it is muted; labels are live", async () => {
   labels.set({ microphone: "Мікрофон" });
   await flush();
   assert.equal(slot("trigger").getAttribute("aria-label"), "Мікрофон: System default");
+});
+
+test("one device with a badge, one with an own icon; name, note and check mark stay ours", async () => {
+  show(() => (
+    <MicSelector devices={DEVICES} defaultDeviceId="usb" defaultOpen>
+      <MicSelector.Trigger />
+      <MicSelector.Popover>
+        <MicSelector.List>
+          {(option) => (
+            <MicSelector.Item option={option} icon={option.id === null ? null : undefined}>
+              {(state) => (
+                <>
+                  {state.defaultChildren()}
+                  {option.id === "usb" ? <b>{`${state.kind} 80%`}</b> : null}
+                </>
+              )}
+            </MicSelector.Item>
+          )}
+        </MicSelector.List>
+        <MicSelector.Footer class="mine">
+          <MicSelector.Status />
+        </MicSelector.Footer>
+      </MicSelector.Popover>
+    </MicSelector>
+  ));
+  await flush();
+  assert.equal(options().length, 3);
+  assert.equal(optionOf("Yeti Nano").querySelector("b")!.textContent, "external 80%");
+  assert.equal(options()[1]!.querySelector("b") === null, true);
+  assert.equal(optionOf("Yeti Nano").getAttribute("aria-selected"), "true");
+  assert.equal(optionOf("System default").querySelector(".mic-selector__item-icon") === null, true);
+  assert.ok(options()[1]!.querySelector("svg.mic-selector__item-icon"));
+  assert.ok(q(".mic-selector__foot.mine"));
+});
+
+test("own trigger text beside our alert and arrow; the state follows", async () => {
+  const devices = signal(DEVICES);
+  show(() => (
+    <MicSelector devices={devices()} defaultDeviceId="usb">
+      <MicSelector.Trigger>
+        {(state) => (
+          <>
+            <MicSelector.Alert />
+            <i>{`Mic ${state.name()} ${state.isDisconnected()}`}</i>
+            <MicSelector.Indicator />
+          </>
+        )}
+      </MicSelector.Trigger>
+    </MicSelector>
+  ));
+  assert.equal(slot("trigger").textContent, "Mic Yeti Nano false");
+  assert.equal(slot("trigger").querySelector(".mic-selector__alert-icon") === null, true);
+  devices.set(DEVICES.slice(0, 1));
+  await flush();
+  assert.match(slot("trigger").textContent!, /true$/);
+  assert.ok(slot("trigger").querySelector(".mic-selector__alert-icon"));
+  assert.ok(slot("trigger").querySelector(".mic-selector__indicator"));
+});
+
+test("own status: a link beside our text, one live region, the press still helps", async () => {
+  const muted = signal(true);
+  show(() => (
+    <MicSelector defaultOpen devices={DEVICES} voice={VOICE} isMuted={muted}>
+      <MicSelector.Popover>
+        <MicSelector.List />
+        <MicSelector.Status>
+          {(state) => (
+            <>
+              {state.defaultChildren()}
+              <a href="/help">Help</a>
+              <button type="button" id="own" onClick={() => state.press()}>
+                {state.action()}
+              </button>
+            </>
+          )}
+        </MicSelector.Status>
+      </MicSelector.Popover>
+    </MicSelector>
+  ));
+  await flush();
+  assert.equal(slot("status").getAttribute("role"), "status");
+  assert.equal(slot("status").querySelector("[role=status]") === null, true);
+  assert.match(slot("status").textContent!, /You are muted.*Help/);
+  document.getElementById("own")!.click();
+  await flush();
+  assert.equal(muted(), false);
+});
+
+test("useMicSelector: a component of the app reads and acts; outside it says so", async () => {
+  const Own = () => {
+    const mic = useMicSelector();
+    return (
+      <button type="button" id="own" onClick={() => (mic.select("usb"), mic.toggleMuted(), mic.setOpen(true))}>
+        {`${mic.selected().device?.label} ${mic.options().length} ${mic.isMuted()} ${mic.status()}`}
+      </button>
+    );
+  };
+  show(() => (
+    <MicSelector devices={DEVICES}>
+      <Own />
+      <MicSelector.Popover />
+    </MicSelector>
+  ));
+  const own = document.getElementById("own")!;
+  assert.equal(own.textContent, "MacBook Pro Microphone 3 false ready");
+  own.click();
+  await flush();
+  assert.equal(own.textContent, "Yeti Nano 3 true ready");
+  assert.ok(q("[role=dialog]"));
+  assert.throws(() => render(() => <Own />), /useMicSelector outside MicSelector/);
+});
+
+test("words are said as they are written; a disabled selector keeps its parts disabled", async () => {
+  show(() => (
+    <MicSelector variant="icon" isDisabled devices={DEVICES} isMuted labels={{ mutedState: "Stumm" }}>
+      <MicSelector.Trigger isDisabled={false} />
+    </MicSelector>
+  ));
+  assert.equal(slot("trigger").getAttribute("aria-label"), "Microphone: System default, Stumm");
+  assert.equal((slot("trigger") as HTMLButtonElement).disabled, true);
 });

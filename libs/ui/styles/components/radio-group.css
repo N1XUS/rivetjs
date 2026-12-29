@@ -26,26 +26,13 @@
   background-color: var(--radio-control-bg);
 
   --radio-control-bg: var(--default);
-  --radio-control-bg-hover: var(--default-hover);
+  --radio-control-bg-hover: --theme(--color-default-hover);
 
-  /* Hover state */
-  .radio:has([data-slot="radio-content"][data-hovered="true"]) &,
-  .radio [data-slot="radio-content"][data-hovered="true"] & {
-    @apply border-field-border-hover;
-  }
-
-  /* Default indicator color (unselected) */
-  .radio:not([data-selected]):not(:has(input:checked)) & .radio__indicator:empty::before {
-    background-color: var(--radio-control-bg);
-  }
-
-  /* Hover indicator color (unselected) */
+  /* Hover color (unselected) */
   .radio:has([data-slot="radio-content"][data-hovered="true"]):not([data-selected]):not(
       :has(input:checked)
     )
     & {
-    .radio__indicator:empty::before {
-      background-color: var(--radio-control-bg-hover);
-    }
+    background-color: var(--radio-control-bg-hover);
   }
 }

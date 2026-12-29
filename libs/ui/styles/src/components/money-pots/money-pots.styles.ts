@@ -16,6 +16,7 @@ export const moneyPotsVariants = tv({
     goal: "money-pots__goal",
     hidden: "money-pots__hidden",
     hint: "money-pots__hint",
+    inside: "money-pots__inside",
     name: "money-pots__name",
     of: "money-pots__of",
     pot: "money-pots__pot",

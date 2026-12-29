@@ -86,14 +86,8 @@
   }
 
   .sensor-tile:has( > .sensor-tile__input:focus-visible) {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .sensor-tile__back {
@@ -453,6 +447,37 @@
     overflow: hidden;
   }
 
+  .sensor-tile__text {
+    white-space: nowrap;
+    display: inline-block;
+    position: relative;
+  }
+
+  .sensor-tile__extra {
+    pointer-events: none;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease), visibility var(--motion-state-duration) var(--motion-state-ease);
+    position: absolute;
+  }
+
+  .sensor-tile__extra:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .sensor-tile__extra:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .sensor-tile__extra:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sensor-tile__extra:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .sensor-tile__extra:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .sensor-tile__extra:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
+  .sensor-tile-group:has([data-raised]) .sensor-tile:not([data-raised]) > .sensor-tile__extra {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  :is(.sensor-tile__name, .sensor-tile__value, .sensor-tile__note, .sensor-tile__extra) :is(a, button, input, select, label, [role="button"]) {
+    pointer-events: auto;
+  }
+
   .sensor-tile__value, .sensor-tile__note {
     text-align: left;
     contain: size layout;
@@ -524,14 +549,8 @@
   }
 
   .sensor-tile__action:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .sensor-tile__action[data-state="asked"] {
@@ -577,54 +596,6 @@
     inset: 0;
   }
 }
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-outline-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
 @property --tw-leading {
   syntax: "*";
   inherits: false
@@ -658,6 +629,11 @@
   inherits: false
 }
 @property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-outline-style {
   syntax: "*";
   inherits: false;
   initial-value: solid;

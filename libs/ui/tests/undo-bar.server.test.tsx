@@ -6,7 +6,7 @@ import { UndoBar } from "../src/components/undo-bar/index.ts";
 
 const plain = (html: string): string => html.replace(/<!--.*?-->/g, "");
 const Row = (props: { isDeleted?: boolean }) => (
-  <UndoBar class="mine" id="photos" isDeleted={props.isDeleted} label="Removed" undoLabel="Keep" announcement="Photos removed">
+  <UndoBar class="mine" id="photos" isDeleted={props.isDeleted} labels={{ deleted: "Removed", undo: "Keep" }} announcement="Photos removed">
     <UndoBar.Content>
       Photos
       <UndoBar.Trigger aria-label="Remove photos" />

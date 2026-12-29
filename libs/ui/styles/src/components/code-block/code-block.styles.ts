@@ -1,5 +1,6 @@
 // Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no code block). Feature set inspired by HeroUI Pro's
 // public CodeBlock docs; independent implementation on HeroUI tokens.
+import "../../../out/button.css";
 import "../../../out/code-block.css";
 import type {VariantProps} from "tailwind-variants";
 

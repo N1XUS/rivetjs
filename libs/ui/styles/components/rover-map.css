@@ -3,7 +3,7 @@
  * Block: rover-map
  * Elements: __robots, __map (home-map) > (first picture: __pick, __track, __dock, __robot > (__shade, __rim, __body, __eye)), __name > __number, __line,
  *   __live, __actions > (__go > __icons, __home)
- * State: [data-state] on the block, __go and __home; [data-bad] on __line; [data-caught] on __robot; [data-turned] on __icons
+ * State: [data-state] on the block, __go and __home; [data-bad] on __line; [data-caught] on __robot; [data-turned] on __icons, whose two icons are [data-icon="start"] and [data-icon="pause"]
  * -----------------------------------------------------------------------------------------------*/
 
 .rover-map {
@@ -136,13 +136,13 @@
     @apply motion-reduce:transition-none;
   }
 
-  & > :last-child,
-  &[data-turned] > :first-child {
+  & > [data-icon="pause"],
+  &[data-turned] > [data-icon="start"] {
     opacity: 0;
     transform: scale(0.5) rotate(-40deg);
   }
 
-  &[data-turned] > :last-child {
+  &[data-turned] > [data-icon="pause"] {
     opacity: 1;
     transform: none;
   }

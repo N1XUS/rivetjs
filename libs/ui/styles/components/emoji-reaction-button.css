@@ -16,7 +16,7 @@
   cursor: var(--cursor-interactive);
 
   --erb-bg: var(--default);
-  --erb-bg-hover: var(--default-hover);
+  --erb-bg-hover: --theme(--color-default-hover);
   --erb-border: transparent;
 
   transition:
@@ -83,7 +83,7 @@
  * Element: count - tabular figures; accent when selected
  */
 .emoji-reaction-button__count {
-  @apply relative text-muted tabular-nums;
+  @apply relative text-default-muted tabular-nums;
 
   .emoji-reaction-button[data-selected="true"] & {
     color: var(--accent-soft-foreground);

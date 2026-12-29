@@ -41,10 +41,12 @@ export const wateringZonesVariants = tv({
     rests: "watering-zones__rests",
     row: "watering-zones__row",
     setting: "watering-zones__setting",
+    settingLabel: "watering-zones__setting-label",
     settings: "watering-zones__settings",
     stage: "watering-zones__stage",
     time: "watering-zones__time",
     value: "watering-zones__value",
+    zoneActions: "watering-zones__zone-actions",
   },
 });
 

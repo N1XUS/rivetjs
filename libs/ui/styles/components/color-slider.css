@@ -110,6 +110,8 @@
     /* Focus state - show focus ring */
     &[data-focus-visible="true"] {
       @apply z-10 status-focused;
+      /* The track is a colour, maybe that of the ring: the gap is filled, a little under the ring too */
+      box-shadow: 0 0 0 3px var(--background);
     }
 
     /* Disabled state */

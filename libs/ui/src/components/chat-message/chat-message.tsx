@@ -1,16 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no chat message). Feature set inspired by commercial UI kits' public
-// ChatMessage docs (parts `Assistant` / `User` / `Avatar` / `Body` / `Bubble` / `Quote` / `Content` / `Actions`); independent
-// implementation, Rivet-authored styles on HeroUI tokens.
-// - `Assistant` = avatar column + body column (full width: markdown, tools, sources); `User` = an end-aligned bubble.
-//   Roots carry `data-role` (`assistant` / `user`) and are `article`-free `div`s (the conversation is the `log`).
-// - `Avatar` = the ui Avatar (`size` sm) with `fallback` content (initials or a lucide icon) and an optional `src`; without
-//   `src` / children it is static markup with the Avatar classes (no image-status effect: nothing boots on a resumed page);
-//   `show={false}` keeps the column (grouped consecutive turns) without drawing an avatar.
-// - `Actions` show on hover / focus within for user turns and always for assistant turns (`actionsVisibility`).
-// - Rivet extra `isStreaming` (value or accessor) on `Assistant`: `data-streaming` hides the actions row while the turn
-//   streams; when it flips off the row fades in (a CSS transition on the attribute change: never at page load). Keep the
-//   streamed turn's node (update it in place) so the flip happens on the same element.
-// - Pure markup: no state, no script.
 import { Show } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
@@ -23,28 +10,53 @@ import type { AvatarRootProps } from "../avatar/avatar.tsx";
 
 const SLOTS = chatMessageVariants();
 
-type DivProps = Omit<JSX.IntrinsicElements["div"], "class" | "children"> & { class?: string; children?: Content };
+/** Props of a part that is a `div`: its attributes, a class and what stands in it. */
+type DivProps = Omit<JSX.IntrinsicElements["div"], "class" | "children"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+  /** What stands in this part, in your order. */
+  children?: Content;
+};
 
+/** Props of one message as a whole, from the assistant or from a person. */
 interface ChatMessageRootProps extends DivProps {
   /**
-   * When the message actions show: `"hover"` (pointer over / focus within the message) or `"always"`.
+   * When the row of `ChatMessage.Actions` shows: always, or while the pointer or the focus is in the
+   * message.
    *
    * @default "always" for Assistant, "hover" for User
    */
   actionsVisibility?: "always" | "hover";
-  /** Rivet extra (`Assistant`): the turn is streaming; its actions stay hidden and fade in when it ends. Value or accessor. */
+  /**
+   * Whether the answer is being written: its actions stay hidden and fade in when it ends. A value or an
+   * accessor, only for `Assistant`.
+   *
+   * @default false
+   */
   isStreaming?: boolean | (() => boolean);
   /**
-   * In a grouped conversation (`ChatConversation.Content isGrouped`): this message begins a new group although one of the same side
-   * stands before it. For another person, or after a pause.
+   * Begins a new group in a conversation with `isGrouped`, although a message of the same side stands before
+   * it: for another person, or after a pause.
+   *
+   * @default false
    */
   isGroupStart?: boolean;
 }
 
+/** A message of the assistant over the full width: a picture at the side, then the answer. */
 const ChatMessageAssistant = (props: ChatMessageRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children", "actionsVisibility", "isGroupStart", "isStreaming"]);
-  const isStreaming = local.isStreaming;
-  const streaming = typeof isStreaming === "function" ? () => (isStreaming() ? "true" : undefined) : isStreaming ? "true" : undefined;
+  const [local, rest] = splitLive(props, [
+    "class",
+    "children",
+    "actionsVisibility",
+    "isGroupStart",
+    "isStreaming",
+  ]);
+  /** Whether the answer is being written, in the words of `data-streaming`. */
+  const streaming = (): "true" | undefined => {
+    const value = local.isStreaming;
+    return (typeof value === "function" ? value() : value) ? "true" : undefined;
+  };
   return (
     <div
       class={`${SLOTS.base()} ${composeSlotClassName(SLOTS.assistant, local.class)}`}
@@ -52,7 +64,7 @@ const ChatMessageAssistant = (props: ChatMessageRootProps): JSX.Element => {
       data-role="assistant"
       data-actions={local.actionsVisibility ?? "always"}
       data-group-start={local.isGroupStart ? "" : undefined}
-      data-streaming={streaming as never}
+      data-streaming={streaming()}
       {...rest}
     >
       {local.children}
@@ -60,8 +72,15 @@ const ChatMessageAssistant = (props: ChatMessageRootProps): JSX.Element => {
   );
 };
 
+/** A message of a person, as a bubble at the end of the line. */
 const ChatMessageUser = (props: ChatMessageRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children", "actionsVisibility", "isGroupStart", "isStreaming"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "children",
+    "actionsVisibility",
+    "isGroupStart",
+    "isStreaming",
+  ]);
   return (
     <div
       class={`${SLOTS.base()} ${composeSlotClassName(SLOTS.user, local.class)}`}
@@ -76,28 +95,45 @@ const ChatMessageUser = (props: ChatMessageRootProps): JSX.Element => {
   );
 };
 
+/** Props of the picture beside a message, those of `Avatar`. */
 interface ChatMessageAvatarProps extends Omit<AvatarRootProps, "children"> {
-  /** Image URL (optional: the fallback shows until it loads). */
+  /** The address of the picture. Without one, and until it is loaded, `fallback` shows. */
   src?: string;
-  /** Image alt text / accessible name. */
+  /** What the picture shows, for screen readers. @default "" */
   alt?: string;
-  /** Fallback content: initials or a lucide `Icon`. */
+  /** What stands in place of a picture: initials or an `Icon`. */
   fallback?: Content;
-  /** `false` keeps the avatar column empty (consecutive turns of one sender). @default true */
+  /**
+   * `false` keeps the place of the picture empty, for messages of one sender that follow each other.
+   *
+   * @default true
+   */
   show?: boolean;
+  /** Your own parts of `Avatar` in place of picture and fallback. */
   children?: Content;
 }
 
+/** The small picture beside a message: a photo, initials or an icon. */
 const ChatMessageAvatar = (props: ChatMessageAvatarProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children", "src", "alt", "fallback", "show", "size", "color", "variant"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "children",
+    "src",
+    "alt",
+    "fallback",
+    "show",
+    "size",
+    "color",
+    "variant",
+  ]);
   const cls = composeSlotClassName(SLOTS.avatar, local.class);
-  if (local.show === false) return <div class={cls} data-slot="chat-message-avatar" data-hidden="true" aria-hidden="true" />;
+  if (local.show === false)
+    return <div class={cls} data-slot="chat-message-avatar" data-hidden="true" aria-hidden="true" />;
   const src = local.src;
   const size = local.size ?? "sm";
   const color = local.color ?? "accent";
   const variant = local.variant ?? "soft";
-  // No image: the avatar look as static markup (the ui Avatar's image-status / fallback-delay effects would boot a resumed
-  // page at load). With `src` (or custom children): the ui Avatar.
+  // The ui Avatar has effects that would start a resumed page at load, so without `src` it is only markup.
   if (!src && local.children == null) {
     const slots = avatarVariants({ size, color, variant });
     return (
@@ -113,12 +149,16 @@ const ChatMessageAvatar = (props: ChatMessageAvatarProps): JSX.Element => {
   return (
     <div class={cls} data-slot="chat-message-avatar">
       <AvatarRoot size={size} color={color} variant={variant} {...rest}>
-        {local.children ?? [src ? <AvatarImage src={src} alt={local.alt ?? ""} /> : null, <AvatarFallback>{local.fallback}</AvatarFallback>]}
+        {local.children ?? [
+          src ? <AvatarImage src={src} alt={local.alt ?? ""} /> : null,
+          <AvatarFallback>{local.fallback}</AvatarFallback>,
+        ]}
       </AvatarRoot>
     </div>
   );
 };
 
+/** Makes a part that is only a `div` with a class of ours. */
 const part =
   (slot: "body" | "bubble" | "content" | "actions", dataSlot: string) =>
   (props: DivProps): JSX.Element => {
@@ -130,25 +170,34 @@ const part =
     );
   };
 
-/** Assistant content column (markdown, tools, sources, actions). */
+/** The column beside the picture: the text, tools, sources and actions of an answer. */
 const ChatMessageBody = part("body", "chat-message-body");
-/** User bubble. */
+/** The bubble around the message of a person. */
 const ChatMessageBubble = part("bubble", "chat-message-bubble");
-/** Message text / content. */
+/** The text of the message. `ChatMessageActions.Copy` selects it when the browser refuses the clipboard. */
 const ChatMessageContent = part("content", "chat-message-content");
+/** Props of the message that is answered, shown above the answer. */
 interface ChatMessageQuoteProps extends Omit<JSX.IntrinsicElements["blockquote"], "class" | "children"> {
+  /** Added to our classes, and wins over them. */
   class?: string;
-  /** Who wrote it. */
+  /** Who wrote the message, in a line above it. Without it there is no such line. */
   author?: Content;
-  /** The message, one line of it is shown. */
+  /** The words of the message, of which one line is shown. */
   children?: Content;
 }
 
-/** The message a reply belongs to, above `Content` in a `Bubble`. With `flyMessage` its lines come out of `SwipeReply.Quote`. */
+/**
+ * The message a reply belongs to, above `Content` in a `Bubble`. With `flyMessage` its lines come out of
+ * `SwipeReply.Quote`.
+ */
 const ChatMessageQuote = (props: ChatMessageQuoteProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["author", "children", "class"]);
   return (
-    <blockquote class={composeSlotClassName(SLOTS.quote, local.class)} data-slot="chat-message-quote" {...rest}>
+    <blockquote
+      class={composeSlotClassName(SLOTS.quote, local.class)}
+      data-slot="chat-message-quote"
+      {...rest}
+    >
       <Show when={local.author != null}>
         <p class={SLOTS.quoteAuthor()} data-slot="chat-message-quote-author" data-flight-line="author">
           {local.author}
@@ -160,13 +209,21 @@ const ChatMessageQuote = (props: ChatMessageQuoteProps): JSX.Element => {
     </blockquote>
   );
 };
-/** Row of message actions. */
+/** The row for buttons under the message, usually `ChatMessageActions`. */
 const ChatMessageActionsRow = part("actions", "chat-message-actions-row");
-/** Small muted line (time, model, status). In a grouped conversation only the last message of a group shows it. */
+/**
+ * A small quiet line for a time, a model or a status. In a grouped conversation only the last message of a
+ * group shows it.
+ */
 const ChatMessageMeta = (props: DivProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   return (
-    <div class={composeSlotClassName(SLOTS.meta, local.class)} data-slot="chat-message-meta" data-message-line="" {...rest}>
+    <div
+      class={composeSlotClassName(SLOTS.meta, local.class)}
+      data-slot="chat-message-meta"
+      data-message-line=""
+      {...rest}
+    >
       {local.children}
     </div>
   );
@@ -183,4 +240,9 @@ export {
   ChatMessageActionsRow,
   ChatMessageMeta,
 };
-export type { ChatMessageRootProps, ChatMessageAvatarProps, ChatMessageQuoteProps, DivProps as ChatMessagePartProps };
+export type {
+  ChatMessageRootProps,
+  ChatMessageAvatarProps,
+  ChatMessageQuoteProps,
+  DivProps as ChatMessagePartProps,
+};

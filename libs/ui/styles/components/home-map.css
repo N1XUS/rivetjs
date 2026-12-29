@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * The map of WateringZones and RoverMap: a home and its garden from one side
- * Block: home-map; elements: __picture (first picture, SVG) > (__floor, __side, __body, __wall, __glass, __cap), __canvas, __top (over the buttons), __part > __part-name
- * State: [data-live] the canvas draws; on __part [aria-pressed], [data-away]
+ * Block: home-map; elements: __picture (first picture, SVG) > (__floor, __side, __body, __wall, __glass, __cap), __canvas, __top (over the buttons), __part > __part-name, __marker
+ * State: [data-live] the canvas draws; on __part [aria-pressed], [data-away]; on __marker [data-away]
  * The component around it says --home-plan-accent and --home-plan-lost. Colors of yours: --home-plan-card, -floor, -walls, -furniture, -grass, -leaf, -soil, -water, -accent, -lost
  * -----------------------------------------------------------------------------------------------*/
 
@@ -114,6 +114,17 @@
 
   &[data-away] {
     opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Something of the app at a place of the plan. */
+.home-map__marker {
+  @apply absolute;
+
+  transform: translate(-50%, -50%);
+
+  &[data-away] {
     visibility: hidden;
   }
 }

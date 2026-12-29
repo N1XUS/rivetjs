@@ -186,3 +186,47 @@ test("the frame takes the focus when the retry button leaves with it, and leaves
   await settle();
   expect(document.activeElement!.id).toBe("other");
 });
+
+test("own chip: a button beside our progress, or no chip; the end is still announced", async () => {
+  const progress = signal(20);
+  const isDone = signal(false);
+  const cancelled: string[] = [];
+  await mount(() => (
+    <GeneratingFrame
+      progress={progress()}
+      isDone={isDone()}
+      chip={(state) => (
+        <>
+          {state.defaultChildren()}
+          <b>{`${state.progress()} ${state.isDone()}`}</b>
+          <button type="button" onClick={() => cancelled.push("cancel")}>
+            Cancel
+          </button>
+        </>
+      )}
+    />
+  ));
+  expect(bar()!.getAttribute("aria-valuenow")).toBe("20");
+  progress.set(60);
+  await settle();
+  expect(bar()!.getAttribute("aria-valuenow")).toBe("60");
+  expect(part("chip").querySelector("b")!.textContent).toBe("60 false");
+  part("chip").querySelector("button")!.click();
+  expect(cancelled).toEqual(["cancel"]);
+  isDone.set(true);
+  await settle();
+  expect(part("status").textContent).toBe("Done");
+  unmount!();
+  await mount(() => <GeneratingFrame chip={null} progress={20} />);
+  expect(part("chip")).toBe(null);
+  expect(part("status")).not.toBe(null);
+});
+
+test("own error icon, or none", async () => {
+  await mount(() => <GeneratingFrame status="error" errorIcon={<i id="own" />} />);
+  expect(part("error").querySelector("[aria-hidden] > #own")).not.toBe(null);
+  expect(part("error").querySelector("svg")).toBe(null);
+  unmount!();
+  await mount(() => <GeneratingFrame status="error" errorIcon={null} />);
+  expect(part("error").querySelector("[aria-hidden]")).toBe(null);
+});

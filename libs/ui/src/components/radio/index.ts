@@ -2,9 +2,7 @@
 import { RadioContent, RadioControl, RadioIndicator, RadioRoot } from "./radio.tsx";
 import type { RadioContentProps, RadioControlProps, RadioIndicatorProps, RadioRootProps } from "./radio.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** One choice out of several: a circle with its words. It stands in a `RadioGroup`. */
 export const Radio = Object.assign(RadioRoot, {
   Root: RadioRoot,
   Content: RadioContent,
@@ -12,6 +10,7 @@ export const Radio = Object.assign(RadioRoot, {
   Indicator: RadioIndicator,
 });
 
+/** The props of all parts by name, such as `Radio["ControlProps"]`. */
 export type Radio = {
   Props: RadioRootProps;
   RootProps: RadioRootProps;
@@ -20,9 +19,6 @@ export type Radio = {
   IndicatorProps: RadioIndicatorProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { RadioContent, RadioControl, RadioIndicator, RadioRoot };
 
 export type {
@@ -35,9 +31,6 @@ export type {
   RadioButtonRenderProps,
 } from "./radio.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { radioVariants } from "../../../styles/src/components/radio/index.ts";
 
 export type { RadioVariants } from "../../../styles/src/components/radio/index.ts";

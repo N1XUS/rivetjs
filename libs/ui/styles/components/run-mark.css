@@ -1,0 +1,118 @@
+/* -------------------------------------------------------------------------------------------------
+ * Run mark: how something that works stands (`src/utils/run-mark.tsx`)
+ * Block: run-mark; elements: __track (faint ring), __ring (a quarter that turns, then the whole), __tick, __alert, __line
+ * State: [data-status="pending | running | waiting | done | failed | stopped"]
+ * Variables: --run-mark-size (20px)
+ * The ring keeps the angle it was stopped at and closes from there, so nothing jumps. At rest nothing runs.
+ * -----------------------------------------------------------------------------------------------*/
+@keyframes run-mark-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.run-mark {
+  @apply relative inline-block shrink-0 text-muted;
+
+  --run-mark-size: 20px;
+
+  width: var(--run-mark-size);
+  height: var(--run-mark-size);
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  &[data-status="running"] {
+    @apply text-accent;
+  }
+
+  &[data-status="done"] {
+    @apply text-success-soft-foreground;
+  }
+
+  &[data-status="waiting"] {
+    @apply text-warning-soft-foreground;
+  }
+
+  &[data-status="failed"] {
+    @apply text-danger-soft-foreground;
+  }
+
+  & > svg {
+    @apply pointer-events-none absolute inset-0 size-full overflow-visible;
+  }
+}
+
+.run-mark__track {
+  opacity: 0.28;
+}
+
+.run-mark__ring {
+  stroke-dasharray: 0 1;
+  opacity: 0;
+  animation: run-mark-turn 0.9s linear infinite paused;
+  transition:
+    stroke-dasharray var(--motion-enter-duration) var(--motion-enter-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .run-mark:not([data-status="pending"]) > & {
+    stroke-dasharray: 1 0;
+    opacity: 1;
+  }
+
+  .run-mark[data-status="running"] > & {
+    stroke-dasharray: 0.27 0.73;
+    animation-play-state: running;
+
+    /* Slow instead of still: it is the only thing that says that it works. */
+    @media (prefers-reduced-motion: reduce) {
+      animation-duration: 4s;
+    }
+  }
+}
+
+/* The signs come when the ring is almost closed, and leave at once. */
+.run-mark__tick {
+  stroke-dasharray: 0 1;
+  opacity: 0;
+  transition:
+    stroke-dasharray var(--motion-exit-duration) var(--motion-enter-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .run-mark[data-status="done"] > & {
+    stroke-dasharray: 1 0;
+    opacity: 1;
+    transition:
+      stroke-dasharray var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-state-duration),
+      opacity var(--motion-state-duration) var(--motion-state-ease) var(--motion-state-duration);
+    @apply motion-reduce:transition-none;
+  }
+}
+
+.run-mark__alert,
+.run-mark__line {
+  opacity: 0;
+  transition:
+    scale var(--motion-exit-duration) var(--motion-enter-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.run-mark__alert {
+  scale: 0.5;
+}
+
+.run-mark__line {
+  scale: 0 1;
+}
+
+.run-mark:is([data-status="failed"], [data-status="waiting"]) > .run-mark__alert,
+.run-mark[data-status="stopped"] > .run-mark__line {
+  scale: 1;
+  opacity: 1;
+  transition:
+    scale var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-state-duration),
+    opacity var(--motion-state-duration) var(--motion-state-ease) var(--motion-state-duration);
+  @apply motion-reduce:transition-none;
+}

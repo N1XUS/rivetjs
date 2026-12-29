@@ -38,3 +38,39 @@ test("ruler slider SSR: a value between marks, a long ruler, no number, disabled
   assert.doesNotMatch(html, /data-ruler-number/);
   assert.match(html, /ruler-slider--sm/);
 });
+
+test("ruler slider SSR: own layout, unit in front; marks stand in the ruler, off the steps too", async () => {
+  const html = await renderToString(() => (
+    <RulerSlider
+      aria-label="Price"
+      step={5}
+      defaultValue={50}
+      unit="USD"
+      marks={[
+        { at: 40, to: 62, class: "good" },
+        { at: 52, children: "goal" },
+      ]}
+    >
+      <RulerSlider.Scale class="ruler" />
+      <RulerSlider.Value>
+        <RulerSlider.Unit />
+        <RulerSlider.Number class="big" />
+      </RulerSlider.Value>
+    </RulerSlider>
+  ));
+  const order = ["data-ruler-scale", "data-ruler-value", ">USD", "data-ruler-number"].map((part) => html.replace(/<!--.*?-->/g, "").indexOf(part));
+  assert.deepEqual(
+    order,
+    [...order].sort((a, b) => a - b),
+  );
+  assert.ok(order.every((at) => at > 0));
+  const marks = [...html.matchAll(/<div class="ruler-slider__mark[^>]*>/g)].map(([tag]) => [
+    /data-range/.test(tag),
+    tag.match(/--at: ?([\d.]+)/)?.[1],
+    tag.match(/--marks: ?([\d.]+)/)?.[1],
+  ]);
+  assert.equal(marks[0]![0], true);
+  assert.deepEqual([marks[0]![1], Number(marks[0]![2]).toFixed(1)], ["8", "4.4"]);
+  assert.deepEqual(marks[1], [false, "10.4", "0"]);
+  assert.match(html, /ruler-slider__number big/);
+});

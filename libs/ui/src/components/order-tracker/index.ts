@@ -1,53 +1,74 @@
-import { OrderTrackerHeader, OrderTrackerNotes, OrderTrackerRoad, OrderTrackerRoot, OrderTrackerWindow } from "./order-tracker.tsx";
+import { OrderTrackerDetail, OrderTrackerHeader, OrderTrackerTitle } from "./header.tsx";
+import type { OrderTrackerDetailProps, OrderTrackerHeaderProps, OrderTrackerTitleProps } from "./header.tsx";
+import { OrderTrackerNote, OrderTrackerNotes, OrderTrackerNoteText, OrderTrackerNoteTime } from "./notes.tsx";
 import type {
-  OrderTrackerHeaderProps,
+  OrderTrackerNoteProps,
   OrderTrackerNotesProps,
-  OrderTrackerRoadProps,
-  OrderTrackerRootProps,
-  OrderTrackerWindowProps,
-} from "./order-tracker.tsx";
+  OrderTrackerNoteTextProps,
+  OrderTrackerNoteTimeProps,
+} from "./notes.tsx";
+import { OrderTrackerParcel, OrderTrackerRoad } from "./road.tsx";
+import type { OrderTrackerParcelProps, OrderTrackerRoadProps } from "./road.tsx";
+import { OrderTrackerRoot } from "./root.tsx";
+import type { OrderTrackerRootProps } from "./root.tsx";
+import { OrderTrackerStop, OrderTrackerStopLabel } from "./stop.tsx";
+import type { OrderTrackerStopLabelProps, OrderTrackerStopProps } from "./stop.tsx";
+import { OrderTrackerWindow } from "./window.tsx";
+import type { OrderTrackerWindowProps } from "./window.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** An order on its way: a parcel that rides from stop to stop, when it comes, and what has happened. */
 export const OrderTracker = Object.assign(OrderTrackerRoot, {
   Root: OrderTrackerRoot,
   Header: OrderTrackerHeader,
+  Title: OrderTrackerTitle,
+  Detail: OrderTrackerDetail,
   Road: OrderTrackerRoad,
+  Parcel: OrderTrackerParcel,
+  Stop: OrderTrackerStop,
+  StopLabel: OrderTrackerStopLabel,
   Window: OrderTrackerWindow,
   Notes: OrderTrackerNotes,
+  Note: OrderTrackerNote,
+  NoteTime: OrderTrackerNoteTime,
+  NoteText: OrderTrackerNoteText,
 });
 
+/** The props of all parts by name, such as `OrderTracker["RootProps"]`. */
 export type OrderTracker = {
   Props: OrderTrackerRootProps;
   RootProps: OrderTrackerRootProps;
   HeaderProps: OrderTrackerHeaderProps;
+  TitleProps: OrderTrackerTitleProps;
+  DetailProps: OrderTrackerDetailProps;
   RoadProps: OrderTrackerRoadProps;
+  ParcelProps: OrderTrackerParcelProps;
+  StopProps: OrderTrackerStopProps;
+  StopLabelProps: OrderTrackerStopLabelProps;
   WindowProps: OrderTrackerWindowProps;
   NotesProps: OrderTrackerNotesProps;
+  NoteProps: OrderTrackerNoteProps;
+  NoteTimeProps: OrderTrackerNoteTimeProps;
+  NoteTextProps: OrderTrackerNoteTextProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { OrderTrackerHeader, OrderTrackerNotes, OrderTrackerRoad, OrderTrackerRoot, OrderTrackerWindow } from "./order-tracker.tsx";
+export { formatMoment, formatWindow } from "@rivetjs/cdk/order-tracker";
 export type {
   OrderNote,
+  OrderNoteView,
   OrderStatus,
   OrderStep,
-  OrderTrackerHeaderProps,
-  OrderTrackerNotesProps,
-  OrderTrackerRoadProps,
-  OrderTrackerRootProps,
-  OrderTrackerRootProps as OrderTrackerProps,
-  OrderTrackerWindowProps,
   OrderWindow,
-} from "./order-tracker.tsx";
-export { formatMoment, formatWindow } from "@rivetjs/cdk/order-tracker";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
+  OrderWindowEnds,
+  TimePlace,
+} from "@rivetjs/cdk/order-tracker";
 export { orderTrackerVariants } from "../../../styles/src/components/order-tracker/index.ts";
-
 export type { OrderTrackerVariants } from "../../../styles/src/components/order-tracker/index.ts";
+export { useOrderTracker } from "./context.ts";
+export type { OrderTrackerState } from "./context.ts";
+export * from "./header.tsx";
+export * from "./notes.tsx";
+export * from "./road.tsx";
+export * from "./root.tsx";
+export type { OrderTrackerRootProps as OrderTrackerProps } from "./root.tsx";
+export * from "./stop.tsx";
+export * from "./window.tsx";

@@ -120,14 +120,8 @@
   }
 
   .watering-zones__settings:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .watering-zones__setting {
@@ -153,11 +147,6 @@
     }
   }
 
-  .watering-zones__setting > :first-child {
-    overflow-wrap: anywhere;
-    min-width: 0;
-  }
-
   .watering-zones__setting .number-stepper__group {
     width: 100%;
   }
@@ -179,7 +168,7 @@
     transition-delay: 88ms;
   }
 
-  .watering-zones__stage[data-open] .watering-zones__setting:nth-child(3) {
+  .watering-zones__stage[data-open] .watering-zones__setting:nth-child(n+3) {
     transition-delay: .116s;
   }
 
@@ -188,6 +177,11 @@
       opacity: 0;
       translate: 0 9px;
     }
+  }
+
+  .watering-zones__setting-label {
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
 
   .watering-zones__line {
@@ -234,6 +228,10 @@
     line-height: 1.2;
     display: grid;
     position: relative;
+  }
+
+  .watering-zones__time:has( > .watering-zones__zone-actions) {
+    grid-template-columns: fit-content(36%) minmax(0, 1fr) auto auto;
   }
 
   .watering-zones__back {
@@ -285,7 +283,7 @@
     border-radius: calc(var(--radius) * 1);
     --tw-outline-style: none;
     grid-row: var(--watering-zones-row);
-    grid-column: 1 / -1;
+    grid-column: 1 / 4;
     grid-template-columns: subgrid;
     touch-action: pan-y;
     outline-style: none;
@@ -295,18 +293,19 @@
   }
 
   .watering-zones__row:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .watering-zones[data-locked] .watering-zones__row {
     cursor: var(--cursor-interactive);
+  }
+
+  .watering-zones__zone-actions {
+    grid-row: var(--watering-zones-row);
+    grid-column: 4;
+    align-items: center;
+    display: flex;
   }
 
   .watering-zones__name {
@@ -369,10 +368,6 @@
     height: 1px;
     position: absolute;
     top: 0;
-  }
-
-  .watering-zones__row:first-of-type > .watering-zones__lane:before {
-    display: none;
   }
 
   [data-dim] > .watering-zones__lane > svg {
@@ -465,30 +460,30 @@
     grid-area: 1 / 1;
   }
 
-  .watering-zones__value > :first-child {
+  .watering-zones__value > [data-watering-value-room] {
     visibility: hidden;
   }
 
-  .watering-zones__value > :last-child {
+  .watering-zones__value > [data-watering-value] {
     transition: opacity var(--motion-state-duration) var(--motion-state-ease);
   }
 
-  .watering-zones__value > :last-child:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .watering-zones__value > :last-child:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .watering-zones__value > :last-child:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+  .watering-zones__value > [data-watering-value]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .watering-zones__value > [data-watering-value]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .watering-zones__value > [data-watering-value]:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
     transition-property: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .watering-zones__value > :last-child:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .watering-zones__value > :last-child:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .watering-zones__value > :last-child:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+    .watering-zones__value > [data-watering-value]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .watering-zones__value > [data-watering-value]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .watering-zones__value > [data-watering-value]:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
       transition-property: none;
     }
   }
 
-  .watering-zones[data-skipped] .watering-zones__value > :last-child {
+  .watering-zones[data-skipped] .watering-zones__value > [data-watering-value] {
     opacity: .4;
   }
 
   .watering-zones__pump {
-    grid-column: 1 / -1;
+    grid-column: 1 / 4;
     grid-template-columns: subgrid;
     align-items: stretch;
     margin-top: 8px;
@@ -679,14 +674,8 @@
   }
 
   .watering-zones__knob:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .watering-zones__knob[data-held] {
@@ -814,14 +803,8 @@
   }
 
   :is(.watering-zones__go, .watering-zones__gear):focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   :is(.watering-zones__go, .watering-zones__gear):disabled {
@@ -854,9 +837,11 @@
   .watering-zones__gear {
     flex-shrink: 0;
     width: 48px;
+    margin-inline-start: auto;
   }
 
   .watering-zones__icons {
+    pointer-events: none;
     flex-shrink: 0;
     display: grid;
   }
@@ -878,12 +863,12 @@
     }
   }
 
-  .watering-zones__icons > :last-child, .watering-zones__icons[data-turned] > :first-child {
+  .watering-zones__icons > [data-icon="on"], .watering-zones__icons[data-turned] > [data-icon="off"] {
     opacity: 0;
     transform: scale(.5) rotate(-40deg);
   }
 
-  .watering-zones__icons[data-turned] > :last-child {
+  .watering-zones__icons[data-turned] > [data-icon="on"] {
     opacity: 1;
     transform: none;
   }
@@ -892,49 +877,6 @@
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }
 @property --tw-font-weight {
   syntax: "*";

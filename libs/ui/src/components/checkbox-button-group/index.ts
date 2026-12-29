@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): checkbox group as selectable cards; feature set inspired by commercial UI kits' public
-// docs, independent implementation (see `checkbox-button-group.tsx`).
 import {
   CheckboxButtonGroupIndicator,
   CheckboxButtonGroupItem,
@@ -14,9 +12,7 @@ import type {
   CheckboxButtonGroupRootProps,
 } from "./checkbox-button-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A choice of several out of a few, such as add-ons or topics, drawn as cards. */
 export const CheckboxButtonGroup = Object.assign(CheckboxButtonGroupRoot, {
   Root: CheckboxButtonGroupRoot,
   Item: CheckboxButtonGroupItem,
@@ -25,6 +21,7 @@ export const CheckboxButtonGroup = Object.assign(CheckboxButtonGroupRoot, {
   ItemIcon: CheckboxButtonGroupItemIcon,
 });
 
+/** The props of all parts by name, such as `CheckboxButtonGroup["ItemProps"]`. */
 export type CheckboxButtonGroup = {
   Props: CheckboxButtonGroupRootProps;
   RootProps: CheckboxButtonGroupRootProps;
@@ -34,9 +31,6 @@ export type CheckboxButtonGroup = {
   ItemIconProps: CheckboxButtonGroupPartSpanProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   CheckboxButtonGroupRoot,
   CheckboxButtonGroupItem,
@@ -58,9 +52,6 @@ export type {
   CheckboxButtonGroupItemRenderProps,
 } from "./checkbox-button-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { checkboxButtonGroupVariants } from "../../../styles/src/components/checkbox-button-group/index.ts";
 
 export type { CheckboxButtonGroupVariants } from "../../../styles/src/components/checkbox-button-group/index.ts";

@@ -12,6 +12,9 @@
     --morph-expanded-radius: var(--radius-3xl);
     background-color: var(--overlay);
     color: var(--foreground);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     border-radius: var(--morph-expanded-radius);
     box-shadow: var(--overlay-shadow), 0 24px 48px -16px #00000059;
     -webkit-tap-highlight-color: transparent;

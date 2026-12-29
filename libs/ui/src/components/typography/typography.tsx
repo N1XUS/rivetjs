@@ -1,11 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/typography/typography.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `className` → `class`; `react-aria-components/Text` → `@rivetjs/cdk/text` (the element comes from `elementType`: `p` is a
-//   compiled branch of cdk `Text`, `code` / `h1`…`h6` render through its `Dynamic` branch); `@heroui/styles` → vendored `styles/`.
-//   `Prose` is a plain `div` (`dom.div`, so it also takes `render`). Upstream also lets a cdk `slot` through `...props`; kept.
-// Live props: props are read lazily (`splitLive`); the composed class is a local (a plain value for cdk `Text`), so when `align` / `class` /
-//   `color` / `truncate` / `weight` is a live getter (`hasLiveProp`) the class goes in as a function (`renderClass`). `type` (and
-//   `Heading` `level` / `Paragraph` `size`) is read once: it picks the element (`elementType`) and `data-type`, so a changed type
-//   needs a re-created part (keyed `Show`).
 import { Text as TextPrimitive } from "@rivetjs/cdk/text";
 import type { TextProps } from "@rivetjs/cdk/text";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -17,9 +10,13 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
 
+/** The steps of the scale: six headings, three sizes of body text, and code. */
 type TypographyType = NonNullable<TypographyVariants["type"]>;
+/** The side the lines of a text keep to: start, center, end, or both with `justify`. */
 type TypographyAlign = NonNullable<TypographyVariants["align"]>;
+/** The colour of a text: that of all text, or a quieter one. */
 type TypographyColor = NonNullable<TypographyVariants["color"]>;
+/** How bold a text is, in place of the weight of its step. */
 type TypographyWeight = NonNullable<TypographyVariants["weight"]>;
 
 const defaultElementByType: Record<TypographyType, string> = {
@@ -35,45 +32,72 @@ const defaultElementByType: Record<TypographyType, string> = {
   h6: "h6",
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Typography Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of a text in one step of the scale. */
 interface TypographyRootProps extends Omit<TextProps, "class" | "elementType"> {
+  /** The side the lines keep to. `start` is the left one, and the right one in a text that runs from the right. @default "start" */
   align?: TypographyAlign;
+  /** The text, with links or other elements in it. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
+  /** The colour of the text: that of all text, or the quieter `"muted"`. @default "default" */
   color?: TypographyColor;
+  /**
+   * The step of the scale, which also picks the element: `h1` to `h6`, `code`, or `p` for body text. Read
+   * once.
+   *
+   * @default "body"
+   */
   type?: TypographyType;
+  /** Keeps the text on one line and cuts it off where the room ends. @default false */
   truncate?: boolean;
+  /** How bold the text is, in place of the weight of its step. */
   weight?: TypographyWeight;
 }
 
 const STYLE_PROPS = ["align", "class", "color", "truncate", "weight"] as const;
 
+/** A text in one step of the scale, in the element that fits it. */
 const TypographyRoot = (props: TypographyRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "type", ...STYLE_PROPS]);
   const type = local.type ?? "body";
+  /** The class of the text, ours and the app's together. */
   const classOf = (): string | ((values: never) => string) =>
     composeSlotClassName(
-      typographyVariants({ align: local.align ?? "start", color: local.color ?? "default", truncate: local.truncate, type, weight: local.weight }).base,
+      typographyVariants({
+        align: local.align ?? "start",
+        color: local.color ?? "default",
+        truncate: local.truncate,
+        type,
+        weight: local.weight,
+      }).base,
       local.class,
     ) as string;
-  const cls = hasLiveProp(local, STYLE_PROPS) ? (values: unknown) => renderClass(classOf(), values) : classOf();
+  /** The class, as a function when a prop that decides it can change. */
+  const cls = hasLiveProp(local, STYLE_PROPS)
+    ? (values: unknown) => renderClass(classOf(), values)
+    : classOf();
 
   return (
-    <TextPrimitive class={cls as string} data-slot="typography" data-type={type} elementType={defaultElementByType[type]} {...rest}>
+    <TextPrimitive
+      class={cls as string}
+      data-slot="typography"
+      data-type={type}
+      elementType={defaultElementByType[type]}
+      {...rest}
+    >
       {local.children}
     </TextPrimitive>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Heading
- * -----------------------------------------------------------------------------------------------*/
+/** Props of a heading, those of a text and its level. */
 interface HeadingProps extends Omit<TypographyRootProps, "type"> {
+  /** The level in the outline of the page, 1 to 6, which also picks the size. Read once. @default 1 */
   level?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
+/** A heading of one of six levels, `h1` to `h6`. */
 const Heading = (props: HeadingProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["level"]);
   const level = local.level ?? 1;
@@ -81,13 +105,13 @@ const Heading = (props: HeadingProps): JSX.Element => {
   return <TypographyRoot type={`h${level}` as TypographyType} {...rest} />;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Paragraph
- * -----------------------------------------------------------------------------------------------*/
+/** Props of a paragraph, those of a text and its size. */
 interface ParagraphProps extends Omit<TypographyRootProps, "type"> {
+  /** How large the text is: as usual, smaller, or smallest. Read once. @default "base" */
   size?: "base" | "sm" | "xs";
 }
 
+/** A paragraph of body text in one of three sizes. */
 const Paragraph = (props: ParagraphProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["size"]);
   const size = local.size ?? "base";
@@ -96,23 +120,26 @@ const Paragraph = (props: ParagraphProps): JSX.Element => {
   return <TypographyRoot type={type} {...rest} />;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Code
- * -----------------------------------------------------------------------------------------------*/
+/** Props of a short piece of code inside a text. */
 interface CodeProps extends Omit<TypographyRootProps, "type"> {}
 
+/** A short piece of code inside a text. For several lines use `CodeBlock`. */
 const Code = (props: CodeProps): JSX.Element => {
   return <TypographyRoot type="code" {...props} />;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Prose
- * -----------------------------------------------------------------------------------------------*/
-interface ProseProps extends DOMRenderProps<"div", undefined>, Omit<JSX.IntrinsicElements["div"], "color" | "class" | "children"> {
+/** Props of an article whose elements get the look of the theme. */
+interface ProseProps
+  extends
+    DOMRenderProps<"div", undefined>,
+    Omit<JSX.IntrinsicElements["div"], "color" | "class" | "children"> {
+  /** Plain elements such as `h2`, `p`, `ul` and `blockquote`, without classes of their own. */
   children: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** A whole article of plain elements, each of which gets the look of the theme. */
 const Prose = (props: ProseProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const slots = typographyVariants();
@@ -124,9 +151,6 @@ const Prose = (props: ProseProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { Code, Heading, Paragraph, Prose, TypographyRoot };
 
 export type { CodeProps, HeadingProps, ParagraphProps, ProseProps, TypographyRootProps };

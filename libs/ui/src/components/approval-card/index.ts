@@ -1,38 +1,50 @@
-// ApprovalCard: permission or questions before an agent goes on.
+import {
+  ApprovalCardBody,
+  ApprovalCardCommand,
+  ApprovalCardContent,
+  ApprovalCardError,
+  ApprovalCardUndoError,
+} from "./body.tsx";
+import type { ApprovalCardCommandProps, ApprovalCardErrorProps } from "./body.tsx";
 import {
   ApprovalCardApproveButton,
   ApprovalCardBackButton,
-  ApprovalCardBody,
-  ApprovalCardContent,
-  ApprovalCardDescription,
   ApprovalCardDismissButton,
-  ApprovalCardError,
   ApprovalCardFooter,
-  ApprovalCardHeader,
-  ApprovalCardIcon,
   ApprovalCardNextButton,
-  ApprovalCardPreset,
-  ApprovalCardQuestions,
   ApprovalCardRejectButton,
   ApprovalCardRequestChangesButton,
-  ApprovalCardResult,
-  ApprovalCardRoot,
+  ApprovalCardUndoButton,
+} from "./buttons.tsx";
+import type { ApprovalCardApproveButtonProps, ApprovalCardButtonProps } from "./buttons.tsx";
+import {
+  ApprovalCardDescription,
+  ApprovalCardHeader,
+  ApprovalCardHeading,
+  ApprovalCardIcon,
   ApprovalCardTitle,
-} from "./approval-card.tsx";
-import type {
-  ApprovalCardButtonProps,
-  ApprovalCardIconProps,
-  ApprovalCardPartProps,
-  ApprovalCardProps,
-  ApprovalCardResultProps,
-  ApprovalCardRootProps,
-  ApprovalCardTextProps,
-} from "./approval-card.tsx";
+} from "./header.tsx";
+import type { ApprovalCardIconProps, ApprovalCardTitleProps } from "./header.tsx";
+import { ApprovalCardCustomAnswer, ApprovalCardOption, ApprovalCardOptions } from "./options.tsx";
+import type { ApprovalCardOptionProps, ApprovalCardOptionsProps } from "./options.tsx";
+import { ApprovalCardPreset } from "./preset.tsx";
+import type { ApprovalCardProps } from "./preset.tsx";
+import {
+  ApprovalCardQuestion,
+  ApprovalCardQuestionDescription,
+  ApprovalCardQuestionHeader,
+  ApprovalCardQuestionStep,
+  ApprovalCardQuestionTitle,
+  ApprovalCardQuestions,
+} from "./questions.tsx";
+import type { ApprovalCardQuestionProps, ApprovalCardQuestionsProps } from "./questions.tsx";
+import { ApprovalCardResult } from "./result.tsx";
+import type { ApprovalCardResultProps } from "./result.tsx";
+import { ApprovalCardRoot } from "./root.tsx";
+import type { ApprovalCardRootProps } from "./root.tsx";
+import type { ApprovalCardPartProps, ApprovalCardTextProps } from "./types.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
-/** The preset card. `ApprovalCard.Root` is the empty card: compose the parts inside it for an own layout. */
+/** The preset card. `ApprovalCard.Root` is the empty card: compose the parts inside it for your own layout. */
 export const ApprovalCard = Object.assign(ApprovalCardPreset, {
   Root: ApprovalCardRoot,
   Body: ApprovalCardBody,
@@ -51,8 +63,21 @@ export const ApprovalCard = Object.assign(ApprovalCardPreset, {
   NextButton: ApprovalCardNextButton,
   DismissButton: ApprovalCardDismissButton,
   Result: ApprovalCardResult,
+  Heading: ApprovalCardHeading,
+  Command: ApprovalCardCommand,
+  Question: ApprovalCardQuestion,
+  QuestionHeader: ApprovalCardQuestionHeader,
+  QuestionTitle: ApprovalCardQuestionTitle,
+  QuestionStep: ApprovalCardQuestionStep,
+  QuestionDescription: ApprovalCardQuestionDescription,
+  Options: ApprovalCardOptions,
+  Option: ApprovalCardOption,
+  CustomAnswer: ApprovalCardCustomAnswer,
+  UndoButton: ApprovalCardUndoButton,
+  UndoError: ApprovalCardUndoError,
 });
 
+/** The props of the parts by name, such as `ApprovalCard["ResultProps"]`. */
 export type ApprovalCard = {
   Props: ApprovalCardProps;
   RootProps: ApprovalCardRootProps;
@@ -61,53 +86,40 @@ export type ApprovalCard = {
   IconProps: ApprovalCardIconProps;
   ButtonProps: ApprovalCardButtonProps;
   ResultProps: ApprovalCardResultProps;
+  TitleProps: ApprovalCardTitleProps;
+  CommandProps: ApprovalCardCommandProps;
+  QuestionsProps: ApprovalCardQuestionsProps;
+  QuestionProps: ApprovalCardQuestionProps;
+  OptionsProps: ApprovalCardOptionsProps;
+  OptionProps: ApprovalCardOptionProps;
+  ErrorProps: ApprovalCardErrorProps;
+  ApproveButtonProps: ApprovalCardApproveButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Components
- * -----------------------------------------------------------------------------------------------*/
-export {
-  ApprovalCardPreset,
-  ApprovalCardRoot,
-  ApprovalCardBody,
-  ApprovalCardHeader,
-  ApprovalCardIcon,
-  ApprovalCardTitle,
-  ApprovalCardDescription,
-  ApprovalCardContent,
-  ApprovalCardQuestions,
-  ApprovalCardError,
-  ApprovalCardFooter,
-  ApprovalCardApproveButton,
-  ApprovalCardRejectButton,
-  ApprovalCardRequestChangesButton,
-  ApprovalCardBackButton,
-  ApprovalCardNextButton,
-  ApprovalCardDismissButton,
-  ApprovalCardResult,
-} from "./approval-card.tsx";
+export { approvalCardVariants } from "../../../styles/src/components/approval-card/index.ts";
+export type { ApprovalCardVariants } from "../../../styles/src/components/approval-card/index.ts";
 export type {
   ApprovalAction,
   ApprovalAnswer,
   ApprovalAnswers,
-  ApprovalCardButtonProps,
-  ApprovalCardIconProps,
-  ApprovalCardLabels,
-  ApprovalCardPartProps,
-  ApprovalCardProps,
-  ApprovalCardResultProps,
-  ApprovalCardRootProps,
-  ApprovalCardTextProps,
-  ApprovalCardTone,
   ApprovalOption,
   ApprovalQuestion,
   ApprovalSettledStatus,
   ApprovalStatus,
-} from "./approval-card.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
-export { approvalCardVariants } from "../../../styles/src/components/approval-card/index.ts";
-
-export type { ApprovalCardVariants } from "../../../styles/src/components/approval-card/index.ts";
+} from "@rivetjs/cdk/approval";
+export * from "./body.tsx";
+export * from "./buttons.tsx";
+export { useApprovalCard } from "./context.ts";
+export * from "./header.tsx";
+export type { ApprovalCardLabels } from "./labels.ts";
+export * from "./options.tsx";
+export * from "./preset.tsx";
+export * from "./questions.tsx";
+export * from "./result.tsx";
+export * from "./root.tsx";
+export type {
+  ApprovalCardPartProps,
+  ApprovalCardTextProps,
+  ApprovalCardTone,
+  ApprovalCardWords,
+} from "./types.ts";

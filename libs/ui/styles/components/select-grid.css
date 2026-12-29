@@ -1,6 +1,6 @@
 /* -------------------------------------------------------------------------------------------------
  * SelectGrid Component Styles
- * Block: select-grid; elements: __item > __media, __check
+ * Block: select-grid; elements: __item > __media, __check; __heading
  * State: [data-selecting] on the grid while a finger selects; item [aria-pressed]; `--select-grid-columns`
  * -----------------------------------------------------------------------------------------------*/
 
@@ -39,8 +39,13 @@
 
   @apply motion-reduce:transition-none;
 
-  & > img {
+  & > :is(img, picture, video),
+  & > picture > img {
     @apply pointer-events-none size-full object-cover;
+  }
+
+  & > picture {
+    @apply block;
   }
 
   [aria-pressed="true"] > & {
@@ -48,8 +53,17 @@
   }
 }
 
+/* A line of its own between the items. */
+.select-grid__heading {
+  @apply col-span-full px-1 pt-3 pb-1 text-sm font-semibold text-foreground;
+
+  &:first-child {
+    @apply pt-0;
+  }
+}
+
 .select-grid__check {
-  @apply absolute end-1 bottom-1 grid size-5 place-items-center rounded-full bg-accent text-accent-foreground opacity-0;
+  @apply absolute end-1 bottom-1 grid size-5 place-items-center rounded-full bg-accent text-[0.6875rem] leading-none font-semibold text-accent-foreground tabular-nums opacity-0;
 
   scale: 0.5;
   transition:

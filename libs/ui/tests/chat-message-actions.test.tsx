@@ -97,3 +97,43 @@ test("chat-message-actions: a refused copy shows it and selects the message", as
   r.unmount();
   (r.container as Element).remove();
 });
+
+test("chat-message-actions: feedback says up or down, a second press takes it back", async () => {
+  const said: unknown[] = [];
+  const r = render(() => (
+    <ChatMessageActions>
+      <ChatMessageActions.Feedback onChange={(value) => said.push(value)} labels={{ up: "Helped" }} />
+    </ChatMessageActions>
+  ));
+  const group = r.container.querySelector("[data-slot=chat-message-feedback]")!;
+  const [up, down] = group.querySelectorAll("button");
+  assert.equal(up!.getAttribute("aria-label"), "Helped");
+  assert.equal(down!.getAttribute("aria-label"), "Bad answer");
+  press(up!);
+  await flush();
+  assert.equal(group.getAttribute("data-value"), "up");
+  assert.equal(up!.getAttribute("aria-pressed"), "true");
+  assert.equal(down!.getAttribute("aria-pressed"), "false");
+  press(up!);
+  await flush();
+  assert.equal(group.hasAttribute("data-value"), false);
+  press(down!);
+  await flush();
+  assert.equal(JSON.stringify(said), '["up",null,"down"]');
+  r.unmount();
+});
+
+test("chat-message-actions: feedback follows a signal of the app both ways", async () => {
+  const { signal } = await import("@rivetjs/reactivity");
+  const value = signal<"up" | "down" | null>("down");
+  const r = render(() => <ChatMessageActions.Feedback value={value} />);
+  const group = r.container.querySelector("[data-slot=chat-message-feedback]")!;
+  assert.equal(group.getAttribute("data-value"), "down");
+  value.set(null);
+  await flush();
+  assert.equal(group.hasAttribute("data-value"), false);
+  press(group.querySelector("button")!);
+  await flush();
+  assert.equal(value(), "up");
+  r.unmount();
+});

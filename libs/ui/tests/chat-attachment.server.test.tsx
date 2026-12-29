@@ -9,8 +9,8 @@ import { ChatAttachment, ChatAttachmentGroup, ChatAttachmentInput } from "../src
 test("chat-attachment SSR", async () => {
   const html = await renderToString(() => (
     <ChatAttachmentGroup>
-      <ChatAttachment name="brief.pdf" mimeType="application/pdf" size={824120} onRemove={() => {}} />
-      <ChatAttachment name="shot.png" src="/shot.png" />
+      <ChatAttachment name="brief.pdf" mimeType="application/pdf" size={824120} layout="card" onRemove={() => {}} />
+      <ChatAttachment name="shot.png" src="/shot.png" layout="card" />
     </ChatAttachmentGroup>
   ));
   assert.match(html, /role="group" aria-label="Attachments"/);

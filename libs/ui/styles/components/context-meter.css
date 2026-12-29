@@ -1,0 +1,225 @@
+/* -------------------------------------------------------------------------------------------------
+ * ContextMeter Component Styles
+ * Block: context-meter (parts: trigger > ring + percent / popover > panel > header > title + used,
+ *        bar > track > bar-part + mark, list > part > row > dot + name + amount + share, items > item > remove,
+ *        footer > remaining + cleanup)
+ * States: trigger, panel [data-full="true"]; bar-part [data-dim="true"]; part [data-tone="0…3|free"]
+ * Variable: --part-color (one part and its dot)
+ * -----------------------------------------------------------------------------------------------*/
+
+.context-meter__trigger.context-meter__trigger {
+  @apply gap-1.5 px-2 text-muted;
+
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+
+  &[data-full="true"] {
+    @apply text-warning-soft-foreground;
+  }
+
+  /* Seen on the ground of the button too. */
+  .progress-circle {
+    --progress-circle-track-stroke: color-mix(in oklab, currentColor 28%, transparent);
+  }
+
+  .progress-circle .progress-circle__fill-circle {
+    transition: stroke var(--motion-enter-duration) var(--motion-enter-ease);
+  }
+}
+
+.context-meter__percent {
+  @apply text-sm font-medium;
+}
+
+.context-meter__popover {
+  width: min(20rem, calc(100vw - 2rem));
+
+  .popover__dialog {
+    padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+  }
+}
+
+.context-meter__panel {
+  @apply grid text-sm;
+}
+
+.context-meter__header {
+  @apply flex items-baseline justify-between gap-3 leading-[1.375rem];
+}
+
+.context-meter__title {
+  @apply font-semibold;
+}
+
+.context-meter__used,
+.context-meter__remaining,
+.context-meter__share {
+  @apply text-muted tabular-nums;
+}
+
+/* The parts lie side by side as whole bars, each pushed and squeezed to its share: moving them is only a transform, and as they all
+ * run on one curve, neighbours touch on the whole way. */
+.context-meter__bar {
+  @apply relative mt-3 mb-2.5;
+}
+
+.context-meter__track {
+  @apply relative h-2.5 overflow-clip rounded-full;
+
+  background: var(--context-meter-ground, var(--overlay));
+}
+
+.context-meter__bar-part {
+  @apply absolute inset-0;
+
+  --part-side: 1;
+
+  background: var(--part-color);
+  transform: translateX(calc(var(--part-start) * var(--part-side) * 1%)) scaleX(calc(var(--part-share) / 100));
+  transform-origin: left;
+  transition:
+    transform calc(var(--motion-enter-duration) * 1.75) var(--motion-enter-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  @variant rtl {
+    --part-side: -1;
+
+    transform-origin: right;
+  }
+
+  &[data-dim="true"] {
+    opacity: 0.3;
+  }
+}
+
+:is(.context-meter__bar-part, .context-meter__row)[data-tone="0"] {
+  --part-color: var(--accent);
+}
+
+:is(.context-meter__bar-part, .context-meter__row)[data-tone="1"] {
+  --part-color: color-mix(in oklab, var(--accent) 52%, var(--context-meter-ground, var(--overlay)));
+}
+
+:is(.context-meter__bar-part, .context-meter__row)[data-tone="2"] {
+  --part-color: color-mix(in oklab, var(--foreground) 42%, var(--context-meter-ground, var(--overlay)));
+}
+
+:is(.context-meter__bar-part, .context-meter__row)[data-tone="3"] {
+  --part-color: color-mix(in oklab, var(--foreground) 20%, var(--context-meter-ground, var(--overlay)));
+}
+
+:is(.context-meter__bar-part, .context-meter__row)[data-tone="free"] {
+  --part-color: var(--default);
+}
+
+/* Where the cleanup starts. The same mark stands before the words about it. */
+.context-meter__mark {
+  @apply h-4 w-0.5 shrink-0 rounded-full;
+
+  background: color-mix(in oklab, var(--foreground) 50%, var(--context-meter-ground, var(--overlay)));
+  box-shadow: 0 0 0 2px var(--context-meter-ground, var(--overlay));
+
+  .context-meter__bar > & {
+    @apply absolute -top-[3px];
+
+    inset-inline-start: calc(var(--mark-at) * 1%);
+    margin-inline-start: -1px;
+  }
+
+  .context-meter__footer > & {
+    @apply ms-1 me-1.5 h-3;
+  }
+}
+
+.context-meter__list {
+  @apply grid grid-cols-[minmax(0,1fr)];
+}
+
+.context-meter__row,
+.context-meter__item {
+  @apply relative grid min-h-8 w-full grid-cols-[1.25rem_minmax(0,1fr)_auto_2.75rem] items-center text-start;
+}
+
+button.context-meter__row {
+  border-radius: var(--r-inner, var(--radius-sm));
+
+  @media (pointer: coarse) {
+    @apply min-h-11;
+  }
+}
+
+.context-meter__dot {
+  @apply size-2.5 rounded-full;
+
+  background: var(--part-color);
+
+  [data-tone="free"] > & {
+    box-shadow: inset 0 0 0 1px var(--separator);
+  }
+}
+
+.context-meter__name {
+  @apply col-start-2 flex min-w-0 items-center gap-1 pe-2;
+
+  & > span {
+    @apply truncate;
+  }
+
+  .disclosure__indicator {
+    @apply ms-0 text-muted;
+  }
+}
+
+.context-meter__amount {
+  @apply col-start-3 justify-self-end font-medium;
+}
+
+.context-meter__share {
+  @apply col-start-4 justify-self-end;
+}
+
+.context-meter__items {
+  @apply relative m-0 max-h-36.5 list-none overflow-y-auto overscroll-contain p-0;
+}
+
+.context-meter__item {
+  @apply text-[0.8125rem] text-muted;
+
+  .context-meter__amount {
+    @apply font-normal;
+  }
+
+  @media (pointer: coarse) {
+    @apply min-h-11;
+  }
+}
+
+.context-meter__item[data-fresh="true"] {
+  transition:
+    height var(--motion-enter-duration) var(--motion-enter-ease),
+    min-height var(--motion-enter-duration) var(--motion-enter-ease),
+    opacity var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  @starting-style {
+    min-height: 0;
+    height: 0;
+    opacity: 0;
+  }
+}
+
+.context-meter__remove.context-meter__remove {
+  @apply col-start-4 justify-self-end;
+
+  &:not([data-hovered="true"], [data-pressed="true"]) {
+    @apply bg-transparent;
+  }
+}
+
+.context-meter__footer {
+  @apply mt-2 flex min-h-11 items-center gap-1 border-t border-separator pt-3;
+}
+
+.context-meter__remaining {
+  @apply min-w-0 flex-1;
+}

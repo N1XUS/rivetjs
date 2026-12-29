@@ -11,7 +11,7 @@ import { assertSameHtml } from "./same-html.ts";
 
 test("radio-button-group SSR: root, cards, selection, parts", async () => {
   const html = await renderToString(() => (
-    <RadioButtonGroup defaultValue="team" name="plan" layout="grid">
+    <RadioButtonGroup defaultValue="team" name="plan" layout="block">
       <Label>Plan</Label>
       <RadioButtonGroup.Item value="solo">
         <RadioButtonGroup.Indicator />
@@ -34,7 +34,7 @@ test("radio-button-group SSR: root, cards, selection, parts", async () => {
   ));
   const root = /<div[^>]*data-slot="radio-button-group"[^>]*>/.exec(html)?.[0] ?? "";
   assert.match(root, /role="radiogroup"/);
-  assert.match(root, /class="radio-button-group radio-button-group--grid"/);
+  assert.match(root, /class="radio-button-group radio-button-group--block"/);
   const labels = html.match(/<label[^>]*data-slot="radio-button-group-item"[^>]*>/g) ?? [];
   assert.equal(labels.length, 3);
   for (const l of labels) assert.match(l, /class="radio-button-group__item"/);
@@ -50,7 +50,10 @@ test("radio-button-group SSR: root, cards, selection, parts", async () => {
   assert.match(inputs[1]!, /checked/);
   assert.match(inputs[2]!, /disabled/);
   assert.match(html, /class="radio-button-group__field"/);
-  assert.match(html, /<span aria-hidden="true" class="radio-button-group__indicator" data-slot="radio-button-group-indicator"><\/span>/);
+  assert.match(
+    html,
+    /<span aria-hidden="true" class="radio-button-group__indicator" data-slot="radio-button-group-indicator">(?:<!--[^>]*-->)*<span class="radio-button-group__dot" data-radio-dot(?:="")?>/,
+  );
   assert.match(html, /<span aria-hidden="true" class="radio-button-group__indicator" data-slot="radio-button-group-indicator" data-custom="true">\*<\/span>/);
   assert.match(html, /<span aria-hidden="true" class="radio-button-group__item-icon" data-slot="radio-button-group-item-icon">S<\/span>/);
   assert.match(html, /class="radio-button-group__item-content" data-slot="radio-button-group-item-content"/);
@@ -60,13 +63,13 @@ test("radio-button-group SSR: root, cards, selection, parts", async () => {
   assert.match(inputs[0]!, new RegExp(`aria-describedby="[^"]*${descId}`));
 });
 
-test("radio-button-group SSR: flex layout default", async () => {
+test("radio-button-group SSR: inline layout default", async () => {
   const html = await renderToString(() => (
     <RadioButtonGroup aria-label="A">
       <RadioButtonGroup.Item value="a">A</RadioButtonGroup.Item>
     </RadioButtonGroup>
   ));
-  assert.match(html, /class="radio-button-group radio-button-group--flex"/);
+  assert.match(html, /class="radio-button-group radio-button-group--inline"/);
 });
 
 test("shorthand SSR (T21): label / description / items = Label, Description and one card per item (icon optional)", async () => {

@@ -12,6 +12,9 @@
     color: var(--surface-foreground);
     --tw-shadow: var(--surface-shadow);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     --tw-outline-style: none;
     --approval-card-radius: min(32px, var(--radius-3xl));
     --approval-card-padding: calc(var(--spacing) * 2);
@@ -25,14 +28,8 @@
   }
 
   .approval-card:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .approval-card__fold {
@@ -77,14 +74,67 @@
     background-color: var(--warning-soft);
     color: var(--warning-soft-foreground);
     border-radius: var(--approval-card-radius-inner);
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease);
     flex-shrink: 0;
     place-items: center;
     display: grid;
   }
 
+  .approval-card__icon:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .approval-card__icon:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .approval-card__icon:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .approval-card__icon:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .approval-card__icon:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .approval-card__icon:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
   .approval-card[data-tone="danger"] .approval-card__icon {
     background-color: var(--danger-soft);
     color: var(--danger-soft-foreground);
+  }
+
+  .approval-card:is([data-status="approved"], [data-status="answered"]) .approval-card__icon {
+    background-color: var(--success-soft);
+  }
+
+  .approval-card:is([data-status="rejected"], [data-status="changes-requested"]) .approval-card__icon {
+    background-color: var(--default);
+  }
+
+  .approval-card__picture, .approval-card__icon > .approval-card__mark {
+    transition: scale var(--motion-move-duration) var(--motion-move-ease), opacity var(--motion-state-duration) var(--motion-state-ease);
+    grid-area: 1 / 1;
+  }
+
+  :is(.approval-card__picture, .approval-card__icon > .approval-card__mark):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.approval-card__picture, .approval-card__icon > .approval-card__mark):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.approval-card__picture, .approval-card__icon > .approval-card__mark):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.approval-card__picture, .approval-card__icon > .approval-card__mark):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.approval-card__picture, .approval-card__icon > .approval-card__mark):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.approval-card__picture, .approval-card__icon > .approval-card__mark):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
+  .approval-card__picture {
+    place-items: center;
+    display: grid;
+  }
+
+  .approval-card__icon > .approval-card__mark, .approval-card:not([data-status="pending"], [data-status="submitting"]) .approval-card__picture {
+    opacity: 0;
+    scale: .6;
+  }
+
+  .approval-card:not([data-status="pending"], [data-status="submitting"]) .approval-card__icon > .approval-card__mark {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .approval-card:is([data-status="pending"], [data-status="submitting"]) .approval-card__picture, .approval-card:not([data-status="pending"], [data-status="submitting"]) .approval-card__icon > .approval-card__mark {
+    transition-delay: calc(var(--motion-state-duration) / 2);
   }
 
   .approval-card__heading {
@@ -107,6 +157,37 @@
     margin: 0;
   }
 
+  .approval-card__undo {
+    opacity: 0;
+    transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+    flex-shrink: 0;
+    margin-inline-end: calc(var(--approval-card-padding) * -.5);
+  }
+
+  .approval-card__undo:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .approval-card__undo:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .approval-card__undo:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .approval-card__undo:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .approval-card__undo:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .approval-card__undo:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
+
+  .approval-card__undo:not([data-open="true"]) {
+    position: absolute;
+    inset-inline-end: calc(var(--approval-card-padding) * 2);
+  }
+
+  .approval-card__undo[data-open="true"] {
+    opacity: 1;
+    transition-delay: var(--motion-state-duration);
+  }
+
+  .approval-card__undo > .button {
+    color: var(--accent-soft-foreground);
+  }
+
   .approval-card__content {
     --r-inner: var(--approval-card-radius-inner);
     min-width: 0;
@@ -118,12 +199,39 @@
     padding-inline: calc(var(--spacing, .25rem) * 3);
     padding-block: calc(var(--spacing, .25rem) * 2);
     color: var(--surface-secondary-foreground);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
     border-radius: var(--approval-card-radius-inner);
   }
 
   .approval-card__content > .code-block {
     border-radius: var(--approval-card-radius-inner);
     margin-block: 0;
+  }
+
+  .approval-card__command {
+    background-color: var(--surface-secondary);
+    padding-inline: calc(var(--spacing, .25rem) * 3);
+    padding-block: calc(var(--spacing, .25rem) * 2);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace);
+    overflow-wrap: break-word;
+    color: var(--surface-secondary-foreground);
+    --default: var(--default-on-secondary);
+    --default-muted-step: 5%;
+    --ground-white: initial;
+    border-radius: var(--approval-card-radius-inner);
+    font-size: .8125rem;
+    line-height: 1.7;
+    display: block;
+  }
+
+  .approval-card__risk {
+    --tw-font-weight: var(--font-weight-semibold, 600);
+    font-weight: var(--font-weight-semibold, 600);
+    white-space: nowrap;
+    color: var(--danger-soft-foreground);
   }
 
   .approval-card__question-header {
@@ -142,14 +250,8 @@
   }
 
   .approval-card__question-title:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .approval-card__step {
@@ -257,7 +359,7 @@
     margin-inline-end: 0;
   }
 
-  @container approval-card not (min-width: 24rem) {
+  @container approval-card not (min-width: 30rem) {
     .approval-card__footer:has( > :nth-child(3)) > .approval-card__action {
       flex: 1 1 0;
       margin-inline-end: 0;
@@ -319,14 +421,7 @@
   .approval-card__result-icon {
     color: var(--muted);
     flex-shrink: 0;
-  }
-
-  :is([data-status="approved"], [data-status="answered"]) > .approval-card__result-icon {
-    color: var(--success-soft-foreground);
-  }
-
-  [data-status="rejected"] > .approval-card__result-icon {
-    color: var(--danger-soft-foreground);
+    display: inline-flex;
   }
 
   .approval-card__result-text {
@@ -387,24 +482,6 @@
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }
 @property --tw-font-weight {
   syntax: "*";

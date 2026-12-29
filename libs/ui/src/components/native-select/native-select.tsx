@@ -1,18 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): a styled native `<select>` field. Feature set inspired by commercial UI kits' public
-// docs (NativeSelect: `variant` primary / secondary, `fullWidth`; parts `.Trigger` (positioned wrapper + select),
-// `.Indicator`, `.Option`, `.OptGroup`; composes with Label / Description / FieldError); independent implementation,
-// Rivet-authored styles on HeroUI field tokens.
-// - Root = cdk `TextField` (`@rivetjs/cdk/text-field`): value / defaultValue / onChange / name / isRequired / isInvalid /
-//   isDisabled / validate / validationBehavior, Label `for`, Description + FieldError ids; the select is
-//   `@rivetjs/cdk/native-select` (takes the field's input bag: real `<select>`, native validation, form reset, mobile pickers).
-// - `NativeSelectContext` (resumable `rv-ui-native-select`, `{}` default) carries plain data `{ inNativeSelect, variant,
-//   fullWidth }` (getters when live); slots come from a module-level memo per `variant|fullWidth`.
-// - Indicator: an HTML `<select>` cannot hold non-option content, so `.Trigger` renders its children inside the select and the
-//   indicator next to it through the `indicator` prop (default `<NativeSelect.Indicator />` = the morph chevron; `null` hides
-//   it). Commercial kits write `.Indicator` as a Trigger child: here it is `indicator={<NativeSelect.Indicator>…</NativeSelect.Indicator>}`.
-// - Shorthand (identity spec §4.2): no children = Label (`label`) + Trigger with one Option per `items` entry + Description
-//   (`description`) + FieldError (`errorMessage`), the compound form's markup; `items` is a keyed `<For>` by
-//   `value` (live). Explicit `children` win: the shorthand props are ignored (dev warning, `utils/shorthand.ts`).
 import {
   NativeSelect as NativeSelectPrimitive,
   NativeSelectOptGroup as OptGroupPrimitive,
@@ -25,7 +10,10 @@ import type {
   NativeSelectProps as NativeSelectPrimitiveProps,
 } from "@rivetjs/cdk/native-select";
 import { TextField as TextFieldPrimitive } from "@rivetjs/cdk/text-field";
-import type { TextFieldProps as TextFieldPrimitiveProps, TextFieldRenderProps } from "@rivetjs/cdk/text-field";
+import type {
+  TextFieldProps as TextFieldPrimitiveProps,
+  TextFieldRenderProps,
+} from "@rivetjs/cdk/text-field";
 import { createContext, untrack, useContext } from "@rivetjs/reactivity";
 import { For, Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -40,73 +28,104 @@ import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-e
 import { LabelRoot } from "../label/label.tsx";
 import { DEV } from "#dev";
 
-/* -------------------------------------------------------------------------------------------------
- * NativeSelect Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the root shares with the parts inside. Empty for parts that stand outside of a `NativeSelect`. */
 interface NativeSelectContext {
-  /** Set inside a NativeSelect. */
+  /** Set inside of a `NativeSelect`, so a part can tell that it has a field around it. */
   inNativeSelect?: true;
+  /** The colour of the field: `primary` is white with a shadow, `secondary` grey without one. */
   variant?: NativeSelectVariants["variant"];
+  /** The field takes the whole width of its parent. */
   fullWidth?: NativeSelectVariants["fullWidth"];
 }
 
+/** Connects the root with the trigger, the arrow and the options inside. */
 const NativeSelectContext = createContext<NativeSelectContext>({});
 
+/** The functions that give the class of each part. */
 type NativeSelectSlots = ReturnType<typeof nativeSelectVariants>;
 
-/** Module-level memo per `variant|fullWidth` (tv slot functions are pure). */
+/** The classes of all parts for one look, made once. */
 const SLOTS: Record<string, NativeSelectSlots> = {};
-const slotsFor = (variant: NativeSelectVariants["variant"], fullWidth: NativeSelectVariants["fullWidth"]): NativeSelectSlots =>
-  (SLOTS[`${variant}|${fullWidth}`] ??= nativeSelectVariants({ variant, fullWidth }));
+/** Gives the classes of all parts for a look, and makes them the first time it is asked. */
+const slotsFor = (
+  variant: NativeSelectVariants["variant"],
+  fullWidth: NativeSelectVariants["fullWidth"],
+): NativeSelectSlots => (SLOTS[`${variant}|${fullWidth}`] ??= nativeSelectVariants({ variant, fullWidth }));
 
-/** Plain slots (default variant) outside a NativeSelect, so the parts stay usable on their own. */
-const slotsOf = (context: NativeSelectContext): NativeSelectSlots => slotsFor(context.variant, context.fullWidth);
+/**
+ * Gives a part its classes. Outside of a field they are the ones of the default look, so a part can stand
+ * alone.
+ */
+const slotsOf = (context: NativeSelectContext): NativeSelectSlots =>
+  slotsFor(context.variant, context.fullWidth);
 
-/* -------------------------------------------------------------------------------------------------
- * NativeSelect Root
- * -----------------------------------------------------------------------------------------------*/
-/** One option of the `items` shorthand. */
+/** One option as data, for `items` of the field. */
 interface NativeSelectItem {
+  /** Which choice this option is: the value of the field once it is chosen, also what the form sends. */
   value: string;
+  /** The words of the option in the list. The browser takes plain text only. */
   label: string;
+  /** This option cannot be chosen, the others still can. */
   isDisabled?: boolean;
 }
 
+/** Props of the whole field: what can be chosen, what is chosen, and what happens on a change. */
 interface NativeSelectRootProps extends Omit<TextFieldPrimitiveProps, "children">, NativeSelectVariants {
-  /** Label, Trigger, Description, FieldError; or a function of the field render props (accessors). */
+  /**
+   * `Label`, `NativeSelect.Trigger`, `Description` and `FieldError`, or a function that gets the state of the
+   * field and returns them.
+   */
   children?: Content | ((values: TextFieldRenderProps) => Content);
-  /** Shorthand (no children): the field's Label. */
+  /** The words over the field. Only without `children`. */
   label?: Content;
-  /** Shorthand (no children): a Description under the select. */
+  /** A line of help under the field. Only without `children`. */
   description?: Content;
-  /** Shorthand (no children): the FieldError text (shown while the field is invalid). */
+  /** What a person reads under the field while it is invalid. Only without `children`. */
   errorMessage?: FieldErrorRootProps["children"];
-  /** Shorthand (no children): one Option per item (live, keyed by `value`). */
+  /**
+   * The options as data. They come and go with the data, told apart by `value`. Ignored when there are
+   * `children`.
+   */
   items?: readonly NativeSelectItem[];
 }
 
+/** The props that the parts inside need to know. */
 const CONTEXT_PROPS = ["variant", "fullWidth"] as const;
 
+/** The whole field. It keeps what is chosen, and connects the words, the help and the error with the list. */
 const NativeSelectRoot = (props: NativeSelectRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "description", "errorMessage", "items", "label", "variant", "fullWidth"]);
-  if (DEV && local.children !== undefined) DEV.shorthandIgnored("NativeSelect", local, ["label", "description", "errorMessage", "items"]);
+  const [local, rest] = splitLive(props, [
+    "children",
+    "class",
+    "description",
+    "errorMessage",
+    "items",
+    "label",
+    "variant",
+    "fullWidth",
+  ]);
+  if (DEV && local.children !== undefined)
+    DEV.shorthandIgnored("NativeSelect", local, ["label", "description", "errorMessage", "items"]);
   const contextValue: NativeSelectContext = hasLiveProp(local, CONTEXT_PROPS)
     ? {
         inNativeSelect: true,
+        /** Read by the parts when asked, so a live prop changes them in place. */
         get variant() {
           return local.variant;
         },
+        /** Read by the parts when asked, so a live prop changes them in place. */
         get fullWidth() {
           return local.fullWidth;
         },
       }
     : { inNativeSelect: true, variant: local.variant, fullWidth: local.fullWidth };
+  /** The class of the field, ours and the app's together. */
   const classOf = (): string | ((values: TextFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.variant, local.fullWidth).base());
-  const cls = hasLiveProp(local, ["class", ...CONTEXT_PROPS]) ? (values: TextFieldRenderProps) => renderClass(classOf(), values) : classOf();
-  // The `items` shorthand without `value` / `defaultValue` starts on its first enabled item: the empty field value matched
-  // no option, so a client render showed a blank select while the server markup (and native HTML) showed that item.
-  // Read once at mount (as `defaultValue`).
+  const cls = hasLiveProp(local, ["class", ...CONTEXT_PROPS])
+    ? (values: TextFieldRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  // Without it the browser would draw an empty field where the server had shown the first option. Read once.
   const defaultValue = untrack(() =>
     rest.defaultValue !== undefined || rest.value !== undefined || local.children !== undefined
       ? rest.defaultValue
@@ -114,7 +133,12 @@ const NativeSelectRoot = (props: NativeSelectRootProps): JSX.Element => {
   );
 
   return (
-    <TextFieldPrimitive data-slot="native-select" {...(rest as TextFieldPrimitiveProps)} defaultValue={defaultValue} class={cls as never}>
+    <TextFieldPrimitive
+      data-slot="native-select"
+      {...(rest as TextFieldPrimitiveProps)}
+      defaultValue={defaultValue}
+      class={cls as never}
+    >
       {(values: TextFieldRenderProps) => (
         <Provider token={NativeSelectContext} value={contextValue}>
           {local.children === undefined ? (
@@ -141,27 +165,39 @@ const NativeSelectRoot = (props: NativeSelectRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * NativeSelect Trigger
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the list itself, and of the box that holds it with its arrow. */
 interface NativeSelectTriggerProps extends Omit<NativeSelectPrimitiveProps, "children"> {
-  /** `.Option` / `.OptGroup` children (rendered inside the `<select>`). */
+  /** The options: `NativeSelect.Option`, in groups with `NativeSelect.OptGroup`. */
   children?: Content;
-  /** Class of the positioned wrapper around the select and the indicator. */
+  /**
+   * Added to our classes of the box around list and arrow, and wins over them. `class` goes to the `select`.
+   */
   wrapperClass?: string;
-  /** The indicator next to the select. @default <NativeSelect.Indicator /> (the morph chevron); `null` hides it. */
+  /**
+   * An arrow of yours beside the list: a `select` can hold nothing but options. `null` leaves it out.
+   * @default `<NativeSelect.Indicator />`
+   */
   indicator?: Content | null;
 }
 
+/** The `select` of the browser, drawn as one of our fields, with the arrow over its end. */
 const NativeSelectTrigger = (props: NativeSelectTriggerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "wrapperClass", "indicator"]);
   const context = useContext(NativeSelectContext);
-  const classOf = (): string | ((values: InputRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context).select());
-  const cls = hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_PROPS) ? (values: InputRenderProps) => renderClass(classOf(), values) : classOf();
+  /** The class of the `select`, ours and the app's together. */
+  const classOf = (): string | ((values: InputRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, slotsOf(context).select());
+  const cls =
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_PROPS)
+      ? (values: InputRenderProps) => renderClass(classOf(), values)
+      : classOf();
   const indicator = local.indicator === undefined ? <NativeSelectIndicator /> : local.indicator;
 
   return (
-    <dom.div class={composeSlotClassName(slotsOf(context).trigger, local.wrapperClass)} data-slot="native-select-trigger">
+    <dom.div
+      class={composeSlotClassName(slotsOf(context).trigger, local.wrapperClass)}
+      data-slot="native-select-trigger"
+    >
       <NativeSelectPrimitive data-slot="native-select-select" {...(rest as object)} class={cls as never}>
         {local.children}
       </NativeSelectPrimitive>
@@ -170,17 +206,22 @@ const NativeSelectTrigger = (props: NativeSelectTriggerProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * NativeSelect Indicator
- * -----------------------------------------------------------------------------------------------*/
+/** Props of our own for the arrow at the end of the field. */
 interface NativeSelectIndicatorProps {
-  /** Custom indicator content. @default the morph chevron (CSS bars, `morph-icon.css`) */
+  /**
+   * An icon of yours in place of the arrow.
+   * @default an arrow that folds up while the list is open, in browsers that tell it
+   */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type NativeSelectIndicatorSpanProps = NativeSelectIndicatorProps & Omit<JSX.IntrinsicElements["span"], keyof NativeSelectIndicatorProps>;
+/** Props of the arrow, together with everything a `span` takes. */
+type NativeSelectIndicatorSpanProps = NativeSelectIndicatorProps &
+  Omit<JSX.IntrinsicElements["span"], keyof NativeSelectIndicatorProps>;
 
+/** The arrow at the end of the field. A press on it goes to the list under it. */
 const NativeSelectIndicator = (props: NativeSelectIndicatorSpanProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(NativeSelectContext);
@@ -191,33 +232,57 @@ const NativeSelectIndicator = (props: NativeSelectIndicatorSpanProps): JSX.Eleme
         {local.children}
       </dom.span>
     );
-  // Default = morph chevron (CSS bars, `morph-icon.css`, TW-149; folds up where the browser matches `select:open`).
-  return <dom.span aria-hidden="true" class={[cls, "morph-chevron"].join(" ").trim()} data-slot="native-select-default-indicator" {...(rest as {})} />;
+  // Two bars of `morph-icon.css`: no icon to load and no code.
+  return (
+    <dom.span
+      aria-hidden="true"
+      class={[cls, "morph-chevron"].join(" ").trim()}
+      data-slot="native-select-default-indicator"
+      {...(rest as {})}
+    />
+  );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * NativeSelect Option / OptGroup
- * -----------------------------------------------------------------------------------------------*/
+/** Props of one option, the same as of an `option` of the browser. */
 type NativeSelectOptionProps = OptionPrimitiveProps;
 
+/** One option of the list. The browser draws it, with plain text only. */
 const NativeSelectOption = (props: NativeSelectOptionProps): JSX.Element => {
   const context = useContext(NativeSelectContext);
   const { class: className, ...rest } = props;
-  return <OptionPrimitive data-slot="native-select-option" {...rest} class={composeSlotClassName(slotsOf(context).option, className)} />;
+  return (
+    <OptionPrimitive
+      data-slot="native-select-option"
+      {...rest}
+      class={composeSlotClassName(slotsOf(context).option, className)}
+    />
+  );
 };
 
+/** Props of a group of options, the same as of an `optgroup` of the browser. */
 type NativeSelectOptGroupProps = OptGroupPrimitiveProps;
 
+/** Options that belong together, under a heading from `label`. */
 const NativeSelectOptGroup = (props: NativeSelectOptGroupProps): JSX.Element => {
   const context = useContext(NativeSelectContext);
   const { class: className, ...rest } = props;
-  return <OptGroupPrimitive data-slot="native-select-optgroup" {...rest} class={composeSlotClassName(slotsOf(context).optGroup, className)} />;
+  return (
+    <OptGroupPrimitive
+      data-slot="native-select-optgroup"
+      {...rest}
+      class={composeSlotClassName(slotsOf(context).optGroup, className)}
+    />
+  );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
-export { NativeSelectRoot, NativeSelectTrigger, NativeSelectIndicator, NativeSelectOption, NativeSelectOptGroup, NativeSelectContext };
+export {
+  NativeSelectRoot,
+  NativeSelectTrigger,
+  NativeSelectIndicator,
+  NativeSelectOption,
+  NativeSelectOptGroup,
+  NativeSelectContext,
+};
 export type {
   NativeSelectItem,
   NativeSelectRootProps,

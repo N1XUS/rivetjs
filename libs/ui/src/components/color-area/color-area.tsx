@@ -1,17 +1,18 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/color-area/color-area.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/ColorArea` → `@rivetjs/cdk/color-area` + `@rivetjs/cdk/color-thumb`
-//   (accessor render props); `@heroui/styles` → vendored `styles/`.
-// - `ColorAreaContext` carries plain data (`{ inArea, showDots }`, a getter when `showDots` is live; resumable token `rv-ui-color-area`,
-//   `{}` default) instead of the tv `slots`; parts look the slots up in a module-level memo per `showDots` (`slotsFor`), `undefined`
-//   outside a ColorArea (= upstream `slots?.thumb()`).
-// - `value` / `defaultValue` reach the cdk area in their string form (`../../utils/color-value.ts`); a controlled `value` may be a two-way
-//   Signal. Live `class` / `showDots` → render-prop class function. The style functions are inline arrows (resumable).
-// - `ColorArea.Line` + `values` / `soloIndex` / `index` (several colors on one area): additions of the cdk area.
-import { ColorArea as ColorAreaPrimitive, ColorAreaLine as ColorAreaLinePrimitive } from "@rivetjs/cdk/color-area";
-import type { ColorAreaLineProps, ColorAreaProps as ColorAreaPrimitiveProps, ColorAreaRenderProps } from "@rivetjs/cdk/color-area";
+import {
+  ColorArea as ColorAreaPrimitive,
+  ColorAreaLine as ColorAreaLinePrimitive,
+} from "@rivetjs/cdk/color-area";
+import type {
+  ColorAreaLineProps,
+  ColorAreaProps as ColorAreaPrimitiveProps,
+  ColorAreaRenderProps,
+} from "@rivetjs/cdk/color-area";
 import { ColorThumb as ColorThumbPrimitive } from "@rivetjs/cdk/color-thumb";
-import type { ColorThumbProps as ColorThumbPrimitiveProps, ColorThumbRenderProps } from "@rivetjs/cdk/color-thumb";
+import type {
+  ColorThumbProps as ColorThumbPrimitiveProps,
+  ColorThumbRenderProps,
+} from "@rivetjs/cdk/color-thumb";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -22,54 +23,73 @@ import { colorProps } from "../../utils/color-value.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 
+/** A style as an object, the way our parts write it. */
 type StyleObject = Record<string, string | number | undefined>;
 
-/* -------------------------------------------------------------------------------------------------
- * ColorArea Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the area shares with its dots and the line between them. */
 interface ColorAreaContext {
-  /** Set inside a ColorArea (upstream: `slots`). */
+  /** Set inside of a `ColorArea`: parts outside of one take only the classes of the app. */
   inArea?: true;
+  /** Lays a grid of small dots over the colors, to help with aiming. @default false */
   showDots?: boolean;
 }
 
+/** Connects the area with the parts inside. */
 const ColorAreaContext = createContext<ColorAreaContext>({});
 
+/** The functions that give the class of each part. */
 type ColorAreaSlots = ReturnType<typeof colorAreaVariants>;
 
-/** Module-level memo per `showDots` (upstream `useMemo` per root; tv slot functions are pure). */
+/** The classes that were already made, by `showDots`. */
 const SLOTS: Record<string, ColorAreaSlots> = {};
-const slotsFor = (showDots: boolean | undefined): ColorAreaSlots => (SLOTS[String(!!showDots)] ??= colorAreaVariants({ showDots }));
+/** The classes of all parts, with or without the grid of dots, made once. */
+const slotsFor = (showDots: boolean | undefined): ColorAreaSlots =>
+  (SLOTS[String(!!showDots)] ??= colorAreaVariants({ showDots }));
 
-/* -------------------------------------------------------------------------------------------------
- * ColorArea Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the field of colors, with a channel on each of its two axes. */
 interface ColorAreaRootProps extends ColorAreaPrimitiveProps, ColorAreaVariants {}
 
+/**
+ * The field of colors: sideways changes one channel, up and down another. It holds the dot that is dragged.
+ */
 const ColorAreaRoot = (props: ColorAreaRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "showDots", "style", "value", "defaultValue"]);
   const isLive = hasLiveProp(local, ["showDots"]);
   const contextValue: ColorAreaContext = isLive
     ? {
         inArea: true,
+        /** Read again on every use, as the prop is live. */
         get showDots() {
           return local.showDots;
         },
       }
     : { inArea: true, showDots: local.showDots };
+  /** The class of the area, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, slotsFor(local.showDots).base());
-  const cls = isLive || hasLiveProp(local, ["class"]) ? (values: ColorAreaRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls =
+    isLive || hasLiveProp(local, ["class"])
+      ? (values: ColorAreaRenderProps) => renderClass(classOf(), values)
+      : classOf();
   const style = local.style;
-  // A function: Rivet JSX builds nodes eagerly, so the area is created inside the provider.
+  /** A function, as JSX makes its elements at once and they have to be made inside the provider. */
   const content = () => (
     <ColorAreaPrimitive
       {...(rest as object)}
       {...colorProps(local, ["value", "defaultValue"])}
       class={cls as never}
       data-slot="color-area"
-      style={(renderProps: ColorAreaRenderProps & { defaultStyle: StyleObject }) => {
-        const userStyle = typeof style === "function" ? (style as (v: unknown) => StyleObject)(renderProps) : style;
-        return { "--color-area-background": renderProps.defaultStyle.background, ...(userStyle as StyleObject) };
+      style={(
+        renderProps: ColorAreaRenderProps & {
+          /** The style of the area with its colors, before ours is added. */
+          defaultStyle: StyleObject;
+        },
+      ) => {
+        const userStyle =
+          typeof style === "function" ? (style as (v: unknown) => StyleObject)(renderProps) : style;
+        return {
+          "--color-area-background": renderProps.defaultStyle.background,
+          ...(userStyle as StyleObject),
+        };
       }}
     >
       {local.children as Content}
@@ -83,44 +103,60 @@ const ColorAreaRoot = (props: ColorAreaRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ColorArea Thumb
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the dot that is dragged over the colors. */
 interface ColorAreaThumbProps extends ColorThumbPrimitiveProps {}
 
+/**
+ * The dot that is dragged over the colors, filled with the one below it. For `values` put one with an `index`
+ * for each color.
+ */
 const ColorAreaThumb = (props: ColorAreaThumbProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "style"]);
   const context = useContext(ColorAreaContext);
-  const classOf = () => composeTwRenderProps(local.class as never, context.inArea ? slotsFor(context.showDots).thumb() : undefined);
+  /** The class of the dot, ours and the app's together. */
+  const classOf = () =>
+    composeTwRenderProps(
+      local.class as never,
+      context.inArea ? slotsFor(context.showDots).thumb() : undefined,
+    );
   const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["showDots"]) ? (values: ColorThumbRenderProps) => renderClass(classOf(), values) : classOf();
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["showDots"])
+      ? (values: ColorThumbRenderProps) => renderClass(classOf(), values)
+      : classOf();
   const style = local.style;
 
   return (
     <ColorThumbPrimitive
       class={cls as never}
       data-slot="color-area-thumb"
-      style={(renderProps: ColorThumbRenderProps & { defaultStyle: StyleObject }) => {
-        const userStyle = typeof style === "function" ? (style as (v: unknown) => StyleObject)(renderProps) : style;
-        return { "--color-area-thumb-color": renderProps.defaultStyle.backgroundColor, ...(userStyle as StyleObject) };
+      style={(
+        renderProps: ColorThumbRenderProps & {
+          /** The place and the color of the dot, before our style is added. */
+          defaultStyle: StyleObject;
+        },
+      ) => {
+        const userStyle =
+          typeof style === "function" ? (style as (v: unknown) => StyleObject)(renderProps) : style;
+        return {
+          "--color-area-thumb-color": renderProps.defaultStyle.backgroundColor,
+          ...(userStyle as StyleObject),
+        };
       }}
       {...(rest as object)}
     />
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ColorArea Line
- * -----------------------------------------------------------------------------------------------*/
-/** The line through the dots of an area with `values`. Put it before the dots. */
+/** The line through the dots of an area with `values`, in the order of the list. Put it before the dots. */
 const ColorAreaLine = (props: ColorAreaLineProps): JSX.Element => {
   const context = useContext(ColorAreaContext);
-  return <ColorAreaLinePrimitive class={composeTwRenderProps(props.class as never, slotsFor(context.showDots).line()) as string} />;
+  return (
+    <ColorAreaLinePrimitive
+      class={composeTwRenderProps(props.class as never, slotsFor(context.showDots).line()) as string}
+    />
+  );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { ColorAreaLine, ColorAreaRoot, ColorAreaThumb };
 
 export type { ColorAreaLineProps, ColorAreaRootProps, ColorAreaThumbProps };

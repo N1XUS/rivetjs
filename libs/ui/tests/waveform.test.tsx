@@ -83,7 +83,7 @@ test("hover shows the time; press, drag and release seek", async () => {
   assert.equal(element.hasAttribute("data-hovering"), true);
   assert.deepEqual(changes, []);
   pointer("pointerdown", 100);
-  assert.equal(document.activeElement, input);
+  assert.equal(document.activeElement === input, true, "focus");
   pointer("pointermove", 150);
   pointer("pointerup", 150);
   assert.deepEqual(changes, [30, 45]);
@@ -175,4 +175,36 @@ test("reduced motion: one still picture for each state", async () => {
   run(2);
   assert.equal(heights(container)[2], 0.9);
   assert.equal(frames.size, 0);
+});
+
+test("own tip: a function of the time, null for none; a marker on the track takes its own press", async () => {
+  const pressed: string[] = [];
+  const picked: number[] = [];
+  const dispose = render(() => (
+    <Waveform duration={100} barCount={4} tip={(time) => <b>{time() < 50 ? "Intro" : "Questions"}</b>} onChange={(time) => picked.push(time)}>
+      <Waveform.Bars />
+      <button type="button" id="mark" onClick={() => pressed.push("mark")}>
+        Questions
+      </button>
+    </Waveform>
+  )) as never as { unmount(): void };
+  const track = document.querySelector<HTMLElement>("[data-slot=waveform]")!;
+  track.getBoundingClientRect = () => ({ left: 0, width: 100, top: 0, height: 32 }) as DOMRect;
+  const tip = document.querySelector<HTMLElement>("[data-slot=waveform-tip]")!;
+  assert.equal(tip.textContent, "Intro");
+  track.dispatchEvent(new W.PointerEvent("pointermove", { bubbles: true, pointerId: 1, pointerType: "mouse", clientX: 80 }));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(tip.textContent, "Questions");
+  const mark = document.getElementById("mark")!;
+  for (const pointerType of ["mouse", "touch"]) {
+    mark.dispatchEvent(new W.PointerEvent("pointerdown", { bubbles: true, pointerId: 2, pointerType, button: 0, clientX: 20 }));
+    mark.click();
+  }
+  assert.deepEqual(pressed, ["mark", "mark"]);
+  assert.deepEqual(picked, []);
+  dispose.unmount();
+
+  const none = render(() => <Waveform duration={100} barCount={4} tip={null} />) as never as { unmount(): void };
+  assert.equal(document.querySelector<HTMLElement>("[data-slot=waveform-tip]")!.hidden, true);
+  none.unmount();
 });

@@ -37,6 +37,9 @@
     padding: var(--spacing, .25rem);
     --tw-shadow: var(--overlay-shadow);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
   }
 }
 @property --tw-shadow {

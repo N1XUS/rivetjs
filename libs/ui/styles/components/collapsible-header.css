@@ -3,7 +3,7 @@
  * Block: collapsible-header (--cover, --large-title)
  * Elements: __cover > __picture, __shade, __tint; __avatar, __title, __subtitle; __background; __search > __search-content; __actions
  * State: [data-folded]
- * Variables: --collapsible-header-length (px of scroll until folded), --collapsible-header-height (open),
+ * Variables: --collapsible-header-height (open), --collapsible-header-length (px of scroll until folded, follows from the height),
  *   --collapsible-header-progress (0 open, 1 folded; written where the browser has no scroll timeline and inside [data-header-progress]),
  *   --collapsible-header-tint, --collapsible-header-background
  * -----------------------------------------------------------------------------------------------*/
@@ -14,9 +14,18 @@
   initial-value: 0;
 }
 
+/* Registered: the script reads it, and a formula would come as text. */
+@property --collapsible-header-length {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 40px;
+}
+
 /* Sticky and 0 high inside what scrolls: a drag may begin on it, and a pull takes it along. The margin holds its open height free. */
 .collapsible-header {
   --collapsible-header-side: 1;
+  /* What is left is the bar, 56px. */
+  --collapsible-header-length: calc(var(--collapsible-header-height) - 56px);
 
   @apply pointer-events-none sticky top-0 z-3 h-0;
 
@@ -68,6 +77,11 @@
   }
 }
 
+/* The header lets the finger through to the page; a link in it does not. */
+:is(.collapsible-header__cover, .collapsible-header__avatar, .collapsible-header__title, .collapsible-header__subtitle) :is(a, button) {
+  @apply pointer-events-auto;
+}
+
 .collapsible-header__title {
   @apply start-0 top-0 m-0 overflow-hidden text-ellipsis whitespace-nowrap;
 
@@ -99,7 +113,6 @@
 /* Cover -------------------------------------------------------------------------------------------*/
 .collapsible-header--cover {
   --collapsible-header-height: 176px;
-  --collapsible-header-length: 120px;
   --collapsible-header-tint: rgb(0 0 0 / 62%);
   /* Where the title begins, at 55 % of the way, and folded. */
   --collapsible-header-from: 16px;
@@ -153,7 +166,8 @@
 .collapsible-header__picture {
   animation-name: collapsible-header-picture;
 
-  & > img {
+  & > :is(img, picture, video),
+  & > picture > img {
     @apply size-full object-cover;
   }
 
@@ -183,7 +197,8 @@
     transform-origin: 100% 0;
   }
 
-  & > * {
+  & > *,
+  & > picture > img {
     @apply size-full;
   }
 }
@@ -192,7 +207,7 @@
   @apply end-4 m-0 truncate;
 
   inset-inline-start: var(--collapsible-header-from);
-  top: 134px;
+  top: calc(var(--collapsible-header-height) - 42px);
   font-size: 15px;
   line-height: 20px;
   animation-name: collapsible-header-subtitle;
@@ -201,14 +216,12 @@
 /* Large title --------------------------------------------------------------------------------------*/
 .collapsible-header--large-title {
   --collapsible-header-height: 96px;
-  --collapsible-header-length: 40px;
   --collapsible-header-from: 16px;
 
   @apply text-foreground;
 
   &:has(.collapsible-header__search) {
     --collapsible-header-height: 144px;
-    --collapsible-header-length: 88px;
   }
 
   & .collapsible-header__title {
@@ -234,8 +247,9 @@
 }
 
 .collapsible-header__search {
-  @apply pointer-events-auto inset-x-4 top-23;
+  @apply pointer-events-auto inset-x-4;
 
+  top: calc(var(--collapsible-header-height) - 52px);
   transform-origin: 50% 0;
   animation-name: collapsible-header-search;
 }
@@ -271,22 +285,23 @@
 
 @keyframes collapsible-header-cover {
   to {
-    transform: translateY(-120px);
+    transform: translateY(calc(var(--collapsible-header-length) * -1));
   }
 }
 
 @keyframes collapsible-header-picture {
   to {
-    transform: translateY(72px);
+    transform: translateY(calc(var(--collapsible-header-length) * 0.6));
   }
 }
 
+/* Avatar and title: from their place at the lower edge to their place in the bar. Halfway they are a little ahead. */
 @keyframes collapsible-header-avatar {
   from {
-    transform: translate(calc(var(--collapsible-header-side) * 16px), 104px);
+    transform: translate(calc(var(--collapsible-header-side) * 16px), calc(var(--collapsible-header-height) - 72px));
   }
   55% {
-    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-avatar-via)), 50px) scale(0.8);
+    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-avatar-via)), calc(12px + (var(--collapsible-header-height) - 84px) * 38 / 92)) scale(0.8);
   }
   to {
     transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-avatar-to)), 12px) scale(0.5715);
@@ -295,10 +310,10 @@
 
 @keyframes collapsible-header-cover-title {
   from {
-    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-from)), 102px);
+    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-from)), calc(var(--collapsible-header-height) - 74px));
   }
   55% {
-    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-via)), 56px) scale(0.82);
+    transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-via)), calc(17px + (var(--collapsible-header-height) - 91px) * 39 / 85)) scale(0.82);
   }
   to {
     transform: translate(calc(var(--collapsible-header-side) * var(--collapsible-header-to)), 17px) scale(0.6924);
@@ -340,7 +355,7 @@
 
 @keyframes collapsible-header-title {
   from {
-    transform: translate(calc(var(--collapsible-header-side) * 16px), 46px);
+    transform: translate(calc(var(--collapsible-header-side) * 16px), calc(var(--collapsible-header-height) - 50px));
   }
   to {
     transform: translate(calc(var(--collapsible-header-side) * (50cqw - 25%)), 18px) scale(0.5);
@@ -350,7 +365,7 @@
 @keyframes collapsible-header-title-after-search {
   from,
   42% {
-    transform: translate(calc(var(--collapsible-header-side) * 16px), 46px);
+    transform: translate(calc(var(--collapsible-header-side) * 16px), calc(var(--collapsible-header-height) - 98px));
   }
   to {
     transform: translate(calc(var(--collapsible-header-side) * (50cqw - 25%)), 18px) scale(0.5);

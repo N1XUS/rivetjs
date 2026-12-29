@@ -1,13 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no hover card). Feature set inspired by commercial UI kits' public Hover Card
-// docs (a preview card on hover / keyboard focus / touch long press; `openDelay` 700 / `closeDelay` 300; parts `.Trigger`,
-// `.Content` (placement top, offset 8), `.Arrow`); independent implementation, Rivet-authored styles on HeroUI tokens.
-// - Root = cdk `PreviewTrigger` (RAC PreviewTrigger: shared warmup with tooltips, safe area between trigger and card, Escape
-//   closes, Tab moves into the card; `isOpen` value or two-way Signal / `defaultOpen` / `onOpenChange` / `isDisabled`).
-// - `.Trigger` = an inline `span` that takes the trigger props from the cdk `FocusableContext` (`focusableProps`), focusable by
-//   default (`tabIndex` 0, `role="button"`: the trigger carries `aria-expanded` / `aria-haspopup`) so keyboard focus opens the card; `render` swaps the element (the `dom.span` contract).
-// - `.Content` = cdk `Popover` (div overlay layer, non-modal, `role="dialog"`: name it with `aria-label`); `.Arrow` = cdk
-//   `OverlayArrow` with a CSS-shaped tip (icon rule: no hand-written SVG geometry), rotated per placement.
-// - Nothing runs before input: the cdk trigger installs its listeners at the first pointerenter / focus.
 import { focusableProps } from "@rivetjs/cdk/focusable";
 import { mergeProps } from "@rivetjs/cdk/interactions/merge-props";
 import { OverlayArrow } from "@rivetjs/cdk/overlay-arrow";
@@ -28,18 +18,20 @@ import { portalTheme } from "../../utils/portal-theme.ts";
 
 const SLOTS = hoverCardVariants();
 
-/* -------------------------------------------------------------------------------------------------
- * HoverCard Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the root, which holds what opens the card and the card itself. */
 interface HoverCardRootProps extends Omit<PreviewTriggerProps, "delay"> {
-  /** Time (ms) before the card opens after hover. @default 700 */
+  /** How long the pointer has to rest before the card opens, in milliseconds. @default 700 */
   openDelay?: number;
-  /** Time (ms) before the card closes after the pointer / focus leaves. @default 300 */
+  /** How long the card stays after pointer and focus have left, in milliseconds. @default 300 */
   closeDelay?: number;
-  /** The `HoverCard.Trigger` and its `HoverCard.Content`. */
+  /** The `HoverCard.Trigger`, then its `HoverCard.Content`. */
   children?: Content;
 }
 
+/**
+ * A card that shows more about a name or a link while the pointer rests on it, while it has the focus, or
+ * after a long press.
+ */
 const HoverCardRoot = (props: HoverCardRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "closeDelay", "openDelay"]);
   return (
@@ -49,22 +41,29 @@ const HoverCardRoot = (props: HoverCardRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * HoverCard Trigger
- * -----------------------------------------------------------------------------------------------*/
-interface HoverCardTriggerProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of what the card tells more about. */
+interface HoverCardTriggerProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The name, the avatar or the word that the card tells more about. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `HoverCard.Trigger` props for the default element (`span`). */
-type HoverCardTriggerSpanProps = HoverCardTriggerProps & Omit<JSX.IntrinsicElements["span"], keyof HoverCardTriggerProps>;
+/** Props of the trigger that is drawn as a `span`, the default. */
+type HoverCardTriggerSpanProps = HoverCardTriggerProps &
+  Omit<JSX.IntrinsicElements["span"], keyof HoverCardTriggerProps>;
 
-const HoverCardTrigger = <E extends keyof JSX.IntrinsicElements = "span">(props: HoverCardTriggerProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** What the pointer rests on. Tab reaches it too, so that the card opens without a mouse. */
+const HoverCardTrigger = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: HoverCardTriggerProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as HoverCardTriggerSpanProps, ["children", "class"]);
-  // The cdk PreviewTrigger's FocusableContext (trigger handlers, ARIA accessors, triggerRef) — `focusableProps` rather than the
-  // `<Focusable>` wrapper (see `tooltip.tsx`: its dev check warns falsely inside inert subtrees).
+  // Not `Focusable`: its check in development warns falsely inside of inert parts of the page.
   const merged = mergeProps({ tabIndex: 0 }, focusableProps({}), rest as Record<string, unknown>);
+  /** The class of the trigger, ours and the app's together. */
   const cls = () => composeSlotClassName(SLOTS.trigger, local.class);
 
   if (merged.render)
@@ -74,35 +73,47 @@ const HoverCardTrigger = <E extends keyof JSX.IntrinsicElements = "span">(props:
       </dom.span>
     );
 
-  // A plain element with an explicit `ref` (a `ref` inside a `dom.*` spread is not resumed: the trigger ref positions the card).
+  // A plain element: `ref`, which places the card, would be lost on a resumed page inside the props of `dom.span`.
   return (
-    <span class={cls()} data-slot="hover-card-trigger" role="button" {...(merged as JSX.IntrinsicElements["span"])} ref={merged.ref as never}>
+    <span
+      class={cls()}
+      data-slot="hover-card-trigger"
+      role="button"
+      {...(merged as JSX.IntrinsicElements["span"])}
+      ref={merged.ref as never}
+    >
       {local.children}
     </span>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * HoverCard Content
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the card, which also say on which side it opens: above by default, 8 px away. */
 interface HoverCardContentProps extends Omit<
   PopoverPrimitiveProps,
   "children" | "isOpen" | "defaultOpen" | "onOpenChange" | "triggerRef" | "motion" | "drillIn"
 > {
+  /** What stands in this part, in your order. */
   children?: Content;
   /**
-   * The panel comes out of its button and goes back into it, with every part that is marked with the same
-   * `data-shared` name in the trigger and in the card. `false`: a short fade, as styles alone can do it. Read once.
+   * The card comes out of its trigger and goes back into it, with every part that is marked with the same
+   * `data-shared` name in the trigger and in the card. `false`: a short fade, as styles alone can do it. Read
+   * once.
    * @default true
    */
   isAnimated?: boolean;
 }
 
+/** The card itself. The pointer can move into it, so it may hold links. Name it with `aria-label`. */
 const HoverCardContent = (props: HoverCardContentProps): JSX.Element => {
   portalTheme();
   const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "offset", "placement"]);
-  const classOf = () => composeTwRenderProps(local.class as never, SLOTS.content()) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
+  /** Our class and the one of the app, which may depend on the state of the card. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, SLOTS.content()) as
+      string | ((v: PopoverRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
+    : classOf();
   const motion = local.isAnimated === false ? undefined : attachPanelMotion;
   return (
     <PopoverPrimitive
@@ -118,15 +129,15 @@ const HoverCardContent = (props: HoverCardContentProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * HoverCard Arrow
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the arrow that points from the card to its trigger. */
 type HoverCardArrowProps = Omit<OverlayArrowProps, "children" | "class"> & {
+  /** A tip of yours in place of ours. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 };
 
-/** The default tip: 12×12 box, triangle in the upper 8px, filled with the overlay colour. */
+/** Our tip: a triangle of 12 by 8 px in the color of the card. */
 const ARROW_STYLE = {
   display: "block",
   width: "12px",
@@ -135,15 +146,32 @@ const ARROW_STYLE = {
   "clip-path": "polygon(0 0, 100% 0, 50% 66.667%)",
 };
 
+/** The arrow that points from the card to its trigger, on whichever side the card opens. */
 const HoverCardArrow = (props: HoverCardArrowProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
-  const arrow = () => (local.children !== undefined ? local.children : <span aria-hidden="true" data-slot="hover-card-arrow-tip" style={ARROW_STYLE} />);
+  /** The tip of the app, or ours when there is none. */
+  const arrow = () =>
+    local.children !== undefined ? (
+      local.children
+    ) : (
+      <span aria-hidden="true" data-slot="hover-card-arrow-tip" style={ARROW_STYLE} />
+    );
   return (
-    <OverlayArrow data-slot="hover-card-arrow" {...rest} class={composeSlotClassName(SLOTS.arrow, local.class)}>
+    <OverlayArrow
+      data-slot="hover-card-arrow"
+      {...rest}
+      class={composeSlotClassName(SLOTS.arrow, local.class)}
+    >
       {arrow()}
     </OverlayArrow>
   );
 };
 
 export { HoverCardRoot, HoverCardTrigger, HoverCardContent, HoverCardArrow };
-export type { HoverCardRootProps, HoverCardTriggerProps, HoverCardTriggerSpanProps, HoverCardContentProps, HoverCardArrowProps };
+export type {
+  HoverCardRootProps,
+  HoverCardTriggerProps,
+  HoverCardTriggerSpanProps,
+  HoverCardContentProps,
+  HoverCardArrowProps,
+};

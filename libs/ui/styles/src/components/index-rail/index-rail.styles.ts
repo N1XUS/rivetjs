@@ -9,6 +9,7 @@ export const indexRailVariants = tv({
     dot: "index-rail__dot",
     label: "index-rail__label",
     letter: "index-rail__letter",
+    watch: "index-rail__watch",
   },
 });
 

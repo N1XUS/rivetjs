@@ -189,6 +189,47 @@ test("climate dial SSR: at rest the ring is the day; without a plan or a time it
   assert.match(unknown, /Just right/);
   const plainDial = plain(await renderToString(() => <ClimateDial label="Living room" hasVeil={false} value={21} />));
   assert.doesNotMatch(plainDial, /climate-dial__day|class="veil/);
+  const parts = plain(
+    await renderToString(() => (
+      <ClimateDial
+        label="Living room"
+        value={71}
+        room={71}
+        min={50}
+        max={86}
+        step={1}
+        plan={DAY}
+        time={17.5}
+        formatDegrees={(value) => `${value}°F`}
+        formatHour={(hour) => `${hour % 12 || 12} ${hour % 24 < 12 ? "AM" : "PM"}`}
+      >
+        <ClimateDial.Dial />
+        <ClimateDial.Text />
+      </ClimateDial>
+    )),
+  );
+  assert.match(parts, /71°F until 11 PM/);
+  assert.match(parts, /data-place="right"[^>]*>6 PM</);
+  assert.match(parts, /data-place="bottom"[^>]*>12 AM</);
+  assert.match(parts, /aria-valuetext="71°F"/);
+  assert.equal(parts.match(/data-dial-place/g)?.length, 2);
+  assert.equal(parts.match(/role="status"/g)?.length, 1);
+});
+
+test("climate dial SSR: the marks of the day are as long in Fahrenheit as in Celsius", async () => {
+  const marks = async (inUnit: (celsius: number) => number): Promise<string[]> => {
+    const plan = [
+      { at: 7, value: inUnit(22), name: "for the day" },
+      { at: 23, value: inUnit(18), name: "for the night" },
+    ];
+    const html = await renderToString(() => (
+      <ClimateDial label="Hall" min={inUnit(10)} max={inUnit(30)} step={1} defaultValue={inUnit(22)} room={inUnit(22)} plan={plan} time={17.5} />
+    ));
+    return [...html.matchAll(/--long:\s*([\d.]+)/g)].map((match) => match[1]!);
+  };
+  const celsius = await marks((value) => value);
+  assert.equal(celsius.length, 48);
+  assert.deepEqual(await marks((value) => value * 1.8 + 32), celsius);
 });
 
 test("blind control SSR: the window as it is, two sliders and the words", async () => {

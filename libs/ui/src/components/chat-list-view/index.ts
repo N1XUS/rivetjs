@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): thread list rows for chat sidebars; feature set inspired by commercial UI kits'
-// public ChatListView docs, independent implementation (see `chat-list-view.tsx`).
 import {
   ChatListViewIcon,
   ChatListViewItem,
@@ -10,11 +8,13 @@ import {
   ChatListViewSection,
   ChatListViewTitle,
 } from "./chat-list-view.tsx";
-import type { ChatListViewItemProps, ChatListViewPartProps, ChatListViewRootProps } from "./chat-list-view.tsx";
+import type {
+  ChatListViewItemProps,
+  ChatListViewPartProps,
+  ChatListViewRootProps,
+} from "./chat-list-view.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The list of conversations beside a chat, for a sidebar. */
 export const ChatListView = Object.assign(ChatListViewRoot, {
   Root: ChatListViewRoot,
   Item: ChatListViewItem,
@@ -26,6 +26,7 @@ export const ChatListView = Object.assign(ChatListViewRoot, {
   Section: ChatListViewSection,
 });
 
+/** The props of all parts by name, such as `ChatListView["ItemProps"]`. */
 export type ChatListView = {
   Props: ChatListViewRootProps;
   RootProps: ChatListViewRootProps;
@@ -33,9 +34,6 @@ export type ChatListView = {
   PartProps: ChatListViewPartProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   ChatListViewRoot,
   ChatListViewItem,
@@ -46,11 +44,13 @@ export {
   ChatListViewMeta,
   ChatListViewSection,
 } from "./chat-list-view.tsx";
-export type { ChatListViewRootProps, ChatListViewRootProps as ChatListViewProps, ChatListViewItemProps, ChatListViewPartProps } from "./chat-list-view.tsx";
+export type {
+  ChatListViewRootProps,
+  ChatListViewRootProps as ChatListViewProps,
+  ChatListViewItemProps,
+  ChatListViewPartProps,
+} from "./chat-list-view.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { chatListViewVariants } from "../../../styles/src/components/chat-list-view/index.ts";
 
 export type { ChatListViewVariants } from "../../../styles/src/components/chat-list-view/index.ts";

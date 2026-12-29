@@ -5,7 +5,7 @@
  */
 
 export const focusRingClasses =
-  "focus-visible:ring-focus focus-visible:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export const disabledClasses =
   "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]";

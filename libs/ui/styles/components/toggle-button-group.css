@@ -54,12 +54,15 @@
   /* The track. Ghost buttons have none. */
   &:has(.toggle-button--default) {
     background-color: var(--default);
+    @apply shadow-[var(--track-shadow,0_0_#0000)];
   }
 
   /* A button is a cell of the group without the padding: 36 px with a mouse, 44 px high in all under a finger. */
   .toggle-button {
     --toggle-button-group-cell: calc(var(--spacing) * 10);
     --toggle-button-bg: transparent;
+    --button-depth: initial;
+    --button-press: initial;
 
     height: calc(var(--toggle-button-group-cell) - 2 * var(--toggle-button-group-padding));
     border-radius: calc(var(--toggle-button-group-radius) - var(--toggle-button-group-padding));
@@ -156,7 +159,7 @@
 /* The focus ring touches the button: the padding of the group has room for it. */
 .toggle-button-group .toggle-button:focus-visible:not([data-focused]),
 .toggle-button-group .toggle-button.toggle-button[data-focus-visible="true"] /* Rivet: beats toggle-button.css's ring by specificity, not file order (TW-118) */ {
-  --tw-ring-offset-width: 0px;
+  outline-offset: 0px;
   z-index: 1;
 }
 

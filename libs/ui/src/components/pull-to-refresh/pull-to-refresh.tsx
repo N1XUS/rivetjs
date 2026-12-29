@@ -1,38 +1,27 @@
-// PullToRefresh: a list that loads again when it is pulled down. Spec: docs/design/specs/2026-12-23-touch-components-design.md.
-// - Behaviour is `attachPullToRefresh` of `@rivetjs/cdk/pull-to-refresh`; this file is markup and labels.
-// - Give it a height and `overflow-y-auto` and it is the scroll container; without that it follows the container or the page around
-//   it.
-// - The ring is CSS on `--pull-progress`, so a custom `indicator` can use the same number.
 import { attachPullToRefresh } from "@rivetjs/cdk/pull-to-refresh";
 import type { PullToRefreshController } from "@rivetjs/cdk/pull-to-refresh";
 import { onCleanup, signal, untrack } from "@rivetjs/reactivity";
-import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
+import type { Signal } from "@rivetjs/reactivity";
+import { bindRef, clientEffect, Provider, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { pullToRefreshVariants } from "../../../styles/src/components/pull-to-refresh/index.ts";
+import { appFirst } from "../../utils/app-first.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
-import { splitLive } from "../../utils/live.tsx";
+import { renderChildren, splitLive } from "../../utils/live.tsx";
+import type { PartChildren, PartProps } from "../../utils/part-props.ts";
+import { PullToRefreshContext } from "./context.ts";
+import type { PullToRefreshState } from "./context.ts";
+import { createControllerOptions } from "./controller-options.ts";
+import { DEFAULT_LABELS } from "./labels.ts";
+import type { PullToRefreshLabels } from "./labels.ts";
+import { createLoadingState } from "./loading-state.ts";
 
 const SLOTS = pullToRefreshVariants();
 
-type DivProps = Omit<JSX.IntrinsicElements["div"], "class" | "children" | "ref" | "onProgress"> & { class?: string; children?: Content };
-
-interface PullToRefreshLabels {
-  /** The button for keyboards and screen readers. */
-  refresh: string;
-  /** Announced when loading starts. */
-  refreshing: string;
-  /** Announced when it is done. */
-  updated: string;
-}
-
-const LABELS: PullToRefreshLabels = { refresh: "Refresh", refreshing: "Refreshing", updated: "Updated" };
-
-/* -------------------------------------------------------------------------------------------------
- * PullToRefresh Root
- * -----------------------------------------------------------------------------------------------*/
-interface PullToRefreshRootProps extends DivProps {
-  /** The list. */
+/** What an app passes to load a list again and to show that it loads. */
+export interface PullToRefreshRootProps extends Omit<PartProps<"div">, "onProgress"> {
+  /** The list, or anything else that can be loaded again. */
   children?: Content;
   /** Loads. The spinner stays until the promise settles, also when it fails: tell people about a failure yourself. */
   onRefresh?: () => unknown;
@@ -47,127 +36,141 @@ interface PullToRefreshRootProps extends DivProps {
   isSilent?: boolean;
   /** A mouse selects text instead of pulling; it still has the button and the wheel. Fingers pull as before. */
   isSelectable?: boolean;
-  /** Takes the place of the ring. `--pull-progress` on it runs from `0` to `1`, and beyond while the list is pulled further. */
-  indicator?: Content;
-  /** Replaces the English texts. */
+  /**
+   * Takes the place of the ring, `null` leaves it empty. As a function it hears when letting go loads and when it does.
+   * `--pull-progress` around it runs from `0` to `1`, and beyond while the list is pulled further. Decoration: screen readers get the
+   * words of `labels`.
+   */
+  indicator?: PartChildren<PullToRefreshState> | null;
+  /** Classes of the box around the ring or your indicator. */
+  indicatorClass?: string;
+  /**
+   * The button for keyboards and screen readers. Turn it off only when the page has a refresh button of its own.
+   *
+   * @default true
+   */
+  hasButton?: boolean;
+  /** Replaces our English words, all of them or some. */
   labels?: Partial<PullToRefreshLabels>;
+  /** Called when loading begins and when it is over. */
   onRefreshingChange?: (isRefreshing: boolean) => void;
   /** Called while the list moves: `0` at rest, `1` where letting go loads, more beyond. Read once. */
   onProgress?: (progress: number) => void;
 }
 
-const PullToRefreshRoot = (props: PullToRefreshRootProps): JSX.Element => {
+/**
+ * A list that loads again when it is pulled down. With a height and `overflow-y-auto` it is the scroll container itself; without that it
+ * follows the container or the page around it.
+ */
+export const PullToRefreshRoot = (props: PullToRefreshRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, [
     "children",
     "class",
+    "hasButton",
     "indicator",
+    "indicatorClass",
     "isDisabled",
     "isRefreshing",
     "isSelectable",
     "isSilent",
     "labels",
+    "onPointerDown",
     "onProgress",
     "onRefresh",
     "onRefreshingChange",
+    "ref",
   ]);
   const root = createRef<HTMLDivElement>();
-  const isLoading = signal(false);
-  const hasLoaded = signal(false);
-  const isBusy = () => local.isRefreshing ?? isLoading();
-  /** The app keeps the state: the end of its loading is told here. A failure has told its own story. */
-  let wasOn: boolean | undefined;
-  let hasFailed = false;
-  const follow = (isOn: boolean | undefined): void => {
-    if (isOn) hasFailed = false;
-    if (isOn === undefined || isOn === wasOn) return;
-    if (isOn || wasOn) hasLoaded.set(!isOn && !hasFailed);
-    wasOn = isOn;
-  };
-  const word = (key: keyof PullToRefreshLabels): string => local.labels?.[key] ?? LABELS[key];
+  const loading = createLoadingState(local);
+  const { isBusy, hasLoaded } = loading;
+  const isArmed = signal(false);
+  /** Looks up a text: the one of the app, or ours. */
+  const label = (key: keyof PullToRefreshLabels): string => local.labels?.[key] ?? DEFAULT_LABELS[key];
 
-  let pull: PullToRefreshController | undefined;
-  const attach = (): PullToRefreshController | undefined =>
+  let attached: PullToRefreshController | undefined;
+  /** Attaches the behaviour at its first use, so that a page nobody touches runs nothing. */
+  const controller = (): PullToRefreshController | undefined =>
     untrack(() => {
       const element = root();
       if (!element) return undefined;
-      return (pull ??= attachPullToRefresh(element, {
-        get isDisabled() {
-          return untrack(() => local.isDisabled);
-        },
-        get isRefreshing() {
-          return untrack(() => local.isRefreshing);
-        },
-        get isSelectable() {
-          return untrack(() => local.isSelectable);
-        },
-        get isSilent() {
-          return untrack(() => local.isSilent);
-        },
-        onRefresh: async () => {
-          hasLoaded.set(false);
-          try {
-            await local.onRefresh?.();
-          } catch (error) {
-            hasFailed = true;
-            hasLoaded.set(false);
-            throw error;
-          }
-          hasLoaded.set(true);
-        },
-        onRefreshingChange: (isOn) => {
-          isLoading.set(isOn);
-          local.onRefreshingChange?.(isOn);
-        },
-        onProgress: local.onProgress ? (progress) => local.onProgress?.(progress) : undefined,
-      }));
+      return (attached ??= attachPullToRefresh(element, createControllerOptions(local, loading, isArmed)));
     });
   clientEffect(
     () => {
       const isOn = local.isRefreshing;
-      const self = attach();
+      const self = controller();
       if (isOn !== undefined) self?.setRefreshing(isOn);
-      untrack(() => follow(isOn));
+      untrack(() => loading.follow(isOn));
     },
     { when: "interaction" },
   );
-  onCleanup(() => pull?.destroy());
+  onCleanup(() => attached?.destroy());
 
+  /** Loads the list again, the same as a pull. */
+  const refresh = (): void => controller()?.refresh();
+  const state: PullToRefreshState = { isArmed, isRefreshing: isBusy, refresh };
+  /** Draws the indicator of the app. A function: the parts in it read the context. */
+  const indicator = (): Content => renderChildren(local.indicator, state);
+  /** What screen readers hear, empty while there is nothing to say. */
+  const status = (): string => {
+    if (isBusy()) return label("refreshing");
+    return hasLoaded() ? label("updated") : "";
+  };
   return (
     <div
-      {...rest}
-      ref={root}
-      class={composeSlotClassName(SLOTS.base, local.class)}
       data-slot="pull-to-refresh"
+      {...rest}
+      ref={(element) => {
+        (root as unknown as Signal<HTMLElement>).set(element);
+        bindRef(element, local.ref as never);
+      }}
+      class={composeSlotClassName(SLOTS.base, local.class)}
       data-pull-to-refresh=""
       data-refreshing={untrack(() => local.isRefreshing) ? "" : undefined}
-      onPointerDown={(event) => attach()?.press(event)}
+      onPointerDown={(event) => {
+        appFirst(local.onPointerDown, event);
+        controller()?.press(event);
+      }}
     >
-      <button
-        type="button"
-        class={SLOTS.button()}
-        data-slot="pull-to-refresh-button"
-        disabled={local.isDisabled}
-        aria-disabled={isBusy() ? "true" : undefined}
-        onClick={() => attach()?.refresh()}
-      >
-        {word("refresh")}
-      </button>
-      <div class={SLOTS.indicator()} data-slot="pull-to-refresh-indicator" data-pull-indicator="" aria-hidden="true">
-        {local.indicator ?? (
-          <svg class={SLOTS.ring()} data-slot="pull-to-refresh-ring" viewBox="0 0 28 28" fill="none">
-            <circle cx="14" cy="14" r="11" />
-          </svg>
-        )}
-      </div>
-      <div class={SLOTS.content()} data-slot="pull-to-refresh-content" data-pull-content="" aria-busy={isBusy() ? "true" : undefined}>
-        {local.children}
-      </div>
+      {local.hasButton === false ? null : (
+        <button
+          type="button"
+          class={SLOTS.button()}
+          data-slot="pull-to-refresh-button"
+          disabled={local.isDisabled}
+          aria-disabled={isBusy() ? "true" : undefined}
+          onClick={() => refresh()}
+        >
+          {label("refresh")}
+        </button>
+      )}
+      <Provider token={PullToRefreshContext} value={state}>
+        <div
+          class={composeSlotClassName(SLOTS.indicator, local.indicatorClass)}
+          data-slot="pull-to-refresh-indicator"
+          data-pull-indicator=""
+          aria-hidden="true"
+        >
+          {local.indicator === undefined ? (
+            <svg class={SLOTS.ring()} data-slot="pull-to-refresh-ring" viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="11" />
+            </svg>
+          ) : (
+            indicator()
+          )}
+        </div>
+        <div
+          class={SLOTS.content()}
+          data-slot="pull-to-refresh-content"
+          data-pull-content=""
+          aria-busy={isBusy() ? "true" : undefined}
+        >
+          {local.children}
+        </div>
+      </Provider>
       <span class={SLOTS.status()} data-slot="pull-to-refresh-status" role="status">
-        {isBusy() ? word("refreshing") : hasLoaded() ? word("updated") : ""}
+        {status()}
       </span>
     </div>
   );
 };
-
-export { PullToRefreshRoot };
-export type { PullToRefreshRootProps, PullToRefreshLabels };

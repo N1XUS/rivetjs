@@ -46,6 +46,9 @@
   }
 
   .list-view--primary .list-view__item {
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     border-radius: var(--list-view-joint-radius);
   }
 

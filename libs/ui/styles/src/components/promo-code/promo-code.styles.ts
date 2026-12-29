@@ -18,6 +18,8 @@ export const promoCodeVariants = tv({
     label: "promo-code__label",
     line: "promo-code__line",
     note: "promo-code__note",
+    offer: "promo-code__offer",
+    old: "promo-code__old",
     pill: "promo-code__pill",
     remove: "promo-code__remove",
     skin: "promo-code__skin",
@@ -26,6 +28,7 @@ export const promoCodeVariants = tv({
     tag: "promo-code__tag",
     text: "promo-code__text",
     tick: "promo-code__tick",
+    word: "promo-code__word",
   },
 });
 

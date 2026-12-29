@@ -109,3 +109,19 @@ test("carousel SSR: thumbnails render the preview inside each tab; rotation cont
   assert.match(html, /data-slot="carousel-play-icon"/);
   assert.match(html, /data-playing="true"/);
 });
+
+test("carousel SSR: the chevrons point the other way in a right-to-left carousel", async () => {
+  const icons = async (direction: "ltr" | "rtl") => {
+    const html = await renderToString(() => (
+      <Carousel aria-label="Direction" direction={direction}>
+        <Carousel.Previous />
+        <Carousel.Next />
+      </Carousel>
+    ));
+    return [...html.matchAll(/data-slot="carousel-(?:previous|next)-icon"[^>]*>(.*?)<\/svg>/gs)].map(([, path]) => path);
+  };
+  const [ltr, rtl] = [await icons("ltr"), await icons("rtl")];
+  assert.equal(ltr.length, 2);
+  assert.notEqual(ltr[0], ltr[1]);
+  assert.deepEqual(rtl, [...ltr].reverse());
+});

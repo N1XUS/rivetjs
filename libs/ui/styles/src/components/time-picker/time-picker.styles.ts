@@ -1,5 +1,6 @@
 // Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no time picker popover): TimeField + popover of iOS-style
 // wheel drums (@rivetjs/cdk/time-wheels) on HeroUI tokens; trigger / popover mirror the DatePicker look.
+import "../../../out/time-field.css";
 import "../../../out/time-picker.css";
 import type {VariantProps} from "tailwind-variants";
 

@@ -33,3 +33,11 @@ test("border beam SSR: state attributes", async () => {
   for (const part of ['data-status="error"', 'data-paused="true"', 'data-active="false"', 'data-motion="pulse"', 'data-palette="ocean"'])
     assert.ok(html.includes(part), part);
 });
+
+test("border beam SSR: line is one CSS ring in the colours of the palette, no canvas host", async () => {
+  const html = await renderToString(() => <BorderBeam look="line" palette={["teal", "coral"]} />);
+  assert.equal(html.match(/class="effect-beam__line"/g)?.length, 1);
+  assert.match(html, /class="effect-beam__line-light"/);
+  assert.match(html, /--border-beam-rim:\s*teal, coral, teal/);
+  assert.doesNotMatch(html, /effect__canvas|effect-beam__ring/);
+});

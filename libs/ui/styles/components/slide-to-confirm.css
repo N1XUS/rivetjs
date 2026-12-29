@@ -1,8 +1,8 @@
 /* -------------------------------------------------------------------------------------------------
  * SlideToConfirm Component Styles
  * Block: slide-to-confirm (--default | --accent | --success | --danger); elements: __half > __bar, __content > (__row > (__label >
- * __text, __hint), __glow, __window > (__fill, __action > __action-label), __thumb); __end > (__spinner, __result > (__check,
- * __result-label)); __status
+ * __text, __hint), __glow, __window > (__fill, __action > __action-label), __thumb); __end > (__spinner, __result > (__check |
+ * __done-icon, __result-label)); __status
  * State: [data-active] while it moves, [data-near] at the end, [data-state="waiting" | "done"], [data-failed], [data-disabled]
  * `@rivetjs/cdk/slide-to-confirm` moves the parts by transform and opacity.
  * -----------------------------------------------------------------------------------------------*/
@@ -250,6 +250,11 @@
 
 .slide-to-confirm__result-label {
   opacity: 0;
+
+  /* From the server, before any script has moved something. */
+  .slide-to-confirm[data-state="done"]:not([data-active]) & {
+    opacity: 1;
+  }
 }
 
 /* The check draws itself: 24 is longer than its path. */
@@ -268,6 +273,24 @@
   @apply motion-reduce:transition-none;
 }
 
+/* An icon of the app in place of the check. */
+.slide-to-confirm__done-icon {
+  @apply grid shrink-0 place-items-center;
+
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-6;
+  }
+
+  .slide-to-confirm:not([data-state="done"]) & {
+    @apply scale-60 opacity-0;
+  }
+}
+
 .slide-to-confirm__status {
   @apply sr-only;
 }
@@ -279,6 +302,11 @@
   --slide-to-confirm-pill-foreground: var(--segment-foreground);
   --slide-to-confirm-end: var(--default);
   --slide-to-confirm-end-foreground: var(--foreground);
+
+  /* The filled part covers words, so it cannot be the see-through segment of the dark theme (TW-337). */
+  @variant dark {
+    --slide-to-confirm-pill: color-mix(in oklab, var(--default), var(--white) 17%);
+  }
 }
 
 .slide-to-confirm--accent {

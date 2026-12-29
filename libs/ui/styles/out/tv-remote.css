@@ -28,7 +28,7 @@
     overflow: hidden;
   }
 
-  .tv-remote__screen > :is(img, video, canvas) {
+  .tv-remote__screen > :is(img, video, canvas), .tv-remote__screen > picture > img {
     object-fit: cover;
     width: 100%;
     height: 100%;
@@ -145,14 +145,8 @@
   }
 
   .tv-remote__pad:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .tv-remote__knob {
@@ -165,57 +159,58 @@
     left: 50%;
   }
 
-  .tv-remote__knob > i {
+  .tv-remote__knob > * {
     background: var(--default);
     border-radius: 3.40282e38px;
+    place-items: center;
     width: 100%;
     height: 100%;
-    display: block;
+    display: grid;
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .tv-remote__knob > i {
+    .tv-remote__knob > * {
       background: color-mix(in oklab, var(--default) 30%, var(--surface));
     }
   }
 
-  .tv-remote__knob > i:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  .tv-remote__knob > :is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
     background: var(--default);
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .tv-remote__knob > i:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+    .tv-remote__knob > :is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
       background: color-mix(in oklab, var(--default) 86%, var(--foreground));
     }
   }
 
-  .tv-remote__knob > i:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):before, .tv-remote__knob > i:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):after {
+  .tv-remote__knob > :is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):before, .tv-remote__knob > :is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):after {
     background: var(--default);
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .tv-remote__knob > i:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):before, .tv-remote__knob > i:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):after {
+    .tv-remote__knob > :is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):before, .tv-remote__knob > :is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):after {
       background: color-mix(in oklab, var(--default) 86%, var(--foreground));
     }
   }
 
   @media (prefers-color-scheme: dark) {
-    .tv-remote__knob > i:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > i) {
+    .tv-remote__knob > :not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > *) {
       background: var(--default);
     }
 
     @supports (color: color-mix(in lab, red, red)) {
-      .tv-remote__knob > i:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > i) {
+      .tv-remote__knob > :not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > *) {
         background: color-mix(in oklab, var(--default) 86%, var(--foreground));
       }
     }
 
-    .tv-remote__knob > i:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > i):before, .tv-remote__knob > i:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > i):after {
+    .tv-remote__knob > :not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > *):before, .tv-remote__knob > :not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > *):after {
       background: var(--default);
     }
 
     @supports (color: color-mix(in lab, red, red)) {
-      .tv-remote__knob > i:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > i):before, .tv-remote__knob > i:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > i):after {
+      .tv-remote__knob > :not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > *):before, .tv-remote__knob > :not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) :is(.tv-remote__knob > *):after {
         background: color-mix(in oklab, var(--default) 86%, var(--foreground));
       }
     }
@@ -241,14 +236,8 @@
   }
 
   .tv-remote__arrow:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .tv-remote__arrow:active {
@@ -285,14 +274,8 @@
   }
 
   .tv-remote__volume:has( > .tv-remote__input:focus-visible) {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .tv-remote__level {
@@ -350,6 +333,10 @@
     display: grid;
   }
 
+  .tv-remote__keys > .tv-remote__key {
+    min-width: 0;
+  }
+
   .tv-remote__key {
     cursor: pointer;
     appearance: none;
@@ -357,6 +344,7 @@
     background-color: var(--default);
     color: var(--default-foreground);
     --tw-outline-style: none;
+    min-width: 48px;
     height: 48px;
     transition: background-color var(--motion-state-duration) var(--motion-state-ease), color var(--motion-state-duration) var(--motion-state-ease), opacity var(--motion-state-duration) var(--motion-state-ease), scale var(--motion-move-duration) var(--motion-move-ease);
     border-width: 0;
@@ -383,14 +371,8 @@
   }
 
   .tv-remote__key:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .tv-remote__key:disabled {
@@ -449,12 +431,12 @@
     }
   }
 
-  .tv-remote__icons > svg:nth-child(2), .tv-remote__icons[data-turned] > svg:first-child {
+  .tv-remote__icons > [data-icon="turned"], .tv-remote__icons[data-turned] > [data-icon="rest"] {
     opacity: 0;
     transform: scale(.5) rotate(-40deg);
   }
 
-  .tv-remote__icons[data-turned] > svg:nth-child(2) {
+  .tv-remote__icons[data-turned] > [data-icon="turned"] {
     opacity: 1;
     transform: none;
   }
@@ -548,7 +530,7 @@
     }
   }
 
-  .tv-remote__item > img {
+  .tv-remote__item > :is(img, video, canvas), .tv-remote__item > picture > img {
     object-fit: cover;
     width: 100%;
     height: 100%;
@@ -573,7 +555,7 @@
     overflow: hidden;
   }
 
-  .tv-remote__full > img {
+  .tv-remote__full > :is(img, video, canvas), .tv-remote__full > picture > img {
     object-fit: cover;
     width: 100%;
     height: 100%;
@@ -666,49 +648,6 @@
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }
 @property --tw-border-style {
   syntax: "*";

@@ -12,6 +12,7 @@ export const deviceTileVariants = tv({
     close: "device-tile__close",
     detail: "device-tile__detail",
     expand: "device-tile__expand",
+    extra: "device-tile__extra",
     face: "device-tile__face",
     fill: "device-tile__fill",
     group: "device-tile-group",

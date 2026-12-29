@@ -57,3 +57,18 @@ test("animated number: the direction comes from the number before, not from the 
   ]);
   r.unmount();
 });
+
+test("animated number: a text of the app, with the value for the direction", async () => {
+  rolled.mockClear();
+  const minutes = signal(119);
+  const duration = (value: number) => `${Math.floor(value / 60)} h ${value % 60} min`;
+  const r = render(() => <AnimatedNumber value={minutes()} formatText={duration} />);
+  await flush();
+  assert.equal(r.container.textContent, "1 h 59 min");
+  minutes.set(120);
+  await flush();
+  assert.equal(r.container.textContent, "2 h 0 min");
+  const [, text, options] = rolled.mock.calls.at(-1)!;
+  assert.deepEqual([text, options?.previousValue, options?.value], ["2 h 0 min", 119, 120]);
+  r.unmount();
+});

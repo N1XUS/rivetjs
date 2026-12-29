@@ -1,8 +1,3 @@
-// RelativeTime: "3 minutes ago" that stays true. Spec: docs/design/specs/2026-12-23-voice-components-design.md.
-// - Unit choice, words and the one timer of the page = `@rivetjs/cdk/relative-time`. The server prints the text for its own
-//   `now`; the browser takes over once the element is on screen.
-// - Without `now` the server cannot say how long ago something was, so it prints the date itself.
-// - The exact date is in a tooltip (ui Tooltip). The element is focusable only then, so a keyboard reaches the tooltip.
 import { focusableProps } from "@rivetjs/cdk/focusable";
 import { useLocale } from "@rivetjs/cdk/i18n";
 import { cachedIntl } from "@rivetjs/cdk/i18n/intl-cache";
@@ -20,50 +15,86 @@ import { TooltipContent, TooltipRoot } from "../tooltip/tooltip.tsx";
 
 const SLOTS = relativeTimeVariants();
 
-interface RelativeTimeRootProps extends Omit<JSX.IntrinsicElements["time"], "class" | "children" | "dateTime"> {
-  /** The moment: a `Date`, epoch milliseconds or an ISO string. */
+/** Props of a moment that is told as the time since then. */
+interface RelativeTimeRootProps extends Omit<
+  JSX.IntrinsicElements["time"],
+  "class" | "children" | "dateTime"
+> {
+  /** The moment to tell: a `Date`, epoch milliseconds or an ISO string. */
   date: Moment;
-  /** The server's clock at render, from your loader. Server and browser then print the same first text. */
+  /**
+   * The clock of the server at render, from your loader. Server and browser then write the same first text.
+   * Without it the server writes the date.
+   */
   now?: Moment;
-  /** "3 minutes ago", "3 min. ago" or the shortest the language has. @default "long" */
+  /**
+   * How long the words are: "3 minutes ago", "3 min. ago" or the shortest the language has.
+   *
+   * @default "long"
+   */
   format?: RelativeTimeFormatOptions["format"];
-  /** `"minute"`: everything under a minute is "now". @default "second" */
+  /**
+   * The smallest unit that is counted. `"minute"` says "now" for everything under a minute.
+   *
+   * @default "second"
+   */
   smallestUnit?: RelativeTimeFormatOptions["smallestUnit"];
   /**
    * The reader's IANA time zone. It turns "1 day ago" into "yesterday" and fixes the zone of the exact date. Without it the
    * exact date is in the zone of the browser.
    */
   timeZone?: string;
-  /** Overrides the locale of the nearest `I18nProvider`. */
+  /** The language of the words and the date, in place of that of the nearest `I18nProvider`. */
   locale?: string;
-  /** Format of the exact date. @default { dateStyle: "long", timeStyle: "short" } */
+  /** How the exact date is written. @default { dateStyle: "long", timeStyle: "short" } */
   dateFormat?: Intl.DateTimeFormatOptions;
-  /** Shows the exact date on hover and focus. @default true */
+  /** Shows the exact date on hover and focus, which makes every moment a stop for Tab. @default true */
   hasTooltip?: boolean;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-const KEYS = ["class", "date", "dateFormat", "format", "hasTooltip", "locale", "now", "smallestUnit", "timeZone"] as const;
+const KEYS = [
+  "class",
+  "date",
+  "dateFormat",
+  "format",
+  "hasTooltip",
+  "locale",
+  "now",
+  "smallestUnit",
+  "timeZone",
+] as const;
 
-type RelativeTimeValues = Pick<RelativeTimeRootProps, "date" | "dateFormat" | "format" | "locale" | "now" | "smallestUnit" | "timeZone">;
+/** The props that decide how a moment is written. */
+type RelativeTimeValues = Pick<
+  RelativeTimeRootProps,
+  "date" | "dateFormat" | "format" | "locale" | "now" | "smallestUnit" | "timeZone"
+>;
 
 const EXACT: Intl.DateTimeFormatOptions = { dateStyle: "long", timeStyle: "short" };
 
-/** The whole date, or "" for a broken one. */
+/** Writes the whole date for the tooltip, or nothing for a broken one. */
 function exactDate(values: RelativeTimeValues, locale: string, timeZone = values.timeZone): string {
   const time = new Date(values.date);
   if (Number.isNaN(time.getTime())) return "";
-  return cachedIntl(Intl.DateTimeFormat, values.locale ?? locale, { ...(values.dateFormat ?? EXACT), ...(timeZone ? { timeZone } : {}) }).format(time);
+  return cachedIntl(Intl.DateTimeFormat, values.locale ?? locale, {
+    ...(values.dateFormat ?? EXACT),
+    ...(timeZone ? { timeZone } : {}),
+  }).format(time);
 }
 
+/** Writes the moment for machines, as `datetime` wants it, and nothing for a broken one. */
 const isoOf = (date: Moment): string | undefined => {
   const time = new Date(date);
   return Number.isNaN(time.getTime()) ? undefined : time.toISOString();
 };
 
+/** The words themselves in a `time` element, which take the trigger of the tooltip when there is one. */
 const RelativeTimeText = (props: RelativeTimeRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, KEYS);
   const locale = useLocale().locale;
+  /** How the words are written, as the props say now. */
   const options = (): RelativeTimeFormatOptions => ({
     locale: local.locale ?? locale,
     format: local.format,
@@ -71,16 +102,28 @@ const RelativeTimeText = (props: RelativeTimeRootProps): JSX.Element => {
     timeZone: local.timeZone,
   });
   const text = signal(
-    untrack(() => (local.now === undefined ? exactDate(local, locale, local.timeZone ?? "UTC") : formatRelativeTime(local.date, local.now, options()))),
+    untrack(() =>
+      local.now === undefined
+        ? exactDate(local, locale, local.timeZone ?? "UTC")
+        : formatRelativeTime(local.date, local.now, options()),
+    ),
   );
-  clientEffect(() => followRelativeTime(local.date, (next) => text.set(next), { ...options(), now: local.now }), { when: "visible" });
+  clientEffect(
+    () => followRelativeTime(local.date, (next) => text.set(next), { ...options(), now: local.now }),
+    { when: "visible" },
+  );
   if (local.hasTooltip === false)
     return (
-      <time {...rest} class={composeSlotClassName(SLOTS.base, local.class)} data-slot="relative-time" dateTime={isoOf(local.date)}>
+      <time
+        {...rest}
+        class={composeSlotClassName(SLOTS.base, local.class)}
+        data-slot="relative-time"
+        dateTime={isoOf(local.date)}
+      >
         {text()}
       </time>
     );
-  // The Tooltip above hands its trigger handlers, ref and tab stop to the element (as ui Tooltip.Trigger does).
+  // The Tooltip above hands its handlers, ref and tab stop to this element, as its own Trigger would.
   const merged = mergeProps(focusableProps({}), rest as Record<string, unknown>);
   return (
     <time
@@ -95,6 +138,10 @@ const RelativeTimeText = (props: RelativeTimeRootProps): JSX.Element => {
   );
 };
 
+/**
+ * How long ago something was, "3 minutes ago", which stays true while the page is open. The exact date is in
+ * a tooltip.
+ */
 const RelativeTimeRoot = (props: RelativeTimeRootProps): JSX.Element => {
   const locale = useLocale().locale;
   if (props.hasTooltip === false) return <RelativeTimeText {...props} />;

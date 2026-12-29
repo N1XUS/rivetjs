@@ -8,7 +8,9 @@ export const holdMenuVariants = tv({
     color: "default",
   },
   slots: {
+    area: "hold-menu__area",
     backdrop: "hold-menu__backdrop",
+    button: "hold-menu__button",
     item: "hold-menu__item",
     itemLabel: "hold-menu__item-label",
     layer: "hold-menu__layer",

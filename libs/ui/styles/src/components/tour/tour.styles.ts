@@ -9,6 +9,7 @@ export const tourVariants = tv({
     back: "tour__back",
     base: "tour",
     close: "tour__close",
+    content: "tour__content",
     dot: "tour__dot",
     dots: "tour__dots",
     light: "tour__light",

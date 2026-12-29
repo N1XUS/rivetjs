@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { installOverlayDom } from "./install-overlay-dom.ts";
 
 installOverlayDom(); // + FocusEvent, getComputedStyle (password-manager badge space check)
+// Changes are there at once: the motion is tested in cdk (`code-motion`), and happy-dom reports a cancelled animation as an unhandled rejection.
+Element.prototype.animate = undefined as never;
 
 const { render, flush } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
@@ -284,6 +286,26 @@ test("vendor: focus marks the active slot + fake caret; blur clears it", async (
   r.unmount();
 });
 
+test("a selected digit is marked: iOS draws an edge of its selection, the field moves its unseen text away", async () => {
+  const code = signal("12");
+  const r = render(() => <InputOTP maxLength={4} value={code} />);
+  const el = input(r.container);
+  const focus = async () => {
+    el.dispatchEvent(new FocusEvent("focus"));
+    await flush();
+  };
+  await focus();
+  assert.equal(el.hasAttribute("data-input-otp-selected"), false, "a caret after the second digit selects nothing");
+  code.set("1234");
+  await flush();
+  await focus();
+  assert.equal(el.getAttribute("data-input-otp-selected"), "true", "the last digit of a full code is selected");
+  // Only then: an empty field with its text moved away has no Paste menu on iOS.
+  const css = [...(document.getElementById("input-otp-style") as HTMLStyleElement).sheet!.cssRules].map((rule) => rule.cssText).join(" ");
+  assert.match(css, /\[data-input-otp-selected\] \{[^}]*text-indent: -2em/);
+  r.unmount();
+});
+
 test("variant + class / inputClass; live variant updates in place", async () => {
   const variant = signal<"primary" | "secondary">("secondary");
   const r = render(() => (
@@ -345,5 +367,46 @@ test("a confirmed code is a result: the focus leaves, a tap goes past it, nothin
   assert.equal(el.readOnly, false);
   assert.equal(el.style.pointerEvents, "all");
   assert.equal(slots(), 0);
+  r.unmount();
+});
+
+test("a confirmed code: one result with its digits and a tick, nobody reads it twice; gone when it is a field again", () => {
+  const confirmed = signal(false);
+  const r = render(() => <InputOTP maxLength={4} defaultValue="1234" isConfirmed={confirmed()} />);
+  const result = () => r.container.querySelector("[data-slot=input-otp-result]");
+  assert.equal(result(), null);
+  confirmed.set(true);
+  flush();
+  assert.equal(result()!.textContent, "1234");
+  assert.equal(result()!.getAttribute("aria-hidden"), "true");
+  assert.equal(result()!.querySelectorAll("svg").length, 1);
+  confirmed.set(false);
+  flush();
+  assert.equal(result(), null);
+  r.unmount();
+});
+
+test("confirmedIcon: own content, or none", () => {
+  const own = render(() => <InputOTP maxLength={2} defaultValue="12" isConfirmed confirmedIcon={<b>ok</b>} />);
+  assert.equal(own.container.querySelector("[data-slot=input-otp-result]")!.textContent, "12ok");
+  own.unmount();
+  const none = render(() => <InputOTP maxLength={2} defaultValue="12" isConfirmed confirmedIcon={null} />);
+  assert.equal(none.container.querySelector("[data-slot=input-otp-result] svg"), null);
+  none.unmount();
+});
+
+test("isPending: every box and the field say so, no box is typed into; the code can still be changed", async () => {
+  const pending = signal(false);
+  const r = render(() => <InputOTP maxLength={4} isPending={pending()} />);
+  const el = input(r.container);
+  type(el, "12");
+  await wait(20);
+  flush();
+  const count = (state: string) => r.container.querySelectorAll(`[data-slot=input-otp-slot][data-${state}]`).length;
+  assert.deepEqual([count("pending"), count("active"), el.getAttribute("aria-busy")], [0, 1, null]);
+  pending.set(true);
+  flush();
+  assert.deepEqual([count("pending"), count("active"), el.getAttribute("aria-busy")], [4, 0, "true"]);
+  assert.equal(el.readOnly, false);
   r.unmount();
 });

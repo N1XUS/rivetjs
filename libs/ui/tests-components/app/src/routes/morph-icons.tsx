@@ -1,7 +1,7 @@
 // Morph icons on a resumed page (TWEAKS.md TW-149; `morph-icons.test.ts`; roots by `data-testid`): default morph chevron in
 // Select `mi-sel`, ComboBox `mi-cb`, Autocomplete `mi-ac`, CellSelect `mi-cs`, NativeSelect `mi-ns`; a Select with a custom
 // lucide indicator child `mi-sel-custom` (keeps the rotate); a Select under `data-reduce-motion="true"` `mi-sel-rm`; a Navbar
-// `#mi-nav` with the default morph burger toggle `#mi-nav-toggle`; a CellSelect with a custom indicator child `mi-cs-custom`;
+// `#mi-nav` with the default morph burger button `#mi-nav-trigger` (there on a phone); a CellSelect with a custom indicator child `mi-cs-custom`;
 // `#mi-ink`: lucide ChevronDown (16 px) / Menu / X (20 px) next to the bare morph classes, black on white (ink comparison).
 import { Icon } from "@rivetjs/kit/icon";
 import { Autocomplete } from "@rivetjs/ui/autocomplete";
@@ -17,14 +17,12 @@ import { ChevronDown, Menu, X } from "lucide";
 export default function MorphIconStories() {
   return (
     <div class="flex flex-col gap-6 p-6">
-      <Navbar id="mi-nav" aria-label="Main" position="static">
-        <Navbar.Header>
-          <Navbar.MenuToggle id="mi-nav-toggle" />
-          <Navbar.Brand>Acme</Navbar.Brand>
-        </Navbar.Header>
-        <Navbar.Menu>
-          <Navbar.MenuItem href="/morph-icons#a">A</Navbar.MenuItem>
-        </Navbar.Menu>
+      <Navbar id="mi-nav" position="static">
+        <Navbar.Trigger id="mi-nav-trigger" />
+        <Navbar.Brand>Acme</Navbar.Brand>
+        <Navbar.Content>
+          <Navbar.Item href="/morph-icons#a">A</Navbar.Item>
+        </Navbar.Content>
       </Navbar>
       <div class="flex flex-wrap gap-4">
         <Select data-testid="mi-sel" class="w-[200px]" label="State" placeholder="Select one">

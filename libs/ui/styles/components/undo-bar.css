@@ -1,6 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * UndoBar Component Styles
- * Block: undo-bar; elements: __skin, __content > __trigger, __pill > (__ring > (__track, __time), __label, __undo), __status
+ * Block: undo-bar; elements: __skin, __content > __trigger, __error, __pill > (__ring > (__track, __time), __label,
+ * __undo, __commit), __status
  * State: [data-state="idle" | "pending" | "gone" | "failed"], [data-timeless] without a clock
  * `@rivetjs/cdk/undo-bar` cuts the skin to the shape between row and bar and cross-fades content and pill; what a state looks like at
  * rest is here.
@@ -88,7 +89,8 @@
   stroke-linecap: round;
 }
 
-.undo-bar__undo {
+.undo-bar__undo,
+.undo-bar__commit {
   @apply h-full shrink-0 cursor-pointer rounded-full px-4 font-semibold text-accent-soft-foreground outline-none;
 
   &:focus-visible {
@@ -97,11 +99,35 @@
   }
 }
 
+.undo-bar__commit {
+  @apply text-muted;
+
+  /* Behind "Undo": the padding of both would make a hole. */
+  .undo-bar__undo + & {
+    @apply -ms-4;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply text-danger-soft-foreground;
+    }
+  }
+}
+
+/* Below the row, on its surface, only after a failure. */
+.undo-bar__error {
+  @apply hidden px-4 pb-3 text-sm text-danger-soft-foreground;
+
+  .undo-bar[data-state="failed"] > & {
+    @apply block;
+  }
+}
+
 /* Only a reader of the page hears it, until something went wrong. */
 .undo-bar__status {
   @apply sr-only;
 
-  .undo-bar[data-state="failed"] > & {
+  .undo-bar[data-state="failed"]:not(:has(> [data-undo-error])) > & {
     @apply not-sr-only px-4 pb-3 text-sm text-danger-soft-foreground;
   }
 }

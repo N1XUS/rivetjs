@@ -1,0 +1,58 @@
+/* -------------------------------------------------------------------------------------------------
+ * Checkpoint Component Styles
+ * Block: checkpoint; elements: __line (__icon, __text, __action), __later > __clip > __messages
+ * State: [data-back="true"] the later messages are set aside
+ * -----------------------------------------------------------------------------------------------*/
+
+.checkpoint {
+  @apply w-full min-w-0;
+}
+
+.checkpoint__line {
+  @apply flex w-full min-w-0 items-center gap-2 text-[13px] leading-[18px] text-muted;
+
+  /* 40 px and the distance to what comes next, which stays while that is set aside. */
+  min-height: 52px;
+  padding-block-end: 12px;
+}
+
+.checkpoint__icon {
+  @apply shrink-0;
+}
+
+.checkpoint__text {
+  @apply min-w-0 flex-1 tabular-nums wrap-break-word;
+}
+
+/* Its words end where the messages do. */
+.checkpoint .checkpoint__action {
+  @apply shrink-0 text-accent-soft-foreground;
+
+  margin-inline-end: calc(var(--spacing) * -3);
+}
+
+.checkpoint__later {
+  display: grid;
+  grid-template: 1fr / minmax(0, 1fr);
+  transition:
+    grid-template var(--motion-collapse-duration) var(--motion-collapse-ease),
+    opacity var(--motion-collapse-duration) var(--motion-collapse-ease);
+  @apply motion-reduce:transition-none;
+
+  .checkpoint[data-back="true"] > & {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+/* The messages hang on their lower end, so they go up under the line. */
+.checkpoint__clip {
+  @apply flex min-h-0 min-w-0 flex-col justify-end;
+
+  /* Only the upper edge cuts: shadows and focus rings at the other three stay whole. */
+  clip-path: inset(0 -100vw -100vh);
+}
+
+.checkpoint__messages {
+  @apply w-full min-w-0;
+}

@@ -1,20 +1,17 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/disclosure/disclosure.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components` → `@rivetjs/cdk` (`disclosure` Disclosure /
-//   DisclosurePanel / DisclosureStateContext, `button`, `heading`); `@heroui/styles` → vendored `styles/`.
-// - `DisclosureContext` carries plain data `{ inDisclosure: true }` instead of the tv `slots` object (`disclosureVariants` has
-//   no variants: one module-level slots object): resumable token `rv-ui-disclosure`, default `{}` → parts outside a
-//   `Disclosure` get only the caller's `class` (= upstream `slots?.x`).
-// - Root / Trigger function children: the cdk parts take render-function children themselves (upstream wraps them).
-// - `data-expanded` on Content / Indicator: an accessor over `DisclosureStateContext.isExpanded()` (signal state).
-// - `Disclosure.Indicator`: upstream's inline `IconChevronDown` svg → lucide `ChevronDown` (16px) via `@rivetjs/kit/icon`.
-//   Custom children are not cloned (Rivet JSX has no element clone): they render inside a `span` carrying the indicator
-//   class, `data-slot` and `data-expanded`.
-// - Live `class` → a render-prop function for the cdk part (the composed class is a local: it reaches the cdk part as a plain value); static `class` stays a string.
 import { Button } from "@rivetjs/cdk/button";
 import type { ButtonProps, ButtonRenderProps } from "@rivetjs/cdk/button";
-import { DisclosurePanel, Disclosure as DisclosurePrimitive, DisclosureStateContext } from "@rivetjs/cdk/disclosure";
-import type { DisclosurePanelProps, DisclosurePanelRenderProps, DisclosureProps, DisclosureRenderProps } from "@rivetjs/cdk/disclosure";
+import {
+  DisclosurePanel,
+  Disclosure as DisclosurePrimitive,
+  DisclosureStateContext,
+} from "@rivetjs/cdk/disclosure";
+import type {
+  DisclosurePanelProps,
+  DisclosurePanelRenderProps,
+  DisclosureProps,
+  DisclosureRenderProps,
+} from "@rivetjs/cdk/disclosure";
 import { Heading as DisclosureHeadingPrimitive } from "@rivetjs/cdk/heading";
 import type { HeadingProps as DisclosureHeadingPrimitiveProps } from "@rivetjs/cdk/heading";
 import { Icon } from "@rivetjs/kit/icon";
@@ -30,35 +27,41 @@ import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
 import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 
-/* ------------------------------------------------------------------------------------------------
- * Disclosure Context
- * --------------------------------------------------------------------------------------------- */
+/** What the disclosure tells its parts. Empty for parts that stand outside of a `Disclosure`. */
 type DisclosureContext = {
-  /** Rivet: set by `Disclosure` (upstream: `slots`). */
+  /** Set inside of a `Disclosure`: parts outside of one take only the classes of the app. */
   inDisclosure?: boolean;
 };
 
+/** Connects the disclosure with the parts inside. */
 const DisclosureContext = createContext<DisclosureContext>({});
 
+/** The functions that give the class of each part. */
 type DisclosureSlots = ReturnType<typeof disclosureVariants>;
 let SLOTS: DisclosureSlots | undefined;
-/** Upstream `use(DisclosureContext).slots`: `disclosureVariants({})` inside a `Disclosure`, `undefined` outside. */
-const slotsOf = (context: DisclosureContext): DisclosureSlots | undefined => (context.inDisclosure ? (SLOTS ??= disclosureVariants({})) : undefined);
+/** The classes for a part, `undefined` outside of a `Disclosure`. */
+const slotsOf = (context: DisclosureContext): DisclosureSlots | undefined =>
+  context.inDisclosure ? (SLOTS ??= disclosureVariants({})) : undefined;
 
 const ROOT_CONTEXT: DisclosureContext = { inDisclosure: true };
 
+/** The value of a `data-*` attribute that is there or not. */
 const dataAttr = (condition: boolean | undefined): "true" | undefined => (condition ? "true" : undefined);
 
-/* -------------------------------------------------------------------------------------------------
- * Disclosure Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the section that opens and closes. */
 interface DisclosureRootProps extends DisclosureProps, DisclosureVariants {}
 
+/** A section with a heading that opens and closes the text below it. */
 const DisclosureRoot = (props: DisclosureRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
-  const classOf = () => composeTwRenderProps(local.class as never, slotsOf(ROOT_CONTEXT)!.base()) as string | ((v: DisclosureRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: DisclosureRenderProps) => renderClass(classOf(), values) : classOf();
-  // A function: Rivet JSX builds nodes eagerly, the parts must be created inside the provider.
+  /** Our class and the one of the app, which may depend on the state of the section. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsOf(ROOT_CONTEXT)!.base()) as
+      string | ((v: DisclosureRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: DisclosureRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  /** The section itself, made inside of the provider so that its parts find the context. */
   const content = () => (
     <DisclosurePrimitive data-slot="disclosure" {...rest} class={cls as never}>
       {local.children}
@@ -72,34 +75,42 @@ const DisclosureRoot = (props: DisclosureRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Disclosure Heading
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the heading around the button. `level` picks `h1` to `h6`. */
 interface DisclosureHeadingProps extends DisclosureHeadingPrimitiveProps {
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** The heading of the section, which holds the `Disclosure.Trigger`. Screen readers list it as a heading. */
 const DisclosureHeading = (props: DisclosureHeadingProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(DisclosureContext);
 
   return (
-    <DisclosureHeadingPrimitive class={composeSlotClassName(slotsOf(context)?.heading, local.class)} data-slot="disclosure-heading" {...rest}>
+    <DisclosureHeadingPrimitive
+      class={composeSlotClassName(slotsOf(context)?.heading, local.class)}
+      data-slot="disclosure-heading"
+      {...rest}
+    >
       {local.children}
     </DisclosureHeadingPrimitive>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Disclosure Trigger
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button in the heading. */
 interface DisclosureTriggerProps extends ButtonProps {}
 
+/** The button that opens and closes the section. */
 const DisclosureTrigger = (props: DisclosureTriggerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(DisclosureContext);
-  const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as string | ((v: ButtonRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: ButtonRenderProps) => renderClass(classOf(), values) : classOf();
+  /** Our class and the one of the app, which may depend on the state of the button. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
+      string | ((v: ButtonRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
+    : classOf();
 
   return (
     <Button class={cls as never} data-slot="disclosure-trigger" slot="trigger" {...rest}>
@@ -108,37 +119,56 @@ const DisclosureTrigger = (props: DisclosureTriggerProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Disclosure Content
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the panel that opens and closes. */
 interface DisclosureContentProps extends DisclosurePanelProps {}
 
+/** The panel below the heading. Its height runs open and closed; put a `Disclosure.Body` in it. */
 const DisclosureContent = (props: DisclosureContentProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(DisclosureContext);
   const state = useContext(DisclosureStateContext)!;
-  const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.content()) as string | ((v: DisclosurePanelRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: DisclosurePanelRenderProps) => renderClass(classOf(), values) : classOf();
+  /** Our class and the one of the app, which may depend on the state of the panel. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.content()) as
+      string | ((v: DisclosurePanelRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: DisclosurePanelRenderProps) => renderClass(classOf(), values)
+    : classOf();
 
   return (
-    <DisclosurePanel class={cls as never} {...({ "data-expanded": () => dataAttr(state.isExpanded()) } as {})} data-slot="disclosure-content" {...rest}>
+    <DisclosurePanel
+      class={cls as never}
+      {...({
+        /** `"true"` while the section is open. */
+        "data-expanded": () => dataAttr(state.isExpanded()),
+      } as {})}
+      data-slot="disclosure-content"
+      {...rest}
+    >
       {local.children}
     </DisclosurePanel>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Disclosure Body
- * -----------------------------------------------------------------------------------------------*/
-interface DisclosureBodyContentProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the space for the text of the section. */
+interface DisclosureBodyContentProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** What stands in this part, in your order. */
   children?: Content;
+  /** Goes to the box around the text, inside of the padding of the body. */
   class?: string;
 }
 
-/** `DisclosureBody` props for the default element (`div`). */
-type DisclosureBodyDivProps = DisclosureBodyContentProps & Omit<JSX.IntrinsicElements["div"], keyof DisclosureBodyContentProps>;
+/** Props of the body that is drawn as a `div`, the default. */
+type DisclosureBodyDivProps = DisclosureBodyContentProps &
+  Omit<JSX.IntrinsicElements["div"], keyof DisclosureBodyContentProps>;
 
-const DisclosureBody = <E extends keyof JSX.IntrinsicElements = "div">(props: DisclosureBodyContentProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The text of the section with its padding. It stands in the panel, so that the padding closes with it. */
+const DisclosureBody = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: DisclosureBodyContentProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as DisclosureBodyDivProps, ["children", "class"]);
   const context = useContext(DisclosureContext);
 
@@ -149,21 +179,29 @@ const DisclosureBody = <E extends keyof JSX.IntrinsicElements = "div">(props: Di
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Disclosure Indicator
- * -----------------------------------------------------------------------------------------------*/
-interface DisclosureIndicatorProps<E extends keyof JSX.IntrinsicElements = "svg"> extends DOMRenderProps<E, undefined> {
+/** Props of the arrow that shows whether the section is open. */
+interface DisclosureIndicatorProps<E extends keyof JSX.IntrinsicElements = "svg"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** An icon of yours in place of the arrow. It turns too. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `DisclosureIndicator` props for the default element (`svg`). */
-type DisclosureIndicatorSvgProps = DisclosureIndicatorProps & Omit<JSX.IntrinsicElements["svg"], keyof DisclosureIndicatorProps>;
+/** Props of the arrow that is drawn as an `svg`, the default. */
+type DisclosureIndicatorSvgProps = DisclosureIndicatorProps &
+  Omit<JSX.IntrinsicElements["svg"], keyof DisclosureIndicatorProps>;
 
-const DisclosureIndicator = <E extends keyof JSX.IntrinsicElements = "svg">(props: DisclosureIndicatorProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The arrow in the button, which turns over when the section opens. */
+const DisclosureIndicator = <E extends keyof JSX.IntrinsicElements = "svg">(
+  props: DisclosureIndicatorProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as DisclosureIndicatorSvgProps, ["children", "class"]);
   const state = useContext(DisclosureStateContext)!;
   const context = useContext(DisclosureContext);
+  /** `"true"` while the section is open, for the styles that turn the arrow. */
   const expanded = () => dataAttr(state.isExpanded());
 
   if (local.children) {
@@ -191,10 +229,14 @@ const DisclosureIndicator = <E extends keyof JSX.IntrinsicElements = "svg">(prop
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
-export { DisclosureRoot, DisclosureHeading, DisclosureTrigger, DisclosureContent, DisclosureBody, DisclosureIndicator };
+export {
+  DisclosureRoot,
+  DisclosureHeading,
+  DisclosureTrigger,
+  DisclosureContent,
+  DisclosureBody,
+  DisclosureIndicator,
+};
 
 export type {
   DisclosureRootProps,

@@ -42,6 +42,15 @@
   }
 }
 
+/* An icon of the app is as large as ours. */
+span.copy-button__copy {
+  @apply inline-grid place-items-center;
+
+  & > svg {
+    @apply size-4;
+  }
+}
+
 .copy-button__check,
 .copy-button__alert,
 .copy-button[data-status] .copy-button__copy {

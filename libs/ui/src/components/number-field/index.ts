@@ -1,5 +1,11 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/number-field/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-import { NumberFieldDecrementButton, NumberFieldGroup, NumberFieldIncrementButton, NumberFieldInput, NumberFieldRoot } from "./number-field.tsx";
+import {
+  NumberFieldDecrementButton,
+  NumberFieldGroup,
+  NumberFieldIncrementButton,
+  NumberFieldInput,
+  NumberFieldRoot,
+} from "./number-field.tsx";
 import type {
   NumberFieldDecrementButtonProps,
   NumberFieldGroupProps,
@@ -8,9 +14,7 @@ import type {
   NumberFieldRootProps,
 } from "./number-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A field for a number, with a button for more and one for less. */
 export const NumberField = Object.assign(NumberFieldRoot, {
   Root: NumberFieldRoot,
   Group: NumberFieldGroup,
@@ -19,6 +23,7 @@ export const NumberField = Object.assign(NumberFieldRoot, {
   DecrementButton: NumberFieldDecrementButton,
 });
 
+/** The props of all parts by name, such as `NumberField["GroupProps"]`. */
 export type NumberField = {
   Props: NumberFieldRootProps;
   RootProps: NumberFieldRootProps;
@@ -28,10 +33,13 @@ export type NumberField = {
   DecrementButtonProps: NumberFieldDecrementButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { NumberFieldDecrementButton, NumberFieldGroup, NumberFieldIncrementButton, NumberFieldInput, NumberFieldRoot };
+export {
+  NumberFieldDecrementButton,
+  NumberFieldGroup,
+  NumberFieldIncrementButton,
+  NumberFieldInput,
+  NumberFieldRoot,
+};
 
 export type {
   NumberFieldRootProps,
@@ -42,9 +50,6 @@ export type {
   NumberFieldDecrementButtonProps,
 } from "./number-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { numberFieldVariants } from "../../../styles/src/components/number-field/index.ts";
 
 export type { NumberFieldVariants } from "../../../styles/src/components/number-field/index.ts";

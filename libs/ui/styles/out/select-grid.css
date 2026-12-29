@@ -28,14 +28,8 @@
 
   .select-grid__item:focus-visible {
     z-index: 1;
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .select-grid__item:disabled {
@@ -63,15 +57,35 @@
     }
   }
 
-  .select-grid__media > img {
+  .select-grid__media > :is(img, picture, video), .select-grid__media > picture > img {
     pointer-events: none;
     object-fit: cover;
     width: 100%;
     height: 100%;
   }
 
+  .select-grid__media > picture {
+    display: block;
+  }
+
   [aria-pressed="true"] > .select-grid__media {
     scale: .84;
+  }
+
+  .select-grid__heading {
+    padding-inline: var(--spacing, .25rem);
+    padding-top: calc(var(--spacing, .25rem) * 3);
+    padding-bottom: var(--spacing, .25rem);
+    font-size: var(--text-sm, .875rem);
+    line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
+    --tw-font-weight: var(--font-weight-semibold, 600);
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--foreground);
+    grid-column: 1 / -1;
+  }
+
+  .select-grid__heading:first-child {
+    padding-top: 0;
   }
 
   .select-grid__check {
@@ -80,7 +94,14 @@
     width: calc(var(--spacing, .25rem) * 5);
     height: calc(var(--spacing, .25rem) * 5);
     background-color: var(--accent);
+    --tw-leading: 1;
+    --tw-font-weight: var(--font-weight-semibold, 600);
+    font-size: .6875rem;
+    line-height: 1;
+    font-weight: var(--font-weight-semibold, 600);
     color: var(--accent-foreground);
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
     opacity: 0;
     transition: opacity var(--motion-move-duration) var(--motion-move-ease), scale var(--motion-move-duration) var(--motion-move-ease);
     border-radius: 3.40282e38px;
@@ -116,46 +137,31 @@
   inherits: false;
   initial-value: solid;
 }
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
+@property --tw-leading {
   syntax: "*";
   inherits: false
 }
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
+@property --tw-font-weight {
   syntax: "*";
   inherits: false
 }
-@property --tw-inset-shadow {
+@property --tw-numeric-spacing {
   syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
+  inherits: false
 }
-@property --tw-inset-ring-shadow {
+@property --tw-ordinal {
   syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
+  inherits: false
 }
-@property --tw-ring-offset-shadow {
+@property --tw-slashed-zero {
   syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
+  inherits: false
 }
-@property --tw-shadow {
+@property --tw-numeric-figure {
   syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
+  inherits: false
 }
-@property --tw-ring-offset-color {
+@property --tw-numeric-fraction {
   syntax: "*";
-  inherits: false;
-  initial-value: #fff;
+  inherits: false
 }

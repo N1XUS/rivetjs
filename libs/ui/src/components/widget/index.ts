@@ -1,11 +1,16 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): dashboard widget shell; feature set inspired by commercial UI kits' public Widget
-// docs, independent implementation (see `widget.tsx`).
-import { WidgetContent, WidgetDescription, WidgetFooter, WidgetHeader, WidgetLegend, WidgetLegendItem, WidgetRoot, WidgetTitle } from "./widget.tsx";
+import {
+  WidgetContent,
+  WidgetDescription,
+  WidgetFooter,
+  WidgetHeader,
+  WidgetLegend,
+  WidgetLegendItem,
+  WidgetRoot,
+  WidgetTitle,
+} from "./widget.tsx";
 import type { WidgetLegendItemProps, WidgetPartProps, WidgetRootProps, WidgetTextProps } from "./widget.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A frame for one piece of a dashboard, with title, legend and a raised field for the content. */
 export const Widget = Object.assign(WidgetRoot, {
   Root: WidgetRoot,
   Header: WidgetHeader,
@@ -17,6 +22,7 @@ export const Widget = Object.assign(WidgetRoot, {
   LegendItem: WidgetLegendItem,
 });
 
+/** The props of all parts by name, such as `Widget["LegendItemProps"]`. */
 export type Widget = {
   Props: WidgetRootProps;
   RootProps: WidgetRootProps;
@@ -25,15 +31,24 @@ export type Widget = {
   LegendItemProps: WidgetLegendItemProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { WidgetRoot, WidgetHeader, WidgetTitle, WidgetDescription, WidgetContent, WidgetFooter, WidgetLegend, WidgetLegendItem } from "./widget.tsx";
-export type { WidgetRootProps, WidgetRootProps as WidgetProps, WidgetPartProps, WidgetTextProps, WidgetLegendItemProps } from "./widget.tsx";
+export {
+  WidgetRoot,
+  WidgetHeader,
+  WidgetTitle,
+  WidgetDescription,
+  WidgetContent,
+  WidgetFooter,
+  WidgetLegend,
+  WidgetLegendItem,
+} from "./widget.tsx";
+export type {
+  WidgetRootProps,
+  WidgetRootProps as WidgetProps,
+  WidgetPartProps,
+  WidgetTextProps,
+  WidgetLegendItemProps,
+} from "./widget.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { widgetVariants } from "../../../styles/src/components/widget/index.ts";
 
 export type { WidgetVariants } from "../../../styles/src/components/widget/index.ts";

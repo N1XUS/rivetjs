@@ -1,5 +1,4 @@
-// Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no chat attachments). Feature set inspired by HeroUI
-// Pro's public ChatAttachment docs (class names follow the documented `.chat-attachment*` list); independent styles.
+// Slots of `ChatAttachment`, `ChatAttachmentGroup` and `ChatAttachmentInput`.
 // Rivet: loaded before this component's stylesheet: rules here override it at equal specificity (TWEAKS.md TW-121).
 import "../../../out/close-button.css";
 import "../../../out/chat-attachment.css";
@@ -13,6 +12,7 @@ export const chatAttachmentVariants = tv({
     dropzone: "chat-attachment-input__dropzone",
     fileInput: "chat-attachment-input__file",
     group: "chat-attachment-group",
+    groupList: "chat-attachment-group__list",
     icon: "chat-attachment__icon",
     info: "chat-attachment__info",
     input: "chat-attachment-input",

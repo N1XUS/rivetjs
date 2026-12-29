@@ -103,7 +103,12 @@
 .energy-flow__store,
 .energy-flow__time {
   @apply block whitespace-nowrap;
+}
 
+/* Only ours: a box of this kind does not grow with what an app puts into it. */
+.energy-flow__value[data-energy-value],
+.energy-flow__store,
+.energy-flow__time[data-energy-time] {
   height: 1lh;
   contain: size layout;
 }
@@ -143,10 +148,13 @@
 .energy-flow__time {
   @apply text-xl font-semibold tabular-nums;
 
-  /* As wide as the longest one: the sentence after it stays where it is. */
-  width: calc(var(--energy-flow-time, 5) * 1ch);
   unicode-bidi: isolate;
   direction: ltr;
+
+  /* As wide as the longest one: the sentence after it stays where it is. */
+  &[data-energy-time] {
+    width: calc(var(--energy-flow-time, 5) * 1ch);
+  }
 }
 
 /* Where time and button leave less than this, it has a row of its own. The words in it do not matter, so nothing moves with them. */

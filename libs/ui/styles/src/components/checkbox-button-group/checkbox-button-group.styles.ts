@@ -1,5 +1,4 @@
-// Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no card-style checkbox group). Feature set inspired by HeroUI
-// Pro's public docs (CheckboxButtonGroup `layout` flex / grid); independent implementation on HeroUI tokens.
+// Classes of CheckboxButtonGroup (`layout` inline / block).
 // Rivet: loaded before this component's stylesheet: rules here override it at equal specificity (TWEAKS.md TW-121).
 import "../../../out/label.css";
 import "../../../out/checkbox-button-group.css";
@@ -9,7 +8,7 @@ import {tv} from "../../utils/tv.ts";
 
 export const checkboxButtonGroupVariants = tv({
   defaultVariants: {
-    layout: "flex",
+    layout: "inline",
   },
   slots: {
     base: "checkbox-button-group",
@@ -21,11 +20,11 @@ export const checkboxButtonGroupVariants = tv({
   },
   variants: {
     layout: {
-      flex: {
-        base: "checkbox-button-group--flex",
+      inline: {
+        base: "checkbox-button-group--inline",
       },
-      grid: {
-        base: "checkbox-button-group--grid",
+      block: {
+        base: "checkbox-button-group--block",
       },
     },
   },

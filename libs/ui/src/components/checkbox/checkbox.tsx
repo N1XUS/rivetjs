@@ -1,21 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/checkbox/checkbox.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/{Checkbox,Label}` → `@rivetjs/cdk/{checkbox,label}`
-//   (`CheckboxField` / `CheckboxButton`, accessor render props: `state.isSelected()`); `@heroui/styles` → vendored `styles/`.
-// - `CheckboxContext` (resumable `rv-ui-checkbox`, `{}` default) carries `{ inCheckbox, variant, state }` instead of
-//   `{ slots, state }`: slots from a module-level memo per variant (`slotsFor`); `state` = the cdk field render props (accessors).
-//   `variant` = prop ?? `CheckboxGroupContext.variant` (getter when either is live).
-// - `Checkbox.Indicator` defaults: upstream inline svgs (polyline checkmark, dash-offset draw 44 / 66 over a 22 dash; a line for
-//   indeterminate) → lucide `Check` / `Minus` via `@rivetjs/kit/icon` (icon rule) with the same `data-slot`s
-//   (`checkbox-default-indicator--checkmark` / `--indeterminate`); the checkmark keeps the draw animation on its path
-//   (`stroke-dasharray` 24, offset 48 selected / 72 not: lucide's path is ~22.6 units long), the line `stroke-width` 3.
-//   A function child gets the state (accessors); any other children replace the default (Rivet children are slots).
-// - Function children (`typeof children === "function"`) → `!isSlot(children)` (Rivet JSX children are compiler slots).
-// - `Control`: generic `dom.span` (`render` prop) as upstream; `Indicator` takes `span` props only (`render` too): its function
-//   child does not unify with the generic intrinsic `children` type (TS2322).
-// - Live `class` / `variant` → render-prop class functions (the composed class is a local: it reaches the cdk part as a plain value); `isSelected` / `isIndeterminate` /
-//   `isDisabled` are forwarded as getters (cdk keeps them live).
-// - Rivet-only: the state-space path (ZERO STATESPACE, `nativeCheckbox` below).
 import {
   CheckboxButton as CheckboxButtonPrimitive,
   CheckboxField as CheckboxFieldPrimitive,
@@ -31,12 +14,10 @@ import type {
   CheckboxFieldRenderProps,
 } from "@rivetjs/cdk/checkbox";
 import { LabelContext } from "@rivetjs/cdk/label";
-import { Icon } from "@rivetjs/kit/icon";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
-import { Check, Minus } from "lucide";
 
 import type { CheckboxVariants } from "../../../styles/src/components/checkbox/index.ts";
 import { checkboxVariants } from "../../../styles/src/components/checkbox/index.ts";
@@ -47,57 +28,83 @@ import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils
 import { DescriptionRoot } from "../description/description.tsx";
 import { CheckboxGroupContext } from "../checkbox-group/context.ts";
 import { nativeProps } from "../../utils/native.ts";
+import { BoxMark, CheckMark } from "./check-mark.tsx";
 import { DEV } from "#dev";
 
 const LABEL_SPAN_CONTEXT = { elementType: "span" as const };
 
+/** What the root shares with the parts inside. Empty for parts that stand outside of a `Checkbox`. */
 interface CheckboxContext {
-  /** Set inside a Checkbox (upstream: `slots`). */
+  /** Set inside of a `Checkbox`: parts outside of one take only the classes of the app. */
   inCheckbox?: true;
+  /** The colour of the box: `primary` is white with a shadow, `secondary` grey without one. */
   variant?: CheckboxVariants["variant"];
+  /** What the checkbox knows of itself, such as ticked or disabled, for a mark that draws itself from it. */
   state?: CheckboxFieldRenderProps;
-  /** State-space path (ZERO STATESPACE): the native input's attributes; the parts render static native markup. */
+  /** Only in plain HTML: the attributes of the input. */
   native?: NativeCheckbox;
 }
 
-/** The input of a native (zero-JS) checkbox: static attributes, the browser owns `checked`. */
+/** The attributes of the input in plain HTML. They never change: the browser keeps whether it is ticked. */
 interface NativeCheckbox {
+  /** Ticked when the page comes. */
   checked?: true;
+  /** Cannot be ticked, and the form leaves it out. */
   disabled?: true;
+  /** The name under which the form sends it. */
   name?: string;
+  /** What the form sends when it is ticked. */
   value?: string;
+  /** The id of the input, for a label outside. */
   id?: string;
+  /** Any `aria-*` attribute the app wrote. */
   [aria: `aria-${string}`]: unknown;
 }
 
+/** Connects the root with the box and the mark inside. */
 const CheckboxContext = createContext<CheckboxContext>({});
 
+/** The functions that give the class of each part. */
 type CheckboxSlots = ReturnType<typeof checkboxVariants>;
 
-/** Module-level memo per `variant` (upstream `useMemo` per root; tv slot functions are pure). */
+/** The classes of all parts for one look, made once. */
 const SLOTS: Record<string, CheckboxSlots> = {};
-const slotsFor = (variant: CheckboxVariants["variant"]): CheckboxSlots => (SLOTS[String(variant)] ??= checkboxVariants({ variant }));
+/** Gives the classes of all parts for a look, and makes them the first time it is asked. */
+const slotsFor = (variant: CheckboxVariants["variant"]): CheckboxSlots =>
+  (SLOTS[String(variant)] ??= checkboxVariants({ variant }));
 
-/** Upstream `use(CheckboxContext).slots`: `undefined` outside a Checkbox. */
-const slotsOf = (context: CheckboxContext): CheckboxSlots | undefined => (context.inCheckbox ? slotsFor(context.variant) : undefined);
+/** Gives a part its classes, or `undefined` when it stands outside of a `Checkbox`. */
+const slotsOf = (context: CheckboxContext): CheckboxSlots | undefined =>
+  context.inCheckbox ? slotsFor(context.variant) : undefined;
 
-/* -------------------------------------------------------------------------------------------------
- * State-space path (ZERO STATESPACE, as `switch.tsx`). A checkbox's states (selected, hovered, pressed, focus-visible,
- * disabled) are the native checkbox's: the browser toggles it (label click, Space) and exposes checked to assistive tech;
- * the stylesheet derives every visual state from `:checked` / `:hover` / `:active` / `:focus-visible` (the `[data-native]`
- * rules in `styles/components/checkbox.css`). The build marks the call sites where nothing else can observe or drive the
- * state (`$native`, `libs/compiler/facts-native.ts`); the root re-checks its props and contexts. Indeterminate (a DOM
- * property only script sets), a description (its id links through the cdk field) and a group / field / form provider
- * above keep the cdk path. The `id` goes on the input (as the cdk field's: an external `<Label for>` labels it).
- * -----------------------------------------------------------------------------------------------*/
+// The browser can do a checkbox alone: `:checked` and `:hover` give the look, the label and Space turn it. The build marks the places
+// where nothing else sees or changes the state (`$native`). There the parts are plain HTML, and the page needs no script for them.
 // @rivet-native CheckboxRoot(children,class,variant,label,defaultSelected,isDisabled,name,value,id) CheckboxContent(children,class) CheckboxControl(children,class) CheckboxIndicator(class)
-const NATIVE_ROOT = new Set(["children", "class", "variant", "label", "defaultSelected", "isDisabled", "name", "value", "id"]);
+const NATIVE_ROOT = new Set([
+  "children",
+  "class",
+  "variant",
+  "label",
+  "defaultSelected",
+  "isDisabled",
+  "name",
+  "value",
+  "id",
+]);
 
+/** The input for plain HTML, or `null` when this checkbox needs its script: a live prop, or a group or form around it. */
 const nativeCheckbox = (props: CheckboxRootProps): NativeCheckbox | null => {
   if (!nativeProps(props, NATIVE_ROOT)) return null;
-  if (useContext(CheckboxFieldContext) || useContext(CheckboxGroupStateContext) || useContext(FormValidationContext) !== undefined) return null;
+  if (
+    useContext(CheckboxFieldContext) ||
+    useContext(CheckboxGroupStateContext) ||
+    useContext(FormValidationContext) !== undefined
+  )
+    return null;
   const native: NativeCheckbox = {};
-  for (const key in props) if (key.startsWith("aria-")) (native as Record<string, unknown>)[key] = (props as Record<string, unknown>)[key];
+  for (const key in props)
+    if (key.startsWith("aria-"))
+      (native as Record<string, unknown>)[key] = (props as Record<string, unknown>)[key];
   if (props.defaultSelected) native.checked = true;
   if (props.isDisabled) native.disabled = true;
   if (props.name !== undefined) native.name = props.name;
@@ -106,19 +113,18 @@ const nativeCheckbox = (props: CheckboxRootProps): NativeCheckbox | null => {
   return native;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Checkbox (Field) — React Aria `CheckboxField`.
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the whole checkbox: whether it is ticked, its words, and what the form gets. */
 interface CheckboxRootProps extends CheckboxFieldPrimitiveProps, CheckboxVariants {
-  /** Shorthand (no children): the label next to the control (renders Content > Checkbox.Control > Checkbox.Indicator + label). */
+  /** The words beside the box. Only without `children`, when box and mark are drawn too. */
   label?: Content;
-  /** Shorthand (no children): a Description under the label. */
+  /** A line of help under the words. Only without `children`. */
   description?: Content;
 
-  /** The name of the checkbox, used when submitting an HTML form. */
+  /** The name under which the form sends it. */
   name?: string;
 }
 
+/** A box to tick, with its words and its help. In a `CheckboxGroup` the group keeps what is ticked. */
 const CheckboxRoot = (props: CheckboxRootProps): JSX.Element => {
   const native = nativeCheckbox(props);
   if (native) {
@@ -162,9 +168,12 @@ const CheckboxRoot = (props: CheckboxRootProps): JSX.Element => {
   ]);
   if (DEV && local.children !== undefined) DEV.shorthandIgnored("Checkbox", local, ["label", "description"]);
   const checkboxGroupContext = useContext(CheckboxGroupContext);
+  /** The look of the box: its own, else the one of the group. */
   const variantOf = () => local.variant ?? checkboxGroupContext.variant;
   const live = hasLiveProp(local, ["class", "variant"]) || hasLiveProp(checkboxGroupContext, ["variant"]);
-  const classOf = (): string | ((values: CheckboxFieldRenderProps) => string) => composeTwRenderProps(local.class as never, slotsFor(variantOf()).base());
+  /** The class of the checkbox, ours and the app's together. */
+  const classOf = (): string | ((values: CheckboxFieldRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, slotsFor(variantOf()).base());
   const cls = live ? (values: CheckboxFieldRenderProps) => renderClass(classOf(), values) : classOf();
 
   return (
@@ -180,6 +189,7 @@ const CheckboxRoot = (props: CheckboxRootProps): JSX.Element => {
         const contextValue: CheckboxContext = live
           ? {
               inCheckbox: true,
+              /** Read by the parts when asked, so a live prop changes them in place. */
               get variant() {
                 return variantOf();
               },
@@ -208,12 +218,10 @@ const CheckboxRoot = (props: CheckboxRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Checkbox.Content — the clickable `CheckboxButton` label wrapping the control + `Label`.
- * Keep `Description`/`FieldError` as siblings of `Checkbox.Content`.
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the label that is pressed: the box and the words stand in it. */
 interface CheckboxContentProps extends CheckboxButtonPrimitiveProps {}
 
+/** The label with the input, the box and the words. Help and error stand after it, not in it. */
 const CheckboxContent = (props: CheckboxContentProps): JSX.Element => {
   const context = useContext(CheckboxContext);
   const native = context.native;
@@ -235,9 +243,13 @@ const CheckboxContent = (props: CheckboxContentProps): JSX.Element => {
     );
   }
   const [local, rest] = splitLive(props, ["children", "class"]);
-  const classOf = (): string | ((values: CheckboxButtonRenderProps) => string) => composeTwRenderProps(local.class as never, slotsOf(context)?.content());
+  /** The class of this part, ours and the app's together. */
+  const classOf = (): string | ((values: CheckboxButtonRenderProps) => string) =>
+    composeTwRenderProps(local.class as never, slotsOf(context)?.content());
   const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]) ? (values: CheckboxButtonRenderProps) => renderClass(classOf(), values) : classOf();
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"])
+      ? (values: CheckboxButtonRenderProps) => renderClass(classOf(), values)
+      : classOf();
 
   return (
     <CheckboxButtonPrimitive data-slot="checkbox-content" {...(rest as object)} class={cls as never}>
@@ -250,85 +262,107 @@ const CheckboxContent = (props: CheckboxContentProps): JSX.Element => {
   );
 };
 
-/* -----------------------------------------------------------------------------------------------*/
-
-interface CheckboxControlProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of our own for the box. */
+interface CheckboxControlProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The mark, as a rule a `Checkbox.Indicator`. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type CheckboxControlSpanProps = CheckboxControlProps & Omit<JSX.IntrinsicElements["span"], keyof CheckboxControlProps>;
+/** Props of the box, together with everything a `span` takes. */
+type CheckboxControlSpanProps = CheckboxControlProps &
+  Omit<JSX.IntrinsicElements["span"], keyof CheckboxControlProps>;
 
-const CheckboxControl = <E extends keyof JSX.IntrinsicElements = "span">(props: CheckboxControlProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The box in which the mark stands. */
+const CheckboxControl = <E extends keyof JSX.IntrinsicElements = "span">(
+  props: CheckboxControlProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as CheckboxControlSpanProps, ["children", "class"]);
   const context = useContext(CheckboxContext);
 
   return (
-    <dom.span class={composeSlotClassName(slotsOf(context)?.control, local.class)} data-slot="checkbox-control" {...rest}>
+    <dom.span
+      class={composeSlotClassName(slotsOf(context)?.control, local.class)}
+      data-slot="checkbox-control"
+      {...rest}
+    >
       {local.children}
     </dom.span>
   );
 };
 
-/* -----------------------------------------------------------------------------------------------*/
-
-interface CheckboxIndicatorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of our own for the mark. */
+interface CheckboxIndicatorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** A mark of yours. A function gets the state of the checkbox. @default a tick, or a line when only some are ticked */
   children?: Content | ((props: CheckboxFieldRenderProps) => Content);
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type CheckboxIndicatorSpanProps = CheckboxIndicatorProps & Omit<JSX.IntrinsicElements["span"], keyof CheckboxIndicatorProps>;
+/** Props of the mark, together with everything a `span` takes. */
+type CheckboxIndicatorSpanProps = CheckboxIndicatorProps &
+  Omit<JSX.IntrinsicElements["span"], keyof CheckboxIndicatorProps>;
 
-// `span` props only (no element generic): a function child + the generic intrinsic `children` do not unify (TS2322), as list-box.
+// No choice of the element here: TypeScript cannot join a function child with it (TS2322).
+/** The mark in the box. Hidden from screen readers, which hear the state of the input. */
 const CheckboxIndicator = (props: CheckboxIndicatorSpanProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   const context = useContext(CheckboxContext);
   const state = context.state;
-  // Native: the checkmark drawn by the stylesheet from `:checked` (`checkbox.css` `[data-native]`), offset 72 = not drawn.
+  // In plain HTML the stylesheet draws the mark from `:checked`.
   if (context.native && local.children === undefined)
     return (
-      <dom.span aria-hidden="true" class={composeSlotClassName(slotsOf(context)?.indicator, local.class)} data-slot="checkbox-indicator" {...rest}>
-        <Icon
-          aria-hidden="true"
-          data-slot="checkbox-default-indicator--checkmark"
-          icon={Check}
-          role="presentation"
-          stroke-dasharray={24}
-          stroke-dashoffset={72}
-        />
+      <dom.span
+        aria-hidden="true"
+        class={composeSlotClassName(slotsOf(context)?.indicator, local.class)}
+        data-slot="checkbox-indicator"
+        {...rest}
+      >
+        <CheckMark slot={() => "checkbox-default-indicator--checkmark"} />
       </dom.span>
     );
 
+  /** Whether the box is ticked. Outside of a `Checkbox` it never is. */
   const isSelected = () => !!state?.isSelected();
+  /** Whether only some of what it stands for is ticked. */
   const isIndeterminate = () => !!state?.isIndeterminate();
 
-  const content = () =>
-    typeof local.children === "function" && !isSlot(local.children) ? (
-      (local.children as (v: CheckboxFieldRenderProps) => Content)(state ?? ({} as CheckboxFieldRenderProps))
-    ) : local.children !== undefined ? (
-      (local.children as Content)
-    ) : isIndeterminate() ? (
-      <Icon aria-hidden="true" data-slot="checkbox-default-indicator--indeterminate" icon={Minus} role="presentation" stroke-width={3} />
-    ) : (
-      <Icon
-        aria-hidden="true"
-        data-slot="checkbox-default-indicator--checkmark"
-        icon={Check}
-        role="presentation"
-        stroke-dasharray={24}
-        stroke-dashoffset={isSelected() ? 48 : 72}
-      />
-    );
+  /** The mark of the app, what its function gives for this state, or our own drawing. */
+  const content = () => {
+    if (typeof local.children === "function" && !isSlot(local.children))
+      return (local.children as (v: CheckboxFieldRenderProps) => Content)(
+        state ?? ({} as CheckboxFieldRenderProps),
+      );
+    if (local.children !== undefined) return local.children as Content;
+    return <BoxMark isSelected={isSelected} isIndeterminate={isIndeterminate} />;
+  };
 
   return (
-    <dom.span aria-hidden="true" class={composeSlotClassName(slotsOf(context)?.indicator, local.class)} data-slot="checkbox-indicator" {...rest}>
+    <dom.span
+      aria-hidden="true"
+      class={composeSlotClassName(slotsOf(context)?.indicator, local.class)}
+      data-slot="checkbox-indicator"
+      {...rest}
+    >
       {content()}
     </dom.span>
   );
 };
 
-/* ----------------------------------------------------------------------------------------------*/
-
 export { CheckboxRoot, CheckboxContent, CheckboxControl, CheckboxIndicator, CheckboxContext };
-export type { CheckboxRootProps, CheckboxContentProps, CheckboxControlProps, CheckboxIndicatorProps, CheckboxFieldRenderProps, CheckboxButtonRenderProps };
+export type {
+  CheckboxRootProps,
+  CheckboxContentProps,
+  CheckboxControlProps,
+  CheckboxIndicatorProps,
+  CheckboxFieldRenderProps,
+  CheckboxButtonRenderProps,
+};
 export type { CheckboxControlSpanProps, CheckboxIndicatorSpanProps };

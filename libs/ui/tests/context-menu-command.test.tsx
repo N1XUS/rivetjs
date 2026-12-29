@@ -347,3 +347,67 @@ test("context menu: trigger props stay on .Trigger, nested pressables keep their
   assert.ok(document.querySelector("[role=menu]"), "menu open");
   cleanup(r as never);
 });
+
+test("command: parts of the field have names, classes of the app are added", async () => {
+  const r = render(() => (
+    <Command defaultOpen>
+      <Button id="open">Open</Button>
+      <Command.Backdrop>
+        <Command.Container>
+          <Command.Dialog aria-label="Go to" class="mine">
+            <Command.InputGroup class="group">
+              <Command.InputGroup.Input placeholder="Where to?" class="field" />
+              <Command.InputGroup.ClearButton class="empty" />
+              <Command.InputGroup.Suffix class="end">esc</Command.InputGroup.Suffix>
+            </Command.InputGroup>
+            <Command.List>
+              <Command.Item id="one">One</Command.Item>
+            </Command.List>
+          </Command.Dialog>
+        </Command.Container>
+      </Command.Backdrop>
+    </Command>
+  ));
+  await flush();
+  const find = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+  assert.equal(find("[role=dialog]").getAttribute("aria-label"), "Go to");
+  assert.match(find("[role=dialog]").className, /command__dialog .*mine/);
+  assert.match(find("[data-slot=command-input-group]").className, /command__input-group group/);
+  assert.match(find("[data-slot=command-input]").className, /command__input field/);
+  assert.equal(find("[data-slot=command-input]").getAttribute("placeholder"), "Where to?");
+  assert.equal(find(".empty").getAttribute("aria-label"), "Clear search");
+  assert.match(find(".empty").className, /command__input-group-clear-button/);
+  assert.equal(find(".end").textContent, "esc");
+  cleanup(r);
+  await flush();
+});
+
+test("command: the filter of the app replaces ours", async () => {
+  const r = render(() => (
+    <Command defaultOpen>
+      <Button id="open">Open</Button>
+      <Command.Backdrop>
+        <Command.Container>
+          <Command.Dialog filter={(text: string, typed: string) => text.endsWith(typed)}>
+            <Command.InputGroup>
+              <Command.InputGroup.Input />
+            </Command.InputGroup>
+            <Command.List>
+              <Command.Item id="one">One</Command.Item>
+              <Command.Item id="two">Two</Command.Item>
+            </Command.List>
+          </Command.Dialog>
+        </Command.Container>
+      </Command.Backdrop>
+    </Command>
+  ));
+  await flush();
+  type(document.querySelector<HTMLInputElement>("[data-slot=command-input]")!, "ne");
+  await flush();
+  assert.deepEqual(
+    items().map((item) => item.getAttribute("data-key")),
+    ["one"],
+  );
+  cleanup(r);
+  await flush();
+});

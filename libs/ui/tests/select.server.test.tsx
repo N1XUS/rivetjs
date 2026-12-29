@@ -31,7 +31,7 @@ const Fixture = (props: { defaultOpen?: boolean; withClearButton?: boolean; defa
 test("select SSR (upstream): closed renders the trigger, placeholder and hidden select", async () => {
   const html = await renderToString(() => <Fixture />);
   assert.match(html, /data-slot="select"/);
-  assert.match(html, /class="select select--primary"/);
+  assert.match(html, /class="select"/);
   assert.match(html, /data-slot="select-trigger"/);
   assert.match(html, /class="select__trigger"/);
   assert.match(html, /aria-haspopup="listbox"/);

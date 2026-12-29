@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * PriceRange Component Styles
  * Block: price-range; elements: __fields > (__field > (__symbol, __input), __dash, __clear), __graph > (__plot > (__layer x 2, __dots),
- * __rail, __fill, __handle > __slider), __action, __status
+ * __rail, __fill, __handle > (__slider, __tip)), __action, __status
  * State: [data-full] both ends open, [data-empty] no product, [data-pieces] drawn as dots, [data-held], [data-active], [data-disabled]
  * `@rivetjs/cdk/price-range` writes --price-from and --price-to (0 to 1) at rest, and pixels while something moves. The places of the
  * handles are the same sum as its `handlePlaces`.
@@ -56,11 +56,11 @@
   &[data-side="end"] {
     @apply gap-1.5;
 
-    & > .price-range__symbol {
+    & .price-range__symbol {
       order: 1;
     }
 
-    & > .price-range__input {
+    & .price-range__input {
       text-align: right;
     }
   }
@@ -270,6 +270,15 @@
 /* A layer only while it moves. */
 .price-range[data-active] .price-range__handle {
   will-change: transform;
+}
+
+/* Something of the app on a handle, as large as what a finger hits. The graph is mirrored on a page from right to left, this is not. */
+.price-range__tip {
+  @apply pointer-events-none absolute inset-0;
+
+  @variant rtl {
+    transform: scaleX(-1);
+  }
 }
 
 .price-range__slider {

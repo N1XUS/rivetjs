@@ -1,39 +1,43 @@
-// Rivet-only (no HeroUI counterpart). PRESS-LITE (2026-10-28, user ruling "native"): the Button the build renders at a
-// call site it proved needs no press machinery (`libs/compiler/native-lite.ts`, declared by `button.tsx`'s
-// `@rivet-native-lite` pragma). The caller's `<Button …>` is rewritten to this component on both targets (same text: same
-// markup and ids on the server and in an adopt run), so the page imports no cdk Button / press / hover / focus-visible /
-// slots code. The proof guarantees: no provider above that a ButtonRoot reads (ButtonContext, PressResponder, Focusable,
-// ButtonGroup, Form, collection build), every `on*` handler ignores its arguments (it gets the native `MouseEvent`), only
-// the props below (style props constant, `type` absent or `"button"`, plain `data-*` / `aria-*`), no function children.
-// Accepted semantics at these sites: a native `click` (Enter on keydown, Space on keyup, no press-up-outside cancel), no
-// `data-pressed` / `data-hovered` / `data-focus-visible`: `button.css` keys every state on `:active` / `:hover` /
-// `:focus-visible` / `:disabled` as well. Never used by hand.
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { ButtonVariants } from "../../../styles/src/components/button/index.ts";
 import { buttonVariants } from "../../../styles/src/components/button/index.ts";
 
-/** What a proven call site may pass (`button.tsx` `@rivet-native-lite`). */
+/** Props of the light button: only what the build may pass, listed in `button.tsx` (`@rivet-native-lite`). */
 interface ButtonLiteProps extends ButtonVariants {
+  /** What stands in the button. Never a function here. */
   children?: Content;
+  /** The id of the button in the page. */
   id?: string;
-  /** Live allowed: a getter, a value or an accessor. */
+  /** Whether the button is disabled: a value, or a function when it changes. */
   isDisabled?: boolean | (() => boolean);
-  /** Arguments never read (proven): called with the native click event. */
+  /** Called at a click. The build made sure that the handler does not read the event. */
   onPress?: (event: MouseEvent) => void;
+  /** The corners of the button run parallel to those of the parent with padding, in place of a pill. */
   radius?: "concentric";
+  /** Never a submit or reset button, those need their form. */
   type?: "button";
-  /** @internal The build's class for this call site (VCLS). */
+  /**
+   * The class worked out by the build, as the props of the look are constants here.
+   * @internal
+   */
   $cls?: string;
   [attr: `data-${string}` | `aria-${string}`]: unknown;
 }
 
-// VCLS: proven sites pass constant style props and no `class`, so the build passes `$cls` (no variant table shipped).
+// A mark for the build: it works out the class, so the page ships no table of looks.
 // @rivet-class ButtonLite(fullWidth,isIconOnly,size,variant) buttonVariants
 
+/**
+ * The button that the build puts in place of `Button` where a press needs nothing but a click. Never written
+ * by hand. It looks the same and leaves the code for press, hover and focus out of the page.
+ */
 const ButtonLite = (props: ButtonLiteProps): JSX.Element => {
   const attrs: Record<string, unknown> = {};
-  for (const key in props) if (key.startsWith("data-") || key.startsWith("aria-")) attrs[key] = (props as Record<string, unknown>)[key];
+  for (const key in props)
+    if (key.startsWith("data-") || key.startsWith("aria-"))
+      attrs[key] = (props as Record<string, unknown>)[key];
+  /** Whether the button is disabled now. */
   const disabled = (): boolean => {
     const value = props.isDisabled;
     return !!(typeof value === "function" ? value() : value);
@@ -45,7 +49,15 @@ const ButtonLite = (props: ButtonLiteProps): JSX.Element => {
       data-slot="button"
       type="button"
       id={props.id}
-      class={props.$cls ?? buttonVariants({ fullWidth: props.fullWidth, isIconOnly: props.isIconOnly, size: props.size, variant: props.variant })}
+      class={
+        props.$cls ??
+        buttonVariants({
+          fullWidth: props.fullWidth,
+          isIconOnly: props.isIconOnly,
+          size: props.size,
+          variant: props.variant,
+        })
+      }
       disabled={disabled()}
       data-disabled={disabled() ? "true" : undefined}
       onClick={props.onPress}

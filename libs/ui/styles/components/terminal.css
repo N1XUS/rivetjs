@@ -1,0 +1,146 @@
+/* -------------------------------------------------------------------------------------------------
+ * Terminal Component Styles
+ * Block: terminal; elements: __heading > __header (run-mark, __text > (__title, __command), __duration, __indicator),
+ *        __content > __frame > __output > __sheet > (__hidden, __lines > (__line > __span | __row))
+ * States: [data-status="running | passed | failed | stopped"], output [data-over], line and span [data-tone], span [data-strong]
+ * Variables: --terminal-radius, --terminal-inset (from the edge of the card to the output), --terminal-rows, --terminal-lines
+ * The output is a column that begins at its bottom: the browser holds its end, no script does.
+ * -----------------------------------------------------------------------------------------------*/
+
+.terminal {
+  @apply w-full min-w-0 bg-surface leading-5 text-surface-foreground shadow-surface;
+
+  --terminal-radius: min(32px, var(--radius-3xl));
+  --terminal-inset: calc(var(--spacing) * 3);
+
+  border-radius: var(--terminal-radius);
+}
+
+.terminal__heading {
+  @apply m-0 flex text-[15px] font-normal;
+}
+
+/* Two classes: the disclosure styles may load after these. */
+.terminal .terminal__header {
+  @apply m-0 flex w-full min-w-0 items-center gap-2.5 px-4 py-2.5 text-start leading-5 font-normal;
+
+  min-height: 60px;
+  border-radius: var(--terminal-radius);
+}
+
+.terminal__text {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+
+.terminal__title {
+  @apply max-w-full self-start font-medium wrap-break-word;
+}
+
+.terminal__command {
+  @apply max-w-full truncate self-start text-[13px] leading-[18px] text-muted;
+
+  &:empty {
+    @apply hidden;
+  }
+}
+
+.terminal__duration {
+  @apply shrink-0 text-sm text-muted tabular-nums;
+
+  &:empty {
+    @apply hidden;
+  }
+}
+
+.terminal .terminal__indicator {
+  @apply ms-0 text-muted;
+}
+
+.terminal__frame {
+  padding: 0 var(--terminal-inset) var(--terminal-inset);
+}
+
+.terminal__output {
+  @apply relative flex flex-col-reverse overflow-auto bg-default font-mono text-[12.5px] whitespace-pre text-muted outline-none;
+
+  /* A page in which a person reads further up stands still: the script holds the place, not both. */
+  overflow-anchor: none;
+  overscroll-behavior: auto contain;
+  scrollbar-width: thin;
+  line-height: 20px;
+  box-sizing: content-box;
+  height: calc(var(--terminal-rows) * 1lh);
+  border-block: 8px solid transparent;
+  background-clip: border-box;
+  border-radius: max(0px, calc(var(--terminal-radius) - var(--terminal-inset)));
+  mask: linear-gradient(transparent, #000 36px) 0 -36px / 100% calc(100% + 36px) no-repeat;
+  transition:
+    height var(--motion-collapse-duration) var(--motion-collapse-ease),
+    mask-position var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+
+  /* Over, and there was less to say than the window has room for. */
+  .terminal:not([data-status="running"]) & {
+    height: calc(min(var(--terminal-rows), var(--terminal-lines)) * 1lh);
+  }
+
+  /* While lines leave at the top. Afterwards it is an ordinary window that scrolls. */
+  .terminal[data-status="running"] &[data-over="true"] {
+    mask-position: 0 0;
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.terminal__sheet {
+  /* Few lines stand at the top. */
+  margin-block-end: auto;
+  width: max-content;
+  min-width: 100%;
+  direction: ltr;
+}
+
+.terminal__lines {
+  @apply relative;
+}
+
+.terminal__hidden {
+  @apply px-3 font-sans text-[13px] text-muted;
+}
+
+.terminal__line,
+.terminal__row {
+  @apply px-3;
+
+  min-height: 1lh;
+  tab-size: 4;
+}
+
+.terminal__row > .terminal__line {
+  @apply px-0;
+}
+
+.terminal__span[data-strong="true"] {
+  @apply font-semibold text-foreground;
+}
+
+.terminal__line,
+.terminal__span {
+  &[data-tone="accent"] {
+    @apply text-accent-soft-foreground;
+  }
+
+  &[data-tone="success"] {
+    @apply text-success-soft-foreground;
+  }
+
+  &[data-tone="warning"] {
+    @apply text-warning-soft-foreground;
+  }
+
+  &[data-tone="danger"] {
+    @apply text-danger-soft-foreground;
+  }
+}

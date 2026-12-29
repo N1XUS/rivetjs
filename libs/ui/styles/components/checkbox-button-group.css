@@ -1,4 +1,4 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no card-style checkbox group). Feature set inspired by HeroUI Pro's public docs; independent implementation on HeroUI tokens (--surface, --border, --accent, --accent-soft, --default, field tokens, focus / disabled status utilities). Behaviour = @rivetjs/cdk/checkbox (native radios sharing a name). */
+/* CheckboxButtonGroup: several choices, as cards. */
 /* -------------------------------------------------------------------------------------------------
  * CheckboxButtonGroup Component Styles
  * Block: checkbox-button-group (parts: field / item = the card / indicator / item-icon / item-content)
@@ -13,7 +13,6 @@
   > [data-slot="label"],
   > [data-slot="description"],
   > [data-slot="field-error"] {
-    flex-basis: 100%;
     grid-column: 1 / -1;
   }
 
@@ -22,12 +21,37 @@
   }
 }
 
-.checkbox-button-group--flex {
-  @apply flex flex-wrap items-stretch;
+/**
+ * Layout inline: equal columns side by side, for short choices. The mark takes room from the title only, so the
+ * description uses the whole card; with an icon tile all words keep clear of it. `--checkbox-button-group-column` = the narrowest
+ * column.
+ */
+.checkbox-button-group--inline {
+  @apply grid grid-cols-[repeat(auto-fit,minmax(min(100%,var(--checkbox-button-group-column,7.375rem)),1fr))];
+
+  /* An icon tile leaves the words less room */
+  &:has(.checkbox-button-group__item-icon) {
+    --checkbox-button-group-column: 12rem;
+  }
+
+  .checkbox-button-group__item:has(> .checkbox-button-group__indicator):not(:has(> .checkbox-button-group__item-icon)) {
+    @apply pe-4;
+
+    & .checkbox-button-group__item-content [data-slot="label"] {
+      @apply me-6;
+    }
+  }
 }
 
-.checkbox-button-group--grid {
-  @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))];
+/**
+ * Layout block: one card under another over the full width, for longer text. The mark stands on the middle line.
+ */
+.checkbox-button-group--block {
+  @apply grid grid-cols-1 gap-2;
+
+  .checkbox-button-group__indicator {
+    @apply inset-y-0 end-4 my-auto;
+  }
 }
 
 /**
@@ -64,7 +88,7 @@
   @media (hover: hover) {
     &:hover:not([data-selected="true"]),
     &[data-hovered="true"]:not([data-selected="true"]) {
-      @apply bg-surface-secondary;
+      background-color: var(--surface-secondary);
     }
   }
 
@@ -106,24 +130,32 @@
       border-color var(--motion-state-duration) var(--motion-state-ease);
     @apply motion-reduce:transition-none;
 
-    & svg {
-      @apply size-3;
-      stroke-width: 3;
-      opacity: 0;
-      scale: 0.6;
+    /* Rivet: the colour comes out of the middle, the tick is drawn along its line (TW-283) */
+    &::before {
+      content: "";
+      @apply absolute inset-[-1.5px] scale-35 bg-accent opacity-0;
+      border-radius: inherit;
       transition:
-        opacity var(--motion-state-duration) var(--motion-state-ease),
-        scale var(--motion-move-duration) var(--motion-move-ease);
+        scale var(--motion-move-duration) var(--motion-move-ease),
+        opacity calc(var(--motion-move-duration) * 0.5) var(--ease-linear) calc(var(--motion-move-duration) * 0.4);
       @apply motion-reduce:transition-none;
+    }
+
+    & .check-mark {
+      @apply relative size-2.75 drawn-mark;
     }
   }
 
   .checkbox-button-group__item[data-selected="true"] &:not([data-custom]) {
-    @apply border-accent bg-accent;
+    @apply border-accent;
 
-    & svg {
-      opacity: 1;
-      scale: 1;
+    &::before {
+      @apply scale-100 opacity-100;
+      transition-delay: 0ms;
+    }
+
+    & .check-mark {
+      @apply drawn-mark-on;
     }
   }
 

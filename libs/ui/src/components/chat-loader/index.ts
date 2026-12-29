@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): loading placeholders for assistant turns; feature set inspired by commercial UI kits'
-//  public ChatLoader docs, independent implementation (see `chat-loader.tsx`).
 import {
   ChatLoaderDots,
   ChatLoaderPulse,
@@ -17,9 +15,10 @@ import type {
   ChatLoaderStatusProps,
 } from "./chat-loader.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component (namespace: no root element)
- * -----------------------------------------------------------------------------------------------*/
+/**
+ * What a chat shows between the question and the first word of the answer: dots, a pulse, a spinner or a
+ * grey shape.
+ */
 export const ChatLoader = {
   Dots: ChatLoaderDots,
   Pulse: ChatLoaderPulse,
@@ -30,6 +29,7 @@ export const ChatLoader = {
   SkeletonLine: ChatLoaderSkeletonLine,
 };
 
+/** The props of the parts by name, such as `ChatLoader["SkeletonProps"]`. */
 export type ChatLoader = {
   StatusProps: ChatLoaderStatusProps;
   SpinnerProps: ChatLoaderSpinnerProps;
@@ -38,9 +38,6 @@ export type ChatLoader = {
   PartProps: ChatLoaderPartProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   ChatLoaderDots,
   ChatLoaderPulse,
@@ -58,9 +55,6 @@ export type {
   ChatLoaderPartProps,
 } from "./chat-loader.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { chatLoaderVariants } from "../../../styles/src/components/chat-loader/index.ts";
 
 export type { ChatLoaderVariants } from "../../../styles/src/components/chat-loader/index.ts";

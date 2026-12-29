@@ -9,7 +9,7 @@ const window = installOverlayDom();
 (globalThis as unknown as { matchMedia: unknown }).matchMedia = (window as unknown as { matchMedia: unknown }).matchMedia;
 const { render, flush } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
-const { MorphButton } = await import("../src/components/morph-button/index.ts");
+const { MorphButton, useMorphButton } = await import("../src/components/morph-button/index.ts");
 type Status = import("../src/components/morph-button/index.ts").MorphButtonStatus;
 
 afterEach(() => vi.useRealTimers());
@@ -39,9 +39,7 @@ test("morph button: a promise that is kept goes through to the card, Close bring
   const r = render(() => (
     <MorphButton
       thumbnail="/dune.jpg"
-      pendingLabel="Sending"
-      doneLabel="Sent"
-      cardLabel="Sent to Maya"
+      labels={{ pending: "Sending", done: "Sent", card: "Sent to Maya" }}
       onPress={send}
       onStatusChange={(status) => seen.push(status)}
       card={() => <MorphButton.Close id="undo">Undo</MorphButton.Close>}
@@ -82,7 +80,7 @@ test("morph button: a rejected promise says why, once, and the next press tries 
   vi.useFakeTimers();
   const { calls, send } = request();
   const r = render(() => (
-    <MorphButton onPress={send} error={(reason) => `Lost: ${(reason as Error).message}`} pendingLabel="Saving" doneLabel="Saved">
+    <MorphButton onPress={send} error={(reason) => `Lost: ${(reason as Error).message}`} labels={{ pending: "Saving", done: "Saved" }}>
       Save
     </MorphButton>
   ));
@@ -174,7 +172,7 @@ test("morph button: labels change with the language, also while it waits", async
   const isUk = signal(false);
   const status = signal<Status>("idle");
   const r = render(() => (
-    <MorphButton status={status} pendingLabel={isUk() ? "Збереження" : "Saving"} doneLabel={isUk() ? "Збережено" : "Saved"}>
+    <MorphButton status={status} labels={{ pending: isUk() ? "Збереження" : "Saving", done: isUk() ? "Збережено" : "Saved" }}>
       {isUk() ? "Зберегти" : "Save"}
     </MorphButton>
   ));
@@ -190,5 +188,186 @@ test("morph button: labels change with the language, also while it waits", async
   await settle();
   assert.equal(word(), "Saving");
   assert.equal(said(), "Saving");
+  r.unmount();
+});
+
+test("morph button: the card knows the button, and presses it again", async () => {
+  vi.useFakeTimers();
+  const { calls, send } = request();
+  const Again = () => {
+    const button = useMorphButton();
+    return (
+      <button id="again" onClick={() => button.press()}>
+        Send again, now {button.status()}
+      </button>
+    );
+  };
+  const r = render(() => (
+    <MorphButton
+      onPress={send}
+      progress={40}
+      card={(button) => (
+        <>
+          <i id="share">{button.progress()}</i>
+          <Again />
+        </>
+      )}
+    >
+      Send
+    </MorphButton>
+  ));
+  const { button, status } = partsOf(r.container);
+  const again = r.container.querySelector<HTMLElement>("#again")!;
+  assert.equal(r.container.querySelector("#share")!.textContent, "40");
+  button.click();
+  calls[0]!.resolve();
+  await settle();
+  vi.advanceTimersByTime(1000);
+  await settle();
+  assert.equal(status(), "card");
+  assert.equal(again.textContent, "Send again, now card");
+  again.click();
+  await settle();
+  assert.equal(calls.length, 2);
+  assert.equal(status(), "pending");
+  // Not while it waits.
+  again.click();
+  assert.equal(calls.length, 2);
+  r.unmount();
+});
+
+test("morph button: another one in the card keeps to itself", async () => {
+  const outer = request();
+  const inner = request();
+  const r = render(() => (
+    <MorphButton
+      id="outer"
+      defaultStatus="card"
+      onPress={outer.send}
+      card={() => (
+        <MorphButton id="inner" onPress={inner.send} card={() => <MorphButton.Close id="close">Back</MorphButton.Close>}>
+          Track
+        </MorphButton>
+      )}
+    >
+      Order
+    </MorphButton>
+  ));
+  const own = r.container.querySelector<HTMLElement>("#inner")!;
+  own.querySelector<HTMLElement>("[data-morph-press]")!.click();
+  await settle();
+  assert.deepEqual([outer.calls.length, inner.calls.length], [0, 1]);
+  assert.equal(own.dataset.status, "pending");
+  assert.equal(r.container.querySelector<HTMLElement>("#outer")!.dataset.status, "card");
+  // Close belongs to the one it stands in.
+  r.container.querySelector<HTMLElement>("#close")!.click();
+  await settle();
+  assert.equal(own.dataset.status, "idle");
+  assert.equal(r.container.querySelector<HTMLElement>("#outer")!.dataset.status, "card");
+  r.unmount();
+});
+
+test("morph button: sends its form, once", async () => {
+  const { calls, send } = request();
+  const seen: string[] = [];
+  let given: HTMLButtonElement | null = null;
+  const r = render(() => (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        seen.push("submit");
+      }}
+    >
+      <MorphButton
+        onPress={send}
+        buttonProps={{
+          type: "submit",
+          class: "mine",
+          "aria-label": "Send the form",
+          "aria-describedby": "note",
+          ref: (element: HTMLButtonElement) => (given = element),
+        }}
+      >
+        Send
+      </MorphButton>
+    </form>
+  ));
+  const { button } = partsOf(r.container);
+  assert.equal(given === button, true);
+  assert.equal(button.type, "submit");
+  assert.equal(button.className, "morph-button__idle mine");
+  assert.equal(button.getAttribute("aria-label"), "Send the form");
+  button.click();
+  await settle();
+  assert.deepEqual(seen, ["submit"]);
+  assert.equal(button.getAttribute("aria-label"), "Working");
+  button.click();
+  await settle();
+  assert.deepEqual(seen, ["submit"]);
+  calls[0]!.reject(new Error("offline"));
+  await settle();
+  assert.equal(button.getAttribute("aria-describedby"), "note");
+  button.click();
+  await settle();
+  assert.deepEqual(seen, ["submit", "submit"]);
+  assert.equal(calls.length, 2);
+  r.unmount();
+});
+
+test("morph button: a failure with a link in it is still read out as words", async () => {
+  const { calls, send } = request();
+  const r = render(() => (
+    <MorphButton
+      onPress={send}
+      error={(reason) => (reason as Error).message}
+      renderError={(button) => (
+        <>
+          {button.error()} <a href="/cards">Use another card</a>
+        </>
+      )}
+    >
+      Pay
+    </MorphButton>
+  ));
+  const { root, button, said } = partsOf(r.container);
+  const drawn = root.querySelector<HTMLElement>("[data-morph-error]")!;
+  assert.equal(drawn.textContent, "");
+  button.click();
+  calls[0]!.reject(new Error("Card declined."));
+  await settle();
+  assert.equal(drawn.textContent, "Card declined. Use another card");
+  assert.equal(said(), "Card declined.");
+  assert.equal(button.getAttribute("aria-describedby"), drawn.id);
+  // It stays while it goes.
+  button.click();
+  await settle();
+  assert.equal(drawn.textContent, "Card declined. Use another card");
+  r.unmount();
+});
+
+test("morph button: the element, and the app's handlers first", async () => {
+  let given: HTMLElement | null = null;
+  const seen: string[] = [];
+  const r = render(() => (
+    <MorphButton
+      ref={(element: HTMLElement) => (given = element)}
+      defaultStatus="card"
+      onStatusChange={(status) => seen.push(status)}
+      onKeyDown={(event) => {
+        seen.push(event.key);
+        event.preventDefault();
+      }}
+      card={() => <MorphButton.Item ref={(element: HTMLElement) => seen.push(element.tagName)}>Done</MorphButton.Item>}
+    >
+      Send
+    </MorphButton>
+  ));
+  const { root, status } = partsOf(r.container);
+  assert.equal(given === root, true);
+  assert.deepEqual(seen, ["DIV"]);
+  root.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }) as unknown as Event);
+  await settle();
+  assert.deepEqual(seen, ["DIV", "Escape"]);
+  assert.equal(status(), "card");
   r.unmount();
 });

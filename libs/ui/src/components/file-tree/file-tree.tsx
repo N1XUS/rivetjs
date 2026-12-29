@@ -1,25 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no file tree). Feature set scoped from public docs of commercial UI kits (a hierarchical file / folder tree on Tree: sizes sm / md / lg, guide lines always / on hover / off, item icons,
-// custom expand indicator, single / multiple selection with checkboxes, dynamic collections; classes `.file-tree*`);
-// independent implementation, Rivet-authored styles.
-// - Root = cdk `Tree`; `size` → `.file-tree--{sm,md,lg}`, `showGuideLines` (true | false | "hover") → `data-guide-lines`
-//   ("always" | "none" | "hover"); guide lines are CSS only (a repeating gradient over the indent, `--tree-item-level`).
-//   `reduceMotion` → `data-reduce-motion="true"`: no chevron turn / row colour transitions, whatever the OS setting
-//   (`prefers-reduced-motion` already turns them off).
-// - `Item` = cdk `TreeItem` + `TreeItemContent`: indent, expand button (`Button slot="chevron"`, lucide `ChevronRight`
-//   rotated by `[data-expanded]` CSS, or `indicator`), selection checkbox (ui `Checkbox slot="selection"` when selection
-//   is on with `selectionBehavior` "toggle"), `icon`, `title`; nested `FileTree.Item`s / a `Collection` go in `children`.
-//   `textValue` defaults to `title` when it is a string.
-// - Drag and drop: `dragAndDropHooks` (cdk Tree DnD; `useFileTreeDrag` in `use-file-tree-drag.tsx` builds them over a
-//   `createTreeData` manager). Draggable rows get a leading drag handle (`Button slot="drag"`, lucide `GripVertical` or
-//   `dragIcon`; shown on row hover / focus via CSS; `dragIcon={false}` keeps it visually hidden for keyboard drags);
-//   `[data-dragging]` / `[data-drop-target]` styles in CSS.
-// - Sections (PRO-LAST 2026-10-29): `Section` = cdk `TreeSection` (`.file-tree__section`, a `role="rowgroup"`; its
-//   `FileTree.Item`s are top-level rows of their group), `Header` = cdk `TreeHeader` (`.file-tree__section-header`, the
-//   group's `aria-labelledby`); a section without a header needs `aria-label`.
-// - Motion (2026-12-24): rows move to their places when a folder opens or folds and when files come or go (`isAnimated`,
-//   `@rivetjs/cdk/list-motion`, loaded with the tree's own code), one mark under the pointer for all rows
-//   (`@rivetjs/cdk/row-mark`), the icon of a folder fades into the next one (`utils/swap-icons.ts`). Without a script the rows show their
-//   own hover background.
 import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
 import { attachRowMark } from "@rivetjs/cdk/row-mark";
 import {
@@ -51,44 +29,64 @@ import { CheckboxRoot } from "../checkbox/checkbox.tsx";
 
 const SLOTS = fileTreeVariants();
 
-/* -------------------------------------------------------------------------------------------------
- * FileTree Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the whole tree: its files, what is open and chosen, how large the rows are and what moves. */
 interface FileTreeRootProps<T extends object = object> extends TreePrimitiveProps<T>, FileTreeVariants {
-  /** Vertical guide lines per nesting level: always, only while the tree is hovered / focused, or never. @default true */
+  /**
+   * The thin lines that show which rows belong to a folder. `"hover"`: only while the pointer or the focus is
+   * in the tree.
+   * @default true
+   */
   showGuideLines?: boolean | "hover";
   /**
-   * Whether rows move to their new places when a folder opens or folds, and when files come or go. `false` also turns off the mark that
-   * glides under the pointer.
+   * Whether rows move to their new places when a folder opens or folds, and when files come or go. `false`
+   * also turns off the mark that glides under the pointer.
    * @default true
    */
   isAnimated?: boolean;
-  /** Turn off all motion of the tree, `isAnimated` and the transitions (chevron turn, row colours), regardless of `prefers-reduced-motion`. @default false */
+  /**
+   * Turns off all motion of the tree, also the arrow that turns and the colours of the rows, whatever the
+   * system of the user says.
+   * @default false
+   */
   reduceMotion?: boolean;
 }
 
+/** The value of `data-guide-lines`, which the stylesheet draws the lines from. */
+function guideLinesOf(show: FileTreeRootProps["showGuideLines"]): "always" | "hover" | "none" {
+  if (show === "hover") return "hover";
+  return show === false ? "none" : "always";
+}
+
+/** The mark that glides under the pointer, and folder icons that fade into the next one. */
+function attachRowMotion(tree: HTMLElement, isAnimated: () => boolean) {
+  const mark = attachRowMark(tree, { rows: '[role="row"][data-key]' });
+  const icons = swapIcons(tree, ".file-tree__icon", isAnimated);
+  return {
+    /** Takes the mark out of the tree and lets go of all listeners. */
+    destroy() {
+      mark.destroy();
+      icons.destroy();
+    },
+  };
+}
+
+/** A tree of files and folders, which people unfold, walk through with the arrow keys and choose from. */
 function FileTreeRoot<T extends object>(props: FileTreeRootProps<T>): JSX.Element {
   const [local, rest] = splitLive(props, ["class", "size", "showGuideLines", "reduceMotion", "isAnimated"]);
   const size = local.size ?? "md";
-  const guides = local.showGuideLines === "hover" ? "hover" : local.showGuideLines === false ? "none" : "always";
-  const cls = composeTwRenderProps(local.class as never, fileTreeVariants({ size }).base()) as string | ((values: TreeRenderProps) => string);
+  const guides = guideLinesOf(local.showGuideLines);
+  const cls = composeTwRenderProps(local.class as never, fileTreeVariants({ size }).base()) as
+    string | ((values: TreeRenderProps) => string);
+  /** Whether rows and icons move now. Asked at each change, so a live prop counts at once. */
   const isAnimated = (): boolean => local.isAnimated !== false && !local.reduceMotion;
   const isMoving = isAnimated();
   const motion = {
     "data-list-motion": isMoving ? "" : undefined,
-    beforeRowsChange: isMoving || hasLiveProp(local, ["isAnimated", "reduceMotion"]) ? moveRows(undefined, isAnimated) : undefined,
-    rowMark: isMoving
-      ? (tree: HTMLElement) => {
-          const mark = attachRowMark(tree, { rows: '[role="row"][data-key]' });
-          const icons = swapIcons(tree, ".file-tree__icon", isAnimated);
-          return {
-            destroy() {
-              mark.destroy();
-              icons.destroy();
-            },
-          };
-        }
-      : undefined,
+    beforeRowsChange:
+      isMoving || hasLiveProp(local, ["isAnimated", "reduceMotion"])
+        ? moveRows(undefined, isAnimated)
+        : undefined,
+    rowMark: isMoving ? (tree: HTMLElement) => attachRowMotion(tree, isAnimated) : undefined,
   };
   return (
     <TreePrimitive
@@ -103,27 +101,52 @@ function FileTreeRoot<T extends object>(props: FileTreeRootProps<T>): JSX.Elemen
   );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * FileTree Item
- * -----------------------------------------------------------------------------------------------*/
-type FileTreeItemProps<T extends object = object> = Omit<TreeItemPrimitiveProps<T>, "textValue" | "children"> & {
-  /** Row label. */
+/** Something of the app for one place in a row, or a function that gets the state of the row and returns it. */
+type RowContent = Content | ((values: TreeItemContentRenderProps) => Content);
+
+/** What the app gave for one place in a row, with its function called for this row. */
+const contentOf = (given: RowContent, values: TreeItemContentRenderProps): Content =>
+  typeof given === "function"
+    ? (given as (values: TreeItemContentRenderProps) => Content)(values)
+    : (given as Content);
+
+/** Props of one row: its name and icon, and the rows inside when it is a folder. */
+type FileTreeItemProps<T extends object = object> = Omit<
+  TreeItemPrimitiveProps<T>,
+  "textValue" | "children"
+> & {
+  /** What is written in the row, as a rule the name of the file. */
   title?: Content;
-  /** Typeahead / accessible text. @default `title` when it is a string */
+  /**
+   * The name as plain text, for screen readers and for finding the row by typing.
+   * @default `title` when it is a string
+   */
   textValue?: string;
-  /** Leading icon (e.g. lucide `Folder` / `File`); a function gets the row's render props (accessors). */
-  icon?: Content | ((values: TreeItemContentRenderProps) => Content);
-  /** Expand button content in place of the rotating chevron; a function gets the row's render props. */
-  indicator?: Content | ((values: TreeItemContentRenderProps) => Content);
-  /** Drag handle content while the tree allows dragging (`dragAndDropHooks`); `false` hides it visually (keyboard drags
-   * still start from it). @default lucide `GripVertical` */
+  /** The icon before the name. A function gets the state of the row, for another icon while it is open. */
+  icon?: RowContent;
+  /** What stands on the button that unfolds the row. A function gets its state. @default an arrow that turns */
+  indicator?: RowContent;
+  /**
+   * What stands on the handle that a row is dragged by, while the tree allows dragging. `false` hides the
+   * handle from sight, and the keyboard still starts a drag from it.
+   * @default six dots
+   */
   dragIcon?: Content | false;
-  /** Nested `FileTree.Item`s or a `Collection` of them. */
+  /** The rows inside of this folder: `FileTree.Item`s or a `Collection` of them. */
   children?: Content;
 };
 
+/** One row, a file or a folder. With rows as children it is a folder that can be unfolded. */
 function FileTreeItem<T extends object>(props: FileTreeItemProps<T>): JSX.Element {
-  const [local, rest] = splitLive(props, ["class", "title", "textValue", "icon", "indicator", "dragIcon", "children"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "title",
+    "textValue",
+    "icon",
+    "indicator",
+    "dragIcon",
+    "children",
+  ]);
   const title = local.title;
   const icon = local.icon;
   const indicator = local.indicator;
@@ -131,12 +154,22 @@ function FileTreeItem<T extends object>(props: FileTreeItemProps<T>): JSX.Elemen
   const textValue = local.textValue ?? (typeof title === "string" ? title : "");
   const cls = composeTwRenderProps(local.class as never, SLOTS.item()) as string;
   return (
-    <TreeItemPrimitive data-slot="file-tree-item" {...(rest as object)} textValue={textValue} class={cls as never}>
+    <TreeItemPrimitive
+      data-slot="file-tree-item"
+      {...(rest as object)}
+      textValue={textValue}
+      class={cls as never}
+    >
       <TreeItemContent>
         {(values: TreeItemContentRenderProps) => (
           <div class={SLOTS.content()} data-slot="file-tree-item-content">
             {values.allowsDragging() ? (
-              <ButtonPrimitive slot="drag" class={SLOTS.dragHandle()} data-slot="file-tree-drag-handle" data-hidden={dragIcon === false ? "true" : undefined}>
+              <ButtonPrimitive
+                slot="drag"
+                class={SLOTS.dragHandle()}
+                data-slot="file-tree-drag-handle"
+                data-hidden={dragIcon === false ? "true" : undefined}
+              >
                 {dragIcon == null || dragIcon === false ? <Icon icon={GripVertical} size={14} /> : dragIcon}
               </ButtonPrimitive>
             ) : null}
@@ -145,10 +178,8 @@ function FileTreeItem<T extends object>(props: FileTreeItemProps<T>): JSX.Elemen
               <ButtonPrimitive slot="chevron" class={SLOTS.indicator()} data-slot="file-tree-indicator">
                 {indicator == null ? (
                   <Icon icon={ChevronRight} size={14} class={SLOTS.indicatorIcon()} />
-                ) : typeof indicator === "function" ? (
-                  (indicator as (values: TreeItemContentRenderProps) => Content)(values)
                 ) : (
-                  indicator
+                  contentOf(indicator, values)
                 )}
               </ButtonPrimitive>
             ) : (
@@ -161,7 +192,7 @@ function FileTreeItem<T extends object>(props: FileTreeItemProps<T>): JSX.Elemen
             ) : null}
             {icon == null ? null : (
               <span class={SLOTS.icon()} data-slot="file-tree-icon">
-                {typeof icon === "function" ? (icon as (values: TreeItemContentRenderProps) => Content)(values) : icon}
+                {contentOf(icon, values)}
               </span>
             )}
             <span class={SLOTS.title()} data-slot="file-tree-title">
@@ -175,24 +206,39 @@ function FileTreeItem<T extends object>(props: FileTreeItemProps<T>): JSX.Elemen
   );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * FileTree Section / Header
- * -----------------------------------------------------------------------------------------------*/
-type FileTreeSectionProps<T extends object = object> = TreeSectionPrimitiveProps<T> & { class?: string };
+/** Props of rows that belong together. Without a `FileTree.Header` give them a name in `aria-label`. */
+type FileTreeSectionProps<T extends object = object> = TreeSectionPrimitiveProps<T> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+};
 
-/** Groups rows under an optional `FileTree.Header` (cdk `TreeSection`, `role="rowgroup"`). */
+/** Rows that belong together, with an optional `FileTree.Header` above them. */
 function FileTreeSection<T extends object>(props: FileTreeSectionProps<T>): JSX.Element {
   const [local, rest] = splitLive(props, ["class"]);
-  return <TreeSectionPrimitive data-slot="file-tree-section" {...(rest as object)} class={SLOTS.section({ class: local.class })} />;
+  return (
+    <TreeSectionPrimitive
+      data-slot="file-tree-section"
+      {...(rest as object)}
+      class={SLOTS.section({ class: local.class })}
+    />
+  );
 }
 
-type FileTreeHeaderProps = TreeHeaderPrimitiveProps & { class?: string };
+/** Props of the heading above the rows of a section. */
+type FileTreeHeaderProps = TreeHeaderPrimitiveProps & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+};
 
-/** Section heading (cdk `TreeHeader`): labels its section's row group. */
+/** The heading of a section, which also names its rows for screen readers. */
 function FileTreeHeader(props: FileTreeHeaderProps): JSX.Element {
   const [local, rest] = splitLive(props, ["class"]);
   return (
-    <TreeHeaderPrimitive data-slot="file-tree-section-header" {...(rest as object)} class={SLOTS.sectionHeader({ class: local.class })} />
+    <TreeHeaderPrimitive
+      data-slot="file-tree-section-header"
+      {...(rest as object)}
+      class={SLOTS.sectionHeader({ class: local.class })}
+    />
   ) as JSX.Element;
 }
 

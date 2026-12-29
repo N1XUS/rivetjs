@@ -6,6 +6,7 @@ import {tv} from "../../utils/tv.ts";
 export const amountInputVariants = tv({
   slots: {
     actions: "amount-input__actions",
+    aside: "amount-input__aside",
     balance: "amount-input__balance",
     base: "amount-input",
     body: "amount-input__body",

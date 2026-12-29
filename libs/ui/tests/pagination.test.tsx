@@ -13,7 +13,7 @@ const { render } = await import("@rivetjs/runtime/testing");
 const { signal } = await import("@rivetjs/reactivity");
 const P = await import("../src/components/pagination/index.ts");
 const { Pagination } = P;
-const { paginationPlaces } = await import("../src/components/pagination/pagination.tsx");
+const { paginationPlaces } = await import("../src/components/pagination/places.ts");
 
 const flush = () => new Promise((r) => setTimeout(r, 20));
 const W = window as unknown as { PointerEvent: typeof PointerEvent; MouseEvent: typeof MouseEvent };

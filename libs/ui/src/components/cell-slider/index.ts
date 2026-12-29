@@ -1,18 +1,23 @@
-// `@rivetjs/ui/cell-slider`: a slider that is a whole cell (see `cell-slider.tsx`).
-import { CellSliderFill, CellSliderIcon, CellSliderLabel, CellSliderOutput, CellSliderRoot, CellSliderThumb, CellSliderTrack } from "./cell-slider.tsx";
+import { CellSliderRoot } from "./cell-slider.tsx";
+import type { CellSliderRootProps } from "./cell-slider.tsx";
+import {
+  CellSliderFill,
+  CellSliderIcon,
+  CellSliderLabel,
+  CellSliderOutput,
+  CellSliderThumb,
+  CellSliderTrack,
+} from "./parts.tsx";
 import type {
   CellSliderFillProps,
   CellSliderIconProps,
   CellSliderLabelProps,
   CellSliderOutputProps,
-  CellSliderRootProps,
   CellSliderThumbProps,
   CellSliderTrackProps,
-} from "./cell-slider.tsx";
+} from "./parts.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A slider that is a whole cell of a list, or a tile: press or pull it anywhere. */
 export const CellSlider = Object.assign(CellSliderRoot, {
   Root: CellSliderRoot,
   Icon: CellSliderIcon,
@@ -23,6 +28,7 @@ export const CellSlider = Object.assign(CellSliderRoot, {
   Thumb: CellSliderThumb,
 });
 
+/** The props of all parts by name, such as `CellSlider["TrackProps"]`. */
 export type CellSlider = {
   Props: CellSliderRootProps;
   RootProps: CellSliderRootProps;
@@ -34,9 +40,6 @@ export type CellSlider = {
   ThumbProps: CellSliderThumbProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   CellSliderRoot,
   CellSliderIcon,
@@ -45,23 +48,22 @@ export {
   CellSliderTrack,
   CellSliderFill,
   CellSliderThumb,
-  CellSliderContext,
-} from "./cell-slider.tsx";
+};
+export { CellSliderContext } from "./context.ts";
 export type {
-  CellSliderRootProps,
-  CellSliderRootProps as CellSliderProps,
   CellSliderIconProps,
   CellSliderLabelProps,
   CellSliderOutputProps,
   CellSliderTrackProps,
   CellSliderFillProps,
   CellSliderThumbProps,
+} from "./parts.tsx";
+export type {
+  CellSliderRootProps,
+  CellSliderRootProps as CellSliderProps,
   CellSliderRenderProps,
 } from "./cell-slider.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { cellSliderVariants } from "../../../styles/src/components/cell-slider/index.ts";
 
 export type { CellSliderVariants } from "../../../styles/src/components/cell-slider/index.ts";

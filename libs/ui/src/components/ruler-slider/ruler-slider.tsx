@@ -1,39 +1,40 @@
-// RulerSlider: a ruler to flick under a needle, with a number geared to it.
-// Spec: docs/design/specs/2026-12-23-touch-components-design.md.
-// - Behaviour is `attachRulerSlider` of `@rivetjs/cdk/ruler-slider`; this file is markup, formats and who holds the value.
-// - The slider itself is a native range input over the ruler: name, keys, forms and screen readers come from the browser.
-// - The server draws the marks around the value. Marks are two gradients, so a long ruler costs as much as a short one; only the
-//   labels are elements.
-import { attachRulerSlider, rulerIndex, rulerSpan, rulerValue } from "@rivetjs/cdk/ruler-slider";
-import type { RulerRange, RulerSliderController } from "@rivetjs/cdk/ruler-slider";
 import { useLocale } from "@rivetjs/cdk/i18n";
+import { attachRulerSlider, rulerIndex, rulerValue } from "@rivetjs/cdk/ruler-slider";
+import type { RulerSliderController } from "@rivetjs/cdk/ruler-slider";
 import { onCleanup, signal, untrack } from "@rivetjs/reactivity";
 import type { Signal } from "@rivetjs/reactivity";
-import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
+import { bindRef, clientEffect, Provider, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { rulerSliderVariants } from "../../../styles/src/components/ruler-slider/index.ts";
 import type { RulerSliderVariants } from "../../../styles/src/components/ruler-slider/index.ts";
 import { splitLive } from "../../utils/live.tsx";
+import type { PartProps } from "../../utils/part-props.ts";
+import { RulerSliderContext } from "./context.ts";
+import type { RulerSliderContextValue } from "./context.ts";
+import { createControllerOptions } from "./controller-options.ts";
+import { createFormats } from "./formats.ts";
+import { RulerSliderScale } from "./scale.tsx";
+import type { RulerSliderMark } from "./tape.tsx";
+import { RulerSliderValue } from "./value.tsx";
 
-const SLOTS = rulerSliderVariants();
-
-interface RulerSliderRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children" | "ref" | "onChange"> {
+/** What an app passes: the values, how they are written, and who holds the one that is chosen. */
+export interface RulerSliderRootProps extends Omit<PartProps<"div">, "onChange"> {
   /** What is being set: "Weight". */
   "aria-label"?: string;
   /** Id of a visible label. */
   "aria-labelledby"?: string;
   /** The value, an accessor or a two-way Signal. */
   value?: number | Signal<number> | (() => number);
-  /** @default min */
+  /** Where the ruler starts when it holds the value itself. @default min */
   defaultValue?: number;
-  /** With every mark that passes the needle. */
+  /** Called with every mark that passes the needle. */
   onChange?: (value: number) => void;
-  /** The ruler has stopped. */
+  /** Called when the ruler has stopped. */
   onChangeEnd?: (value: number) => void;
-  /** @default 0 */
+  /** The value of the first mark. @default 0 */
   min?: number;
-  /** @default 100 */
+  /** The value the ruler ends at. @default 100 */
   max?: number;
   /** From one mark to the next. @default 1 */
   step?: number;
@@ -45,26 +46,30 @@ interface RulerSliderRootProps extends Omit<JSX.IntrinsicElements["div"], "class
   formatLabel?: (value: number) => string;
   /** What a screen reader hears. By default the number and the unit. */
   valueText?: (value: number) => string;
-  /** Beside the number: "kg". */
+  /** Stands beside the number: "kg". */
   unit?: string;
-  /** The number above the ruler. @default true */
+  /** The number above the ruler, in the layout without `children`. @default true */
   showValue?: boolean;
-  /** Name in a form. */
+  /** Name of the value in a form. */
   name?: string;
-  /** @default "md" */
+  /** Height of the ruler and size of the number. @default "md" */
   size?: RulerSliderVariants["size"];
+  /** Keeps people from moving the ruler, by finger and by key. */
   isDisabled?: boolean;
-  /** No ticks in the hand. */
+  /** Turns off the ticks a phone gives in the hand. */
   isSilent?: boolean;
-  /** Below the ruler. */
+  /** Places on the ruler: a goal, a range that is good. They are only seen, so say it in `valueText` if it matters. */
+  marks?: readonly RulerSliderMark[];
+  /**
+   * The layout, from `RulerSlider.Value` and `RulerSlider.Scale` and what you put between them.
+   *
+   * @default the number above the ruler
+   */
   children?: Content;
-  class?: string;
 }
 
-/** Marks to each side of the value that the server draws: wider than any phone. */
-const AROUND = 40;
-
-const RulerSliderRoot = (props: RulerSliderRootProps): JSX.Element => {
+/** A ruler to flick under a needle, with a number geared to it. */
+export const RulerSliderRoot = (props: RulerSliderRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, [
     "aria-label",
     "aria-labelledby",
@@ -76,11 +81,13 @@ const RulerSliderRoot = (props: RulerSliderRootProps): JSX.Element => {
     "isDisabled",
     "isSilent",
     "labelEvery",
+    "marks",
     "max",
     "min",
     "name",
     "onChange",
     "onChangeEnd",
+    "ref",
     "showValue",
     "size",
     "step",
@@ -88,61 +95,43 @@ const RulerSliderRoot = (props: RulerSliderRootProps): JSX.Element => {
     "value",
     "valueText",
   ]);
-  const locale = useLocale().locale;
+  const formats = createFormats(local, useLocale().locale);
+  const { label, range, spoken, text } = formats;
   const root = createRef<HTMLDivElement>();
-  const range = (): RulerRange => ({ min: local.min ?? 0, max: local.max ?? 100, step: local.step ?? 1 });
   const own = signal(untrack(() => local.defaultValue ?? range().min));
+  /** The value the ruler has now: the one of the app, else ours. */
   const value = (): number => {
     const given = local.value;
     return (typeof given === "function" ? given() : given) ?? own();
   };
-  const label = (at: number): string => local.formatLabel?.(at) ?? at.toLocaleString(locale, { maximumFractionDigits: 10 });
-  const text = (at: number): string => {
-    if (local.formatValue) return local.formatValue(at);
-    const decimals = String(range().step).split(".")[1]?.length ?? 0;
-    return at.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  /** Stores a value where it is held, and tells the app. */
+  const change = (next: number): void => {
+    const given = untrack(() => local.value);
+    if (given === undefined) own.set(next);
+    else if (typeof given === "function" && "set" in given) given.set(next);
+    local.onChange?.(next);
   };
-  const spoken = (at: number): string => local.valueText?.(at) ?? (local.unit ? `${text(at)} ${local.unit}` : text(at));
+  /** The ruler has stopped. Whoever holds the value may have refused it: then the ruler goes back. */
+  const finish = (next: number): void => {
+    local.onChangeEnd?.(next);
+    ruler?.show(untrack(value));
+  };
+  /** Takes the ruler to the mark nearest to a value, as a press on it does. */
+  const set = (to: number): void => {
+    const next = untrack(() => rulerValue(rulerIndex(to, range()), range()));
+    if (untrack(() => local.isDisabled || next === value())) return;
+    change(next);
+    local.onChangeEnd?.(next);
+  };
 
   let ruler: RulerSliderController | undefined;
+  /** Attaches the behaviour at its first use, so that a page nobody touches runs nothing. */
   const attach = (): RulerSliderController | undefined =>
     untrack(() => {
       const element = root();
-      if (!element) return undefined;
-      return (ruler ??= attachRulerSlider(element, {
-        get min() {
-          return untrack(range).min;
-        },
-        get max() {
-          return untrack(range).max;
-        },
-        get step() {
-          return untrack(range).step;
-        },
-        get labelEvery() {
-          return untrack(() => local.labelEvery);
-        },
-        get isDisabled() {
-          return untrack(() => local.isDisabled);
-        },
-        get isSilent() {
-          return untrack(() => local.isSilent);
-        },
-        formatValue: (at) => untrack(() => text(at)),
-        formatLabel: (at) => untrack(() => label(at)),
-        valueText: (at) => untrack(() => spoken(at)),
-        onChange(next) {
-          const given = untrack(() => local.value);
-          if (given === undefined) own.set(next);
-          else if (typeof given === "function" && "set" in given) given.set(next);
-          local.onChange?.(next);
-        },
-        onChangeEnd(next) {
-          local.onChangeEnd?.(next);
-          // Whoever holds the value may have refused it.
-          ruler?.show(untrack(value));
-        },
-      }));
+      if (!element?.querySelector("[data-ruler-scale]")) return undefined;
+      const changes = { onChange: change, onChangeEnd: finish };
+      return (ruler ??= attachRulerSlider(element, createControllerOptions(local, formats, changes)));
     });
   clientEffect(
     () => {
@@ -154,7 +143,8 @@ const RulerSliderRoot = (props: RulerSliderRootProps): JSX.Element => {
   /** Everything that is drawn for the range. Another unit or language shows at its ends. */
   const drawn = (): string => {
     const { min, max, step } = range();
-    return [min, max, step, local.labelEvery, ...[min, max].flatMap((at) => [label(at), text(at), spoken(at)])].join();
+    const ends = [min, max].flatMap((at) => [label(at), text(at), spoken(at)]);
+    return [min, max, step, local.labelEvery, ...ends].join();
   };
   let shape = untrack(drawn);
   clientEffect(
@@ -167,72 +157,27 @@ const RulerSliderRoot = (props: RulerSliderRootProps): JSX.Element => {
   );
   onCleanup(() => ruler?.destroy());
 
-  // From here on the controller writes these parts.
-  const first = untrack(() => {
-    const at = range();
-    const base = rulerIndex(value(), at);
-    const span = rulerSpan(base - AROUND, base + AROUND, local.labelEvery ?? 5, at);
-    return { at, base, span, value: rulerValue(base, at) };
-  });
-  const strip = (from: number, to: number) => ({
-    "data-from": from,
-    "data-to": to,
-    style: { "--from": String(from - first.base), "--marks": String(to - from) },
-  });
+  const context: RulerSliderContextValue = { attach, root: local, range, value, text, label, spoken, set };
   return (
     <div
+      data-slot="ruler-slider"
       {...rest}
-      ref={root}
+      ref={(element) => {
+        (root as unknown as Signal<HTMLElement>).set(element);
+        bindRef(element, local.ref as never);
+      }}
       class={rulerSliderVariants({ size: local.size }).base({ class: local.class })}
       data-disabled={local.isDisabled ? "true" : undefined}
       data-ruler-slider=""
-      data-slot="ruler-slider"
     >
-      {local.showValue === false ? null : (
-        <div aria-hidden="true" class={SLOTS.value()} data-ruler-value="" data-slot="ruler-slider-value">
-          <span class={SLOTS.number()} data-ruler-number="" data-slot="ruler-slider-number">
-            {untrack(() => text(first.value))}
-          </span>
-          {local.unit ? (
-            <span class={SLOTS.unit()} data-slot="ruler-slider-unit">
-              {local.unit}
-            </span>
-          ) : null}
-        </div>
-      )}
-      <div class={SLOTS.scale()} data-ruler-scale="" data-slot="ruler-slider-scale" onPointerDown={(event) => attach()?.press(event)}>
-        <div aria-hidden="true" class={SLOTS.window()}>
-          <div class={SLOTS.tape()} data-base={first.base} data-ruler-tape="" style={{ "--ruler-slider-label-every": String(local.labelEvery ?? 5) }}>
-            <div class={SLOTS.minor()} data-ruler-minor="" {...strip(first.span.from, first.span.to)} />
-            <div class={SLOTS.major()} data-ruler-major="" hidden={first.span.majorFrom < 0} {...strip(first.span.majorFrom, first.span.majorTo)} />
-            {first.span.labels.map((mark) => (
-              <span class={SLOTS.label()} data-ruler-label="" style={{ "--at": String(mark - first.base) }}>
-                {untrack(() => label(rulerValue(mark, first.at)))}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div aria-hidden="true" class={SLOTS.needle()} data-slot="ruler-slider-needle" />
-        <input
-          type="range"
-          aria-label={local["aria-label"]}
-          aria-labelledby={local["aria-labelledby"]}
-          aria-valuetext={untrack(() => spoken(first.value))}
-          class={SLOTS.input()}
-          data-slot="ruler-slider-input"
-          disabled={local.isDisabled}
-          min={range().min}
-          max={range().max}
-          step={range().step}
-          name={local.name}
-          value={first.value}
-          onInput={(event) => attach()?.input(event)}
-        />
-      </div>
-      {local.children}
+      <Provider token={RulerSliderContext} value={context}>
+        {local.children ?? (
+          <>
+            {local.showValue === false ? null : <RulerSliderValue />}
+            <RulerSliderScale />
+          </>
+        )}
+      </Provider>
     </div>
   );
 };
-
-export { RulerSliderRoot };
-export type { RulerSliderRootProps };

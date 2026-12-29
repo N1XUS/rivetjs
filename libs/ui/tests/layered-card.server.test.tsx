@@ -3,7 +3,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { signal } from "@rivetjs/reactivity";
 import { renderToString } from "@rivetjs/runtime/testing/server";
-import { LayeredCard } from "../src/components/layered-card/index.ts";
+import { LayeredCard, useLayeredCard } from "../src/components/layered-card/index.ts";
 
 test("layered card SSR: both layers, the title as a button that is closed", async () => {
   const html = await renderToString(() => (
@@ -47,4 +47,22 @@ test("layered card SSR: position from a signal, bar, refresh", async () => {
   assert.match(html, /aria-expanded="true"/);
   assert.match(html, /aria-disabled="true"[^>]*>Neu laden<\/button>/);
   assert.match(html, /role="status"[^>]*>Refreshing/);
+});
+
+test("layered card SSR: parts and hooks in the bar and in the title know the card", async () => {
+  const Where = () => {
+    const card = useLayeredCard();
+    return <i>{card.position()}</i>;
+  };
+  const html = await renderToString(() => (
+    <LayeredCard defaultPosition="full" bar={() => <Where />}>
+      <LayeredCard.Back>chart</LayeredCard.Back>
+      <LayeredCard.Card>
+        <LayeredCard.Title level={3}>{() => <LayeredCard.Trigger>Activity</LayeredCard.Trigger>}</LayeredCard.Title>
+      </LayeredCard.Card>
+    </LayeredCard>
+  ));
+  const plain = html.replace(/<!--.*?-->/g, "");
+  assert.match(plain, /data-layer-bar[^>]*><i[^>]*>full<\/i>/);
+  assert.match(plain, /<div[^>]*data-layer-title[^>]*data-row[^>]*><h2[^>]*aria-level="3"[^>]*><button[^>]*data-layer-trigger/);
 });

@@ -9,7 +9,6 @@ import {tv} from "../../utils/tv.ts";
 export const numberFieldVariants = tv({
   defaultVariants: {
     fullWidth: false,
-    variant: "primary",
   },
   slots: {
     base: "number-field",

@@ -1,6 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/date-range-picker/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`; `DateRangePickerContext` exported (resumable
-// token for parts outside the root).
 import {
   DateRangePickerPopover,
   DateRangePickerRangeSeparator,
@@ -16,9 +14,7 @@ import type {
   DateRangePickerTriggerProps,
 } from "./date-range-picker.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A first and a last date to type or to pick from a calendar that opens at the field. */
 export const DateRangePicker = Object.assign(DateRangePickerRoot, {
   Root: DateRangePickerRoot,
   Trigger: DateRangePickerTrigger,
@@ -27,6 +23,7 @@ export const DateRangePicker = Object.assign(DateRangePickerRoot, {
   Popover: DateRangePickerPopover,
 });
 
+/** The props of all parts by name, such as `DateRangePicker["TriggerProps"]`. */
 export type DateRangePicker = {
   Props: DateRangePickerRootProps;
   RootProps: DateRangePickerRootProps;
@@ -36,9 +33,6 @@ export type DateRangePicker = {
   PopoverProps: DateRangePickerPopoverProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   DateRangePickerContext,
   DateRangePickerRoot,
@@ -57,9 +51,6 @@ export type {
   DateRangePickerPopoverProps,
 } from "./date-range-picker.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { dateRangePickerVariants } from "../../../styles/src/components/date-range-picker/index.ts";
 
 export type { DateRangePickerVariants } from "../../../styles/src/components/date-range-picker/index.ts";

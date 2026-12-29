@@ -1,5 +1,6 @@
-// Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no reasoning trace). Feature set inspired by HeroUI
-// Pro's public ChainOfThought docs; independent implementation on HeroUI tokens.
+import "../run-mark/run-mark.styles.ts";
+import "../../../out/disclosure.css";
+import "../../../out/run-mark.css";
 import "../../../out/chain-of-thought.css";
 import type {VariantProps} from "tailwind-variants";
 
@@ -10,12 +11,14 @@ export const chainOfThoughtVariants = tv({
     base: "chain-of-thought",
     body: "chain-of-thought__body",
     content: "chain-of-thought__content",
+    duration: "chain-of-thought__duration",
     heading: "chain-of-thought__heading",
     indicator: "chain-of-thought__indicator",
     label: "chain-of-thought__label",
     step: "chain-of-thought__step",
     stepBody: "chain-of-thought__step-body",
     stepContent: "chain-of-thought__step-content",
+    stepDetail: "chain-of-thought__step-detail",
     stepIcon: "chain-of-thought__step-icon",
     stepLabel: "chain-of-thought__step-label",
     stepMarker: "chain-of-thought__step-marker",

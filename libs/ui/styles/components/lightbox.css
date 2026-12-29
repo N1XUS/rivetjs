@@ -254,8 +254,10 @@
   @apply transition-[border-color,opacity,transform] duration-(--motion-move-duration) ease-(--motion-move-ease) motion-reduce:transition-none;
   opacity: 0.6;
 
-  &:hover {
-    opacity: 0.9;
+  @media (hover: hover) {
+    &:hover {
+      opacity: 0.9;
+    }
   }
 
   &[data-current] {
@@ -264,7 +266,7 @@
   }
 
   &:focus-visible {
-    @apply ring-2 ring-focus ring-offset-2 ring-offset-black;
+    @apply focus-ring;
   }
 }
 

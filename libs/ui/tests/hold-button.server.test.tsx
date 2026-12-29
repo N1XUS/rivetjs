@@ -6,7 +6,7 @@ import { HoldButton } from "../src/components/hold-button/index.ts";
 
 test("hold button SSR: a button with one label, an empty fill, an empty live region", async () => {
   const html = await renderToString(() => (
-    <HoldButton class="mine" hintLabel="Hold to delete">
+    <HoldButton class="mine" labels={{ hint: "Hold to delete" }}>
       Delete project
     </HoldButton>
   ));

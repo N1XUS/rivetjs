@@ -505,3 +505,58 @@ test("dropdown item sugar: icon, description, shortcut; danger icon colour class
   assert.match(del.className, /menu-item--danger/);
   r.unmount();
 });
+
+test("dropdown: the kind of mark follows a live prop, a function draws it", async () => {
+  const kind = signal<"checkmark" | "dot">("checkmark");
+  const r = render(() => (
+    <Dropdown defaultOpen>
+      <Dropdown.Trigger>Open</Dropdown.Trigger>
+      <Dropdown.Popover>
+        <Dropdown.Menu aria-label="m" selectionMode="multiple" defaultSelectedKeys={["a"]}>
+          <Dropdown.Item id="a" textValue="A">
+            <Dropdown.ItemIndicator type={kind()} />A
+          </Dropdown.Item>
+          <Dropdown.Item id="b" textValue="B">
+            <Dropdown.ItemIndicator>{({ isSelected }) => <b>{isSelected() ? "yes" : "no"}</b>}</Dropdown.ItemIndicator>B
+          </Dropdown.Item>
+        </Dropdown.Menu>
+      </Dropdown.Popover>
+    </Dropdown>
+  ));
+  await flush();
+  const [a, b] = items();
+  assert.ok(a!.querySelector('[data-slot="menu-item-indicator--checkmark"]'));
+  kind.set("dot");
+  await flush();
+  assert.equal(a!.querySelector('[data-slot="menu-item-indicator"]')!.getAttribute("data-type"), "dot");
+  assert.ok(a!.querySelector('[data-slot="menu-item-indicator--dot"]'));
+  assert.equal(b!.querySelector("b")!.textContent, "no");
+  r.unmount();
+});
+
+test("dropdown: an icon of the app stands in the mark, the arrow of a submenu needs a submenu", async () => {
+  const r = render(() => (
+    <Dropdown defaultOpen>
+      <Dropdown.Trigger>Open</Dropdown.Trigger>
+      <Dropdown.Popover>
+        <Dropdown.Menu aria-label="m" selectionMode="single" selectedKeys={["a"]}>
+          <Dropdown.Item id="a" textValue="A">
+            <Dropdown.ItemIndicator>
+              <i id="own" />
+            </Dropdown.ItemIndicator>
+            A
+            <Dropdown.SubmenuIndicator />
+          </Dropdown.Item>
+        </Dropdown.Menu>
+      </Dropdown.Popover>
+    </Dropdown>
+  ));
+  await flush();
+  const [a] = items();
+  const mark = a!.querySelector('[data-slot="menu-item-indicator"]')!;
+  assert.equal(mark.getAttribute("data-visible"), "true");
+  assert.ok(mark.querySelector("#own"));
+  assert.equal(a!.querySelector("svg"), null);
+  assert.equal(a!.querySelector('[data-slot="submenu-indicator"]'), null);
+  r.unmount();
+});

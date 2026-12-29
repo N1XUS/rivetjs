@@ -1,48 +1,50 @@
-// Rivet-authored polar chart geometry (pure functions, no DOM) in a 0…100 viewBox centred on (50, 50).
-// Angles are degrees, counter-clockwise from 3 o'clock (the usual maths / recharts convention); SVG y grows downwards,
-// so a point is (cx + r·cos a, cy − r·sin a). A sweep from `start` to a smaller `end` runs clockwise on screen.
+import type { Point } from "./chart-math.ts";
 
+/** Writes a number for a path, with three decimals at most. */
 const fmt = (n: number) => (Math.round(n * 1000) / 1000).toString();
 const RAD = Math.PI / 180;
 
-/** The point at radius `r` and angle `a` (degrees) around (50, 50). */
-export function polar(r: number, a: number): { x: number; y: number } {
+/**
+ * The point at radius `r` and angle `a` around (50, 50). Angles are degrees, counter-clockwise from 3 o'clock, so a sweep to a
+ * smaller angle runs clockwise on screen.
+ */
+export function polar(r: number, a: number): Point {
   return { x: 50 + r * Math.cos(a * RAD), y: 50 - r * Math.sin(a * RAD) };
 }
 
-/**
- * A ring sector (or a pie slice when `inner` is 0) from angle `a0` to `a1`. A sweep of 360° or more is a full ring
- * (two half arcs: one SVG arc cannot end where it starts).
- */
+/** Writes the point at radius `r` and angle `a` for a path. */
+const place = (r: number, a: number): string => {
+  const p = polar(r, a);
+  return `${fmt(p.x)} ${fmt(p.y)}`;
+};
+
+/** Writes an arc of radius `r` that ends at angle `to`. */
+const arc = (r: number, to: number, isLarge: boolean, isClockwise: boolean): string =>
+  `A${fmt(r)} ${fmt(r)} 0 ${Number(isLarge)} ${Number(isClockwise)} ${place(r, to)}`;
+
+/** A ring sector (or a pie slice when `inner` is 0) from angle `a0` to `a1`. A sweep of 360° or more is a full ring. */
 export function sectorPath(outer: number, inner: number, a0: number, a1: number): string {
-  const span = a1 - a0;
-  if (Math.abs(span) >= 359.999) {
-    const mid = a0 + span / 2;
-    const half = (r: number, from: number, to: number) => {
-      const p = polar(r, to);
-      return `A${fmt(r)} ${fmt(r)} 0 0 ${to < from ? 1 : 0} ${fmt(p.x)} ${fmt(p.y)}`;
-    };
-    const o0 = polar(outer, a0);
-    const ring = `M${fmt(o0.x)} ${fmt(o0.y)} ${half(outer, a0, mid)} ${half(outer, mid, a0 + span)} Z`;
-    if (inner <= 0) return ring;
-    const i0 = polar(inner, a0);
-    return `${ring} M${fmt(i0.x)} ${fmt(i0.y)} ${half(inner, a0 + span, mid)} ${half(inner, mid, a0)} Z`;
-  }
-  const large = Math.abs(span) > 180 ? 1 : 0;
-  const sweep = a1 < a0 ? 1 : 0;
-  const p0 = polar(outer, a0);
-  const p1 = polar(outer, a1);
-  let d = `M${fmt(p0.x)} ${fmt(p0.y)} A${fmt(outer)} ${fmt(outer)} 0 ${large} ${sweep} ${fmt(p1.x)} ${fmt(p1.y)}`;
-  if (inner > 0) {
-    const q1 = polar(inner, a1);
-    const q0 = polar(inner, a0);
-    d += ` L${fmt(q1.x)} ${fmt(q1.y)} A${fmt(inner)} ${fmt(inner)} 0 ${large} ${1 - sweep} ${fmt(q0.x)} ${fmt(q0.y)}`;
-  } else d += " L50 50";
-  return `${d} Z`;
+  const span = Math.abs(a1 - a0);
+  if (span >= 359.999) return ringPath(outer, inner, a0, a1);
+  const isLarge = span > 180;
+  const isClockwise = a1 < a0;
+  const edge = `M${place(outer, a0)} ${arc(outer, a1, isLarge, isClockwise)}`;
+  if (inner <= 0) return `${edge} L50 50 Z`;
+  return `${edge} L${place(inner, a1)} ${arc(inner, a0, isLarge, !isClockwise)} Z`;
+}
+
+/** A full ring, each edge as two half arcs: one SVG arc cannot end where it starts. */
+function ringPath(outer: number, inner: number, a0: number, a1: number): string {
+  const mid = a0 + (a1 - a0) / 2;
+  const isClockwise = a1 < a0;
+  const edge = `M${place(outer, a0)} ${arc(outer, mid, false, isClockwise)} ${arc(outer, a1, false, isClockwise)} Z`;
+  if (inner <= 0) return edge;
+  const hole = `M${place(inner, a0)} ${arc(inner, mid, false, !isClockwise)} ${arc(inner, a0, false, !isClockwise)} Z`;
+  return `${edge} ${hole}`;
 }
 
 /** A closed polygon through the points (radar shapes, polygon grids). */
-export function polygonPath(points: { x: number; y: number }[]): string {
+export function polygonPath(points: Point[]): string {
   return points.map((p, i) => `${i ? "L" : "M"}${fmt(p.x)} ${fmt(p.y)}`).join(" ") + " Z";
 }
 
@@ -51,20 +53,31 @@ export function circlePath(r: number): string {
   return `M${fmt(50 - r)} 50 A${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(50 + r)} 50 A${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(50 - r)} 50 Z`;
 }
 
+/** The part of a circle that one value takes, in degrees. */
+export interface Sector {
+  /** Angle where the sector begins. */
+  a0: number;
+  /** Angle where the sector ends. */
+  a1: number;
+  /** Angle in the middle, where a label stands. */
+  mid: number;
+}
+
 /** Splits [start, end] into one sector per value (proportional), with `pad` degrees between neighbours. */
-export function splitAngles(values: number[], start: number, end: number, pad: number): { a0: number; a1: number; mid: number }[] {
-  const total = values.reduce((s, v) => s + Math.max(0, v), 0);
-  const dir = end < start ? -1 : 1;
+export function splitAngles(values: number[], start: number, end: number, pad: number): Sector[] {
+  const total = values.reduce((sum, v) => sum + Math.max(0, v), 0);
+  const direction = end < start ? -1 : 1;
   const span = Math.abs(end - start);
-  const n = values.filter((v) => v > 0).length;
-  const padding = n > 1 ? Math.min(pad, span / n / 2) : 0;
-  const free = span - padding * (n > 1 ? n : 0);
+  const count = values.filter((v) => v > 0).length;
+  const padding = count > 1 ? Math.min(pad, span / count / 2) : 0;
+  const free = span - padding * count;
   let at = start;
   return values.map((v) => {
-    const len = total ? (Math.max(0, v) / total) * free : 0;
-    const a0 = at + (v > 0 ? (dir * padding) / 2 : 0);
-    const a1 = a0 + dir * len;
-    at = a1 + (v > 0 ? (dir * padding) / 2 : 0);
+    const length = total ? (Math.max(0, v) / total) * free : 0;
+    const margin = v > 0 ? (direction * padding) / 2 : 0;
+    const a0 = at + margin;
+    const a1 = a0 + direction * length;
+    at = a1 + margin;
     return { a0, a1, mid: (a0 + a1) / 2 };
   });
 }

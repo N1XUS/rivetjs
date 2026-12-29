@@ -16,6 +16,7 @@ export const candleChartVariants = tv({
     hour: "candle-chart__hour",
     input: "candle-chart__input",
     line: "candle-chart__line",
+    mark: "candle-chart__mark",
     note: "candle-chart__note",
     now: "candle-chart__now",
     picture: "candle-chart__picture",

@@ -213,6 +213,39 @@ test("date-range-picker: calls onChange when a date range is selected", async ()
   unmount();
 });
 
+test("date pickers (Rivet): a picker that goes away while open leaves no key listener on the window", async () => {
+  const listening = new Set<unknown>();
+  const { addEventListener, removeEventListener } = window;
+  window.addEventListener = function (this: Window, ...args: [never, never]) {
+    if ((args[0] as string) === "keydown") listening.add(args[1]);
+    return addEventListener.apply(this, args);
+  } as never;
+  window.removeEventListener = function (this: Window, ...args: [never, never]) {
+    listening.delete(args[1]);
+    return removeEventListener.apply(this, args);
+  } as never;
+  /** Opens a picker and takes it off the page as it is. */
+  const openAndLeave = async (field: typeof Picker): Promise<void> => {
+    const { container, unmount } = render(() => field({}));
+    (container.querySelector("button") as HTMLElement).click();
+    await flush();
+    assert.ok(document.querySelector("[role=dialog]"));
+    unmount();
+    await flush();
+  };
+  try {
+    for (const field of [Picker, RangePicker]) {
+      // The first time also sets up what the whole page shares.
+      await openAndLeave(field);
+      listening.clear();
+      await openAndLeave(field);
+      assert.equal(listening.size, 0);
+    }
+  } finally {
+    Object.assign(window, { addEventListener, removeEventListener });
+  }
+});
+
 test("date pickers (Rivet): the panel comes out of the field; `isAnimated={false}` leaves the CSS fade", async () => {
   const moves = async (Part: typeof DatePicker | typeof DateRangePicker, name: string, popover: object) => {
     const Panel = Part.Popover as (props: object) => never;

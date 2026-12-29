@@ -164,3 +164,43 @@ test("file tree: eager JSX title stays live across rebuilds and is disposed with
   unmount();
   assert.deepEqual(disposed.sort(), ["a", "a", "b", "b", "c", "c"]);
 });
+
+test("file tree: guide lines, size and an icon that follows the folder", async () => {
+  const { container, unmount } = render(() => (
+    <FileTree aria-label="Files" size="lg" showGuideLines="hover">
+      <FileTree.Item id="src" title="src" icon={({ isExpanded }) => <i data-t={isExpanded() ? "open" : "shut"} />}>
+        <FileTree.Item id="index" title="index.ts" />
+      </FileTree.Item>
+    </FileTree>
+  ));
+  await flush();
+  const root = container.querySelector('[data-slot="file-tree"]')!;
+  assert.equal(root.getAttribute("data-size"), "lg");
+  assert.equal(root.getAttribute("data-guide-lines"), "hover");
+  assert.ok(container.querySelector('[data-t="shut"]'));
+  press(container.querySelector('[slot="chevron"]')!);
+  await flush();
+  assert.ok(container.querySelector('[data-t="open"]'));
+  assert.equal(container.querySelector('[data-t="shut"]'), null);
+  // A file has the place of the arrow, but no arrow.
+  assert.equal(container.querySelectorAll('[slot="chevron"]').length, 1);
+  unmount();
+});
+
+test("file tree: rows that the app adds while the folder is open", async () => {
+  const names = signal(["a.ts", "b.ts"]);
+  const { container, unmount } = render(() => (
+    <FileTree aria-label="Files" defaultExpandedKeys={["src"]}>
+      <FileTree.Item id="src" title="src">
+        <Collection items={() => names().map((id) => ({ id }))}>{(file: { id: string }) => <FileTree.Item id={file.id} title={file.id} />}</Collection>
+      </FileTree.Item>
+    </FileTree>
+  ));
+  await flush();
+  const titles = () => [...container.querySelectorAll('[role="row"]')].map((row) => row.textContent);
+  assert.deepEqual(titles(), ["src", "a.ts", "b.ts"]);
+  names.set(["a.ts", "c.ts", "b.ts"]);
+  await flush();
+  assert.deepEqual(titles(), ["src", "a.ts", "c.ts", "b.ts"]);
+  unmount();
+});

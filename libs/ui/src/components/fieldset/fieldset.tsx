@@ -1,14 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/fieldset/fieldset.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; React types → Rivet JSX types; `@heroui/styles` → vendored `styles/`.
-// - `FieldsetContext` carries `{ inFieldset: true }` instead of `{ slots }` (resumable token `rv-ui-fieldset`, `{}` default): fieldset has no
-//   variants, so the parts read the module-level `SLOTS` (`fieldsetVariants({})` once) when inside a Fieldset and `undefined` slots
-//   outside one (= upstream `slots?.x`: only the caller's `class`).
-// - The disabled bridge: RAC `Provider values` → cdk `Provider` (`@rivetjs/cdk/slots`) with the same contexts (cdk `ButtonContext`,
-//   `CheckboxGroupContext`, `LinkContext`, `RadioGroupContext`, `SliderContext`, `ToggleButtonContext`, `ToggleButtonGroupContext`).
-//   `disabled` is read lazily: `data-disabled` and the bridge follow a live `disabled` (the children are re-created when it flips,
-//   as React's differently shaped tree).
-// - Root / parts generic over the element: props `XProps<E> & JSX.IntrinsicElements[E]` (no `Omit`, TS2590; `../../../CLAUDE.md` Known diffs).
 import { ButtonContext } from "@rivetjs/cdk/button";
 import { CheckboxGroupContext } from "@rivetjs/cdk/checkbox";
 import { LinkContext } from "@rivetjs/cdk/link";
@@ -25,76 +15,95 @@ import { fieldsetVariants } from "../../../styles/src/components/fieldset/index.
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, splitLive } from "../../utils/live.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Fieldset Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the root shares with the parts inside. Empty for parts that stand outside of a `Fieldset`. */
 type FieldsetContext = {
-  /** Set inside a `Fieldset` (upstream: `slots`). */
+  /** Set inside of a `Fieldset`: parts outside of one take only the classes of the app. */
   inFieldset?: true;
 };
 
+/** Connects the root with the heading, the fields and the buttons inside. */
 const FieldsetContext = createContext<FieldsetContext>({});
 
+/** The functions that give the class of each part. */
 type FieldsetSlots = ReturnType<typeof fieldsetVariants>;
 
-/** Upstream `useMemo(() => fieldsetVariants({}), [])`: the same pure slot functions for every Fieldset. */
+/** The classes of all parts. A fieldset has one look, so they are the same for all. */
 const SLOTS: FieldsetSlots = fieldsetVariants({});
 
-const slotsOf = (context: FieldsetContext): FieldsetSlots | undefined => (context.inFieldset ? SLOTS : undefined);
+/** Gives a part its classes, or `undefined` when it stands outside of a `Fieldset`. */
+const slotsOf = (context: FieldsetContext): FieldsetSlots | undefined =>
+  context.inFieldset ? SLOTS : undefined;
 
+/** What every `Fieldset` shares, the same for all because it has no choices. */
 const IN_FIELDSET: FieldsetContext = { inFieldset: true };
 
-/** The contexts a disabled fieldset forwards `isDisabled` through (upstream list). */
+/** What the parts of a switched off fieldset hear, each through the context of its kind. */
 const DISABLED = { isDisabled: true };
 
-/* -------------------------------------------------------------------------------------------------
- * Fieldset Root
- * -----------------------------------------------------------------------------------------------*/
-interface FieldsetRootProps<E extends keyof JSX.IntrinsicElements = "fieldset"> extends DOMRenderProps<E, undefined> {
+/** Props of the whole block of fields, whatever element it is drawn as. */
+interface FieldsetRootProps<E extends keyof JSX.IntrinsicElements = "fieldset"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** `Fieldset.Legend`, `Fieldset.Group` with the fields, and `Fieldset.Actions`. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type FieldsetRootFieldsetProps = FieldsetRootProps & Omit<JSX.IntrinsicElements["fieldset"], keyof FieldsetRootProps>;
+/**
+ * Props of the block that is drawn as a `fieldset`, the default. `disabled` switches off everything in it.
+ */
+type FieldsetRootFieldsetProps = FieldsetRootProps &
+  Omit<JSX.IntrinsicElements["fieldset"], keyof FieldsetRootProps>;
 
-const FieldsetRoot = <E extends keyof JSX.IntrinsicElements = "fieldset">(props: FieldsetRootProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The whole block of fields. With `disabled` nothing in it can be used, and all of it looks like that. */
+const FieldsetRoot = <E extends keyof JSX.IntrinsicElements = "fieldset">(
+  props: FieldsetRootProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as FieldsetRootFieldsetProps, ["children", "class"]);
 
-  // Mirror native `<fieldset disabled>` as `data-disabled="true"` so the
-  // existing `[data-disabled="true"] .label` (and similar) ancestor selectors
-  // cascade disabled styling to descendant fields, just like a direct
-  // `isDisabled` prop on TextField/Checkbox/etc. would.
-  const isDisabled = () => (rest as { disabled?: unknown }).disabled === true;
+  // Styles look for `data-disabled` above a label or a field, as when the field itself is switched off.
+  /** Whether the whole block is switched off. */
+  const isDisabled = () =>
+    (
+      rest as {
+        /** Switches off everything in the block, as on a `fieldset` of the browser. */
+        disabled?: unknown;
+      }
+    ).disabled === true;
+  const isLive = hasLiveProp(rest, ["disabled"]);
+  // One object for as long as the block lives: with another one the fields would be made anew.
+  const state = isLive
+    ? {
+        /** Read by the parts when asked, as the app changes it. */
+        get isDisabled() {
+          return isDisabled();
+        },
+      }
+    : DISABLED;
 
   return (
     <Provider token={FieldsetContext} value={IN_FIELDSET}>
-      <dom.fieldset class={SLOTS.base({ class: local.class })} data-disabled={isDisabled() || undefined} data-slot="fieldset" {...rest}>
-        {isDisabled() ? (
-          // Forward `isDisabled` through React Aria contexts so descendant
-          // components stay consistent with the native `<fieldset disabled>`
-          // behaviour. There are two reasons we need to do this manually:
-          //
-          // 1. Some primitives (Slider, RadioGroup, CheckboxGroup, ...) render
-          //    as `<div>` so the browser does not propagate the fieldset's
-          //    `disabled` attribute to them — without this, they would still
-          //    look enabled and remain interactive.
-          // 2. Other primitives (Button, ToggleButton, Link, ...) do get
-          //    natively disabled by the browser, but React Aria's internal
-          //    `isDisabled` state — which drives `data-disabled` and the
-          //    `{isDisabled}` render prop — only updates from props/context.
-          //    Without this, the button is unclickable but its render prop
-          //    keeps returning `isDisabled: false`.
+      <dom.fieldset
+        class={SLOTS.base({ class: local.class })}
+        data-disabled={isDisabled() || undefined}
+        data-slot="fieldset"
+        {...rest}
+      >
+        {isLive || isDisabled() ? (
+          // The browser leaves parts drawn as a `div` on, and the buttons it turns off would not know it.
           <RACProvider
             values={[
-              [ButtonContext, DISABLED],
-              [CheckboxGroupContext, DISABLED],
-              [LinkContext, DISABLED],
-              [RadioGroupContext, DISABLED],
-              [SliderContext, DISABLED],
-              [ToggleButtonContext, DISABLED],
-              [ToggleButtonGroupContext, DISABLED],
+              [ButtonContext, state],
+              [CheckboxGroupContext, state],
+              [LinkContext, state],
+              [RadioGroupContext, state],
+              [SliderContext, state],
+              [ToggleButtonContext, state],
+              [ToggleButtonGroupContext, state],
             ]}
           >
             {local.children}
@@ -107,65 +116,106 @@ const FieldsetRoot = <E extends keyof JSX.IntrinsicElements = "fieldset">(props:
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Fieldset Legend
- * -----------------------------------------------------------------------------------------------*/
-interface FieldsetLegendProps<E extends keyof JSX.IntrinsicElements = "legend"> extends DOMRenderProps<E, undefined> {
+/** Props of the heading, whatever element it is drawn as. */
+interface FieldsetLegendProps<E extends keyof JSX.IntrinsicElements = "legend"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The words of the heading, as a rule plain text. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type FieldsetLegendLegendProps = FieldsetLegendProps & Omit<JSX.IntrinsicElements["legend"], keyof FieldsetLegendProps>;
+/** Props of the heading that is drawn as a `legend`, the default. */
+type FieldsetLegendLegendProps = FieldsetLegendProps &
+  Omit<JSX.IntrinsicElements["legend"], keyof FieldsetLegendProps>;
 
-const FieldsetLegend = <E extends keyof JSX.IntrinsicElements = "legend">(props: FieldsetLegendProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The heading of the block. Screen readers say it with every field inside. */
+const FieldsetLegend = <E extends keyof JSX.IntrinsicElements = "legend">(
+  props: FieldsetLegendProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as FieldsetLegendLegendProps, ["class"]);
   const context = useContext(FieldsetContext);
 
-  return <dom.legend class={composeSlotClassName(slotsOf(context)?.legend, local.class)} data-slot="fieldset-legend" {...rest} />;
+  return (
+    <dom.legend
+      class={composeSlotClassName(slotsOf(context)?.legend, local.class)}
+      data-slot="fieldset-legend"
+      {...rest}
+    />
+  );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Field Group
- * -----------------------------------------------------------------------------------------------*/
-interface FieldGroupProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the box with the fields, whatever element it is drawn as. */
+interface FieldGroupProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The fields, one under the other with even gaps. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/** Props of the box that is drawn as a `div`, the default. */
 type FieldGroupDivProps = FieldGroupProps & Omit<JSX.IntrinsicElements["div"], keyof FieldGroupProps>;
 
-const FieldGroup = <E extends keyof JSX.IntrinsicElements = "div">(props: FieldGroupProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** Holds the fields one under the other, with the same gap between all of them. */
+const FieldGroup = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: FieldGroupProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as FieldGroupDivProps, ["class"]);
   const context = useContext(FieldsetContext);
 
-  return <dom.div class={composeSlotClassName(slotsOf(context)?.fieldGroup, local.class)} data-slot="fieldset-field-group" {...rest} />;
+  return (
+    <dom.div
+      class={composeSlotClassName(slotsOf(context)?.fieldGroup, local.class)}
+      data-slot="fieldset-field-group"
+      {...rest}
+    />
+  );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Field Actions
- * -----------------------------------------------------------------------------------------------*/
-interface FieldsetActionsProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
+/** Props of the row of buttons, whatever element it is drawn as. */
+interface FieldsetActionsProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The buttons of the block, such as save and cancel. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-type FieldsetActionsDivProps = FieldsetActionsProps & Omit<JSX.IntrinsicElements["div"], keyof FieldsetActionsProps>;
+/** Props of the row that is drawn as a `div`, the default. */
+type FieldsetActionsDivProps = FieldsetActionsProps &
+  Omit<JSX.IntrinsicElements["div"], keyof FieldsetActionsProps>;
 
-const FieldsetActions = <E extends keyof JSX.IntrinsicElements = "div">(props: FieldsetActionsProps<E> & JSX.IntrinsicElements[E]): JSX.Element => {
+/** The row of buttons under the fields, such as save and cancel. */
+const FieldsetActions = <E extends keyof JSX.IntrinsicElements = "div">(
+  props: FieldsetActionsProps<E> & JSX.IntrinsicElements[E],
+): JSX.Element => {
   const [local, rest] = splitLive(props as FieldsetActionsDivProps, ["children", "class"]);
   const context = useContext(FieldsetContext);
 
   return (
-    <dom.div class={composeSlotClassName(slotsOf(context)?.actions, local.class)} data-slot="fieldset-actions" {...rest}>
+    <dom.div
+      class={composeSlotClassName(slotsOf(context)?.actions, local.class)}
+      data-slot="fieldset-actions"
+      {...rest}
+    >
       {local.children}
     </dom.div>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { FieldsetRoot, FieldsetLegend, FieldGroup, FieldsetActions };
 
 export type { FieldsetRootProps, FieldsetLegendProps, FieldGroupProps, FieldsetActionsProps };
-export type { FieldsetRootFieldsetProps, FieldsetLegendLegendProps, FieldGroupDivProps, FieldsetActionsDivProps };
+export type {
+  FieldsetRootFieldsetProps,
+  FieldsetLegendLegendProps,
+  FieldGroupDivProps,
+  FieldsetActionsDivProps,
+};

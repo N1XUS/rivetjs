@@ -56,7 +56,7 @@ afterEach(() => {
 test("undo bar: Undo", async () => {
   let undone = 0;
   show(() => (
-    <UndoBar label="Deleted" duration={Infinity} onUndo={() => undone++}>
+    <UndoBar duration={Infinity} onUndo={() => undone++}>
       <UndoBar.Content>
         Photo
         <UndoBar.Trigger aria-label="Delete" />

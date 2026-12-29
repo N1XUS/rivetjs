@@ -1,6 +1,12 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/pagination/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof PaginationX>` → the default-element prop types (`PaginationRootNavProps`, …); `@heroui/styles` →
-// vendored `styles/`.
+import {
+  PaginationLink,
+  PaginationNext,
+  PaginationNextIcon,
+  PaginationPrevious,
+  PaginationPreviousIcon,
+} from "./links.tsx";
+import { PaginationContent, PaginationEllipsis, PaginationItem, PaginationSummary } from "./parts.tsx";
 import type {
   PaginationContentUlProps,
   PaginationEllipsisSpanProps,
@@ -12,24 +18,10 @@ import type {
   PaginationPreviousProps,
   PaginationRootNavProps,
   PaginationSummaryDivProps,
-} from "./pagination.tsx";
-import {
-  paginationRange,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationNextIcon,
-  PaginationPrevious,
-  PaginationPreviousIcon,
-  PaginationRoot,
-  PaginationSummary,
-} from "./pagination.tsx";
+} from "./props.ts";
+import { PaginationRoot } from "./root.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The way through many pages: numbers with gaps between them, Previous and Next. */
 export const Pagination = Object.assign(PaginationRoot, {
   Content: PaginationContent,
   Ellipsis: PaginationEllipsis,
@@ -43,6 +35,7 @@ export const Pagination = Object.assign(PaginationRoot, {
   Summary: PaginationSummary,
 });
 
+/** The props of all parts by name, such as `Pagination["LinkProps"]`. */
 export type Pagination = {
   ContentProps: PaginationContentUlProps;
   EllipsisProps: PaginationEllipsisSpanProps;
@@ -57,11 +50,10 @@ export type Pagination = {
   SummaryProps: PaginationSummaryDivProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
+export { paginationRange } from "./places.ts";
+export type { PaginationRangeItem } from "./places.ts";
+
 export {
-  paginationRange,
   PaginationRoot,
   PaginationSummary,
   PaginationContent,
@@ -75,7 +67,6 @@ export {
 };
 
 export type {
-  PaginationRangeItem,
   PaginationRootProps,
   PaginationRootProps as PaginationProps,
   PaginationSummaryProps,
@@ -87,11 +78,8 @@ export type {
   PaginationNextProps,
   PaginationNextIconProps,
   PaginationEllipsisProps,
-} from "./pagination.tsx";
+} from "./props.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { paginationVariants } from "../../../styles/src/components/pagination/index.ts";
 
 export type { PaginationVariants } from "../../../styles/src/components/pagination/index.ts";

@@ -24,8 +24,8 @@ test("radio-button-group: compound statics + variants", () => {
   assert.equal(RadioButtonGroup.Indicator, RadioButtonGroupIndicator);
   assert.equal(RadioButtonGroup.ItemContent, RadioButtonGroupItemContent);
   assert.equal(RadioButtonGroup.ItemIcon, RadioButtonGroupItemIcon);
-  assert.equal(variants().base(), "radio-button-group radio-button-group--flex");
-  assert.equal(variants({ layout: "grid" }).base(), "radio-button-group radio-button-group--grid");
+  assert.equal(variants().base(), "radio-button-group radio-button-group--inline");
+  assert.equal(variants({ layout: "block" }).base(), "radio-button-group radio-button-group--block");
 });
 
 test("radio-button-group: click selects (signal + onChange), signal write moves the selection, function children", async () => {
@@ -59,16 +59,16 @@ test("radio-button-group: click selects (signal + onChange), signal write moves 
 });
 
 test("radio-button-group: live layout restyles in place", async () => {
-  const layout = signal<"flex" | "grid">("flex");
+  const layout = signal<"inline" | "block">("inline");
   const r = render(() => (
     <RadioButtonGroup aria-label="L" layout={layout()}>
       <RadioButtonGroup.Item value="a">A</RadioButtonGroup.Item>
     </RadioButtonGroup>
   ));
   const root = r.container.querySelector("[data-slot=radio-button-group]")!;
-  assert.match(root.className, /--flex/);
-  layout.set("grid");
+  assert.match(root.className, /--inline/);
+  layout.set("block");
   await flush();
-  assert.match(root.className, /--grid/);
+  assert.match(root.className, /--block/);
   r.unmount();
 });

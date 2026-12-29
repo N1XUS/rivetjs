@@ -1,10 +1,6 @@
-// Veil: a slow field of your colours behind a hero or a card. Spec: docs/design/specs/2026-12-23-voice-components-design.md.
-// - A layer for any box, like `BorderBeam`: it fills its parent behind the content (`:has(> .effect)`, effect.css). The server
-//   renders the empty layer; `drawVeil` of `@rivetjs/cdk/effects` starts once it scrolls into view and fades in.
-// - One side stays clear for text (`fade`); the pointer over the parent bends the field.
 import { drawVeil, stopEffect, type EffectLook, type VeilFade } from "@rivetjs/cdk/effects";
 import { onCleanup } from "@rivetjs/reactivity";
-import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
+import { bindRef, clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { veilVariants } from "../../../styles/src/components/veil/index.ts";
@@ -13,8 +9,13 @@ import { splitLive } from "../../utils/live.tsx";
 
 const SLOTS = veilVariants();
 
+/** Props of the field of colours that fills the box it stands in. */
 interface VeilRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children"> {
-  /** CSS colours in order; the last one runs back into the first. Default: orange, pink, violet, blue. */
+  /**
+   * The colours in order, any that CSS knows. The last one runs back into the first.
+   *
+   * @default orange, pink, violet, blue
+   */
   colors?: readonly string[];
   /**
    * How the colour is drawn: soft, as fine dots, as square pixels, or by your own function
@@ -23,9 +24,9 @@ interface VeilRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "ch
    * @default "glow"
    */
   look?: EffectLook;
-  /** Speed factor. @default 1 */
+  /** How fast the field moves: `2` is twice as fast. @default 1 */
   speed?: number;
-  /** Strength of the colour, 0–1. Lower it when text sits on the coloured side. @default 1 */
+  /** How strong the colour is, 0–1. Lower it when text sits on the coloured side. @default 1 */
   intensity?: number;
   /**
    * The side that stays clear for text. `"start"` and `"end"` follow the text direction; in a box narrower than 640 px they
@@ -34,17 +35,33 @@ interface VeilRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "ch
    * @default "start"
    */
   fade?: VeilFade;
-  /** The pointer bends the field and lights it a little, like warm air. @default true */
+  /** Lets the pointer bend the field and light it a little, like warm air. @default true */
   isInteractive?: boolean;
-  /** Holds the field where it is. @default false */
+  /** Holds the motion where it is. @default false */
   isPaused?: boolean;
   /** Fades the field in and out. @default true */
   isActive?: boolean;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/**
+ * A slow field of your own colours behind the content of a box, for a hero or a card. One side stays clear
+ * for text.
+ */
 const VeilRoot = (props: VeilRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "colors", "look", "speed", "intensity", "fade", "isInteractive", "isPaused", "isActive"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "colors",
+    "look",
+    "speed",
+    "intensity",
+    "fade",
+    "isInteractive",
+    "isPaused",
+    "isActive",
+    "ref",
+  ]);
   const layer = createRef<HTMLDivElement>();
   clientEffect(
     () => {
@@ -70,7 +87,10 @@ const VeilRoot = (props: VeilRootProps): JSX.Element => {
   return (
     <div
       {...rest}
-      ref={layer}
+      ref={(element) => {
+        bindRef(element, layer as never);
+        bindRef(element, local.ref as never);
+      }}
       aria-hidden="true"
       class={composeSlotClassName(SLOTS.base, local.class)}
       data-active={local.isActive === false ? "false" : undefined}

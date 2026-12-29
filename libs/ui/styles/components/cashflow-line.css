@@ -128,6 +128,10 @@
   background: color-mix(in oklab, var(--foreground) 24%, transparent);
 }
 
+.cashflow-line__field:not(:has(.cashflow-line__item)) > .cashflow-line__stem {
+  @apply hidden;
+}
+
 .cashflow-line__plot {
   @apply absolute inset-x-0 top-0 cursor-crosshair;
 
@@ -176,6 +180,10 @@
 
   &[role="slider"] {
     @apply cursor-ew-resize;
+  }
+
+  &[role="button"] {
+    @apply cursor-pointer;
   }
 
   &[data-dragging] {
@@ -234,7 +242,7 @@
   }
 }
 
-/* A fixed width: it is kept inside the field without being measured. */
+/* A fixed width: it does not change from day to day. The cdk keeps any size inside the field. */
 .cashflow-line__tip {
   @apply pointer-events-none absolute top-0 left-0 z-3 flex w-34 flex-col items-center rounded-xl bg-foreground px-2 py-1.5 text-background opacity-0;
 

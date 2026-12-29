@@ -1,9 +1,10 @@
 /* -------------------------------------------------------------------------------------------------
  * BorderBeam Component Styles
- * Block: effect-beam (an `.effect` layer); elements: __glow > __ring × 3 (the glow look: three blurred copies of one ring)
+ * Block: effect-beam (an `.effect` layer); elements: __glow > __ring × 3 (the glow look: three blurred copies of one ring),
+ * __line > __line-light (the line look: a round of light behind the opening of a ring)
  * States: [data-motion="rotate" | "pulse" | "none"], [data-status], [data-active="false"], [data-paused="true"]
  * Variables: --border-beam-colors (gradient stops), --border-beam-rim (full ring), --border-beam-strength, --border-beam-size,
- * --border-beam-duration
+ * --border-beam-duration, --border-beam-line (width of the line)
  * -----------------------------------------------------------------------------------------------*/
 
 @property --border-beam-angle {
@@ -233,5 +234,76 @@
 }
 
 .effect-beam .effect-beam__ring {
+  @apply motion-reduce:transition-none;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * One crisp ring. Its light is a layer of its own that turns behind the opening: the browser moves it without painting.
+ * -----------------------------------------------------------------------------------------------*/
+@keyframes border-beam-line-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.effect-beam__line {
+  @apply absolute inset-0 overflow-hidden;
+
+  /* The light is measured with this box. */
+  container-type: size;
+
+  padding: calc(var(--border-beam-line, 2px) * var(--border-beam-size));
+  border-radius: inherit;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.85;
+  /* Gone from the page once it has faded, so the next time begins with the quick round again. */
+  transition:
+    opacity 300ms var(--ease-out),
+    display 300ms allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Covers the box in every position. In a long box the round is an ellipse, else the light would race along the long sides. */
+.effect-beam__line-light {
+  @apply absolute top-1/2 left-1/2;
+
+  width: 150cqmax;
+  height: 150cqmax;
+  margin: -75cqmax;
+  background: conic-gradient(from 90deg, var(--border-beam-rim));
+  border-radius: 50%;
+
+  .effect-beam[data-motion="rotate"] & {
+    animation:
+      border-beam-line-turn 1.4s cubic-bezier(0.2, 0.45, 0.5, 0.86),
+      border-beam-line-turn var(--border-beam-duration) 1.4s linear infinite;
+    @apply motion-reduce:animate-none;
+  }
+}
+
+.effect-beam[data-status="success"] .effect-beam__line-light {
+  background: var(--effect-success);
+}
+
+.effect-beam[data-status="error"] .effect-beam__line-light {
+  background: var(--effect-error);
+}
+
+.effect-beam[data-active="false"] .effect-beam__line,
+.effect-beam .effect-beam__line[data-hidden="true"] {
+  display: none;
+  opacity: 0;
+}
+
+.effect-beam[data-paused="true"] .effect-beam__line-light {
+  animation-play-state: paused;
+}
+
+.effect-beam .effect-beam__line {
   @apply motion-reduce:transition-none;
 }

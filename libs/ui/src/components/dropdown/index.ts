@@ -1,5 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/dropdown/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the part prop types; `@heroui/styles` → vendored `styles/`.
 import {
   DropdownItem,
   DropdownItemIndicator,
@@ -23,9 +22,7 @@ import type {
   DropdownTriggerProps,
 } from "./dropdown.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A menu of actions or choices behind a button. */
 export const Dropdown = Object.assign(DropdownRoot, {
   Root: DropdownRoot,
   Trigger: DropdownTrigger,
@@ -38,6 +35,7 @@ export const Dropdown = Object.assign(DropdownRoot, {
   SubmenuTrigger: DropdownSubmenuTrigger,
 });
 
+/** The props of all parts by name, such as `Dropdown["ItemProps"]`. */
 export type Dropdown<T extends object = object> = {
   Props: DropdownRootProps;
   RootProps: DropdownRootProps;
@@ -51,9 +49,6 @@ export type Dropdown<T extends object = object> = {
   SubmenuTriggerProps: DropdownSubmenuTriggerProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   DropdownItem,
   DropdownItemIndicator,
@@ -79,9 +74,6 @@ export type {
   DropdownTriggerProps,
 } from "./dropdown.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { dropdownVariants } from "../../../styles/src/components/dropdown/index.ts";
 
 export type { DropdownVariants } from "../../../styles/src/components/dropdown/index.ts";

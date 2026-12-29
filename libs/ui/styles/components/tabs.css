@@ -16,7 +16,7 @@
 
 /* Tab list container */
 .tabs__list-container {
-  @apply relative bg-default;
+  @apply relative bg-default shadow-[var(--track-shadow,0_0_#0000)];
 
   border-radius: calc(var(--radius) * 2.5);
 
@@ -134,7 +134,7 @@
 
 /* Individual tab */
 .tabs__tab {
-  @apply relative flex h-8 w-full items-center justify-center rounded-3xl px-4 text-center text-sm font-medium text-muted outline-none no-highlight;
+  @apply relative flex h-8 w-full items-center justify-center rounded-3xl px-4 text-center text-sm font-medium text-default-muted outline-none no-highlight;
 
   z-index: 1;
   cursor: var(--cursor-interactive);
@@ -255,7 +255,7 @@
 
 /* Tab indicator - React Aria's SelectionIndicator */
 .tabs__indicator {
-  @apply absolute start-0 top-0 size-full rounded-3xl bg-segment;
+  @apply absolute start-0 top-0 size-full rounded-3xl bg-segment shadow-[var(--knob-shadow,0_0_#0000)];
 
   z-index: -1;
 
@@ -271,7 +271,7 @@
   /* Container - flat, no pill. Underline on container (not list) so it stays
      stable when the inner list scrolls horizontally inside the ScrollShadow. */
   > .tabs__list-container {
-    @apply rounded-none bg-transparent;
+    @apply rounded-none bg-transparent shadow-none;
 
     /* Tab list - remove padding */
     .tabs__list {
@@ -295,7 +295,7 @@
 
     /* Tab indicator - line style */
     .tabs__indicator {
-      @apply rounded-none bg-accent;
+      @apply rounded-none bg-accent shadow-none;
     }
   }
 

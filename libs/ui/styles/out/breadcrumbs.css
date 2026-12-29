@@ -21,8 +21,10 @@
     position: relative;
   }
 
-  .breadcrumbs .breadcrumbs__link:hover, .breadcrumbs .breadcrumbs__link[data-hovered="true"] {
-    text-decoration-line: underline;
+  @media (hover: hover) {
+    .breadcrumbs .breadcrumbs__link:hover, .breadcrumbs .breadcrumbs__link[data-hovered="true"] {
+      text-decoration-line: underline;
+    }
   }
 
   .breadcrumbs .breadcrumbs__link[data-current="true"] {

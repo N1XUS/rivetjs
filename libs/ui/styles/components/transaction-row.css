@@ -4,7 +4,8 @@
  * Elements: __list > (block), __surface, __head > (__thumb > (__picture > __image, __ring, __badge), __name > (__title, __description),
  *   __amount), __more > (__detail > (__label, __value), __actions), __hidden
  * State: [data-open], [data-status="pending" | "settled" | "failed"], [data-watched], [data-income] on the block
- * Variables: --transaction-row-scale (how much the amount grows in the receipt)
+ * Variables: --transaction-row-scale (how much the amount grows in the receipt), --transaction-row-amount-top (its place in the row),
+ *   --transaction-row-radius (its corners, also from a parent), --transaction-row-amount-height (written by the cdk while the row is open)
  * The [data-open] places are the end of the way that `@rivetjs/cdk/transaction-row` plays: the same numbers as `pose(1)` there.
  * -----------------------------------------------------------------------------------------------*/
 
@@ -15,8 +16,11 @@
 }
 
 .transaction-row {
-  @apply relative w-full flex-none list-none rounded-[18px] text-foreground no-highlight;
+  @apply relative w-full flex-none list-none rounded-(--transaction-row-corner) text-foreground no-highlight;
 
+  --transaction-row-amount-top: 12px;
+  /* A card of 24px and 6px of room around the row. */
+  --transaction-row-corner: var(--transaction-row-radius, calc(var(--radius) * 2.25));
   --transaction-row-direction: 1;
 
   container-type: inline-size;
@@ -28,7 +32,7 @@
 }
 
 .transaction-row__surface {
-  @apply pointer-events-none absolute inset-0 rounded-[18px] bg-surface-secondary opacity-0;
+  @apply pointer-events-none absolute inset-0 rounded-(--transaction-row-corner) bg-surface-secondary opacity-0;
 
   [data-open] > & {
     @apply opacity-100;
@@ -36,12 +40,12 @@
 }
 
 .transaction-row__head {
-  @apply relative flex w-full items-start gap-3 rounded-[18px] px-2.5 pt-2.5 text-start outline-none;
+  @apply relative flex w-full items-start gap-3 rounded-(--transaction-row-corner) px-2.5 pt-2.5 text-start outline-none;
 
   min-height: 68px;
   touch-action: manipulation;
 
-  &:is(button) {
+  &:is(button, a) {
     @apply cursor-(--cursor-interactive);
   }
 
@@ -51,7 +55,8 @@
   }
 
   [data-open] > & {
-    min-height: 106px;
+    /* The amount stands 49px from the top there. One line of it: 106px. */
+    min-height: max(106px, calc(65px + var(--transaction-row-amount-height, 24px) * var(--transaction-row-scale)));
   }
 }
 
@@ -64,7 +69,7 @@
     transform-origin: 100% 0;
   }
 
-  [data-open] > .transaction-row__head > & {
+  [data-open] > .transaction-row__head & {
     transform: translate(calc(6px * var(--transaction-row-direction)), 6px) scale(1.5);
   }
 }
@@ -130,7 +135,7 @@
   @apply motion-reduce:transition-none;
 
   /* The picture grows, the badge keeps its size: grown, it touched the amount. */
-  [data-open] > .transaction-row__head > .transaction-row__thumb > & {
+  [data-open] > .transaction-row__head .transaction-row__thumb & {
     transform: scale(calc(1 / 1.5));
   }
 
@@ -159,7 +164,7 @@
 .transaction-row__name {
   @apply flex min-w-0 flex-1 flex-col pt-1 text-sm;
 
-  [data-open] > .transaction-row__head > & {
+  [data-open] > .transaction-row__head & {
     transform: translate(calc(30px * var(--transaction-row-direction)), 2px);
   }
 }
@@ -177,8 +182,9 @@
 }
 
 .transaction-row__amount {
-  @apply mt-3 me-0.5 flex-none text-base font-semibold whitespace-nowrap tabular-nums;
+  @apply me-0.5 flex-none text-base font-semibold whitespace-nowrap tabular-nums;
 
+  margin-top: var(--transaction-row-amount-top);
   font-kerning: none;
   line-height: 24px;
   transform-origin: 100% 0;
@@ -188,8 +194,8 @@
     transform-origin: 0 0;
   }
 
-  [data-open] > .transaction-row__head > & {
-    transform: translate(calc((var(--transaction-row-scale) * 100% + 112px - 100cqi) * var(--transaction-row-direction)), 37px)
+  [data-open] > .transaction-row__head & {
+    transform: translate(calc((var(--transaction-row-scale) * 100% + 112px - 100cqi) * var(--transaction-row-direction)), calc(49px - var(--transaction-row-amount-top)))
       scale(var(--transaction-row-scale));
   }
 

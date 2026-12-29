@@ -34,9 +34,10 @@ const pick = (root: Element, value: string) => {
   input.click();
 };
 const slot = (root: Element, name: string) => root.querySelector<HTMLElement>(`[data-slot=${name}]`)!;
+const words = (root: Element, name: string) => slot(root, name).querySelector<HTMLElement>("[data-words]")!.dataset.words;
 const open = (el: Element) => el.getAttribute("data-open") === "true" && !el.hasAttribute("inert");
 
-test("approval-card: approving is busy, fails, works on the second try and folds into the result", async () => {
+test("approval-card: approving is busy, fails, works on the second try and folds into its header", async () => {
   let fail = true;
   const seen: Status[] = [];
   const r = render(() => (
@@ -67,9 +68,9 @@ test("approval-card: approving is busy, fails, works on the second try and folds
   press(approve);
   await wait();
   assert.equal(card.dataset.status, "approved");
-  assert.ok(open(slot(card, "approval-card-result")));
   assert.ok(!open(slot(card, "approval-card-body")));
-  assert.match(slot(card, "approval-card-result").textContent!, /Approved.*Run a database migration\?/);
+  assert.equal(words(card, "approval-card-title"), "Approved: Run a database migration?");
+  assert.equal(card.querySelector(".run-mark")!.getAttribute("data-status"), "done");
   assert.equal(document.activeElement, card, "focus stays on the card");
   assert.deepEqual(seen, ["approved"]);
   r.unmount();
@@ -159,7 +160,7 @@ test("approval-card: a live status folds and unfolds the card; dismiss calls its
   status.set("pending");
   await wait();
   assert.ok(open(slot(card, "approval-card-body")));
-  assert.match(slot(card, "approval-card-result").textContent!, /Approved/, "the line keeps its text while it folds away");
+  assert.equal(words(card, "approval-card-title"), "Send 240 invoices");
   status.set("submitting");
   await wait();
   assert.equal(button(card, "Approve").getAttribute("data-pending"), "true");
@@ -187,5 +188,150 @@ test("approval-card: own layout from parts, danger tone", async () => {
   await wait();
   assert.equal(slot(card, "approval-card-result").textContent!.trim(), "Workspace: approved");
   r.unmount();
-  assert.throws(() => render(() => <ApprovalCard.Footer />), /inside ApprovalCard\.Root/);
+  assert.throws(() => render(() => <ApprovalCard.Footer />), /ApprovalCard\.Footer must be rendered inside ApprovalCard\.Root/);
+});
+
+test("approval-card: two ways to say yes, each button busy on its own, and the answer taken back", async () => {
+  const seen: unknown[] = [];
+  const r = render(() => (
+    <ApprovalCard
+      title="Run this on production?"
+      description="It changes the live database."
+      result={(status, detail) => (status === "rejected" ? "Not allowed" : detail === "always" ? "Always allowed" : "Allowed once")}
+      resultDescription="db:migrate"
+      onApprove={async (detail) => {
+        seen.push(detail);
+        await wait(5);
+      }}
+      onReject={() => {}}
+      onUndo={(status) => seen.push(status)}
+      actions={() => (
+        <>
+          <ApprovalCard.ApproveButton onPress={() => seen.push("pressed")}>Allow once</ApprovalCard.ApproveButton>
+          <ApprovalCard.ApproveButton detail="always" variant="secondary">
+            Always allow
+          </ApprovalCard.ApproveButton>
+        </>
+      )}
+    >
+      <ApprovalCard.Command command="npm run db:migrate -- --env production --force" risks={["--env production", "--force"]} />
+    </ApprovalCard>
+  ));
+  const card = slot(r.container as Element, "approval-card");
+  assert.equal(slot(card, "approval-card-command").textContent, "npm run db:migrate -- --env production --force");
+  assert.deepEqual(
+    [...card.querySelectorAll(".approval-card__risk")].map((el) => el.textContent),
+    ["--env production", "--force"],
+  );
+  assert.ok(!open(button(card, "Undo").parentElement!));
+  press(button(card, "Always allow"));
+  await wait(1);
+  assert.equal(button(card, "Always allow").getAttribute("data-pending"), "true");
+  assert.equal(button(card, "Allow once").hasAttribute("data-pending"), false);
+  assert.equal(button(card, "Allow once").disabled, true);
+  await wait();
+  assert.equal(words(card, "approval-card-title"), "Always allowed");
+  assert.equal(words(card, "approval-card-description"), "db:migrate");
+  assert.ok(open(button(card, "Undo").parentElement!));
+  press(button(card, "Undo"));
+  await wait();
+  assert.equal(card.dataset.status, "pending");
+  assert.equal(words(card, "approval-card-title"), "Run this on production?");
+  assert.ok(open(slot(card, "approval-card-body")));
+  press(button(card, "Allow once"));
+  await wait();
+  assert.equal(words(card, "approval-card-title"), "Allowed once");
+  assert.deepEqual(seen, ["always", "approved", "pressed", undefined]);
+  r.unmount();
+});
+
+test("approval-card: one option drawn by the app keeps its radio and its name; a retry from an own error", async () => {
+  let tries = 0;
+  let node: Element | undefined;
+  const r = render(() => (
+    <ApprovalCard.Root
+      ref={(element: HTMLDivElement) => (node = element)}
+      questions={QUESTIONS.slice(0, 1)}
+      onSubmit={() => (tries++ ? undefined : Promise.reject(new Error("offline")))}
+    >
+      <ApprovalCard.Body>
+        <ApprovalCard.Questions>
+          {(question) => (
+            <ApprovalCard.Question question={question()}>
+              <ApprovalCard.QuestionTitle />
+              <ApprovalCard.Options>
+                {(option) => (
+                  <ApprovalCard.Option option={option()}>
+                    {({ defaultChildren, isSelected }) => (
+                      <b data-mine={option().value} data-on={String(isSelected())}>
+                        {defaultChildren()}
+                      </b>
+                    )}
+                  </ApprovalCard.Option>
+                )}
+              </ApprovalCard.Options>
+            </ApprovalCard.Question>
+          )}
+        </ApprovalCard.Questions>
+        <ApprovalCard.Error>
+          {({ error, retry }) => (
+            <button type="button" onClick={retry}>
+              {error() ? `Again: ${(error() as Error).message}` : "Again"}
+            </button>
+          )}
+        </ApprovalCard.Error>
+        <ApprovalCard.Footer />
+      </ApprovalCard.Body>
+    </ApprovalCard.Root>
+  ));
+  const card = slot(r.container as Element, "approval-card");
+  assert.ok(node === card);
+  assert.equal(card.querySelector("input[value=sqlite]")!.getAttribute("aria-label"), "SQLite");
+  pick(card, "sqlite");
+  await wait(1);
+  assert.equal(card.querySelector("[data-mine=sqlite]")!.getAttribute("data-on"), "true");
+  assert.equal(card.querySelector("[data-mine=postgres]")!.getAttribute("data-on"), "false");
+  if (card.dataset.status !== "answered") press(button(card, "Submit response"));
+  await wait();
+  const again = slot(card, "approval-card-error").querySelector("button")!;
+  assert.equal(again.textContent, "Again: offline");
+  again.click();
+  await wait();
+  assert.equal(card.dataset.status, "answered");
+  assert.equal(tries, 2);
+  r.unmount();
+});
+
+test("approval-card: an answer that could not be taken back says so outside of the folded body, and undo works on the second try", async () => {
+  let fail = true;
+  const r = render(() => (
+    <ApprovalCard
+      title="Send the letter?"
+      labels={{ error: "It is on its way." }}
+      onApprove={() => {}}
+      onUndo={async () => {
+        await wait(1);
+        if (fail) throw new Error("Too late");
+      }}
+    />
+  ));
+  const card = slot(r.container as Element, "approval-card");
+  assert.equal(slot(card, "approval-card-undo-error"), null);
+  press(button(card, "Approve"));
+  await wait();
+  const line = slot(card, "approval-card-undo-error");
+  assert.ok(!open(line));
+  press(button(card, "Undo"));
+  await wait();
+  assert.equal(card.dataset.status, "approved");
+  assert.ok(open(line));
+  assert.equal(line.closest("[inert]"), null);
+  assert.match(line.textContent!, /It is on its way/);
+  fail = false;
+  press(button(card, "Undo"));
+  await wait();
+  assert.equal(card.dataset.status, "pending");
+  assert.equal(slot(card, "approval-card-undo-error"), null);
+  assert.ok(!open(slot(card, "approval-card-error")));
+  r.unmount();
 });

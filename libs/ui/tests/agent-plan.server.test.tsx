@@ -19,6 +19,7 @@ test("agent-plan SSR: from data", async () => {
   assert.match(html, /aria-valuenow="1"/);
   assert.match(html, /aria-valuetext="1 of 3"/);
   assert.match(html, /aria-expanded="true"/);
+  assert.doesNotMatch(html, /BorderBeam|<button[^>]*>[^<]*Retry/);
   for (const word of ["Done", "Running", "Not started", "8,200 of 12,480 rows", "Copy rows"]) assert.ok(html.includes(word), word);
   const folds = [...html.matchAll(/<div class="agent-plan__fold"[^>]*>/g)].map((m) => m[0]);
   assert.equal(folds.filter((fold) => !/data-open/.test(fold)).length, folds.filter((fold) => /inert/.test(fold)).length);
@@ -26,8 +27,9 @@ test("agent-plan SSR: from data", async () => {
 
 test("agent-plan SSR: parts, not collapsible", async () => {
   const html = await renderToString(() => (
-    <AgentPlan isCollapsible={false} completed={1} total={2}>
-      <AgentPlan.Header>Release 4.2</AgentPlan.Header>
+    <AgentPlan.Root title="Release 4.2" isCollapsible={false} completed={1} total={2}>
+      <AgentPlan.Header />
+      <AgentPlan.Progress />
       <AgentPlan.Content>
         <AgentPlan.List>
           <AgentPlan.Item title="Build" status="done" />
@@ -36,10 +38,15 @@ test("agent-plan SSR: parts, not collapsible", async () => {
           </AgentPlan.Item>
         </AgentPlan.List>
       </AgentPlan.Content>
-    </AgentPlan>
+    </AgentPlan.Root>
   ));
   assert.doesNotMatch(html, /<button/);
   assert.match(html, /<h3[^>]*>/);
+  assert.match(html, /Release 4\.2/);
+  assert.deepEqual(
+    [...html.matchAll(/--agent-plan-share:\s*([\d.]+)/g)].map((m) => m[1]),
+    ["1", "0"],
+  );
   assert.match(html, /1 of 2/);
   assert.match(html, /Waiting for you/);
   assert.match(html, /Approve first/);

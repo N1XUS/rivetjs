@@ -1,11 +1,13 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): pill number stepper with an animated value; feature set inspired by commercial UI kits'
-//  public docs, independent implementation (see `number-stepper.tsx`).
-import { NumberStepperDecrementButton, NumberStepperGroup, NumberStepperIncrementButton, NumberStepperRoot, NumberStepperValue } from "./number-stepper.tsx";
-import type { NumberStepperButtonProps, NumberStepperGroupProps, NumberStepperRootProps, NumberStepperValueProps } from "./number-stepper.tsx";
+import { NumberStepperDecrementButton, NumberStepperIncrementButton } from "./buttons.tsx";
+import type { NumberStepperButtonProps } from "./buttons.tsx";
+import { NumberStepperGroup } from "./group.tsx";
+import type { NumberStepperGroupProps } from "./group.tsx";
+import { NumberStepperRoot } from "./number-stepper.tsx";
+import type { NumberStepperRootProps } from "./number-stepper.tsx";
+import { NumberStepperValue } from "./value.tsx";
+import type { NumberStepperValueProps } from "./value.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A small number between a minus and a plus button, such as guests or goods in a cart. */
 export const NumberStepper = Object.assign(NumberStepperRoot, {
   Root: NumberStepperRoot,
   Group: NumberStepperGroup,
@@ -14,6 +16,7 @@ export const NumberStepper = Object.assign(NumberStepperRoot, {
   IncrementButton: NumberStepperIncrementButton,
 });
 
+/** The props of all parts by name, such as `NumberStepper["ValueProps"]`. */
 export type NumberStepper = {
   Props: NumberStepperRootProps;
   RootProps: NumberStepperRootProps;
@@ -23,30 +26,24 @@ export type NumberStepper = {
   IncrementButtonProps: NumberStepperButtonProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   NumberStepperRoot,
   NumberStepperGroup,
   NumberStepperValue,
   NumberStepperDecrementButton,
   NumberStepperIncrementButton,
-  NumberStepperContext,
-} from "./number-stepper.tsx";
+};
+export { NumberStepperContext } from "./context.ts";
+
 export type {
   NumberStepperRootProps,
   NumberStepperRootProps as NumberStepperProps,
-  NumberStepperGroupProps,
-  NumberStepperValueProps,
-  NumberStepperValueRenderProps,
-  NumberStepperButtonProps,
   NumberStepperRenderProps,
 } from "./number-stepper.tsx";
+export type { NumberStepperGroupProps } from "./group.tsx";
+export type { NumberStepperValueProps, NumberStepperValueRenderProps } from "./value.tsx";
+export type { NumberStepperButtonProps } from "./buttons.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { numberStepperVariants } from "../../../styles/src/components/number-stepper/index.ts";
 
 export type { NumberStepperVariants } from "../../../styles/src/components/number-stepper/index.ts";

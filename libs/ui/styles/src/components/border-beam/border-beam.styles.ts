@@ -9,6 +9,8 @@ export const borderBeamVariants = tv({
     base: "effect effect-beam",
     canvas: "effect__canvas",
     glow: "effect-beam__glow",
+    line: "effect-beam__line",
+    lineLight: "effect-beam__line-light",
     ring: "effect-beam__ring",
   },
 });

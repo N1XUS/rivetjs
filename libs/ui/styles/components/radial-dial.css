@@ -130,6 +130,11 @@
 
   top: calc(108 * var(--u));
   height: calc(54 * var(--u));
+
+  /* A number of the app may have buttons in it. A finger beside them is the page's, as everywhere in the middle. */
+  > :not(.radial-dial__number) {
+    pointer-events: auto;
+  }
 }
 
 /* Always left to right: these are the places of one number. An empty place in front moves the rest to the middle. */

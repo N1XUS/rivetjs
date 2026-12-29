@@ -91,7 +91,13 @@
 
   @media (hover: hover) {
     .price-range__field:hover:not(:focus-within) {
-      background-color: var(--default-hover);
+      background-color: var(--default-hover, var(--default));
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .price-range__field:hover:not(:focus-within) {
+        background-color: var(--default-hover, color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%));
+      }
     }
   }
 
@@ -103,11 +109,11 @@
     gap: calc(var(--spacing, .25rem) * 1.5);
   }
 
-  .price-range__field[data-side="end"] > .price-range__symbol {
+  .price-range__field[data-side="end"] .price-range__symbol {
     order: 1;
   }
 
-  .price-range__field[data-side="end"] > .price-range__input {
+  .price-range__field[data-side="end"] .price-range__input {
     text-align: right;
   }
 
@@ -164,14 +170,8 @@
   }
 
   .price-range__clear:focus-visible {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   @media (hover: hover) {
@@ -368,6 +368,16 @@
     will-change: transform;
   }
 
+  .price-range__tip {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  .price-range__tip:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) {
+    transform: scaleX(-1);
+  }
+
   .price-range__slider {
     pointer-events: none;
     appearance: none;
@@ -439,49 +449,6 @@
   syntax: "*";
   inherits: false;
   initial-value: solid;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
 }
 @property --tw-translate-x {
   syntax: "*";

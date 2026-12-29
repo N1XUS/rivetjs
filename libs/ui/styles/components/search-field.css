@@ -15,15 +15,21 @@
     @apply w-fit;
   }
 
+  /* Rivet: the clear button turns in with the first letter (TW-281) */
   &[data-empty="true"] {
     [data-slot="search-field-clear-button"] {
       @apply pointer-events-none opacity-0;
+      transform: rotate(-90deg) scale(0.5);
     }
+  }
+
+  &[data-animated="false"] [data-slot="search-field-clear-button"] {
+    transition: none;
   }
 }
 
 .search-field__group {
-  @apply relative inline-flex h-9 items-center overflow-hidden rounded-field border bg-field text-sm text-field-foreground shadow-field outline-none;
+  @apply relative inline-flex h-9 items-center overflow-hidden rounded-field border field-ground field-ground-parts text-sm text-field-foreground outline-none;
   border-width: var(--border-width-field);
   border-color: var(--field-border);
 
@@ -41,21 +47,22 @@
   @media (hover: hover) {
     &:hover:not(:focus-within),
     &[data-hovered="true"]:not([data-focus-within="true"]) {
-      @apply bg-field-hover;
+      @apply bg-field-fill-hover;
       border-color: var(--field-border-hover);
     }
   }
 
   /* Focus within state */
   &[data-focus-within="true"],
-  &:focus-within {
+  &:focus-within,
+  &:has([data-focus-in-list]) {
     @apply status-focused-field;
   }
 
   /* Invalid state */
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     border-color: var(--color-field-border-invalid);
   }
 
@@ -76,7 +83,7 @@
    */
   &:has([data-slot="search-field-input"]:-webkit-autofill),
   &:has([data-slot="search-field-input"]:autofill) {
-    background-color: var(--field-focus);
+    background-color: var(--field-fill, var(--field-focus));
     border-color: var(--field-border-focus);
   }
 }
@@ -107,6 +114,18 @@
     @apply outline-none;
   }
 
+  /* Rivet: the old words leave towards the start, the placeholder follows from the end (TW-281) */
+  &[data-cleared]::placeholder {
+    animation: search-field-placeholder-in var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-state-duration) backwards;
+    @apply motion-reduce:animate-none;
+  }
+
+  &[data-cleared] {
+    @variant rtl {
+      --search-field-from: -10px;
+    }
+  }
+
   /**
    * Neutralize the browser's per-input autofill paint so the inner <input>
    * doesn't draw a sharp-cornered yellow rectangle. The unified highlight
@@ -130,6 +149,49 @@
 .search-field__search-icon {
   @apply pointer-events-none shrink-0 text-field-placeholder;
   @apply ms-3 me-0 size-4;
+
+  /**
+   * Rivet: a search that is running (TW-281). The handle of the glass runs into the ring, the ring opens and turns; it closes again at the
+   * angle it has. Lengths in units of the icon: the handle of lucide `Search` is 6.14 long, its ring 50.27.
+   */
+  & > path {
+    stroke-dasharray: 6.2 20;
+    transition: stroke-dashoffset var(--motion-move-duration) var(--motion-move-ease) var(--motion-state-duration);
+    @apply motion-reduce:transition-none;
+  }
+
+  & > circle {
+    stroke-dasharray: 50.3 50.3;
+    transform-box: view-box;
+    transform-origin: 11px 11px;
+    transition: stroke-dashoffset var(--motion-move-duration) var(--motion-move-ease);
+    animation: search-field-turn 800ms linear infinite paused;
+    @apply motion-reduce:animate-none motion-reduce:transition-none;
+  }
+
+  .search-field[data-pending="true"] & > path {
+    stroke-dashoffset: -6.2;
+    transition-delay: 0s;
+  }
+
+  .search-field[data-pending="true"] & > circle {
+    stroke-dashoffset: 14;
+    transition-delay: calc(var(--motion-state-duration) / 2);
+    animation-play-state: running;
+  }
+}
+
+@keyframes search-field-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes search-field-placeholder-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--search-field-from, 10px));
+  }
 }
 
 .search-field__clear-button {
@@ -143,39 +205,13 @@
 
 /* Variant property definitions */
 .search-field--primary {
-  /* Default styles */
+  /* An own `variant` wins over the ground: always white */
+  --ground-white: initial;
 }
 
-.search-field--secondary .search-field__group {
-  @apply shadow-none;
-  background-color: var(--search-field-group-bg);
-
-  --search-field-group-bg: var(--default);
-  --search-field-group-bg-hover: var(--default-hover);
-  --search-field-group-bg-focus: var(--default);
-
-  @media (hover: hover) {
-    &:hover:not(:focus-within),
-    &[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--search-field-group-bg-hover);
-    }
-  }
-
-  &:focus-within,
-  &[data-focus-within="true"] {
-    background-color: var(--search-field-group-bg-focus);
-  }
-
-  /* Invalid state */
-  &[data-invalid="true"] {
-    @apply status-invalid-field;
-    border-color: var(--color-field-border-invalid);
-    background-color: var(--search-field-group-bg-focus);
-  }
-
-  [data-slot="search-field-input"] {
-    @apply bg-transparent;
-  }
+.search-field--secondary {
+  /* Always the grey of the ground, without shadow */
+  --ground-white: ;
 }
 
 /* Full width modifier */

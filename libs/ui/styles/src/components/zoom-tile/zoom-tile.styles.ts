@@ -10,6 +10,7 @@ export const zoomTileVariants = tv({
     content: "zoom-tile__content",
     handle: "zoom-tile__handle",
     layer: "zoom-tile__layer",
+    overlay: "zoom-tile__overlay",
   },
 });
 

@@ -1,18 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): `ItemCardGroupCollection`, the interactive item card group (SHOWCASE-1
-// 2026-10-27, user ruling: optional collection behaviour on the cdk GridList — same keyboard / a11y as cdk, not a
-// reinterpretation). Its own export (not a prop switch of `ItemCardGroup`): the static group and `ItemCard` never import the
-// GridList (measured +41 KB gz on item-card-group-list / -notification-preferences when one component dispatched).
-// - Root = cdk `GridList` (`layout` "list" → GridList `stack`, "grid" → GridList `grid`: 2-D arrow keys) with the group's
-//   `item-card-group*` classes; every cdk GridList prop passes through (`selectionMode`, `selectedKeys` value / Signal,
-//   `onSelectionChange`, `selectionBehavior`, `disallowEmptySelection`, `disabledKeys`, `onAction`, `items` + function
-//   child, `renderEmptyState`, `escapeKeyBehavior`, `autoFocus`, …).
-// - Provides `ItemCardCollectionContext` `{ inCollection: true }` (plain data) and registers the row form
-//   (`ITEM_CARD_ROW.Row = ItemCardRow`, in the body: before any row renders): every `ItemCard` inside renders as a
-//   GridList row (`../item-card/item-card-row.tsx`). Rows carry `data-selected` / `data-focused` / `data-focus-visible` /
-//   `data-disabled` (cdk) + `data-current` (ItemCard); CSS `item-card-group.css` styles them.
-// - No selection checkbox is added (a ui `Checkbox slot="selection"` placed in the card gets the row's state, cdk
-//   GridListItem slot); `ItemCardGroup.Header` belongs outside (a grid has only rows): label with `aria-label` /
-//   `aria-labelledby`.
 import { GridList as GridListPrimitive } from "@rivetjs/cdk/grid-list";
 import type { GridListProps as GridListPrimitiveProps } from "@rivetjs/cdk/grid-list";
 import { Provider } from "@rivetjs/runtime/dom";
@@ -27,13 +12,19 @@ import { ItemCardRow } from "../item-card/item-card-row.tsx";
 
 const IN_COLLECTION: ItemCardCollectionContextValue = { inCollection: true };
 
-interface ItemCardGroupCollectionProps<T extends object = object> extends Omit<GridListPrimitiveProps<T>, "layout" | "class" | "style">, ItemCardGroupVariants {
-  /** Grid columns (`layout="grid"`). @default 2 */
+/** Props of the group whose cards can be focused, selected and opened. */
+interface ItemCardGroupCollectionProps<T extends object = object>
+  extends Omit<GridListPrimitiveProps<T>, "layout" | "class" | "style">, ItemCardGroupVariants {
+  /** How many cards stand side by side with `layout="grid"`. On a phone it is always one. @default 2 */
   columns?: 2 | 3 | 4;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** The interactive item card group: a cdk GridList whose `ItemCard`s are rows (selection, arrow keys, typeahead, row actions). */
+/**
+ * An `ItemCardGroup` whose cards are rows of one list: arrow keys move between them, typing finds one, and a
+ * press selects or opens it. Name it with `aria-label`.
+ */
 function ItemCardGroupCollection<T extends object>(props: ItemCardGroupCollectionProps<T>): JSX.Element {
   ITEM_CARD_ROW.Row = ItemCardRow;
   const [local, rest] = splitLive(props, ["class", "layout", "variant", "columns"]);

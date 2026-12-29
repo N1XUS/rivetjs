@@ -77,7 +77,7 @@
 .timeline__item[data-status="muted"],
 .timeline__marker[data-status="muted"] {
   --timeline-tone: var(--separator);
-  --timeline-tone-soft: var(--default-soft);
+  --timeline-tone-soft: --theme(--color-default-soft);
   --timeline-tone-foreground: var(--muted);
 }
 

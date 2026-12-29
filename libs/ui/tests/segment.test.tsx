@@ -112,6 +112,34 @@ test("segment: allowsEmptySelection, disabled item and group", async () => {
   r.unmount();
 });
 
+test("segment: taking the choice back tells the app, so a key that the app holds can be cleared", async () => {
+  const seen: unknown[] = [];
+  const key = signal<string | number | null>("a");
+  const r = render(() => (
+    <Segment
+      aria-label="Held"
+      allowsEmptySelection
+      selectedKey={key()}
+      onSelectionChange={(next) => {
+        seen.push(next);
+        key.set(next);
+      }}
+    >
+      <Segment.Item id="a">A</Segment.Item>
+      <Segment.Item id="b">B</Segment.Item>
+    </Segment>
+  ));
+  radios(r.container)[0]!.click();
+  await flush();
+  assert.deepEqual(seen, [null]);
+  assert.deepEqual(checked(r.container), ["false", "false"]);
+  radios(r.container)[1]!.click();
+  await flush();
+  assert.deepEqual(seen, [null, "b"]);
+  assert.deepEqual(checked(r.container), ["false", "true"]);
+  r.unmount();
+});
+
 test("segment: function children follow the selection", async () => {
   const r = render(() => (
     <Segment aria-label="Expand" defaultSelectedKey="a">

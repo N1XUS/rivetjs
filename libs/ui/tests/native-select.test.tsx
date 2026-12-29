@@ -23,7 +23,7 @@ test("native-select: compound statics + variants", () => {
   assert.equal(NativeSelect.Indicator, NativeSelectIndicator);
   assert.equal(NativeSelect.Option, NativeSelectOption);
   assert.equal(NativeSelect.OptGroup, NativeSelectOptGroup);
-  assert.equal(nativeSelectVariants().base(), "native-select native-select--primary");
+  assert.equal(nativeSelectVariants().base(), "native-select");
   assert.equal(nativeSelectVariants({ variant: "secondary", fullWidth: true }).trigger(), "native-select__trigger native-select__trigger--full-width");
 });
 

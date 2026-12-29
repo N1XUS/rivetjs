@@ -267,3 +267,34 @@ test("Rivet: index exports the compound parts, named parts and variants", () => 
   assert.equal(Accordion.Body, ui.AccordionBody);
   assert.equal(typeof ui.accordionVariants, "function");
 });
+
+test("Rivet: live classes of the parts update the same nodes, and a class can be a function of the state", async () => {
+  const extra = signal("a");
+  const { container, unmount } = render(() => (
+    <Accordion>
+      <Accordion.Item id="one" class={extra()}>
+        <Accordion.Heading class={extra()}>
+          <Accordion.Trigger class={extra()}>
+            Question
+            <Accordion.Indicator class={extra()} />
+          </Accordion.Trigger>
+        </Accordion.Heading>
+        <Accordion.Panel class={({ isFocusVisibleWithin }) => (isFocusVisibleWithin() ? "is-focused" : "is-plain")}>
+          <Accordion.Body class={extra()}>Answer</Accordion.Body>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+  ));
+  const part = (name: string) => container.querySelector(`[data-slot="accordion-${name}"]`)!;
+  const names = ["item", "heading", "trigger", "indicator"];
+  const before = names.map(part);
+  extra.set("b");
+  await flush();
+  names.forEach((name, i) => {
+    assert.equal(part(name), before[i]);
+    assert.equal(part(name).getAttribute("class")!.split(" ").at(-1), "b", name);
+  });
+  assert.equal(part("body").firstElementChild!.className, "accordion__body-inner b");
+  assert.match(part("panel").className, /^accordion__panel\b.*is-plain$/);
+  unmount();
+});

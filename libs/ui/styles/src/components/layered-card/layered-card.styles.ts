@@ -12,6 +12,7 @@ export const layeredCardVariants = tv({
     card: "layered-card__card",
     close: "layered-card__close",
     handle: "layered-card__handle",
+    heading: "layered-card__heading",
     indicator: "layered-card__indicator",
     label: "layered-card__label",
     refresh: "layered-card__refresh",

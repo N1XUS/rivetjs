@@ -36,7 +36,7 @@ test("combo-box SSR (upstream): closed renders root, input group, input and trig
     /class="combo-box__input-group"[^>]*data-slot="combo-box-input-group"|data-slot="combo-box-input-group"[^>]*class="combo-box__input-group"/,
   );
   assert.match(html, /role="combobox"/);
-  assert.match(html, /class="input input--primary"/);
+  assert.match(html, /class="input"/);
   assert.match(html, /aria-expanded="false"/);
   assert.match(html, /data-slot="combo-box-trigger"/);
   assert.match(html, /class="combo-box__trigger"/);

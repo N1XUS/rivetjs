@@ -1,11 +1,19 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): a surface that morphs between a collapsed element and an expanded panel;
-// feature set scoped from public docs of commercial UI kits, independent implementation (see `morph.tsx`).
-import { MorphClose, MorphCollapsedContent, MorphExpandedContent, MorphRoot, MorphTrigger } from "./morph.tsx";
-import type { MorphCloseProps, MorphCollapsedContentProps, MorphExpandedContentProps, MorphRootProps, MorphTriggerProps } from "./morph.tsx";
+import {
+  MorphClose,
+  MorphCollapsedContent,
+  MorphExpandedContent,
+  MorphRoot,
+  MorphTrigger,
+} from "./morph.tsx";
+import type {
+  MorphCloseProps,
+  MorphCollapsedContentProps,
+  MorphExpandedContentProps,
+  MorphRootProps,
+  MorphTriggerProps,
+} from "./morph.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A pill that grows into a panel where it stands, and shrinks back. */
 export const Morph = Object.assign(MorphRoot, {
   Root: MorphRoot,
   CollapsedContent: MorphCollapsedContent,
@@ -14,6 +22,7 @@ export const Morph = Object.assign(MorphRoot, {
   Close: MorphClose,
 });
 
+/** The props of all parts by name, such as `Morph["ExpandedContentProps"]`. */
 export type Morph = {
   Props: MorphRootProps;
   RootProps: MorphRootProps;
@@ -23,10 +32,15 @@ export type Morph = {
   CloseProps: MorphCloseProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { MorphRoot, MorphCollapsedContent, MorphExpandedContent, MorphTrigger, MorphClose, MorphContext, useMorph } from "./morph.tsx";
+export {
+  MorphRoot,
+  MorphCollapsedContent,
+  MorphExpandedContent,
+  MorphTrigger,
+  MorphClose,
+  MorphContext,
+  useMorph,
+} from "./morph.tsx";
 export type {
   MorphRootProps,
   MorphRootProps as MorphProps,
@@ -39,9 +53,6 @@ export type {
   UseMorphReturn,
 } from "./morph.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { morphVariants } from "../../../styles/src/components/morph/index.ts";
 
 export type { MorphVariants } from "../../../styles/src/components/morph/index.ts";

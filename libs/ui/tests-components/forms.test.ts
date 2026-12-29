@@ -26,7 +26,7 @@ test("forms: SSR markup = HeroUI classes + data-slots", () =>
     const seen = watch(page);
     await page.goto(s.origin + "/forms");
     assert.equal(await page.getAttribute("[data-testid=tf]", "data-slot"), "textfield");
-    assert.equal(await page.getAttribute("#tf-input", "class"), "input input--primary");
+    assert.equal(await page.getAttribute("#tf-input", "class"), "input");
     assert.equal(await page.getAttribute("#ig", "data-slot"), "input-group");
     assert.equal(await page.getAttribute("#sf-input", "type"), "search");
     assert.equal(await page.getAttribute("#nf-input", "value"), "10");

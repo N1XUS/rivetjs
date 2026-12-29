@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * GeneratingFrame Component Styles
  * Block: generating-frame; elements: __content (the finished result), __field (canvas above it), __chip (status) > __progress,
- * __error (message + retry) > __error-label
+ * __error (message + retry) > __error-icon (own) + __error-label
  * States: [data-state="generating" | "done" | "error"], [data-revealed] while any part of the content shows through the field
  * Variables: --generating-frame-radius, --generating-frame-surface (the paper the colours are mixed with; opaque),
  * --generating-reveal (0–1, written by the field while it dissolves)
@@ -76,6 +76,11 @@
     visibility var(--motion-enter-duration) var(--motion-enter-ease);
 }
 
+/* A button in the chip ends as far from its edge as it does above and below. */
+.generating-frame__chip:has(> .button:last-child) {
+  @apply pe-1;
+}
+
 /* "Done" stays readable while the field dissolves (1.3 s), then goes. */
 .generating-frame[data-state="done"] .generating-frame__chip {
   opacity: 0;
@@ -96,7 +101,8 @@
   box-shadow: var(--surface-shadow);
 }
 
-.generating-frame__error > svg {
+.generating-frame__error > svg,
+.generating-frame__error-icon {
   @apply shrink-0;
 
   color: var(--danger-soft-foreground);

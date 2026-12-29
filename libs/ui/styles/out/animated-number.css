@@ -20,7 +20,13 @@
     --tw-font-weight: var(--font-weight-normal, 400);
     font-size: .75em;
     font-weight: var(--font-weight-normal, 400);
-    color: var(--muted);
+    color: currentColor;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .animated-number__prefix, .animated-number__suffix {
+      color: color-mix(in oklab, currentColor 85%, transparent);
+    }
   }
 }
 @property --tw-numeric-spacing {

@@ -89,3 +89,89 @@ test("activity grid: new data repaints the squares", async () => {
   assert.equal(day.getAttribute("aria-label"), "Mar 5, 2026: 9");
   r.unmount();
 });
+
+test("activity grid: a day can be pressed, with a pointer, Enter and Space; the selected one is marked and the first tab stop", async () => {
+  const picked = signal<string | null>("2026-03-05");
+  const log: unknown[] = [];
+  let element: HTMLElement | undefined;
+  const r = render(() => (
+    <ActivityGrid
+      ref={(node) => (element = node)}
+      data={[
+        { date: "2026-03-04", count: 2 },
+        { date: "2026-03-04", count: 3 },
+      ]}
+      from="2026-03-01"
+      to="2026-03-07"
+      selectedDate={picked()}
+      onDayPress={(day) => {
+        log.push(day);
+        picked.set(day.date);
+      }}
+    />
+  ));
+  document.body.append(r.container);
+  await flush();
+  const root = r.container as Element;
+  assert.equal(element, root.querySelector("[data-slot='activity-grid']"));
+  const selected = () => [...root.querySelectorAll<HTMLElement>("[aria-selected='true']")].map((day) => day.dataset.date);
+  assert.deepEqual(selected(), ["2026-03-05"]);
+  assert.equal(root.querySelector<HTMLElement>("[tabindex='0']")!.dataset.date, "2026-03-05");
+  root.querySelector<HTMLElement>("[data-date='2026-03-04']")!.click();
+  await flush();
+  assert.deepEqual([log, selected()], [[{ date: "2026-03-04", count: 5 }], ["2026-03-04"]]);
+  key("ArrowUp");
+  key("Enter");
+  key("ArrowUp");
+  key(" ");
+  await flush();
+  assert.deepEqual(log.slice(1), [
+    { date: "2026-03-03", count: 0 },
+    { date: "2026-03-02", count: 0 },
+  ]);
+  assert.deepEqual(selected(), ["2026-03-02"]);
+  r.unmount();
+  (r.container as Element).remove();
+});
+
+test("activity grid: own tooltip follows from day to day; null leaves it out; dayLabel gets the plain date", async () => {
+  const data = [
+    { date: "2026-03-04", count: 4 },
+    { date: "2026-03-05", count: 1 },
+  ];
+  const r = render(() => (
+    <ActivityGrid
+      data={data}
+      from="2026-03-01"
+      dayLabel={(count, _, iso) => `${iso} ${count}`}
+      tooltip={(day) => (
+        <b id="tip">
+          {day().count} on {day().date}, level {day().level}, {day().label}
+        </b>
+      )}
+    />
+  ));
+  document.body.append(r.container);
+  await flush();
+  const root = r.container as Element;
+  const over = (date: string) =>
+    root.querySelector(`[data-date='${date}']`)!.dispatchEvent(new W.PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+  over("2026-03-04");
+  await wait();
+  const first = document.querySelector("#tip")!;
+  assert.equal(first.textContent, "4 on 2026-03-04, level 3, 2026-03-04 4");
+  over("2026-03-05");
+  await wait();
+  assert.equal(tip()!.contains(first), true);
+  assert.equal(first.textContent, "1 on 2026-03-05, level 1, 2026-03-05 1");
+  r.unmount();
+  (r.container as Element).remove();
+  const none = render(() => <ActivityGrid data={data} from="2026-03-01" tooltip={null} />);
+  document.body.append(none.container);
+  await flush();
+  (none.container as Element).querySelector<HTMLElement>("[data-date='2026-03-04']")!.focus();
+  await wait();
+  assert.equal(tip(), null);
+  none.unmount();
+  (none.container as Element).remove();
+});

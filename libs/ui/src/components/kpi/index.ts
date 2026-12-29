@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): metric card; feature set scoped from public docs of commercial UI kits,
-// independent implementation (see `kpi.tsx`).
 import {
   KpiActions,
   KpiBody,
@@ -16,12 +14,17 @@ import {
   KpiTrend,
   KpiValue,
 } from "./kpi.tsx";
-import type { KpiIconProps, KpiPartProps, KpiProgressProps, KpiRootProps, KpiTitleProps, KpiValueProps } from "./kpi.tsx";
+import type {
+  KpiIconProps,
+  KpiPartProps,
+  KpiProgressProps,
+  KpiRootProps,
+  KpiTitleProps,
+  KpiValueProps,
+} from "./kpi.tsx";
 import type { TrendChipProps } from "../trend-chip/trend-chip.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A card with one important figure, its change and a small chart, as on top of a dashboard. */
 export const Kpi = Object.assign(KpiRoot, {
   Root: KpiRoot,
   Header: KpiHeader,
@@ -39,6 +42,7 @@ export const Kpi = Object.assign(KpiRoot, {
   Footer: KpiFooter,
 });
 
+/** The props of all parts by name, such as `Kpi["ValueProps"]`. */
 export type Kpi = {
   Props: KpiRootProps;
   RootProps: KpiRootProps;
@@ -50,9 +54,6 @@ export type Kpi = {
   TrendProps: TrendChipProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   KpiRoot,
   KpiHeader,
@@ -69,11 +70,17 @@ export {
   KpiSeparator,
   KpiFooter,
 } from "./kpi.tsx";
-export type { KpiRootProps, KpiRootProps as KpiProps, KpiPartProps, KpiTitleProps, KpiValueProps, KpiIconProps, KpiProgressProps, KpiStatus } from "./kpi.tsx";
+export type {
+  KpiRootProps,
+  KpiRootProps as KpiProps,
+  KpiPartProps,
+  KpiTitleProps,
+  KpiValueProps,
+  KpiIconProps,
+  KpiProgressProps,
+  KpiStatus,
+} from "./kpi.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { kpiVariants } from "../../../styles/src/components/kpi/index.ts";
 
 export type { KpiVariants } from "../../../styles/src/components/kpi/index.ts";

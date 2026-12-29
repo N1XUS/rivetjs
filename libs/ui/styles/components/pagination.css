@@ -57,8 +57,8 @@
 
   /* Ghost button tokens */
   --pagination-link-bg: transparent;
-  --pagination-link-bg-hover: var(--default-hover);
-  --pagination-link-bg-pressed: var(--default-hover);
+  --pagination-link-bg-hover: --theme(--color-default-hover);
+  --pagination-link-bg-pressed: --theme(--color-default-hover);
   --pagination-link-fg: var(--default-foreground);
 
   background-color: var(--pagination-link-bg);
@@ -94,8 +94,8 @@
   /* Active page - tertiary button style */
   &[data-active="true"] {
     --pagination-link-bg: var(--default);
-    --pagination-link-bg-hover: var(--default-hover);
-    --pagination-link-bg-pressed: var(--default-hover);
+    --pagination-link-bg-hover: --theme(--color-default-hover);
+    --pagination-link-bg-pressed: --theme(--color-default-hover);
   }
 }
 

@@ -1,13 +1,14 @@
 /* -------------------------------------------------------------------------------------------------
  * HoldFan Component Styles
- * Block: hold-fan (a point the actions stand around); elements: __trigger, __layer > __backdrop, __dot, __word, __item > __item-label
+ * Block: hold-fan (a point the actions stand around); elements: __trigger | __area, __button, __layer > __backdrop, __dot, __word, __item > __item-label
  * State: layer [data-waiting], [data-open], [data-marking]; item [data-marked], [data-picked]
  * `@rivetjs/cdk/hold-menu` writes `translate` on the dot and the items, and the place of the word.
  * -----------------------------------------------------------------------------------------------*/
 
 /* A long touch would select text or open the preview of the system. */
-.hold-fan__trigger {
-  @apply relative block cursor-pointer text-start outline-none select-none no-highlight;
+.hold-fan__trigger,
+.hold-fan__area {
+  @apply relative block text-start outline-none select-none no-highlight;
 
   touch-action: manipulation;
   -webkit-touch-callout: none;
@@ -18,6 +19,41 @@
 
   & :is(img, a) {
     -webkit-user-drag: none;
+  }
+}
+
+.hold-fan__trigger {
+  @apply cursor-pointer;
+}
+
+/* The visible way to the actions. */
+.hold-fan__button {
+  @apply grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted outline-none select-none no-highlight pointer-coarse:size-11;
+
+  transition: background-color var(--motion-state-duration) var(--motion-state-ease);
+
+  @apply motion-reduce:transition-none;
+
+  & svg {
+    @apply size-4 pointer-coarse:size-5;
+  }
+
+  &[aria-expanded="true"] {
+    @apply bg-default;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @apply bg-default;
+    }
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+
+  &:disabled {
+    @apply status-disabled;
   }
 }
 
@@ -128,7 +164,7 @@
     @apply status-focused;
   }
 
-  &:disabled {
+  &:is(:disabled, [aria-disabled="true"]) {
     filter: opacity(0.5);
   }
 }

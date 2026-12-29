@@ -1,21 +1,16 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no resizable panels). API = shadcn/ui Resizable
-// (`apps/v4/registry/new-york-v4/ui/resizable.tsx`, MIT, © shadcn): `ResizablePanelGroup` / `ResizablePanel` /
-// `ResizableHandle withHandle`; behaviour = react-resizable-panels 4.14.3 (MIT, © Brian Vaughn) through
-// `@rivetjs/cdk/resizable`; look = HeroUI separator line, accent on hover / drag, focus ring, surface grip (Rivet-authored
-// `styles/components/resizable.css`).
-// Rivet:
-// - Every part is the cdk part with its `resizable*` slot class + `data-slot` (shadcn names); props pass through
-//   (`orientation`, `defaultLayout`, `onLayoutChange(d)`, `groupRef`, `defaultSize` / `minSize` / `maxSize`, `collapsible`,
-//   `collapsedSize`, `panelRef`, `disabled`, …).
-// - Handle `type` (`line` / `drag` / `pill` / `handle`), `variant` (`primary` / `secondary` / `tertiary` = separator
-//   tokens), `withIndicator` and the `ResizableIndicator` part (`pill` / `drag`): names from commercial UI kits' public Resizable
-//   docs, independent implementation (UI-PORT-C, TWEAKS TW-166). `withHandle` (shadcn) = the `drag` grip chip.
-// - Grip / drag dots = lucide `GripVertical` (horizontal group) / `GripHorizontal` (vertical group) via `@rivetjs/kit/icon`
-//   (shadcn rotates one `GripVertical`); the handle shows `col-resize` / `row-resize` before the engine boots.
-// - Panel `class` lands on the cdk panel's inner element (upstream), so `class="p-4"` pads the content.
-// - Read once at mount (`class` included), as the cdk parts read them.
-import { Group as GroupPrimitive, GroupContext, Panel as PanelPrimitive, Separator as SeparatorPrimitive } from "@rivetjs/cdk/resizable";
-import type { GroupProps as GroupPrimitiveProps, PanelProps as PanelPrimitiveProps, SeparatorProps as SeparatorPrimitiveProps } from "@rivetjs/cdk/resizable";
+// API of shadcn/ui Resizable (`apps/v4/registry/new-york-v4/ui/resizable.tsx`, MIT, © shadcn) on react-resizable-panels 4.14.3
+// (MIT, © Brian Vaughn) through `@rivetjs/cdk/resizable`.
+import {
+  Group as GroupPrimitive,
+  GroupContext,
+  Panel as PanelPrimitive,
+  Separator as SeparatorPrimitive,
+} from "@rivetjs/cdk/resizable";
+import type {
+  GroupProps as GroupPrimitiveProps,
+  PanelProps as PanelPrimitiveProps,
+  SeparatorProps as SeparatorPrimitiveProps,
+} from "@rivetjs/cdk/resizable";
 import { Icon } from "@rivetjs/kit/icon";
 import { useContext } from "@rivetjs/reactivity";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -23,61 +18,59 @@ import { GripHorizontal, GripVertical } from "lucide";
 
 import { resizableVariants } from "../../../styles/src/components/resizable/index.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * ResizablePanelGroup
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the group: which way its panels stand, their sizes and who hears about a new layout. */
 interface ResizablePanelGroupProps extends GroupPrimitiveProps {}
 
+/** The box around panels and the handles between them. A panel may hold another group. */
 const ResizablePanelGroup = (props: ResizablePanelGroupProps): JSX.Element => {
-  const cls = resizableVariants().group({ class: props.class as string | undefined });
-  return <GroupPrimitive data-slot="resizable-panel-group" {...props} class={cls} />;
+  const className = resizableVariants().group({ class: props.class as string | undefined });
+  return <GroupPrimitive data-slot="resizable-panel-group" {...props} class={className} />;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ResizablePanel
- * -----------------------------------------------------------------------------------------------*/
+/** Props of a panel: its size, how small and large it may get, and whether it folds. */
 interface ResizablePanelProps extends PanelPrimitiveProps {}
 
+/** One part of the group that can get larger and smaller. Its class goes to the element around the content. */
 const ResizablePanel = (props: ResizablePanelProps): JSX.Element => {
-  const cls = resizableVariants().panel({ class: props.class as string | undefined });
-  return <PanelPrimitive data-slot="resizable-panel" {...props} class={cls} />;
+  const className = resizableVariants().panel({ class: props.class as string | undefined });
+  return <PanelPrimitive data-slot="resizable-panel" {...props} class={className} />;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ResizableIndicator
- * -----------------------------------------------------------------------------------------------*/
+/** The dots that fit the group around: two columns between panels side by side, two rows between stacked ones. */
+const useGrip = (): typeof GripVertical =>
+  useContext(GroupContext)?.orientation === "vertical" ? GripHorizontal : GripVertical;
+
+/** Props of the mark that shows where to take hold. */
 interface ResizableIndicatorProps {
-  /** Affordance when no children are given: a rounded `pill` (default) or the `drag` dots. */
+  /** Mark when there are no children: a rounded `pill` or the `drag` dots. @default "pill" */
   type?: "pill" | "drag";
-  /** Custom content; replaces the default affordance. */
+  /** Content of yours in place of the mark. */
   children?: JSX.Element;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** The inner affordance of a handle (pill or drag dots); compose it inside `ResizableHandle` for full control. */
+/** The mark in a handle that shows where to take hold. Put it in a `ResizableHandle` to set it yourself. */
 const ResizableIndicator = (props: ResizableIndicatorProps): JSX.Element => {
   const type = props.type ?? "pill";
-  const cls = resizableVariants({ indicator: type }).indicator({ class: props.class });
-  const group = useContext(GroupContext);
-  const grip = group?.orientation === "vertical" ? GripHorizontal : GripVertical;
+  const className = resizableVariants({ indicator: type }).indicator({ class: props.class });
+  const grip = useGrip();
   const children = props.children;
   return (
-    <div class={cls} data-slot="resizable-indicator" data-type={type} aria-hidden="true">
+    <div class={className} data-slot="resizable-indicator" data-type={type} aria-hidden="true">
       {children ?? (type === "drag" ? <Icon icon={grip} /> : null)}
     </div>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ResizableHandle
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the handle: how its line looks and what marks it. */
 interface ResizableHandleProps extends SeparatorPrimitiveProps {
   /**
-   * Affordance: `line` (1px separator, default), `drag` (line + grip chip), `pill` (line + rounded pill) or `handle`
+   * Look of the handle: `line` (1px separator, default), `drag` (line + grip chip), `pill` (line + rounded pill) or `handle`
    * (a standalone pill, no line).
    */
   type?: "line" | "drag" | "pill" | "handle";
-  /** Line colour: the `separator` (default), `separator-secondary` or `separator-tertiary` token. */
+  /** Color of the line: the `separator` (default), `separator-secondary` or `separator-tertiary` token. */
   variant?: "primary" | "secondary" | "tertiary";
   /** Shows the drag dots inline on the line (`ResizableIndicator type="drag"`). */
   withIndicator?: boolean;
@@ -85,35 +78,36 @@ interface ResizableHandleProps extends SeparatorPrimitiveProps {
   withHandle?: boolean;
 }
 
+/** Picks the mark on the line of a handle. The `drag` look has a chip of its own instead. */
+const markOf = (type: ResizableHandleProps["type"], withIndicator = false): "pill" | "drag" | undefined => {
+  if (type === "pill" || type === "handle") return "pill";
+  return withIndicator ? "drag" : undefined;
+};
+
+/** The line between two panels that people drag, or move with the arrow keys. */
 const ResizableHandle = (props: ResizableHandleProps): JSX.Element => {
-  const type = props.type ?? (props.withHandle ? "drag" : "line");
-  const slots = resizableVariants({ type, variant: props.variant ?? "primary" });
-  const cls = slots.handle({ class: props.class as string | undefined });
-  const withIndicator = props.withIndicator;
-  const group = useContext(GroupContext);
-  const grip = group?.orientation === "vertical" ? GripHorizontal : GripVertical;
+  const { type: givenType, variant, withHandle, withIndicator, ...rest } = props;
+  const type = givenType ?? (withHandle ? "drag" : "line");
+  const slots = resizableVariants({ type, variant: variant ?? "primary" });
+  const className = slots.handle({ class: props.class as string | undefined });
   const gripClass = slots.handleGrip();
+  const grip = useGrip();
+  const mark = markOf(type, withIndicator);
   const children = props.children;
-  const { withHandle: _withHandle, withIndicator: _withIndicator, type: _type, variant: _variant, ...rest } = props;
   return (
-    <SeparatorPrimitive data-slot="resizable-handle" data-type={type} {...rest} class={cls}>
+    <SeparatorPrimitive data-slot="resizable-handle" data-type={type} {...rest} class={className}>
       {children ??
         (type === "drag" ? (
           <div class={gripClass} data-slot="resizable-handle-grip">
             <Icon icon={grip} />
           </div>
-        ) : type === "pill" || type === "handle" ? (
-          <ResizableIndicator type="pill" />
-        ) : withIndicator ? (
-          <ResizableIndicator type="drag" />
-        ) : null)}
+        ) : (
+          mark && <ResizableIndicator type={mark} />
+        ))}
     </SeparatorPrimitive>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { ResizableHandle, ResizableIndicator, ResizablePanel, ResizablePanelGroup };
 
 export type { ResizableHandleProps, ResizableIndicatorProps, ResizablePanelGroupProps, ResizablePanelProps };

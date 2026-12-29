@@ -1,7 +1,10 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): right-click / long-press menu; feature set inspired by commercial UI kits' public
-// Context Menu docs, independent implementation (see `context-menu.tsx`). Item / ItemIndicator / Section / SubmenuTrigger /
-// SubmenuIndicator are the Dropdown parts.
-import { DropdownItem, DropdownItemIndicator, DropdownSection, DropdownSubmenuIndicator, DropdownSubmenuTrigger } from "../dropdown/dropdown.tsx";
+import {
+  DropdownItem,
+  DropdownItemIndicator,
+  DropdownSection,
+  DropdownSubmenuIndicator,
+  DropdownSubmenuTrigger,
+} from "../dropdown/dropdown.tsx";
 import type {
   DropdownItemIndicatorProps,
   DropdownItemProps,
@@ -9,7 +12,13 @@ import type {
   DropdownSubmenuIndicatorProps,
   DropdownSubmenuTriggerProps,
 } from "../dropdown/dropdown.tsx";
-import { ContextMenuMenu, ContextMenuPopover, ContextMenuRoot, ContextMenuSeparator, ContextMenuTrigger } from "./context-menu.tsx";
+import {
+  ContextMenuMenu,
+  ContextMenuPopover,
+  ContextMenuRoot,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "./context-menu.tsx";
 import type {
   ContextMenuMenuProps,
   ContextMenuPopoverProps,
@@ -18,9 +27,7 @@ import type {
   ContextMenuTriggerProps,
 } from "./context-menu.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A menu of actions or choices that opens at the pointer on a right click or a long press. */
 export const ContextMenu = Object.assign(ContextMenuRoot, {
   Root: ContextMenuRoot,
   Trigger: ContextMenuTrigger,
@@ -34,6 +41,7 @@ export const ContextMenu = Object.assign(ContextMenuRoot, {
   Separator: ContextMenuSeparator,
 });
 
+/** The props of all parts by name, such as `ContextMenu["ItemProps"]`. */
 export type ContextMenu = {
   Props: ContextMenuRootProps;
   RootProps: ContextMenuRootProps;
@@ -48,10 +56,13 @@ export type ContextMenu = {
   SeparatorProps: ContextMenuSeparatorProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { ContextMenuRoot, ContextMenuTrigger, ContextMenuPopover, ContextMenuMenu, ContextMenuSeparator } from "./context-menu.tsx";
+export {
+  ContextMenuRoot,
+  ContextMenuTrigger,
+  ContextMenuPopover,
+  ContextMenuMenu,
+  ContextMenuSeparator,
+} from "./context-menu.tsx";
 export type {
   ContextMenuRootProps,
   ContextMenuRootProps as ContextMenuProps,
@@ -61,9 +72,6 @@ export type {
   ContextMenuSeparatorProps,
 } from "./context-menu.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { contextMenuVariants } from "../../../styles/src/components/context-menu/index.ts";
 
 export type { ContextMenuVariants } from "../../../styles/src/components/context-menu/index.ts";

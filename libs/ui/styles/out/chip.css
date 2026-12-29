@@ -150,7 +150,16 @@
   }
 
   .chip--default.chip--soft {
-    --chip-bg: var(--default-soft);
+    --chip-bg: var(--default-soft, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .chip--default.chip--soft {
+      --chip-bg: var(--default-soft, color-mix(in oklab, var(--default) 50%, transparent));
+    }
+  }
+
+  .chip--default.chip--soft {
     --chip-fg: var(--default-soft-foreground);
   }
 }

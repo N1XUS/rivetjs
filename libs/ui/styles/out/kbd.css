@@ -31,6 +31,12 @@
     color: var(--muted);
   }
 
+  @supports (color: color-mix(in lab, red, red)) {
+    .kbd {
+      color: color-mix(in oklab, var(--muted), var(--default-foreground) var(--default-muted-step, 0%));
+    }
+  }
+
   :where(.kbd:where(:dir(rtl), [dir="rtl"], [dir="rtl"] :not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)) > :not(:last-child)) {
     --tw-space-x-reverse: 1;
   }

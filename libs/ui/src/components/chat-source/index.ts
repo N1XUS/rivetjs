@@ -1,33 +1,18 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): citation pills + grouped source lists; feature set inspired by commercial UI kits'
-//  public ChatSource docs, independent implementation (see `chat-source.tsx`).
-import {
-  ChatSourceIcon,
-  ChatSourcePreview,
-  ChatSourceRoot,
-  ChatSourcesContent,
-  ChatSourcesFavicons,
-  ChatSourcesList,
-  ChatSourcesRoot,
-  ChatSourcesTrigger,
-  ChatSourceTitle,
-  ChatSourceTrigger,
-} from "./chat-source.tsx";
+import { ChatSourcesFavicons, ChatSourcesList } from "./list.tsx";
+import type { ChatSourcesFaviconsProps, ChatSourcesListProps } from "./list.tsx";
+import { ChatSourceIcon, ChatSourcePreview, ChatSourceTitle, ChatSourceTrigger } from "./pill.tsx";
 import type {
   ChatSourceIconProps,
   ChatSourcePreviewProps,
-  ChatSourceRootProps,
-  ChatSourcesContentProps,
-  ChatSourcesFaviconsProps,
-  ChatSourcesListProps,
-  ChatSourcesRootProps,
-  ChatSourcesTriggerProps,
   ChatSourceTitleProps,
   ChatSourceTriggerProps,
-} from "./chat-source.tsx";
+} from "./pill.tsx";
+import { ChatSourceRoot } from "./source.tsx";
+import type { ChatSourceRootProps } from "./source.tsx";
+import { ChatSourcesContent, ChatSourcesRoot, ChatSourcesTrigger } from "./sources.tsx";
+import type { ChatSourcesContentProps, ChatSourcesRootProps, ChatSourcesTriggerProps } from "./sources.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Components
- * -----------------------------------------------------------------------------------------------*/
+/** A pill for one source of an answer, with a small card about it. */
 export const ChatSource = Object.assign(ChatSourceRoot, {
   Root: ChatSourceRoot,
   Trigger: ChatSourceTrigger,
@@ -36,6 +21,7 @@ export const ChatSource = Object.assign(ChatSourceRoot, {
   Preview: ChatSourcePreview,
 });
 
+/** The props of the parts of one source by name. */
 export type ChatSource = {
   Props: ChatSourceRootProps;
   RootProps: ChatSourceRootProps;
@@ -45,6 +31,7 @@ export type ChatSource = {
   PreviewProps: ChatSourcePreviewProps;
 };
 
+/** All sources of an answer behind one line. */
 export const ChatSources = Object.assign(ChatSourcesRoot, {
   Root: ChatSourcesRoot,
   Trigger: ChatSourcesTrigger,
@@ -53,6 +40,7 @@ export const ChatSources = Object.assign(ChatSourcesRoot, {
   Favicons: ChatSourcesFavicons,
 });
 
+/** The props of the parts of a list of sources by name. */
 export type ChatSources = {
   Props: ChatSourcesRootProps;
   RootProps: ChatSourcesRootProps;
@@ -62,40 +50,13 @@ export type ChatSources = {
   FaviconsProps: ChatSourcesFaviconsProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Components
- * -----------------------------------------------------------------------------------------------*/
-export {
-  ChatSourceRoot,
-  ChatSourceTrigger,
-  ChatSourceIcon,
-  ChatSourceTitle,
-  ChatSourcePreview,
-  ChatSourcesRoot,
-  ChatSourcesTrigger,
-  ChatSourcesContent,
-  ChatSourcesList,
-  ChatSourcesFavicons,
-} from "./chat-source.tsx";
-export type {
-  ChatSourceType,
-  ChatSourceRootProps,
-  ChatSourceRootProps as ChatSourceProps,
-  ChatSourceTriggerProps,
-  ChatSourceIconProps,
-  ChatSourceTitleProps,
-  ChatSourcePreviewProps,
-  ChatSourcesRootProps,
-  ChatSourcesRootProps as ChatSourcesProps,
-  ChatSourcesTriggerProps,
-  ChatSourcesContentProps,
-  ChatSourcesListProps,
-  ChatSourcesFaviconsProps,
-} from "./chat-source.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { chatSourceVariants } from "../../../styles/src/components/chat-source/index.ts";
-
 export type { ChatSourceVariants } from "../../../styles/src/components/chat-source/index.ts";
+export type { ChatSourceData, ChatSourceType } from "./context.ts";
+export type { ChatSourcesLabels } from "./labels.ts";
+export * from "./list.tsx";
+export * from "./pill.tsx";
+export * from "./source.tsx";
+export type { ChatSourceRootProps as ChatSourceProps } from "./source.tsx";
+export * from "./sources.tsx";
+export type { ChatSourcesRootProps as ChatSourcesProps } from "./sources.tsx";

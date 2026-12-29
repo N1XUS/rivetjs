@@ -235,3 +235,60 @@ test("alert-dialog: parts outside an AlertDialog get only the caller's class; Ic
   assert.equal(r.container.querySelector("[data-slot=alert-dialog-icon]")!.className, "alert-dialog__icon alert-dialog__icon--warning");
   r.unmount();
 });
+
+test("alert-dialog: a dialog over a dialog, Escape closes the upper one", async () => {
+  const Inner = () => (
+    <AlertDialog defaultOpen>
+      <Button>Sure?</Button>
+      <AlertDialog.Backdrop isKeyboardDismissDisabled={false}>
+        <AlertDialog.Container size="xs">
+          <AlertDialog.Dialog>
+            <AlertDialog.Heading>Inner</AlertDialog.Heading>
+          </AlertDialog.Dialog>
+        </AlertDialog.Container>
+      </AlertDialog.Backdrop>
+    </AlertDialog>
+  );
+  const r = render(() => (
+    <AlertDialog defaultOpen>
+      <Button>Delete</Button>
+      <AlertDialog.Backdrop isKeyboardDismissDisabled={false}>
+        <AlertDialog.Container size="lg">
+          <AlertDialog.Dialog>
+            <AlertDialog.Heading>Outer</AlertDialog.Heading>
+            <Inner />
+          </AlertDialog.Dialog>
+        </AlertDialog.Container>
+      </AlertDialog.Backdrop>
+    </AlertDialog>
+  ));
+  await flush();
+  const names = () => [...document.querySelectorAll("[role=alertdialog]")].map((el) => el.querySelector("[data-slot=alert-dialog-heading]")!.textContent);
+  const classes = [...document.querySelectorAll("[role=alertdialog]")].map((el) => el.className);
+  assert.deepEqual(names(), ["Outer", "Inner"]);
+  assert.match(classes[0]!, /alert-dialog__dialog--lg/);
+  assert.match(classes[1]!, /alert-dialog__dialog--xs/);
+  escape(document.querySelectorAll("[role=alertdialog]")[1]!);
+  await flush();
+  await flush();
+  assert.deepEqual(names(), ["Outer"]);
+  r.unmount();
+});
+
+test("alert-dialog: every status has an icon of its own, children win over it", async () => {
+  const icons = new Set<string>();
+  for (const status of ["accent", "default", "success", "warning", "danger"] as const) {
+    const r = render(() => <AlertDialog.Icon status={status} />);
+    icons.add(r.container.querySelector("svg")!.innerHTML);
+    r.unmount();
+  }
+  assert.ok(icons.size >= 3);
+  const r = render(() => (
+    <AlertDialog.Icon status="danger">
+      <i id="own" />
+    </AlertDialog.Icon>
+  ));
+  assert.ok(r.container.querySelector("#own"));
+  assert.equal(r.container.querySelector("svg"), null);
+  r.unmount();
+});

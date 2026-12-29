@@ -198,8 +198,6 @@ function exclusive(a: string, b: string): boolean {
 const DISJOINT: Record<string, string> = {
   ".select__popover|cell-select,inline-select":
     "each compound selector names its own component class (`.select__popover.cell-select__popover` / `.inline-select__popover`, CDK-PINS 77cc0729): one popover never carries both",
-  ".checkbox__control|checkbox,data-grid":
-    "data-grid's unchecked fill excludes `[aria-checked=true]` and (`:where`) the pressed indeterminate box: checkbox.css's checked-invalid / pressed-indeterminate fills never meet it (TW-117)",
   ".label|checkbox-button-group,list-box-item": "a list box item never sits in a checkbox button group",
   ".label|checkbox-button-group,menu-item": "a menu item never sits in a checkbox button group",
   ".label|list-box-item,radio-button-group": "a list box item never sits in a radio button group",
@@ -219,9 +217,15 @@ const DISJOINT: Record<string, string> = {
   ".description|radio,tag-group": "a tag group's description is its own child, never a radio's",
   ".button|audio-player,button-group": "a player's buttons never sit in a ButtonGroup",
   ".button|audio-player,input-group": "a player's buttons never sit in an InputGroup",
+  ".button|approval-card,audio-player": "the Undo of an approval is a child of its header, never of a player",
+  ".button|approval-card,speech-input": "the Undo of an approval is a child of its header, never of a speech input",
+  ".button|answer-versions,approval-card": "the Undo of an approval is a child of its header, never of the line under an answer",
+  ".button|approval-card,artifact-card": "the Undo of an approval is a child of its header, never the button over a card",
+  ".button|approval-card,code-block": "the Undo of an approval is a child of its header, never the copy button of a code block",
+  ".button|artifact-card,button-group": "the button over a card is a child of the card, never of a ButtonGroup",
+  ".button|artifact-card,input-group": "the button over a card is a child of the card, never of an InputGroup",
+  ".popover__dialog|context-meter,model-picker": "each has its own popover",
   ".spinner|button,toast": "a toast indicator never sits in a Button",
-  ".separator|dropdown,sidebar": "a sidebar separator never sits in a dropdown menu",
-  ".separator|menu,sidebar": "a sidebar separator never sits in a menu",
   ".menu-item|dropdown,menu-item": "dropdown's start padding skips items with an indicator (`:where(:not(:has(.menu-item__indicator)))`, TW-120)",
 };
 
@@ -232,17 +236,33 @@ const COMPOSED: Record<string, string> = {
   ".agent-plan__indicator": ".disclosure__indicator",
   ".agent-plan__progress": ".progress-bar",
   ".alert-dialog__close-trigger": ".close-button",
+  ".answer-versions__again": ".button",
+  ".answer-versions__step": ".button",
+  ".artifact-card__close": ".close-button",
+  ".artifact-card__open": ".button",
   ".audio-player__play-button": ".button",
   ".audio-player__retry-button": ".button",
   ".audio-player__speed-button": ".button",
   ".audio-player__volume-button": ".button",
   ".audio-player__waveform": ".waveform",
   ".chat-attachment__remove": ".close-button",
+  ".chat-source__preview": ".tooltip",
+  ".chat-sources__content": ".disclosure__content",
+  ".chat-sources__indicator": ".disclosure__indicator",
+  ".chat-sources__trigger": ".disclosure__trigger",
+  ".chat-tool-group__trigger": ".disclosure__trigger",
+  ".chat-tool__code": ".code-block",
+  ".code-block__copy-button": ".button",
+  ".checkpoint__action": ".button",
+  ".context-meter__row": ".disclosure__trigger",
+  ".delivery-picker__segment": ".segment",
+  ".delivery-picker__way": ".segment__item",
   ".drawer__close-trigger": ".close-button",
   ".mic-selector__bars": ".waveform",
   ".mic-selector__mute-button": ".button",
   ".mic-selector__trigger": ".button",
   ".modal__close-trigger": ".close-button",
+  ".run-notice__action": ".button",
   ".search-field__clear-button": ".close-button",
   ".sheet__close-trigger": ".close-button",
   ".speech-input__cancel-button": ".button",
@@ -250,7 +270,11 @@ const COMPOSED: Record<string, string> = {
   ".speech-input__retry-button": ".button",
   ".speech-input__trigger": ".button",
   ".speech-input__waveform": ".waveform",
+  ".subagents__header": ".disclosure__trigger",
+  ".subagents__indicator": ".disclosure__indicator",
   ".tag__remove-button": ".close-button",
+  ".terminal__header": ".disclosure__trigger",
+  ".terminal__indicator": ".disclosure__indicator",
   ".toast__close-button": ".close-button",
 };
 
@@ -363,4 +387,47 @@ test("styles split: every class a component composes is styled where it renders 
     }
   }
   assert.deepEqual([...new Set(missing)], []);
+});
+
+/**
+ * Slots that override a rule of another component on the same element at the same specificity, found on the example pages
+ * (2026-12-28: a cut of EffortSlider turned the order round and its label got bold; the composer button of Kanban had
+ * been wrong for a while). The later file loads the earlier one first.
+ */
+const LOADS_FIRST: Record<string, string[]> = {
+  branches: ["button"],
+  breadcrumbs: ["link"],
+  carousel: ["button"],
+  "cell-color-picker": ["color-picker"],
+  "chain-of-thought": ["disclosure", "run-mark"],
+  "chat-conversation": ["button"],
+  "chat-loader": ["skeleton"],
+  "chat-message-actions": ["button"],
+  "data-grid": ["checkbox"],
+  "diff-review": ["run-mark"],
+  "drop-zone": ["button"],
+  "effort-slider": ["label", "slider"],
+  kanban: ["button"],
+  lightbox: ["button"],
+  "prompt-input": ["button"],
+  "rover-map": ["segment"],
+  "time-picker": ["time-field"],
+  "undo-bar": ["button"],
+};
+
+test("styles split: a component that overrides another one loads its sheet first", () => {
+  for (const [name, earlier] of Object.entries(LOADS_FIRST)) {
+    const list = imports(name);
+    for (const dep of earlier) assert.ok(list.includes(dep) && list.indexOf(dep) < list.indexOf(name), `${name}: ${dep}.css first`);
+  }
+});
+
+test("styles split: a sheet that is loaded first has its own earlier sheets before it", () => {
+  const missing: string[] = [];
+  const before = (name: string) => imports(name).slice(0, imports(name).indexOf(name));
+  for (const name of componentOrder())
+    before(name).forEach((dep, i, list) => {
+      for (const first of before(dep)) if (!list.slice(0, i).includes(first)) missing.push(`${name}: ${dep} needs ${first}`);
+    });
+  assert.deepEqual(missing, []);
 });

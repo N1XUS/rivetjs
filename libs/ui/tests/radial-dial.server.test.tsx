@@ -40,7 +40,8 @@ test("radial dial SSR: a native slider with name and value, the scale, the handl
   assert.match(html, /data-dial-small[^>]*>\.5</);
   assert.doesNotMatch(html, /data-active|data-held/);
   // The middle, and what is written under the number: the page's.
-  assert.equal(html.match(/data-dial-middle/g)?.length, 2);
+  // The touch area, the number, what stands below it.
+  assert.equal(html.match(/data-dial-middle/g)?.length, 3);
 });
 
 test("radial dial SSR: empty places in front, own formats, colour from the value, fine steps, disabled", async () => {

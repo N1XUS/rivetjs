@@ -1,9 +1,18 @@
-import { SwipeBackButton, SwipeBackLayer, SwipeBackPage, SwipeBackRoot, SwipeBackUnder } from "./swipe-back.tsx";
-import type { SwipeBackButtonProps, SwipeBackLayerProps, SwipeBackPageProps, SwipeBackRootProps } from "./swipe-back.tsx";
+import {
+  SwipeBackButton,
+  SwipeBackLayer,
+  SwipeBackPage,
+  SwipeBackRoot,
+  SwipeBackUnder,
+} from "./swipe-back.tsx";
+import type {
+  SwipeBackButtonProps,
+  SwipeBackLayerProps,
+  SwipeBackPageProps,
+  SwipeBackRootProps,
+} from "./swipe-back.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A page that is swiped aside to go back to the one below it. */
 export const SwipeBack = Object.assign(SwipeBackRoot, {
   Root: SwipeBackRoot,
   Under: SwipeBackUnder,
@@ -12,6 +21,7 @@ export const SwipeBack = Object.assign(SwipeBackRoot, {
   Layer: SwipeBackLayer,
 });
 
+/** The props of all parts by name, such as `SwipeBack["LayerProps"]`. */
 export type SwipeBack = {
   Props: SwipeBackRootProps;
   RootProps: SwipeBackRootProps;
@@ -21,15 +31,23 @@ export type SwipeBack = {
   LayerProps: SwipeBackLayerProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { SwipeBackRoot, SwipeBackUnder, SwipeBackPage, SwipeBackButton, SwipeBackLayer } from "./swipe-back.tsx";
-export type { SwipeBackRootProps, SwipeBackRootProps as SwipeBackProps, SwipeBackPageProps, SwipeBackButtonProps, SwipeBackLayerProps } from "./swipe-back.tsx";
+export {
+  SwipeBackRoot,
+  SwipeBackUnder,
+  SwipeBackPage,
+  SwipeBackButton,
+  SwipeBackLayer,
+  useSwipeBack,
+} from "./swipe-back.tsx";
+export type {
+  SwipeBackRootProps,
+  SwipeBackRootProps as SwipeBackProps,
+  SwipeBackPageProps,
+  SwipeBackButtonProps,
+  SwipeBackLayerProps,
+  SwipeBackState,
+} from "./swipe-back.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { swipeBackVariants } from "../../../styles/src/components/swipe-back/index.ts";
 
 export type { SwipeBackVariants } from "../../../styles/src/components/swipe-back/index.ts";

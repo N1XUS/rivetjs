@@ -1,11 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/close-button/close-button.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `className` → `class`; `react-aria-components/Button` → `@rivetjs/cdk/button`; `useMemo` → direct `closeButtonVariants({ variant })`
-//   (one string; no slots).
-// - Live props: `children` / `class` / `variant` are read lazily (`splitLive`); the composed class is a local (a plain value for cdk `Button`), so
-//   when `class` / `variant` is a live getter (`hasLiveProp`) the class goes in as a render-prop function (`renderClass`).
-// - Default content: upstream's inline `CloseIcon` svg → lucide `X` via `@rivetjs/kit/icon` (16px, `data-slot="close-button-icon"`).
-//   Visual diff (stroked lucide vs the filled glyph); `libs/ui/CLAUDE.md` Known diffs.
 import { Button as ButtonPrimitive, ButtonContext } from "@rivetjs/cdk/button";
 import { isHiddenPart } from "@rivetjs/cdk/collections/hidden";
 import { FocusableContext } from "@rivetjs/cdk/interactions/focus";
@@ -22,29 +15,30 @@ import { closeButtonVariants } from "../../../styles/src/components/close-button
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Close Button Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button: its icon, whether it can be used, and what happens on a press. */
 interface CloseButtonRootProps extends ButtonPrimitiveProps, CloseButtonVariants {}
 
-// Native path (ZERO JSLEAK, as `../button/button.tsx`): a CloseButton with no behaviour at a proven call site is
-// a native `<button>`; `close-button.css` twins every pressed / hovered / focus-visible state with `:active` / `:hover` / `:focus-visible`.
+// A mark for the build, which may draw a plain `<button>` here. What it promises: `../button/CLAUDE.md`.
 // @rivet-native CloseButtonRoot(children,class,variant,isDisabled,id)
-/** A context value that hands a button props or behaviour (a provider above). */
-const given = (value: unknown): boolean => value != null && (typeof value !== "object" || Object.keys(value).length > 0);
+/**
+ * Whether something around the button hands it props or behaviour, such as the trigger of a dialog or a
+ * tooltip.
+ */
+const given = (value: unknown): boolean =>
+  value != null && (typeof value !== "object" || Object.keys(value).length > 0);
 
 /**
- * The call site is proven (`$native: 1`: declared keys only, plain data values, no handler / spread / function child —
- * `libs/compiler/facts-native.ts` checks it, so no props re-scan here), the type is not `submit` / `reset`, and nothing
- * above gives the button props or behaviour: no cdk `ButtonContext` value (slots: DialogTrigger, Select, …), no
- * `PressResponder` (triggers), no `FocusableContext` (TooltipTrigger), not the collection build pass. Same answer on the
- * server and in the browser (an ancestor's adopt run renders this branch over the server's `<button>`: the cdk part, a
- * boundary without a server record, would replace the nodes).
+ * Whether the button has nothing to react to: the build proved that its props are plain data, it sends no
+ * form, and nothing around it adds behaviour. The server and the browser have to come to the same answer.
  */
 function inertButton(props: object): boolean {
-  const p = props as { $native?: unknown; type?: unknown };
-  // A submit / reset button belongs to its form: the cdk Form adopts on its press (constraint validation fires
-  // non-bubbling `invalid` events at the fields before any submit handler; a native press would leave them cold).
+  const p = props as {
+    /** `1` where the build proved that all props are plain data. */
+    $native?: unknown;
+    /** What the button is to a form. Only a plain one can do without code. */
+    type?: unknown;
+  };
+  // A submit or reset button belongs to its form, which wakes up with the press and then checks its fields.
   return (
     p.$native === 1 &&
     (p.type === undefined || p.type === "button") &&
@@ -56,7 +50,7 @@ function inertButton(props: object): boolean {
 }
 
 // @rivet-class-join inertAttrs(2)
-/** What the cdk part renders for static data props without behaviour (same attributes, same id sequence). */
+/** The attributes of the plain `<button>`: the same ones, with the same id, as the cdk button would write. */
 function inertAttrs(props: object, slot: string, cls: string): Record<string, unknown> {
   const p = props as Record<string, unknown>;
   const out: Record<string, unknown> = {};
@@ -65,18 +59,27 @@ function inertAttrs(props: object, slot: string, cls: string): Record<string, un
   out.type = p.type ?? "button";
   out.id = p.id ?? createId(); // the cdk Button's `aria.id ?? createId()`: same ids as the cdk path
   out.class = cls;
-  out["data-radius"] = p.radius;
+  // An own `data-radius` of the app wins, as it does on the cdk button.
+  if (!("data-radius" in p)) out["data-radius"] = p.radius;
   if (p.isDisabled) ((out.disabled = true), (out["data-disabled"] = "true"));
   return out;
 }
 
+/**
+ * The small button that closes what it stands in, such as an alert or a dialog. It shows a cross unless
+ * `children` say otherwise, and screen readers read "Close" unless `aria-label` does.
+ */
 const CloseButtonRoot = (props: CloseButtonRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "slot", "style", "variant"]);
-  const classOf = (): string | ((values: never) => string) => composeTwRenderProps(local.class as never, closeButtonVariants({ variant: local.variant }));
-  const cls = hasLiveProp(local, ["class", "variant"]) ? (values: unknown) => renderClass(classOf(), values) : classOf();
+  /** The class of the button, ours and the app's together. */
+  const classOf = (): string | ((values: never) => string) =>
+    composeTwRenderProps(local.class as never, closeButtonVariants({ variant: local.variant }));
+  const cls = hasLiveProp(local, ["class", "variant"])
+    ? (values: unknown) => renderClass(classOf(), values)
+    : classOf();
   if (inertButton(props)) {
     const attrs = inertAttrs(props, "close-button", cls as string);
-    // Two returns: a static default icon renders without a hole marker.
+    // Two returns: a fixed cross needs no marker in the page for a child that may change.
     if (local.children == null)
       return (
         <button aria-label="Close" {...attrs}>
@@ -91,15 +94,20 @@ const CloseButtonRoot = (props: CloseButtonRootProps): JSX.Element => {
   }
 
   return (
-    <ButtonPrimitive aria-label="Close" class={cls as never} data-slot="close-button" slot={local.slot} style={local.style} type="button" {...rest}>
+    <ButtonPrimitive
+      aria-label="Close"
+      class={cls as never}
+      data-slot="close-button"
+      slot={local.slot}
+      style={local.style}
+      type="button"
+      {...rest}
+    >
       {local.children ?? <Icon icon={X} size={16} data-slot="close-button-icon" />}
     </ButtonPrimitive>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { CloseButtonRoot };
 
 export type { CloseButtonRootProps };

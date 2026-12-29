@@ -19,6 +19,7 @@ export const audioPlayerVariants = tv({
     errorIcon: "audio-player__error-icon",
     errorText: "audio-player__error-text",
     errorTitle: "audio-player__error-title",
+    extra: "audio-player__extra",
     icon: "audio-player__icon",
     meta: "audio-player__meta",
     playButton: "audio-player__play-button",

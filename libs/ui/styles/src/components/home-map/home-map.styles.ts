@@ -13,6 +13,7 @@ export const homeMapVariants = tv({
     cap: "home-map__cap",
     floor: "home-map__floor",
     glass: "home-map__glass",
+    marker: "home-map__marker",
     part: "home-map__part",
     partName: "home-map__part-name",
     picture: "home-map__picture",

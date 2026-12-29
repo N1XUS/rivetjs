@@ -1,17 +1,3 @@
-// Rivet-authored (no HeroUI counterpart: HeroUI v3.2.6 TimeField has no popover). User request 2026-10-09: "time picker - maybe
-// add optional popover with carousel drums for time? looped". A ui TimeField whose trigger opens a popover of iOS-style wheel
-// drums (`@rivetjs/cdk/time-wheels`: looped hour / minute / second drums + AM / PM, house motion); the drums and the segments
-// edit the same value. Parts mirror DatePicker (Root / Trigger / TriggerIndicator / Popover) + `Wheels`.
-// - Root = ui `TimeFieldRoot` (+ `time-picker` class) whose children sit in a cdk `DialogTrigger` (`isOpen` / `defaultOpen` /
-//   `onOpenChange`): the Trigger (cdk Button) toggles it, the Popover (cdk, on the div overlay layer, role=dialog) is
-//   positioned at the field the trigger stands in (no field: at the trigger), focus returns to the trigger on close (cdk Overlay focus scope).
-// - Popover children: a render function (`{() => <TimePicker.Wheels />}`) so nothing renders (or loads) before it opens;
-//   no children = the default Wheels.
-// - Trigger disabled with the field (`isDisabled` / `isReadOnly` of the TimeField state).
-// - `TimePickerContext` = plain data `{ inPicker: true }` (resumable token `rv-ui-time-picker`, default `{}`): Trigger /
-//   TriggerIndicator / Popover outside a TimePicker get only the caller's `class` (DatePicker convention). Wheels always
-//   carry their slot classes (no HeroUI look otherwise).
-// - TriggerIndicator default icon: lucide `Clock` (1em).
 import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
 import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@rivetjs/cdk/button";
 import { TimeFieldStateContext } from "@rivetjs/cdk/date-field";
@@ -20,7 +6,7 @@ import { DialogTrigger } from "@rivetjs/cdk/dialog";
 import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
 import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
 import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
-import { ownerOf } from "@rivetjs/cdk/state/date-field";
+import { ownerDisabled, ownerOf, ownerReadOnly } from "@rivetjs/cdk/state/date-field";
 import type { TimeValue } from "@rivetjs/cdk/state/time-field";
 import { TimeWheels } from "@rivetjs/cdk/time-wheels";
 import type { TimeWheelsProps } from "@rivetjs/cdk/time-wheels";
@@ -43,42 +29,61 @@ import { TimeFieldRoot } from "../time-field/time-field.tsx";
 import type { TimeFieldRootProps } from "../time-field/time-field.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * TimePicker Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the root shares with the parts inside. Empty for parts that stand outside of a `TimePicker`. */
 type TimePickerContext = {
-  /** Set by `TimePicker`. */
+  /** Set inside of a `TimePicker`: parts outside of one take only the classes of the app. */
   inPicker?: boolean;
 };
 
+/** Connects the root with the button and the panel inside. */
 const TimePickerContext = createContext<TimePickerContext>({});
 
+/** The functions that give the class of each part. */
 type TimePickerSlots = ReturnType<typeof timePickerVariants>;
+/** The classes of all parts, made once for the first picker of the page. */
 let SLOTS: TimePickerSlots | undefined;
+/** The classes of all parts, for the root and for wheels, which look the same outside of a picker. */
 const allSlots = (): TimePickerSlots => (SLOTS ??= timePickerVariants());
-/** Slots inside a `TimePicker`, `undefined` outside. */
-const slotsOf = (context: TimePickerContext): TimePickerSlots | undefined => (context.inPicker ? allSlots() : undefined);
+/** Gives a part its classes, or `undefined` when it stands outside of a `TimePicker`. */
+const slotsOf = (context: TimePickerContext): TimePickerSlots | undefined =>
+  context.inPicker ? allSlots() : undefined;
 
+/** What every `TimePicker` shares, the same for all because it has no choices. */
 const ROOT_CONTEXT: TimePickerContext = { inPicker: true };
 const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
 
-/* -------------------------------------------------------------------------------------------------
- * TimePicker Root
- * -----------------------------------------------------------------------------------------------*/
-interface TimePickerRootProps<T extends TimeValue = TimeValue> extends TimeFieldRootProps<T>, TimePickerVariants {
-  /** Whether the popover is open (controlled): a plain value, a two-way Signal, or a read-only accessor. */
+/** Props of the whole picker: which time is chosen, which can be, and whether the wheels are open. */
+interface TimePickerRootProps<T extends TimeValue = TimeValue>
+  extends TimeFieldRootProps<T>, TimePickerVariants {
+  /**
+   * Whether the wheels are open: a value with `onOpenChange`, a two-way signal, or a function that is only
+   * read.
+   */
   isOpen?: boolean | Signal<boolean> | (() => boolean);
-  /** Whether the popover is open by default (uncontrolled). */
+  /** Whether the wheels are open at first, when the picker keeps that itself. @default false */
   defaultOpen?: boolean;
-  /** Called when the popover opens or closes. */
+  /** Called when the wheels open or close, by the button, by Escape or by a press outside. */
   onOpenChange?: (isOpen: boolean) => void;
 }
 
+/**
+ * The whole picker. It keeps the time for the field and the wheels, and knows whether the wheels are open.
+ */
 function TimePickerRoot<T extends TimeValue = TimeValue>(props: TimePickerRootProps<T>): JSX.Element {
-  const [local, rest] = splitLive(props as TimePickerRootProps, ["children", "class", "isOpen", "defaultOpen", "onOpenChange"]);
+  const [local, rest] = splitLive(props as TimePickerRootProps, [
+    "children",
+    "class",
+    "isOpen",
+    "defaultOpen",
+    "onOpenChange",
+  ]);
   const base = allSlots().base();
+  /** The class of the picker, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, base);
-  const cls = hasLiveProp(local, ["class"]) ? (values: DateFieldRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: DateFieldRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  /** The picker with its parts, made inside the provider because JSX makes its elements at once. */
   const content = () => (
     <TimeFieldRoot data-slot="time-picker" {...(rest as object)} class={cls as never}>
       <DialogTrigger isOpen={local.isOpen} defaultOpen={local.defaultOpen} onOpenChange={local.onOpenChange}>
@@ -94,26 +99,32 @@ function TimePickerRoot<T extends TimeValue = TimeValue>(props: TimePickerRootPr
   );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * TimePicker Trigger
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button that opens the wheels. Give it an `aria-label` when it holds only an icon. */
 interface TimePickerTriggerProps extends ButtonPrimitiveProps {}
 
+/**
+ * The button in the field that opens the wheels, as a rule in the `Suffix`. It is off while the field is
+ * disabled or read-only.
+ */
 const TimePickerTrigger = (props: TimePickerTriggerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "isDisabled"]);
   const context = useContext(TimePickerContext);
   const state = useContext(TimeFieldStateContext);
   const owner = state ? ownerOf(state) : undefined;
-  const fieldDisabled = !!owner && (owner.isDisabled || owner.isReadOnly);
+  /** Whether the field cannot be changed now. */
+  const isFieldOff = (): boolean => !!owner && (ownerDisabled(owner) || ownerReadOnly(owner));
   const trigger = slotsOf(context)?.trigger();
+  /** The class of the button, ours and the app's together. */
   const classOf = () => composeTwRenderProps(local.class as never, trigger);
-  const cls = hasLiveProp(local, ["class"]) ? (values: ButtonRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
+    : classOf();
 
   return (
     <ButtonPrimitive
       data-slot="time-picker-trigger"
       {...(rest as object)}
-      isDisabled={fieldDisabled || (local.isDisabled as boolean | undefined)}
+      isDisabled={isFieldOff() || (local.isDisabled as boolean | undefined)}
       class={cls as never}
     >
       {local.children as Content}
@@ -121,17 +132,21 @@ const TimePickerTrigger = (props: TimePickerTriggerProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * TimePicker Trigger Indicator
- * -----------------------------------------------------------------------------------------------*/
-interface TimePickerTriggerIndicatorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<E, undefined> {
+/** Props of the icon in the button, whatever element it is drawn as. */
+interface TimePickerTriggerIndicatorProps<
+  E extends keyof JSX.IntrinsicElements = "span",
+> extends DOMRenderProps<E, undefined> {
+  /** An icon of yours in place of the clock. @default a clock */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
-/** `TimePickerTriggerIndicator` props for the default element (`span`). */
-type TimePickerTriggerIndicatorSpanProps = TimePickerTriggerIndicatorProps & Omit<JSX.IntrinsicElements["span"], keyof TimePickerTriggerIndicatorProps>;
+/** Props of the icon that is drawn as a `span`, the default. */
+type TimePickerTriggerIndicatorSpanProps = TimePickerTriggerIndicatorProps &
+  Omit<JSX.IntrinsicElements["span"], keyof TimePickerTriggerIndicatorProps>;
 
+/** The icon in the button that opens the wheels. Screen readers skip it. */
 const TimePickerTriggerIndicator = <E extends keyof JSX.IntrinsicElements = "span">(
   props: TimePickerTriggerIndicatorProps<E> & JSX.IntrinsicElements[E],
 ): JSX.Element => {
@@ -150,12 +165,13 @@ const TimePickerTriggerIndicator = <E extends keyof JSX.IntrinsicElements = "spa
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * TimePicker Wheels
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the wheels: the steps of minutes and seconds, and how many rows are seen. */
 interface TimePickerWheelsProps extends TimeWheelsProps {}
 
-/** The drums (cdk `TimeWheels` with the HeroUI look); focuses the first drum when it mounts (`autoFocus`, default true). */
+/**
+ * The wheels for hour, minute, second, and AM or PM where the language has it. The first one takes the focus
+ * when they appear, unless `autoFocus` is `false`.
+ */
 const TimePickerWheels = (props: TimePickerWheelsProps): JSX.Element => {
   const slots = allSlots();
   const { class: cls, wheelClass, itemClass, autoFocus, ...rest } = props;
@@ -170,33 +186,40 @@ const TimePickerWheels = (props: TimePickerWheelsProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * TimePicker Popover
- * -----------------------------------------------------------------------------------------------*/
-/** The panel belongs to the whole field the button stands in, as in a date picker. */
+/**
+ * Where the panel opens: at the whole field the button stands in, as in a date picker, else at the button.
+ */
 const fieldRect = (button: Element): DOMRect | null => {
   const field = button.closest('[data-slot="date-input-group"]') ?? button;
   return field.getClientRects().length ? field.getBoundingClientRect() : null;
 };
 
+/** Props of the panel with the wheels, which opens at the field. */
 interface TimePickerPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
-  /** Popover content; a render function renders on open. @default the Wheels */
+  /** What stands in the panel. Give a function: it is made only when the panel opens. @default the wheels */
   children?: Content;
   /**
-   * The panel comes out of the field and goes back into it. `false`: a short fade, as styles alone can do it. Read once.
+   * The panel comes out of the field and goes back into it. `false`: a short fade, as styles alone can do it.
+   * Read once.
    * @default true
    */
   isAnimated?: boolean;
 }
 
+/** The panel with the wheels. It comes out of the field, below its end unless `placement` says otherwise. */
 const TimePickerPopover = (props: TimePickerPopoverProps): JSX.Element => {
   portalTheme();
   const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
   const context = useContext(TimePickerContext);
   const popover = slotsOf(context)?.popover();
-  const classOf = () => composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
+  /** The class of the panel, ours and the app's together. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
+    : classOf();
   const children = local.children ?? (() => <TimePickerWheels />);
+  /** The panel, made inside the provider: a `Card` or an `Accordion` in it knows it is on a surface. */
   const content = () => (
     <PopoverPrimitive
       shouldPush
@@ -218,9 +241,19 @@ const TimePickerPopover = (props: TimePickerPopoverProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
-export { TimePickerContext, TimePickerRoot, TimePickerTrigger, TimePickerTriggerIndicator, TimePickerPopover, TimePickerWheels };
+export {
+  TimePickerContext,
+  TimePickerRoot,
+  TimePickerTrigger,
+  TimePickerTriggerIndicator,
+  TimePickerPopover,
+  TimePickerWheels,
+};
 
-export type { TimePickerRootProps, TimePickerTriggerProps, TimePickerTriggerIndicatorProps, TimePickerPopoverProps, TimePickerWheelsProps };
+export type {
+  TimePickerRootProps,
+  TimePickerTriggerProps,
+  TimePickerTriggerIndicatorProps,
+  TimePickerPopoverProps,
+  TimePickerWheelsProps,
+};

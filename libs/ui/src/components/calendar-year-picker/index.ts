@@ -1,25 +1,20 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/calendar-year-picker/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`.
+import { CalendarYearPickerCell, CalendarYearPickerGridBody } from "./cell.tsx";
+import type { CalendarYearPickerCellProps, CalendarYearPickerGridBodyProps } from "./cell.tsx";
+import { CalendarYearPickerGrid } from "./grid.tsx";
+import type { CalendarYearPickerGridProps } from "./grid.tsx";
 import {
-  CalendarYearPickerCell,
-  CalendarYearPickerGrid,
-  CalendarYearPickerGridBody,
   CalendarYearPickerTrigger,
   CalendarYearPickerTriggerHeading,
   CalendarYearPickerTriggerIndicator,
-} from "./calendar-year-picker.tsx";
+} from "./trigger.tsx";
 import type {
-  CalendarYearPickerCellProps,
-  CalendarYearPickerGridBodyProps,
-  CalendarYearPickerGridProps,
   CalendarYearPickerTriggerHeadingProps,
   CalendarYearPickerTriggerIndicatorProps,
   CalendarYearPickerTriggerProps,
-} from "./calendar-year-picker.tsx";
+} from "./trigger.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The parts of the year picker by short names. `Calendar` and `RangeCalendar` have them too. */
 export const CalendarYearPicker = {
   Trigger: CalendarYearPickerTrigger,
   TriggerHeading: CalendarYearPickerTriggerHeading,
@@ -29,6 +24,7 @@ export const CalendarYearPicker = {
   Cell: CalendarYearPickerCell,
 };
 
+/** The props of all parts by name, such as `CalendarYearPicker["GridProps"]`. */
 export type CalendarYearPicker = {
   TriggerProps: CalendarYearPickerTriggerProps;
   TriggerHeadingProps: CalendarYearPickerTriggerHeadingProps;
@@ -38,39 +34,12 @@ export type CalendarYearPicker = {
   CellProps: CalendarYearPickerCellProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export {
-  CalendarYearPickerTrigger,
-  CalendarYearPickerTriggerHeading,
-  CalendarYearPickerTriggerIndicator,
-  CalendarYearPickerGrid,
-  CalendarYearPickerGridBody,
-  CalendarYearPickerCell,
-};
-
-export type {
-  CalendarYearPickerTriggerProps,
-  CalendarYearPickerTriggerHeadingProps,
-  CalendarYearPickerTriggerIndicatorProps,
-  CalendarYearPickerTriggerRenderProps,
-  CalendarYearPickerGridProps,
-  CalendarYearPickerGridBodyProps,
-  CalendarYearPickerCellProps,
-  CalendarYearPickerCellRenderProps,
-} from "./calendar-year-picker.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * YearPickerContext
- * -----------------------------------------------------------------------------------------------*/
-export { YearPickerContext, useYearPicker } from "./year-picker-context.ts";
-export type { YearPickerContextValue } from "./year-picker-context.ts";
-export { useCalendarOrRangeState } from "./use-calendar-state.ts";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { calendarYearPickerVariants } from "../../../styles/src/components/calendar-year-picker/index.ts";
-
 export type { CalendarYearPickerVariants } from "../../../styles/src/components/calendar-year-picker/index.ts";
+export * from "./cell.tsx";
+export type { CalendarYearPickerCellRenderProps } from "./grid-context.ts";
+export * from "./grid.tsx";
+export * from "./trigger.tsx";
+export { useCalendarOrRangeState } from "./use-calendar-state.ts";
+export { useYearPicker, YearPickerContext } from "./year-picker-context.ts";
+export type { YearPickerContextValue } from "./year-picker-context.ts";

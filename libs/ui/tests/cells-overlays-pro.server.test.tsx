@@ -21,7 +21,7 @@ test("cell switch SSR: parts, variant classes, default thumb", async () => {
   assert.match(html, /<label data-slot="switch-content"[^>]*class="switch__content cell-switch__trigger cell-switch__trigger--secondary"/);
   assert.match(html, /<input[^>]*checked[^>]*role="switch"/);
   assert.match(html, /<span class="cell-switch__label" data-slot="cell-switch-label">Wi-Fi<\/span>/);
-  assert.match(html, /class="[^"]*cell-switch__control cell-switch__control--secondary[^"]*" data-slot="switch-control"><span class="[^"]*switch__thumb/);
+  assert.match(html, /class="[^"]*cell-switch__control cell-switch__control--secondary[^"]*" data-slot="switch-control"[^>]*><span class="[^"]*switch__thumb/);
 });
 
 test("cell switch SSR: shorthand label + description, default variant", async () => {

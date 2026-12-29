@@ -18,6 +18,8 @@ export const ruleSentenceVariants = tv({
     plate: "rule-sentence__plate",
     run: "rule-sentence__run",
     runs: "rule-sentence__runs",
+    runText: "rule-sentence__run-text",
+    runWhen: "rule-sentence__run-when",
     slot: "rule-sentence__slot",
     stage: "rule-sentence__stage",
     status: "rule-sentence__status",

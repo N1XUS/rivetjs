@@ -1,22 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/button/button.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `className` → `class`; `react-aria-components/Button` → `@rivetjs/cdk/button` (`render` prop, accessor state props
-//   `isDisabled` / `isPending`, function `class` / `children` with accessor render props); `@heroui/styles` → vendored `styles/`.
-// - `ButtonGroupContext` / `BUTTON_GROUP_CHILD` come from `../button-group/button-group-context.ts` (no cdk `Group` import).
-//   Upstream reads the context only when `ButtonGroup` cloned the button with `BUTTON_GROUP_CHILD: true` (direct children);
-//   Rivet has no clone: every Button under a `ButtonGroup` reads it, `{ [BUTTON_GROUP_CHILD]: false }` opts out.
-//   A live group prop (getter context field) makes the class a render-prop function / `isDisabled` an accessor, as a live own prop.
-// - Upstream's `(renderProps) => typeof children === "function" ? children(renderProps) : children` wrapper is not needed: the cdk part
-//   resolves function / plain children itself.
-// - Live props: `fullWidth` / `isIconOnly` / `size` / `variant` / `class` / `isDisabled` are read lazily (`splitLive` = runtime `splitProps`).
-//   cdk `Button` keeps its own `class` / `isDisabled` live (P5), but the class here is composed from several props, so when
-//   one of them is a live getter (`hasLiveProp`) the class goes in as a render-prop function (re-run by the cdk part) and
-//   `isDisabled` as an accessor; static props keep the string / value path (no render-prop state signals in cdk).
-// - Rivet (T20): in a `<Form form>` (`@rivetjs/forms`) a `type="submit"` Button without `isPending` takes it from the store's
-//   `submitting` (`FormFieldsContext`, `../../utils/form-fields.ts`).
-// - No built-in pending spinner (as upstream): compose `<Spinner/>` in a render-prop child (`({ isPending }) => …`).
-// - Rivet additions: `variant="brand"` (logo gradient, `button.css`), `radius="concentric"` → `data-radius` (the padded
-//   parent's inner radius instead of the pill, identity spec R5; live like the other props).
 import { Button as ButtonPrimitive, ButtonContext } from "@rivetjs/cdk/button";
 import { isHiddenPart } from "@rivetjs/cdk/collections/hidden";
 import { FocusableContext } from "@rivetjs/cdk/interactions/focus";
@@ -34,71 +16,69 @@ import { hasLiveProp, splitLive } from "../../utils/live.tsx";
 
 import { BUTTON_GROUP_CHILD, ButtonGroupContext } from "../button-group/button-group-context.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Button Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button: how it looks, whether it can be used, and what happens on a press. */
 interface ButtonRootProps extends ButtonPrimitiveProps, ButtonVariants {
+  /**
+   * `false` keeps a button in a `ButtonGroup` out of what the group says about size, colour, width and being
+   * disabled.
+   */
   [BUTTON_GROUP_CHILD]?: boolean;
-  /** @internal The build's class for this call site (VCLS); never passed by hand. */
+  /**
+   * The class worked out by the build where all props of the look are constants. Never passed by hand.
+   * @internal
+   */
   $cls?: string;
-  /** `"concentric"`: the padded parent's inner radius (`--r-inner`) instead of the pill, e.g. a Button in a Card corner. */
+  /**
+   * For a button in the corner of something with padding, such as a card: its corners run parallel to that
+   * corner, in place of a pill.
+   */
   radius?: "concentric";
 }
 
-/** The compiler's static class prop (VCLS, below; file-local like the native helpers). */
+/** The name of the prop that brings the class from the build. */
 const CLASS_PROP = "$cls";
-/** Props that pick the classes; a live one makes the cdk `class` a render-prop function. */
+/** The props that change the class of the button. */
 const STYLE_PROPS = ["class", "fullWidth", "isIconOnly", "size", "variant"] as const;
-/** Group context fields that pick the classes (getters when the group's prop is live). */
+/** What a group around it says that changes the class of the button. */
 const GROUP_STYLE_PROPS = ["fullWidth", "size", "variant"] as const;
-const OWN_PROPS = ["children", ...STYLE_PROPS, "isDisabled", "radius", "slot", "style", BUTTON_GROUP_CHILD, CLASS_PROP] as const;
+/** The props that are read here. All others go on to the cdk button. */
+const OWN_PROPS = [
+  "children",
+  ...STYLE_PROPS,
+  "isDisabled",
+  "radius",
+  "slot",
+  "style",
+  BUTTON_GROUP_CHILD,
+  CLASS_PROP,
+] as const;
 
-/* -------------------------------------------------------------------------------------------------
- * Static class (VCLS, `libs/compiler/static-class.ts`). At a call site whose `fullWidth` / `isIconOnly` / `size` /
- * `variant` are constants (or absent) and that passes no `class`, the build evaluates `buttonVariants` of them and passes
- * the result as `$cls`: the root uses it instead of calling the resolver, so a page whose every Button is such a site
- * ships no variant table, and no resolver when no other shipped component uses `tv` (the browser build reads
- * `buttonVariants` lazily; by default only when every Button site of the build is proven). Under a `ButtonGroup` (its context may set size / variant / fullWidth) the root
- * calls the resolver: modules importing the context register it. Contract: `tests/static-class{,.server}.test.tsx`.
- * -----------------------------------------------------------------------------------------------*/
+// Three marks for the build, each a lighter button where a page allows it. What they promise: `CLAUDE.md`.
 // @rivet-class ButtonRoot(fullWidth,isIconOnly,size,variant) buttonVariants with(ButtonGroupContext)
 
-/* -------------------------------------------------------------------------------------------------
- * State-space path (ZERO JSLEAK, the STATESPACE mechanism: `docs/guides/resumability.md` "Native automata"). A Button
- * with no behaviour (no handler, no pending / render-prop state, no trigger / group / form context above) is a native
- * `<button>`: the browser owns press / hover / focus, and `button.css` derives every visual state from `:active` /
- * `@media (hover: hover) :hover` / `:focus-visible` / `:disabled` (the twins of `data-pressed` / `data-hovered` /
- * `data-focus-visible`). At a call site the build proved closed (`$native`, `libs/compiler/facts-native.ts`) the root
- * renders the same markup as the cdk part (same attributes and id sequence): no handler, no record, no JavaScript.
- * Server and browser take the same branch (an ancestor's adopt run renders it over the server nodes). Helpers are
- * file-local (a shared module became its own chunk: +1 request on Button pages, measured).
- * -----------------------------------------------------------------------------------------------*/
 // @rivet-native ButtonRoot(children,class,variant,size,fullWidth,isIconOnly,isDisabled,type,id,radius)
 
-/* -------------------------------------------------------------------------------------------------
- * Light twin (PRESS-LITE, `libs/compiler/native-lite.ts`, `./button-lite.tsx`). A call site with an `onPress` that
- * never reads its event, constant style props, no `class`, nothing above that a ButtonRoot reads (slots, press
- * responder, focusable, group, form, collection build) and nothing inside reading what it provides renders `ButtonLite`
- * instead (the build rewrites the tag on both targets): a native `<button onClick>`, live `isDisabled` → `disabled`, no
- * cdk press / hover / focus-visible / slots code on the page. Every other site keeps this component.
- * -----------------------------------------------------------------------------------------------*/
 // @rivet-native-lite ButtonRoot(children,variant,size,fullWidth,isIconOnly,id,radius,type=button,isDisabled*,onPress!) ButtonLite(./button-lite.tsx)
 
-/** A context value that hands a button props or behaviour (a provider above). */
-const given = (value: unknown): boolean => value != null && (typeof value !== "object" || Object.keys(value).length > 0);
+/**
+ * Whether something around the button hands it props or behaviour, such as the trigger of a dialog or a
+ * tooltip.
+ */
+const given = (value: unknown): boolean =>
+  value != null && (typeof value !== "object" || Object.keys(value).length > 0);
 
 /**
- * The call site is proven (`$native: 1`: declared keys only, plain data values, no handler / spread / function child —
- * `libs/compiler/facts-native.ts` checks it, so no props re-scan here), the type is not `submit` / `reset`, and nothing
- * above gives the button props or behaviour: no cdk `ButtonContext` value (slots: DialogTrigger, Select, …), no
- * `PressResponder` (triggers), no `FocusableContext` (TooltipTrigger), not the collection build pass. Same answer on the
- * server and in the browser (an ancestor's adopt run renders this branch over the server's `<button>`: the cdk part, a
- * boundary without a server record, would replace the nodes).
+ * Whether the button has nothing to react to: the build proved that its props are plain data, it sends no
+ * form, and nothing around it adds behaviour. The server and the browser have to come to the same answer.
  */
 function inertButton(props: object): boolean {
-  const p = props as { $native?: unknown; type?: unknown };
-  // A submit / reset button belongs to its form: the cdk Form adopts on its press (constraint validation fires
-  // non-bubbling `invalid` events at the fields before any submit handler; a native press would leave them cold).
+  const p = props as {
+    /** `1` where the build proved that all props are plain data. */
+    $native?: unknown;
+    /** What the button is to a form. Only a plain one can do without code. */
+    type?: unknown;
+  };
+  // A submit or reset button belongs to its form, which wakes up with the press and then checks its fields.
   return (
     p.$native === 1 &&
     (p.type === undefined || p.type === "button") &&
@@ -110,7 +90,7 @@ function inertButton(props: object): boolean {
 }
 
 // @rivet-class-join inertAttrs(2)
-/** What the cdk part renders for static data props without behaviour (same attributes, same id sequence). */
+/** The attributes of the plain `<button>`: the same ones, with the same id, as the cdk button would write. */
 function inertAttrs(props: object, slot: string, cls: string): Record<string, unknown> {
   const p = props as Record<string, unknown>;
   const out: Record<string, unknown> = {};
@@ -119,25 +99,39 @@ function inertAttrs(props: object, slot: string, cls: string): Record<string, un
   out.type = p.type ?? "button";
   out.id = p.id ?? createId(); // the cdk Button's `aria.id ?? createId()`: same ids as the cdk path
   out.class = cls;
-  // The cdk path spreads the caller's attributes after `data-radius={radius}`: an own `data-radius="concentric"` wins there.
+  // An own `data-radius` of the app wins, as it does on the cdk button.
   if (!("data-radius" in p)) out["data-radius"] = p.radius;
   if (p.isDisabled) ((out.disabled = true), (out["data-disabled"] = "true"));
   return out;
 }
 
+/**
+ * A button in the look of the library. In a `ButtonGroup` it takes from the group what it does not say
+ * itself, and in a `Form` with a store the submit button is pending while the form is sent.
+ */
 const ButtonRoot = (props: ButtonRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, OWN_PROPS);
-  // Upstream: `isButtonGroupChild` (set by the group's clone). Rivet: in a group unless opted out (header).
+  // Any button under a group counts as its own, also one that stands deeper inside.
   const shouldUseContext = local[BUTTON_GROUP_CHILD] !== false;
   const buttonGroupContext = shouldUseContext ? useContext(ButtonGroupContext) : undefined;
 
+  /** The size of the button: its own, else the one of the group around it. */
   const finalSize = () => local.size ?? (shouldUseContext ? buttonGroupContext?.size : undefined);
+  /** The colour of the button: its own, else the one of the group around it. */
   const finalVariant = () => local.variant ?? (shouldUseContext ? buttonGroupContext?.variant : undefined);
-  const finalIsDisabled = () => local.isDisabled ?? (shouldUseContext ? buttonGroupContext?.isDisabled : undefined);
-  const finalFullWidth = () => local.fullWidth ?? (shouldUseContext ? buttonGroupContext?.fullWidth : undefined);
+  /** Whether the button is disabled: by itself, else by the group around it. */
+  const finalIsDisabled = () =>
+    local.isDisabled ?? (shouldUseContext ? buttonGroupContext?.isDisabled : undefined);
+  /** Whether the button takes the whole width: by itself, else by the group around it. */
+  const finalFullWidth = () =>
+    local.fullWidth ?? (shouldUseContext ? buttonGroupContext?.fullWidth : undefined);
 
-  // `$cls`: the build's `buttonVariants` of this call's constant props (no group context can change them here).
-  const staticClass = typeof local[CLASS_PROP] === "string" && !(buttonGroupContext && Object.keys(buttonGroupContext).length) ? local[CLASS_PROP] : null;
+  // The build did not know of a group, which may ask for another class.
+  const staticClass =
+    typeof local[CLASS_PROP] === "string" && !(buttonGroupContext && Object.keys(buttonGroupContext).length)
+      ? local[CLASS_PROP]
+      : null;
+  /** Our class for the look of the button, without the one of the app. */
   const styles = () =>
     staticClass ??
     buttonVariants({
@@ -151,27 +145,32 @@ const ButtonRoot = (props: ButtonRootProps): JSX.Element => {
   const cls =
     liveGroup || hasLiveProp(props, STYLE_PROPS)
       ? (renderProps: ButtonRenderProps) => {
-          const c = composeTwRenderProps(local.class as never, styles()) as string | ((v: ButtonRenderProps) => string);
+          const c = composeTwRenderProps(local.class as never, styles()) as
+            string | ((v: ButtonRenderProps) => string);
           return typeof c === "function" ? c(renderProps) : c;
         }
       : composeTwRenderProps(local.class as never, styles());
-  // cdk Button's press handlers capture the accessor: the compiler registers a const arrow used as a value (resumable).
-  // A live getter may yield an accessor itself (`isDisabled={nav.isNextDisabled}`: a member read of a non-props object is
-  // a getter whose value is the function): called here, else the cdk read the function as truthy (always disabled).
+  /**
+   * Whether the button is disabled now. The prop may itself hold a function
+   * (`isDisabled={nav.isNextDisabled}`): not called, it would count as true.
+   */
   const liveIsDisabled = (): boolean | undefined => {
     const value = finalIsDisabled() as boolean | (() => boolean) | undefined;
     return typeof value === "function" ? value() : value;
   };
   const isDisabled =
-    hasLiveProp(props, ["isDisabled"]) || (buttonGroupContext !== undefined && hasLiveProp(buttonGroupContext, ["isDisabled"]))
+    hasLiveProp(props, ["isDisabled"]) ||
+    (buttonGroupContext !== undefined && hasLiveProp(buttonGroupContext, ["isDisabled"]))
       ? liveIsDisabled
       : finalIsDisabled();
 
-  // Inside a `<Form form>` (T20): a submit button without `isPending` is pending while the store's submit runs.
+  // The store of a form knows whether it is being sent, so its submit button needs no `isPending`.
   const fields = useContext(FormFieldsContext);
-  const pending = fields && rest.type === "submit" && rest.isPending === undefined ? { isPending: fields.submitting } : undefined;
-  // Native path: the compiler proved this call's props (`$native`: declared keys, plain data, no handler / spread /
-  // render function); no provider above adds behaviour (a trigger, a tooltip, a group, a form).
+  const pending =
+    fields && rest.type === "submit" && rest.isPending === undefined
+      ? { isPending: fields.submitting }
+      : undefined;
+  // Nothing to react to and nothing around that adds it: a plain `<button>` that ships no code.
   if (!fields && !(buttonGroupContext && Object.keys(buttonGroupContext).length) && inertButton(props))
     return <button {...inertAttrs(props, "button", cls as string)}>{local.children as never}</button>;
 
@@ -191,9 +190,6 @@ const ButtonRoot = (props: ButtonRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { ButtonRoot };
 
 export type { ButtonRootProps };

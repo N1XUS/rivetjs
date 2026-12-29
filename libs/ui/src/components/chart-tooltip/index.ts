@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): a composable tooltip card for chart data points; feature set inspired by
-// commercial UI kits' public Chart Tooltip docs, independent implementation (see `chart-tooltip.tsx`).
 import {
   ChartTooltipContent,
   ChartTooltipHeader,
@@ -9,11 +7,14 @@ import {
   ChartTooltipRoot,
   ChartTooltipValue,
 } from "./chart-tooltip.tsx";
-import type { ChartTooltipContentProps, ChartTooltipIndicatorProps, ChartTooltipPayloadEntry, ChartTooltipRootProps } from "./chart-tooltip.tsx";
+import type {
+  ChartTooltipContentProps,
+  ChartTooltipIndicatorProps,
+  ChartTooltipPayloadEntry,
+  ChartTooltipRootProps,
+} from "./chart-tooltip.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The card that a chart shows for one point, for a `tooltip` of your own. */
 export const ChartTooltip = Object.assign(ChartTooltipRoot, {
   Root: ChartTooltipRoot,
   Header: ChartTooltipHeader,
@@ -24,17 +25,16 @@ export const ChartTooltip = Object.assign(ChartTooltipRoot, {
   Content: ChartTooltipContent,
 });
 
+/** The props of all parts by name, such as `ChartTooltip["ContentProps"]`. */
 export type ChartTooltip = {
   Props: ChartTooltipRootProps;
   RootProps: ChartTooltipRootProps;
   IndicatorProps: ChartTooltipIndicatorProps;
   ContentProps: ChartTooltipContentProps;
+  /** One series at the point: its name, value and color. */
   PayloadEntry: ChartTooltipPayloadEntry;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   ChartTooltipRoot,
   ChartTooltipHeader,
@@ -53,9 +53,6 @@ export type {
   ChartTooltipPayloadEntry,
 } from "./chart-tooltip.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { chartTooltipVariants } from "../../../styles/src/components/chart-tooltip/index.ts";
 
 export type { ChartTooltipVariants } from "../../../styles/src/components/chart-tooltip/index.ts";

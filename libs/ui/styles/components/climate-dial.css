@@ -1,7 +1,8 @@
 /* -------------------------------------------------------------------------------------------------
  * ClimateDial Component Styles
  * Block: climate-dial; elements: __rise, __sink (Veil), __stage > __ring > (__dial (RadialDial) > __inside, __dot, __day > (__hour, __time)),
- * __stepper (NumberStepper) > __row > (__button, __text > (__status > __icons, __below > __retry, __live))
+ * __stepper (NumberStepper) > __row > (__button, __text > (__status > __icons, __below > __retry)), __live (in __text, or in the root when an
+ * app has a layout of its own)
  * State: [data-mode="heat" | "cool" | "hold"], [data-resting="true"] the ring is the day, [data-face="ok" | "asked" | "unanswered"]
  * Angles from the script: --climate-dial-from / -to (the way still to go), --climate-dial-room, --climate-dial-hand (handle to hour).
  * Two classes where a part of another component is changed: the order of the stylesheets does not matter then.
@@ -270,12 +271,20 @@
   inset-inline-end: calc(100% + 6px);
   color: var(--climate-dial-tone);
 
-  > svg {
-    @apply size-4 opacity-0;
-
+  > * {
     grid-area: 1 / 1;
     transition: opacity var(--motion-state-duration) var(--motion-state-ease);
     @apply motion-reduce:transition-none;
+  }
+
+  > svg {
+    @apply size-4;
+  }
+
+  /* Ours stand on one place, one of them is seen. A sign of the app is seen by itself, and goes with the words of rest too. */
+  > [data-mode],
+  &[data-told] > * {
+    @apply opacity-0;
   }
 
   .climate-dial[data-mode="heat"] &:not([data-told]) > [data-mode="heat"],

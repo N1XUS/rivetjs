@@ -1,4 +1,4 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no card-style radio group). Feature set inspired by HeroUI Pro's public docs; independent implementation on HeroUI tokens (--surface, --border, --accent, --accent-soft, --default, field tokens, focus / disabled status utilities). Behaviour = @rivetjs/cdk/radio-group (native radios sharing a name). */
+/* RadioButtonGroup: one choice out of a few, as cards. */
 /* -------------------------------------------------------------------------------------------------
  * RadioButtonGroup Component Styles
  * Block: radio-button-group (parts: field / item = the card / indicator / item-icon / item-content)
@@ -8,12 +8,11 @@
  * Block: radio-button-group - the group; label / description / error span the whole row
  */
 .radio-button-group {
-  @apply gap-3;
+  @apply relative gap-3;
 
   > [data-slot="label"],
   > [data-slot="description"],
   > [data-slot="field-error"] {
-    flex-basis: 100%;
     grid-column: 1 / -1;
   }
 
@@ -22,12 +21,37 @@
   }
 }
 
-.radio-button-group--flex {
-  @apply flex flex-wrap items-stretch;
+/**
+ * Layout inline: equal columns side by side, for short choices. The mark takes room from the title only, so the
+ * description uses the whole card; with an icon tile all words keep clear of it. `--radio-button-group-column` = the narrowest
+ * column.
+ */
+.radio-button-group--inline {
+  @apply grid grid-cols-[repeat(auto-fit,minmax(min(100%,var(--radio-button-group-column,7.375rem)),1fr))];
+
+  /* An icon tile leaves the words less room */
+  &:has(.radio-button-group__item-icon) {
+    --radio-button-group-column: 12rem;
+  }
+
+  .radio-button-group__item:has(> .radio-button-group__indicator):not(:has(> .radio-button-group__item-icon)) {
+    @apply pe-4;
+
+    & .radio-button-group__item-content [data-slot="label"] {
+      @apply me-6;
+    }
+  }
 }
 
-.radio-button-group--grid {
-  @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))];
+/**
+ * Layout block: one card under another over the full width, for longer text. The mark stands on the middle line.
+ */
+.radio-button-group--block {
+  @apply grid grid-cols-1 gap-2;
+
+  .radio-button-group__indicator {
+    @apply inset-y-0 end-4 my-auto;
+  }
 }
 
 /**
@@ -64,7 +88,7 @@
   @media (hover: hover) {
     &:hover:not([data-selected="true"]),
     &[data-hovered="true"]:not([data-selected="true"]) {
-      @apply bg-surface-secondary;
+      background-color: var(--surface-secondary);
     }
   }
 
@@ -90,6 +114,29 @@
   }
 }
 
+/* Rivet (TW-280): while the frame is on its way it is neither on the old card nor on the new one */
+.radio-button-group__item[data-radio-card="in"],
+.radio-button-group__item[data-radio-card="out"] {
+  transition: none;
+
+  &:not([data-focus-visible="true"]) {
+    border-color: var(--border);
+    @apply shadow-surface;
+  }
+}
+
+.radio-button-group__item[data-radio-card="still"] {
+  transition: none;
+}
+
+/**
+ * Element: ring - the frame of the chosen card on its way to the next one
+ */
+.radio-button-group__ring {
+  @apply pointer-events-none absolute top-0 left-0 z-1 border border-accent;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
 /**
  * Element: indicator - radio mark in the card corner (default) or custom content
  */
@@ -97,30 +144,20 @@
   @apply pointer-events-none absolute end-3 top-3 flex items-center justify-center;
 
   &:not([data-custom]) {
-    @apply size-4 rounded-full border bg-field shadow-field;
-    border-width: 1.5px;
-    border-color: color-mix(in oklab, var(--muted) 70%, transparent);
-
+    /* The outline is inside the circle, not a border: the mark covers it to the edge */
+    @apply size-4 overflow-hidden rounded-full bg-field shadow-field inset-ring-[1.5px] inset-ring-[color-mix(in_oklab,var(--muted)_70%,transparent)];
     transition:
       background-color var(--motion-state-duration) var(--motion-state-ease),
-      border-color var(--motion-state-duration) var(--motion-state-ease);
+      box-shadow var(--motion-state-duration) var(--motion-state-ease);
     @apply motion-reduce:transition-none;
-
-    &::after {
-      content: "";
-      @apply size-1.5 rounded-full bg-accent-foreground;
-      scale: 0;
-      transition: scale var(--motion-move-duration) var(--motion-move-ease);
-      @apply motion-reduce:transition-none;
-    }
   }
 
-  .radio-button-group__item[data-selected="true"] &:not([data-custom]) {
-    @apply border-accent bg-accent;
+  .radio-button-group__item[data-selected="true"] &:not([data-custom], :has(> [data-radio-dot="in"])) {
+    @apply bg-accent inset-ring-transparent;
+  }
 
-    &::after {
-      scale: 1;
-    }
+  &:has(> [data-radio-dot="in"], > [data-radio-dot="out"], > [data-radio-dot="still"]) {
+    transition: none;
   }
 
   &[data-custom] {
@@ -131,6 +168,37 @@
 
   .radio-button-group__item[data-selected="true"] &[data-custom] {
     @apply text-accent;
+  }
+}
+
+/**
+ * Element: dot - the mark in the circle. Between two cards (TW-280) it is a disc in the colour of the circle it left
+ */
+.radio-button-group__dot {
+  @apply absolute inset-0 rounded-full bg-accent-foreground opacity-0;
+  scale: 0.2;
+  transition:
+    scale var(--motion-move-duration) var(--motion-move-ease),
+    opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .radio-button-group__item[data-selected="true"] & {
+    opacity: 1;
+    scale: 0.375;
+  }
+
+  &:not([data-radio-dot=""]) {
+    transition: none;
+  }
+
+  .radio-button-group__item &[data-radio-dot="in"],
+  .radio-button-group__item &[data-radio-dot="out"] {
+    opacity: 1;
+    scale: 1;
+    background-color: var(--radio-dot-color, var(--accent-foreground));
+    box-shadow:
+      inset 0 0 0 var(--radio-dot-edge, 5px) var(--radio-dot-fill, var(--accent)),
+      0 0 0 var(--radio-dot-rim, 0px) var(--radio-dot-fill, var(--accent));
   }
 }
 

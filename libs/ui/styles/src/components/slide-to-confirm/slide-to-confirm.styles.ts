@@ -15,6 +15,7 @@ export const slideToConfirmVariants = tv({
     arrow: "slide-to-confirm__arrow",
     check: "slide-to-confirm__check",
     content: "slide-to-confirm__content",
+    doneIcon: "slide-to-confirm__done-icon",
     end: "slide-to-confirm__end",
     fill: "slide-to-confirm__fill",
     glow: "slide-to-confirm__glow",

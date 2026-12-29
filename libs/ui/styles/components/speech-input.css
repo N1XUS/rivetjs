@@ -6,6 +6,7 @@
  * States: root [data-status="idle|requesting|recording|transcribing|ready|denied|no-speech|unavailable|failed"],
  *         [data-active="true"] (busy, or an error to answer), [data-mode="toggle|hold"], [data-disabled="true"];
  *         every part [data-hidden="true"]; timer [data-stopping="true"]; label [data-hint="true"]
+ * Bar [data-layout="free"]: a row in the order of the markup; a hidden part takes no room and is gone at once.
  * Parts that trade places share a column. A hidden part leaves the flow and fades there, so nothing is cut or pushed.
  * -----------------------------------------------------------------------------------------------*/
 
@@ -60,6 +61,16 @@
   inset-inline-end: 0;
 }
 
+/* The app's own order ---------------------------------------------------------------------------- */
+
+.speech-input__bar[data-layout="free"] {
+  @apply flex;
+
+  & > .speech-input__label {
+    @apply flex-1;
+  }
+}
+
 /* Parts come and go ------------------------------------------------------------------------------ */
 
 .speech-input__label,
@@ -89,6 +100,11 @@
   }
 }
 
+/* Its place is taken by whoever stands next to it, so there is nothing to fade over. */
+.speech-input__bar[data-layout="free"] > [data-hidden="true"] {
+  @apply hidden;
+}
+
 /* The level appears with the first dictation: it has no earlier state to fade from. */
 @starting-style {
   .speech-input__waveform {
@@ -109,9 +125,11 @@
 .speech-input--composer .speech-input__cancel-button {
   @apply text-muted;
 
-  &:hover,
-  &[data-hovered="true"] {
-    @apply text-foreground;
+  @media (hover: hover) {
+    &:hover,
+    &[data-hovered="true"] {
+      @apply text-foreground;
+    }
   }
 }
 
@@ -174,7 +192,8 @@
 /* Texts ------------------------------------------------------------------------------------------ */
 
 .speech-input__label {
-  @apply mx-2 min-w-0 truncate text-sm;
+  /* Little room: two lines fit into the bar, so what went wrong can be read. */
+  @apply mx-2 line-clamp-2 min-w-0 text-sm leading-[1.2];
 
   &[data-hint="true"] {
     @apply text-muted;

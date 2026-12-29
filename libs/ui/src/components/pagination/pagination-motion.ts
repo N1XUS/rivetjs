@@ -1,43 +1,53 @@
-// The moving page numbers of a Pagination with `total`: the on-demand side of `@rivetjs/cdk/selection-mark`, as in
-// `../segment/segment-motion.ts`. The markup says that it moves (`data-pages-motion`). The module is loaded with the component's code when the
-// page has such a pagination, so the very first press already moves; one made in the browser asks for it when it is created.
+// Loaded together with the code of a Pagination, when the page has one that moves (`data-pages-motion`): the first press already moves.
+// One that is made in the browser asks for the motion when it is made.
 import type { PageSlide } from "@rivetjs/cdk/selection-mark";
 import { effect, onCleanup, untrack } from "@rivetjs/reactivity";
 
 let slideOf: typeof import("@rivetjs/cdk/selection-mark").pageSlide | undefined;
-const load = (): Promise<unknown> => import("@rivetjs/cdk/selection-mark").then(({ pageSlide }) => (slideOf = pageSlide));
+
+/** Fetches the motion, which is a file of its own. */
+const load = (): Promise<unknown> =>
+  import("@rivetjs/cdk/selection-mark").then(({ pageSlide }) => (slideOf = pageSlide));
 
 if (typeof document !== "undefined" && document.querySelector("[data-pages-motion]")) await load();
 
 /**
- * Starts the motion of the row; the result is the ref of its list. Called before the numbers are rendered: its effect runs before theirs, so
- * the row is remembered while the page still shows the old one. In the browser only.
+ * Lets the mark glide and the numbers slide when the page changes. The result is the ref of the list. In the browser only, and
+ * before the numbers are made: its effect then runs before theirs, while the page still shows the old ones.
  */
 export function movePages(page: () => number, isAnimated: () => boolean): (list: HTMLElement | null) => void {
   let list: HTMLElement | null = null;
   let slide: PageSlide | undefined;
-  let was: number | undefined;
+  let shown: number | undefined;
+  /** The page before the changes that are not drawn yet. */
   let from: number | undefined;
   let isGone = false;
+
+  /** Starts to follow the list, unless the pagination is gone by now. */
   const start = (): void => {
-    if (!isGone) slide = slideOf!({ list: () => list, chosen: '[data-active="true"]', gap: '[data-slot="pagination-jump"]' });
+    if (isGone) return;
+    const chosen = '[data-active="true"]';
+    slide = slideOf!({ list: () => list, chosen, gap: '[data-slot="pagination-jump"]' });
   };
+  /** Moves everything to its new place, toward the side the pages went. */
+  const go = (): void => {
+    const direction = Math.sign(shown! - from!);
+    from = undefined;
+    if (!isGone) slide!.go(direction);
+  };
+
   if (slideOf) start();
   else if (untrack(isAnimated)) void load().then(start);
   effect(() => {
-    const now = page();
-    const last = was;
-    was = now;
-    if (last === undefined || last === now || from !== undefined || !slide) return;
+    const last = shown;
+    shown = page();
+    const hasChanged = last !== undefined && last !== shown;
+    if (!hasChanged || from !== undefined || !slide) return;
     if (!untrack(isAnimated)) return slide.end();
     // Several changes before the page is drawn are one.
     from = last;
     slide.note();
-    queueMicrotask(() => {
-      const direction = Math.sign(was! - from!);
-      from = undefined;
-      if (!isGone) slide!.go(direction);
-    });
+    queueMicrotask(go);
   });
   onCleanup(() => {
     isGone = true;

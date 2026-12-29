@@ -386,9 +386,11 @@
   /* Reset appearance */
   @apply border-none bg-clip-content outline-none;
 
-  &[data-hovered="true"],
-  &:hover {
-    @apply h-full w-0.5 bg-accent;
+  @media (hover: hover) {
+    &[data-hovered="true"],
+    &:hover {
+      @apply h-full w-0.5 bg-accent;
+    }
   }
 
   &[data-resizing="true"] {

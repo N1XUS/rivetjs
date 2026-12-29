@@ -174,7 +174,7 @@
   }
 
   &[data-pressed="true"] {
-    background-color: var(--default-hover);
+    background-color: --theme(--color-default-hover);
   }
 
   &[data-disabled="true"] {

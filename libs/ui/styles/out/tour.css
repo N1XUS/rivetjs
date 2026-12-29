@@ -7,19 +7,11 @@
     visibility: hidden;
     transition: opacity var(--overlay-exit-duration) var(--overlay-ease), visibility var(--overlay-exit-duration);
     --tour-dim: var(--foreground);
+    --tour-strength: .6;
+    --tour-glow: transparent;
     position: fixed;
     inset: 0;
     overflow: clip;
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
-    .tour {
-      --tour-dim: color-mix(in oklab, var(--foreground) 60%, transparent);
-    }
-  }
-
-  .tour {
-    --tour-glow: transparent;
   }
 
   .tour[data-open] {
@@ -49,23 +41,42 @@
   }
 
   .tour:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *), .tour:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):before, .tour:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):after {
-    --tour-dim: #000000ba;
-    --tour-glow: #ffffff1a;
+    --tour-dim: #000;
+    --tour-strength: .73;
+    --tour-glow: #ffffff24;
   }
 
   @media (prefers-color-scheme: dark) {
     .tour:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) .tour, .tour:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) .tour:before, .tour:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) .tour:after {
-      --tour-dim: #000000ba;
-      --tour-glow: #ffffff1a;
+      --tour-dim: #000;
+      --tour-strength: .73;
+      --tour-glow: #ffffff24;
     }
   }
 
   .tour__light {
     pointer-events: none;
-    background: radial-gradient(circle, var(--tour-glow) 0, var(--tour-glow) 8px, var(--tour-dim) 13.5px);
+    opacity: var(--tour-strength);
     position: absolute;
     top: 0;
     left: 0;
+  }
+
+  .tour__light:before, .tour__light:after {
+    content: "";
+    border-radius: inherit;
+    position: absolute;
+  }
+
+  .tour__light:before {
+    background: var(--tour-glow);
+    box-shadow: 0 0 0 200vmax var(--tour-dim);
+    inset: 0;
+  }
+
+  .tour__light:after {
+    box-shadow: inset 0 0 8px 9px var(--tour-dim);
+    inset: -1px;
   }
 
   .tour__note {
@@ -77,7 +88,10 @@
     padding-bottom: calc(var(--spacing, .25rem) * 2);
     color: var(--overlay-foreground);
     --tw-outline-style: none;
-    background: var(--overlay);
+    background-color: var(--overlay);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     box-shadow: var(--overlay-shadow);
     border-radius: 20px;
     outline-style: none;
@@ -91,6 +105,10 @@
   .tour__note > [aria-live] {
     flex: auto;
     min-height: 0;
+  }
+
+  .tour__note > [aria-live]:has( ~ .tour__content) {
+    flex: none;
   }
 
   .tour__step {
@@ -121,6 +139,24 @@
     text-wrap: pretty;
     color: var(--muted);
     padding-inline-end: calc(var(--spacing, .25rem) * 2);
+  }
+
+  .tour__content {
+    margin-inline-start: calc(var(--spacing, .25rem) * -2);
+    margin-bottom: var(--spacing, .25rem);
+    min-height: 0;
+    padding-inline: calc(var(--spacing, .25rem) * 2);
+    padding-block: var(--spacing, .25rem);
+    font-size: var(--text-sm, .875rem);
+    line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / .875)));
+    flex: auto;
+    overflow: clip;
+  }
+
+  .tour__content > :is(img, picture, video), .tour__content > picture > img {
+    border-radius: calc(var(--radius) * 1.5);
+    width: 100%;
+    display: block;
   }
 
   .tour__actions {

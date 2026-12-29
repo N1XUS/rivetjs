@@ -127,3 +127,24 @@ test("resizable SSR: a composed ResizableIndicator (custom children replace the 
   assert.match(html, /class="resizable__indicator resizable__indicator--drag opacity-50"/);
   assert.match(html, /resizable__indicator--pill" data-slot="resizable-indicator" data-type="pill" aria-hidden="true"><span id="custom">/);
 });
+
+test("resizable SSR: which mark a handle gets when several props ask for one", async () => {
+  const markOf = async (props: { type?: HandleType; withHandle?: boolean; withIndicator?: boolean; children?: string }) => {
+    const html = await renderToString(() => (
+      <ResizablePanelGroup>
+        <ResizablePanel id="a">a</ResizablePanel>
+        <ResizableHandle id="h" {...props} />
+        <ResizablePanel id="b">b</ResizablePanel>
+      </ResizablePanelGroup>
+    ));
+    assert.doesNotMatch(html, /withHandle|withIndicator|with-/i);
+    const type = /data-slot="resizable-handle" data-type="(\w+)"/.exec(html)![1];
+    const mark = html.includes("resizable-handle-grip") ? "chip" : /resizable__indicator--(\w+)/.exec(html)?.[1];
+    return `${type} ${mark ?? (html.includes("mine") ? "mine" : "none")}`;
+  };
+  assert.equal(await markOf({}), "line none");
+  assert.equal(await markOf({ withHandle: true, withIndicator: true }), "drag chip");
+  assert.equal(await markOf({ type: "line", withHandle: true }), "line none");
+  assert.equal(await markOf({ type: "pill", withIndicator: true }), "pill pill");
+  assert.equal(await markOf({ type: "drag", children: "mine" }), "drag mine");
+});

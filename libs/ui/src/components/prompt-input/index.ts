@@ -1,13 +1,23 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): AI message composer; feature set scoped from public docs of
-// commercial UI kits, independent implementation (see `prompt-input.tsx`).
+import { PromptInputAction } from "./action.tsx";
+import type { PromptInputActionProps } from "./action.tsx";
 import {
-  PromptInputAction,
   PromptInputAttachments,
   PromptInputContent,
   PromptInputFooter,
+  PromptInputShell,
+  PromptInputToolbar,
+  PromptInputToolbarEnd,
+  PromptInputToolbarStart,
+} from "./layout.tsx";
+import type { PromptInputAttachmentsProps } from "./layout.tsx";
+import {
+  PromptInputQueueItemAction,
+  PromptInputQueueItemMore,
+  PromptInputQueueItemRemove,
+} from "./queue-buttons.tsx";
+import {
   PromptInputQueue,
   PromptInputQueueItem,
-  PromptInputQueueItemAction,
   PromptInputQueueItemActions,
   PromptInputQueueItemAttachments,
   PromptInputQueueItemAttachmentsOverflow,
@@ -16,30 +26,17 @@ import {
   PromptInputQueueItemDescription,
   PromptInputQueueItemHandle,
   PromptInputQueueItemIcon,
-  PromptInputQueueItemMore,
-  PromptInputQueueItemRemove,
   PromptInputQueueList,
-  PromptInputRoot,
-  PromptInputSend,
-  PromptInputShell,
-  PromptInputTextArea,
-  PromptInputToolbar,
-  PromptInputToolbarEnd,
-  PromptInputToolbarStart,
-} from "./prompt-input.tsx";
-import type {
-  PromptInputActionProps,
-  PromptInputPartProps,
-  PromptInputQueueItemAttachmentsOverflowProps,
-  PromptInputQueueProps,
-  PromptInputRootProps,
-  PromptInputSendProps,
-  PromptInputTextAreaProps,
-} from "./prompt-input.tsx";
+} from "./queue.tsx";
+import type { PromptInputQueueItemAttachmentsOverflowProps, PromptInputQueueProps } from "./queue.tsx";
+import { PromptInputRoot } from "./root.tsx";
+import type { PromptInputRootProps } from "./root.tsx";
+import { PromptInputSend } from "./send.tsx";
+import type { PromptInputSendProps } from "./send.tsx";
+import { PromptInputTextArea } from "./textarea.tsx";
+import type { PromptInputTextAreaProps } from "./textarea.tsx";
+import type { PartProps } from "../../utils/part-props.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
 const PromptInputQueueItemCompound = Object.assign(PromptInputQueueItem, {
   Handle: PromptInputQueueItemHandle,
   Body: PromptInputQueueItemBody,
@@ -59,6 +56,7 @@ const PromptInputQueueCompound = Object.assign(PromptInputQueue, {
   Item: PromptInputQueueItemCompound,
 });
 
+/** The composer of a chat: a field that grows, a toolbar, Send that turns into Stop, files and a queue. */
 export const PromptInput = Object.assign(PromptInputRoot, {
   Root: PromptInputRoot,
   Shell: PromptInputShell,
@@ -74,10 +72,15 @@ export const PromptInput = Object.assign(PromptInputRoot, {
   Queue: PromptInputQueueCompound,
 });
 
+/** Props of the parts that are plain boxes. */
+export type PromptInputPartProps = PartProps<"div">;
+
+/** The props of the parts by name, such as `PromptInput["SendProps"]`. */
 export type PromptInput = {
   Props: PromptInputRootProps;
   RootProps: PromptInputRootProps;
   PartProps: PromptInputPartProps;
+  AttachmentsProps: PromptInputAttachmentsProps;
   TextAreaProps: PromptInputTextAreaProps;
   ActionProps: PromptInputActionProps;
   SendProps: PromptInputSendProps;
@@ -85,52 +88,43 @@ export type PromptInput = {
   QueueItemAttachmentsOverflowProps: PromptInputQueueItemAttachmentsOverflowProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
+export { promptInputVariants } from "../../../styles/src/components/prompt-input/index.ts";
+export type { PromptInputVariants } from "../../../styles/src/components/prompt-input/index.ts";
+export { PromptInputAction } from "./action.tsx";
+export type { PromptInputActionProps } from "./action.tsx";
+export type { PromptInputLayout, PromptInputStatus } from "./context.ts";
 export {
-  PromptInputRoot,
-  PromptInputShell,
-  PromptInputContent,
   PromptInputAttachments,
-  PromptInputTextArea,
-  PromptInputToolbar,
-  PromptInputToolbarStart,
-  PromptInputToolbarEnd,
-  PromptInputAction,
-  PromptInputSend,
+  PromptInputContent,
   PromptInputFooter,
+  PromptInputShell,
+  PromptInputToolbar,
+  PromptInputToolbarEnd,
+  PromptInputToolbarStart,
+} from "./layout.tsx";
+export type { PromptInputAttachmentsProps } from "./layout.tsx";
+export {
+  PromptInputQueueItemAction,
+  PromptInputQueueItemMore,
+  PromptInputQueueItemRemove,
+} from "./queue-buttons.tsx";
+export {
   PromptInputQueue,
-  PromptInputQueueList,
   PromptInputQueueItem,
-  PromptInputQueueItemHandle,
-  PromptInputQueueItemBody,
-  PromptInputQueueItemIcon,
-  PromptInputQueueItemContent,
-  PromptInputQueueItemDescription,
+  PromptInputQueueItemActions,
   PromptInputQueueItemAttachments,
   PromptInputQueueItemAttachmentsOverflow,
-  PromptInputQueueItemActions,
-  PromptInputQueueItemAction,
-  PromptInputQueueItemRemove,
-  PromptInputQueueItemMore,
-} from "./prompt-input.tsx";
-export type {
-  PromptInputStatus,
-  PromptInputLayout,
-  PromptInputRootProps,
-  PromptInputRootProps as PromptInputProps,
-  PromptInputPartProps,
-  PromptInputTextAreaProps,
-  PromptInputActionProps,
-  PromptInputSendProps,
-  PromptInputQueueProps,
-  PromptInputQueueItemAttachmentsOverflowProps,
-} from "./prompt-input.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
-export { promptInputVariants } from "../../../styles/src/components/prompt-input/index.ts";
-
-export type { PromptInputVariants } from "../../../styles/src/components/prompt-input/index.ts";
+  PromptInputQueueItemBody,
+  PromptInputQueueItemContent,
+  PromptInputQueueItemDescription,
+  PromptInputQueueItemHandle,
+  PromptInputQueueItemIcon,
+  PromptInputQueueList,
+} from "./queue.tsx";
+export type { PromptInputQueueItemAttachmentsOverflowProps, PromptInputQueueProps } from "./queue.tsx";
+export { PromptInputRoot } from "./root.tsx";
+export type { PromptInputRootProps, PromptInputRootProps as PromptInputProps } from "./root.tsx";
+export { PromptInputSend } from "./send.tsx";
+export type { PromptInputSendProps } from "./send.tsx";
+export { PromptInputTextArea } from "./textarea.tsx";
+export type { PromptInputTextAreaProps } from "./textarea.tsx";

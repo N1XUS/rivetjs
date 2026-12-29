@@ -1,7 +1,3 @@
-// LightTile: a lamp or a blind as a tile that is its own dimmer. Spec: docs/design/specs/2026-12-24-home-components-design.md.
-// - A preset of `CellSlider`: `tap="toggle"`, a pale fill for what was asked, square unless you say otherwise. Here are only the words and
-//   the colors of the light. There is no pointer code and no second slider.
-// - It never talks to a lamp. `value` is what is true, `asked` what was asked and is not true yet, `isUnanswered` that nothing came back.
 import { useLocale } from "@rivetjs/cdk/i18n";
 import { toneRgb, type LightTone } from "@rivetjs/cdk/light-tone";
 import { Icon } from "@rivetjs/kit/icon";
@@ -16,60 +12,98 @@ import type { CellSliderRootProps } from "../cell-slider/cell-slider.tsx";
 
 const SLOTS = lightTileVariants();
 
-/** Every word of the tile. */
+/** The words a tile says about its lamp, to write them in another language. */
 interface LightTileLabels {
-  /** A lamp at 0. */
+  /** What a lamp at 0 says. @default "Off" */
   off: string;
-  /** A blind at 0, and at 1. */
+  /** What a blind at 0 says. @default "Closed" */
   closed: string;
+  /** What a blind at 1 says. @default "Open" */
   open: string;
-  /** Anything between. By default a percentage in the language of the page. */
+  /** What anything between says, from a value of 0 to 1. @default a percentage in the language of the page */
   level?: (value: number) => string;
+  /** What a lamp says that did not answer. @default "No answer" */
   unanswered: string;
 }
 
 const LABELS: LightTileLabels = { off: "Off", closed: "Closed", open: "Open", unanswered: "No answer" };
 
+/** Props of the tile that turns one lamp on, off and dims it. */
 interface LightTileRootProps extends Omit<
   CellSliderRootProps,
-  "children" | "class" | "formatOptions" | "label" | "maxValue" | "minValue" | "tap" | "valueLabel" | "variant"
+  | "children"
+  | "class"
+  | "formatOptions"
+  | "label"
+  | "maxValue"
+  | "minValue"
+  | "tap"
+  | "valueLabel"
+  | "variant"
 > {
-  /** Name of the lamp: "Floor lamp". */
+  /** Name of the lamp on the tile, such as "Floor lamp". */
   label: Content;
-  /** @default a bulb, or a blind */
+  /** Drawn above the name, to tell lamps apart. @default a bulb, or a blind */
   icon?: Content;
   /** What it is. A blind has a cool fill and says "Open" and "Closed". @default "lamp" */
   kind?: "lamp" | "blind";
   /** The light the lamp gives: the tile is filled with it. */
   tone?: LightTone;
-  /** @default "square" */
+  /** A tile of its own, or a row of a list. @default "square" */
   shape?: CellSliderRootProps["shape"];
   /** Where a tap turns it on when nothing is known of before. @default 0.7, for a blind 1 */
   onValue?: number;
-  /** @default 0.01 */
+  /** The value stops on multiples of this. @default 0.01 */
   step?: number;
   /** How far an arrow key goes. @default 0.05 */
   keyStep?: number;
-  /** Words in another language. */
+  /** Words of yours, for another language. The ones you leave out stay English. */
   labels?: Partial<LightTileLabels>;
+  /** Added to our classes, and wins over them. */
   class?: string;
 }
 
+/**
+ * A lamp or a blind as a tile: a tap turns it on or off, a drag dims it. The app talks to the lamp, the tile
+ * shows `value` and `asked`.
+ */
 const LightTileRoot = (props: LightTileRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "icon", "keyStep", "kind", "labels", "onValue", "shape", "step", "style", "tone"]);
+  const [local, rest] = splitLive(props, [
+    "class",
+    "icon",
+    "keyStep",
+    "kind",
+    "labels",
+    "onValue",
+    "shape",
+    "step",
+    "style",
+    "tone",
+  ]);
   const { locale } = useLocale();
+  /** Whether it is a blind, which says other words and has a cool fill. */
   const isBlind = (): boolean => local.kind === "blind";
   // `asked` and `isUnanswered` stay in `rest`: a tile nobody gave them to is a slider without a device, and has no pale fill.
-  const isLost = (): boolean => !!(typeof props.isUnanswered === "function" ? props.isUnanswered() : props.isUnanswered);
-  const isAsked = (): boolean => (typeof props.asked === "function" ? props.asked() : props.asked) !== undefined;
+  /** Whether the lamp did not answer. */
+  const isLost = (): boolean =>
+    !!(typeof props.isUnanswered === "function" ? props.isUnanswered() : props.isUnanswered);
+  /** Whether the lamp was asked for something and has not done it yet. */
+  const isAsked = (): boolean =>
+    (typeof props.asked === "function" ? props.asked() : props.asked) !== undefined;
+  /** What the tile says about a value, on the tile and for screen readers. */
   const words = (value: number): string => {
     const labels = { ...LABELS, ...local.labels };
     if (isLost() && !isAsked()) return labels.unanswered;
     if (value <= 0) return isBlind() ? labels.closed : labels.off;
     if (value >= 1 && isBlind()) return labels.open;
-    return labels.level?.(value) ?? value.toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
+    return (
+      labels.level?.(value) ?? value.toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 })
+    );
   };
-  /** The light itself is too strong behind words: the stylesheet mixes it with the card. */
+  /**
+   * The colors of the light for the stylesheet, which mixes them with the card: alone they are too strong
+   * behind words.
+   */
   const fill = (): Record<string, string> | undefined => {
     if (!local.tone) return undefined;
     const colors = toneRgb(local.tone).map((color) => `rgb(${color.map(Math.round).join(" ")})`);

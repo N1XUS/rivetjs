@@ -230,6 +230,85 @@
       transition-property: none;
     }
   }
+
+  @keyframes border-beam-line-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .effect-beam__line {
+    padding: calc(var(--border-beam-line, 2px) * var(--border-beam-size));
+    border-radius: inherit;
+    opacity: .85;
+    transition: opacity .3s var(--ease-out), display .3s allow-discrete;
+    -webkit-mask-composite: xor, source-over;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor, source-over;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    container-type: size;
+  }
+
+  @starting-style {
+    .effect-beam__line {
+      opacity: 0;
+    }
+  }
+
+  .effect-beam__line-light {
+    background: conic-gradient(from 90deg, var(--border-beam-rim));
+    border-radius: 50%;
+    width: 150cqmax;
+    height: 150cqmax;
+    margin: -75cqmax;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+  }
+
+  .effect-beam[data-motion="rotate"] .effect-beam__line-light {
+    animation: border-beam-line-turn 1.4s cubic-bezier(.2, .45, .5, .86), border-beam-line-turn var(--border-beam-duration) 1.4s linear infinite;
+  }
+
+  .effect-beam[data-motion="rotate"] .effect-beam__line-light:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .effect-beam[data-motion="rotate"] .effect-beam__line-light:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .effect-beam[data-motion="rotate"] .effect-beam__line-light:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .effect-beam[data-motion="rotate"] .effect-beam__line-light:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .effect-beam[data-motion="rotate"] .effect-beam__line-light:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .effect-beam[data-motion="rotate"] .effect-beam__line-light:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      animation: none;
+    }
+  }
+
+  .effect-beam[data-status="success"] .effect-beam__line-light {
+    background: var(--effect-success);
+  }
+
+  .effect-beam[data-status="error"] .effect-beam__line-light {
+    background: var(--effect-error);
+  }
+
+  .effect-beam[data-active="false"] .effect-beam__line, .effect-beam .effect-beam__line[data-hidden="true"] {
+    opacity: 0;
+    display: none;
+  }
+
+  .effect-beam[data-paused="true"] .effect-beam__line-light {
+    animation-play-state: paused;
+  }
+
+  .effect-beam .effect-beam__line:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .effect-beam .effect-beam__line:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .effect-beam .effect-beam__line:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    transition-property: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .effect-beam .effect-beam__line:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), .effect-beam .effect-beam__line:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, .effect-beam .effect-beam__line:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      transition-property: none;
+    }
+  }
 }
 @keyframes border-beam-sway {
     from {
@@ -266,5 +345,10 @@
 
     to {
       opacity: 0;
+    }
+  }
+@keyframes border-beam-line-turn {
+    to {
+      rotate: 360deg;
     }
   }

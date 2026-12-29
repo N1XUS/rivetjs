@@ -1,6 +1,10 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/color-swatch-picker/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`.
-import { ColorSwatchPickerIndicator, ColorSwatchPickerItem, ColorSwatchPickerRoot, ColorSwatchPickerSwatch } from "./color-swatch-picker.tsx";
+import {
+  ColorSwatchPickerIndicator,
+  ColorSwatchPickerItem,
+  ColorSwatchPickerRoot,
+  ColorSwatchPickerSwatch,
+} from "./color-swatch-picker.tsx";
 import type {
   ColorSwatchPickerIndicatorSpanProps,
   ColorSwatchPickerItemProps,
@@ -8,9 +12,7 @@ import type {
   ColorSwatchPickerSwatchProps,
 } from "./color-swatch-picker.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A list of colours to choose one from. */
 export const ColorSwatchPicker = Object.assign(ColorSwatchPickerRoot, {
   Root: ColorSwatchPickerRoot,
   Item: ColorSwatchPickerItem,
@@ -18,6 +20,7 @@ export const ColorSwatchPicker = Object.assign(ColorSwatchPickerRoot, {
   Indicator: ColorSwatchPickerIndicator,
 });
 
+/** The props of all parts by name, such as `ColorSwatchPicker["ItemProps"]`. */
 export type ColorSwatchPicker = {
   Props: ColorSwatchPickerRootProps;
   RootProps: ColorSwatchPickerRootProps;
@@ -26,9 +29,6 @@ export type ColorSwatchPicker = {
   IndicatorProps: ColorSwatchPickerIndicatorSpanProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { ColorSwatchPickerRoot, ColorSwatchPickerItem, ColorSwatchPickerSwatch, ColorSwatchPickerIndicator };
 
 export type {
@@ -39,9 +39,6 @@ export type {
   ColorSwatchPickerIndicatorProps,
 } from "./color-swatch-picker.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { colorSwatchPickerVariants } from "../../../styles/src/components/color-swatch-picker/index.ts";
 
 export type { ColorSwatchPickerVariants } from "../../../styles/src/components/color-swatch-picker/index.ts";

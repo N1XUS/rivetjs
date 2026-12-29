@@ -1,47 +1,41 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no app layout). Compound API `AppLayout.*`; feature set inspired by
-// commercial UI kits' public AppLayout docs, independent implementation. Sidebar = `@rivetjs/ui/sidebar` (shadcn/ui behaviour).
-import { AppLayoutAsideTrigger, AppLayoutMenuToggle, AppLayoutMobileAside, AppLayoutRoot, useAppLayout } from "./app-layout.tsx";
-import type { AppLayoutAsideTriggerProps, AppLayoutMenuToggleProps, AppLayoutMobileAsideProps, AppLayoutRootProps } from "./app-layout.tsx";
+import { AppLayoutPage, AppLayoutStatus, AppLayoutToolbar } from "./page.tsx";
+import type { AppLayoutPageProps, AppLayoutRowProps } from "./page.tsx";
+import { AppLayoutRoot } from "./root.tsx";
+import type { AppLayoutRootProps } from "./root.tsx";
+import { AppLayoutTitle } from "./title.tsx";
+import type { AppLayoutTitleProps } from "./title.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The frame of an app: a bar, a menu, the page and a panel on the other side, which move as one. */
 export const AppLayout = Object.assign(AppLayoutRoot, {
   Root: AppLayoutRoot,
-  MenuToggle: AppLayoutMenuToggle,
-  AsideTrigger: AppLayoutAsideTrigger,
-  MobileAside: AppLayoutMobileAside,
+  Page: AppLayoutPage,
+  Status: AppLayoutStatus,
+  Title: AppLayoutTitle,
+  Toolbar: AppLayoutToolbar,
 });
 
+/** Types of the props of each part. */
 export type AppLayout = {
+  /** Props of the frame. */
   Props: AppLayoutRootProps;
+  /** Props of the frame. */
   RootProps: AppLayoutRootProps;
-  MenuToggleProps: AppLayoutMenuToggleProps;
-  AsideTriggerProps: AppLayoutAsideTriggerProps;
-  MobileAsideProps: AppLayoutMobileAsideProps;
+  /** Props of the page. */
+  PageProps: AppLayoutPageProps;
+  /** Props of the row at the foot of the page. */
+  StatusProps: AppLayoutRowProps;
+  /** Props of the name of the page in the bar. */
+  TitleProps: AppLayoutTitleProps;
+  /** Props of the row at the head of the page. */
+  ToolbarProps: AppLayoutRowProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { AppLayoutRoot, AppLayoutMenuToggle, AppLayoutAsideTrigger, AppLayoutMobileAside, useAppLayout };
-
-export type {
-  AppLayoutRootProps,
-  AppLayoutRootProps as AppLayoutProps,
-  AppLayoutMenuToggleProps,
-  AppLayoutAsideTriggerProps,
-  AppLayoutMobileAsideProps,
-  AppLayoutTooltipProps,
-  AppLayoutApi,
-} from "./app-layout.tsx";
-
-export { ASIDE_BREAKPOINT, ASIDE_COOKIE_NAME, asideCookieOpen } from "./app-layout-state.ts";
-export type { AppLayoutSize } from "./app-layout-state.ts";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
-export { appLayoutVariants } from "../../../styles/src/components/app-layout/index.ts";
-
-export type { AppLayoutVariants } from "../../../styles/src/components/app-layout/index.ts";
+export { AppLayoutPage, AppLayoutRoot, AppLayoutStatus, AppLayoutTitle, AppLayoutToolbar };
+export { useAppLayout } from "./context.ts";
+export type { AppLayoutControls } from "./context.ts";
+export { rememberedLayout } from "./cookies.ts";
+export type { RememberedLayout } from "./cookies.ts";
+export { rememberedLayoutScript } from "./remembered-script.ts";
+export type { RowNameProps } from "./row-names.ts";
+export type { AppLayoutLabels } from "./labels.ts";
+export type { AppLayoutPageProps, AppLayoutRootProps, AppLayoutRowProps, AppLayoutTitleProps };

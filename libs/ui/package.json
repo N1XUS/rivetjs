@@ -7,6 +7,7 @@
   "type": "module",
   "sideEffects": [
     "*.css",
+    "./styles/src/components/run-mark/run-mark.styles.*",
     "./styles/src/utils/tv-merge.*"
   ],
   "rivet": {
@@ -404,6 +405,10 @@
       "types": "./src/components/disclosure-group/index.ts",
       "default": "./src/components/disclosure-group/index.ts"
     },
+    "./aside": {
+      "types": "./src/components/aside/index.ts",
+      "default": "./src/components/aside/index.ts"
+    },
     "./autocomplete": {
       "types": "./src/components/autocomplete/index.ts",
       "default": "./src/components/autocomplete/index.ts"
@@ -744,6 +749,34 @@
       "types": "./src/components/agent-plan/index.ts",
       "default": "./src/components/agent-plan/index.ts"
     },
+    "./terminal": {
+      "types": "./src/components/terminal/index.ts",
+      "default": "./src/components/terminal/index.ts"
+    },
+    "./branches": {
+      "types": "./src/components/branches/index.ts",
+      "default": "./src/components/branches/index.ts"
+    },
+    "./diff-review": {
+      "types": "./src/components/diff-review/index.ts",
+      "default": "./src/components/diff-review/index.ts"
+    },
+    "./subagents": {
+      "types": "./src/components/subagents/index.ts",
+      "default": "./src/components/subagents/index.ts"
+    },
+    "./run-notice": {
+      "types": "./src/components/run-notice/index.ts",
+      "default": "./src/components/run-notice/index.ts"
+    },
+    "./checkpoint": {
+      "types": "./src/components/checkpoint/index.ts",
+      "default": "./src/components/checkpoint/index.ts"
+    },
+    "./answer-versions": {
+      "types": "./src/components/answer-versions/index.ts",
+      "default": "./src/components/answer-versions/index.ts"
+    },
     "./generating-frame": {
       "types": "./src/components/generating-frame/index.ts",
       "default": "./src/components/generating-frame/index.ts"
@@ -975,6 +1008,26 @@
     "./delivery-picker": {
       "types": "./src/components/delivery-picker/index.ts",
       "default": "./src/components/delivery-picker/index.ts"
+    },
+    "./effort-slider": {
+      "types": "./src/components/effort-slider/index.ts",
+      "default": "./src/components/effort-slider/index.ts"
+    },
+    "./model-picker": {
+      "types": "./src/components/model-picker/index.ts",
+      "default": "./src/components/model-picker/index.ts"
+    },
+    "./context-meter": {
+      "types": "./src/components/context-meter/index.ts",
+      "default": "./src/components/context-meter/index.ts"
+    },
+    "./artifact-card": {
+      "types": "./src/components/artifact-card/index.ts",
+      "default": "./src/components/artifact-card/index.ts"
+    },
+    "./selection-actions": {
+      "types": "./src/components/selection-actions/index.ts",
+      "default": "./src/components/selection-actions/index.ts"
     },
     "./order-tracker": {
       "types": "./src/components/order-tracker/index.ts",

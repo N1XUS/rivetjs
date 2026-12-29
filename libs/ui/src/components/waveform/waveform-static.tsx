@@ -1,25 +1,32 @@
-// A recorded Waveform: bars from peaks, and the track that seeks. Pointer and keys: `createScrubber` of
-// `@rivetjs/cdk/audio-player`. The slider is a native range input under the bars, so assistive technology on touch screens
-// can move it too. `WaveformTrack` is shared with `AudioPlayer.Waveform`, whose position the player writes every frame.
-import { formatDuration, fitPeaks } from "@rivetjs/cdk/voice";
 import type { Scrubber } from "@rivetjs/cdk/audio-player";
+import { fitPeaks, formatDuration } from "@rivetjs/cdk/voice";
 import { computed, useContext } from "@rivetjs/reactivity";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { composeSlotClassName } from "../../utils/compose.tsx";
-import { splitLive } from "../../utils/live.tsx";
-import { SLOTS, WaveformContext, type WaveformSpacing } from "./waveform-context.ts";
+import { renderChildren, splitLive } from "../../utils/live.tsx";
+import type { ElementProps, PartProps } from "../../utils/part-props.ts";
+import type { WaveformLook } from "./props.ts";
+import { SLOTS, WaveformContext } from "./waveform-context.ts";
 
-/** Keys the slider handles (held while its code loads). */
-const KEYS = "ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home End Space k K m M";
+/** Keys that the slider handles. The page holds them while its code loads. */
 const SLIDER_KEYS = "ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home End";
+/** The same in a player, where Space, K and M do something too. */
+const PLAYER_KEYS = "ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home End Space k K m M";
 
-/** Bars by width are set in waveform.css for these counts. Up to 24 bars fit everywhere, so none of them goes. */
-const densityOf = (count: number): number => (count <= 24 ? 24 : count <= 32 ? 32 : count <= 48 ? 48 : count <= 64 ? 64 : 96);
+/** The numbers of bars that waveform.css has steps for: in a narrow box it hides some, evenly. */
+const DENSITIES = [24, 32, 48, 64];
 
-type BarsProps = Omit<JSX.IntrinsicElements["div"], "class" | "children"> & { class?: string };
+/** Picks the steps for this many bars. Up to 24 fit everywhere, so none of them goes. */
+const densityOf = (count: number): number => DENSITIES.find((most) => count <= most) ?? 96;
 
-const WaveformStaticBars = (props: BarsProps): JSX.Element => {
+/** Height of a bar while the file is read. */
+const FLAT = 0;
+/** Height of a bar when there are no peaks. */
+const LOW = 0.3;
+
+/** The bars of a recording, from its peaks. */
+export const WaveformStaticBars = (props: ElementProps<"div">): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
   const context = useContext(WaveformContext);
   const count = context.barCount;
@@ -34,41 +41,61 @@ const WaveformStaticBars = (props: BarsProps): JSX.Element => {
       data-slot="waveform-bars"
     >
       {Array.from({ length: count }, (_, i) => (
-        <span class="waveform__bar" style={{ "--i": String(i), "--bar": String(heights()?.[i] ?? (context.reading?.() === "true" ? 0 : 0.3)) }} />
+        <span
+          class="waveform__bar"
+          style={{
+            "--i": String(i),
+            "--bar": String(heights()?.[i] ?? (context.reading?.() === "true" ? FLAT : LOW)),
+          }}
+        />
       ))}
     </div>
   );
 };
 
 /** The line at the current position. Optional: the lit bars show it already. */
-const WaveformPlayhead = (props: BarsProps): JSX.Element => {
+export const WaveformPlayhead = (props: ElementProps<"div">): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
-  return <div {...rest} aria-hidden="true" class={composeSlotClassName(SLOTS.playhead, local.class)} data-slot="waveform-playhead" />;
+  return (
+    <div
+      {...rest}
+      aria-hidden="true"
+      class={composeSlotClassName(SLOTS.playhead, local.class)}
+      data-slot="waveform-playhead"
+    />
+  );
 };
 
-const positionText = (time: number, duration: number): string => (duration ? `${formatDuration(time)} of ${formatDuration(duration)}` : formatDuration(time));
+/** Says the time in words: both times, or only the first while the length is unknown. */
+const positionText = (time: number, duration: number): string =>
+  duration ? `${formatDuration(time)} of ${formatDuration(duration)}` : formatDuration(time);
 
-interface WaveformTrackProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children"> {
+/** Props of the slider under the bars. `Waveform` and `AudioPlayer.Waveform` fill them in, each from its own position. */
+interface WaveformTrackProps extends Omit<PartProps<"div">, "color">, WaveformLook {
+  /** Pointer and keys, which move the position. */
   scrubber: Scrubber;
-  /** Seconds, tracked. */
+  /** The current time in seconds. */
   time: () => number;
+  /** Length of the recording in seconds, 0 while it is unknown. */
   duration: () => number;
-  /** 0–1. Without it the track takes `--audio-progress`. */
+  /** How much is played, 0 to 1. Without it the track takes `--audio-progress`, which a player writes each frame. */
   progress?: () => number;
+  /** Tells whether the position cannot be changed. */
   disabled: () => boolean;
+  /** How many bars there are, for the CSS. */
   barCount: number;
-  size?: "sm" | "md" | "lg";
-  spacing?: WaveformSpacing;
-  color?: "accent" | "default" | "current";
   /** What the slider says about the position. @default "0:42 of 2:18" */
   valueText?: (time: number, duration: number) => string;
-  /** Space, K and M do something here. */
+  /** What the bubble says, `null` for none. @default the time under the pointer */
+  tip?: null | ((time: () => number) => Content);
+  /** Tells that Space, K and M do something here. */
   hasPlayerKeys?: boolean;
-  class?: string;
-  children?: Content;
 }
 
-const WaveformTrack = (props: WaveformTrackProps): JSX.Element => {
+/**
+ * The bars with a slider. It is a native range input under them, so that assistive technology on touch screens can move it too.
+ */
+export const WaveformTrack = (props: WaveformTrackProps): JSX.Element => {
   const [local, rest] = splitLive(props, [
     "scrubber",
     "time",
@@ -80,6 +107,7 @@ const WaveformTrack = (props: WaveformTrackProps): JSX.Element => {
     "spacing",
     "color",
     "valueText",
+    "tip",
     "hasPlayerKeys",
     "class",
     "children",
@@ -87,11 +115,18 @@ const WaveformTrack = (props: WaveformTrackProps): JSX.Element => {
     "aria-label",
   ]);
   const { scrubber, time, duration, progress, disabled } = local;
+  /** Says the position to screen readers. */
   const spoken = () => (local.valueText ?? positionText)(time(), duration());
+  /** The time under the pointer, or the position when no pointer is there. */
+  const pointed = () => scrubber.hovered() ?? time();
   return (
     <div
       {...rest}
-      class={composeSlotClassName(SLOTS.base, local.class, { size: local.size, color: local.color, spacing: local.spacing })}
+      class={composeSlotClassName(SLOTS.base, local.class, {
+        size: local.size,
+        color: local.color,
+        spacing: local.spacing,
+      })}
       data-audio-progress={progress ? undefined : ""}
       data-disabled={disabled() ? "true" : undefined}
       data-slot="waveform"
@@ -114,7 +149,7 @@ const WaveformTrack = (props: WaveformTrackProps): JSX.Element => {
         class={SLOTS.input()}
         aria-label={local["aria-label"] ?? "Playback position"}
         aria-valuetext={spoken()}
-        data-rk={local.hasPlayerKeys ? KEYS : SLIDER_KEYS}
+        data-rk={local.hasPlayerKeys ? PLAYER_KEYS : SLIDER_KEYS}
         data-slot="waveform-input"
         disabled={disabled()}
         min={0}
@@ -124,11 +159,14 @@ const WaveformTrack = (props: WaveformTrackProps): JSX.Element => {
         onKeyDown={(event) => scrubber.onKeyDown(event)}
         onInput={(event) => scrubber.onInput(event)}
       />
-      <span aria-hidden="true" class={SLOTS.tip()} data-slot="waveform-tip">
-        {formatDuration(scrubber.hovered() ?? time())}
+      <span
+        aria-hidden="true"
+        class={SLOTS.tip()}
+        data-slot="waveform-tip"
+        hidden={local.tip === null ? true : undefined}
+      >
+        {local.tip ? renderChildren(local.tip, pointed) : formatDuration(pointed())}
       </span>
     </div>
   );
 };
-
-export { WaveformPlayhead, WaveformStaticBars, WaveformTrack };

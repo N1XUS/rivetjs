@@ -1,0 +1,149 @@
+/* -------------------------------------------------------------------------------------------------
+ * DiffReview Component Styles
+ * Block: diff-review; elements: __header (__mark > (__file-icon, __end), __file, __count),
+ *        __content > __row > (__line > (__gutter, __spoken, __code) | __actions > __action | __fold > __fold-icon)
+ * States: block [data-settled], line [data-kind="same | added | removed"] (how it looks now), [data-side="old | new"] (where it is from)
+ * Variables: --diff-review-radius
+ * -----------------------------------------------------------------------------------------------*/
+
+.diff-review {
+  @apply w-full min-w-0 bg-surface leading-5 text-surface-foreground shadow-surface outline-none;
+
+  --diff-review-radius: min(32px, var(--radius-3xl));
+
+  border-radius: var(--diff-review-radius);
+
+  &:focus-visible {
+    @apply status-focused;
+  }
+}
+
+.diff-review__header {
+  @apply flex min-w-0 items-center gap-2.5 px-4 py-2 text-[15px];
+
+  min-height: 52px;
+  /* With a colour of its own it follows the corners of the card. */
+  border-start-start-radius: var(--diff-review-radius);
+  border-start-end-radius: var(--diff-review-radius);
+}
+
+.diff-review__mark {
+  @apply relative grid size-5 shrink-0 place-items-center text-muted;
+}
+
+.diff-review__file-icon,
+.diff-review__end {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--motion-move-duration) var(--motion-move-ease),
+    scale var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
+}
+
+.diff-review[data-settled="true"] .diff-review__file-icon,
+.diff-review:not([data-settled="true"]) .diff-review__end {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.diff-review__file {
+  @apply min-w-0 flex-1 font-medium wrap-break-word;
+}
+
+.diff-review__count {
+  @apply shrink-0 text-sm text-muted tabular-nums;
+}
+
+/* The last line follows the corners of the card. */
+.diff-review__content {
+  @apply pb-2;
+
+  border-end-start-radius: var(--diff-review-radius);
+  border-end-end-radius: var(--diff-review-radius);
+}
+
+.diff-review__line {
+  @apply relative flex w-full min-w-0 items-start pe-3 font-mono text-[12.5px];
+
+  padding-block: 4px;
+  line-height: 20px;
+
+  /* The ground lies under the words and fades when the line is an ordinary one. */
+  &::before {
+    @apply pointer-events-none absolute inset-0;
+
+    content: "";
+    opacity: 0;
+    transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[data-side="new"]::before {
+    @apply bg-success-soft;
+  }
+
+  &[data-side="old"]::before {
+    @apply bg-danger-soft;
+  }
+
+  &:not([data-kind="same"])::before {
+    opacity: 1;
+  }
+}
+
+.diff-review__gutter {
+  @apply relative w-8 shrink-0 text-center opacity-0 select-none;
+
+  transition: opacity var(--motion-exit-duration) var(--motion-enter-ease);
+  @apply motion-reduce:transition-none;
+
+  .diff-review__line:not([data-kind="same"]) > & {
+    @apply opacity-100;
+  }
+
+  .diff-review__line[data-side="new"] > & {
+    @apply text-success-soft-foreground;
+  }
+
+  .diff-review__line[data-side="old"] > & {
+    @apply text-danger-soft-foreground;
+  }
+}
+
+.diff-review__spoken {
+  @apply sr-only;
+}
+
+.diff-review__code {
+  @apply relative min-w-0 flex-1 whitespace-pre-wrap;
+
+  font: inherit;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.diff-review__actions {
+  @apply flex justify-end gap-2 px-3 pt-2 pb-3;
+}
+
+.diff-review__fold {
+  @apply flex w-full items-center gap-2 bg-transparent px-4 text-start text-[13px] text-muted outline-none;
+
+  min-height: 36px;
+
+  @media (hover: hover) {
+    &:is(button):hover {
+      @apply text-foreground;
+    }
+  }
+
+  &:focus-visible {
+    @apply status-focused;
+
+    outline-offset: -2px;
+  }
+}
+
+.diff-review__fold-icon {
+  @apply pointer-events-none shrink-0;
+}

@@ -92,7 +92,14 @@
     --scrollbar-width: thin;
     --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
-    --default: oklch(94% 0.001 286.375);
+    /* Rivet: the grey of the page; every ground hands its own down (utilities/index.css `ground-*`, TWEAKS.md TW-337) */
+    --default: oklch(91.5% 0.001 286.375);
+    --default-on-background: oklch(91.5% 0.001 286.375);
+    --default-on-background-secondary: oklch(88.3% 0.001 286.375);
+    --default-on-surface: oklch(94% 0.001 286.375);
+    --default-on-secondary: oklch(89.5% 0.001 286.375);
+    --default-on-tertiary: oklch(87.9% 0.001 286.375);
+    --default-step: 7.8%;
     --default-foreground: var(--eclipse);
 
     /* Form Fields */
@@ -127,7 +134,6 @@
     --background-tertiary: color-mix(in oklab, var(--background) 92%, var(--foreground) 8%);
     --background-inverse: var(--foreground);
 
-    --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
     --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
     --success-hover: color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%);
     --warning-hover: color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%);
@@ -150,9 +156,7 @@
       var(--field-foreground, var(--foreground)) 22%
     );
 
-    --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
     --default-soft-foreground: var(--default-foreground);
-    --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
 
     --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
     --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
@@ -225,6 +229,12 @@
     --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
     --default: oklch(27.4% 0.006 286.033);
+    --default-on-background: oklch(27.4% 0.006 286.033);
+    --default-on-background-secondary: oklch(27.4% 0.006 286.033);
+    --default-on-surface: oklch(29.5% 0.006 286.033);
+    --default-on-secondary: oklch(32.5% 0.006 286.033);
+    --default-on-tertiary: oklch(34% 0.006 286.033);
+    --default-step: 9.2%;
     --default-foreground: var(--snow);
 
     /* Form Fields */
@@ -240,7 +250,7 @@
     --danger-foreground: var(--snow);
 
     /* Component Colors */
-    --segment: oklch(0.3964 0.01 285.93);
+    --segment: oklch(100% 0 0 / 0.145);
     --segment-foreground: var(--foreground);
 
     /* Misc Colors */
@@ -264,7 +274,6 @@
     --background-tertiary: color-mix(in oklab, var(--background) 92%, var(--foreground) 8%);
     --background-inverse: var(--foreground);
 
-    --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
     --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
     --success-hover: color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%);
     --warning-hover: color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%);
@@ -287,9 +296,7 @@
       var(--field-foreground, var(--foreground)) 22%
     );
 
-    --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
     --default-soft-foreground: var(--default-foreground);
-    --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
 
     --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
     --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);

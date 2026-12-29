@@ -1,16 +1,4 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/tag/tag.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet:
-// - `"use client"` dropped; `className` → `class`; `react-aria-components/TagGroup` → `@rivetjs/cdk/tag-group` (render props are
-//   accessors, `allowsRemoving` a boolean); `@heroui/styles` → vendored `styles/`.
-// - `TagContext` carries `{ size, variant, customRemove }` instead of `{ slots }` (slots from a module-level memo per
-//   `size|variant`); resumable token `rv-ui-tag`, default `{}` → a RemoveButton outside a Tag gets only the caller's `class`.
-// - `pickChildren(children, TagRemoveButton)` (moves a custom RemoveButton child after the content) → no children inspection: a
-//   custom `Tag.RemoveButton` marks the tag (`customRemove` signal) so the default one is not added, and renders where it is
-//   written (upstream: last); it renders nothing while the group does not allow removing (= upstream).
-// - `textValue`: a plain string child (Rivet text-only children are strings) or the `textValue` prop; upstream also picks the
-//   first string among mixed children (`Children.toArray`), not possible on compiler slots: pass `textValue` there.
-// - Function children (`typeof children === "function"`) → `!isSlot(children)`.
-// - Live `class` / group `size` / `variant` → render-prop function (the composed class is a local: it reaches cdk `Tag` as a plain value).
 import { Tag as TagPrimitive } from "@rivetjs/cdk/tag-group";
 import type { TagProps as TagPrimitiveProps, TagRenderProps } from "@rivetjs/cdk/tag-group";
 import type { ButtonProps as ButtonPrimitiveProps } from "@rivetjs/cdk/button";
@@ -27,45 +15,54 @@ import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 import { CloseButtonRoot as CloseButton } from "../close-button/close-button.tsx";
 import { TagGroupContext } from "../tag-group/tag-group.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Tag Context
- * -----------------------------------------------------------------------------------------------*/
+/** What the tag shares with its remove button. Empty for a button that stands outside of a `Tag`. */
 type TagContext = {
+  /** How large the tag is, which is said by the group. */
   size?: TagVariants["size"];
+  /** The ground of the tag, which is said by the group. */
   variant?: TagVariants["variant"];
-  /** Rivet: set by a custom `Tag.RemoveButton` (upstream: `pickChildren`). */
+  /** Set by a `Tag.RemoveButton` of yours, so that the tag does not add ours. */
   customRemove?: Signal<boolean>;
-  /** Rivet: the tag's render props (`allowsRemoving`). */
+  /** The state of the tag, which also says whether it can be removed. */
   state?: TagRenderProps;
 };
 
+/** Connects the tag with its remove button. */
 const TagContext = createContext<TagContext>({});
 
+/** The functions that give the class of each part. */
 type TagSlots = ReturnType<typeof tagVariants>;
 const SLOTS: Record<string, TagSlots> = {};
+/** The classes of all parts for one look, made once. */
 const slotsFor = (size: TagVariants["size"], variant: TagVariants["variant"]): TagSlots =>
   (SLOTS[`${size ?? "md"}|${variant ?? "default"}`] ??= tagVariants({ size, variant }));
 
-/* -------------------------------------------------------------------------------------------------
- * Tag Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of one tag. Its size and variant come from the `TagGroup`, not from here. */
 interface TagRootProps extends TagPrimitiveProps, TagVariants {}
 
+/** One word in a `TagGroup`: a category, a filter or a keyword that can be selected or removed. */
 const TagRoot = (props: TagRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "size", "variant"]);
   const group = useContext(TagGroupContext);
-  // Upstream reads only the group's size / variant (the Tag's own variant props are ignored).
-  const classOf = () => composeTwRenderProps(local.class as never, slotsFor(group.size, group.variant).base()) as string | ((v: TagRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) || hasLiveProp(group, ["size", "variant"]) ? (values: TagRenderProps) => renderClass(classOf(), values) : classOf();
+  /** Our class and the one of the app, which may depend on the state of the tag. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, slotsFor(group.size, group.variant).base()) as
+      string | ((v: TagRenderProps) => string);
+  const cls =
+    hasLiveProp(local, ["class"]) || hasLiveProp(group, ["size", "variant"])
+      ? (values: TagRenderProps) => renderClass(classOf(), values)
+      : classOf();
   const textValue = typeof local.children === "string" ? local.children : undefined;
 
   return (
     <TagPrimitive class={cls as never} data-slot="tag" textValue={textValue} {...rest}>
       {(renderProps: TagRenderProps) => {
         const contextValue = {
+          /** As the group says, which may change it later. */
           get size() {
             return group.size;
           },
+          /** As the group says, which may change it later. */
           get variant() {
             return group.variant;
           },
@@ -79,7 +76,9 @@ const TagRoot = (props: TagRootProps): JSX.Element => {
             ) : (
               <>
                 {local.children as Content}
-                {() => (renderProps.allowsRemoving && !contextValue.customRemove() ? <TagRemoveDefault /> : null)}
+                {() =>
+                  renderProps.allowsRemoving && !contextValue.customRemove() ? <TagRemoveDefault /> : null
+                }
               </>
             )}
           </Provider>
@@ -89,28 +88,39 @@ const TagRoot = (props: TagRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Tag Remove Button
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the button that takes the tag away. */
 type TagRemoveButtonProps = ButtonPrimitiveProps & {
+  /** An icon or a word of yours. @default a cross */
   children?: Content;
 };
 
+/** Makes the button for both: the one we add and one of yours. */
 const removeButton = (props: TagRemoveButtonProps, context: TagContext): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
+  /** The class of the button, ours and the app's together. */
   const classOf = () =>
-    composeTwRenderProps(local.class as never, context.state ? slotsFor(context.size, context.variant).removeButton() : undefined) as string;
+    composeTwRenderProps(
+      local.class as never,
+      context.state ? slotsFor(context.size, context.variant).removeButton() : undefined,
+    ) as string;
 
   return (
-    <CloseButton aria-label="Remove tag" class={classOf()} data-slot="tag-remove-button" slot="remove" {...rest}>
+    <CloseButton
+      aria-label="Remove tag"
+      class={classOf()}
+      data-slot="tag-remove-button"
+      slot="remove"
+      {...rest}
+    >
       {local.children}
     </CloseButton>
   );
 };
 
-/** Rivet: the default remove button `Tag` adds (does not mark the tag as having a custom one). */
+/** The button that a tag gets by itself. It does not count as one of yours. */
 const TagRemoveDefault = (): JSX.Element => removeButton({}, useContext(TagContext));
 
+/** A remove button of yours in place of ours. It is only there while the group has `onRemove`. */
 const TagRemoveButton = (props: TagRemoveButtonProps): JSX.Element => {
   const context = useContext(TagContext);
   context.customRemove?.set(true);
@@ -118,9 +128,6 @@ const TagRemoveButton = (props: TagRemoveButtonProps): JSX.Element => {
   return removeButton(props, context);
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Exports
- * -----------------------------------------------------------------------------------------------*/
 export { TagRoot, TagRemoveButton };
 
 export type { TagRootProps, TagRemoveButtonProps };

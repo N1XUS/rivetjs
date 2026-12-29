@@ -49,11 +49,11 @@
   }
 
   .badge--sm {
-    min-height: calc(var(--spacing, .25rem) * 4);
-    min-width: calc(var(--spacing, .25rem) * 4);
+    min-height: calc(var(--spacing, .25rem) * 4.5);
+    min-width: calc(var(--spacing, .25rem) * 4.5);
     border-radius: calc(var(--radius) * 1.5);
     --tw-leading: 1.34;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.34;
   }
 
@@ -136,7 +136,16 @@
   }
 
   .badge--soft.badge--default {
-    --badge-bg: var(--default-soft);
+    --badge-bg: var(--default-soft, var(--default));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .badge--soft.badge--default {
+      --badge-bg: var(--default-soft, color-mix(in oklab, var(--default) 50%, transparent));
+    }
+  }
+
+  .badge--soft.badge--default {
     --badge-fg: var(--default-soft-foreground);
   }
 

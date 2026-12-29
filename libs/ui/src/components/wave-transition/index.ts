@@ -1,9 +1,21 @@
-import { WaveTransitionContent, WaveTransitionFrom, WaveTransitionRoot, WaveTransitionTo, WaveTransitionTrigger } from "./wave-transition.tsx";
-import type { WaveTransitionContentProps, WaveTransitionRootProps, WaveTransitionTriggerProps, WaveTransitionViewProps } from "./wave-transition.tsx";
+import {
+  WaveTransitionContent,
+  WaveTransitionFrom,
+  WaveTransitionRoot,
+  WaveTransitionTo,
+  WaveTransitionTrigger,
+} from "./wave-transition.tsx";
+import type {
+  WaveTransitionContentProps,
+  WaveTransitionRootProps,
+  WaveTransitionTriggerProps,
+  WaveTransitionViewProps,
+} from "./wave-transition.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/**
+ * Two views in one box, swapped by a wave that starts where you press. For one important change of the same
+ * thing.
+ */
 export const WaveTransition = Object.assign(WaveTransitionRoot, {
   Root: WaveTransitionRoot,
   Content: WaveTransitionContent,
@@ -12,6 +24,7 @@ export const WaveTransition = Object.assign(WaveTransitionRoot, {
   Trigger: WaveTransitionTrigger,
 });
 
+/** The props of the parts by name, such as `WaveTransition["TriggerProps"]`. */
 export type WaveTransition = {
   Props: WaveTransitionRootProps;
   RootProps: WaveTransitionRootProps;
@@ -21,10 +34,13 @@ export type WaveTransition = {
   TriggerProps: WaveTransitionTriggerProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { WaveTransitionRoot, WaveTransitionContent, WaveTransitionFrom, WaveTransitionTo, WaveTransitionTrigger } from "./wave-transition.tsx";
+export {
+  WaveTransitionRoot,
+  WaveTransitionContent,
+  WaveTransitionFrom,
+  WaveTransitionTo,
+  WaveTransitionTrigger,
+} from "./wave-transition.tsx";
 export type {
   WaveTransitionRootProps,
   WaveTransitionRootProps as WaveTransitionProps,
@@ -33,9 +49,6 @@ export type {
   WaveTransitionTriggerProps,
 } from "./wave-transition.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { waveTransitionVariants } from "../../../styles/src/components/wave-transition/index.ts";
 
 export type { WaveTransitionVariants } from "../../../styles/src/components/wave-transition/index.ts";

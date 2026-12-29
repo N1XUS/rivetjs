@@ -29,45 +29,55 @@
 .item-card--default {
   @apply bg-surface shadow-surface;
 
-  &:is(a, button, [data-pressable]):hover {
-    @apply bg-surface-hover;
+  @media (hover: hover) {
+    &:is(a, button, [data-pressable]):hover {
+      @apply bg-surface-hover;
+    }
   }
 }
 
 .item-card--secondary {
   @apply bg-surface-secondary;
 
-  &:is(a, button, [data-pressable]):hover {
-    @apply bg-default;
+  @media (hover: hover) {
+    &:is(a, button, [data-pressable]):hover {
+      @apply bg-default;
+    }
   }
 }
 
 .item-card--tertiary {
   @apply bg-surface-tertiary;
 
-  &:is(a, button, [data-pressable]):hover {
-    @apply bg-default-hover;
+  @media (hover: hover) {
+    &:is(a, button, [data-pressable]):hover {
+      @apply bg-default-hover;
+    }
   }
 }
 
 .item-card--outline {
   @apply border border-border bg-transparent;
 
-  &:is(a, button, [data-pressable]):hover {
-    @apply bg-default-soft;
+  @media (hover: hover) {
+    &:is(a, button, [data-pressable]):hover {
+      @apply bg-default-soft;
+    }
   }
 }
 
 .item-card--transparent {
   @apply bg-transparent;
 
-  &:is(a, button, [data-pressable]):hover {
-    @apply bg-default-soft;
+  @media (hover: hover) {
+    &:is(a, button, [data-pressable]):hover {
+      @apply bg-default-soft;
+    }
   }
 }
 
 .item-card__icon {
-  @apply inline-flex size-10 shrink-0 items-center justify-center bg-default text-foreground;
+  @apply inline-flex size-10 shrink-0 items-center justify-center bg-default text-foreground shadow-[var(--track-shadow,0_0_#0000)];
   border-radius: max(var(--radius-sm), calc(var(--item-card-radius) - var(--item-card-padding)));
 }
 

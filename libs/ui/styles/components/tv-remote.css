@@ -29,7 +29,8 @@
   border-radius: 14px;
   background: oklch(17% 0.005 270);
 
-  & > :is(img, video, canvas) {
+  & > :is(img, video, canvas),
+  & > picture > img {
     @apply absolute inset-0 size-full object-cover;
   }
 }
@@ -120,8 +121,8 @@
   height: 56px;
   margin: -28px;
 
-  & > i {
-    @apply block size-full rounded-full;
+  & > * {
+    @apply grid size-full place-items-center rounded-full;
 
     background: color-mix(in oklab, var(--default) 30%, var(--surface));
 
@@ -213,11 +214,17 @@
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   direction: ltr;
+
+  & > .tv-remote__key {
+    @apply min-w-0;
+  }
 }
 
 .tv-remote__key {
   @apply m-0 grid cursor-pointer appearance-none place-items-center border-0 bg-default p-0 text-default-foreground outline-none;
 
+  /* In the row all are of one width; one that stands alone is round. */
+  min-width: 48px;
   height: 48px;
   border-radius: 24px;
   transition:
@@ -272,14 +279,14 @@
     @apply motion-reduce:transition-none;
   }
 
-  & > svg:nth-child(2),
-  &[data-turned] > svg:first-child {
+  & > [data-icon="turned"],
+  &[data-turned] > [data-icon="rest"] {
     @apply opacity-0;
 
     transform: scale(0.5) rotate(-40deg);
   }
 
-  &[data-turned] > svg:nth-child(2) {
+  &[data-turned] > [data-icon="turned"] {
     @apply opacity-100;
 
     transform: none;
@@ -348,7 +355,8 @@
     box-shadow var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
-  & > img {
+  & > :is(img, video, canvas),
+  & > picture > img {
     @apply block size-full object-cover;
   }
 
@@ -370,7 +378,8 @@
   z-index: 4;
   transform-origin: 0 0;
 
-  & > img {
+  & > :is(img, video, canvas),
+  & > picture > img {
     @apply absolute inset-0 size-full object-cover;
   }
 }

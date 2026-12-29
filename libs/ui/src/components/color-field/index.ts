@@ -1,6 +1,10 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/color-field/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the parts' prop types; `@heroui/styles` → vendored `styles/`.
-import { ColorInputGroupInput, ColorInputGroupPrefix, ColorInputGroupRoot, ColorInputGroupSuffix } from "../color-input-group/index.ts";
+import {
+  ColorInputGroupInput,
+  ColorInputGroupPrefix,
+  ColorInputGroupRoot,
+  ColorInputGroupSuffix,
+} from "../color-input-group/index.ts";
 import type {
   ColorInputGroupInputProps,
   ColorInputGroupPrefixProps,
@@ -11,9 +15,7 @@ import type {
 import { ColorFieldRoot } from "./color-field.tsx";
 import type { ColorFieldRootProps } from "./color-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A field in which a color is typed, as a hex value or as the number of one channel. */
 export const ColorField = Object.assign(ColorFieldRoot, {
   Root: ColorFieldRoot,
   Group: ColorInputGroupRoot,
@@ -22,6 +24,7 @@ export const ColorField = Object.assign(ColorFieldRoot, {
   Suffix: ColorInputGroupSuffix,
 });
 
+/** The props of all parts by name, such as `ColorField["InputProps"]`. */
 export type ColorField = {
   Props: ColorFieldRootProps;
   RootProps: ColorFieldRootProps;
@@ -31,16 +34,14 @@ export type ColorField = {
   SuffixProps: ColorInputGroupSuffixProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { ColorFieldRoot };
 
-export type { ColorFieldRootProps, ColorFieldRootProps as ColorFieldProps, ColorValue } from "./color-field.tsx";
+export type {
+  ColorFieldRootProps,
+  ColorFieldRootProps as ColorFieldProps,
+  ColorValue,
+} from "./color-field.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { colorFieldVariants } from "../../../styles/src/components/color-field/index.ts";
 
 export type { ColorFieldVariants } from "../../../styles/src/components/color-field/index.ts";

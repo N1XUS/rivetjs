@@ -14,6 +14,7 @@ export const morphButtonVariants = tv({
     base: "morph-button",
     card: "morph-button__card",
     disc: "morph-button__disc",
+    done: "morph-button__done",
     error: "morph-button__error",
     fill: "morph-button__fill",
     icon: "morph-button__icon",

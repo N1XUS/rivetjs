@@ -1,6 +1,6 @@
 /* -------------------------------------------------------------------------------------------------
  * RulerSlider Component Styles
- * Block: ruler-slider (--sm | --md); elements: __value > (__number, __unit), __scale > (__window > __tape > (__marks--minor,
+ * Block: ruler-slider (--sm | --md); elements: __value > (__number, __unit), __scale > (__window > __tape > (__mark, __marks--minor,
  * __marks--major, __label), __needle, __input)
  * State: [data-active] while the ruler moves, [data-disabled]
  * `@rivetjs/cdk/ruler-slider` moves the tape and sets --from / --marks / --at, all counted in marks from the needle.
@@ -102,6 +102,22 @@
   height: var(--ruler-slider-major-height);
   background-image: linear-gradient(90deg, var(--ruler-slider-mark-major) var(--ruler-slider-line), transparent var(--ruler-slider-line));
   background-size: calc(var(--ruler-slider-gap) * var(--ruler-slider-label-every)) 100%;
+}
+
+/* A place of the app on the ruler, in marks from its start; `--base` is the mark the tape is counted from, the script writes it. */
+.ruler-slider__mark {
+  @apply absolute top-0 z-1 flex items-center justify-center whitespace-nowrap;
+
+  inset-inline-start: calc((var(--at) - var(--base, var(--first-base))) * var(--ruler-slider-gap) - var(--ruler-slider-line) / 2);
+  width: calc(var(--marks) * var(--ruler-slider-gap) + var(--ruler-slider-line));
+  height: var(--ruler-slider-major-height);
+  background: var(--ruler-slider-needle);
+
+  &[data-range] {
+    @apply z-0;
+
+    background: color-mix(in oklab, var(--ruler-slider-needle) 18%, transparent);
+  }
 }
 
 /* A box without width at its mark: the text stands in the middle of it in both writing directions. */

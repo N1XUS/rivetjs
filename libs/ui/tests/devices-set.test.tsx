@@ -15,7 +15,7 @@ const { DeviceTile, DeviceTileRoot, DeviceTileGroup, DeviceTileHistory, DeviceTi
 const { EnergyFlow, EnergyFlowRoot } = await import("../src/components/energy-flow/index.ts");
 const { CameraTile, CameraTileRoot } = await import("../src/components/camera-tile/index.ts");
 const { RuleSentence, RuleSentenceRoot } = await import("../src/components/rule-sentence/index.ts");
-const { TvRemote, TvRemoteRoot, TvRemoteShelves } = await import("../src/components/tv-remote/index.ts");
+const { TvRemote, TvRemoteRoot, TvRemoteShelves, useTvRemote, useTvRemoteScreen } = await import("../src/components/tv-remote/index.ts");
 type SensorAlarm = import("../src/components/sensor-tile/index.ts").SensorAlarm;
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -145,9 +145,12 @@ test("device tile: opens and closes, held by the app or by itself", async () => 
 test("device tile timer: one time, and none when it is pressed again", async () => {
   const minutes = signal<number | null>(null);
   const { container, unmount } = render(() => (
-    <DeviceTile.Timer options={[15, 60]} value={minutes()} onChange={(next) => minutes.set(next)}>
-      {minutes() === null ? "Switch off after" : "Switches off soon"}
-    </DeviceTile.Timer>
+    <DeviceTile.Timer
+      label={minutes() === null ? "Switch off after" : "Switches off soon"}
+      options={[15, 60]}
+      value={minutes()}
+      onChange={(next) => minutes.set(next)}
+    />
   ));
   const chips = () => [...container.querySelectorAll("button")];
   press(chips()[1]);
@@ -492,6 +495,8 @@ test("tv remote: keys go to the app and to the shelves; an opened film plays, pa
           isPlaying.set(isOpen);
         }}
       />
+      <TvRemote.Controls />
+      <TvRemote.Keys />
     </TvRemote>
   ));
   const pad = container.querySelector("[data-tv-pad]")!;
@@ -545,5 +550,179 @@ test("tv remote: power is asked, answers late or not at all, and a television th
   assert.equal(power.getAttribute("aria-label"), "Switch on");
   container.querySelector("[data-tv-pad]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
   assert.deepEqual(sent, []);
+  unmount();
+});
+
+test("tv remote: a volume, a key and other films that come later", async () => {
+  const film = (id: string) => ({ id, title: `Film ${id}`, src: `/${id}.jpg` });
+  const volume = signal<number | undefined>(undefined);
+  const rows = signal([{ title: "Films", items: ["a", "b", "c"].map(film) }]);
+  const { container, unmount } = render(() => (
+    <>
+      <TvRemote name="Bedroom" volume={volume()} onVolumeChange={(next) => volume.set(next)} />
+      <TvRemote name="TV">
+        <TvRemote.Shelves rows={rows()} defaultFocused={{ row: 0, column: 1 }} />
+      </TvRemote>
+    </>
+  ));
+  const focused = () => [...container.querySelectorAll<HTMLElement>("[data-focused]")];
+  const [before] = focused();
+  const picture = before!.querySelector("img");
+  volume.set(0.4);
+  await flush();
+  assert.equal(container.querySelector<HTMLInputElement>("[data-tv-input]")?.value, "40");
+  rows.set([{ title: "Films", items: ["n", "a", "b", "c"].map(film) }]);
+  await flush();
+  assert.equal(focused().length, 1);
+  assert.equal(focused()[0]!.querySelector("img")!.getAttribute("src"), "/b.jpg");
+  assert.ok(focused()[0]!.querySelector("img") === picture, "its picture is not loaded again");
+  rows.set([{ title: "Films", items: ["n"].map(film) }]);
+  await flush();
+  assert.equal(focused()[0]?.querySelector("img")!.getAttribute("src"), "/n.jpg");
+  unmount();
+});
+
+test("tv remote: keys of the app, its own bar, and actions from elsewhere", async () => {
+  const sent: unknown[] = [];
+  const [volume, isMuted, isOn, hasPad] = [signal(0.3), signal(false), signal(true), signal(true)];
+  let root: HTMLElement | undefined;
+  const Deep = () => {
+    const remote = useTvRemote();
+    return <em data-t="deep">{`${remote.volumeText()} ${remote.isPlaying()} ${remote.asked()} ${remote.isUnanswered()}`}</em>;
+  };
+  const { container, unmount } = render(() => (
+    <TvRemote
+      ref={(element: HTMLElement) => (root = element)}
+      name="TV"
+      value={isOn()}
+      volume={volume()}
+      formatVolume={(share) => `${share * 50} of 50`}
+      isMuted={isMuted()}
+      onMove={(...each) => sent.push(each)}
+      onBack={() => sent.push("back")}
+      onHome={() => sent.push("home")}
+      onSelect={() => sent.push("ok")}
+      onMutedChange={(next) => isMuted.set(next)}
+      onVolumeChange={(next) => volume.set(next)}
+    >
+      {(remote) => (
+        <>
+          <Deep />
+          {hasPad() ? (
+            <TvRemote.Pad>
+              <TvRemote.Knob>
+                <b>Go</b>
+              </TvRemote.Knob>
+              <TvRemote.Arrow direction="up">Higher</TvRemote.Arrow>
+            </TvRemote.Pad>
+          ) : null}
+          <TvRemote.Volume>{(bar) => <b data-t="bar">{`${bar.volumeText()}!`}</b>}</TvRemote.Volume>
+          <TvRemote.Keys>
+            <TvRemote.BackKey onClick={(event) => event.preventDefault()} />
+            <TvRemote.HomeKey>H</TvRemote.HomeKey>
+            <TvRemote.Key label="Source" data-t="source" onClick={() => sent.push("source")} />
+          </TvRemote.Keys>
+          <button data-t="quiet" onClick={() => remote.setVolume(0.1)} />
+          <button data-t="mute" onClick={() => remote.toggleMute()} />
+          <button data-t="twice" onClick={() => remote.move("left", 2)} />
+        </>
+      )}
+    </TvRemote>
+  ));
+  const at = (name: string) => container.querySelector<HTMLElement>(`[data-t=${name}]`)!;
+  const label = (name: string) => container.querySelector<HTMLElement>(`[aria-label=${name}]`)!;
+  assert.equal(root, container.querySelector("[data-slot=tv-remote]"));
+  assert.equal(at("bar").textContent, "15 of 50!");
+  assert.equal(at("deep").textContent, "15 of 50 false undefined false");
+  assert.equal(container.querySelector("[data-tv-input]")!.getAttribute("aria-valuetext"), "15 of 50");
+  assert.equal(container.querySelectorAll("[data-tv-knob] b, .tv-remote__percent").length, 1);
+  assert.equal(label("Up").textContent, "Higher");
+  for (const each of [label("Up"), label("Back"), label("Home"), at("source"), at("twice")]) press(each);
+  assert.deepEqual(sent.splice(0), [["up", 1], "home", "source", ["left", 2]]);
+  press(at("mute"));
+  await flush();
+  assert.equal(at("bar").textContent, "Muted!");
+  press(at("quiet"));
+  await flush();
+  assert.deepEqual([volume(), isMuted(), at("bar").textContent], [0.1, false, "5 of 50!"]);
+  // The pad goes and a new one comes: it takes the keys.
+  hasPad.set(false);
+  await flush();
+  hasPad.set(true);
+  await flush();
+  container.querySelector("[data-tv-pad]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  assert.deepEqual(sent.splice(0), ["ok"]);
+  isOn.set(false);
+  await flush();
+  for (const each of [label("Home"), at("source"), at("twice"), at("quiet"), at("mute")]) press(each);
+  assert.deepEqual([sent, volume(), isMuted()], [[], 0.1, false]);
+  assert.throws(() => render(() => <TvRemote.HomeKey />), /TvRemote\.Key outside TvRemote|TvRemote\.HomeKey outside TvRemote/);
+  unmount();
+});
+
+test("tv remote: a screen of the app follows the remote until it leaves; a shelf with own films", async () => {
+  const log: unknown[] = [];
+  const isMenu = signal(false);
+  const isPlaying = signal(false);
+  const Menu = () => {
+    useTvRemoteScreen({ move: (direction) => log.push(`menu ${direction}`), select: () => true, back: () => isMenu.set(false) });
+    return <i data-t="menu" />;
+  };
+  const rows = [
+    {
+      title: "Films",
+      items: [
+        { id: "a", title: "Film a", src: "/a.jpg", left: 12 },
+        { id: "b", title: "Film b", src: "/b.jpg", left: 0 },
+      ],
+    },
+  ];
+  const { container, unmount } = render(() => (
+    <TvRemote name="TV" isPlaying={isPlaying()} onPlayPause={(next) => isPlaying.set(next)}>
+      <TvRemote.Screen>
+        <TvRemote.Shelves rows={rows} onOpenChange={(isOpen, film) => log.push(`${isOpen} ${film.left}`)}>
+          <TvRemote.Rows<(typeof rows)[0]["items"][0]>>
+            {(row) => (
+              <TvRemote.Shelf row={row()}>
+                {(film) => (
+                  <TvRemote.Item item={film()} class="mine">
+                    {(state) => (
+                      <>
+                        {state.defaultChildren()}
+                        <b>{`${state.item().left} min ${state.isFocused()}`}</b>
+                      </>
+                    )}
+                  </TvRemote.Item>
+                )}
+              </TvRemote.Shelf>
+            )}
+          </TvRemote.Rows>
+          <TvRemote.Opened>{(screen) => <h2>{screen.item()?.title}</h2>}</TvRemote.Opened>
+        </TvRemote.Shelves>
+        {isMenu() ? <Menu /> : null}
+      </TvRemote.Screen>
+      <TvRemote.Pad />
+    </TvRemote>
+  ));
+  const key = async (name: string) => {
+    container.querySelector("[data-tv-pad]")!.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+    await flush();
+  };
+  const notes = () => [...container.querySelectorAll(".mine b")].map((each) => each.textContent);
+  assert.deepEqual(notes(), ["12 min true", "0 min false"]);
+  assert.equal(container.querySelectorAll(".mine img").length, 2);
+  await key("ArrowRight");
+  assert.deepEqual(notes(), ["12 min false", "0 min true"]);
+  assert.equal(container.querySelector("h2")!.textContent, "Film b");
+  isMenu.set(true);
+  await flush();
+  await key("ArrowLeft");
+  await key("Enter");
+  assert.deepEqual([log.splice(0), isPlaying(), notes()[1]], [["menu left"], false, "0 min true"]);
+  await key("Escape");
+  assert.equal(container.querySelector("[data-t=menu]"), null);
+  await key("ArrowLeft");
+  await key("Enter");
+  assert.deepEqual([log, notes()[0]], [["true 12"], "12 min true"]);
   unmount();
 });

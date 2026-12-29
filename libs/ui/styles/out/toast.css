@@ -80,6 +80,9 @@
     padding-block: calc(var(--spacing, .25rem) * 3);
     --tw-shadow: var(--overlay-shadow);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     --toast-ease: var(--motion-enter-ease);
     --toast-enter-duration: var(--motion-enter-duration);
     --toast-exit-duration: var(--motion-exit-duration);
@@ -291,6 +294,9 @@
     .toast__close-button {
       border-style: var(--tw-border-style);
       background-color: var(--overlay);
+      --default: var(--default-on-surface);
+      --default-muted-step: 0%;
+      --ground-white: ;
       border-width: 1px;
     }
   }

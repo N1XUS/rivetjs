@@ -139,3 +139,68 @@ test("number-stepper: format + live size", async () => {
   assert.match(root.className, /--lg/);
   r.unmount();
 });
+
+test("number-stepper: the text being edited shows until a step, Enter or blur", async () => {
+  const r = render(() => <NumberStepper aria-label="Count" defaultValue={3} />);
+  const input = r.container.querySelector("input")!;
+  const wrapper = r.container.querySelector("[data-slot=number-stepper-value]")!;
+  const isEditing = () => wrapper.hasAttribute("data-editing");
+  const send = (type: string, init: object = {}) => input.dispatchEvent(Object.assign(new window.Event(type, { bubbles: true, cancelable: true }), init));
+  const press = (key: string, init: object = {}) => send("keydown", { key, ...init });
+
+  input.focus();
+  assert.equal(isEditing(), false, "focus alone is no edit");
+  send("beforeinput", { inputType: "insertText", data: "4" });
+  assert.equal(isEditing(), true);
+  press("ArrowUp");
+  assert.equal(isEditing(), false);
+  press("ArrowLeft");
+  assert.equal(isEditing(), true);
+  press("Enter");
+  send("beforeinput", { inputType: "insertLineBreak" });
+  assert.equal(isEditing(), false);
+  press("a", { ctrlKey: true });
+  assert.equal(isEditing(), true);
+  send("focusout");
+  assert.equal(isEditing(), false);
+  send("compositionstart");
+  assert.equal(isEditing(), true);
+  send("wheel", { deltaY: 0 });
+  assert.equal(isEditing(), false);
+  r.unmount();
+});
+
+test("number-stepper: a function child reads value and text, and an app hears the press of both buttons", async () => {
+  const pressed: string[] = [];
+  let runs = 0;
+  const r = render(() => (
+    <NumberStepper aria-label="Seats" defaultValue={2}>
+      <NumberStepper.Group>
+        <NumberStepper.DecrementButton onPressStart={() => pressed.push("minus")}>less</NumberStepper.DecrementButton>
+        <NumberStepper.Value format={(value) => `${value} seats`}>
+          {({ value, text: words }) => {
+            runs++;
+            return <b data-n={value()}>{words()}</b>;
+          }}
+        </NumberStepper.Value>
+        <NumberStepper.IncrementButton onPressStart={() => pressed.push("plus")} />
+      </NumberStepper.Group>
+    </NumberStepper>
+  ));
+  const [minus, plus] = r.container.querySelectorAll("button") as unknown as [HTMLButtonElement, HTMLButtonElement];
+  const drawn = r.container.querySelector("b")!;
+  assert.equal(drawn.textContent, "2 seats");
+  plus.click();
+  await flush();
+  minus.click();
+  minus.click();
+  await flush();
+  assert.equal(r.container.querySelector("b"), drawn, "the same element");
+  assert.equal(runs, 1);
+  assert.equal(drawn.textContent, "1 seats");
+  assert.equal(drawn.getAttribute("data-n"), "1");
+  assert.deepEqual(pressed, ["plus", "minus", "minus"]);
+  assert.equal(minus.textContent, "less");
+  assert.equal(minus.querySelector("svg"), null);
+  r.unmount();
+});

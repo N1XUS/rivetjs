@@ -14,14 +14,15 @@ test("approval-card SSR: permission with the actions that have a handler", async
   ));
   assert.match(html, /role="group"/);
   const id = html.match(/aria-labelledby="([^"]+)"/)![1];
-  assert.match(html, new RegExp(`id="${id}"[^>]*>(<!--[^>]*-->)*Run a database migration\\?`));
+  assert.match(html, new RegExp(`id="${id}"[^>]*>(<!--[^>]*-->)*<span[^>]*>(<!--[^>]*-->)*Run a database migration\\?`));
   assert.match(html, /npm run db:migrate/);
   assert.match(html, />(<!--[^>]*-->)*Approve</);
   assert.match(html, />(<!--[^>]*-->)*Reject</);
   assert.doesNotMatch(html, /Request changes|aria-label="Dismiss"/);
   assert.match(part(html, "approval-card-body"), /data-open="true"/);
   assert.doesNotMatch(part(html, "approval-card-body"), /inert/);
-  assert.match(part(html, "approval-card-result"), /inert/);
+  assert.doesNotMatch(html, /approval-card-result/, "the header takes the answer, no second line for it");
+  assert.doesNotMatch(html, /Undo/);
 });
 
 test("approval-card SSR: every question is there, one is open", async () => {
@@ -45,12 +46,16 @@ test("approval-card SSR: every question is there, one is open", async () => {
   assert.doesNotMatch(html, /Approval required/);
 });
 
-test("approval-card SSR: a settled card is its result line", async () => {
+test("approval-card SSR: a settled card is its header with the answer in it", async () => {
   const html = await renderToString(() => <ApprovalCard title="Delete 14 files" status="rejected" />);
   assert.match(html, /data-status="rejected"/);
   assert.match(part(html, "approval-card-body"), /inert/);
-  assert.match(part(html, "approval-card-result"), /data-open="true"/);
-  assert.match(html, /approval-card__result-label">(<!--[^>]*-->)*Rejected/);
+  assert.match(html, /data-words="Rejected: Delete 14 files"/);
+  assert.match(html, /run-mark[^>]*data-status="stopped"/);
+  const two = await renderToString(() => <ApprovalCard title="Delete 14 files" description="There is no backup." status="approved" onUndo={() => {}} />);
+  assert.match(two, /data-words="Approved"/);
+  assert.match(two, /data-words="Delete 14 files"/);
+  assert.match(two, /Undo/);
   const custom = await renderToString(() => <ApprovalCard status="approved" result={(status) => `Deployed (${status})`} />);
   assert.match(custom, /Deployed \(approved\)/);
 });

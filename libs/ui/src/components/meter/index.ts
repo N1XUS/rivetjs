@@ -1,12 +1,13 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/meter/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof MeterX>` → the default-element prop types (`MeterOutputSpanProps`, …); `@heroui/styles` →
-// vendored `styles/`.
-import type { MeterFillDivProps, MeterOutputSpanProps, MeterRootProps, MeterTrackDivProps } from "./meter.tsx";
+import type {
+  MeterFillDivProps,
+  MeterOutputSpanProps,
+  MeterRootProps,
+  MeterTrackDivProps,
+} from "./meter.tsx";
 import { MeterFill, MeterOutput, MeterRoot, MeterTrack } from "./meter.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A bar that shows how much of something there is, such as used storage. */
 export const Meter = Object.assign(MeterRoot, {
   Root: MeterRoot,
   Output: MeterOutput,
@@ -14,6 +15,7 @@ export const Meter = Object.assign(MeterRoot, {
   Fill: MeterFill,
 });
 
+/** The props of all parts by name, such as `Meter["FillProps"]`. */
 export type Meter = {
   Props: MeterRootProps;
   RootProps: MeterRootProps;
@@ -22,16 +24,16 @@ export type Meter = {
   FillProps: MeterFillDivProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { MeterRoot, MeterOutput, MeterTrack, MeterFill };
 
-export type { MeterRootProps, MeterRootProps as MeterProps, MeterOutputProps, MeterTrackProps, MeterFillProps } from "./meter.tsx";
+export type {
+  MeterRootProps,
+  MeterRootProps as MeterProps,
+  MeterOutputProps,
+  MeterTrackProps,
+  MeterFillProps,
+} from "./meter.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { meterVariants } from "../../../styles/src/components/meter/index.ts";
 
 export type { MeterVariants } from "../../../styles/src/components/meter/index.ts";

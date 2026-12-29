@@ -263,6 +263,9 @@
     line-height: var(--tw-leading, var(--text-xs--line-height, calc(1 / .75)));
     color: var(--foreground);
     opacity: 0;
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     max-width: min(16rem, 80cqw);
     transition: opacity var(--motion-state-duration) var(--motion-state-ease), display var(--motion-state-duration) allow-discrete;
     box-shadow: var(--overlay-shadow);

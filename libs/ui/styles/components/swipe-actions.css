@@ -6,11 +6,19 @@
  * The actions fill the row and wait outside of it; `@rivetjs/cdk/swipe-actions` moves them by transform.
  * -----------------------------------------------------------------------------------------------*/
 
+/* How wide an action is. Registered: it may come from a parent, in any unit, and the script reads it in px. */
+@property --swipe-actions-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 68px;
+}
+
 /* `clip`, not `hidden`: a hidden row would scroll to an action that gets the focus. `pan-y` keeps the page still on the very
    first swipe, before any script. */
 .swipe-actions {
   @apply relative isolate;
 
+  @apply ground-surface;
   --swipe-actions-background: var(--surface);
 
   overflow: clip;
@@ -35,7 +43,7 @@
     outline-offset: -4px;
   }
 
-  &:disabled {
+  &:is(:disabled, [aria-disabled="true"]) {
     @apply cursor-default;
 
     & > * {
@@ -46,7 +54,9 @@
 
 /* A box as wide as an action, at its inner edge. */
 .swipe-actions__action-label {
-  @apply absolute inset-y-0 grid w-17 place-content-center justify-items-center gap-1 px-1 text-center;
+  @apply absolute inset-y-0 grid place-content-center justify-items-center gap-1 px-1 text-center;
+
+  width: var(--swipe-actions-size);
 
   & svg {
     @apply size-5;

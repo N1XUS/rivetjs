@@ -21,7 +21,7 @@ const deck = (swiped: { key: string; direction: "left" | "right" }[] = []) =>
         </CardDeck.Actions>
       )}
     >
-      {(recipe) => <CardDeck.Card>{recipe.name}</CardDeck.Card>}
+      {(recipe) => <CardDeck.Card>{recipe().name}</CardDeck.Card>}
     </CardDeck>
   ));
 const placesOf = (html: string) => [...html.matchAll(/<div[^>]*data-deck-card[^>]*>/g)].map(([tag]) => tag);

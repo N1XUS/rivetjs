@@ -99,6 +99,10 @@ test("close button native: same markup as the cdk path (default icon, custom chi
       </CloseButton>
     ),
   );
+  await same(
+    () => <CloseButton {...NATIVE} data-radius="full" />,
+    () => <CloseButton data-radius="full" />,
+  );
 });
 
 test("native path: taken at a proven inert call site, refused under contexts / groups / submit / reset", async () => {

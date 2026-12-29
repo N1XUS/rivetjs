@@ -4,6 +4,9 @@
   .ticket-stub {
     width: 100%;
     max-width: calc(var(--spacing, .25rem) * 68);
+    --default: var(--default-on-surface);
+    --default-muted-step: 0%;
+    --ground-white: ;
     --ticket-stub-background: var(--surface);
     --ticket-stub-radius: 22px;
     --ticket-stub-shift: 36px;
@@ -143,6 +146,10 @@
     visibility: visible;
     opacity: 1;
     transition: opacity var(--motion-enter-duration) var(--motion-enter-ease) .4s;
+  }
+
+  .ticket-stub__main:has(.ticket-stub__stamp:not([data-default])) > .ticket-stub__stamp[data-default], .ticket-stub__main:has(.ticket-stub__spinner:not([data-default])) > .ticket-stub__spinner[data-default] {
+    display: none;
   }
 
   .ticket-stub__status {

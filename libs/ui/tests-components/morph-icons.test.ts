@@ -13,8 +13,13 @@ let s: Stories;
 beforeAll(async () => (s = await stories()));
 afterAll(async () => s?.close());
 
-async function onPage(body: (page: Page) => Promise<void>, reducedMotion: "reduce" | "no-preference" = "no-preference", deviceScaleFactor = 1): Promise<void> {
-  const context = await s.browser.newContext({ viewport: { width: 1100, height: 800 }, reducedMotion, deviceScaleFactor });
+async function onPage(
+  body: (page: Page) => Promise<void>,
+  reducedMotion: "reduce" | "no-preference" = "no-preference",
+  deviceScaleFactor = 1,
+  width = 1100,
+): Promise<void> {
+  const context = await s.browser.newContext({ viewport: { width, height: 800 }, reducedMotion, deviceScaleFactor });
   const page = await context.newPage();
   try {
     await page.goto(s.origin + "/morph-icons");
@@ -32,7 +37,9 @@ const CHEVRONS = {
   cellSelect: "[data-testid=mi-cs] [data-slot=cell-select-default-indicator]",
   nativeSelect: "[data-testid=mi-ns] [data-slot=native-select-default-indicator]",
 };
-const BURGER = "#mi-nav-toggle [data-slot=navbar-menu-toggle-icon]";
+const BURGER = "#mi-nav-trigger > span";
+/** Width of a phone: a window has no burger. */
+const PHONE = 390;
 
 /** Computed bar geometry: rotation (deg), width (px, drawn 8× and scaled by .125: the layout width / 8), translate x / y (px) of
  * `::before` / `::after`, + `--morph-p`. */
@@ -220,44 +227,54 @@ test("morph chevron: a custom indicator child keeps the rotate (Select, CellSele
   }));
 
 test("morph burger: lucide Menu at rest → X when open; open → close mid-flight without a jump", () =>
-  onPage(async (page) => {
-    const rest = await bars(page, BURGER);
-    assert.equal(rest.svg, 0);
-    assert.deepEqual(rest.size, [20, 20]);
-    // lucide Menu at 20 px: bars 16 / 24 × 20 wide (+ stroke), top / bottom 7 / 24 × 20 off centre.
-    assert.equal(rest.before.rot, 0);
-    const half = (8 * 20) / 12 / 2; // translate(-50%, -50%) of the stroke-high bar, drawn 8×
-    assert.ok(Math.abs(rest.before.y + half + (7 / 24) * 20) < 0.05, `top bar offset ${rest.before.y}`);
-    assert.ok(Math.abs(rest.after.y + half - (7 / 24) * 20) < 0.05, `bottom bar offset ${rest.after.y}`);
-    assert.equal(await transitions(page, BURGER), 0, "no first-render playback");
-    await page.click("#mi-nav-toggle");
-    await page.waitForFunction((sel) => document.querySelector(sel)?.getAttribute("data-open") === "true", BURGER);
-    const opening = await sample(page, BURGER, 100);
-    assert.ok(
-      opening.some(({ p }) => p > 0 && p < 1),
-      `first open runs mid-flight (${opening.map(({ p }) => p.toFixed(2)).join(" ")})`,
-    );
-    const stop = await record(page, BURGER);
-    await page.click("#mi-nav-toggle");
-    await page.waitForTimeout(80);
-    await page.click("#mi-nav-toggle");
-    await page.waitForTimeout(350);
-    noSnap([...opening, ...(await stop())], BURGER_PEAK);
-    const x = await bars(page, BURGER);
-    assert.equal(x.before.rot, 45, "X");
-    assert.equal(x.after.rot, -45);
-    assert.ok(Math.abs(x.before.y + half) < 0.01 && Math.abs(x.after.y + half) < 0.01, "bars meet at the centre");
-    assert.equal(await page.$eval(BURGER + " > span", (el) => getComputedStyle(el).opacity), "0", "middle bar faded");
-  }));
+  onPage(
+    async (page) => {
+      const rest = await bars(page, BURGER);
+      assert.equal(rest.svg, 0);
+      assert.deepEqual(rest.size, [20, 20]);
+      // lucide Menu at 20 px: bars 16 / 24 × 20 wide (+ stroke), top / bottom 7 / 24 × 20 off centre.
+      assert.equal(rest.before.rot, 0);
+      const half = (8 * 20) / 12 / 2; // translate(-50%, -50%) of the stroke-high bar, drawn 8×
+      assert.ok(Math.abs(rest.before.y + half + (7 / 24) * 20) < 0.05, `top bar offset ${rest.before.y}`);
+      assert.ok(Math.abs(rest.after.y + half - (7 / 24) * 20) < 0.05, `bottom bar offset ${rest.after.y}`);
+      assert.equal(await transitions(page, BURGER), 0, "no first-render playback");
+      await page.click("#mi-nav-trigger");
+      await page.waitForFunction((sel) => document.querySelector(sel)?.getAttribute("data-open") === "true", BURGER);
+      const opening = await sample(page, BURGER, 100);
+      assert.ok(
+        opening.some(({ p }) => p > 0 && p < 1),
+        `first open runs mid-flight (${opening.map(({ p }) => p.toFixed(2)).join(" ")})`,
+      );
+      const stop = await record(page, BURGER);
+      await page.click("#mi-nav-trigger");
+      await page.waitForTimeout(80);
+      await page.click("#mi-nav-trigger");
+      await page.waitForTimeout(350);
+      noSnap([...opening, ...(await stop())], BURGER_PEAK);
+      const x = await bars(page, BURGER);
+      assert.equal(x.before.rot, 45, "X");
+      assert.equal(x.after.rot, -45);
+      assert.ok(Math.abs(x.before.y + half) < 0.01 && Math.abs(x.after.y + half) < 0.01, "bars meet at the centre");
+      assert.equal(await page.$eval(BURGER + " > span", (el) => getComputedStyle(el).opacity), "0", "middle bar faded");
+    },
+    "no-preference",
+    1,
+    PHONE,
+  ));
 
 test("morph burger: reduced motion swaps instantly", () =>
-  onPage(async (page) => {
-    await page.click("#mi-nav-toggle");
-    await page.waitForFunction((sel) => document.querySelector(sel)?.getAttribute("data-open") === "true", BURGER);
-    assert.equal(await transitions(page, BURGER), 0);
-    assert.equal((await bars(page, BURGER)).before.p, 1);
-    assert.equal(await page.$eval(BURGER + " > span", (el) => getComputedStyle(el).opacity), "0");
-  }, "reduce"));
+  onPage(
+    async (page) => {
+      await page.click("#mi-nav-trigger");
+      await page.waitForFunction((sel) => document.querySelector(sel)?.getAttribute("data-open") === "true", BURGER);
+      assert.equal(await transitions(page, BURGER), 0);
+      assert.equal((await bars(page, BURGER)).before.p, 1);
+      assert.equal(await page.$eval(BURGER + " > span", (el) => getComputedStyle(el).opacity), "0");
+    },
+    "reduce",
+    1,
+    PHONE,
+  ));
 
 /** Ink of an element's screenshot (sum of darkness, black on white), in CSS px². */
 async function ink(page: Page, sel: string, dpr: number): Promise<number> {

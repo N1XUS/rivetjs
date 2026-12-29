@@ -23,7 +23,7 @@
 }
 
 .segment--default {
-  @apply bg-default;
+  @apply bg-default shadow-[var(--track-shadow,0_0_#0000)];
 }
 
 .segment--ghost {
@@ -70,7 +70,7 @@
  * Element: item - one ToggleButton (role=radio)
  */
 .segment__item {
-  @apply relative inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap text-muted outline-none no-highlight;
+  @apply relative inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap text-default-muted outline-none no-highlight;
 
   height: var(--segment-height);
   padding-inline: var(--segment-padding-x);
@@ -130,12 +130,13 @@
 
   z-index: -1;
   border-radius: inherit;
+  @apply shadow-[var(--knob-shadow,0_0_#0000)];
 
   /* It is moved by `@rivetjs/cdk/selection-mark`, off the main thread. */
   transition: none;
 
   .segment--ghost & {
-    @apply bg-accent-soft;
+    @apply bg-accent-soft shadow-none;
   }
 }
 
@@ -145,6 +146,8 @@
 .segment__label {
   @apply inline-flex items-center;
 
+  /* Whole and even: with an odd line the browser puts the words half a pixel below the middle (TW-293). */
+  line-height: round(up, 1.5em, 2px);
   gap: var(--segment-gap);
   transition: scale var(--motion-move-duration) var(--motion-move-ease);
   @apply motion-reduce:transition-none;

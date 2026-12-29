@@ -23,11 +23,14 @@ const DEFAULT_THEME_VALUES = {
     background: { c: 0.005, h: 285.823, l: 0.12 },
     border: { c: 0.006, h: 286.033, l: 0.28 },
     default: { c: 0.006, h: 286.033, l: 0.274 },
+    defaultOnSurface: { c: 0.006, h: 286.033, l: 0.295 },
+    defaultOnSecondary: { c: 0.006, h: 286.033, l: 0.325 },
+    defaultOnTertiary: { c: 0.006, h: 286.033, l: 0.34 },
+    defaultOnBackgroundSecondary: { c: 0.006, h: 286.033, l: 0.274 },
     foreground: { c: 0, h: 0, l: 0.9911 },
     muted: { c: 0.015, h: 286.067, l: 0.705 },
     overlay: { c: 0.0059, h: 285.89, l: 0.2103 },
     scrollbar: { c: 0.015, h: 286.067, l: 0.705 },
-    segment: { c: 0.01, h: 285.93, l: 0.3964 },
     separator: { c: 0.006, h: 286.033, l: 0.25 },
     surface: { c: 0.0059, h: 285.89, l: 0.2103 },
     surfaceSecondary: { c: 0.0037, h: 286.14, l: 0.257 },
@@ -36,7 +39,11 @@ const DEFAULT_THEME_VALUES = {
   light: {
     background: { c: 0, h: 0, l: 0.9702 },
     border: { c: 0.004, h: 286.32, l: 0.9 },
-    default: { c: 0.001, h: 286.375, l: 0.94 },
+    default: { c: 0.001, h: 286.375, l: 0.915 },
+    defaultOnSurface: { c: 0.001, h: 286.375, l: 0.94 },
+    defaultOnSecondary: { c: 0.001, h: 286.375, l: 0.895 },
+    defaultOnTertiary: { c: 0.001, h: 286.375, l: 0.879 },
+    defaultOnBackgroundSecondary: { c: 0.001, h: 286.375, l: 0.883 },
     foreground: { c: 0.0059, h: 285.89, l: 0.2103 },
     muted: { c: 0.0138, h: 285.94, l: 0.5517 },
     overlay: { c: 0, h: 0, l: 1 },
@@ -57,6 +64,12 @@ const SEMANTIC_COLORS = {
 };
 
 type SemanticConfig = { chromaDark: number; chromaLight: number; hue: number; hueDark?: number; lightnessDark: number; lightnessLight: number };
+
+/** Share of the text colour a grey gets inside another grey thing (a track in a cell), so the two keep their distance. */
+const DEFAULT_STEP: Record<ThemeMode, string> = { light: "7.8%", dark: "9.2%" };
+
+/** Dark selected segment: see-through white, so it keeps the same distance to the track on every ground. */
+const SEGMENT_DARK = "oklch(100% 0 0 / 0.145)";
 
 /**
  * Adaptive accents: a black accent (`oklch(0 0 0)`) turns near-white in dark mode (upstream `adaptiveColors`).
@@ -229,6 +242,12 @@ export const BASE_TOKENS = [
   "--danger-foreground",
   "--default",
   "--default-foreground",
+  "--default-on-background",
+  "--default-on-background-secondary",
+  "--default-on-secondary",
+  "--default-on-surface",
+  "--default-on-tertiary",
+  "--default-step",
   "--field-background",
   "--field-border",
   "--field-foreground",
@@ -277,7 +296,7 @@ export function deriveTheme(params: ThemeParams): ThemeTokens {
   const L = DEFAULT_THEME_VALUES.light;
   const D = DEFAULT_THEME_VALUES.dark;
   const tint = (c: Oklch, k: number) => formatOklch(adjustChroma(adjustHue(c, hue), grayChroma * k));
-  const pair = (name: keyof typeof L, kLight: number, kDark: number) => ({ light: tint(L[name], kLight), dark: tint(D[name], kDark) });
+  const pair = (name: keyof typeof D, kLight: number, kDark: number) => ({ light: tint(L[name], kLight), dark: tint(D[name], kDark) });
 
   const accentLight = formatOklch({ c: chroma, h: hue, l: lightness });
   const accentDark = params.accentDark ? formatOklch(params.accentDark) : accentLight;
@@ -307,6 +326,12 @@ export function deriveTheme(params: ThemeParams): ThemeTokens {
       "--danger": v(danger.color),
       "--danger-foreground": v(danger.foreground),
       "--default": v(pair("default", 1, 1)),
+      "--default-on-background": v(pair("default", 1, 1)),
+      "--default-on-background-secondary": v(pair("defaultOnBackgroundSecondary", 1, 1)),
+      "--default-on-secondary": v(pair("defaultOnSecondary", 1, 1)),
+      "--default-on-surface": v(pair("defaultOnSurface", 1, 1)),
+      "--default-on-tertiary": v(pair("defaultOnTertiary", 1, 1)),
+      "--default-step": DEFAULT_STEP[mode],
       "--default-foreground": mode === "light" ? formatOklch({ c: 0.0059, h: hue, l: 0.2103 }) : "oklch(99.11% 0 0)",
       "--field-background": v(surface),
       "--field-border": "transparent",
@@ -318,7 +343,7 @@ export function deriveTheme(params: ThemeParams): ThemeTokens {
       "--overlay": v(pair("overlay", 0.3, 2)),
       "--overlay-foreground": fg,
       "--scrollbar": v(pair("scrollbar", 1, 1)),
-      "--segment": v(pair("segment", 1, 1)),
+      "--segment": mode === "light" ? tint(L.segment, 1) : SEGMENT_DARK,
       "--segment-foreground": fg,
       "--separator": v(pair("separator", 1, 1)),
       "--success": v(success.color),
@@ -377,10 +402,7 @@ export function derivedFormulas(mode: ThemeMode, options?: { vibrant?: boolean }
       isLight ? "color-mix(in oklab, var(--danger) 70%, var(--foreground) 40%)" : "color-mix(in oklab, var(--danger) 80%, var(--foreground) 30%)",
     ),
     "--danger-soft-hover": "color-mix(in oklab, var(--danger) 20%, transparent)",
-    "--default-hover": "color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%)",
-    "--default-soft": "color-mix(in oklab, var(--default) 50%, transparent)",
     "--default-soft-foreground": "var(--default-foreground)",
-    "--default-soft-hover": "color-mix(in oklab, var(--default) 60%, transparent)",
     "--field-border-focus": "color-mix(in oklab, var(--field-border, var(--border)) 74%, var(--field-foreground, var(--foreground)) 22%)",
     "--field-border-hover": "color-mix(in oklab, var(--field-border, var(--border)) 88%, var(--field-foreground, var(--foreground)) 10%)",
     "--field-focus": "var(--field-background, var(--default))",

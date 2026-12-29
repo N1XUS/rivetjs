@@ -1,20 +1,6 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/modal/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof X>` → the part prop types (`…DivProps` for the generic `div` parts); `@heroui/styles` →
-// vendored `styles/`.
-import {
-  ModalBackdrop,
-  ModalBody,
-  ModalCloseTrigger,
-  ModalContainer,
-  ModalContent,
-  ModalDialog,
-  ModalFooter,
-  ModalHeader,
-  ModalHeading,
-  ModalIcon,
-  ModalRoot,
-  ModalTrigger,
-} from "./modal.tsx";
+import { ModalBackdrop, ModalContainer, ModalContent, ModalDialog } from "./layers.tsx";
+import { ModalBody, ModalCloseTrigger, ModalFooter, ModalHeader, ModalHeading, ModalIcon } from "./parts.tsx";
 import type {
   ModalBackdropProps,
   ModalCloseTriggerProps,
@@ -25,11 +11,10 @@ import type {
   ModalPartDivProps,
   ModalRootProps,
   ModalTriggerDivProps,
-} from "./modal.tsx";
+} from "./props.ts";
+import { ModalRoot, ModalTrigger } from "./root.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A dialog over the page that has to be answered or closed first. */
 export const Modal = Object.assign(ModalRoot, {
   Root: ModalRoot,
   Trigger: ModalTrigger,
@@ -45,6 +30,7 @@ export const Modal = Object.assign(ModalRoot, {
   CloseTrigger: ModalCloseTrigger,
 });
 
+/** The props of all parts by name, such as `Modal["ContentProps"]`. */
 export type Modal = {
   Props: ModalRootProps;
   RootProps: ModalRootProps;
@@ -61,9 +47,6 @@ export type Modal = {
   CloseTriggerProps: ModalCloseTriggerProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   ModalRoot,
   ModalTrigger,
@@ -93,11 +76,8 @@ export type {
   ModalBodyProps,
   ModalFooterProps,
   ModalCloseTriggerProps,
-} from "./modal.tsx";
+} from "./props.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { modalVariants } from "../../../styles/src/components/modal/index.ts";
 
 export type { ModalVariants } from "../../../styles/src/components/modal/index.ts";

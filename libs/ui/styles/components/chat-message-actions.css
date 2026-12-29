@@ -1,19 +1,16 @@
-/* Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no message actions). Feature set inspired by HeroUI Pro's public ChatMessageActions docs; independent implementation on HeroUI tokens. */
+/* The buttons under a message: copy, did it help, your own. */
 /* -------------------------------------------------------------------------------------------------
  * ChatMessageActions Component Styles
- * Block: chat-message-actions (parts: action / copy-icon / copied-icon)
+ * Block: chat-message-actions (parts: action / copy-icon / copied-icon / feedback)
  * -----------------------------------------------------------------------------------------------*/
 
+/* The first icon stands under the first letter of the answer: the room inside its button hangs over. */
 .chat-message-actions {
-  @apply flex items-center gap-0.5 text-muted;
+  @apply -ms-2.5 flex items-center gap-0.5 text-muted md:-ms-2;
 }
 
 .chat-message-actions__action {
   @apply text-muted;
-
-  &[aria-pressed="true"] {
-    @apply text-foreground;
-  }
 
   & svg {
     @apply transition-transform duration-(--motion-move-duration) ease-(--motion-move-ease) motion-reduce:transition-none;
@@ -22,18 +19,72 @@
   &:active svg {
     scale: 0.9;
   }
+
+  &[aria-pressed="true"] {
+    @apply text-accent;
+
+    & svg {
+      fill: color-mix(in oklab, currentColor 22%, transparent);
+    }
+  }
+}
+
+/* Both icons lie in one place. The first goes, then the tick draws itself from its short end. */
+[data-copy-button] > :is(.chat-message-actions__copy-icon, .chat-message-actions__copied-icon) {
+  grid-area: 1 / 1;
+}
+
+.chat-message-actions__action:has(> .chat-message-actions__copied-icon) {
+  @apply inline-grid place-items-center;
+}
+
+.chat-message-actions__copy-icon {
+  transition:
+    opacity var(--motion-state-duration) var(--motion-state-ease),
+    transform var(--motion-move-duration) var(--motion-move-ease);
+  @apply motion-reduce:transition-none;
 }
 
 .chat-message-actions__copied-icon {
-  @apply hidden text-success;
+  @apply text-success opacity-0;
+  stroke-dasharray: 24;
+  stroke-dashoffset: -24;
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
 }
 
-[data-copied="true"] > .chat-message-actions__copy-icon {
-  @apply hidden;
+:is([data-copied="true"], [data-copy-failed="true"]) > .chat-message-actions__copy-icon {
+  @apply scale-70 opacity-0;
 }
 
 [data-copied="true"] > .chat-message-actions__copied-icon {
-  @apply inline-block;
+  @apply opacity-100;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-state-duration);
+  @apply motion-reduce:transition-none;
+}
+
+[data-copy-failed="true"] > [data-copy-alert] {
+  grid-area: 1 / 1;
+}
+
+/* One word is enough: the thumb that was not meant leaves, the actions behind it close up. */
+.chat-message-actions__feedback {
+  @apply flex items-center gap-0.5;
+
+  & > [data-feedback] {
+    transition:
+      margin var(--motion-indicator-duration) var(--motion-indicator-ease),
+      opacity var(--motion-state-duration) var(--motion-state-ease),
+      scale var(--motion-move-duration) var(--motion-move-ease),
+      visibility var(--motion-state-duration);
+    @apply motion-reduce:transition-none;
+  }
+
+  &[data-value="up"] > [data-feedback="down"],
+  &[data-value="down"] > [data-feedback="up"] {
+    @apply invisible -me-9.5 scale-60 opacity-0 md:-me-8.5;
+  }
 }
 
 /* Refused by the browser: tint, alert icon (added by the handler) and a short shake. */
@@ -59,8 +110,4 @@
   @apply text-danger-soft-foreground;
   animation: chat-message-actions-refused 320ms ease-out;
   @apply motion-reduce:animate-none;
-}
-
-[data-copy-failed="true"] > .chat-message-actions__copy-icon {
-  @apply hidden;
 }

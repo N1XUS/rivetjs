@@ -1,6 +1,7 @@
 /* -------------------------------------------------------------------------------------------------
  * SwipeReply Component Styles
- * Block: swipe-reply (--own); elements: __content > __arrow, __badge > __badge-spot; __actions > __action; __bar > __reaction
+ * Block: swipe-reply (--own); elements: __content > __arrow, __badge > __badge-spot or __counts > (__pill, __count > (__plate, __count-icon));
+ * __actions > __action; __bar > __reaction; __icon (an emoji or a picture in place of a lucide icon)
  * Block of the composer: swipe-reply__quote > __quote-box > __quote-icon, __quote-body > __quote-author, __quote-text; __quote-dismiss
  * State on the block: [data-swiping], [data-armed], [data-reacting]; on the quote: [data-open]
  * -----------------------------------------------------------------------------------------------*/
@@ -77,6 +78,87 @@
   @apply size-7 rounded-full bg-surface shadow-surface;
 }
 
+/* Several people: the same disc, as wide as the reactions and their numbers in it. `@rivetjs/cdk/swipe-reply` moves pill and plate. */
+.swipe-reply__counts {
+  @apply absolute isolate -end-2 -bottom-3 flex h-7 w-max rounded-full p-0.5 text-surface-foreground;
+}
+
+.swipe-reply__pill {
+  @apply absolute inset-0 -z-2 rounded-full bg-surface shadow-surface;
+}
+
+.swipe-reply--own .swipe-reply__pill {
+  @apply origin-left rtl:origin-right;
+}
+
+.swipe-reply:not(.swipe-reply--own) .swipe-reply__pill {
+  @apply origin-right rtl:origin-left;
+}
+
+.swipe-reply__plate {
+  @apply pointer-events-none absolute inset-0 -z-1 rounded-full bg-default opacity-0;
+
+  [aria-pressed="true"] > & {
+    @apply opacity-100;
+  }
+}
+
+.swipe-reply--own .swipe-reply__counts {
+  @apply -start-2 end-auto;
+}
+
+.swipe-reply__count {
+  @apply touch-target relative flex cursor-pointer items-center gap-1 rounded-full px-1.5 text-xs text-muted tabular-nums outline-none;
+
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  & [data-reaction-spark] {
+    @apply absolute start-3 top-2.5 size-1 rounded-full bg-current opacity-0;
+  }
+
+  &[aria-pressed="true"] {
+    @apply font-medium text-default-foreground;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @apply text-default-foreground;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    @apply cursor-default;
+  }
+}
+
+.swipe-reply__count-icon {
+  @apply grid size-4 shrink-0 place-items-center;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* An emoji or a picture: as large as an icon would be there. */
+.swipe-reply__icon {
+  @apply relative grid size-4 place-items-center text-[length:1rem] leading-none;
+
+  & > :is(img, picture, video),
+  & > picture > img {
+    @apply size-full object-contain;
+  }
+
+  .swipe-reply__reaction & {
+    @apply size-6 text-[length:1.5rem];
+  }
+}
+
 /* Bar ---------------------------------------------------------------------------------------------*/
 .swipe-reply__bar {
   @apply absolute z-1 flex rounded-full bg-overlay p-1 shadow-overlay;
@@ -108,6 +190,7 @@
 }
 
 .swipe-reply__reaction,
+.swipe-reply__count-icon,
 .swipe-reply__badge {
   &[data-color="default"] {
     color: var(--foreground);
@@ -172,9 +255,13 @@
   }
 
   @media (hover: hover) {
-    &:hover {
+    &:hover:not(:disabled) {
       @apply bg-default text-default-foreground;
     }
+  }
+
+  &:disabled {
+    @apply status-disabled;
   }
 
   &:focus-visible {
@@ -184,7 +271,7 @@
     outline-offset: -2px;
   }
 
-  &:first-child svg {
+  &[data-reply-button] svg {
     @apply rtl:-scale-x-100;
   }
 }

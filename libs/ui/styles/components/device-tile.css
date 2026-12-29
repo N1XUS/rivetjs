@@ -2,7 +2,7 @@
  * DeviceTile Component Styles
  * Blocks: device-tile-group, device-tile (the cell in the grid)
  * Elements: __face (the tile, closed in its cell, open over the group) > (__back > __level > __fill, __expand, __icon > __picture, __name,
- *   __status, __power > __ring, __close, __panel > (__detail, __history > (__bars > __bar, __hours), __timer > (__timer-text, __options > __option)), __live)
+ *   __status, __extra, __power > __ring, __close, __panel > (__detail, __history > (__bars > __bar, __hours), __timer > (__timer-text, __options > __option)), __live)
  * State: [data-state="on" | "off" | "asked" | "unanswered"], [data-finished], [data-disabled]; [data-open], [data-closing], [data-opened]
  *   written by `@rivetjs/cdk/device-tile`; [data-timed] on __power; [data-progress] on __fill
  * Variables: --device-tile-surface, --device-tile-tint, --device-tile-open-height
@@ -149,6 +149,11 @@
   max-width: calc(100% - 28px);
   line-height: 22px;
 
+  /* A link of an app in the name. */
+  & :is(a, button) {
+    @apply pointer-events-auto;
+  }
+
   .device-tile[data-open] & {
     inset-inline-start: 52px;
     top: 17px;
@@ -194,6 +199,15 @@
   }
 }
 
+/* A piece of an app. The press goes to the tile under it, unless there is something to press in it. */
+.device-tile__extra {
+  @apply pointer-events-none absolute;
+
+  & :is(a, button, input, select, label, [role="button"]) {
+    @apply pointer-events-auto;
+  }
+}
+
 .device-tile__power {
   @apply absolute m-0 grid size-12 cursor-pointer appearance-none place-items-center rounded-full border-0 bg-transparent p-0 text-foreground outline-none;
 
@@ -221,6 +235,11 @@
 
   &:focus-visible {
     @apply status-focused;
+  }
+
+  /* A page that wakes up under the finger makes an icon anew, and Safari loses a tap whose target is gone. */
+  & > * {
+    @apply pointer-events-none;
   }
 
   & > svg {
@@ -276,6 +295,10 @@
   .device-tile__power[data-timed="true"] > & circle {
     stroke-dashoffset: 0;
   }
+}
+
+.device-tile__close > * {
+  @apply pointer-events-none;
 }
 
 .device-tile__close {

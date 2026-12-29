@@ -17,5 +17,8 @@
 
 .animated-number__prefix,
 .animated-number__suffix {
-  @apply text-[0.75em] font-normal text-muted;
+  @apply text-[0.75em] font-normal;
+
+  /* A share of the colour around it: readable on accent and success grounds too, still quieter than the number. */
+  color: color-mix(in oklab, currentColor 85%, transparent);
 }

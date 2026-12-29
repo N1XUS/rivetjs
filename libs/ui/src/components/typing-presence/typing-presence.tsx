@@ -1,13 +1,7 @@
-// TypingPresence: a message bubble that starts as three dots and becomes the message.
-// Spec: docs/design/specs/2026-12-24-small-components-design.md.
-// - Behaviour is `attachTypingPresence` of `@rivetjs/cdk/typing-presence`; this file is markup and labels.
-// - The controller changes `data-typing` first and the signal follows: it has to see the small bubble before the large one is laid
-//   out.
-// - Works in any row. In a `ChatMessage` the whole message comes and goes, and its avatar moves along.
 import { attachTypingPresence } from "@rivetjs/cdk/typing-presence";
 import type { TypingPresenceController } from "@rivetjs/cdk/typing-presence";
 import { onCleanup, signal, untrack } from "@rivetjs/reactivity";
-import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
+import { bindRef, clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { typingPresenceVariants } from "../../../styles/src/components/typing-presence/index.ts";
@@ -16,9 +10,14 @@ import { splitLive } from "../../utils/live.tsx";
 
 const SLOTS = typingPresenceVariants();
 
-interface TypingPresenceRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children" | "ref"> {
+/** What the document shows: a row that is new here, the dots, or the message. */
+type ShownBubble = "new" | "dots" | "message";
+
+/** Props of the bubble, together with everything a `div` takes. */
+interface TypingPresenceRootProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children"> {
   /** The message. Empty while the person types. */
   children?: Content;
+  /** Added to our classes, and wins over them. */
   class?: string;
   /** The dots show. When it turns `false`, they become the message; without one the row leaves. */
   isTyping?: boolean;
@@ -26,32 +25,49 @@ interface TypingPresenceRootProps extends Omit<JSX.IntrinsicElements["div"], "cl
   name?: string;
   /** What a screen reader hears. @default `${name} is typing` */
   label?: string;
+  /** What takes the place in the list. @default the `ChatMessage` around it, else the bubble */
+  row?: () => HTMLElement | null;
+  /**
+   * The picture beside the bubble: it comes in with it and slides along when it grows.
+   * @default the avatar of the `ChatMessage`
+   */
+  avatar?: () => HTMLElement | null;
   /** The person stopped without a message, and the row has left: take it out of your list. */
   onLeft?: () => void;
 }
 
+/** A message bubble that starts as three dots and becomes the message. It works in any row. */
 const TypingPresenceRoot = (props: TypingPresenceRootProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class", "isTyping", "label", "name", "onLeft"]);
+  const [local, rest] = splitLive(props, [
+    "avatar",
+    "children",
+    "class",
+    "isTyping",
+    "label",
+    "name",
+    "onLeft",
+    "ref",
+    "row",
+  ]);
   const root = createRef<HTMLDivElement>();
-  // What the document shows. A signal, because the page brings its value along: when the first press changes `isTyping`, this
-  // component starts with the changed prop, and only the signal still knows that the server drew dots. A row that was made in the
-  // browser comes in, one from the server is there.
-  // (A signal whose first value is computed by a function inside the call does not travel, so it is computed before.)
-  const first = !untrack(() => local.isTyping) ? "message" : typeof document === "undefined" ? "dots" : "new";
-  const shown = signal<"new" | "dots" | "message">(first);
+  // A row that is made in the browser comes in, one from the server is there already.
+  let first: ShownBubble = "message";
+  if (untrack(() => local.isTyping)) first = typeof document === "undefined" ? "dots" : "new";
+  // A signal, because it travels with the page: at the first press `isTyping` has changed already, and only the
+  // signal still knows that the server drew dots.
+  const shown = signal<ShownBubble>(first);
   let presence: TypingPresenceController | undefined;
   clientEffect(
     () => {
       const isTyping = local.isTyping ?? false;
       const element = root();
       if (!element) return;
-      const message = (): HTMLElement | null => element.closest<HTMLElement>("[data-slot='chat-message']");
       // After the text is in the document.
       queueMicrotask(() => {
         if (!element.isConnected) return;
         presence ??= attachTypingPresence(element, {
-          row: message,
-          avatar: () => message()?.querySelector<HTMLElement>("[data-slot='chat-message-avatar']") ?? null,
+          row: () => (local.row ? local.row() : messageAround(element)),
+          avatar: () => (local.avatar ? local.avatar() : avatarBeside(element)),
           // Only a signal that the markup reads travels with the page.
           onChange: (hasDots) => shown.set(hasDots ? "dots" : "message"),
           onLeft: () => local.onLeft?.(),
@@ -65,7 +81,10 @@ const TypingPresenceRoot = (props: TypingPresenceRootProps): JSX.Element => {
   return (
     <div
       {...rest}
-      ref={root}
+      ref={(element) => {
+        bindRef(element, root as never);
+        bindRef(element, local.ref as never);
+      }}
       class={composeSlotClassName(SLOTS.base, local.class)}
       data-slot="typing-presence"
       data-typing={shown() === "message" ? undefined : ""}
@@ -89,6 +108,14 @@ const TypingPresenceRoot = (props: TypingPresenceRootProps): JSX.Element => {
     </div>
   );
 };
+
+/** The `ChatMessage` that the bubble stands in, if there is one. */
+const messageAround = (bubble: HTMLElement): HTMLElement | null =>
+  bubble.closest<HTMLElement>("[data-slot='chat-message']");
+
+/** The picture of the `ChatMessage` around the bubble, if it has one. */
+const avatarBeside = (bubble: HTMLElement): HTMLElement | null =>
+  messageAround(bubble)?.querySelector<HTMLElement>("[data-slot='chat-message-avatar']") ?? null;
 
 export { TypingPresenceRoot };
 export type { TypingPresenceRootProps };

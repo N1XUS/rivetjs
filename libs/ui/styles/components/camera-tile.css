@@ -2,7 +2,7 @@
  * CameraTile Component Styles
  * Block: camera-tile
  * Elements: __view > (__picture > __frame, __over > (__preview, __lost, __tag > __dot, __caption, __live, __retry), __lid),
- *   __track > (__marks > __mark, __rail > __needle, __ends, __input), __row > (__talk > (__icons, __bars > __bar), __cover > __icons), __status
+ *   __track > (__marks > __mark, __rail > __needle, __ends, __input, __thumbnail), __row > (__talk > (__icons, __bars > __bar), __cover > __icons), __status
  * State: [data-away] an earlier moment, [data-held], [data-loading], [data-unanswered], [data-covered="asked" | "true"] on the block;
  *   [data-shown] on __caption; [data-talking] on __row and __talk, [data-pressed] and [data-state] on __talk, [data-state] on __cover
  * Variables: --camera-tile-surface, --camera-tile-ratio, --camera-tile-shade (behind words on the picture)
@@ -43,6 +43,15 @@
   transition: opacity var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
 
+  /* A `<picture>`, or a player in a wrapper of its own: `data-fill`. */
+  & > :is(picture, [data-fill]) {
+    @apply absolute inset-0 block size-full;
+  }
+
+  & > :is(picture, [data-fill]) :is(img, video, canvas) {
+    @apply size-full object-cover;
+  }
+
   & > :is(img, video, canvas) {
     @apply pointer-events-none absolute inset-0 size-full object-cover;
   }
@@ -63,6 +72,11 @@
 /* Lets the finger through to the picture. */
 .camera-tile__over {
   @apply pointer-events-none absolute inset-0 text-white;
+
+  /* What can be used in it takes its finger back. */
+  & :where(a, button, input, label, select, textarea, [role="button"], [tabindex]) {
+    pointer-events: auto;
+  }
 }
 
 .camera-tile__preview {
@@ -362,6 +376,23 @@
   }
 }
 
+/* Its place comes from `@rivetjs/cdk/camera-tile`, in shares of the track. */
+.camera-tile__track:has(> .camera-tile__thumbnail) {
+  container-type: inline-size;
+}
+
+.camera-tile__thumbnail {
+  @apply pointer-events-none absolute left-0 z-1 opacity-0;
+
+  bottom: calc(100% + 8px);
+  transition: opacity var(--motion-state-duration) var(--motion-state-ease);
+  @apply motion-reduce:transition-none;
+
+  .camera-tile[data-away]:is([data-held], :has(.camera-tile__input:focus-visible)) & {
+    @apply opacity-100;
+  }
+}
+
 .camera-tile__input {
   @apply pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0;
 }
@@ -472,8 +503,13 @@
   width: 18px;
   height: 18px;
 
-  & > svg {
+  & > svg,
+  & > [data-icon] > svg {
     @apply absolute inset-0 size-full;
+  }
+
+  & > [data-icon] {
+    @apply absolute inset-0;
 
     transition:
       opacity var(--motion-state-duration) var(--motion-state-ease),
@@ -482,14 +518,14 @@
   }
 
   /* One turns away while the other comes. */
-  & > svg:nth-child(2),
-  &[data-turned] > svg:first-child {
+  & > [data-icon="on"],
+  &[data-turned] > [data-icon="off"] {
     @apply opacity-0;
 
     transform: scale(0.5) rotate(-40deg);
   }
 
-  &[data-turned] > svg:nth-child(2) {
+  &[data-turned] > [data-icon="on"] {
     @apply opacity-100;
 
     transform: none;

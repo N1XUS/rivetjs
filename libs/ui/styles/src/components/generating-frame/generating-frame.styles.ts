@@ -9,6 +9,7 @@ export const generatingFrameVariants = tv({
     chip: "generating-frame__chip",
     content: "generating-frame__content",
     error: "generating-frame__error",
+    errorIcon: "generating-frame__error-icon",
     errorLabel: "generating-frame__error-label",
     field: "generating-frame__field",
     progress: "generating-frame__progress",

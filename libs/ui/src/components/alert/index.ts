@@ -1,11 +1,14 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/alert/index.ts (Apache-2.0, © 2025 NextUI Inc.; modified).
-// Rivet: `ComponentProps<typeof AlertX>` → the default-element prop types (`AlertRootDivProps`, …); `@heroui/styles` → vendored `styles/`.
-import type { AlertContentDivProps, AlertDescriptionSpanProps, AlertIndicatorDivProps, AlertRootDivProps, AlertTitlePProps } from "./alert.tsx";
+import type {
+  AlertContentDivProps,
+  AlertDescriptionSpanProps,
+  AlertIndicatorDivProps,
+  AlertRootDivProps,
+  AlertTitlePProps,
+} from "./alert.tsx";
 import { AlertContent, AlertDescription, AlertIndicator, AlertRoot, AlertTitle } from "./alert.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A message on the page with an icon and a color that say how serious it is. */
 export const Alert = Object.assign(AlertRoot, {
   Root: AlertRoot,
   Indicator: AlertIndicator,
@@ -14,6 +17,7 @@ export const Alert = Object.assign(AlertRoot, {
   Description: AlertDescription,
 });
 
+/** The props of all parts by name, such as `Alert["TitleProps"]`. */
 export type Alert = {
   Props: AlertRootDivProps;
   RootProps: AlertRootDivProps;
@@ -23,16 +27,17 @@ export type Alert = {
   DescriptionProps: AlertDescriptionSpanProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export { AlertRoot, AlertIndicator, AlertContent, AlertTitle, AlertDescription };
 
-export type { AlertRootProps, AlertRootProps as AlertProps, AlertIndicatorProps, AlertContentProps, AlertTitleProps, AlertDescriptionProps } from "./alert.tsx";
+export type {
+  AlertRootProps,
+  AlertRootProps as AlertProps,
+  AlertIndicatorProps,
+  AlertContentProps,
+  AlertTitleProps,
+  AlertDescriptionProps,
+} from "./alert.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { alertVariants } from "../../../styles/src/components/alert/index.ts";
 
 export type { AlertVariants } from "../../../styles/src/components/alert/index.ts";

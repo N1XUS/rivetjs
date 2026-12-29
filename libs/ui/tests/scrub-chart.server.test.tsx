@@ -49,3 +49,27 @@ test("scrub chart SSR: no readout, a flat line, one point, no data", async () =>
   const none = await renderToString(() => <ScrubChart aria-label="None" data={[]} />);
   assert.doesNotMatch(none, /NaN|undefined|Infinity/);
 });
+
+test("scrub chart SSR: own order, own words and icon, something on a point", async () => {
+  const html = await renderToString(() => (
+    <ScrubChart aria-label="Price" data={DATA} style={{ color: "red" }}>
+      <ScrubChart.Plot>
+        <ScrubChart.Point index={1}>
+          <button>Bought</button>
+        </ScrubChart.Point>
+        <ScrubChart.Point index={2} />
+        <ScrubChart.Tip />
+      </ScrubChart.Plot>
+      <ScrubChart.Readout>
+        <ScrubChart.Change icon={null}>Up a lot</ScrubChart.Change>
+      </ScrubChart.Readout>
+    </ScrubChart>
+  ));
+  assert.ok(html.indexOf('data-slot="scrub-chart-plot"') < html.indexOf('data-slot="scrub-chart-readout"'));
+  assert.match(html, /left:\s*50%;\s*top:\s*95%[^>]*><button>Bought/);
+  assert.match(html, /style="color:\s*red;?"/);
+  assert.equal(html.match(/scrub-chart__pin/g)?.length, 1);
+  assert.match(html, /--scrub-chart-at:\s*100cqi/);
+  assert.doesNotMatch(html, /data-when=|scrub-chart__value/);
+  assert.match(text(html), /Up a lot/);
+});

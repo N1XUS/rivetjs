@@ -1,111 +1,169 @@
-// Navbar — resumed story app (`/navbar`; Rivet-authored, feature set inspired by HeroUI Pro's public Navbar docs): SSR markup
-// with no runtime boot at load (no `data-boot`, nothing run before interaction); zero-JS hide on scroll (CSS scroll-state
-// query: down hides, up reveals); menu toggle on a resumed page (aria-expanded, scroll lock, Escape restores focus to the
-// toggle, MenuItem press closes); after the first interaction the lazy JS scroll listener owns `data-hidden`; the first
-// press on a slow network is not a round trip (`preload="visible"` prefetched the chunks).
+// Navbar alone on a resumed page of 3000 px (`/navbar`): a bar that goes away on the way down and comes back on the
+// way up (before any input, and after it), its links as a panel on a phone (scroll lock, page out of reach, Escape, focus back, a press
+// on a link), links in the bar of a window, and a first press on a slow network that is no round trip.
 import { test, afterAll, beforeAll } from "vitest";
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import { stories, watch, type Stories } from "./harness.ts";
 
 let s: Stories;
-// Fetch-ahead on (`data-fo`): the checks below measure what it preloads.
+// Fetch-ahead on (`data-fo`): the last check measures what it preloads.
 beforeAll(async () => (s = await stories({ preload: {} })));
 afterAll(async () => s?.close());
 
+/** Ms to wait for something that is about to happen. */
+const WAIT = 8000;
+
+const PHONE = 390;
+
+/** Opens the page anew, and checks at the end that nothing threw. */
 async function onPage(body: (page: Page) => Promise<void>, width = 1000): Promise<void> {
-  const page = await s.browser.newPage({ viewport: { width, height: 700 } });
+  const context = await s.browser.newContext({ viewport: { width, height: 700 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(WAIT);
+  const seen = watch(page);
   try {
+    await page.goto(s.origin + "/navbar");
+    await page.waitForLoadState("networkidle");
     await body(page);
+    assert.deepEqual(seen.errors, []);
   } finally {
-    await page.close();
+    await context.close();
   }
 }
 
-const navTop = (page: Page) => page.evaluate(() => document.getElementById("nb")!.getBoundingClientRect().bottom);
-const menuShown = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector("[data-slot=navbar-menu]")!).display !== "none");
+/** Waits until nothing, or all, of the bar can be seen. */
+const waitBar = (page: Page, isSeen: boolean) =>
+  page.waitForFunction(
+    (isSeen) => {
+      const { top, bottom } = document.querySelector("#nb")!.getBoundingClientRect();
+      return isSeen ? top >= -0.5 : bottom <= 0.5;
+    },
+    isSeen,
+    { timeout: 3000 },
+  );
 
-test("navbar: SSR markup, no runtime boot at load", () =>
+/** Scrolls as a hand does, over the page. */
+async function wheel(page: Page, by: number): Promise<void> {
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, by);
+  await page.waitForFunction((before) => scrollY !== before, before);
+}
+
+const waitMenu = (page: Page, isOpen: boolean) =>
+  page.waitForFunction((isOpen) => document.querySelector("[data-lone]")!.hasAttribute("data-phone-open") === isOpen, isOpen);
+
+test("navbar: links stand in the bar of a window, without a button, and only the first scroll is waited for", () =>
   onPage(async (page) => {
-    const seen = watch(page);
-    await page.goto(s.origin + "/navbar");
-    assert.equal(await page.getAttribute("#nb", "class"), "navbar navbar--sticky");
-    assert.equal(await page.getAttribute("#nb", "data-hide-on-scroll"), "true");
-    assert.equal(await page.getAttribute("#nb-toggle", "aria-expanded"), "false");
+    // The scroll of a document wakes nobody by itself: `whenScrolled` listens from the first idle moment. Bars that stay start nothing.
+    assert.equal(await page.locator("script[data-boot]").count(), 1, "a bar that moves on scroll listens");
+    assert.equal(await page.locator("#nb-trigger").isVisible(), false);
+    const bar = (await page.locator("#nb").boundingBox())!;
+    const docs = (await page.locator("#nb-docs").boundingBox())!;
+    assert.ok(docs.y >= bar.y && docs.y + docs.height <= bar.y + bar.height);
     assert.equal(await page.getAttribute("#nb-docs", "aria-current"), "page");
-    assert.equal(await page.locator("script[data-boot]").count(), 0, "no runtime boot at load");
-    assert.equal(await menuShown(page), false);
-    await page.waitForLoadState("networkidle");
-    assert.deepEqual(seen.errors, []);
+    await page.click("#nb-action");
+    await page.waitForFunction(() => document.querySelector("#nb-pressed")!.textContent === "1");
   }));
 
-test("navbar: zero-JS hide on scroll (CSS scroll-state): down hides, up reveals", () =>
+test("navbar: goes away on the way down and comes back on the way up, on a page nobody has touched", () =>
   onPage(async (page) => {
-    await page.goto(s.origin + "/navbar");
-    await page.waitForLoadState("networkidle");
-    assert.ok((await navTop(page)) > 0);
-    // A user scroll (scroll-state `scrolled` follows user scrolls; a wheel is not a runtime-starting interaction).
+    // A pointer that comes to the page from outside and a wheel; no press and no key.
     await page.mouse.move(500, 400);
-    await page.mouse.wheel(0, 800);
-    await page.waitForFunction(() => document.getElementById("nb")!.getBoundingClientRect().bottom <= 0, undefined, { timeout: 3000 });
-    assert.equal(await page.getAttribute("#nb", "data-hide-mode"), null, "no JS ran");
-    await page.mouse.wheel(0, -300);
-    await page.waitForFunction(() => document.getElementById("nb")!.getBoundingClientRect().top >= 0, undefined, { timeout: 3000 });
+    await wheel(page, 800);
+    await waitBar(page, false);
+    await wheel(page, -300);
+    await waitBar(page, true);
   }));
 
-test("navbar menu on a resumed page: toggle, scroll lock, Escape restores focus, MenuItem closes", () =>
+test("navbar: goes away and comes back after a press, and comes back for the focus of a keyboard", () =>
   onPage(async (page) => {
-    const seen = watch(page);
-    await page.goto(s.origin + "/navbar");
-    await page.click("#nb-toggle");
-    await page.waitForFunction(() => document.getElementById("nb-toggle")!.getAttribute("aria-expanded") === "true");
-    assert.equal(await menuShown(page), true);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "hidden");
-    assert.equal(await page.textContent("#nb-state"), "true");
-    await page.focus("#nb-menu-blog");
+    await page.click("#nb-action");
+    await page.waitForFunction(() => document.querySelector("#nb-pressed")!.textContent === "1");
+    await page.mouse.move(500, 400);
+    await page.waitForTimeout(300);
+    await wheel(page, 300);
+    await wheel(page, 600);
+    await waitBar(page, false);
+    await wheel(page, -300);
+    await waitBar(page, true);
+    await wheel(page, 600);
+    await waitBar(page, false);
+    await page.keyboard.press("Tab");
+    await page.focus("#nb-docs", {});
+    await waitBar(page, true);
+  }));
+
+test("navbar on a phone: its links are a panel over the page; Escape shuts it and gives the focus back", () =>
+  onPage(async (page) => {
+    assert.equal(await page.locator("#nb-blog").isVisible(), false);
+    await page.click("#nb-trigger");
+    await waitMenu(page, true);
+    await page.locator("#nb-blog").waitFor({ state: "visible" });
+    assert.equal(await page.getAttribute("#nb-trigger", "aria-expanded"), "true");
+    assert.equal(await page.textContent("#nb-state"), "true", "the signal of the app follows");
+    await page.mouse.move(PHONE / 2, 600);
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => scrollY), 0, "the page stands");
+    await page.focus("#nb-blog");
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.getElementById("nb-toggle")!.getAttribute("aria-expanded") === "false");
-    assert.equal(await page.evaluate(() => document.activeElement?.id), "nb-toggle");
-    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "visible");
-    await page.click("#nb-toggle");
-    await page.waitForFunction(() => document.getElementById("nb")!.getAttribute("data-menu-open") === "true");
-    await page.click("#nb-menu-blog");
-    await page.waitForFunction(() => !document.getElementById("nb")!.hasAttribute("data-menu-open"));
+    await waitMenu(page, false);
+    assert.equal(await page.getAttribute("#nb-trigger", "aria-expanded"), "false");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "nb-trigger");
+    await wheel(page, 200);
+  }, PHONE));
+
+test("navbar on a phone: its links are seen all the way out, not only on the way in", () =>
+  onPage(async (page) => {
+    for (const isOpen of [true, false, true, false]) {
+      if (!isOpen) await page.waitForTimeout(700);
+      await page.locator("#nb-blog").evaluate((link) => {
+        const seen: number[] = ((window as never as { seen: number[] }).seen = []);
+        const look = () => {
+          const { right } = link.getBoundingClientRect();
+          if (right > 0 && getComputedStyle(link).visibility === "visible") seen.push(Math.round(right));
+          requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      });
+      await page.click("#nb-trigger");
+      await waitMenu(page, isOpen);
+      await page.waitForTimeout(700);
+      const places = new Set(await page.evaluate(() => (window as never as { seen: number[] }).seen));
+      assert.ok(places.size > 5, `seen on the way ${isOpen ? "in" : "out"} at ${[...places]}`);
+    }
+    // Hidden once it is out, so no key gets into it.
+    await page.locator("#nb-blog").waitFor({ state: "hidden", timeout: 1500 });
+  }, PHONE));
+
+test("navbar on a phone: a press on a link or a button shuts the links", () =>
+  onPage(async (page) => {
+    for (const item of ["#nb-blog", "#nb-action"]) {
+      await page.click("#nb-trigger");
+      await waitMenu(page, true);
+      await page.click(item);
+      await waitMenu(page, false);
+    }
     assert.equal(await page.textContent("#nb-state"), "false");
-    await page.click("#nb-action");
-    await page.waitForFunction(() => document.getElementById("nb-pressed")!.textContent === "1");
-    assert.deepEqual(seen.errors, []);
-  }));
+    assert.equal(await page.textContent("#nb-pressed"), "1");
+    assert.equal(new URL(page.url()).hash, "#blog");
+  }, PHONE));
 
-test("navbar: after the first interaction the lazy JS scroll listener drives data-hidden", () =>
-  onPage(async (page) => {
-    await page.goto(s.origin + "/navbar");
-    // The `interaction` trigger registers once the page resumed (idle); a press before that arms it on the next one.
-    await page.waitForLoadState("networkidle");
-    await page.click("#nb-action");
-    await page.waitForFunction(() => document.getElementById("nb-pressed")!.textContent === "1");
-    // The listener attaches once the runtime started (its chunk loads on the first scroll event).
-    await page.waitForTimeout(300);
-    await page.mouse.move(500, 400);
-    await page.mouse.wheel(0, 300);
-    await page.waitForTimeout(300);
-    await page.mouse.wheel(0, 600);
-    await page.waitForFunction(() => document.getElementById("nb")!.getAttribute("data-hidden") === "true", undefined, { timeout: 3000 });
-    assert.equal(await page.getAttribute("#nb", "data-hide-mode"), "js");
-    await page.mouse.wheel(0, -300);
-    await page.waitForFunction(() => !document.getElementById("nb")!.hasAttribute("data-hidden"), undefined, { timeout: 5000 });
-  }));
-
-test("navbar: first press on a slow network is fast (handler chunks prefetched while visible)", () =>
-  onPage(async (page) => {
+test("navbar: the first press on a slow network is fast (its code was fetched while the bar was seen)", async () => {
+  const page = await s.browser.newPage({ viewport: { width: 600, height: 700 } });
+  try {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 400, downloadThroughput: 50_000, uploadThroughput: 50_000 });
     await page.goto(s.origin + "/navbar");
     await page.waitForLoadState("networkidle");
     const start = Date.now();
-    await page.click("#nb-toggle");
-    await page.waitForFunction(() => document.getElementById("nb-toggle")!.getAttribute("aria-expanded") === "true");
+    await page.click("#nb-trigger");
+    await waitMenu(page, true);
     const took = Date.now() - start;
     assert.ok(took < 350, `first press took ${took} ms (latency 400 ms)`);
-  }, 600));
+  } finally {
+    await page.close();
+  }
+});

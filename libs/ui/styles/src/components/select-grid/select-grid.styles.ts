@@ -7,6 +7,7 @@ export const selectGridVariants = tv({
   slots: {
     base: "select-grid",
     check: "select-grid__check",
+    heading: "select-grid__heading",
     item: "select-grid__item",
     media: "select-grid__media",
   },

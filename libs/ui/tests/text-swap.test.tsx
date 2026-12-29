@@ -37,3 +37,17 @@ test("text swap: follows live children of every kind, keeps one text node", asyn
   assert.equal(TextSwap.Root, TextSwapRoot);
   r.unmount();
 });
+
+test("text swap: a part made of it can carry its own data-slot", () => {
+  const r = render(() => (
+    <>
+      <TextSwap id="own" data-slot="model-name">
+        Save
+      </TextSwap>
+      <TextSwap id="usual">Save</TextSwap>
+    </>
+  ));
+  const slotOf = (id: string) => r.container.querySelector(id)!.getAttribute("data-slot");
+  assert.deepEqual(["#own", "#usual"].map(slotOf), ["model-name", "text-swap"]);
+  r.unmount();
+});

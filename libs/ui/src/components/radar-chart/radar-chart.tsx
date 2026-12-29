@@ -1,59 +1,60 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no charts). Feature set scoped from public docs of commercial UI kits
-// (multivariate comparison: polygon / circle grid, angle labels, optional radius axis, filled or outline shapes, dots,
-// multiple series, tooltip); independent implementation with the data-driven API of `@rivetjs/ui/chart` (`data` + `index` +
-// `series`):
-// - Server-rendered SVG in a 0…100 viewBox (`../chart/polar-math.ts`): grid, one shape per series, axis labels in HTML.
-// - Tooltips: one focusable wedge layer per category (`.chart__sector`, invisible hit path around the spoke) holding the
-//   dots on that spoke and its tooltip; CSS `:hover` / `:focus-visible` shows them. No state, no script.
-// - `data` / `series` / formatters are read once at mount.
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { chartVariants } from "../../../styles/src/components/chart/index.ts";
 import { radarChartVariants } from "../../../styles/src/components/radar-chart/index.ts";
-import { colorOf, defaultFormat, pct, renderTooltip } from "../chart/chart.tsx";
+import { colorOf, renderTooltip } from "../chart/chart.tsx";
 import type { ChartDatum, ChartPoint, ChartSeries } from "../chart/chart.tsx";
-import { niceTicks, numeric } from "../chart/chart-math.ts";
-import { circlePath, polar, polygonPath, sectorPath } from "../chart/polar-math.ts";
+
+import { layoutRadar } from "./radar-layout.ts";
 
 const SLOTS = chartVariants();
 const RADAR = radarChartVariants();
 
+/** One series of a radar chart: a key of the data and how its shape looks. */
 interface RadarSeries extends ChartSeries {
-  /** Fill the shape. @default true */
+  /** Gives the inside of the shape a color. @default true */
   fill?: boolean;
-  /** Draw the outline. @default true */
+  /** Draws a line around the shape. @default true */
   stroke?: boolean;
-  /** Dots at the vertices. @default false */
+  /** Draws a dot at each value of the series. @default false */
   dots?: boolean;
 }
 
+/** What a radar chart takes: its data, the series and what is drawn around them. */
 interface RadarChartProps extends Omit<JSX.IntrinsicElements["figure"], "children" | "class"> {
+  /** The categories with their values, one spoke for each, clockwise from the top. */
   data: ChartDatum[];
   /** Key of the category (spoke label) in each datum. */
   index: string;
+  /** Which keys of the data are drawn, and how. */
   series: RadarSeries[];
-  /** Size in px. @default 280 */
+  /** Width and height of the chart in px. @default 280 */
   size?: number;
   /** Upper bound of the radius (default: from the data, rounded up to a nice tick). */
   maxValue?: number;
-  /** Grid shape. @default "polygon" */
+  /** Shape of the rings: with a corner on each spoke, or round. @default "polygon" */
   gridType?: "polygon" | "circle";
+  /** Shows the rings and spokes behind the shapes. @default true */
   showGrid?: boolean;
   /** Tick labels along the first spoke. @default false */
   showRadiusAxis?: boolean;
   /** Category labels around the chart. @default true */
   showAngleAxis?: boolean;
+  /** Shows the names of the series above the chart. @default with more than one series */
   showLegend?: boolean;
+  /** Shows the values of a category on hover and focus. @default true */
   showTooltip?: boolean;
+  /** Formats the values of ticks and tooltips. Default: `Intl.NumberFormat("en-US")`. */
   valueFormatter?: (value: number) => string;
   /** Custom tooltip content per category (a `ChartTooltip`). */
   tooltip?: (point: ChartPoint) => JSX.Element;
+  /** Accessible name of the figure. @default all categories with their values */
   "aria-label"?: string;
+  /** Added to our classes on the figure, and wins over them. */
   class?: string;
 }
 
-const R = 38;
-
+/** Radar chart: compares several measures at once, each on a spoke of its own. */
 const RadarChart = (props: RadarChartProps): JSX.Element => {
   const {
     data,
@@ -69,84 +70,33 @@ const RadarChart = (props: RadarChartProps): JSX.Element => {
     showTooltip,
     valueFormatter,
     tooltip,
-    class: cls,
+    class: className,
     ...rest
   } = props;
-  const format = valueFormatter ?? defaultFormat;
-  const n = Math.max(1, data.length);
-  let top = 1;
-  for (const d of data) for (const s of series) top = Math.max(top, numeric(d[s.key]) ?? 0);
-  const ticks = niceTicks(0, maxValue ?? top, 4);
-  const max = maxValue ?? ticks[ticks.length - 1]!;
-  const angleOf = (i: number) => 90 - (i * 360) / n;
-  const at = (v: number, i: number) => polar((Math.max(0, v) / (max || 1)) * R, angleOf(i));
-  const colors = series.map(colorOf);
-  const levels = ticks.filter((t) => t > 0 && t <= max);
-  const grid = levels.map((t) => (gridType === "circle" ? circlePath((t / max) * R) : polygonPath(data.map((_, i) => polar((t / max) * R, angleOf(i))))));
-  const spokes = data.map((_, i) => {
-    const p = polar(R, angleOf(i));
-    return `M50 50 L${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+  const { rings, spokes, shapes, wedges, ticks } = layoutRadar({
+    data,
+    index,
+    series,
+    maxValue,
+    gridType,
+    valueFormatter,
+    tooltip,
   });
-  const shapes = series.map((s, si) => ({
-    d: polygonPath(data.map((d, i) => at(numeric(d[s.key]) ?? 0, i))),
-    color: colors[si]!,
-    fill: s.fill !== false,
-    stroke: s.stroke !== false,
-    dots: s.dots === true ? data.map((d, i) => at(numeric(d[s.key]) ?? 0, i)) : [],
-  }));
-  const step = 360 / n;
-  const wedges = data.map((d, i) => {
-    const a = angleOf(i);
-    const label = String(d[index] ?? "");
-    const rows = series.map((s, si) => ({ label: s.label ?? s.key, value: format(numeric(d[s.key]) ?? 0), color: colors[si]! }));
-    const tip = polar(R, a);
-    const point: ChartPoint = {
-      index: i,
-      label,
-      items: series.map((s, si) => ({
-        key: s.key,
-        name: s.label ?? s.key,
-        value: numeric(d[s.key]) ?? 0,
-        formatted: rows[si]!.value,
-        color: colors[si]!,
-      })),
-    };
-    return {
-      d: sectorPath(R + 6, 0, a + step / 2, a - step / 2),
-      aria: `${label}: ${rows.map((r) => `${r.label} ${r.value}`).join(", ")}`,
-      dots: series.map((s, si) => {
-        const p = at(numeric(d[s.key]) ?? 0, i);
-        return { left: pct(p.x), top: pct(p.y), color: colors[si]! };
-      }),
-      anchor: { left: pct(tip.x), top: pct(tip.y), side: tip.x > 55 ? "start" : "end" },
-      tip: renderTooltip(label, rows, "0px", tooltip?.(point)),
-      label,
-      text: (() => {
-        const p = polar(R + 5, a);
-        const c = Math.cos((a * Math.PI) / 180);
-        return { left: pct(p.x), top: pct(p.y), align: Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end" };
-      })(),
-    };
-  });
-  const radiusTicks = levels.map((t) => {
-    const p = polar((t / max) * R, 90);
-    return { left: pct(p.x), top: pct(p.y), label: format(t) };
-  });
-  const legend = (showLegend ?? series.length > 1) ? series.map((s, si) => ({ label: s.label ?? s.key, color: colors[si]! })) : [];
+  const hasLegend = series.length > 0 && (showLegend ?? series.length > 1);
   return (
     <figure
-      class={chartVariants({ kind: "radar" }).base({ class: RADAR.base({ class: cls }) })}
+      class={chartVariants({ kind: "radar" }).base({ class: RADAR.base({ class: className }) })}
       data-slot="chart"
       style={{ "--chart-polar-size": `${size ?? 280}px` }}
-      aria-label={props["aria-label"] ?? wedges.map((w) => w.aria).join("; ")}
+      aria-label={props["aria-label"] ?? wedges.map((wedge) => wedge.name).join("; ")}
       {...rest}
     >
-      {legend.length ? (
+      {hasLegend ? (
         <ul class={SLOTS.legend()} data-slot="chart-legend">
-          {legend.map((item) => (
+          {series.map((s, i) => (
             <li class={SLOTS.legendItem()}>
-              <span class={SLOTS.swatch()} style={{ "--chart-color": item.color }} />
-              {item.label}
+              <span class={SLOTS.swatch()} style={{ "--chart-color": colorOf(s, i) }} />
+              {s.label ?? s.key}
             </li>
           ))}
         </ul>
@@ -155,7 +105,7 @@ const RadarChart = (props: RadarChartProps): JSX.Element => {
         <svg class={SLOTS.polarSvg()} viewBox="0 0 100 100" aria-hidden="true">
           {showGrid === false ? null : (
             <g class={SLOTS.polarGrid()}>
-              {grid.map((d) => (
+              {rings.map((d) => (
                 <path d={d} vector-effect="non-scaling-stroke" />
               ))}
               {spokes.map((d) => (
@@ -167,43 +117,61 @@ const RadarChart = (props: RadarChartProps): JSX.Element => {
             <g style={{ "--chart-color": shape.color }}>
               <path
                 class={RADAR.shape()}
-                d={shape.d}
-                data-fill={shape.fill ? "" : undefined}
-                data-stroke={shape.stroke ? "" : undefined}
+                d={shape.path}
+                data-fill={shape.isFilled ? "" : undefined}
+                data-stroke={shape.isOutlined ? "" : undefined}
                 vector-effect="non-scaling-stroke"
               />
-              {shape.dots.map((p) => (
-                <circle class={RADAR.vertex()} cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r="1.4" />
+              {shape.dots.map((dot) => (
+                <circle class={RADAR.vertex()} cx={dot.x.toFixed(2)} cy={dot.y.toFixed(2)} r="1.4" />
               ))}
             </g>
           ))}
         </svg>
         {showTooltip === false
           ? null
-          : wedges.map((w) => (
-              <div class={SLOTS.sector()} data-slot="chart-slot" role="group" tabIndex={0} aria-label={w.aria}>
+          : wedges.map((wedge) => (
+              <div
+                class={SLOTS.sector()}
+                data-slot="chart-slot"
+                role="group"
+                tabIndex={0}
+                aria-label={wedge.name}
+              >
                 <svg class={SLOTS.polarSvg()} viewBox="0 0 100 100" aria-hidden="true">
-                  <path class={RADAR.hit()} d={w.d} />
+                  <path class={RADAR.hit()} d={wedge.path} />
                 </svg>
-                {w.dots.map((dot) => (
-                  <span class={SLOTS.dot()} style={{ left: dot.left, top: dot.top, "--chart-color": dot.color }} />
+                {wedge.dots.map((dot) => (
+                  <span
+                    class={SLOTS.dot()}
+                    style={{ left: dot.left, top: dot.top, "--chart-color": dot.color }}
+                  />
                 ))}
-                <span class={SLOTS.anchor()} data-side={w.anchor.side} style={{ left: w.anchor.left, top: w.anchor.top }}>
-                  {w.tip}
+                <span
+                  class={SLOTS.anchor()}
+                  data-side={wedge.anchor.side}
+                  style={{ left: wedge.anchor.left, top: wedge.anchor.top }}
+                >
+                  {renderTooltip(wedge.label, wedge.rows, "0px", wedge.custom)}
                 </span>
               </div>
             ))}
         {showAngleAxis === false
           ? null
-          : wedges.map((w) => (
-              <span class={SLOTS.polarLabel()} data-align={w.text.align} style={{ left: w.text.left, top: w.text.top }} aria-hidden="true">
-                {w.label}
+          : wedges.map(({ label, text }) => (
+              <span
+                class={SLOTS.polarLabel()}
+                data-align={text.align}
+                style={{ left: text.left, top: text.top }}
+                aria-hidden="true"
+              >
+                {label}
               </span>
             ))}
         {showRadiusAxis
-          ? radiusTicks.map((t) => (
-              <span class={RADAR.tick()} style={{ left: t.left, top: t.top }} aria-hidden="true">
-                {t.label}
+          ? ticks.map((tick) => (
+              <span class={RADAR.tick()} style={{ left: tick.left, top: tick.top }} aria-hidden="true">
+                {tick.label}
               </span>
             ))
           : null}

@@ -1,11 +1,3 @@
-// Rivet addition (KANBAN-SELECT 2026-10-29): card selection of a `.CardList` with `selectionMode` (`kanban.tsx`), loaded
-// on the list's first event so boards without selection never load the GridList behaviour. The handlers are the
-// `@rivetjs/cdk/grid-list/behaviour` port (RAC GridList: row press / focus per card, grid navigation, typeahead, Escape,
-// Mod+A) delegated on the list element, over the rendered cards as the collection (`listStateView(state, shared, list)`:
-// no items, so `listCollection` reads the cards' `data-key` / `data-collection`).
-// A `.ts` module (plain DOM code at event time; not server-rewritten).
-import type { ListState } from "@rivetjs/cdk/collections/list-state";
-import type { Key } from "@rivetjs/cdk/collections/types";
 import {
   gridListBlur,
   gridListFocus,
@@ -21,75 +13,119 @@ import {
   gridListMouseDown,
   listStateView,
 } from "@rivetjs/cdk/grid-list/behaviour";
-import type { AriaGridListItemOptions, AriaGridListOptions, GridListShared, GridListStateLike } from "@rivetjs/cdk/grid-list/behaviour";
+import type {
+  AriaGridListItemOptions,
+  AriaGridListOptions,
+  GridListStateLike,
+} from "@rivetjs/cdk/grid-list/behaviour";
 
-/** What a selectable `.CardList` passes its handlers (plain data + the serializable list state). */
-export interface KanbanSelectableList {
-  state: ListState;
-  shared: GridListShared;
-  escapeKeyBehavior?: "clearSelection" | "none" | undefined;
-  onAction?: ((key: Key) => void) | undefined;
+import { CARD } from "./grab.ts";
+import type { KanbanSelectableList } from "./list-selection.ts";
+
+/** The events a selectable list listens to for all of its cards. */
+export type KanbanListEvent =
+  | "keydown"
+  | "keyup"
+  | "focusin"
+  | "focusout"
+  | "mousedown"
+  | "pointerdown"
+  | "pointerup"
+  | "pointercancel"
+  | "click";
+
+/** What every handler below works with. */
+interface ListEventScope {
+  /** The list that heard the event. */
+  list: HTMLElement;
+  /** How the list reacts to keys, for the GridList behaviour. */
+  options: AriaGridListOptions;
+  /** The rendered cards with their selection, for the GridList behaviour. */
+  view: GridListStateLike<unknown>;
+  /** The card the event came from, `null` between cards. */
+  row: AriaGridListItemOptions | null;
 }
 
-export type KanbanListEvent = "keydown" | "keyup" | "focusin" | "focusout" | "mousedown" | "pointerdown" | "pointerup" | "pointercancel" | "click";
+/** Where on the screen a press began, to tell a click from a drag. */
+interface PressStart {
+  /** Distance from the left edge of the window. */
+  x: number;
+  /** Distance from the top edge of the window. */
+  y: number;
+}
 
-const CARD = '[data-slot="kanban-card"]';
-// Pointer press origin per list: a press that moved past 4px (a drag) never selects.
-const pressAt = new WeakMap<Element, { x: number; y: number }>();
-const moved = (list: Element, e: MouseEvent) => {
-  const at = pressAt.get(list);
-  return !!at && Math.abs(e.clientX - at.x) + Math.abs(e.clientY - at.y) > 4;
+/** A press that went further than this many pixels was a drag. */
+const DRAG_DISTANCE = 4;
+const pressStarts = new WeakMap<Element, PressStart>();
+
+/** Handles one event of the list for its cards. The event may be a stand-in that remembers its `currentTarget`. */
+export function kanbanListEvent(
+  type: KanbanListEvent,
+  event: Event,
+  list: HTMLElement,
+  { state, shared, escapeKeyBehavior, onAction }: KanbanSelectableList,
+): void {
+  const view = listStateView(state, shared, list) as GridListStateLike<unknown>;
+  HANDLERS[type](event as never, {
+    list,
+    options: { id: state.id, ref: list, escapeKeyBehavior, onAction },
+    view,
+    row: rowOf(view, cardOf(list, state.id, event.target)),
+  });
+}
+
+/** What the list does for each event, with the port of React Aria's GridList. */
+const HANDLERS: Record<KanbanListEvent, (event: never, scope: ListEventScope) => void> = {
+  keydown(event: KeyboardEvent, { options, view, row }) {
+    if (gridListKeyDownCapture(event as never, options, view)) return;
+    if (row) gridListItemKeyDown(event as never, row, view);
+    if (!event.cancelBubble) gridListKeyDown(event as never, options, view);
+  },
+  keyup(event, { view, row }) {
+    if (row) gridListItemKeyUp(event, row, view);
+  },
+  focusin(event, { options, view, row }) {
+    if (row) gridListItemFocus(event, row, view);
+    gridListFocus(event, options, view);
+  },
+  focusout(event, { options, view }) {
+    gridListBlur(event, options, view);
+  },
+  mousedown(event, { options, view }) {
+    gridListMouseDown(event, options, view);
+  },
+  pointerdown(event: PointerEvent, { list, view, row }) {
+    pressStarts.set(list, { x: event.clientX, y: event.clientY });
+    if (row) gridListItemPointerDown(event as never, row, view);
+  },
+  pointerup(event, { list, view, row }) {
+    if (!row) return;
+    if (wasDragged(list, event)) gridListItemPointerCancel(event, row, view);
+    else gridListItemPointerUp(event, row, view);
+  },
+  pointercancel(event, { view, row }) {
+    if (row) gridListItemPointerCancel(event, row, view);
+  },
+  click(event, { list, view, row }) {
+    if (row && !wasDragged(list, event)) gridListItemClick(event, row, view);
+  },
 };
 
+/** Tells whether the last press on the list moved too far to select a card. */
+function wasDragged(list: Element, event: MouseEvent): boolean {
+  const start = pressStarts.get(list);
+  return !!start && Math.abs(event.clientX - start.x) + Math.abs(event.clientY - start.y) > DRAG_DISTANCE;
+}
+
+/** Finds the card of this very list that an event came from. */
 function cardOf(list: HTMLElement, id: string, target: EventTarget | null): HTMLElement | null {
   const card = (target as Element | null)?.closest?.<HTMLElement>(CARD) ?? null;
   return card && card.getAttribute("data-collection") === id && list.contains(card) ? card : null;
 }
 
-function rowOf(v: GridListStateLike<unknown>, card: HTMLElement | null): AriaGridListItemOptions | null {
+/** Describes a card the way the GridList behaviour wants its rows. */
+function rowOf(view: GridListStateLike<unknown>, card: HTMLElement | null): AriaGridListItemOptions | null {
   const key = card?.getAttribute("data-key");
-  const node = key == null ? null : v.collection.getItem(key);
+  const node = key == null ? null : view.collection.getItem(key);
   return node && card ? { node, ref: card } : null;
-}
-
-/** One event on the list element `list` (the event's `currentTarget`; it may be a proxy after the first load). */
-export function kanbanListEvent(type: KanbanListEvent, e: Event, list: HTMLElement, board: KanbanSelectableList): void {
-  const { state, shared } = board;
-  const options: AriaGridListOptions = { id: state.id, ref: list, escapeKeyBehavior: board.escapeKeyBehavior, onAction: board.onAction };
-  const v = listStateView(state, shared, list) as GridListStateLike<unknown>;
-  const row = rowOf(v, cardOf(list, state.id, e.target));
-  const ev = e as never;
-  switch (type) {
-    case "keydown":
-      if (gridListKeyDownCapture(ev, options, v)) return;
-      if (row) gridListItemKeyDown(ev, row, v);
-      if (!e.cancelBubble) gridListKeyDown(ev, options, v);
-      return;
-    case "keyup":
-      if (row) gridListItemKeyUp(ev, row, v);
-      return;
-    case "focusin":
-      if (row) gridListItemFocus(ev, row, v);
-      gridListFocus(ev, options, v);
-      return;
-    case "focusout":
-      gridListBlur(ev, options, v);
-      return;
-    case "mousedown":
-      gridListMouseDown(ev, options, v);
-      return;
-    case "pointerdown":
-      pressAt.set(list, { x: (e as PointerEvent).clientX, y: (e as PointerEvent).clientY });
-      if (row) gridListItemPointerDown(ev, row, v);
-      return;
-    case "pointerup":
-      if (row) (moved(list, e as PointerEvent) ? gridListItemPointerCancel : gridListItemPointerUp)(ev, row, v);
-      return;
-    case "pointercancel":
-      if (row) gridListItemPointerCancel(ev, row, v);
-      return;
-    case "click":
-      if (row && !moved(list, e as MouseEvent)) gridListItemClick(ev, row, v);
-      return;
-  }
 }

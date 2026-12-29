@@ -51,7 +51,7 @@ test("color-field: index exports", () => {
   assert.equal(ColorField.Prefix, ColorInputGroup.Prefix);
   assert.equal(ColorField.Suffix, ColorInputGroup.Suffix);
   assert.equal(colorFieldVariants(), "color-field");
-  assert.equal(colorInputGroupVariants().base(), "color-input-group color-input-group--primary");
+  assert.equal(colorInputGroupVariants().base(), "color-input-group");
 });
 
 test("color-field: exposes accessible name via Label", () => {

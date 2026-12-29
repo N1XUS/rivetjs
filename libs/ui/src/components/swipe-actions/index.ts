@@ -1,9 +1,18 @@
-import { SwipeActionsAction, SwipeActionsContent, SwipeActionsEnd, SwipeActionsRoot, SwipeActionsStart } from "./swipe-actions.tsx";
-import type { SwipeActionsActionProps, SwipeActionsContentProps, SwipeActionsRootProps, SwipeActionsSideProps } from "./swipe-actions.tsx";
+import {
+  SwipeActionsAction,
+  SwipeActionsContent,
+  SwipeActionsEnd,
+  SwipeActionsRoot,
+  SwipeActionsStart,
+} from "./swipe-actions.tsx";
+import type {
+  SwipeActionsActionProps,
+  SwipeActionsContentProps,
+  SwipeActionsRootProps,
+  SwipeActionsSideProps,
+} from "./swipe-actions.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A row of a list that slides aside and shows actions, such as archive or delete. */
 export const SwipeActions = Object.assign(SwipeActionsRoot, {
   Root: SwipeActionsRoot,
   Start: SwipeActionsStart,
@@ -12,6 +21,7 @@ export const SwipeActions = Object.assign(SwipeActionsRoot, {
   Content: SwipeActionsContent,
 });
 
+/** The props of all parts by name, such as `SwipeActions["ActionProps"]`. */
 export type SwipeActions = {
   Props: SwipeActionsRootProps;
   RootProps: SwipeActionsRootProps;
@@ -21,21 +31,23 @@ export type SwipeActions = {
   ContentProps: SwipeActionsContentProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { SwipeActionsRoot, SwipeActionsStart, SwipeActionsEnd, SwipeActionsAction, SwipeActionsContent } from "./swipe-actions.tsx";
+export {
+  SwipeActionsRoot,
+  SwipeActionsStart,
+  SwipeActionsEnd,
+  SwipeActionsAction,
+  SwipeActionsContent,
+  useSwipeActions,
+} from "./swipe-actions.tsx";
 export type {
   SwipeActionsRootProps,
   SwipeActionsRootProps as SwipeActionsProps,
   SwipeActionsSideProps,
   SwipeActionsActionProps,
   SwipeActionsContentProps,
+  SwipeActionsState,
 } from "./swipe-actions.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { swipeActionsVariants } from "../../../styles/src/components/swipe-actions/index.ts";
 
 export type { SwipeActionsVariants } from "../../../styles/src/components/swipe-actions/index.ts";

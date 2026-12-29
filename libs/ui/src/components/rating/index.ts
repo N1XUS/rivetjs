@@ -1,24 +1,13 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): star rating, read-only (fractional) or interactive (native radios);
-// feature set scoped from public docs of commercial UI kits, independent implementation (see `rating.tsx`).
-import { RatingRoot } from "./rating.tsx";
-import type { RatingProps } from "./rating.tsx";
+import { RatingRoot } from "./root.tsx";
+import type { RatingProps } from "./types.ts";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** Stars that show an average, or that people pick one of. */
 export const Rating = Object.assign(RatingRoot, { Root: RatingRoot });
 
+/** The props of the parts by name, such as `Rating["RootProps"]`. */
 export type Rating = { Props: RatingProps; RootProps: RatingProps };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
-export { RatingRoot } from "./rating.tsx";
-export type { RatingProps, RatingProps as RatingRootProps, RatingItemRenderProps } from "./rating.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { ratingVariants } from "../../../styles/src/components/rating/index.ts";
-
 export type { RatingVariants } from "../../../styles/src/components/rating/index.ts";
+export { RatingRoot } from "./root.tsx";
+export type { RatingItemRenderProps, RatingProps, RatingProps as RatingRootProps } from "./types.ts";

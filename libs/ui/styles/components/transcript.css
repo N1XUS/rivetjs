@@ -62,7 +62,8 @@
 
 /* Tight: the next word is one space away. */
 .transcript__word:focus-visible {
-  @apply status-focused ring-offset-0;
+  @apply status-focused;
+  outline-offset: 0px;
 }
 
 .transcript__hint {

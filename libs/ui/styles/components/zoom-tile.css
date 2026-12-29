@@ -1,6 +1,6 @@
 /* -------------------------------------------------------------------------------------------------
  * ZoomTile Component Styles
- * Block: zoom-tile; elements: __content, __handle; above the page: __layer > __backdrop, __content
+ * Block: zoom-tile; elements: __content, __handle, __overlay; above the page: __layer > __backdrop, __content, __overlay
  * State: tile [data-zoomed] its content is off the page; content [data-near]; layer [data-open] it stays big
  * `@rivetjs/cdk/zoom-tile` moves the content.
  * -----------------------------------------------------------------------------------------------*/
@@ -35,7 +35,20 @@
 }
 
 .zoom-tile__backdrop {
-  background: rgb(0 0 0 / 0.67);
+  background: var(--zoom-tile-backdrop, rgb(0 0 0 / 0.67));
+}
+
+/* Over the window while it stays big. Only its controls take a press, the rest is the page behind: it closes. */
+.zoom-tile__overlay {
+  @apply pointer-events-none absolute inset-0 text-white;
+
+  &[hidden] {
+    display: none;
+  }
+
+  & :is(a, button, input, select, textarea, label, summary, [role="button"], [tabindex]) {
+    @apply pointer-events-auto cursor-(--cursor-interactive);
+  }
 }
 
 .zoom-tile__layer[data-open] {

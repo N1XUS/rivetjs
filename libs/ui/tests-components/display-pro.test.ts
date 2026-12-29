@@ -72,7 +72,7 @@ test("display pro: no boot, no component scripts, layout from CSS", async () => 
   await page.focus("#icg a.item-card");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
-  assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement!).boxShadow), "none");
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle), "none");
   assert.deepEqual(seen.errors, []);
   await page.close();
 });

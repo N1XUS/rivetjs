@@ -1,5 +1,5 @@
-// Rivet-authored (NOT vendored from @heroui/styles; HeroUI v3.2.6 has no citations). Feature set inspired by HeroUI Pro's
-// public ChatSource docs (class names follow the documented `.chat-source*` / `.chat-sources*` list); independent styles.
+import "../../../out/disclosure.css";
+import "../../../out/tooltip.css";
 import "../../../out/chat-source.css";
 import type {VariantProps} from "tailwind-variants";
 

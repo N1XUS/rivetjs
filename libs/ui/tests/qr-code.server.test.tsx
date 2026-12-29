@@ -107,3 +107,26 @@ test("qr-code CSS: sweeps off under prefers-reduced-motion; polarity kept in dar
   assert.match(css, /\.dark \.qr-code, \[data-theme="dark"\] \.qr-code \{\s*--qr-code-fg: var\(--background\);\s*--qr-code-bg: var\(--foreground\);/);
   assert.match(css, /\.qr-code--dots \.qr-code__body \{[^}]*stroke-linecap: round/);
 });
+
+test("qr-code SSR: texts of every kind can be read back at every level, with a margin of 4", async () => {
+  const texts = ["1", "0123456789012345", "HELLO WORLD $%*+-./:", "https://example.com/a?b=c&d=e#f", "Їжак і ґанок 漢字 🙂", "x".repeat(300)];
+  for (const text of texts)
+    for (const ecc of ["L", "M", "Q", "H"] as const) {
+      const html = await renderToString(() => <QRCode value={text} ecc={ecc} />);
+      const { modules, size } = modulesFromSquare(html);
+      assert.match(html, new RegExp(`viewBox="-4 -4 ${size + 8} ${size + 8}"`));
+      assert.equal(decodeQr(modules, size).text, text, `${ecc} ${text}`);
+    }
+});
+
+test("qr-code SSR: more codes than are kept, then the first one again; the size of the plate has limits", async () => {
+  const pathOf = async (value: string) => /qr-code__body" d="([^"]*)"/.exec(await renderToString(() => <QRCode value={value} />))![1];
+  const first = await pathOf("code 0");
+  for (let i = 1; i < 40; i++) assert.notEqual(await pathOf(`code ${i}`), first);
+  assert.equal(await pathOf("code 0"), first);
+  const plateOf = async (iconSize?: number) =>
+    Number(/--qr-code-icon-size:\s*([\d.]+)%/.exec(await renderToString(() => <QRCode value="a" icon="R" iconSize={iconSize} />))![1]);
+  assert.equal(await plateOf(9), await plateOf(0.3));
+  assert.equal(await plateOf(0), await plateOf(0.1));
+  assert.ok((await plateOf(0.1)) < (await plateOf()) && (await plateOf()) < (await plateOf(0.3)));
+});

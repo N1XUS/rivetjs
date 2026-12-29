@@ -17,19 +17,31 @@
   @apply flex w-full;
 }
 
+/* One round button: beside something wide it stays round. */
+.mic-selector--icon {
+  @apply shrink-0;
+}
+
 /* The repeated class outranks the button rules of ButtonGroup and InputGroup whatever the order of the style sheets. */
 
 /* Split: two buttons that read as one control, a hairline between them. */
 .mic-selector.mic-selector.mic-selector .mic-selector__mute-button.button {
-  @apply gap-2 rounded-e-none px-3;
+  @apply gap-2 px-3;
 }
 
 .mic-selector.mic-selector.mic-selector--split .mic-selector__trigger.button {
   @apply min-w-0 gap-2 px-3;
+}
 
-  &:nth-child(1 of .mic-selector__trigger):not(:first-child) {
-    @apply rounded-s-none border-0 border-s border-separator-secondary;
-  }
+/* The two that stand side by side, in either order. Alone, or with something between them, each keeps its round ends. */
+.mic-selector.mic-selector.mic-selector--split .mic-selector__mute-button.button:has(+ .mic-selector__trigger),
+.mic-selector.mic-selector.mic-selector--split .mic-selector__trigger.button:has(+ .mic-selector__mute-button) {
+  @apply rounded-e-none;
+}
+
+.mic-selector.mic-selector.mic-selector--split .mic-selector__mute-button.button + .mic-selector__trigger.button,
+.mic-selector.mic-selector.mic-selector--split .mic-selector__trigger.button + .mic-selector__mute-button.button {
+  @apply rounded-s-none border-0 border-s border-separator-secondary;
 }
 
 /* One control: pressing a half must not shrink it away from the other one. */
@@ -55,13 +67,13 @@
 
 /* A field like the other ones; another Button variant (`tertiary` on a card) keeps its own colours. */
 .mic-selector.mic-selector.mic-selector--select .mic-selector__trigger.button--outline {
-  @apply bg-field text-field-foreground shadow-field;
+  @apply field-ground text-field-foreground;
   border: var(--border-width-field) solid var(--field-border);
 
   @media (hover: hover) {
     &:hover,
     &[data-hovered="true"] {
-      @apply bg-field-hover;
+      @apply bg-field-fill-hover;
       border-color: var(--field-border-hover);
     }
   }

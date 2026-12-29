@@ -55,7 +55,7 @@ test("holo card SSR: static", async () => {
 // so the derived build saw no change source: no boundary, no loader, and on a page with no other boundary (a docs example
 // frame) the card never tilted. JSX handler attributes make it a listener (`COND` boundary kept per interactive instance).
 test("holo card facts: the root listens (its pointer handlers resume it)", () => {
-  const file = fileURLToPath(new URL("../src/components/holo-card/holo-card.tsx", import.meta.url));
+  const file = fileURLToPath(new URL("../src/components/holo-card/root.tsx", import.meta.url));
   const root = moduleFacts(readFileSync(file, "utf8"), file, { boundaries: true }).boundaries.get("HoloCardRoot");
   assert.ok(root, "HoloCardRoot facts");
   assert.ok(root.source || root.listens, "HoloCardRoot has a change source or a conditional listener");

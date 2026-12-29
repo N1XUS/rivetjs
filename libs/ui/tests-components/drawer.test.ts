@@ -94,6 +94,40 @@ test("drawer: drag the handle down past 30 % dismisses", () =>
     assert.deepEqual(seen.errors, []);
   }));
 
+// A mouse has no capture of its own, so only a real finger shows that the drag outlives the first move.
+test("drawer: a finger drags the handle down past 30 % and dismisses", async () => {
+  const context = await s.browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+  try {
+    const page = await context.newPage();
+    const seen = watch(page);
+    await page.goto(s.origin + "/drawer");
+    await page.tap("#dr-trigger");
+    await page.waitForSelector("#dr-dialog");
+    await settled(page);
+    const { height } = (await page.locator("#dr-dialog").boundingBox())!;
+    const handle = (await page.locator("#dr-handle").boundingBox())!;
+    const x = handle.x + handle.width / 2;
+    const y = handle.y + handle.height / 2;
+    const cdp = await context.newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: { x: number; y: number }[]) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await touch("touchStart", [{ x, y }]);
+    for (let i = 1; i <= 12; i++) {
+      await touch("touchMove", [{ x, y: y + (height * 0.5 * i) / 12 }]);
+      await page.waitForTimeout(16);
+    }
+    await page.waitForFunction((least) => new DOMMatrix(getComputedStyle(document.getElementById("dr-dialog")!).transform).f > least, height * 0.4, {
+      timeout: 3000,
+    });
+    await touch("touchEnd", []);
+    await page.waitForSelector("#dr-dialog", { state: "detached" });
+    assert.equal(await page.textContent("#dr-state"), "false");
+    assert.deepEqual(seen.errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("drawer: a short slow drag settles back (inline transform cleared); body drag does nothing", () =>
   onPage(async (page) => {
     await page.goto(s.origin + "/drawer");

@@ -14,6 +14,7 @@ export const orderBookVariants = tv({
     label: "order-book__label",
     ladder: "order-book__ladder",
     middle: "order-book__middle",
+    middleContent: "order-book__middle-content",
     now: "order-book__now",
     number: "order-book__number",
     pause: "order-book__pause",

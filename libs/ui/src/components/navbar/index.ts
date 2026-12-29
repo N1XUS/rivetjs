@@ -1,98 +1,71 @@
-// Rivet-authored (NOT a HeroUI port: HeroUI v3.2.6 has no navbar). Feature set scoped from public docs of commercial UI kits;
-// independent implementation. `@rivetjs/ui/navbar`: compound `Navbar.*`, named parts, `useNavbar`, prop types, `navbarVariants`.
-import {
-  NavbarBrand,
-  NavbarContent,
-  NavbarHeader,
-  NavbarItem,
-  NavbarLabel,
-  NavbarMenu,
-  NavbarMenuItem,
-  NavbarMenuToggle,
-  NavbarRoot,
-  NavbarSeparator,
-  NavbarSpacer,
-} from "./navbar.tsx";
+import { NavbarBrand } from "./brand.tsx";
+import type { NavbarBrandProps } from "./brand.tsx";
+import { NavbarContent, NavbarItem, NavbarLabel, NavbarSeparator, NavbarSpacer } from "./items.tsx";
 import type {
-  NavbarHeaderProps,
+  NavbarContentProps,
   NavbarItemProps,
   NavbarLabelProps,
-  NavbarMenuToggleProps,
-  NavbarPartDivProps,
-  NavbarRootProps,
   NavbarSeparatorProps,
-} from "./navbar.tsx";
+  NavbarSpacerProps,
+} from "./items.tsx";
+import { NavbarRoot } from "./root.tsx";
+import type { NavbarRootProps } from "./root.tsx";
+import { NavbarTrigger } from "./trigger.tsx";
+import type { PanelTriggerProps } from "../app-layout/trigger.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** The bar at the top of an app or of a site, with its parts. */
 export const Navbar = Object.assign(NavbarRoot, {
   Root: NavbarRoot,
-  Header: NavbarHeader,
   Brand: NavbarBrand,
   Content: NavbarContent,
   Item: NavbarItem,
   Label: NavbarLabel,
   Separator: NavbarSeparator,
   Spacer: NavbarSpacer,
-  MenuToggle: NavbarMenuToggle,
-  Menu: NavbarMenu,
-  MenuItem: NavbarMenuItem,
+  Trigger: NavbarTrigger,
 });
 
+/** Types of the props of each part. */
 export type Navbar = {
+  /** Props of the bar. */
   Props: NavbarRootProps;
+  /** Props of the bar. */
   RootProps: NavbarRootProps;
-  HeaderProps: NavbarHeaderProps;
-  BrandProps: NavbarPartDivProps;
-  ContentProps: NavbarPartDivProps;
+  /** Props of the logo and the name. */
+  BrandProps: NavbarBrandProps;
+  /** Props of the links. */
+  ContentProps: NavbarContentProps;
+  /** Props of one link. */
   ItemProps: NavbarItemProps;
+  /** Props of a line of quiet text. */
   LabelProps: NavbarLabelProps;
+  /** Props of the line between two things. */
   SeparatorProps: NavbarSeparatorProps;
-  SpacerProps: NavbarPartDivProps;
-  MenuToggleProps: NavbarMenuToggleProps;
-  MenuProps: NavbarPartDivProps;
-  MenuItemProps: NavbarItemProps;
+  /** Props of the free room. */
+  SpacerProps: NavbarSpacerProps;
+  /** Props of the button that opens the links of a phone. */
+  TriggerProps: PanelTriggerProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
-  NavbarRoot,
-  NavbarHeader,
   NavbarBrand,
   NavbarContent,
   NavbarItem,
   NavbarLabel,
+  NavbarRoot,
   NavbarSeparator,
   NavbarSpacer,
-  NavbarMenuToggle,
-  NavbarMenu,
-  NavbarMenuItem,
+  NavbarTrigger,
 };
-export { useNavbar } from "./navbar.tsx";
-
+export { useNavbar } from "./context.ts";
+export type { NavbarControls } from "./context.ts";
 export type {
-  NavbarRootProps,
-  NavbarRootProps as NavbarProps,
-  NavbarHeaderProps,
   NavbarBrandProps,
   NavbarContentProps,
   NavbarItemProps,
   NavbarLabelProps,
+  NavbarRootProps,
   NavbarSeparatorProps,
   NavbarSpacerProps,
-  NavbarMenuToggleProps,
-  NavbarMenuProps,
-  NavbarMenuItemProps,
-  NavbarSize,
-  UseNavbarReturn,
-} from "./navbar.tsx";
-
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
-export { navbarVariants } from "../../../styles/src/components/navbar/index.ts";
-
-export type { NavbarVariants } from "../../../styles/src/components/navbar/index.ts";
+  PanelTriggerProps as NavbarTriggerProps,
+};

@@ -1,10 +1,10 @@
-// Sidebar resize handle (Rivet extension, `resizable`) on a resumed page: `#sr-wrapper` Provider (`onOpenChange` log
-// `#sr-log`), `collapsible="icon"` panel `#sr-panel` with `resizable minWidth="200px" maxWidth="400px"`, live width
-// (`onWidthChange`) → `#sr-width`, committed width (`onWidthChangeEnd`) → `#sr-end`, menu button `#sr-home`, trigger
-// `#sr-trigger` in the inset. Handle: `[data-slot=sidebar-resize-handle]`.
+// The edge of a menu on a resumed page: `#sr` with a menu `#sr-menu` between 200 and 400 px, icons when shut. The width while it is pulled
+// is in `#sr-width`, the one it was let go at in `#sr-end`, openings and closings in `#sr-log`. Trigger `#sr-trigger`.
 import { signal } from "@rivetjs/reactivity";
 import { Icon } from "@rivetjs/kit/icon";
 import { House, Inbox } from "lucide";
+import { AppLayout } from "@rivetjs/ui/app-layout";
+import { Navbar } from "@rivetjs/ui/navbar";
 import { Sidebar } from "@rivetjs/ui/sidebar";
 
 export const head = { title: "Sidebar resize" };
@@ -14,43 +14,38 @@ export default function SidebarResizeStories() {
   const width = signal("");
   const end = signal("");
   return (
-    <Sidebar.Provider id="sr-wrapper" onOpenChange={(open) => log.set(log() + (open ? "o" : "c"))}>
-      <Sidebar
-        id="sr-panel"
-        collapsible="icon"
-        resizable
-        minWidth="200px"
-        maxWidth="400px"
-        onWidthChange={(w) => width.set(String(w))}
-        onWidthChangeEnd={(w) => end.set(String(w))}
-      >
+    <AppLayout
+      id="sr"
+      onOpenChange={(isOpen) => log.set(log() + (isOpen ? "o" : "c"))}
+      onMenuWidthChange={(pixels, isEnd) => {
+        width.set(String(Math.round(pixels)));
+        if (isEnd) end.set(String(Math.round(pixels)));
+      }}
+    >
+      <Navbar>
+        <Sidebar.Trigger id="sr-trigger" />
+      </Navbar>
+      <Sidebar id="sr-menu" resizable minWidth={200} maxWidth={400}>
         <Sidebar.Content>
-          <Sidebar.Group>
-            <Sidebar.Menu>
-              <Sidebar.MenuItem>
-                <Sidebar.MenuButton id="sr-home" href="#home" isActive tooltip="Home">
-                  <Icon icon={House} size={16} />
-                  <span>Home</span>
-                </Sidebar.MenuButton>
-              </Sidebar.MenuItem>
-              <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#inbox" tooltip="Inbox">
-                  <Icon icon={Inbox} size={16} />
-                  <span>Inbox</span>
-                </Sidebar.MenuButton>
-              </Sidebar.MenuItem>
-            </Sidebar.Menu>
-          </Sidebar.Group>
+          <Sidebar.Menu>
+            <Sidebar.MenuItem>
+              <Sidebar.MenuButton id="sr-home" href="#home" isCurrent>
+                <Icon icon={House} />
+                <span>Home</span>
+              </Sidebar.MenuButton>
+            </Sidebar.MenuItem>
+            <Sidebar.MenuItem>
+              <Sidebar.MenuButton href="#inbox">
+                <Icon icon={Inbox} />
+                <span>Inbox</span>
+              </Sidebar.MenuButton>
+            </Sidebar.MenuItem>
+          </Sidebar.Menu>
         </Sidebar.Content>
       </Sidebar>
-      <Sidebar.Inset>
-        <header class="flex h-12 items-center gap-2 px-4">
-          <Sidebar.Trigger id="sr-trigger" />
-          <output id="sr-width">{width()}</output>
-          <output id="sr-end">{end()}</output>
-          <output id="sr-log">{log()}</output>
-        </header>
-      </Sidebar.Inset>
-    </Sidebar.Provider>
+      <AppLayout.Page id="sr-page" class="p-4">
+        <output id="sr-width">{width()}</output> <output id="sr-end">{end()}</output> <output id="sr-log">{log()}</output>
+      </AppLayout.Page>
+    </AppLayout>
   );
 }

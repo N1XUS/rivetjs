@@ -8,10 +8,21 @@
     gap: var(--spacing, .25rem);
     --tw-outline-style: none;
     -webkit-tap-highlight-color: transparent;
-    cursor: var(--cursor-interactive);
+    --radio-size: 1rem;
     outline-style: none;
     flex-direction: column;
     display: flex;
+    position: relative;
+  }
+
+  @media (pointer: coarse) {
+    .radio {
+      --radio-size: 1.375rem;
+    }
+  }
+
+  .radio {
+    cursor: var(--cursor-interactive);
   }
 
   .radio [data-slot="label"] {
@@ -24,7 +35,6 @@
   }
 
   .radio > [data-slot="description"], .radio > [data-slot="field-error"] {
-    cursor: default;
     width: 100%;
     min-width: 0;
     font-size: var(--text-xs, .75rem);
@@ -34,13 +44,26 @@
     color: var(--muted);
     -webkit-user-select: none;
     user-select: none;
-    padding-inline-start: calc(var(--spacing, .25rem) * 7);
+    padding-inline-start: calc(var(--radio-size) + .75rem);
   }
 
   .radio:disabled, .radio[data-disabled="true"], .radio[aria-disabled="true"], :is(.radio:disabled, .radio[data-disabled="true"], .radio[aria-disabled="true"]) [data-slot="description"], :is(.radio:disabled, .radio[data-disabled="true"], .radio[aria-disabled="true"]) [data-slot="field-error"] {
     opacity: var(--disabled-opacity);
     cursor: var(--cursor-disabled);
     pointer-events: none;
+  }
+
+  .radio__content:has( ~ [data-slot="description"]) {
+    position: static;
+  }
+
+  .radio__content:has( ~ [data-slot="description"]):after {
+    inset: 0;
+  }
+
+  .radio__content:has( ~ [data-slot="description"]) ~ * :where(a, button, input, select, textarea, [tabindex]) {
+    z-index: 1;
+    position: relative;
   }
 
   .radio__content {
@@ -79,8 +102,7 @@
   }
 
   .radio__control {
-    width: calc(var(--spacing, .25rem) * 4);
-    height: calc(var(--spacing, .25rem) * 4);
+    isolation: isolate;
     border-radius: calc(var(--radius) * 1);
     border-style: var(--tw-border-style);
     border-width: 1px;
@@ -91,13 +113,25 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     --tw-outline-style: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease), transform var(--motion-move-duration) var(--motion-move-ease), scale var(--motion-move-duration) var(--motion-move-ease);
+    width: var(--radio-size);
+    height: var(--radio-size);
     outline-style: none;
     flex-shrink: 0;
     justify-content: center;
     align-items: center;
     display: inline-flex;
     position: relative;
+    overflow: hidden;
+  }
+
+  @media (pointer: coarse) {
+    .radio__control {
+      border-radius: calc(var(--radius-lg) * 1.375);
+    }
+  }
+
+  .radio__control {
+    transition: background-color var(--motion-state-duration) var(--motion-state-ease), border-color var(--motion-state-duration) var(--motion-state-ease), box-shadow var(--motion-state-duration) var(--motion-state-ease), transform var(--motion-move-duration) var(--motion-move-ease), scale var(--motion-move-duration) var(--motion-move-ease);
   }
 
   .radio__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *), .radio__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, .radio__control:is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
@@ -115,29 +149,30 @@
   }
 
   .radio:has([data-slot="radio-content"][data-focus-visible="true"]) .radio__control, .radio [data-slot="radio-content"][data-focus-visible="true"] .radio__control {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    --tw-ring-color: var(--focus);
-    --tw-ring-offset-width: var(--ring-offset-width);
-    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-    --tw-ring-offset-color: var(--background);
-    --tw-outline-style: none;
-    outline-style: none;
+    outline: 2px solid var(--focus);
+    outline-offset: var(--ring-offset-width);
   }
 
   .radio:has([data-slot="radio-content"][data-hovered="true"]) .radio__control, .radio [data-slot="radio-content"][data-hovered="true"] .radio__control {
     border-color: var(--field-border-hover);
   }
 
-  .radio:has([data-slot="radio-content"][data-hovered="true"]):not([data-selected]):not(:has(input:checked)) .radio__control .radio__indicator:empty:before {
+  .radio:has([data-slot="radio-content"][data-hovered="true"]):not([data-selected]):not(:has(input:checked)) .radio__control {
     background-color: var(--field-hover);
   }
 
   .radio:has([data-slot="radio-content"][data-pressed="true"]) .radio__control, .radio [data-slot="radio-content"][data-pressed="true"] .radio__control {
-    --tw-scale-x: 95%;
-    --tw-scale-y: 95%;
-    --tw-scale-z: 95%;
-    scale: var(--tw-scale-x) var(--tw-scale-y);
+    scale: .92;
+  }
+
+  :is(.radio:has([data-slot="radio-content"][data-pressed="true"]) .radio__control, .radio [data-slot="radio-content"][data-pressed="true"] .radio__control):is([data-reduce-motion="true"], [data-reduce-motion="true"] *), :is(.radio:has([data-slot="radio-content"][data-pressed="true"]) .radio__control, .radio [data-slot="radio-content"][data-pressed="true"] .radio__control):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):before, :is(.radio:has([data-slot="radio-content"][data-pressed="true"]) .radio__control, .radio [data-slot="radio-content"][data-pressed="true"] .radio__control):is([data-reduce-motion="true"], [data-reduce-motion="true"] *):after {
+    scale: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.radio:has([data-slot="radio-content"][data-pressed="true"]) .radio__control, .radio [data-slot="radio-content"][data-pressed="true"] .radio__control):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)), :is(.radio:has([data-slot="radio-content"][data-pressed="true"]) .radio__control, .radio [data-slot="radio-content"][data-pressed="true"] .radio__control):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):before, :is(.radio:has([data-slot="radio-content"][data-pressed="true"]) .radio__control, .radio [data-slot="radio-content"][data-pressed="true"] .radio__control):not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)):after {
+      scale: none;
+    }
   }
 
   .radio[data-selected] .radio__control, .radio:has([data-slot="radio-content"][aria-checked="true"]) .radio__control, .radio:has(input:checked) .radio__control {
@@ -145,8 +180,14 @@
     border-color: #0000;
   }
 
-  .radio[data-selected]:has([data-slot="radio-content"][data-pressed="true"]) .radio__control, .radio:has([data-slot="radio-content"][data-pressed="true"][aria-checked="true"]) .radio__control, .radio:has(input:checked):has([data-slot="radio-content"][data-pressed="true"]) .radio__control {
-    background-color: var(--accent-hover);
+  .radio.radio .radio__control:has( > [data-radio-dot="in"]), .radio.radio .radio__control:has( > [data-radio-dot="out"]) {
+    border-color: var(--field-border, var(--border));
+    background-color: var(--radio-control-bg, var(--field-background, var(--default)));
+    transition: none;
+  }
+
+  .radio__control:has( > [data-radio-dot="still"]) {
+    transition: none;
   }
 
   .radio[data-invalid="true"] .radio__control, .radio[aria-invalid="true"] .radio__control {
@@ -194,12 +235,13 @@
 
   .radio__indicator:empty:before {
     content: "";
-    border-radius: calc(var(--radius) * 1);
-    background-color: var(--field-background, var(--default));
+    border-radius: inherit;
+    background-color: var(--accent-foreground);
+    opacity: 0;
     width: 100%;
     height: 100%;
-    transition: scale var(--motion-move-duration) var(--motion-move-ease), background-color var(--motion-state-duration) var(--motion-state-ease);
-    scale: 1;
+    transition: scale var(--motion-move-duration) var(--motion-move-ease), opacity var(--motion-state-duration) var(--motion-state-ease), background-color var(--motion-state-duration) var(--motion-state-ease);
+    scale: .2;
   }
 
   .radio__indicator:empty:before:is() {
@@ -212,13 +254,28 @@
     }
   }
 
+  .radio__indicator {
+    border-radius: inherit;
+  }
+
   .radio[data-selected] .radio__indicator:empty:before, .radio:has([data-slot="radio-content"][aria-checked="true"]) .radio__indicator:empty:before, .radio:has(input:checked) .radio__indicator:empty:before {
-    background-color: var(--accent-foreground);
+    opacity: 1;
     scale: .4286;
   }
 
   .radio[data-selected]:has([data-slot="radio-content"][data-pressed="true"]) .radio__indicator:empty:before, .radio:has([data-slot="radio-content"][data-pressed="true"][aria-checked="true"]) .radio__indicator:empty:before, .radio:has(input:checked):has([data-slot="radio-content"][data-pressed="true"]) .radio__indicator:empty:before {
     scale: .5714;
+  }
+
+  .radio .radio__control .radio__indicator[data-radio-dot="in"]:empty:before, .radio .radio__control .radio__indicator[data-radio-dot="out"]:empty:before {
+    opacity: 1;
+    box-shadow: inset 0 0 0 var(--radio-dot-edge, calc(var(--radio-size) * .2857)) var(--radio-dot-fill, var(--accent)), 0 0 0 var(--radio-dot-rim, 0px) var(--radio-dot-fill, var(--accent)), 0 0 0 4rem var(--radio-dot-ground, transparent);
+    background-color: var(--radio-dot-color, var(--accent-foreground)) !important;
+    scale: 1 !important;
+  }
+
+  .radio .radio__control .radio__indicator[data-radio-dot]:not([data-radio-dot=""]):empty:before {
+    transition: none;
   }
 }
 @property --tw-outline-style {
@@ -264,14 +321,14 @@
   inherits: false;
   initial-value: 0 0 #0000;
 }
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false
-}
 @property --tw-ring-offset-width {
   syntax: "<length>";
   inherits: false;
   initial-value: 0;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false
 }
 @property --tw-ring-color {
   syntax: "*";
@@ -281,19 +338,4 @@
   syntax: "*";
   inherits: false;
   initial-value: #fff;
-}
-@property --tw-scale-x {
-  syntax: "*";
-  inherits: false;
-  initial-value: 1;
-}
-@property --tw-scale-y {
-  syntax: "*";
-  inherits: false;
-  initial-value: 1;
-}
-@property --tw-scale-z {
-  syntax: "*";
-  inherits: false;
-  initial-value: 1;
 }

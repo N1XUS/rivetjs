@@ -36,6 +36,7 @@
   --list-view-item-bg-selected: color-mix(in oklab, var(--surface) 85%, var(--accent));
 
   .list-view__item {
+    @apply ground-surface;
     border-radius: var(--list-view-joint-radius);
   }
 

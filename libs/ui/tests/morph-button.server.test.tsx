@@ -19,9 +19,7 @@ const render = (defaultStatus: MorphButtonStatus, look: "bar" | "word" = "bar") 
     <MorphButton
       defaultStatus={defaultStatus}
       thumbnail={look === "bar" ? "/dune.jpg" : undefined}
-      pendingLabel="Sending"
-      doneLabel="Sent"
-      cardLabel="Sent to Maya"
+      labels={{ pending: "Sending", done: "Sent", card: "Sent to Maya" }}
       error="No connection"
       card={() => <MorphButton.Close>Undo</MorphButton.Close>}
     >
@@ -90,7 +88,7 @@ test("morph button SSR: disabled, own words, variants", async () => {
   const html = await renderToString(() => <MorphButton isDisabled>Send</MorphButton>);
   assert.match(tagOf(html, "press"), / disabled/);
   const words = await renderToString(() => (
-    <MorphButton defaultStatus="failed" failedLabel="Ще раз" error={(reason) => `Код ${reason ?? "невідомий"}`} errorSide="end">
+    <MorphButton defaultStatus="failed" labels={{ failed: "Ще раз" }} error={(reason) => `Код ${reason ?? "невідомий"}`} errorSide="end">
       Зберегти
     </MorphButton>
   ));
@@ -98,4 +96,46 @@ test("morph button SSR: disabled, own words, variants", async () => {
   assert.equal(textOf(words, "error"), "Код невідомий");
   assert.match(tagOf(words, "press"), /aria-label="Ще раз"/);
   assert.equal(morphButtonVariants({ align: "end", side: "top" }).base(), "morph-button morph-button--align-end morph-button--side-top");
+});
+
+test("morph button SSR: own icons, or none", async () => {
+  const status = (look: "bar" | "word", props: object, defaultStatus: MorphButtonStatus = "done") =>
+    renderToString(() => (
+      <MorphButton defaultStatus={defaultStatus} progress={look === "bar" ? 100 : undefined} {...props}>
+        Send
+      </MorphButton>
+    ));
+  const ours = await status("bar", {});
+  assert.match(ours, /data-morph-check/);
+  assert.doesNotMatch(ours, /data-retry|data-done/);
+  const bar = await status("bar", { doneIcon: <i id="mine" />, retryIcon: <i id="again" /> });
+  assert.match(bar, /data-morph-disc[^>]*>(<!--.*?-->)*<i id="mine"/);
+  assert.match(bar, /data-morph-retry[^>]*>(<!--.*?-->)*<i id="again"/);
+  assert.doesNotMatch(bar, /data-morph-check/);
+  const word = await status("word", { doneIcon: <i id="mine" />, retryIcon: <i id="again" /> });
+  // The loader only waits, and never lies there as a check.
+  assert.match(tagOf(word, "loader"), /data-morph-loader="wait"/);
+  assert.doesNotMatch(tagOf(word, "loader"), /data-loader-line/);
+  assert.match(word, /data-morph-done[^>]*>(<!--.*?-->)*<i id="mine"/);
+  assert.match(word, /data-retry="own"/);
+  assert.match(word, /data-morph-retry[^>]*>(<!--.*?-->)*<i id="again"/);
+  const none = await status("word", { doneIcon: null, retryIcon: null, icon: <i /> });
+  assert.match(none, /data-retry="none"[^>]*data-done="none"|data-done="none"[^>]*data-retry="none"/);
+  assert.doesNotMatch(none, /data-morph-retry|data-morph-done/);
+});
+
+test("morph button SSR: how much is done, in words", async () => {
+  const html = await renderToString(() => (
+    <MorphButton status="pending" progress={25} formatProgress={(percent) => `${Math.round(percent / 25)} of 4 files`}>
+      Send
+    </MorphButton>
+  ));
+  assert.equal(textOf(html, "amount"), "1 of 4 files");
+  assert.match(html, /aria-valuetext="1 of 4 files"/);
+  // Room for the longest one.
+  assert.match(html, /data-known="4 of 4 files"/);
+});
+
+test("morph button SSR: parts of it outside say so", async () => {
+  await assert.rejects(async () => renderToString(() => <MorphButton.Close>Undo</MorphButton.Close>), /MorphButton\.Close outside MorphButton/);
 });

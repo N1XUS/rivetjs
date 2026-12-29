@@ -22,6 +22,8 @@
   /* Radius of the circle under the date. */
   --delivery-circle: 18px;
   --delivery-gap: calc(var(--spacing) * 2);
+  /* Of an option and of the ring around the chosen one. */
+  --delivery-radius: var(--radius-2xl);
   /* Days run in the direction people read. */
   --delivery-side: 1;
 
@@ -83,7 +85,6 @@
   &[data-scrolls] {
     @apply overflow-x-auto overscroll-x-contain;
 
-    scroll-initial-target: nearest;
     scrollbar-width: none;
     touch-action: auto;
   }
@@ -112,13 +113,30 @@
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 
-  &:has(> .delivery-picker__radio:checked) {
+  /* Only in a list that scrolls: without one the browser would scroll the whole page to this day. */
+  .delivery-picker__days[data-scrolls] &:has(> .delivery-picker__radio:checked) {
     scroll-initial-target: nearest;
   }
 }
 
 .delivery-picker__radio {
   @apply absolute inset-0 m-0 size-full cursor-[inherit] appearance-none rounded-[inherit] bg-transparent opacity-0 outline-none;
+}
+
+/* The field covers all of its day or option: a link or a button of the app lies on it. */
+:where(.delivery-picker__day, .delivery-picker__option) :where(a, button) {
+  position: relative;
+}
+
+/* An app draws the days without our number: no circle, the day itself is marked. */
+.delivery-picker__track:not(:has(.delivery-picker__date)) {
+  & > .delivery-picker__lit {
+    @apply hidden;
+  }
+
+  & > .delivery-picker__day:has(> .delivery-picker__radio:checked) {
+    background: var(--delivery-chosen-color);
+  }
 }
 
 /* The price stands on the column, so there is room for it above the highest one. */
@@ -199,7 +217,7 @@
   line-height: calc(var(--delivery-circle) * 2);
   translate: 0 -0.02em;
 
-  .delivery-picker__day[data-closed] > & {
+  .delivery-picker__day[data-closed] & {
     color: inherit;
   }
 
@@ -216,7 +234,7 @@
   }
 
   @media (hover: hover) {
-    .delivery-picker:not([data-held]) .delivery-picker__day:not([data-closed]):hover > &::before {
+    .delivery-picker:not([data-held]) .delivery-picker__day:not([data-closed]):hover &::before {
       @apply opacity-100;
     }
   }
@@ -271,7 +289,7 @@
 }
 
 .delivery-picker__option {
-  @apply relative grid min-h-14 cursor-(--cursor-interactive) content-center justify-items-center gap-0.5 overflow-hidden rounded-2xl bg-default px-2 py-2 text-center text-sm font-medium no-highlight;
+  @apply relative grid min-h-14 cursor-(--cursor-interactive) content-center justify-items-center gap-0.5 overflow-hidden rounded-(--delivery-radius) bg-default px-2 py-2 text-center text-sm font-medium no-highlight;
 
   transition: background-color var(--motion-state-duration) var(--motion-state-ease);
   @apply motion-reduce:transition-none;
@@ -312,7 +330,7 @@
 }
 
 .delivery-picker__name {
-  .delivery-picker__option[data-full] > & {
+  .delivery-picker__option[data-full] & {
     text-decoration-line: line-through;
   }
 }
@@ -322,7 +340,7 @@
 }
 
 .delivery-picker__mark {
-  @apply pointer-events-none absolute inset-0 rounded-2xl;
+  @apply pointer-events-none absolute inset-0 rounded-(--delivery-radius);
 
   --step-x: calc(100% + var(--delivery-gap));
 

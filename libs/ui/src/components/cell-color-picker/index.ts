@@ -1,5 +1,3 @@
-// Rivet addition (no HeroUI v3.2.6 counterpart): a settings-row color picker on the ui ColorPicker; feature set inspired by
-// commercial UI kits' public Cell Color Picker docs, independent implementation (see `cell-color-picker.tsx`).
 import {
   CellColorPickerLabel,
   CellColorPickerPopover,
@@ -8,11 +6,13 @@ import {
   CellColorPickerTrigger,
   CellColorPickerValueDisplay,
 } from "./cell-color-picker.tsx";
-import type { CellColorPickerRootProps, CellColorPickerSpanProps, CellColorPickerTriggerProps } from "./cell-color-picker.tsx";
+import type {
+  CellColorPickerRootProps,
+  CellColorPickerSpanProps,
+  CellColorPickerTriggerProps,
+} from "./cell-color-picker.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Compound Component
- * -----------------------------------------------------------------------------------------------*/
+/** A cell of a settings list that shows a color and opens a panel to pick another one. */
 export const CellColorPicker = Object.assign(CellColorPickerRoot, {
   Root: CellColorPickerRoot,
   Trigger: CellColorPickerTrigger,
@@ -22,6 +22,7 @@ export const CellColorPicker = Object.assign(CellColorPickerRoot, {
   Popover: CellColorPickerPopover,
 });
 
+/** The props of all parts by name, such as `CellColorPicker["TriggerProps"]`. */
 export type CellColorPicker = {
   Props: CellColorPickerRootProps;
   RootProps: CellColorPickerRootProps;
@@ -29,9 +30,6 @@ export type CellColorPicker = {
   SpanProps: CellColorPickerSpanProps;
 };
 
-/* -------------------------------------------------------------------------------------------------
- * Named Component
- * -----------------------------------------------------------------------------------------------*/
 export {
   CellColorPickerRoot,
   CellColorPickerTrigger,
@@ -47,9 +45,6 @@ export type {
   CellColorPickerSpanProps,
 } from "./cell-color-picker.tsx";
 
-/* -------------------------------------------------------------------------------------------------
- * Variants
- * -----------------------------------------------------------------------------------------------*/
 export { cellColorPickerVariants } from "../../../styles/src/components/cell-color-picker/index.ts";
 
 export type { CellColorPickerVariants } from "../../../styles/src/components/cell-color-picker/index.ts";

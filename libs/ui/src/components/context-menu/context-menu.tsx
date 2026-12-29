@@ -1,21 +1,3 @@
-// Rivet addition (NOT a HeroUI port: HeroUI v3.2.6 has no context menu). Feature set inspired by commercial UI kits' public Context
-// Menu docs (a right-click menu at the pointer with sections, selection and submenus, long press on touch; parts `.Trigger`,
-// `.Popover`, `.Menu`, `.Item`, `.ItemIndicator`, `.Section`, `.SubmenuTrigger`, `.SubmenuIndicator`, `.Separator`);
-// independent implementation, Rivet-authored styles on HeroUI tokens.
-// - Root = cdk `MenuTrigger trigger="contextMenu"` (RA useContextMenu port: `contextmenu` opens the menu at the pointer, macOS
-//   Ctrl+Enter / Shift+F10 through the browser's own contextmenu event on a focusable trigger, a right click outside closes;
-//   `isOpen` value or two-way Signal / `defaultOpen` / `onOpenChange`; its trigger props carry `data-cm`: the resume loader
-//   cancels the browser's menu for a cold first right click and the replay opens this one). `isDisabled` (read once): no
-//   MenuTrigger at all, so the browser's own context menu appears and `.Popover` renders nothing.
-// - `.Trigger` = a `div` (not focusable unless `tabIndex` is passed) taking the MenuTrigger's press-responder props through cdk
-//   `pressProps` (the `<Pressable>` wrapper would warn about a non-focusable child) and its `ref`. Its children render inside
-//   `ClearPressResponder` (RA): a Button / Checkbox / table cell inside the trigger keeps its own props (before, each one took
-//   the trigger's `data-cm`, aria-haspopup and id: duplicate ids, B4 2026-10-27). iOS fires no `contextmenu`:
-//   the trigger runs a touch long press (500 ms) there (`contextMenuUsesLongPress`, cdk `menuTriggerContextMenuLongPress`).
-// - `.Popover` = cdk Popover with the dropdown surface (placement / offset from the trigger's PopoverContext: `bottom start` at
-//   the pointer, offset 0; a submenu's from its SubmenuTrigger; pass `placement` / `offset` to override); `.Menu` = `Dropdown.Menu` (closes
-//   on action, focused on open), `.Item` / `.ItemIndicator` / `.Section` / `.SubmenuTrigger` / `.SubmenuIndicator` = the Dropdown
-//   parts; `.Separator` = ui `Separator` (a collection leaf).
 import { MenuTrigger as MenuTriggerPrimitive, RootMenuTriggerStateContext } from "@rivetjs/cdk/menu";
 import type { MenuTriggerProps } from "@rivetjs/cdk/menu";
 import { contextMenuUsesLongPress, menuTriggerContextMenuLongPress } from "@rivetjs/cdk/menu/behaviour";
@@ -42,21 +24,23 @@ import { SurfaceContext } from "../surface/index.ts";
 
 const SLOTS = contextMenuVariants();
 
+/** What the context menu tells its area and its panel. */
 interface ContextMenuContext {
+  /** Set while the menu of the browser should appear in place of ours. */
   disabled?: boolean;
 }
+/** Connects the context menu with the parts inside. */
 const ContextMenuContext = createContext<ContextMenuContext>({});
 const DISABLED: ContextMenuContext = { disabled: true };
 const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
 
-/* -------------------------------------------------------------------------------------------------
- * ContextMenu Root
- * -----------------------------------------------------------------------------------------------*/
+/** Props of the root, which holds the area that opens the menu and the menu itself. */
 interface ContextMenuRootProps extends Omit<MenuTriggerProps, "trigger"> {
-  /** No custom menu: the browser's own context menu appears. Read once. @default false */
+  /** Leaves the menu of the browser in place and never opens ours. Read once. @default false */
   isDisabled?: boolean;
 }
 
+/** A menu that opens at the pointer on a right click, and after a long press on touch screens. */
 const ContextMenuRoot = (props: ContextMenuRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "isDisabled"]);
   const children = local.children;
@@ -73,13 +57,18 @@ const ContextMenuRoot = (props: ContextMenuRootProps): JSX.Element => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ContextMenu Trigger
- * -----------------------------------------------------------------------------------------------*/
-type ContextMenuTriggerProps = Omit<JSX.IntrinsicElements["div"], "class"> & { class?: string; children?: Content };
+/** Props of the area that opens the menu. */
+type ContextMenuTriggerProps = Omit<JSX.IntrinsicElements["div"], "class"> & {
+  /** Added to our classes, and wins over them. */
+  class?: string;
+  /** What people click with the right button, such as a file, a row or a picture. */
+  children?: Content;
+};
 
+/** The area that opens the menu. Give it `tabIndex={0}` when people should reach it with the keyboard. */
 const ContextMenuTrigger = (props: ContextMenuTriggerProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
+  /** The class of the area, ours and the app's together. */
   const cls = () => composeSlotClassName(SLOTS.trigger, local.class);
   if (useContext(ContextMenuContext).disabled)
     return (
@@ -87,11 +76,25 @@ const ContextMenuTrigger = (props: ContextMenuTriggerProps): JSX.Element => {
         {local.children}
       </div>
     );
-  const responder = useContext(PressResponderContext) as { ref?: unknown } | null;
+  const responder = useContext(PressResponderContext) as {
+    /** Gets the area, so that the menu knows what opened it. */
+    ref?: unknown;
+  } | null;
   const state = useContext(RootMenuTriggerStateContext)!;
-  // iOS: a touch long press stands in for the missing `contextmenu` event (RA useContextMenu).
+  // Browsers on iOS send no `contextmenu` event, so a long press takes its place.
   const lp = {
-    props: { pointerType: "touch" as const, onLongPress: (e: { target: Element; x: number; y: number }) => menuTriggerContextMenuLongPress(e, {}, state) },
+    props: {
+      pointerType: "touch" as const,
+      /** Opens the menu where the finger rests. */
+      onLongPress: (e: {
+        /** The element that was pressed. */
+        target: Element;
+        /** Where the finger is, from the left of the element in px. */
+        x: number;
+        /** Where the finger is, from the top of the element in px. */
+        y: number;
+      }) => menuTriggerContextMenuLongPress(e, {}, state),
+    },
     state: { timer: undefined, globals: [] },
   };
   const press = pressProps({
@@ -103,16 +106,24 @@ const ContextMenuTrigger = (props: ContextMenuTriggerProps): JSX.Element => {
     },
   });
   return (
-    <div class={cls()} data-slot="context-menu-trigger" {...(press.pressProps as object)} {...rest} ref={responder?.ref as never}>
+    <div
+      class={cls()}
+      data-slot="context-menu-trigger"
+      {...(press.pressProps as object)}
+      {...rest}
+      ref={responder?.ref as never}
+    >
       <ClearPressResponder>{local.children}</ClearPressResponder>
     </div>
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ContextMenu Popover
- * -----------------------------------------------------------------------------------------------*/
-interface ContextMenuPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "isOpen" | "triggerRef" | "motion" | "drillIn"> {
+/** Props of the panel. By default it opens right at the pointer. */
+interface ContextMenuPopoverProps extends Omit<
+  PopoverPrimitiveProps,
+  "children" | "isOpen" | "triggerRef" | "motion" | "drillIn"
+> {
+  /** The `ContextMenu.Menu`, with anything of yours above or below it. */
   children?: Content;
   /**
    * The panel opens from the pointer, one mark follows it, and submenus open in the same panel on touch and in
@@ -122,6 +133,7 @@ interface ContextMenuPopoverProps extends Omit<PopoverPrimitiveProps, "children"
   isAnimated?: boolean;
 }
 
+/** The panel around the menu, which opens where the pointer was. */
 const ContextMenuPopover = (props: ContextMenuPopoverProps): JSX.Element | null => {
   portalTheme();
   if (useContext(ContextMenuContext).disabled) return null;
@@ -129,12 +141,23 @@ const ContextMenuPopover = (props: ContextMenuPopoverProps): JSX.Element | null 
   const outer = useContext(DropdownContext);
   const isStill = (local.isAnimated ?? !outer.isStill) === false;
   const motion = isStill ? undefined : attachPanelMotion;
-  // A submenu's `.Menu` sits in the popover like Dropdown.Popover's: without this it opened a second, unpositioned popover.
+  // Without this the menu of a submenu would open a second panel, in the wrong place.
   const dropdown = popoverContextOf(outer, isStill);
-  const classOf = () => composeTwRenderProps(local.class as never, SLOTS.popover()) as string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: PopoverRenderProps) => renderClass(classOf(), values) : classOf();
+  /** Our class and the one of the app, which may depend on the state of the panel. */
+  const classOf = () =>
+    composeTwRenderProps(local.class as never, SLOTS.popover()) as
+      string | ((v: PopoverRenderProps) => string);
+  const cls = hasLiveProp(local, ["class"])
+    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
+    : classOf();
+  /** The panel itself, made inside of the provider so that its parts find the context. */
   const content = () => (
-    <PopoverPrimitive data-slot="context-menu-popover" {...(rest as PopoverPrimitiveProps)} class={cls as never} motion={motion}>
+    <PopoverPrimitive
+      data-slot="context-menu-popover"
+      {...(rest as PopoverPrimitiveProps)}
+      class={cls as never}
+      motion={motion}
+    >
       {local.children}
     </PopoverPrimitive>
   );
@@ -147,11 +170,15 @@ const ContextMenuPopover = (props: ContextMenuPopoverProps): JSX.Element | null 
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * ContextMenu Menu / Separator
- * -----------------------------------------------------------------------------------------------*/
-type ContextMenuMenuProps<T extends object = object> = Omit<DropdownMenuProps<T>, "placement" | "offset" | "crossOffset" | "shouldFlip" | "isAnimated">;
+/** Props of the list of actions. */
+type ContextMenuMenuProps<T extends object = object> = Omit<
+  DropdownMenuProps<T>,
+  "placement" | "offset" | "crossOffset" | "shouldFlip" | "isAnimated"
+>;
 
+/**
+ * The list of actions. It stands in a `ContextMenu.Popover` and takes the same items as a `Dropdown.Menu`.
+ */
 function ContextMenuMenu<T extends object = object>(props: ContextMenuMenuProps<T>): JSX.Element {
   const [local, rest] = splitLive(props as ContextMenuMenuProps<object>, ["class"]);
   return (
@@ -163,12 +190,25 @@ function ContextMenuMenu<T extends object = object>(props: ContextMenuMenuProps<
   );
 }
 
+/** Props of the line between two groups of items. */
 type ContextMenuSeparatorProps = SeparatorRootProps;
 
+/** A thin line between two groups of items. */
 const ContextMenuSeparator = (props: ContextMenuSeparatorProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
-  return <SeparatorRoot {...rest} class={composeSlotClassName(SLOTS.separator, local.class as string | undefined)} />;
+  return (
+    <SeparatorRoot
+      {...rest}
+      class={composeSlotClassName(SLOTS.separator, local.class as string | undefined)}
+    />
+  );
 };
 
 export { ContextMenuRoot, ContextMenuTrigger, ContextMenuPopover, ContextMenuMenu, ContextMenuSeparator };
-export type { ContextMenuRootProps, ContextMenuTriggerProps, ContextMenuPopoverProps, ContextMenuMenuProps, ContextMenuSeparatorProps };
+export type {
+  ContextMenuRootProps,
+  ContextMenuTriggerProps,
+  ContextMenuPopoverProps,
+  ContextMenuMenuProps,
+  ContextMenuSeparatorProps,
+};

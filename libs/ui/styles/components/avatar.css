@@ -92,3 +92,16 @@
 .avatar--soft .avatar__fallback--danger {
   @apply bg-danger-soft text-danger-soft-foreground;
 }
+
+/* Gradient out of a name: the script gives two hues and a tilt, everything else is set here */
+.avatar__fallback.avatar__fallback--named {
+  /* Screens cannot show teal as strong as the other hues */
+  --avatar-deep-chroma: calc(0.145 - 0.028 * max(0, cos((var(--avatar-deep-hue) - 195) * 1deg)));
+
+  color: oklch(0.27 0.1 var(--avatar-deep-hue));
+  background: linear-gradient(
+    calc(155deg + var(--avatar-tilt) * 1deg) in oklab,
+    oklch(0.87 0.085 var(--avatar-hue)) 8%,
+    oklch(0.72 var(--avatar-deep-chroma) var(--avatar-deep-hue)) 92%
+  );
+}

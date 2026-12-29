@@ -125,6 +125,31 @@
     background-size: calc(var(--ruler-slider-gap) * var(--ruler-slider-label-every)) 100%;
   }
 
+  .ruler-slider__mark {
+    z-index: 1;
+    white-space: nowrap;
+    width: calc(var(--marks) * var(--ruler-slider-gap) + var(--ruler-slider-line));
+    height: var(--ruler-slider-major-height);
+    background: var(--ruler-slider-needle);
+    top: 0;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    position: absolute;
+    inset-inline-start: calc((var(--at) - var(--base, var(--first-base))) * var(--ruler-slider-gap) - var(--ruler-slider-line) / 2);
+  }
+
+  .ruler-slider__mark[data-range] {
+    z-index: 0;
+    background: var(--ruler-slider-needle);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ruler-slider__mark[data-range] {
+      background: color-mix(in oklab, var(--ruler-slider-needle) 18%, transparent);
+    }
+  }
+
   .ruler-slider__label {
     width: 0;
     font-size: var(--text-sm, .875rem);

@@ -4,7 +4,8 @@
  * Elements: __head > (__label, __pause), __list > __row > (__words > (__name, __description), __line > (__drawing > __path, __dot),
  *   __numbers > (__price, __change))
  * State: [data-direction="up" | "down"] on a row, aria-pressed on __pause
- * Variables: --price-ticker-row (height of a row), --price-ticker-up, --price-ticker-down
+ * Variables: --price-ticker-row (height of a row), --price-ticker-up, --price-ticker-down,
+ *   --price-ticker-surface, --price-ticker-columns (columns of a row, for pieces of an app)
  * `@rivetjs/cdk/price-ticker` places rows by transform; every row has the same height.
  * -----------------------------------------------------------------------------------------------*/
 
@@ -44,8 +45,8 @@
     @apply motion-reduce:transition-none;
   }
 
-  &[aria-pressed="false"] > svg:last-child,
-  &[aria-pressed="true"] > svg:first-child {
+  &[aria-pressed="false"] > svg[data-when="paused"],
+  &[aria-pressed="true"] > svg[data-when="running"] {
     @apply opacity-0;
 
     scale: 0.4;
@@ -73,16 +74,22 @@
   @apply absolute inset-x-0 top-0 grid items-center gap-3 rounded-2xl;
 
   height: var(--price-ticker-row);
-  grid-template-columns: minmax(0, 1fr) 96px auto;
+  grid-template-columns: var(--price-ticker-columns, minmax(0, 1fr) 96px auto);
   background: var(--price-ticker-surface);
 
-  &:has(> .price-ticker__words > .price-ticker__name:focus-visible) {
+  &:has(.price-ticker__name:focus-visible) {
     @apply focus-ring;
   }
 
   @container (width < 290px) {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: var(--price-ticker-columns, minmax(0, 1fr) auto);
   }
+}
+
+/* Buttons and links of an app stand above the area of the name. */
+:where(.price-ticker__row :is(a, button, input, label):not([data-action])) {
+  position: relative;
+  z-index: 1;
 }
 
 .price-ticker__words {
@@ -115,8 +122,9 @@
   height: 44px;
   direction: ltr;
   color: var(--price-ticker-up);
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
 
-  .price-ticker__row[data-direction="down"] > & {
+  .price-ticker__row[data-direction="down"] & {
     color: var(--price-ticker-down);
   }
 
@@ -168,6 +176,7 @@
   @apply flex items-center gap-0.5 text-sm leading-5 font-medium tabular-nums;
 
   color: var(--price-ticker-up);
+  transition: color var(--motion-state-duration) var(--motion-state-ease);
 
   /* The sign stays before the number in every language. */
   & > span {
@@ -184,7 +193,7 @@
   .price-ticker__row[data-direction="down"] & {
     color: var(--price-ticker-down);
 
-    & > svg {
+    & > svg[data-turns] {
       rotate: 90deg;
     }
   }

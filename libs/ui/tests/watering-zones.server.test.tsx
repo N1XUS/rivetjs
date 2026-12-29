@@ -3,7 +3,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { renderToString } from "@rivetjs/runtime/testing/server";
 import { runWatering, startWatering } from "@rivetjs/cdk/watering";
-import { WateringZones, type WateringZone } from "../src/components/watering-zones/index.ts";
+import { useWateringZone, WateringZones, type WateringZone } from "../src/components/watering-zones/index.ts";
 import { HOME } from "../../cdk/tests/home-fixture.ts";
 
 const plain = (html: string): string =>
@@ -24,7 +24,7 @@ const SETTINGS = { gap: 1, season: 1, pump: { stopAt: 2.2, goAt: 3, rest: 5 } };
 test("watering zones SSR: the map with its zones, lanes as sliders, the pump, times of the garden", async () => {
   const html = plain(
     await renderToString(() => (
-      <WateringZones class="mine" aria-label="Garden" plan={HOME} zones={ZONES} settings={SETTINGS} startsAt={AT} timeZone="Europe/Kyiv" />
+      <WateringZones class="mine" aria-label="Garden" plan={HOME} zones={ZONES} settings={SETTINGS} startsAt={AT} timeZone="Europe/Kyiv" onStart={() => {}} />
     )),
   );
   assert.match(html, /<div[^>]*role="group"[^>]*class="watering-zones mine"|<div[^>]*class="watering-zones mine"[^>]*role="group"/);
@@ -56,7 +56,9 @@ test("watering zones SSR: an evening that runs, without a pump and without a map
   const settings = { gap: 2, season: 1 };
   const progress = runWatering({ zones: ZONES, settings, progress: startWatering({ zones: ZONES, settings }) }, 5);
   const html = plain(
-    await renderToString(() => <WateringZones zones={ZONES} settings={settings} progress={progress} startsAt={AT} locale="de" timeZone="Europe/Berlin" />),
+    await renderToString(() => (
+      <WateringZones zones={ZONES} settings={settings} progress={progress} startsAt={AT} locale="de" timeZone="Europe/Berlin" onStop={() => {}} />
+    )),
   );
   assert.match(html, /data-live/);
   assert.match(html, /data-locked/);
@@ -69,10 +71,53 @@ test("watering zones SSR: an evening that runs, without a pump and without a map
 test("watering zones SSR: a skipped evening says why", async () => {
   const html = plain(
     await renderToString(() => (
-      <WateringZones zones={ZONES} settings={SETTINGS} startsAt={AT} skip={{ text: "8 mm of rain by noon", isRain: true }} labels={{ anyway: "Trotzdem" }} />
+      <WateringZones
+        zones={ZONES}
+        settings={SETTINGS}
+        startsAt={AT}
+        skip={{ text: "8 mm of rain by noon", isRain: true }}
+        labels={{ anyway: "Trotzdem" }}
+        onWaterAnyway={() => {}}
+      />
     )),
   );
   assert.match(html, /role="status"[^>]*>8 mm of rain by noon</);
   assert.match(html, /data-skipped/);
   assert.match(html, />Trotzdem</);
+});
+
+test("watering zones SSR: a layout of parts, and the words of an app", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <WateringZones
+        zones={ZONES}
+        settings={SETTINGS}
+        startsAt={AT}
+        formatPressure={(bar, part) => `${Math.round(bar * 14.5)}${part === "full" ? " psi" : ""}`}
+      >
+        <WateringZones.Timeline />
+        <WateringZones.Actions>
+          <WateringZones.StartButton>{(state) => <b>{state.text()}, please</b>}</WateringZones.StartButton>
+        </WateringZones.Actions>
+      </WateringZones>
+    )),
+  );
+  assert.match(html, /<b>Water now, please<\/b>/);
+  assert.match(html, /aria-valuetext="32 psi"[^>]*>32</);
+  assert.match(html, /role="status"/);
+  assert.doesNotMatch(html, /watering-zones__(stage|line|gear)|undefined/);
+});
+
+const Left = () => <i>{useWateringZone().text()}</i>;
+test("watering zones SSR: a component of the app beside a lane knows its zone", async () => {
+  const html = plain(
+    await renderToString(() => (
+      <WateringZones zones={ZONES} settings={SETTINGS} startsAt={AT}>
+        <WateringZones.Timeline>
+          <WateringZones.Zones>{(zone) => <WateringZones.Zone zone={zone()} actions={() => <Left />} />}</WateringZones.Zones>
+        </WateringZones.Timeline>
+      </WateringZones>
+    )),
+  );
+  assert.deepEqual(html.match(/<i>.*?<\/i>/g), ["<i>12 min</i>", "<i>6 min</i>", "<i>14 min</i>", "<i>Off</i>"]);
 });
