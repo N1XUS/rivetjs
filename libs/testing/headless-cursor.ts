@@ -64,8 +64,11 @@ export function guardOriginPointer(): void {
 interface PlaywrightLike {
   _instrumentation?: { addListener(listener: Record<string, (...args: never[]) => unknown>): void };
 }
+interface MouseLike {
+  move(x: number, y: number, options?: { steps?: number }): Promise<void>;
+}
 interface PageLike {
-  mouse: { move(x: number, y: number): Promise<void> };
+  mouse: MouseLike;
   on(event: "domcontentloaded", listener: () => void): void;
 }
 interface ContextLike {
@@ -73,7 +76,36 @@ interface ContextLike {
   on(event: "page", listener: (page: PageLike) => void): void;
 }
 
-/** Adds the guard to every browser context the given in-process Playwright creates (`newContext`, `newPage`, persistent). */
+/** How long a mouse move may take, in ms. Usual ones take a few, so only a lost answer gets here. */
+const LONGEST_MOVE = 10_000;
+
+/** Waits for the move and tells whether it was answered in time. A late failure of a move given up on is nobody's concern. */
+async function isAnswered(move: Promise<void>, longest: number): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLong = new Promise<false>((resolve) => (timer = setTimeout(resolve, longest, false)));
+  try {
+    return await Promise.race([move.then(() => true), tooLong]);
+  } finally {
+    clearTimeout(timer);
+    move.catch(() => {});
+  }
+}
+
+/**
+ * Keeps a lost answer from hanging a test. On a busy machine Chromium sometimes hands a mouse move to the page and never says so
+ * (CI-RED 2026-12-29: the page went on, its next move was answered). Playwright has no limit for moves, so the test waited for its whole
+ * time. After the limit the mouse goes straight to the end of the move.
+ */
+export function limitMouseMoves(mouse: MouseLike, longest = LONGEST_MOVE): void {
+  const move = mouse.move.bind(mouse);
+  mouse.move = async (x, y, options) => {
+    if (await isAnswered(move(x, y, options), longest)) return;
+    if (await isAnswered(move(x, y), longest)) return;
+    throw new Error(`The page did not answer two mouse moves to ${x}, ${y} within ${longest} ms each.`);
+  };
+}
+
+/** Adds the guard and the limit of mouse moves to every browser context the given in-process Playwright creates (`newContext`, `newPage`, persistent). */
 export function installPlaywrightGuard(playwright: unknown): void {
   const pw = playwright as PlaywrightLike & { __rivetCursorGuard?: true };
   if (pw.__rivetCursorGuard || !pw._instrumentation) return;
@@ -82,6 +114,7 @@ export function installPlaywrightGuard(playwright: unknown): void {
   pw._instrumentation.addListener({
     runAfterCreateBrowserContext: async (context: ContextLike) => {
       await context.addInitScript(guardOriginPointer);
+      context.on("page", (page) => limitMouseMoves(page.mouse));
       if (origin) context.on("page", (page) => page.on("domcontentloaded", () => void page.mouse.move(0, 0).catch(() => {})));
     },
   });
