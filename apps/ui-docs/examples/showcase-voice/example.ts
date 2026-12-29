@@ -29,6 +29,8 @@ export default defineExample({
     { click: "#mute" },
     { name: ["#mute", "Turn microphone on"] },
     { click: "#mute" },
+    // The demo takes its time: 4.2 s until it looks, 2.2 s more until it answers.
+    { expect: ["#say", "Looking for a table"] },
     { expect: ["#say", "Casa Rio has a table at 19:30"] },
     { matches: "#deposit" },
     { click: "#deposit .approval-card__action--primary" },

@@ -3499,6 +3499,7 @@
     "ChatToolGroupRootProps",
     "ChatToolGroupTrigger",
     "ChatToolIcon",
+    "ChatToolIconProps",
     "ChatToolLabels",
     "ChatToolResult",
     "ChatToolResultProps",
@@ -3592,7 +3593,9 @@
     "PromptInputQueueItemContent",
     "PromptInputQueueItemDescription",
     "PromptInputQueueItemHandle",
+    "PromptInputQueueItemHandleProps",
     "PromptInputQueueItemIcon",
+    "PromptInputQueueItemIconProps",
     "PromptInputQueueItemMore",
     "PromptInputQueueItemRemove",
     "PromptInputQueueList",
@@ -3957,9 +3960,11 @@
     "ContextMeterLabels",
     "ContextMeterList",
     "ContextMeterPercent",
+    "ContextMeterPercentProps",
     "ContextMeterPopover",
     "ContextMeterPopoverProps",
     "ContextMeterRing",
+    "ContextMeterRingProps",
     "ContextMeterRoot",
     "ContextMeterRootProps",
     "ContextMeterState",
@@ -4011,6 +4016,7 @@
     "ModelPicker",
     "ModelPicker",
     "ModelPickerEffort",
+    "ModelPickerEffortProps",
     "ModelPickerFlag",
     "ModelPickerFlagProps",
     "ModelPickerIndicator",
@@ -4280,6 +4286,7 @@
     "TerminalLineProps",
     "TerminalLineState",
     "TerminalMark",
+    "TerminalMarkProps",
     "TerminalOutput",
     "TerminalOutputProps",
     "TerminalOutputValue",
@@ -4366,6 +4373,7 @@
     "DiffReviewLineProps",
     "DiffReviewLineState",
     "DiffReviewMark",
+    "DiffReviewMarkProps",
     "DiffReviewRoot",
     "DiffReviewRootProps",
     "DiffReviewState",
@@ -164288,8 +164296,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar-year-picker/trigger.tsx",
-    "line": 121,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar-year-picker/trigger.tsx#L121"
+    "line": 123,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar-year-picker/trigger.tsx#L123"
    },
    "href": "/api/rivetjs/ui/calendar-year-picker/CalendarYearPickerTriggerHeading/"
   },
@@ -164347,8 +164355,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar-year-picker/trigger.tsx",
-    "line": 104,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar-year-picker/trigger.tsx#L104"
+    "line": 106,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar-year-picker/trigger.tsx#L106"
    },
    "href": "/api/rivetjs/ui/calendar-year-picker/CalendarYearPickerTriggerHeadingProps/"
   },
@@ -164377,8 +164385,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar-year-picker/trigger.tsx",
-    "line": 156,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar-year-picker/trigger.tsx#L156"
+    "line": 158,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar-year-picker/trigger.tsx#L158"
    },
    "href": "/api/rivetjs/ui/calendar-year-picker/CalendarYearPickerTriggerIndicator/"
   },
@@ -164422,8 +164430,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar-year-picker/trigger.tsx",
-    "line": 143,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar-year-picker/trigger.tsx#L143"
+    "line": 145,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar-year-picker/trigger.tsx#L145"
    },
    "href": "/api/rivetjs/ui/calendar-year-picker/CalendarYearPickerTriggerIndicatorProps/"
   },
@@ -313222,6 +313230,36 @@
    "href": "/api/rivetjs/ui/chat-tool/ChatToolIcon/"
   },
   {
+   "key": "@rivetjs/ui/chat-tool#ChatToolIconProps",
+   "entry": "@rivetjs/ui/chat-tool",
+   "name": "ChatToolIconProps",
+   "kind": "interface",
+   "summary": "Props of the wrench, which only takes a class.",
+   "remarks": "Props of the wrench, which only takes a class.",
+   "signatures": [
+    "interface ChatToolIconProps"
+   ],
+   "params": [],
+   "members": [
+    {
+     "name": "class",
+     "kind": "property",
+     "signature": "class?: string",
+     "doc": "Added to our classes, and wins over them.",
+     "optional": true
+    }
+   ],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/chat-tool/trigger.tsx",
+    "line": 120,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/chat-tool/trigger.tsx#L120"
+   },
+   "href": "/api/rivetjs/ui/chat-tool/ChatToolIconProps/"
+  },
+  {
    "key": "@rivetjs/ui/chat-tool#ChatToolLabels",
    "entry": "@rivetjs/ui/chat-tool",
    "name": "ChatToolLabels",
@@ -384866,6 +384904,36 @@
    "href": "/api/rivetjs/ui/context-meter/ContextMeterPercent/"
   },
   {
+   "key": "@rivetjs/ui/context-meter#ContextMeterPercentProps",
+   "entry": "@rivetjs/ui/context-meter",
+   "name": "ContextMeterPercentProps",
+   "kind": "interface",
+   "summary": "Props of the number next to the ring.",
+   "remarks": "Props of the number next to the ring.",
+   "signatures": [
+    "interface ContextMeterPercentProps"
+   ],
+   "params": [],
+   "members": [
+    {
+     "name": "class",
+     "kind": "property",
+     "signature": "class?: string",
+     "doc": "Added to our classes, and wins over them.",
+     "optional": true
+    }
+   ],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/context-meter/trigger.tsx",
+    "line": 77,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/context-meter/trigger.tsx#L77"
+   },
+   "href": "/api/rivetjs/ui/context-meter/ContextMeterPercentProps/"
+  },
+  {
    "key": "@rivetjs/ui/context-meter#ContextMeterPopover",
    "entry": "@rivetjs/ui/context-meter",
    "name": "ContextMeterPopover",
@@ -385761,6 +385829,44 @@
     "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/context-meter/trigger.tsx#L58"
    },
    "href": "/api/rivetjs/ui/context-meter/ContextMeterRing/"
+  },
+  {
+   "key": "@rivetjs/ui/context-meter#ContextMeterRingProps",
+   "entry": "@rivetjs/ui/context-meter",
+   "name": "ContextMeterRingProps",
+   "kind": "interface",
+   "summary": "Props of the ring in the button.",
+   "remarks": "Props of the ring in the button.",
+   "signatures": [
+    "interface ContextMeterRingProps"
+   ],
+   "params": [],
+   "members": [
+    {
+     "name": "class",
+     "kind": "property",
+     "signature": "class?: string",
+     "doc": "Class of the element around the ring.",
+     "optional": true
+    },
+    {
+     "name": "size",
+     "kind": "property",
+     "signature": "size?: \"md\" | \"lg\" | \"sm\"",
+     "doc": "How large the ring is drawn.",
+     "optional": true,
+     "default": "\"sm\""
+    }
+   ],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/context-meter/trigger.tsx",
+    "line": 50,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/context-meter/trigger.tsx#L50"
+   },
+   "href": "/api/rivetjs/ui/context-meter/ContextMeterRingProps/"
   },
   {
    "key": "@rivetjs/ui/context-meter#ContextMeterRoot",
@@ -484988,6 +485094,44 @@
     "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/diff-review/header.tsx#L41"
    },
    "href": "/api/rivetjs/ui/diff-review/DiffReviewMark/"
+  },
+  {
+   "key": "@rivetjs/ui/diff-review#DiffReviewMarkProps",
+   "entry": "@rivetjs/ui/diff-review",
+   "name": "DiffReviewMarkProps",
+   "kind": "interface",
+   "summary": "Props of the picture at the start of the head.",
+   "remarks": "Props of the picture at the start of the head.",
+   "signatures": [
+    "interface DiffReviewMarkProps"
+   ],
+   "params": [],
+   "members": [
+    {
+     "name": "children",
+     "kind": "property",
+     "signature": "children?: Children",
+     "doc": "A picture of yours for as long as changes wait.",
+     "optional": true,
+     "default": "a file with code"
+    },
+    {
+     "name": "class",
+     "kind": "property",
+     "signature": "class?: string",
+     "doc": "Added to our classes, and wins over them.",
+     "optional": true
+    }
+   ],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/diff-review/header.tsx",
+    "line": 33,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/diff-review/header.tsx#L33"
+   },
+   "href": "/api/rivetjs/ui/diff-review/DiffReviewMarkProps/"
   },
   {
    "key": "@rivetjs/ui/diff-review#DiffReviewRoot",
@@ -722170,6 +722314,655 @@
    "href": "/api/rivetjs/ui/model-picker/ModelPickerEffort/"
   },
   {
+   "key": "@rivetjs/ui/model-picker#ModelPickerEffortProps",
+   "entry": "@rivetjs/ui/model-picker",
+   "name": "ModelPickerEffortProps",
+   "kind": "interface",
+   "summary": "Props of the slider in the panel.",
+   "remarks": "Props of the slider in the panel. Levels and value come from the picker.",
+   "signatures": [
+    "interface ModelPickerEffortProps extends Omit<EffortSliderRootProps, \"levels\" | \"value\" | \"defaultValue\" | \"onChange\">"
+   ],
+   "params": [],
+   "members": [
+    {
+     "name": "aria-describedby",
+     "kind": "property",
+     "signature": "aria-describedby?: string",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "aria-details",
+     "kind": "property",
+     "signature": "aria-details?: string",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "aria-label",
+     "kind": "property",
+     "signature": "aria-label?: string",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "aria-labelledby",
+     "kind": "property",
+     "signature": "aria-labelledby?: string",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "children",
+     "kind": "property",
+     "signature": "children?: Children",
+     "doc": "Replaces `Header`, `Track` and `Hint`.",
+     "optional": true
+    },
+    {
+     "name": "class",
+     "kind": "property",
+     "signature": "class?: string",
+     "doc": "Added to our classes, and wins over them.",
+     "optional": true
+    },
+    {
+     "name": "dir",
+     "kind": "property",
+     "signature": "dir?: \"auto\" | \"ltr\" | \"rtl\"",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "hidden",
+     "kind": "property",
+     "signature": "hidden?: boolean",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "id",
+     "kind": "property",
+     "signature": "id?: string",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "inert",
+     "kind": "property",
+     "signature": "inert?: boolean",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "isAnimated",
+     "kind": "property",
+     "signature": "isAnimated?: boolean",
+     "doc": "Whether thumbs travel to a new place, digits roll and the track gives at its end. The value is there at once either way. Read\nonce at mount.",
+     "optional": true,
+     "default": "true"
+    },
+    {
+     "name": "isDisabled",
+     "kind": "property",
+     "signature": "isDisabled?: boolean | (() => boolean | undefined)",
+     "doc": "Whether the whole Slider is disabled (a value, or an accessor that stays live).",
+     "optional": true
+    },
+    {
+     "name": "label",
+     "kind": "property",
+     "signature": "label?: Children",
+     "doc": "Stands before the name of the level.",
+     "optional": true,
+     "default": "\"Effort\""
+    },
+    {
+     "name": "lang",
+     "kind": "property",
+     "signature": "lang?: string",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "motion",
+     "kind": "property",
+     "signature": "motion?: SliderMotion",
+     "doc": "Rivet: how thumbs travel to a new place, the bubble beside the finger, digits that roll: `sliderMotion()`. The value is there at\nonce either way. Without it a thumb set from outside stands at its new place at once. Read once at mount.",
+     "optional": true
+    },
+    {
+     "name": "onAnimationEnd",
+     "kind": "property",
+     "signature": "onAnimationEnd?: (event: AnimationEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onAnimationEndCapture",
+     "kind": "property",
+     "signature": "onAnimationEndCapture?: (event: AnimationEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onAnimationIteration",
+     "kind": "property",
+     "signature": "onAnimationIteration?: (event: AnimationEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onAnimationIterationCapture",
+     "kind": "property",
+     "signature": "onAnimationIterationCapture?: (event: AnimationEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onAnimationStart",
+     "kind": "property",
+     "signature": "onAnimationStart?: (event: AnimationEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onAnimationStartCapture",
+     "kind": "property",
+     "signature": "onAnimationStartCapture?: (event: AnimationEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onAuxClick",
+     "kind": "property",
+     "signature": "onAuxClick?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onAuxClickCapture",
+     "kind": "property",
+     "signature": "onAuxClickCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onClick",
+     "kind": "property",
+     "signature": "onClick?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onClickCapture",
+     "kind": "property",
+     "signature": "onClickCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onContextMenu",
+     "kind": "property",
+     "signature": "onContextMenu?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onContextMenuCapture",
+     "kind": "property",
+     "signature": "onContextMenuCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onDblClick",
+     "kind": "property",
+     "signature": "onDblClick?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onDblClickCapture",
+     "kind": "property",
+     "signature": "onDblClickCapture?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onGotPointerCapture",
+     "kind": "property",
+     "signature": "onGotPointerCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onGotPointerCaptureCapture",
+     "kind": "property",
+     "signature": "onGotPointerCaptureCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onLostPointerCapture",
+     "kind": "property",
+     "signature": "onLostPointerCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onLostPointerCaptureCapture",
+     "kind": "property",
+     "signature": "onLostPointerCaptureCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseDown",
+     "kind": "property",
+     "signature": "onMouseDown?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseDownCapture",
+     "kind": "property",
+     "signature": "onMouseDownCapture?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseEnter",
+     "kind": "property",
+     "signature": "onMouseEnter?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseEnterCapture",
+     "kind": "property",
+     "signature": "onMouseEnterCapture?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseLeave",
+     "kind": "property",
+     "signature": "onMouseLeave?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseLeaveCapture",
+     "kind": "property",
+     "signature": "onMouseLeaveCapture?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseMove",
+     "kind": "property",
+     "signature": "onMouseMove?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseMoveCapture",
+     "kind": "property",
+     "signature": "onMouseMoveCapture?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseOut",
+     "kind": "property",
+     "signature": "onMouseOut?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseOutCapture",
+     "kind": "property",
+     "signature": "onMouseOutCapture?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseOver",
+     "kind": "property",
+     "signature": "onMouseOver?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseOverCapture",
+     "kind": "property",
+     "signature": "onMouseOverCapture?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseUp",
+     "kind": "property",
+     "signature": "onMouseUp?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onMouseUpCapture",
+     "kind": "property",
+     "signature": "onMouseUpCapture?: (event: MouseEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerCancel",
+     "kind": "property",
+     "signature": "onPointerCancel?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerCancelCapture",
+     "kind": "property",
+     "signature": "onPointerCancelCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerDown",
+     "kind": "property",
+     "signature": "onPointerDown?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerDownCapture",
+     "kind": "property",
+     "signature": "onPointerDownCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerEnter",
+     "kind": "property",
+     "signature": "onPointerEnter?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerEnterCapture",
+     "kind": "property",
+     "signature": "onPointerEnterCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerLeave",
+     "kind": "property",
+     "signature": "onPointerLeave?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerLeaveCapture",
+     "kind": "property",
+     "signature": "onPointerLeaveCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerMove",
+     "kind": "property",
+     "signature": "onPointerMove?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerMoveCapture",
+     "kind": "property",
+     "signature": "onPointerMoveCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerOut",
+     "kind": "property",
+     "signature": "onPointerOut?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerOutCapture",
+     "kind": "property",
+     "signature": "onPointerOutCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerOver",
+     "kind": "property",
+     "signature": "onPointerOver?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerOverCapture",
+     "kind": "property",
+     "signature": "onPointerOverCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerUp",
+     "kind": "property",
+     "signature": "onPointerUp?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onPointerUpCapture",
+     "kind": "property",
+     "signature": "onPointerUpCapture?: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onScroll",
+     "kind": "property",
+     "signature": "onScroll?: (event: Event & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onScrollCapture",
+     "kind": "property",
+     "signature": "onScrollCapture?: (event: Event & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTouchCancel",
+     "kind": "property",
+     "signature": "onTouchCancel?: (event: TouchEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTouchCancelCapture",
+     "kind": "property",
+     "signature": "onTouchCancelCapture?: (event: TouchEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTouchEnd",
+     "kind": "property",
+     "signature": "onTouchEnd?: (event: TouchEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTouchEndCapture",
+     "kind": "property",
+     "signature": "onTouchEndCapture?: (event: TouchEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTouchMove",
+     "kind": "property",
+     "signature": "onTouchMove?: (event: TouchEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTouchMoveCapture",
+     "kind": "property",
+     "signature": "onTouchMoveCapture?: (event: TouchEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTouchStart",
+     "kind": "property",
+     "signature": "onTouchStart?: (event: TouchEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTouchStartCapture",
+     "kind": "property",
+     "signature": "onTouchStartCapture?: (event: TouchEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTransitionCancel",
+     "kind": "property",
+     "signature": "onTransitionCancel?: (event: TransitionEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTransitionCancelCapture",
+     "kind": "property",
+     "signature": "onTransitionCancelCapture?: (event: TransitionEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTransitionEnd",
+     "kind": "property",
+     "signature": "onTransitionEnd?: (event: TransitionEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTransitionEndCapture",
+     "kind": "property",
+     "signature": "onTransitionEndCapture?: (event: TransitionEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTransitionRun",
+     "kind": "property",
+     "signature": "onTransitionRun?: (event: TransitionEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTransitionRunCapture",
+     "kind": "property",
+     "signature": "onTransitionRunCapture?: (event: TransitionEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTransitionStart",
+     "kind": "property",
+     "signature": "onTransitionStart?: (event: TransitionEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onTransitionStartCapture",
+     "kind": "property",
+     "signature": "onTransitionStartCapture?: (event: TransitionEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onWheel",
+     "kind": "property",
+     "signature": "onWheel?: (event: WheelEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "onWheelCapture",
+     "kind": "property",
+     "signature": "onWheelCapture?: (event: WheelEvent & { currentTarget: HTMLDivElement }) => void",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "ref",
+     "kind": "property",
+     "signature": "ref?: RefValue<HTMLDivElement>",
+     "doc": "",
+     "optional": true
+    },
+    {
+     "name": "render",
+     "kind": "property",
+     "signature": "render?: DOMRenderFunction<\"div\", SliderRenderProps>",
+     "doc": "Overrides the default DOM element with a custom render function; spread the received props onto the element you render.",
+     "optional": true
+    },
+    {
+     "name": "slot",
+     "kind": "property",
+     "signature": "slot?: string | null",
+     "doc": "A slot name for the component. Slots allow the component to receive props from a parent component.\nAn explicit `null` value indicates that the local props completely override all props received from a parent.\nRead once at mount (it picks the context props).",
+     "optional": true
+    },
+    {
+     "name": "snap",
+     "kind": "property",
+     "signature": "snap?: SliderSnap",
+     "doc": "Rivet deviation: when the thumb snaps to a step during a pointer drag. `\"release\"`: free drag, the thumb\nanimates to the closest step on release (`@rivetjs/cdk/motion` `Motion1D`, `data-snapping`); `\"drag\"`: React\nAria behaviour (snaps during the drag). The value, `aria-valuenow` and `onChange` are stepped either way.",
+     "optional": true,
+     "default": "'release'"
+    },
+    {
+     "name": "style",
+     "kind": "property",
+     "signature": "style?: StyleOrFunction<SliderRenderProps>",
+     "doc": "The inline style of the element. A function may be provided to compute the style based on component state.",
+     "optional": true
+    },
+    {
+     "name": "translate",
+     "kind": "property",
+     "signature": "translate?: \"yes\" | \"no\"",
+     "doc": "",
+     "optional": true
+    }
+   ],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/model-picker/panel.tsx",
+    "line": 147,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/model-picker/panel.tsx#L147"
+   },
+   "href": "/api/rivetjs/ui/model-picker/ModelPickerEffortProps/"
+  },
+  {
    "key": "@rivetjs/ui/model-picker#ModelPickerFlag",
    "entry": "@rivetjs/ui/model-picker",
    "name": "ModelPickerFlag",
@@ -924375,6 +925168,36 @@
    "href": "/api/rivetjs/ui/prompt-input/PromptInputQueueItemHandle/"
   },
   {
+   "key": "@rivetjs/ui/prompt-input#PromptInputQueueItemHandleProps",
+   "entry": "@rivetjs/ui/prompt-input",
+   "name": "PromptInputQueueItemHandleProps",
+   "kind": "interface",
+   "summary": "Props of the dots at the start of a prompt.",
+   "remarks": "Props of the dots at the start of a prompt.",
+   "signatures": [
+    "interface PromptInputQueueItemHandleProps"
+   ],
+   "params": [],
+   "members": [
+    {
+     "name": "class",
+     "kind": "property",
+     "signature": "class?: string",
+     "doc": "Added to our classes, and wins over them.",
+     "optional": true
+    }
+   ],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/prompt-input/queue.tsx",
+    "line": 81,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/prompt-input/queue.tsx#L81"
+   },
+   "href": "/api/rivetjs/ui/prompt-input/PromptInputQueueItemHandleProps/"
+  },
+  {
    "key": "@rivetjs/ui/prompt-input#PromptInputQueueItemIcon",
    "entry": "@rivetjs/ui/prompt-input",
    "name": "PromptInputQueueItemIcon",
@@ -924403,6 +925226,44 @@
     "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/prompt-input/queue.tsx#L106"
    },
    "href": "/api/rivetjs/ui/prompt-input/PromptInputQueueItemIcon/"
+  },
+  {
+   "key": "@rivetjs/ui/prompt-input#PromptInputQueueItemIconProps",
+   "entry": "@rivetjs/ui/prompt-input",
+   "name": "PromptInputQueueItemIconProps",
+   "kind": "interface",
+   "summary": "Props of the picture beside a prompt.",
+   "remarks": "Props of the picture beside a prompt.",
+   "signatures": [
+    "interface PromptInputQueueItemIconProps"
+   ],
+   "params": [],
+   "members": [
+    {
+     "name": "children",
+     "kind": "property",
+     "signature": "children?: Children",
+     "doc": "A picture of your own.",
+     "optional": true,
+     "default": "an arrow that turns"
+    },
+    {
+     "name": "class",
+     "kind": "property",
+     "signature": "class?: string",
+     "doc": "Added to our classes, and wins over them.",
+     "optional": true
+    }
+   ],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/prompt-input/queue.tsx",
+    "line": 98,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/prompt-input/queue.tsx#L98"
+   },
+   "href": "/api/rivetjs/ui/prompt-input/PromptInputQueueItemIconProps/"
   },
   {
    "key": "@rivetjs/ui/prompt-input#PromptInputQueueItemMore",
@@ -1257739,6 +1258600,36 @@
     "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/terminal/header.tsx#L61"
    },
    "href": "/api/rivetjs/ui/terminal/TerminalMark/"
+  },
+  {
+   "key": "@rivetjs/ui/terminal#TerminalMarkProps",
+   "entry": "@rivetjs/ui/terminal",
+   "name": "TerminalMarkProps",
+   "kind": "interface",
+   "summary": "Props of the mark, which draws itself from the status.",
+   "remarks": "Props of the mark, which draws itself from the status.",
+   "signatures": [
+    "interface TerminalMarkProps"
+   ],
+   "params": [],
+   "members": [
+    {
+     "name": "class",
+     "kind": "property",
+     "signature": "class?: string",
+     "doc": "Added to the classes of the mark.",
+     "optional": true
+    }
+   ],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/terminal/header.tsx",
+    "line": 55,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/terminal/header.tsx#L55"
+   },
+   "href": "/api/rivetjs/ui/terminal/TerminalMarkProps/"
   },
   {
    "key": "@rivetjs/ui/terminal#TerminalOutput",

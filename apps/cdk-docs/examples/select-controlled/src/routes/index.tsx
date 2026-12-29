@@ -16,7 +16,6 @@ export default function Sizes() {
   const open = signal(false);
   return (
     <section class="m-4 grid max-w-sm justify-items-start gap-3 text-sm">
-      <Select id="size" label="Size (controlled)" items={sizes} value={size} isOpen={open} />
       <div class="flex gap-2">
         <button type="button" id="pick-large" class="rounded border px-2 py-1" onClick={() => size.set("l")}>
           Large
@@ -28,6 +27,7 @@ export default function Sizes() {
           Open
         </button>
       </div>
+      <Select id="size" label="Size (controlled)" items={sizes} value={size} isOpen={open} />
       <p id="size-out" class="text-slate-600">
         value: {String(size())}, open: {String(open())}
       </p>

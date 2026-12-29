@@ -29,7 +29,7 @@ export function ProfessionsPicker() {
               <Sheet.Heading>Your profession</Sheet.Heading>
             </Sheet.Header>
             <Sheet.Body class="max-h-64 overflow-y-auto">
-              <ListBox aria-label="Professions" selectionMode="single" selectedKeys={selected}>
+              <ListBox aria-label="Professions" selectionMode="single" disallowEmptySelection selectedKeys={selected}>
                 {ROLES.map((role) => (
                   <ListBox.Item id={role} textValue={role}>
                     {role}

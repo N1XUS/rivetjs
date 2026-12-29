@@ -410,8 +410,15 @@ export async function run(page: import("playwright").Page, step: Step, id: strin
     else if ("matches" in step) await page.waitForFunction((selector) => document.querySelector(selector) !== null, step.matches, { timeout: 5000 });
     else await page.waitForFunction((selector) => document.querySelector(selector) === null, step.absent, { timeout: 5000 });
   } catch (error) {
-    throw new Error(`${where} failed${await found(page, step)}: ${(error as Error).message.split("\n")[0]}`);
+    throw new Error(`${where} failed${await found(page, step)}: ${told((error as Error).message)}`);
   }
+}
+
+/** The first line of a Playwright error, and the last thing it was doing: a click that times out says nothing else about why. */
+function told(message: string): string {
+  const [first, ...log] = message.split("\n");
+  const last = log.findLast((line) => /^\s+- /.test(line));
+  return last ? `${first} Last:${last.replace(/^\s+-/, "")}` : first!;
 }
 
 /** What the page held when an assertion step timed out (text, attribute or the focused element). */

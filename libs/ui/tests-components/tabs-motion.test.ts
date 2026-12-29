@@ -63,8 +63,12 @@ test("tabs: no code before the first input; the first press already moves", () =
     const seen = page.evaluate(
       () =>
         new Promise<boolean>((resolve) => {
-          const list = document.querySelector("#tabs")!;
-          new MutationObserver(() => list.querySelector("[data-selection-mark]") && resolve(true)).observe(list, { subtree: true, childList: true });
+          const look = (): void => {
+            const indicator = document.querySelector("#tabs [role=tab]:nth-of-type(2) [data-slot=tabs-indicator]");
+            if (indicator?.getAnimations().length) resolve(true);
+            else requestAnimationFrame(look);
+          };
+          look();
           setTimeout(() => resolve(false), 4000);
         }),
     );

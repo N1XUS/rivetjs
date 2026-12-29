@@ -445,12 +445,18 @@ export async function coldCommand(root: string, args: readonly string[]): Promis
   const out = resolve(root, flags.get("out") ?? COLD_DIST);
   const spec = flags.get("shard") ?? process.env.RIVET_COLD_SHARD;
   const only = flags.get("only")?.split(",").filter(Boolean);
+  // An example that shows a route of the site (`frame.page`) is not in a frames build: a site build covers it.
+  const casesOf = (examples: Readonly<Record<string, ExampleData>>): ExampleData[] =>
+    shard(
+      coldExamples(examples, only).filter((example) => !bools.has("frames") || !example.page),
+      spec,
+    );
   let client = resolve(root, flags.get("client") ?? "dist/client");
   let examples: Record<string, ExampleData>;
   if (bools.has("frames")) {
     const { generateExamples } = await import("./examples.ts");
     examples = (await generateExamples(root)).examples as Record<string, ExampleData>;
-    const ids = shard(coldExamples(examples, only), spec).map((example) => example.id);
+    const ids = casesOf(examples).map((example) => example.id);
     if (!ids.length) return console.log("cold: no examples in this shard");
     const { buildFrames } = await import("./check-examples.ts");
     const frames = await buildFrames(root, ids, { dist: resolve(out, "frames") });
@@ -465,7 +471,7 @@ export async function coldCommand(root: string, args: readonly string[]): Promis
     () => [],
   );
   for (const red of reds) if (!examples[red.id]) throw new Error(`${COLD_REDS}: unknown example ${red.id}`);
-  const todo = shard(coldExamples(examples, only), spec);
+  const todo = casesOf(examples);
   console.log(`cold: ${todo.length} example(s) × ${list.length} cell(s)${spec ? ` (shard ${spec})` : ""} against ${client}`);
   const results = await coldMatrix(root, client, todo, { cells: list });
   await mkdir(out, { recursive: true });

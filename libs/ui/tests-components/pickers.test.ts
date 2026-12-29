@@ -34,7 +34,12 @@ const noList = async (page: Page) => {
 const valueText = async (page: Page, id: string) => {
   const selector = `[data-testid=${id}] [data-slot=select-value]`;
   await atRest(page, selector);
-  return page.$eval(selector, (el) => el.textContent!.trim());
+  // (Without the "+2" of a folded row of choices: it is there from the start, hidden from readers.)
+  return page.$eval(selector, (el) => {
+    const read = el.cloneNode(true) as Element;
+    for (const hidden of read.querySelectorAll("[aria-hidden=true]")) hidden.remove();
+    return read.textContent!.trim();
+  });
 };
 
 test("select: SSR markup + CSS", () =>
@@ -121,7 +126,8 @@ test("select: multiple selection with a value signal (resumed)", () =>
     assert.ok(await page.$("[role=listbox]"));
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector("[role=listbox]"));
-    assert.equal(await valueText(page, "selm"), "Cat and Dog");
+    // Each choice is a tag of its own.
+    assert.equal(await valueText(page, "selm"), "CatDog");
     assert.deepEqual(seen.errors, []);
   }));
 

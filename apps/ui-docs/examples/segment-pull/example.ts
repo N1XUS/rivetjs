@@ -9,9 +9,10 @@ export default defineExample({
   show: ["src/routes/index.tsx"],
   test: [
     { expect: ["#segment-pull-total", "1,284"] },
-    { swipe: ["[role=radio][aria-checked=true]", 55, 0] },
-    { matches: "[role=radio]:nth-of-type(2)[aria-checked=true]" },
-    { click: "[role=radio]:first-of-type" },
+    { click: "[role=radio]:nth-of-type(2)" },
+    { expect: ["#segment-pull-total", "9,417"] },
+    { swipe: ["[role=radio][aria-checked=true]", -55, 0] },
+    { matches: "[role=radio]:first-of-type[aria-checked=true]" },
     { expect: ["#segment-pull-total", "1,284"] },
   ],
 });

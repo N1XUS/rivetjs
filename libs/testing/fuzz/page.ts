@@ -62,14 +62,21 @@ export function installFuzz(): void {
 
   const SKIP = new Set(["SCRIPT", "STYLE", "LINK", "NOSCRIPT", "TEMPLATE", "META", "BASE"]);
   // Attributes that only one of the two renders carries by design: resume markers (`data-r` handler ids, `data-b`
-  // derived-model boundary ids, `data-rivet-*` loader / outlet bookkeeping on the server side) and the fuzz's own marks.
-  const DROP = /^(data-r|data-b|data-rivet-[\w-]+|data-fuzz[\w-]*)$/;
+  // derived-model boundary ids, `data-rivet-*` loader / outlet bookkeeping on the server side), marks a component writes
+  // once its script runs (`data-wk` slider awake, `data-row-mark` shared row mark, `data-list-new` new list row) and the
+  // fuzz's own marks.
+  const DROP = /^(data-r|data-b|data-rivet-[\w-]+|data-wk|data-row-mark|data-list-new|data-fuzz[\w-]*)$/;
+  // A box a panel is put into while it moves (cdk `panel-motion/frames.ts`): the panel counts, not the box.
+  const FRAME = "data-panel-frame";
+  const unframed = (nodes: Iterable<ChildNode>): ChildNode[] =>
+    Array.from(nodes).flatMap((node) => (node.nodeType === 1 && (node as Element).hasAttribute(FRAME) ? unframed(node.childNodes) : [node]));
   // Generated ids: `createId` scopes (`rv-<scope>-<n>`, `rv<n>`, `rvc` / `rvs`) and lazy row seeds (`rvr<forId>_<k>_<n>`,
   // LAZY-ROWS: a server row's id scope, which a client-rendered row does not use).
   const IDS = /\brvr\d+_\d+_\d+|\brv-[a-z0-9]+-\d+|\brv[cs]?\d+/g;
   const GENERATED = /\brvr\d+_\d+_\d+|\brv-[a-z0-9]+-\d+|\brv[cs]?\d+/;
   const ignored = new WeakSet<Node>();
-  const content = (el: Element): Element[] => Array.from(el.children).filter((child) => !SKIP.has(child.tagName) && !ignored.has(child));
+  const content = (el: Element): Element[] =>
+    (unframed(el.childNodes) as Element[]).filter((child) => child.nodeType === 1 && !SKIP.has(child.tagName) && !ignored.has(child));
   const walk = (el: Element, visit: (el: Element, path: number[]) => void, path: number[] = []): void =>
     content(el).forEach((child, i) => {
       const at = path.concat(i);
@@ -115,11 +122,15 @@ export function installFuzz(): void {
       ? (({ checkbox: "checkbox", radio: "radio", range: "slider", number: "spinbutton" } as Record<string, string>)[(el as HTMLInputElement).type] ??
         "textbox")
       : "");
-  // A style attribute as the browser parsed it (server markup `a:b;c:d` vs CSSOM writes `a: b; c: d;`).
+  // A style attribute as the browser parsed it (server markup `a:b;c:d` vs CSSOM writes `a: b; c: d;`). Left out: the
+  // place of the shared row mark (measured by script), and `touch-action` of a slider handle (the server forbids every
+  // pan until the slider's script is there, then it allows the one across the track).
   const style = (el: HTMLElement): string => {
     const decl = el.style;
     if (!decl) return el.getAttribute("style") ?? "";
+    const handle = el.querySelector(":scope > input[type=range], :scope > * > input[type=range]") !== null;
     return Array.from(decl)
+      .filter((name) => !name.startsWith("--rv-row-mark-") && !(handle && name === "touch-action"))
       .sort()
       .map((name) => name + ":" + decl.getPropertyValue(name) + (decl.getPropertyPriority(name) ? "!important" : ""))
       .join(";");
@@ -213,14 +224,16 @@ export function installFuzz(): void {
       const quote = (v: string) => '"' + v.replace(/[\\"]/g, "\\$&") + '"';
       const active = document.activeElement;
       const value = (el: Element, a: Attr): string | null => {
-        if (a.name === "style") return style(el as HTMLElement);
+        // (An empty one is what a script leaves behind when it takes its styles back.)
+        if (a.name === "style") return style(el as HTMLElement) || null;
         if (a.name === "class") return a.value.trim() ? a.value.trim().split(/\s+/).join(" ") : null;
         if (a.name === "value" && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return null;
         if (IDREFS.has(a.name)) {
           const kept = a.value.split(/\s+/).filter((token) => token && document.getElementById(token));
           return kept.length ? kept.join(" ") : null;
         }
-        return a.value;
+        // (A date range in a label: the server and the browser may put another kind of space around the dash.)
+        return a.name === "aria-label" ? a.value.replace(/\s+/g, " ") : a.value;
       };
       const line = (el: Element, depth: number) => {
         const attrs: string[] = [];
@@ -245,7 +258,7 @@ export function installFuzz(): void {
           if (t) (lines.push("  ".repeat(depth + 1) + JSON.stringify(id(t))), lineEls.push(null));
           text = "";
         };
-        for (const child of Array.from(el.childNodes)) {
+        for (const child of unframed(el.childNodes)) {
           if (child.nodeType === 3) text += child.nodeValue;
           else if (child.nodeType === 1 && !SKIP.has((child as Element).tagName) && !ignored.has(child)) {
             flush();

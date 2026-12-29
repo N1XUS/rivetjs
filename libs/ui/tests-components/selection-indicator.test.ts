@@ -15,12 +15,19 @@ afterAll(async () => s?.close());
 
 const INDICATOR = "[data-slot=tabs-indicator], [data-slot=segment-indicator]";
 
-/** Click the `index`-th item of `root` and record the mark that sets off: where it starts, and that CSS does not move it too. */
+/** What the first change of a list did: the CSS transitions of its indicator, and where the indicator set off. */
+interface FirstChange {
+  run: string[];
+  way: null | { from: number; start: number; end: number };
+}
+
+/** Clicks the `index`-th item of `root`: its indicator sets off at the previous item, and CSS does not move it too. */
 async function firstChange(page: Page, root: string, item: string, index: number): Promise<void> {
+  const target = `${root} ${item}:nth-of-type(${index})`;
   await page.evaluate(
-    ([root, selector, item]) => {
-      const record = { run: [] as string[], way: null as null | { from: number; start: number; end: number } };
-      (window as unknown as { si: typeof record }).si = record;
+    ([root, target, selector, item]) => {
+      const record: FirstChange = { run: [], way: null };
+      (window as unknown as { si: FirstChange }).si = record;
       const host = document.querySelector(root)!;
       const from = host.querySelector(`${item}[data-selected=true]`)!.getBoundingClientRect();
       host.addEventListener(
@@ -28,28 +35,34 @@ async function firstChange(page: Page, root: string, item: string, index: number
         (event) => (event.target as Element).matches(selector) && record.run.push((event as TransitionEvent).propertyName),
         true,
       );
-      new MutationObserver(() => {
-        const mark = host.querySelector("[data-selection-mark]");
-        if (!mark || record.way) return;
-        // The outer layer ends the mark, the inner one starts it.
-        const front = mark.firstElementChild!;
-        record.way = { from: from.left, start: front.firstElementChild!.getBoundingClientRect().left, end: from.right - front.getBoundingClientRect().right };
-      }).observe(host, { subtree: true, childList: true });
+      const look = (): void => {
+        const indicator = document.querySelector(target)!.querySelector(selector);
+        const motion = indicator?.getAnimations()[0];
+        if (!indicator || !motion) return void requestAnimationFrame(look);
+        // Back to its first moment for a look, however late this frame came.
+        const now = motion.currentTime;
+        motion.currentTime = 0;
+        const box = indicator.getBoundingClientRect();
+        motion.currentTime = now;
+        record.way = { from: from.left, start: box.left, end: from.right - box.right };
+      };
+      look();
     },
-    [root, INDICATOR, item] as const,
+    [root, target, INDICATOR, item] as const,
   );
-  const target = `${root} ${item}:nth-of-type(${index})`;
   await page.click(target);
-  await page.waitForFunction(([target, selector]) => document.querySelector(target)?.querySelector(selector) != null, [target, INDICATOR] as const);
-  await page.waitForFunction(() => (window as unknown as { si: { way: unknown } }).si.way, undefined, { timeout: 3000 }).catch(() => {});
-  const record = await page.evaluate(() => (window as unknown as { si: { run: string[]; way: null | { from: number; start: number; end: number } } }).si);
-  assert.ok(record.way, `${root}: the first change moves the mark`);
+  await page.waitForFunction(() => (window as unknown as { si: FirstChange }).si.way, undefined, { timeout: 3000 }).catch(() => {});
+  const record = await page.evaluate(() => (window as unknown as { si: FirstChange }).si);
+  assert.ok(record.way, `${root}: the first change moves the indicator`);
   assert.ok(
     Math.abs(record.way.start - record.way.from) < 12 && Math.abs(record.way.end) < 12,
     `${root}: starts at the previous item (${JSON.stringify(record)})`,
   );
   assert.deepEqual(record.run, [], `${root}: no CSS transition of the indicator`);
-  await page.waitForFunction((root) => !document.querySelector(`${root} [data-selection-mark]`), root);
+  await page.waitForFunction(([target, selector]) => !document.querySelector(target)!.querySelector(selector)!.getAnimations().length, [
+    target,
+    INDICATOR,
+  ] as const);
   assert.equal(await page.locator(`${root} :is(${INDICATOR})`).count(), 1, `${root}: one indicator`);
 }
 

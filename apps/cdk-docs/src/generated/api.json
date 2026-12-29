@@ -109404,8 +109404,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/gestures/focus.ts",
-    "line": 49,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/gestures/focus.ts#L49"
+    "line": 51,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/gestures/focus.ts#L51"
    },
    "href": "/api/rivetjs/cdk/gestures/holderOf/"
   },
@@ -109566,8 +109566,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/gestures/focus.ts",
-    "line": 57,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/gestures/focus.ts#L57"
+    "line": 59,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/gestures/focus.ts#L59"
    },
    "href": "/api/rivetjs/cdk/gestures/moveFocus/"
   },
@@ -250144,8 +250144,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 591,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L591"
+    "line": 592,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L592"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/AriaSliderThumbOptions/"
   },
@@ -250316,8 +250316,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 549,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L549"
+    "line": 550,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L550"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/AriaSliderThumbProps/"
   },
@@ -250476,8 +250476,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 598,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L598"
+    "line": 599,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L599"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/SliderThumbAria/"
   },
@@ -250534,8 +250534,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 618,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L618"
+    "line": 619,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L619"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/isSliderThumbDisabled/"
   },
@@ -250570,8 +250570,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 296,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L296"
+    "line": 297,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L297"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderLabelClick/"
   },
@@ -250606,8 +250606,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 252,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L252"
+    "line": 253,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L253"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderProps/"
   },
@@ -250636,8 +250636,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 491,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L491"
+    "line": 492,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L492"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderRemember/"
   },
@@ -250684,8 +250684,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 506,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L506"
+    "line": 507,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L507"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderShown/"
   },
@@ -250726,8 +250726,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 892,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L892"
+    "line": 893,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L893"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbBlur/"
   },
@@ -250768,8 +250768,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 887,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L887"
+    "line": 888,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L888"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbFocus/"
   },
@@ -250810,8 +250810,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 875,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L875"
+    "line": 876,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L876"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbInputChange/"
   },
@@ -250852,8 +250852,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 897,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L897"
+    "line": 898,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L898"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbInputKeyDown/"
   },
@@ -250894,8 +250894,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 900,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L900"
+    "line": 901,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L901"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbInputKeyUp/"
   },
@@ -250936,8 +250936,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 714,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L714"
+    "line": 715,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L715"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbKeyDown/"
   },
@@ -250978,8 +250978,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 841,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L841"
+    "line": 842,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L842"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbMouseDown/"
   },
@@ -251020,8 +251020,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 776,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L776"
+    "line": 777,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L777"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbMove/"
   },
@@ -251062,8 +251062,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 819,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L819"
+    "line": 820,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L820"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbMoveEnd/"
   },
@@ -251104,8 +251104,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 766,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L766"
+    "line": 767,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L767"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbMoveStart/"
   },
@@ -251152,8 +251152,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 850,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L850"
+    "line": 851,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L851"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbPointerDown/"
   },
@@ -251200,8 +251200,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 859,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L859"
+    "line": 860,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L860"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbPress/"
   },
@@ -251236,8 +251236,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 633,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L633"
+    "line": 634,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L634"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderThumbProps/"
   },
@@ -251350,8 +251350,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 386,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L386"
+    "line": 387,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L387"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderTrackMouseDown/"
   },
@@ -251398,8 +251398,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 424,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L424"
+    "line": 425,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L425"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderTrackMove/"
   },
@@ -251434,8 +251434,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 539,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L539"
+    "line": 540,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L540"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderTrackMoveEnd/"
   },
@@ -251470,8 +251470,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 417,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L417"
+    "line": 418,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L418"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderTrackMoveStart/"
   },
@@ -251518,8 +251518,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 394,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L394"
+    "line": 395,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L395"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderTrackPointerDown/"
   },
@@ -251566,8 +251566,8 @@
    "examples": [],
    "source": {
     "file": "libs/cdk/slider/behaviour.tsx",
-    "line": 402,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L402"
+    "line": 403,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/cdk/slider/behaviour.tsx#L403"
    },
    "href": "/api/rivetjs/cdk/slider/behaviour/sliderTrackPress/"
   },

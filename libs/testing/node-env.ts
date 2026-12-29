@@ -18,6 +18,10 @@ registerHooks({
     const result = nextLoad(url, context);
     if (url.endsWith("/playwright-core/index.js") && result.source != null)
       result.source = String(result.source) + "\n;globalThis.__rivetOnPlaywright?.(module.exports);\n";
+    // A browser marks the `finished` promise of an animation as handled, so stopping one nobody waits for is silent. happy-dom
+    // rejects it, and Vitest would count an unhandled error.
+    if (url.endsWith("/happy-dom/lib/animation/Animation.js") && result.source != null)
+      result.source = String(result.source).replace("this.#rejectFinished?.(", "this.finished.catch(() => {});\n        this.#rejectFinished?.(");
     return result;
   },
 });

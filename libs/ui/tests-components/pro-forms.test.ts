@@ -135,8 +135,14 @@ test("radio-button-group: resumed card click selects; arrow keys move the native
     await waitAttr(page, card("solo"), "data-selected", "true");
     assert.equal(await page.getAttribute(card("team"), "data-selected"), null);
     // The selected card's border is the accent color.
-    const border = await page.$eval(card("solo"), (el) => getComputedStyle(el).borderTopColor);
-    assert.notEqual(border, await page.$eval(card("team"), (el) => getComputedStyle(el).borderTopColor));
+    await page.waitForFunction(
+      ([chosen, other]) => {
+        const colorOf = (card: string) => getComputedStyle(document.querySelector(card)!).borderTopColor;
+        return colorOf(chosen!) !== colorOf(other!);
+      },
+      [card("solo"), card("team")],
+      { timeout: 3000 },
+    );
     await page.keyboard.press("ArrowRight");
     await waitText(page, "#rbg-state", "team");
     await waitAttr(page, card("team"), "data-focus-visible", "true");
