@@ -30,7 +30,7 @@ export const DiffReviewHeader = (props: PartProps<"div">): JSX.Element => {
 };
 
 /** Props of the picture at the start of the head. */
-interface DiffReviewMarkProps {
+export interface DiffReviewMarkProps {
   /** A picture of yours for as long as changes wait. @default a file with code */
   children?: Content;
   /** Added to our classes, and wins over them. */

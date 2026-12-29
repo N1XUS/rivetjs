@@ -71,3 +71,4 @@ export type { ChatToolLabels } from "./labels.ts";
 export * from "./root.tsx";
 export type { ChatToolRootProps as ChatToolProps } from "./root.tsx";
 export * from "./trigger.tsx";
+export type { ChatToolIconProps } from "./trigger.tsx";

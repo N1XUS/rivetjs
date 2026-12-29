@@ -37,7 +37,7 @@
 - `onCommit` exactly once per deletion that was not taken back: clock at 0 and the bar has left, `pagehide`, or `destroy()` while it waits (`isOwed`). Never after Undo.
 - Turns around at any moment: skin = one spring (360 / 30, back 320 / 28), content / pill fades start from the opacity they have.
 - `glide` with `{ list }`: what follows the list (footer, card edge) moves along; without it the last row slides under the footer. It moves the siblings of the list item (`li`, `[role=listitem]`, `[role=row]` around a row that is its only child).
-- Clock holds: mouse over the pill, keyboard focus in it, hidden tab. Focus moved by a pointer press does not hold (`usesPointer`, asked in `remove()`: on the first press of a page `focusin` comes too early to know).
+- Clock holds: mouse moved over the pill (`pointermove`: a mouse that only rests where the bar came up holds nothing), keyboard focus in it, hidden tab. Focus moved by a pointer press does not hold (`usesPointer`, asked in `remove()`: on the first press of a page `focusin` comes too early to know).
 - The ring is paused, not cancelled, while the bar leaves: it would jump to full.
 - `ResizeObserver` on the pill while `pending`: only the size of the bar is read again (the root has the height of the bar then); on its way the spring takes the new size, at rest the clip is written again.
 - Ring and button are looked up at every use, the app may exchange them. `[data-undo-content]` or `[data-undo-pill]` missing = an error with the name.

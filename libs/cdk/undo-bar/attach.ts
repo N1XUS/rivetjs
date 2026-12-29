@@ -168,8 +168,9 @@ export function attachUndoBar(root: HTMLElement, options: UndoBarOptions = {}): 
 
   const events = new AbortController();
   const { signal } = events;
+  // A mouse that moves over the bar, not one that rested where the bar came up: that would stop the clock for good.
   pill.addEventListener(
-    "pointerenter",
+    "pointermove",
     (event) => {
       if (event.pointerType === "mouse") clock.hold("pointer", true);
     },

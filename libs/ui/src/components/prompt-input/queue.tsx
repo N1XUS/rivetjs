@@ -78,7 +78,7 @@ export const PromptInputQueueItemAttachments = plainPart(
 export const PromptInputQueueItemActions = plainPart("queueItemActions", "prompt-input-queue-item-actions");
 
 /** Props of the dots at the start of a prompt. */
-interface PromptInputQueueItemHandleProps {
+export interface PromptInputQueueItemHandleProps {
   /** Added to our classes, and wins over them. */
   class?: string;
 }
@@ -95,7 +95,7 @@ export const PromptInputQueueItemHandle = (props: PromptInputQueueItemHandleProp
 );
 
 /** Props of the picture beside a prompt. */
-interface PromptInputQueueItemIconProps {
+export interface PromptInputQueueItemIconProps {
   /** Added to our classes, and wins over them. */
   class?: string;
   /** A picture of your own. @default an arrow that turns */

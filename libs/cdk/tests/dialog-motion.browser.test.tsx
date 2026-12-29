@@ -181,7 +181,7 @@ describe("a dialog", () => {
     const { left, top, width, height } = opener().getBoundingClientRect();
     press(opener());
     await settle();
-    expect(overlay()!.dataset.motion).toBe("");
+    expect(overlay()!.dataset.motion).toBe("true");
     atStart();
     const seen = seenOf(dialog()!);
     expect(Math.abs(seen.left - left)).toBeLessThan(12);
@@ -651,7 +651,7 @@ describe("whatever it looks like", () => {
       const trigger = opener().getBoundingClientRect();
       press(opener());
       await settle();
-      expect(overlay()!.dataset.motion).toBe("");
+      expect(overlay()!.dataset.motion).toBe("true");
       atStart();
       const first = seenOf(dialog()!);
       // Lies on what was pressed, whatever size that is.

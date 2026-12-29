@@ -237,11 +237,12 @@ function liveStep(state: SliderState): () => number {
 }
 
 /** Inline style of the track (a returned arrow when the slider's orientation is live). */
-function trackStyle(own: Orientation | undefined, state: SliderState): Bag | (() => Bag) {
-  return !own && state.live?.orientation ? liveTrackStyle(state) : { position: "relative", touchAction: sliderTouchAction(own ?? state.orientation) };
+function trackStyle(own: MaybeAccessor<Orientation | undefined>, state: SliderState): Bag | (() => Bag) {
+  const isLive = typeof own === "function" || (!own && state.live?.orientation);
+  return isLive ? liveTrackStyle(own, state) : { position: "relative", touchAction: sliderTouchAction(own ?? state.orientation) };
 }
-function liveTrackStyle(state: SliderState): () => Bag {
-  return () => ({ position: "relative", touchAction: sliderTouchAction(sliderOrientation(state)) });
+function liveTrackStyle(own: MaybeAccessor<Orientation | undefined>, state: SliderState): () => Bag {
+  return () => ({ position: "relative", touchAction: sliderTouchAction(isVertical(state, own) ? "vertical" : "horizontal") });
 }
 
 /**

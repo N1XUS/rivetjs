@@ -117,7 +117,7 @@ export const ChatToolStatusIcon = (props: ChatToolStatusIconProps): JSX.Element 
 };
 
 /** Props of the wrench, which only takes a class. */
-interface ChatToolIconProps {
+export interface ChatToolIconProps {
   /** Added to our classes, and wins over them. */
   class?: string;
 }

@@ -79,7 +79,7 @@ describe("a date picker", () => {
     await until(() => panel()?.getAnimations({ subtree: true }).length);
     expect(face(field())).toBe(before);
     await until(isOpen);
-    expect(panel()!.dataset.motion).toBe("");
+    expect(panel()!.dataset.motion).toBe("true");
     expect(panel()!.getBoundingClientRect().left).toBeCloseTo(field().getBoundingClientRect().left, 0);
     day("August 15, 2026").click();
     await until(() => shown(part("day")) === "15");

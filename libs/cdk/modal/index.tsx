@@ -516,7 +516,7 @@ function ModalOverlayInner(
     ref,
     "data-entering": () => dataBool(entering()),
     "data-exiting": () => dataBool(isExiting()),
-    "data-motion": motion ? "" : undefined,
+    "data-motion": dataBool(!!motion),
     onPointerDown: (event: PointerEvent) => {
       modalUnderlayPointerDown(event as never);
       onPointerDown?.(event as never);
@@ -540,7 +540,7 @@ function ModalOverlayInner(
         ref={ref}
         data-entering={dataBool(entering())}
         data-exiting={dataBool(isExiting())}
-        data-motion={motion ? "" : undefined}
+        data-motion={dataBool(!!motion)}
         onPointerDown={(event) => {
           modalUnderlayPointerDown(event);
           onPointerDown?.(event);
@@ -603,7 +603,7 @@ function ModalContent(input: { props: ModalOverlayProps; ctx: InternalModalConte
       "data-rv-overlay": "",
       "data-entering": () => dataBool(entering()),
       "data-exiting": () => dataBool(isExiting()),
-      "data-motion": hasMotion ? "" : undefined,
+      "data-motion": dataBool(!!hasMotion),
       children: () => [
         typeof isDismissable === "function" ? (
           <Show when={isDismissable}>{() => <DismissButton onDismiss={() => closeOverlay(state)} />}</Show>
@@ -626,7 +626,7 @@ function ModalContent(input: { props: ModalOverlayProps; ctx: InternalModalConte
       data-rv-overlay=""
       data-entering={dataBool(entering())}
       data-exiting={dataBool(isExiting())}
-      data-motion={hasMotion ? "" : undefined}
+      data-motion={dataBool(!!hasMotion)}
     >
       {typeof isDismissable === "function" ? (
         // Live props (P5): a live `isDismissable` shows / hides the DismissButton.

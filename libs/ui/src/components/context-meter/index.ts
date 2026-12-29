@@ -41,3 +41,4 @@ export * from "./root.tsx";
 export type { ContextMeterRootProps as ContextMeterProps } from "./root.tsx";
 export * from "./trigger.tsx";
 export type { ContextItem, ContextMeterState, ContextPart } from "./types.ts";
+export type { ContextMeterPercentProps, ContextMeterRingProps } from "./trigger.tsx";

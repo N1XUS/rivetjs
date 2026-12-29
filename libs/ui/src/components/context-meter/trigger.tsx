@@ -47,7 +47,7 @@ export const ContextMeterTrigger = (props: ContextMeterTriggerProps): JSX.Elemen
 };
 
 /** Props of the ring in the button. */
-interface ContextMeterRingProps {
+export interface ContextMeterRingProps {
   /** Class of the element around the ring. */
   class?: string;
   /** How large the ring is drawn. @default "sm" */
@@ -74,7 +74,7 @@ export const ContextMeterRing = (props: ContextMeterRingProps): JSX.Element => {
 };
 
 /** Props of the number next to the ring. */
-interface ContextMeterPercentProps {
+export interface ContextMeterPercentProps {
   /** Added to our classes, and wins over them. */
   class?: string;
 }

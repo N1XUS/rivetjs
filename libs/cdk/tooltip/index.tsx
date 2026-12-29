@@ -318,7 +318,7 @@ function TooltipInner(props: TooltipInnerProps) {
       "data-placement": () => placement() ?? undefined,
       "data-entering": () => dataBool(isEntering()),
       "data-exiting": () => dataBool(isExiting()),
-      "data-motion": attachMotion ? "" : undefined,
+      "data-motion": dataBool(!!attachMotion),
       onPointerEnter: (event: PointerEvent) => {
         tooltipPointerEnter(event as never, hover, state);
         onPointerEnter?.(event as never);
@@ -345,7 +345,7 @@ function TooltipInner(props: TooltipInnerProps) {
       data-placement={placement() ?? undefined}
       data-entering={dataBool(isEntering())}
       data-exiting={dataBool(isExiting())}
-      data-motion={attachMotion ? "" : undefined}
+      data-motion={dataBool(!!attachMotion)}
       onPointerEnter={(event) => {
         tooltipPointerEnter(event, hover, state);
         onPointerEnter?.(event);

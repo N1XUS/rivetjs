@@ -79,7 +79,8 @@ export function attachCameraTile(root: HTMLElement, options: CameraTileOptions):
   /** Tells whether there is a picture of earlier to look at. */
   const canSeek = (): boolean => !known.isIdle && !lid.isDown();
   /** The moment that is seen: exactly the one of the event, not what rounding made of it. */
-  const momentSeen = (): number => event?.at ?? timeline.momentAt(place.get());
+  // Live is now, also while the needle is still on its way back there.
+  const momentSeen = (): number => event?.at ?? (isAway ? timeline.momentAt(place.get()) : options.now);
 
   /* Telling --------------------------------------------------------------------------------------- */
 

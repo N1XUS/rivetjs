@@ -121,7 +121,12 @@ export {
   PromptInputQueueItemIcon,
   PromptInputQueueList,
 } from "./queue.tsx";
-export type { PromptInputQueueItemAttachmentsOverflowProps, PromptInputQueueProps } from "./queue.tsx";
+export type {
+  PromptInputQueueItemAttachmentsOverflowProps,
+  PromptInputQueueItemHandleProps,
+  PromptInputQueueItemIconProps,
+  PromptInputQueueProps,
+} from "./queue.tsx";
 export { PromptInputRoot } from "./root.tsx";
 export type { PromptInputRootProps, PromptInputRootProps as PromptInputProps } from "./root.tsx";
 export { PromptInputSend } from "./send.tsx";

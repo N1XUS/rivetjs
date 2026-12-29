@@ -69,7 +69,7 @@ describe("a combo box", () => {
     field().focus();
     const before = face(field());
     type("c");
-    await until(() => slot("combo-box-popover")?.dataset.motion === "");
+    await until(() => slot("combo-box-popover")?.dataset.motion === "true");
     type("ca");
     type("cam");
     await flush();
@@ -129,7 +129,7 @@ it("a colour picker opens out of its button, which stays as it is", async () => 
   button.focus();
   button.click();
   await until(() => slot("color-picker-popover")?.getAnimations({ subtree: true }).length);
-  expect(slot("color-picker-popover").dataset.motion).toBe("");
+  expect(slot("color-picker-popover").dataset.motion).toBe("true");
   expect(face(button)).toBe(before);
   await until(() => isStill("color-picker-popover"));
   expect(slot("color-picker-popover").getBoundingClientRect().left).toBeCloseTo(button.getBoundingClientRect().left, 0);

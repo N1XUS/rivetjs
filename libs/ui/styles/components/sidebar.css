@@ -723,7 +723,8 @@
 }
 
 .sidebar__menu-chip {
-  @apply ms-auto shrink-0;
+  /* As wide as a round count in any font: the room for buttons that take its place is worked out from it. */
+  @apply ms-auto min-w-5 shrink-0 justify-center;
 
   transition: opacity 160ms ease-out;
   @apply motion-reduce:transition-none;
@@ -841,9 +842,13 @@
       @apply pointer-events-none opacity-0;
     }
 
-    /* On the way each button in the group gets pale by itself. */
+    /* The group lies over the icon at once, so a press goes through it. On the way each button in it gets pale by itself. */
+    .sidebar__menu-actions:not([data-flyout] *) {
+      @apply pointer-events-none;
+    }
+
     &:not([data-moving]) .sidebar__menu-actions:not([data-flyout] *) {
-      @apply pointer-events-none opacity-0;
+      @apply opacity-0;
     }
 
     /* Its breathing animates the opacity, which would win over a plain 0. */

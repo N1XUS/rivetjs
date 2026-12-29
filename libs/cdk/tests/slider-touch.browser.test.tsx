@@ -3,6 +3,7 @@
 // which takes every touch at once (`touch-action: none`).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cdp } from "vitest/browser";
+import { signal } from "@rivetjs/reactivity";
 import { cleanup, render } from "@rivetjs/runtime/testing";
 import { ColorSlider } from "../color-slider/index.tsx";
 import { ColorThumb } from "../color-thumb/index.tsx";
@@ -72,6 +73,29 @@ afterEach(async () => {
   await finger.up().catch(() => {});
   cleanup();
   scrollTo(0, 0);
+});
+
+it("the track leaves the page its way across a slider, also after the slider was turned", async () => {
+  const orientation = signal<"horizontal" | "vertical">("vertical");
+  const { container } = render(() => (
+    <>
+      <Slider aria-label="Light" defaultValue={50} orientation={orientation()}>
+        <SliderTrack>
+          <SliderThumb />
+        </SliderTrack>
+      </Slider>
+      <ColorSlider aria-label="Hue" defaultValue="hsl(180, 100%, 50%)" channel="hue" orientation="vertical">
+        <SliderTrack>
+          <ColorThumb />
+        </SliderTrack>
+      </ColorSlider>
+    </>
+  ));
+  const ways = () => [...container.querySelectorAll<HTMLElement>(".rv-SliderTrack")].map((track) => track.style.touchAction);
+  expect(ways()).toEqual(["pan-x", "pan-x"]);
+  orientation.set("horizontal");
+  await frames();
+  expect(ways()).toEqual(["pan-y", "pan-x"]);
 });
 
 describe("a finger on a horizontal slider", () => {

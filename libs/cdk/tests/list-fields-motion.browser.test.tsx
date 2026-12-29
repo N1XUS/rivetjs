@@ -9,12 +9,21 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const until = async (condition: () => unknown) => {
   const end = performance.now() + 3000;
   while (!condition()) {
-    if (performance.now() > end) throw new Error(`not in time: ${condition}`);
+    if (performance.now() > end) throw new Error(`not in time: ${condition}, still moving: ${moving(document.body).map(told).join("; ")}`);
     await wait(5);
   }
 };
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
-const moves = (element: Element) => element.getAnimations({ subtree: true }).some((animation) => !(animation instanceof CSSTransition));
+/** What plays by itself and ends. A change of colour does not count, nor what follows the scrolling, nor the spinner that waits. */
+const moving = (element: Element) =>
+  element
+    .getAnimations({ subtree: true })
+    .filter((animation) => !(animation instanceof CSSTransition) && animation.timeline instanceof DocumentTimeline && animation.playState === "running");
+const told = ({ effect, playState }: Animation) => {
+  const { target } = effect as KeyframeEffect;
+  return `${(target as HTMLElement | null)?.outerHTML.slice(0, 120)} ${playState} ${effect!.getTiming().duration}`;
+};
+const moves = (element: Element) => moving(element).length > 0;
 const isStill = (panel: HTMLElement | null) => !!panel?.dataset.placement && !panel.dataset.entering && !moves(panel);
 const option = (text: string) => [...document.querySelectorAll<HTMLElement>("[role=option]")].find((row) => row.textContent!.includes(text))!;
 const press = (element: Element) => {
@@ -87,7 +96,7 @@ describe.each(Object.keys(FIELDS) as (keyof typeof FIELDS)[])("%s", (name) => {
     const before = box(trigger);
     press(trigger.matches("button") ? trigger : (trigger.querySelector("button") ?? trigger));
     await until(() => slot(`${name}-popover`) && moves(slot(`${name}-popover`)));
-    expect(slot(`${name}-popover`).dataset.motion).toBe("");
+    expect(slot(`${name}-popover`).dataset.motion).toBe("true");
     expect(box(trigger)).toBe(before);
     await until(() => isStill(slot(`${name}-popover`)));
     // At rest nothing is left on the panel, and all of the list can be seen.

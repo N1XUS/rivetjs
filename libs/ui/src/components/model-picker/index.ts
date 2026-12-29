@@ -59,3 +59,4 @@ export * from "./panel.tsx";
 export * from "./root.tsx";
 export type { ModelPickerRootProps as ModelPickerProps } from "./root.tsx";
 export * from "./trigger.tsx";
+export type { ModelPickerEffortProps } from "./panel.tsx";

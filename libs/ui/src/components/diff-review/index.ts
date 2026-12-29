@@ -33,3 +33,4 @@ export { DiffReviewCount, DiffReviewFile, DiffReviewHeader, DiffReviewMark } fro
 export type { DiffReviewLabels } from "./labels.ts";
 export { DiffReviewRoot } from "./root.tsx";
 export type { DiffReviewRootProps, DiffReviewRootProps as DiffReviewProps } from "./root.tsx";
+export type { DiffReviewMarkProps } from "./header.tsx";

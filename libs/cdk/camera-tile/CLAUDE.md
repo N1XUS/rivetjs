@@ -58,6 +58,7 @@ ui (`libs/ui/src/components/camera-tile`): `root.tsx` + `camera.ts` (puts the pi
 - `onView({ at, event, isHeld })` on every change of what is seen, also by the app; `onSeek` / `onSeekEnd` only when somebody (or `seek`) did it. `seek` moves no focus.
 - Live by nearness (`LIVE_SHARE` 1.5 %) is for a finger only. A key or `seek` is exact: one arrow step is shorter than that.
 - Options are read live, but `now` and `isIdle` count from the last `refresh()`.
+- `momentSeen()`: live = `options.now`, also while the needle is still on its way back; the event before or after counts from it.
 - Inline `visibility` of picture, `[data-camera-cover-hides]` and lid belongs to the controller after the first render: ui's `driven-style.ts` keeps it when the style is written again (the same for the `transform` of the thumbnail).
 
 ## Tests

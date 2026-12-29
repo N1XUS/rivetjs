@@ -144,7 +144,7 @@ export const ModelPickerItem = (props: ModelPickerItemProps): JSX.Element => {
 };
 
 /** Props of the slider in the panel. Levels and value come from the picker. */
-interface ModelPickerEffortProps extends Omit<
+export interface ModelPickerEffortProps extends Omit<
   EffortSliderRootProps,
   "levels" | "value" | "defaultValue" | "onChange"
 > {}

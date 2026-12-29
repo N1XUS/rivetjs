@@ -46,7 +46,7 @@ test("data-grid: select-all checks every row checkbox; sort indicator follows th
   const boxes = [...el.querySelectorAll("[data-rv-select]")];
   assert.equal(boxes.length, 2);
   for (const b of boxes) assert.equal(b.getAttribute("data-selected"), "true");
-  assert.equal(el.querySelector('[data-rv-select] [data-slot="checkbox-default-indicator--checkmark"]')?.getAttribute("stroke-dashoffset"), "48");
+  assert.equal(el.querySelector('[data-rv-select] [data-slot="checkbox-default-indicator--checkmark"]')?.getAttribute("data-mark"), "on");
 
   const indicator = el.querySelector(".data-grid__sort-indicator") as HTMLElement;
   assert.equal(indicator.getAttribute("data-direction"), null);

@@ -31,7 +31,7 @@ export type { TerminalVariants } from "../../../styles/src/components/terminal/i
 export { useTerminal } from "./context.ts";
 export type { TerminalState, TerminalStatus } from "./context.ts";
 export { TerminalCommand, TerminalDuration, TerminalHeader, TerminalMark, TerminalTitle } from "./header.tsx";
-export type { TerminalHeaderProps } from "./header.tsx";
+export type { TerminalHeaderProps, TerminalMarkProps } from "./header.tsx";
 export type { TerminalLabels } from "./labels.ts";
 export { TerminalLinePart as TerminalLine, TerminalOutputPart as TerminalOutput } from "./output.tsx";
 export type { TerminalLineProps, TerminalLineState, TerminalOutputProps } from "./output.tsx";

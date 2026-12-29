@@ -42,6 +42,8 @@ export const usesPointer = (document: Document): boolean => {
   const event = document.defaultView?.event;
   if (event instanceof KeyboardEvent) return false;
   if (event instanceof MouseEvent) return event.detail > 0 || event.type !== "click";
+  // A press that woke a slow page is handled after its event is over. Only a key leaves a ring on what is focused.
+  if (!document.activeElement?.matches(":focus-visible")) return true;
   return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 };
 

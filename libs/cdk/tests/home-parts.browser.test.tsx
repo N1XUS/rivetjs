@@ -294,6 +294,21 @@ describe("CameraTile", () => {
     expect(q("#volume").hasAttribute("aria-valuetext")).toBe(false);
   });
 
+  it("back to live and at once to the event before: it counts from now, not from where the needle still is", async () => {
+    await show(() => <CameraTile name="Yard" now={NOW} events={EVENTS} />);
+    const slider = q<HTMLInputElement>("[data-camera-input]");
+    const track = q("[data-camera-track]");
+    place(track, "pointerdown", 8);
+    place(track, "pointerup", 8);
+    // The needle itself has arrived there, not only the value.
+    const needle = q("[data-camera-needle]");
+    await until(() => needle.getBoundingClientRect().left - track.getBoundingClientRect().left < 20);
+    slider.focus();
+    key(slider, "Escape");
+    key(slider, "PageDown");
+    await until(() => slider.getAttribute("aria-valuetext")!.includes("The post"));
+  });
+
   it("draws own pieces over the picture: they follow the moment, keep their press and go under the lid", async () => {
     const cover = signal({ value: false });
     const pressed: string[] = [];

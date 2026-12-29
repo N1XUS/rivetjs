@@ -447,7 +447,7 @@ function PopoverInner(props: PopoverInnerProps) {
         "data-placement": () => placement() ?? undefined,
         "data-entering": () => dataBool(isEntering()),
         "data-exiting": () => dataBool(isExiting()),
-        "data-motion": attachMotion ? "" : undefined,
+        "data-motion": dataBool(!!attachMotion),
         "data-rv-overlay": "",
         children: () => [
           !isNonModal ? <DismissButton onDismiss={() => closeOverlay(state)} /> : null,
@@ -474,7 +474,7 @@ function PopoverInner(props: PopoverInnerProps) {
         data-placement={placement() ?? undefined}
         data-entering={dataBool(isEntering())}
         data-exiting={dataBool(isExiting())}
-        data-motion={attachMotion ? "" : undefined}
+        data-motion={dataBool(!!attachMotion)}
         data-rv-overlay=""
       >
         {!isNonModal ? <DismissButton onDismiss={() => closeOverlay(state)} /> : null}

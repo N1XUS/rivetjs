@@ -52,7 +52,7 @@ export const TerminalHeader = (props: TerminalHeaderProps): JSX.Element => {
 };
 
 /** Props of the mark, which draws itself from the status. */
-interface TerminalMarkProps {
+export interface TerminalMarkProps {
   /** Added to the classes of the mark. */
   class?: string;
 }

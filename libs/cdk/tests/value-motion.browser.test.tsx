@@ -252,7 +252,7 @@ describe("a Select", () => {
     await until(() => panel()?.getAnimations({ subtree: false }).length || running(document.body).length);
     expect(face()).toBe(before);
     await until(isOpen);
-    expect(panel()!.dataset.motion).toBe("");
+    expect(panel()!.dataset.motion).toBe("true");
     expect(panel()!.getBoundingClientRect().left).toBeCloseTo(button().getBoundingClientRect().left, 0);
     press(option("Riga"));
     await until(() => value().firstChild && value().textContent!.includes("Riga"));

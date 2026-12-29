@@ -77,7 +77,7 @@ describe("undo bar, interrupted", () => {
     const { bar, log, pill, ring } = mount({ duration: 500 });
     bar.remove();
     await sleep(120);
-    mouse(pill, "pointerenter");
+    mouse(pill, "pointermove");
     hide(true);
     await sleep(500);
     const stopped = Number(ring().currentTime);
@@ -96,10 +96,18 @@ describe("undo bar, interrupted", () => {
     expect(log).toEqual(["pending", "gone", "commit"]);
   });
 
-  it("removed again after Undo: the clock starts anew, and an old reason to wait is forgotten", async () => {
+  it("a mouse that only rests where the bar came up stops nothing", async () => {
     const { bar, log, pill } = mount();
     bar.remove();
     mouse(pill, "pointerenter");
+    await sleep(900);
+    expect(log).toEqual(["pending", "gone", "commit"]);
+  });
+
+  it("removed again after Undo: the clock starts anew, and an old reason to wait is forgotten", async () => {
+    const { bar, log, pill } = mount();
+    bar.remove();
+    mouse(pill, "pointermove");
     bar.undo();
     bar.remove();
     await sleep(900);

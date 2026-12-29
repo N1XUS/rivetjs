@@ -117,7 +117,7 @@ describe("a panel", () => {
     render(() => <Panel />);
     press(button());
     await settle();
-    expect(panel()).toHaveProperty("dataset.motion", "");
+    expect(panel()).toHaveProperty("dataset.motion", "true");
     expect(isMoving(panel()!)).toBe(true);
     expect($("[data-panel-shadow]")).not.toBeNull();
     const seen = seenOf(panel()!);
