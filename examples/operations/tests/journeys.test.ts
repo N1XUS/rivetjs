@@ -259,7 +259,9 @@ journey("live-conversation-two-tabs-no-duplicate-message", async (p, c) => {
   const text = "A live support reply " + Date.now();
   await p.locator("#reply-body").fill(text);
   await p.locator("#send-reply").click();
+  // Either tab may be the first to show it.
   await other.locator(".message p").filter({ hasText: text }).waitFor();
+  await p.locator(".message p").filter({ hasText: text }).waitFor();
   assert.equal(await other.locator(".message p").filter({ hasText: text }).count(), 1);
   assert.equal(await p.locator(".message p").filter({ hasText: text }).count(), 1);
 });
