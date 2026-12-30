@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "vitest";
-import { stageUIAssets } from "../docs-cloudflare.ts";
+import { FILE_LIMIT, stageUIAssets } from "../docs-cloudflare.ts";
 
 test("the free UI deployment preserves every public file at the same URL across the page and asset Workers", async () => {
   const root = await mkdtemp(join(tmpdir(), "rivet-docs-cloudflare-"));
@@ -32,7 +32,7 @@ test("the free UI deployment preserves every public file at the same URL across 
     }
     assert.equal(await readFile(join(root, "dist/cloudflare/assets/_headers"), "utf8"), files._headers);
     assert.equal((await readdir(join(root, "dist/cloudflare/site"))).includes(".vite"), false);
-    assert.ok(result.site < 20_000 && result.assets < 20_000);
+    assert.ok(result.site < FILE_LIMIT && result.assets < FILE_LIMIT);
     await writeFile(join(root, "dist/cloudflare/site/stale.txt"), "old build");
     await stageUIAssets(root);
     assert.equal((await readdir(join(root, "dist/cloudflare/site"))).includes("stale.txt"), false);
