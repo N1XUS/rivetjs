@@ -615,18 +615,18 @@
     },
     "starter-ui": {
       "totalJS": {
-        "files": 52,
-        "min": 193641,
-        "br": 70883
+        "files": 50,
+        "min": 193335,
+        "br": 70509
       },
       "serverJS": {
-        "min": 246596,
-        "br": 80663
+        "min": 246672,
+        "br": 80740
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 8538,
+          "htmlBr": 8519,
           "cssSheets": 1,
           "css": {
             "min": 51079,
@@ -634,10 +634,10 @@
           },
           "stateBytes": 1316,
           "inlineBytes": 3756,
-          "eagerRequests": 30,
+          "eagerRequests": 29,
           "eagerJS": {
-            "min": 164057,
-            "br": 58848
+            "min": 163827,
+            "br": 58551
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -648,7 +648,6 @@
             "avatar.js",
             "avatar-primitive.js",
             "button-lite.js",
-            "chip.js",
             "compose.js",
             "description.js",
             "dom-props.js",
@@ -676,8 +675,8 @@
             "br": 24939
           },
           "pageJS": {
-            "min": 164057,
-            "br": 58848
+            "min": 163827,
+            "br": 58551
           },
           "interactionRequests": 0,
           "interactionJS": {

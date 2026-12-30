@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 68077b1dc62a 1417943 css bc5081514816 2311196
-@rivetjs/ui [server] b18be0de21aa 1239105 css bc5081514816 2311196
+@rivetjs/ui [dom] 3f9b72b34980 1417508 css bc5081514816 2311196
+@rivetjs/ui [server] 4ef3dbb8eeaa 1238751 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -83,10 +83,10 @@
 @rivetjs/ui/skeleton [server] d6fa56aff156 4300 css 368ca1a5181b 3626
 @rivetjs/ui/empty-state [dom] c3740ee02ce2 5452 css f2119491c146 3843
 @rivetjs/ui/empty-state [server] 6a8039dd3c3a 5221 css f2119491c146 3843
-@rivetjs/ui/badge [dom] f6c7cc9a330f 5823 css e03256f9b041 2292085
-@rivetjs/ui/badge [server] a806f3f33748 5632 css e03256f9b041 2292085
-@rivetjs/ui/chip [dom] 38fbf83773da 5243 css e03256f9b041 2292085
-@rivetjs/ui/chip [server] 63038cf8ee58 5140 css e03256f9b041 2292085
+@rivetjs/ui/badge [dom] be91206b8b4b 5930 css e03256f9b041 2292085
+@rivetjs/ui/badge [server] dab692652961 5708 css e03256f9b041 2292085
+@rivetjs/ui/chip [dom] 3c2cd84a69ad 5451 css e03256f9b041 2292085
+@rivetjs/ui/chip [server] e1c03f07248a 5308 css e03256f9b041 2292085
 @rivetjs/ui/alert [dom] e3c08a846cde 6207 css e03256f9b041 2292085
 @rivetjs/ui/alert [server] 8503f7b97cf6 5881 css e03256f9b041 2292085
 @rivetjs/ui/typography [dom] a608a73ddebb 5789 css e03256f9b041 2292085
