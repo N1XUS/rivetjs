@@ -1,6 +1,6 @@
 {
   "name": "@rivetjs/kit",
-  "version": "0.1.0-alpha.7",
+  "version": "0.1.0-alpha.8",
   "description": "Rivet kit: document head (title, meta, links, scripts, JSON-LD, fonts), CSP, Transition, lucide Icon, scoped styles.",
   "license": "MIT",
   "private": true,
@@ -43,9 +43,9 @@
     }
   },
   "dependencies": {
-    "@rivetjs/reactivity": "0.1.0-alpha.7",
-    "@rivetjs/router": "0.1.0-alpha.7",
-    "@rivetjs/runtime": "0.1.0-alpha.7"
+    "@rivetjs/reactivity": "0.1.0-alpha.8",
+    "@rivetjs/router": "0.1.0-alpha.8",
+    "@rivetjs/runtime": "0.1.0-alpha.8"
   },
   "engines": {
     "node": ">=24"

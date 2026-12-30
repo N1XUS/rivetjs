@@ -1,6 +1,6 @@
 {
   "name": "@rivetjs/mcp",
-  "version": "0.1.0-alpha.7",
+  "version": "0.1.0-alpha.8",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -22,8 +22,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@rivetjs/compiler": "0.1.0-alpha.7",
-    "@rivetjs/language-core": "0.1.0-alpha.7",
+    "@rivetjs/compiler": "0.1.0-alpha.8",
+    "@rivetjs/language-core": "0.1.0-alpha.8",
     "typescript": "5.9.3",
     "zod": "4.6.7"
   },

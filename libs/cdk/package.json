@@ -1,6 +1,6 @@
 {
   "name": "@rivetjs/cdk",
-  "version": "0.1.0-alpha.7",
+  "version": "0.1.0-alpha.8",
   "description": "Headless, accessible components and utilities for Rivet: overlays, collections, focus, interactions, dates, drag and drop.",
   "license": "MIT",
   "private": true,
@@ -736,15 +736,15 @@
     }
   },
   "dependencies": {
-    "@rivetjs/kit": "0.1.0-alpha.7",
-    "@rivetjs/reactivity": "0.1.0-alpha.7",
-    "@rivetjs/runtime": "0.1.0-alpha.7"
+    "@rivetjs/kit": "0.1.0-alpha.8",
+    "@rivetjs/reactivity": "0.1.0-alpha.8",
+    "@rivetjs/runtime": "0.1.0-alpha.8"
   },
   "engines": {
     "node": ">=24"
   },
   "devDependencies": {
-    "@rivetjs/testing": "0.1.0-alpha.7"
+    "@rivetjs/testing": "0.1.0-alpha.8"
   },
   "publishConfig": {
     "access": "public",
