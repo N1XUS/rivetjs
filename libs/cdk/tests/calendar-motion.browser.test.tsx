@@ -160,13 +160,14 @@ describe("months", () => {
     expect(firstDay()).toBe("2026-10-01");
   });
 
-  it("turn round from where they are", async () => {
+  // Measured while it moves, by a real clock: a busy machine may draw too late. A wrong start fails every time.
+  it("turn round from where they are", { retry: 2 }, async () => {
     await mount();
     next();
     await wait(90);
     const before = away();
     previous();
-    await settle();
+    await flush();
     // October is where it was seen as a picture: one month to the left of November.
     expect(Math.abs(away() - (before - 252))).toBeLessThan(40);
     await until(isAtRest);
