@@ -25,7 +25,7 @@ import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.
 import { parseCSSTime } from "../../utils/css.ts";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import { loadTooltipMotion, moveTooltip } from "./tooltip-motion.ts";
 
@@ -134,9 +134,7 @@ const TooltipContent = (props: TooltipContentProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.base()) as
       string | ((v: TooltipRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: TooltipRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<TooltipRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   const motion = local.isAnimated === false ? undefined : moveTooltip;
   if (motion) void loadTooltipMotion();

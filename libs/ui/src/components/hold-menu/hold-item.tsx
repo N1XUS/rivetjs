@@ -6,7 +6,6 @@ import { splitLive } from "../../utils/live.tsx";
 import type { PartProps } from "../../utils/part-props.ts";
 import { holdOf } from "./context.ts";
 import type { HoldState } from "./context.ts";
-import type { PartOf } from "./hold-trigger.tsx";
 
 /** Props of one action, which is a button or a link. */
 export interface HoldItemProps
@@ -21,6 +20,14 @@ export interface HoldItemProps
   isDisabled?: boolean;
   /** Called when the finger lets go on the action, and on a press. */
   onAction?: () => void;
+}
+
+/** What `HoldMenu` and `HoldFan` tell an action about themselves. */
+interface PartOf {
+  /** Name of the component, for errors: `HoldMenu`. */
+  name: string;
+  /** The `data-slot` of the action, for styles. */
+  slot: string;
 }
 
 /** What only an action of a menu can do. */

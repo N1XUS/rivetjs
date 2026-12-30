@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { RulerFormats } from "./formats.ts";
 import type { RulerSliderRootProps } from "./ruler-slider.tsx";
+import { inside } from "../../utils/inside.ts";
 
 /** The value of a ruler and the way to set it, from `useRulerSlider()`. */
 export interface RulerSliderState {
@@ -34,11 +35,8 @@ export interface RulerSliderContextValue extends RulerFormats {
 export const RulerSliderContext = createContext<RulerSliderContextValue | undefined>(undefined);
 
 /** The ruler a part belongs to. `part` names it in the error when there is none. */
-export const useRuler = (part: string): RulerSliderContextValue => {
-  const context = useContext(RulerSliderContext);
-  if (!context) throw new Error(`${part} outside RulerSlider`);
-  return context;
-};
+export const useRuler = (part: string): RulerSliderContextValue =>
+  inside(useContext(RulerSliderContext), part, "RulerSlider");
 
 /** The value, and a way to set it, for your own parts inside a ruler: buttons, a summary. */
 export const useRulerSlider = (): RulerSliderState => {

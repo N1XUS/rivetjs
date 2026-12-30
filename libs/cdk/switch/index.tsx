@@ -14,15 +14,13 @@ import { formValidationBehavior, formValidationErrors } from "../form/index.tsx"
 import { FieldErrorContext } from "../form/field-error.tsx";
 import { TextContext } from "../text/index.tsx";
 import { visuallyHidden } from "../a11y/index.ts";
-import { useFocusRing } from "../focus/focus-ring.tsx";
-import { hoverProps, type HoverEvents } from "../interactions/hover.tsx";
-import { mergeInto, mergeProps } from "../interactions/merge-props.tsx";
+import type { HoverEvents } from "../interactions/hover.tsx";
 import { type DOMRenderProps } from "../utils/render.ts";
 import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
+import { choiceAttributes, choiceButton } from "../utils/choice-button.tsx";
 import {
   Provider,
   contextProps,
-  renderProps,
   type ContextValue,
   type ProviderValue,
   type RACValidation,
@@ -346,68 +344,38 @@ export function SwitchField(props: SwitchFieldProps) {
  * A switch button is the clickable area of a switch, including the indicator and label.
  */
 export function SwitchButton(props: SwitchButtonProps) {
-  const { labelProps, inputProps, isSelected, isDisabled, isReadOnly, isPressed, isInvalid, inputRef, defaultClassName, isRequired } =
-    useContext(InternalSwitchContext)!;
-  const buttonRef = props.ref;
-  const { isFocused, isFocusVisible, focusProps } = useFocusRing();
-  const isInteractionDisabled = () => isDisabled() || isReadOnly();
+  const { inputRef, isRequired, ...parts } = useContext(InternalSwitchContext)!;
   const state = useContext(ToggleStateContext)!;
-  const { onHoverStart, onHoverEnd, onHoverChange } = props;
-  const { hoverProps: hover, isHovered } = hoverProps({ onHoverStart, onHoverEnd, onHoverChange, isDisabled: isInteractionDisabled }, props);
-  const required = () => !!read(isRequired);
-  const buttonValues = { isSelected, isPressed, isHovered, isFocused, isFocusVisible, isDisabled, isReadOnly, isInvalid, isRequired: required, state };
-  const rp = renderPropsOf(props, {
-    defaultClassName,
-    values: buttonValues,
-  });
-  // `globalDOMProps` returns a fresh bag: merged into in place (static path).
-  const dom = mergeInto(globalDOMProps(props, DOM_OWNED), labelProps, hover);
-  const input = mergeProps(inputProps, focusProps);
+  const button = choiceButton(props, { ...parts, isRequired: () => !!read(isRequired) }, DOM_OWNED, { state });
+  const { values, rp, dom, input } = button;
   const slot = props.slot || undefined;
-  if (props.render)
-    return props.render(
-      {
-        ...dom,
-        ref: buttonRef as never,
-        class: () => rp.class(),
-        style: () => rp.style(),
-        slot,
-        "data-selected": () => isSelected() || undefined,
-        "data-pressed": () => isPressed() || undefined,
-        "data-hovered": () => isHovered() || undefined,
-        "data-focused": () => isFocused() || undefined,
-        "data-focus-visible": () => isFocusVisible() || undefined,
-        "data-disabled": () => isDisabled() || undefined,
-        "data-readonly": () => isReadOnly() || undefined,
-        "data-invalid": () => isInvalid() || undefined,
-        "data-required": () => required() || undefined,
-        children: () => (
-          <>
-            <span style={visuallyHidden}>
-              <input {...input} ref={inputRef as never} />
-            </span>
-            {rp.children()}
-          </>
-        ),
-      } as never,
-      buttonValues as never,
+  if (props.render) {
+    const content = () => (
+      <>
+        <span style={visuallyHidden}>
+          <input {...input} ref={inputRef as never} />
+        </span>
+        {rp.children()}
+      </>
     );
+    return props.render(choiceAttributes(button, props.ref, slot, content) as never, values as never);
+  }
   return (
     <label
       {...dom}
-      ref={buttonRef as never}
+      ref={props.ref as never}
       class={rp.class()}
       style={rp.style()}
       slot={slot}
-      data-selected={isSelected() || undefined}
-      data-pressed={isPressed() || undefined}
-      data-hovered={isHovered() || undefined}
-      data-focused={isFocused() || undefined}
-      data-focus-visible={isFocusVisible() || undefined}
-      data-disabled={isDisabled() || undefined}
-      data-readonly={isReadOnly() || undefined}
-      data-invalid={isInvalid() || undefined}
-      data-required={required() || undefined}
+      data-selected={values.isSelected() || undefined}
+      data-pressed={values.isPressed() || undefined}
+      data-hovered={values.isHovered() || undefined}
+      data-focused={values.isFocused() || undefined}
+      data-focus-visible={values.isFocusVisible() || undefined}
+      data-disabled={values.isDisabled() || undefined}
+      data-readonly={values.isReadOnly() || undefined}
+      data-invalid={values.isInvalid() || undefined}
+      data-required={values.isRequired() || undefined}
     >
       <span style={visuallyHidden}>
         <input {...input} ref={inputRef as never} />

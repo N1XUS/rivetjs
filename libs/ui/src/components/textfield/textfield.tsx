@@ -11,13 +11,13 @@ import { isSlot } from "@rivetjs/runtime/slot";
 
 import type { TextFieldVariants } from "../../../styles/src/components/textfield/index.ts";
 import { textFieldVariants } from "../../../styles/src/components/textfield/index.ts";
-import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { InputRoot } from "../input/input.tsx";
 import { LabelRoot } from "../label/label.tsx";
 import { FormFieldsContext } from "../../utils/form-fields.ts";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { fieldClass } from "../../utils/field-class.ts";
+import { hasLiveProp, renderChildren, splitLive } from "../../utils/live.tsx";
 import { DEV } from "#dev";
 import { TextFieldContext, type TextFieldContextValue } from "./textfield-context.ts";
 
@@ -41,9 +41,6 @@ interface TextFieldRootProps extends TextFieldPrimitiveProps, TextFieldVariants 
   placeholder?: string;
 }
 
-/** The props that change the class of the field. */
-const STYLE_PROPS = ["class", "fullWidth"] as const;
-
 /**
  * The whole field. It connects label, help and message with the input, and checks what was typed. In a `Form`
  * with a store a field with a `name` starts with the value of the store.
@@ -61,13 +58,7 @@ const TextFieldRoot = (props: TextFieldRootProps): JSX.Element => {
   ]);
   if (DEV && local.children !== undefined)
     DEV.shorthandIgnored("TextField", local, ["label", "description", "errorMessage", "placeholder"]);
-  // A constant of the body, not inline: the build can send only such a function with a page from the server.
-  /** The class of the field, ours and the app's together. */
-  const classOf = (): string | ((values: TextFieldRenderProps) => string) =>
-    composeTwRenderProps(local.class as never, textFieldVariants({ fullWidth: local.fullWidth }));
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: TextFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = fieldClass<TextFieldRenderProps>(local, textFieldVariants);
   const fields = useContext(FormFieldsContext);
   const name = fields && rest.value === undefined && rest.defaultValue === undefined ? rest.name : undefined;
   const echo = name !== undefined ? { defaultValue: fields!.defaultValue(name) } : undefined;

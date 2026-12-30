@@ -7,12 +7,12 @@ import type {
 import { useContext } from "@rivetjs/reactivity";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import type { DOMRenderProps } from "../../utils/dom.tsx";
-import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { composeTwRenderProps } from "../../utils/compose.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { contentOf } from "../calendar-year-picker/content-of.ts";
-import { RangeCalendarContext, slotsOf } from "./context.ts";
+import { calendarCellIndicator } from "../calendar/shared-cell-indicator.tsx";
+import type { SharedCellIndicatorProps } from "../calendar/shared-cell-indicator.tsx";
+import { SharedCalendarContext } from "../calendar/shared-context.ts";
 
 /** Props of one day in the grid. */
 export interface RangeCalendarCellProps extends CalendarCellPrimitiveProps {}
@@ -20,12 +20,10 @@ export interface RangeCalendarCellProps extends CalendarCellPrimitiveProps {}
 /** One day to choose. The cell carries the band of the range, and the round button in it the first and the last day. */
 export const RangeCalendarCell = (props: RangeCalendarCellProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(RangeCalendarContext);
+  const context = useContext(SharedCalendarContext);
   /** Our class and the one of the app, which may depend on the state of the day. */
-  const classOf = () => composeTwRenderProps(local.class as never, slotsOf(context)?.cell());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: CalendarCellRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const classOf = () => composeTwRenderProps(local.class as never, context.slots?.().cell());
+  const cls = liveClass<CalendarCellRenderProps>(hasLiveProp(local, ["class"]), classOf);
   const children = local.children as Content | ((values: CalendarCellRenderProps) => Content);
   return (
     <CalendarCellPrimitive
@@ -52,29 +50,7 @@ export const RangeCalendarCell = (props: RangeCalendarCellProps): JSX.Element =>
 /** Props of the mark under a day. */
 export interface RangeCalendarCellIndicatorProps<
   E extends keyof JSX.IntrinsicElements = "span",
-> extends DOMRenderProps<E, undefined> {
-  /** Something inside of the dot. @default empty */
-  children?: Content;
-  /** Added to our classes, and wins over them. */
-  class?: string;
-}
-
-/** The props of the mark as the element takes them. */
-type IndicatorElementProps = RangeCalendarCellIndicatorProps &
-  Omit<JSX.IntrinsicElements["span"], "children" | "class">;
+> extends SharedCellIndicatorProps<E> {}
 
 /** A dot under the number of a day that has something to it, such as an appointment. */
-export const RangeCalendarCellIndicator = <E extends keyof JSX.IntrinsicElements = "span">(
-  props: RangeCalendarCellIndicatorProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as IndicatorElementProps, ["class"]);
-  const context = useContext(RangeCalendarContext);
-  return (
-    <dom.span
-      aria-hidden="true"
-      class={composeSlotClassName(slotsOf(context)?.cellIndicator, local.class)}
-      data-slot="range-calendar-cell-indicator"
-      {...(rest as object)}
-    />
-  );
-};
+export const RangeCalendarCellIndicator = calendarCellIndicator("range-calendar-cell-indicator");

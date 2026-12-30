@@ -2,6 +2,7 @@ import type { TerminalOutput } from "@rivetjs/cdk/terminal";
 import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { TerminalLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** How the command stands. The app says so, nothing is started or stopped here. */
 export type TerminalStatus = "running" | "passed" | "failed" | "stopped";
@@ -35,11 +36,8 @@ export interface TerminalContextValue extends TerminalState {
 export const TerminalContext = createContext<TerminalContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useTerminalContext = (part: string): TerminalContextValue => {
-  const context = useContext(TerminalContext);
-  if (!context) throw new Error(`${part} outside Terminal`);
-  return context;
-};
+export const useTerminalContext = (part: string): TerminalContextValue =>
+  inside(useContext(TerminalContext), part, "Terminal");
 
 /** State of the command, for your own parts inside a `Terminal`. */
 export const useTerminal = (): TerminalState => useTerminalContext("useTerminal()");

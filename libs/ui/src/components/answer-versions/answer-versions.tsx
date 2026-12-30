@@ -14,6 +14,7 @@ import { renderChildren, splitLive } from "../../utils/live.tsx";
 import { rolledText } from "../../utils/rolled-text.ts";
 import { ButtonRoot } from "../button/button.tsx";
 import type { ButtonRootProps } from "../button/button.tsx";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = answerVersionsVariants();
 
@@ -73,11 +74,8 @@ interface AnswerVersionsContextValue extends AnswerVersionsState {
 
 const AnswerVersionsContext = createContext<AnswerVersionsContextValue | undefined>(undefined);
 /** Gives a part what the root shares, and names the part when there is no root. */
-const useVersions = (part: string): AnswerVersionsContextValue => {
-  const context = useContext(AnswerVersionsContext);
-  if (!context) throw new Error(`${part} outside AnswerVersions`);
-  return context;
-};
+const useVersions = (part: string): AnswerVersionsContextValue =>
+  inside(useContext(AnswerVersionsContext), part, "AnswerVersions");
 /** State and actions of the versions, for your own parts inside an `AnswerVersions`. */
 const useAnswerVersions = (): AnswerVersionsState => useVersions("useAnswerVersions()");
 

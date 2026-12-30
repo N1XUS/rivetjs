@@ -1,6 +1,7 @@
 import type { SceneStepState } from "@rivetjs/cdk/device";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
+import { inside } from "../../utils/inside.ts";
 
 /** How far the scene is. `useSceneButton()` returns it and a function as children gets it. */
 export interface SceneButtonState {
@@ -28,10 +29,7 @@ export interface SceneButtonContextValue {
 /** Connects the button with the parts inside. */
 export const SceneButtonContext = createContext<SceneButtonContextValue | null>(null);
 /** What the button shares, for one of its parts. Outside of a button it throws and names the part. */
-export const useSceneContext = (part: string): SceneButtonContextValue => {
-  const context = useContext(SceneButtonContext);
-  if (!context) throw new Error(`${part} outside SceneButton`);
-  return context;
-};
+export const useSceneContext = (part: string): SceneButtonContextValue =>
+  inside(useContext(SceneButtonContext), part, "SceneButton");
 /** How far the scene is, for a component of yours inside of the button. */
 export const useSceneButton = (): SceneButtonState => useSceneContext("useSceneButton").scene;

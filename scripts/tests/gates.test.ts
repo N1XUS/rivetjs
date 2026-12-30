@@ -126,7 +126,7 @@ test("path-triggered gates: scripts, compiler parity, generators, shards, AI fil
       files: ["scripts/gen-events.mjs", "libs/compiler/src/x.ts", "templates/starter/AGENTS.md", "libs/cdk/a.tsx", "scripts/ci/test-shards.json"],
     }),
   );
-  for (const id of ["vitest:scripts", "parity", "gen-events", "ai-files", "tsx-projects", "test-shards"]) assert.ok(list.includes(id), id);
+  for (const id of ["vitest:scripts", "parity", "gen-events", "ai-files", "tsx-projects", "test-shards", "quality"]) assert.ok(list.includes(id), id);
   assert.deepEqual(ids(plan({ ...base, files: ["apps/ui-docs/src/generated/api.json"] })), ["format"]);
   assert.equal(plan({ ...base, files: [], base: "HEAD~3" }).at(-1)!.command, "node scripts/format-check.ts --base HEAD~3");
 });

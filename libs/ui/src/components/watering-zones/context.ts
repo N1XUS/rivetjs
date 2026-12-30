@@ -16,6 +16,7 @@ import type { Formats } from "./formats.ts";
 import type { Words } from "./labels.ts";
 import type { Limit, LimitName } from "./limits.ts";
 import type { SettingsView } from "./settings-view.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** The evening, and what can be done about it. */
 export interface WateringZonesState {
@@ -128,11 +129,8 @@ export interface WateringZonesContextValue {
 export const WateringZonesContext = createContext<WateringZonesContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useWatering = (part: string): WateringZonesContextValue => {
-  const context = useContext(WateringZonesContext);
-  if (!context) throw new Error(`${part} outside WateringZones`);
-  return context;
-};
+export const useWatering = (part: string): WateringZonesContextValue =>
+  inside(useContext(WateringZonesContext), part, "WateringZones");
 
 /** The evening and what can be done about it, for a component of yours in it. */
 export const useWateringZones = (): WateringZonesState => useWatering("useWateringZones").watering;
@@ -162,11 +160,8 @@ export interface WateringZonesZoneState {
 export const ZoneContext = createContext<WateringZonesZoneState | null>(null);
 
 /** Gives a part the zone around it, and names the part when there is none. */
-export const useZone = (part: string): WateringZonesZoneState => {
-  const zone = useContext(ZoneContext);
-  if (!zone) throw new Error(`${part} outside WateringZones.Zone`);
-  return zone;
-};
+export const useZone = (part: string): WateringZonesZoneState =>
+  inside(useContext(ZoneContext), part, "WateringZones.Zone");
 
 /** The zone around a component of yours. */
 export const useWateringZone = (): WateringZonesZoneState => useZone("useWateringZone");

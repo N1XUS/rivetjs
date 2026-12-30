@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { BlindControlLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** The blind now, and what can be done with it. */
 export interface BlindControlState {
@@ -88,11 +89,8 @@ export interface BlindControlContextValue {
 export const BlindControlContext = createContext<BlindControlContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useBlind = (part: string): BlindControlContextValue => {
-  const context = useContext(BlindControlContext);
-  if (!context) throw new Error(`${part} outside BlindControl`);
-  return context;
-};
+export const useBlind = (part: string): BlindControlContextValue =>
+  inside(useContext(BlindControlContext), part, "BlindControl");
 
 /** The blind and what can be done with it, for a component of yours inside. */
 export const useBlindControl = (): BlindControlState => useBlind("useBlindControl").blind;

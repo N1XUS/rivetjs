@@ -11,7 +11,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { DisclosureGroupVariants } from "../../../styles/src/components/disclosure-group/index.ts";
 import { disclosureGroupVariants } from "../../../styles/src/components/disclosure-group/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** What the group tells the parts inside. Empty outside of a `DisclosureGroup`. */
 type DisclosureGroupContext = {
@@ -36,9 +36,7 @@ const DisclosureGroupRoot = (props: DisclosureGroupRootProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slots.base()) as
       string | ((v: DisclosureGroupRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: DisclosureGroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DisclosureGroupRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The group itself, made inside of the provider so that its sections find the context. */
   const content = () => (
     <DisclosureGroupPrimitive data-slot="disclosure-group" {...rest} class={cls as never}>

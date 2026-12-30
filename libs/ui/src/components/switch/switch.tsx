@@ -23,7 +23,7 @@ import { appFirst } from "../../utils/app-first.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { SwitchContext, slotsFor, slotsOf } from "./context.ts";
 import type { NativeSwitch } from "./context.ts";
@@ -136,7 +136,7 @@ const SwitchRoot = (props: SwitchRootProps): JSX.Element => {
   /** The class of the switch, ours and the app's together. */
   const classOf = (): string | ((values: SwitchFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.size).base());
-  const cls = live ? (values: SwitchFieldRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass<SwitchFieldRenderProps>(live, classOf);
 
   return (
     <SwitchFieldPrimitive
@@ -209,10 +209,10 @@ const SwitchContent = (props: SwitchContentProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: SwitchButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.content());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["size"])
-      ? (values: SwitchButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<SwitchButtonRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["size"]),
+    classOf,
+  );
 
   return (
     <SwitchButtonPrimitive

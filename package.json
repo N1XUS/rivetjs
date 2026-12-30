@@ -13,6 +13,7 @@
   ],
   "type": "module",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "docs:build:cloudflare": "node scripts/docs-cloudflare.ts",
     "docs:deploy:ui:cloudflare": "env -u WRANGLER_CI_MATCH_TAG -u WRANGLER_CI_OVERRIDE_NAME wrangler deploy --config apps/ui-docs/wrangler.assets.jsonc && wrangler deploy --config apps/ui-docs/wrangler.jsonc",
     "build": "NX_DAEMON=false NX_ISOLATE_PLUGINS=false nx run-many -t build",

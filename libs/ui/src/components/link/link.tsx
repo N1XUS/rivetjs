@@ -12,7 +12,7 @@ import { linkVariants } from "../../../styles/src/components/link/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
 
 /** What the root shares with the icon inside. Empty for an icon that stands outside of a `Link`. */
 interface LinkContext {
@@ -44,6 +44,7 @@ const LinkRoot = (props: LinkRootProps): JSX.Element => {
   /** The class of the link, ours and the app's together. */
   const classOf = (): string | ((values: never) => string) =>
     composeTwRenderProps(local.class as never, linkSlots().base());
+  // Written out, not through `liveClass`: only so can the build see that a plain link needs no code in the browser.
   const cls = hasLiveProp(local, ["class"]) ? (values: unknown) => renderClass(classOf(), values) : classOf();
 
   /** The link with its icon, made inside the provider because JSX makes its elements at once. */

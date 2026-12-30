@@ -16,7 +16,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play } from "
 import type { ButtonVariants } from "../../../styles/src/components/button/index.ts";
 import { buttonVariants } from "../../../styles/src/components/button/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CarouselContext, isRightToLeft, join, slotsOf } from "./context.ts";
 import type { CarouselContextValue, ClassValue } from "./context.ts";
 
@@ -58,9 +58,7 @@ export const CarouselPrevious = (props: CarouselControlProps): JSX.Element => {
   const context = useContext(CarouselContext);
   const sideways = isRightToLeft(useContext(CarouselStateContext)) ? ChevronRight : ChevronLeft;
   const icon = context.orientation === "vertical" ? ChevronUp : sideways;
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: never) => renderClass(controlClassOf(context, local, "previous"), values)
-    : controlClassOf(context, local, "previous");
+  const cls = liveClass(hasLiveProp(local, STYLE_PROPS), () => controlClassOf(context, local, "previous"));
   return (
     <CarouselPreviousPrimitive data-slot="carousel-previous" {...rest} class={cls as never}>
       {local.children ?? <Icon icon={icon} data-slot="carousel-previous-icon" />}
@@ -74,9 +72,7 @@ export const CarouselNext = (props: CarouselControlProps): JSX.Element => {
   const context = useContext(CarouselContext);
   const sideways = isRightToLeft(useContext(CarouselStateContext)) ? ChevronLeft : ChevronRight;
   const icon = context.orientation === "vertical" ? ChevronDown : sideways;
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: never) => renderClass(controlClassOf(context, local, "next"), values)
-    : controlClassOf(context, local, "next");
+  const cls = liveClass(hasLiveProp(local, STYLE_PROPS), () => controlClassOf(context, local, "next"));
   return (
     <CarouselNextPrimitive data-slot="carousel-next" {...rest} class={cls as never}>
       {local.children ?? <Icon icon={icon} data-slot="carousel-next-icon" />}
@@ -109,7 +105,7 @@ export const CarouselRotationControl = (props: CarouselRotationControlProps): JS
         slotsOf(context).rotationControl(),
       ),
     );
-  const cls = hasLiveProp(local, STYLE_PROPS) ? (values: never) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, STYLE_PROPS), classOf);
   /** Both icons: the css hides one by `data-rotating`, so nothing has to change here. */
   const icons = () => (
     <>

@@ -26,6 +26,7 @@
 
 - The root makes the carousel of the cdk inside the provider (`content()`): JSX makes its elements at once.
 - `size`, `placement` and `class` are live: getters in the context, a function as class. `orientation` is read once.
+- `CarouselContent` and `CarouselItem` write their live class out, without `liveClass`: they have no handlers, and the build keeps them awake only when it sees a function at the call site. Hidden in a helper, `data-snapped` stayed on the first slide (2026-12-30). Seen only on built pages: `cold` or the `ui-docs` build.
 - `revealThumbnail` runs before the `onSelect` of the app, and only for a strip with `data-slot=carousel-thumbnails`. It never scrolls the page.
 - Classes of `slotsOf` handed to another component need `// @rivet-class-resolvers slotsOf` in the same file (`libs/ui/tests/tv-merge-census.test.ts`).
 

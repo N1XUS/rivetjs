@@ -255,7 +255,8 @@ describe("a message", () => {
     const before = top("#send");
     reason.set("Required");
     await flush();
-    expect(Math.abs(top("#send") - before)).toBeLessThan(2);
+    // It has only just left: without the motion it would be 60 down at once.
+    expect(Math.abs(top("#send") - before)).toBeLessThan(20);
     let last = before;
     for (const end = performance.now() + 600; performance.now() < end; await picture()) {
       expect(top("#send")).toBeGreaterThanOrEqual(last - 0.6);

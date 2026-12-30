@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { MoneyPotsWords } from "./labels.ts";
 import type { MoneyPot } from "./pots-props.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useMoneyPots()` gives a component of yours inside. */
 export interface MoneyPotsControls {
@@ -51,11 +52,8 @@ export interface MoneyPotsContextValue extends MoneyPotsControls {
 export const MoneyPotsContext = createContext<MoneyPotsContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const usePots = (part: string): MoneyPotsContextValue => {
-  const context = useContext(MoneyPotsContext);
-  if (!context) throw new Error(`${part} outside MoneyPots`);
-  return context;
-};
+export const usePots = (part: string): MoneyPotsContextValue =>
+  inside(useContext(MoneyPotsContext), part, "MoneyPots");
 
 /** What is in the pots and what can be done with them, for a component of yours inside. */
 export const useMoneyPots = (): MoneyPotsControls => usePots("useMoneyPots");

@@ -12,6 +12,7 @@ RAC `ProgressBar`: `<div role="progressbar">` with determinate / indeterminate p
 ## Layout
 - `motion.ts` - Rivet-authored (spec `docs/design/specs/2026-12-24-numbers-design.md`): one `springValue` for fill (`translate` / `stroke-dashoffset`) and number
 - `index.tsx` - component (RAC ProgressBar.tsx)
+- `bar-state.tsx` (internal, no export) - `barState(ctxMerged, ref, className)` + `barAttributes(bar, naming, content)`: value, text, label slot and motion, shared with `../meter`. The `<div>` with its aria attributes stays in each component
 - `behaviour.tsx` - RA `useProgressBar` (shared by `../meter/behaviour.tsx`); `.tsx` because the bag holds accessor closures
 - tests: `../tests/progress-bar-behaviour.test.ts` (port of useProgressBar.test.js + additions, project `cdk`), `../tests/progress-bar.browser.test.tsx` (port of RAC ProgressBar.test.js, project `cdk-browser`), `../tests-components/toggle-button-group.test.ts` route `/progress` (SSR + resume)
 - docs: `apps/cdk-docs/content/components/progress-bar.md`, examples `apps/cdk-docs/examples/progress-bar-*`

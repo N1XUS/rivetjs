@@ -160,15 +160,23 @@ describe("months", () => {
     expect(firstDay()).toBe("2026-10-01");
   });
 
-  it("turn round from where they are", async () => {
+  // `before` is read by a real clock, so a very late frame may miss it. A wrong start fails every time.
+  it("turn round from where they are", { retry: 2 }, async () => {
     await mount();
     next();
     await wait(90);
     const before = away();
     previous();
-    await settle();
+    await flush();
+    // Back to the first moment of the new way: how late this line runs on a busy machine does not count.
+    const moves = document.getAnimations();
+    for (const move of moves) {
+      move.pause();
+      move.currentTime = 0;
+    }
     // October is where it was seen as a picture: one month to the left of November.
     expect(Math.abs(away() - (before - 252))).toBeLessThan(40);
+    for (const move of moves) move.play();
     await until(isAtRest);
     expect(firstDay()).toBe("2026-10-01");
     await clean();

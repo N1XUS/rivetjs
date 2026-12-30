@@ -5,6 +5,7 @@ import type { Content } from "@rivetjs/runtime/jsx-runtime";
 import type { SplitBillPerson } from "./bill-props.ts";
 import type { FirstPicture } from "./first-picture.ts";
 import type { SplitBillWords } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useSplitBill()` gives a component of yours inside. Amounts are in the smallest unit. */
 export interface SplitBillState {
@@ -49,11 +50,8 @@ export interface SplitBillContextValue {
 export const SplitBillContext = createContext<SplitBillContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useBill = (part: string): SplitBillContextValue => {
-  const context = useContext(SplitBillContext);
-  if (!context) throw new Error(`${part} outside SplitBill`);
-  return context;
-};
+export const useBill = (part: string): SplitBillContextValue =>
+  inside(useContext(SplitBillContext), part, "SplitBill");
 
 /** What everybody pays and what can be done about it, for a component of yours inside. */
 export const useSplitBill = (): SplitBillState => useBill("useSplitBill").bill;

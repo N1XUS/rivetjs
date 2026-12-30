@@ -5,6 +5,7 @@ import { speechInputVariants } from "../../../styles/src/components/speech-input
 import type { WaveformRootProps } from "../waveform/waveform.tsx";
 import type { SpeechInputLabels } from "./labels.ts";
 import type { SpeechInputControls, SpeechInputVariant } from "./types.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What the root shares with its parts, more than an app gets. */
 export interface SpeechInputContextValue {
@@ -25,11 +26,8 @@ export interface SpeechInputContextValue {
 export const SpeechInputContext = createContext<SpeechInputContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useSpeech = (part: string): SpeechInputContextValue => {
-  const context = useContext(SpeechInputContext);
-  if (!context) throw new Error(`${part} outside SpeechInput`);
-  return context;
-};
+export const useSpeech = (part: string): SpeechInputContextValue =>
+  inside(useContext(SpeechInputContext), part, "SpeechInput");
 
 /** The step, the clock and the actions, for a component of yours inside. */
 export const useSpeechInput = (): SpeechInputControls => useSpeech("useSpeechInput").controls;

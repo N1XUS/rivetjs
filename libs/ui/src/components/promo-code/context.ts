@@ -2,6 +2,7 @@ import type { PromoAnswer, PromoCodeController, PromoNoteKind, PromoState } from
 import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { PromoCodeLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What a component of yours inside `PromoCode` can read and do. */
 export interface PromoCodeControls {
@@ -54,11 +55,8 @@ export interface PromoCodeContextValue extends PromoCodeControls {
 export const PromoCodeContext = createContext<PromoCodeContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const usePromoContext = (part: string): PromoCodeContextValue => {
-  const context = useContext(PromoCodeContext);
-  if (!context) throw new Error(`${part} outside PromoCode`);
-  return context;
-};
+export const usePromoContext = (part: string): PromoCodeContextValue =>
+  inside(useContext(PromoCodeContext), part, "PromoCode");
 
 /** The code, its answer and what can be done with it, for a component of yours inside `PromoCode`. */
 export const usePromoCode = (): PromoCodeControls => usePromoContext("usePromoCode");

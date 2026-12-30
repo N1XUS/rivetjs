@@ -10,7 +10,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { ToggleButtonVariants } from "../../../styles/src/components/toggle-button/index.ts";
 import { toggleButtonVariants } from "../../../styles/src/components/toggle-button/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ToggleButtonGroupContext } from "../toggle-button-group/toggle-button-group-context.ts";
 
 /** Props of the button: whether it is pressed, how it looks and what happens on a change. */
@@ -41,10 +41,10 @@ const ToggleButtonRoot = (props: ToggleButtonRootProps): JSX.Element => {
   /** The class of the button, ours and the app's together. */
   const classOf = (): string | ((values: ToggleButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, styles());
-  const cls =
-    hasLiveProp(props, STYLE_PROPS) || hasLiveProp(groupContext, ["size"])
-      ? (values: ToggleButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<ToggleButtonRenderProps>(
+    hasLiveProp(props, STYLE_PROPS) || hasLiveProp(groupContext, ["size"]),
+    classOf,
+  );
 
   return (
     <ToggleButtonPrimitive class={cls} data-slot="toggle-button" style={local.style} {...rest}>

@@ -9,19 +9,14 @@
 //   attribute only acts at page load, so a `clientEffect` focuses the element once (`focusSafely`). Only with `autoFocus` (the ref is
 //   then merged with an own `ref()`); the default path is unchanged.
 import { createContext, untrack } from "@rivetjs/reactivity";
-import { hasLive, liveAt, liveOmit, readOnce } from "../utils/live.tsx";
-import { liveRenderProps, slottedContext } from "../slots/index.tsx";
+import { slottedContext } from "../slots/index.tsx";
 import { mergeIds } from "../utils/id.ts";
 import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import { focusSafely } from "../focus/index.ts";
-import { useFocusRing } from "../focus/focus-ring.tsx";
-import { hoverProps } from "../interactions/hover.tsx";
-import { mergeInto } from "../interactions/merge-props.tsx";
-import { read, type MaybeAccessor } from "../interactions/utils.ts";
+import { read } from "../interactions/utils.ts";
 import { type DOMRenderProps } from "../utils/render.ts";
 import {
   contextProps,
-  renderProps,
   type ClassNameOrFunction,
   type ContextValue,
   type AccessorProps,
@@ -35,6 +30,7 @@ import type { HoverEvents } from "../utils/types.ts";
 
 import { isHiddenPart } from "../collections/hidden.ts";
 import { slotProbing } from "#server";
+import { fieldAttributes, textFieldState } from "./field.tsx";
 
 export interface InputRenderProps {
   /**
@@ -109,76 +105,21 @@ export function Input(props: InputProps) {
       done = true;
     });
   }
-  // Live props (P5): read-once keys untracked, the rest forwarded unread (`liveOmit`); class / style from a live view.
-  const live = hasLive(merged);
-  const {
-    onHoverStart,
-    onHoverEnd,
-    onHoverChange,
-    class: className,
-    style,
-    slot,
-    render,
-  } = readOnce(merged as InputProps & Record<string, unknown>, ["onHoverStart", "onHoverEnd", "onHoverChange", "class", "style", "slot", "render"] as const);
-  const rest = liveOmit(
-    merged as InputProps & Record<string, unknown>,
-    ["onHoverStart", "onHoverEnd", "onHoverChange", "class", "style", "slot", "render"] as const,
-  ) as Record<string, unknown>;
-  // Context values may be accessors (fields provide reactive `aria-invalid`, `disabled`, …): read in bindings.
-  const disabledValue = liveAt(rest, "disabled");
-  const invalidValue = liveAt(rest, "aria-invalid");
-  const disabled = () => !!read(disabledValue);
-  const isInvalid = () => {
-    const v = read(invalidValue);
-    return !!v && v !== "false";
-  };
-  const hover = hoverProps({ onHoverStart, onHoverEnd, onHoverChange, isDisabled: disabled }, rest);
-  const isHovered = hover.isHovered;
-  const { isFocused, isFocusVisible, focusProps } = useFocusRing({
-    isTextInput: true,
-    autoFocus: untrack(() => read(rest.autoFocus as MaybeAccessor<boolean | undefined>)),
-  });
-  const rp = renderProps<InputRenderProps>(
-    {
-      class: className,
-      style,
-      values: { isHovered, isFocused, isFocusVisible, isDisabled: disabled, isInvalid },
-      defaultClassName: "rv-Input",
-    },
-    live ? (liveRenderProps(merged as object, ["class", "style"]) as never) : undefined,
-  );
-  // Accessor values are resolved by the element spread (ACCESSOR RULE).
-  // `rest` is this part's own (read no more below): the static path merges into it in place.
-  const domProps = mergeInto(rest, focusProps, hover.hoverProps) as Record<string, unknown>;
-  const s = slot ?? undefined;
-  if (render)
-    return render(
-      {
-        ...domProps,
-        slot: s,
-        ref: ref as never,
-        class: () => rp.class(),
-        style: () => rp.style(),
-        "data-focused": () => isFocused() || undefined,
-        "data-disabled": () => disabled() || undefined,
-        "data-hovered": () => isHovered() || undefined,
-        "data-focus-visible": () => isFocusVisible() || undefined,
-        "data-invalid": () => isInvalid() || undefined,
-      } as never,
-      { isHovered, isFocused, isFocusVisible, isDisabled: disabled, isInvalid },
-    );
+  const field = textFieldState(merged as never, { className: "rv-Input", hoverStops: true });
+  const { domProps, slot, rp, values } = field;
+  if (field.render) return (field.render as NonNullable<InputProps["render"]>)(fieldAttributes(field, ref as never) as never, values);
   return (
     <input
       {...domProps}
-      slot={s}
+      slot={slot}
       ref={ref as never}
       class={rp.class()}
       style={rp.style()}
-      data-focused={isFocused() || undefined}
-      data-disabled={disabled() || undefined}
-      data-hovered={isHovered() || undefined}
-      data-focus-visible={isFocusVisible() || undefined}
-      data-invalid={isInvalid() || undefined}
+      data-focused={values.isFocused() || undefined}
+      data-disabled={values.isDisabled() || undefined}
+      data-hovered={values.isHovered() || undefined}
+      data-focus-visible={values.isFocusVisible() || undefined}
+      data-invalid={values.isInvalid() || undefined}
     />
   );
 }

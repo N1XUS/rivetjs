@@ -9,7 +9,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { NumberStepperVariants } from "../../../styles/src/components/number-stepper/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import { NumberStepperDecrementButton, NumberStepperIncrementButton } from "./buttons.tsx";
 import { NumberStepperContext, slotsFor } from "./context.ts";
@@ -69,9 +69,7 @@ export const NumberStepperRoot = (props: NumberStepperRootProps): JSX.Element =>
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsFor(local.size).base()) as
       string | ((values: NumberFieldRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "size"])
-    ? (values: NumberFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<NumberFieldRenderProps>(hasLiveProp(local, ["class", "size"]), classOf);
   /** A function, as JSX makes its elements at once and they have to be made inside the provider. */
   const content = () => (
     <NumberFieldPrimitive

@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { BookWriter } from "./writer.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useOrderBook()` gives a component of yours inside. */
 export interface OrderBookState {
@@ -52,11 +53,8 @@ export interface OrderBookContextValue {
 export const OrderBookContext = createContext<OrderBookContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useBook = (part: string): OrderBookContextValue => {
-  const context = useContext(OrderBookContext);
-  if (!context) throw new Error(`${part} outside OrderBook`);
-  return context;
-};
+export const useBook = (part: string): OrderBookContextValue =>
+  inside(useContext(OrderBookContext), part, "OrderBook");
 
 /** The marked order, the middle price and the pause, for a component of yours inside. */
 export const useOrderBook = (): OrderBookState => useBook("useOrderBook").book;
@@ -64,8 +62,5 @@ export const useOrderBook = (): OrderBookState => useBook("useOrderBook").book;
 export const RowContext = createContext<(() => BookRow) | null>(null);
 
 /** Gives a piece of a row the level it belongs to. */
-export const useRow = (part: string): (() => BookRow) => {
-  const row = useContext(RowContext);
-  if (!row) throw new Error(`${part} outside OrderBook.Row`);
-  return row;
-};
+export const useRow = (part: string): (() => BookRow) =>
+  inside(useContext(RowContext), part, "OrderBook.Row");

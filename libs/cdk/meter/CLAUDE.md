@@ -9,6 +9,7 @@ RAC `Meter`: `<div role="meter">` — a quantity within a known range; same mech
 
 ## Layout
 - `index.tsx` - component (RAC Meter.tsx); `behaviour.tsx` - RA `useMeter` over `../progress-bar/behaviour.tsx` (role `meter`)
+- state shared with `../progress-bar/bar-state.tsx`
 - tests: `../tests/meter.browser.test.tsx` (port of RAC Meter.test.js), `../tests/progress-bar-behaviour.test.ts` (`meterProps`), story `/progress`
 - docs: `apps/cdk-docs/content/components/meter.md`, examples `apps/cdk-docs/examples/meter-*`
 

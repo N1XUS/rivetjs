@@ -5,9 +5,9 @@ import { holdMenuVariants } from "../../../styles/src/components/hold-menu/index
 import type { HoldMenuVariants } from "../../../styles/src/components/hold-menu/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
-import type { PartProps } from "../../utils/part-props.ts";
-import { Hold, HoldArea, HoldButton, HoldItem, HoldLayer, holdOf, HoldTrigger } from "./hold.tsx";
+import { Hold, holdActions, holdArea, holdButton, HoldItem, holdOf, holdTrigger } from "./hold.tsx";
 import type {
+  HoldActionsProps,
   HoldAreaProps,
   HoldButtonProps,
   HoldItemProps,
@@ -36,17 +36,11 @@ export const HoldMenuRoot = (props: HoldMenuRootProps): JSX.Element => (
 export interface HoldMenuTriggerProps extends HoldTriggerProps {}
 
 /** The button that is held, such as a photo. A copy of it is lifted over the page. */
-export const HoldMenuTrigger = (props: HoldMenuTriggerProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  return (
-    <HoldTrigger
-      {...rest}
-      class={composeSlotClassName(SLOTS.trigger, local.class)}
-      name="HoldMenu"
-      slot="hold-menu-trigger"
-    />
-  );
-};
+export const HoldMenuTrigger: (props: HoldMenuTriggerProps) => JSX.Element = holdTrigger(
+  "HoldMenu",
+  "hold-menu-trigger",
+  SLOTS.trigger,
+);
 
 /** Props of the area, which takes every attribute of a `div`. */
 export interface HoldMenuAreaProps extends HoldAreaProps {}
@@ -55,69 +49,34 @@ export interface HoldMenuAreaProps extends HoldAreaProps {}
  * In place of the trigger, for an item with links, buttons or fields in it. A press on those stays their own, a hold anywhere opens the
  * actions. It is no button itself, so give keyboards a `HoldMenu.Button` in it.
  */
-export const HoldMenuArea = (props: HoldMenuAreaProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  return (
-    <HoldArea
-      {...rest}
-      class={composeSlotClassName(SLOTS.area, local.class)}
-      name="HoldMenu"
-      slot="hold-menu-area"
-    />
-  );
-};
+export const HoldMenuArea: (props: HoldMenuAreaProps) => JSX.Element = holdArea(
+  "HoldMenu",
+  "hold-menu-area",
+  SLOTS.area,
+);
 
 /** Props of the button in an area, which takes every attribute of a button. */
 export interface HoldMenuButtonProps extends HoldButtonProps {}
 
 /** The way to the actions that can be seen. It gets the focus back. */
-export const HoldMenuButton = (props: HoldMenuButtonProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  return (
-    <HoldButton
-      {...rest}
-      class={composeSlotClassName(SLOTS.button, local.class)}
-      name="HoldMenu"
-      slot="hold-menu-button"
-    />
-  );
-};
+export const HoldMenuButton: (props: HoldMenuButtonProps) => JSX.Element = holdButton(
+  "HoldMenu",
+  "hold-menu-button",
+  SLOTS.button,
+);
 
 /** Props of the menu, which takes every attribute of a `div`. */
-export interface HoldMenuMenuProps extends PartProps<"div"> {
+export interface HoldMenuMenuProps extends HoldActionsProps {
   /** The actions: one `HoldMenu.Item` for each. */
   children?: Content;
-  /** Name of the menu. Without it, the name of the trigger. */
-  "aria-label"?: string;
-  /** Classes for the element between the page and the menu. */
-  backdropClass?: string;
 }
 
 /** The menu with the actions, on top of the page while it is needed. */
-export const HoldMenuMenu = (props: HoldMenuMenuProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["aria-label", "backdropClass", "children", "class"]);
-  const context = holdOf("HoldMenu.Menu");
-  return (
-    <HoldLayer
-      slot="hold-menu-layer"
-      class={SLOTS.layer()}
-      backdropClass={composeSlotClassName(SLOTS.backdrop, local.backdropClass)}
-    >
-      <div
-        data-slot="hold-menu"
-        {...rest}
-        class={composeSlotClassName(SLOTS.menu, local.class)}
-        data-hold-menu=""
-        role="menu"
-        tabIndex={-1}
-        aria-label={local["aria-label"]}
-        aria-labelledby={local["aria-label"] ? undefined : context.trigger()?.id}
-      >
-        {local.children}
-      </div>
-    </HoldLayer>
-  );
-};
+export const HoldMenuMenu: (props: HoldMenuMenuProps) => JSX.Element = holdActions({
+  name: "HoldMenu",
+  dataSlot: "hold-menu",
+  slots: SLOTS,
+});
 
 /** Props of one action in the menu, which is a button or a link. */
 export interface HoldMenuItemProps extends HoldItemProps {

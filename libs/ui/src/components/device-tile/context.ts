@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { DeviceTileLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** How the device stands: what is true, or what became of a question. */
 export type DeviceTileFace = "on" | "off" | "asked" | "unanswered";
@@ -62,11 +63,8 @@ export const GroupContext = createContext(false);
 export const DeviceTileContext = createContext<DeviceTileContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useTile = (part: string): DeviceTileContextValue => {
-  const context = useContext(DeviceTileContext);
-  if (!context) throw new Error(`${part} outside DeviceTile`);
-  return context;
-};
+export const useTile = (part: string): DeviceTileContextValue =>
+  inside(useContext(DeviceTileContext), part, "DeviceTile");
 
 /** The device and what can be done with it, for a component of yours in the tile. */
 export const useDeviceTile = (): DeviceTileState => useTile("useDeviceTile").tile;

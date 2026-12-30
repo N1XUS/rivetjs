@@ -9,6 +9,7 @@ import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import { ButtonRoot } from "../button/button.tsx";
 import type { ButtonRootProps } from "../button/button.tsx";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = selectionActionsVariants();
 
@@ -21,11 +22,8 @@ interface SelectionActionsState {
 }
 const SelectionActionsContext = createContext<SelectionActionsState | null>(null);
 /** The picked text and a way to let go of it, for a component of yours inside. */
-const useSelectionActions = (): SelectionActionsState => {
-  const context = useContext(SelectionActionsContext);
-  if (!context) throw new Error("useSelectionActions outside SelectionActions");
-  return context;
-};
+const useSelectionActions = (): SelectionActionsState =>
+  inside(useContext(SelectionActionsContext), "useSelectionActions", "SelectionActions");
 
 /** Props of a part that is a `div`: its attributes, a class and what stands in it. */
 type DivProps = Omit<JSX.IntrinsicElements["div"], "class" | "children"> & {

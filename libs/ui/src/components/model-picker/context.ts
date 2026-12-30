@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { EffortLevel } from "../effort-slider/levels.ts";
 import type { ModelPickerLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** One model that can be chosen, a row of the list. */
 export interface PickerModel {
@@ -46,11 +47,8 @@ interface ModelPickerContextValue {
 export const ModelPickerContext = createContext<ModelPickerContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const usePicker = (part: string): ModelPickerContextValue => {
-  const context = useContext(ModelPickerContext);
-  if (!context) throw new Error(`${part} outside ModelPicker`);
-  return context;
-};
+export const usePicker = (part: string): ModelPickerContextValue =>
+  inside(useContext(ModelPickerContext), part, "ModelPicker");
 
 /** What is chosen and what changes it, for a component of yours inside. */
 export const useModelPicker = (): ModelPickerState => usePicker("useModelPicker").picker;

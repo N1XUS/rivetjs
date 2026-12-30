@@ -8,6 +8,7 @@ import type {
 import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { PriceRangeLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** One end of the range: the lowest price, or the highest. */
 export type PriceRangeEnd = "from" | "to";
@@ -67,11 +68,8 @@ export interface PriceMoney {
 export const PriceRangeContext = createContext<PriceRangeContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useRange = (part: string): PriceRangeContextValue => {
-  const context = useContext(PriceRangeContext);
-  if (!context) throw new Error(`${part} outside PriceRange`);
-  return context;
-};
+export const useRange = (part: string): PriceRangeContextValue =>
+  inside(useContext(PriceRangeContext), part, "PriceRange");
 
 /** The range as numbers and as text, and what can be done with it, for a component of yours inside. */
 export const usePriceRange = (): PriceRangeState => useRange("usePriceRange").range;

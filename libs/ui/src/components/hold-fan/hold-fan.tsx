@@ -4,8 +4,17 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { holdFanVariants } from "../../../styles/src/components/hold-fan/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
-import { Hold, HoldArea, HoldButton, HoldItem, HoldLayer, holdOf, HoldTrigger } from "../hold-menu/hold.tsx";
+import {
+  Hold,
+  holdActions,
+  holdArea,
+  holdButton,
+  HoldItem,
+  holdOf,
+  holdTrigger,
+} from "../hold-menu/hold.tsx";
 import type {
+  HoldActionsProps,
   HoldAreaProps,
   HoldButtonProps,
   HoldItemProps,
@@ -36,17 +45,11 @@ const HoldFanRoot = (props: HoldFanRootProps): JSX.Element => <Hold attach={atta
 interface HoldFanTriggerProps extends HoldTriggerProps {}
 
 /** The item that is held, a button. For an item with links or buttons in it take `HoldFan.Area`. */
-const HoldFanTrigger = (props: HoldFanTriggerProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  return (
-    <HoldTrigger
-      {...rest}
-      class={composeSlotClassName(SLOTS.trigger, local.class)}
-      name="HoldFan"
-      slot="hold-fan-trigger"
-    />
-  );
-};
+const HoldFanTrigger: (props: HoldFanTriggerProps) => JSX.Element = holdTrigger(
+  "HoldFan",
+  "hold-fan-trigger",
+  SLOTS.trigger,
+);
 
 /** Props of an item with links, buttons or fields in it. */
 interface HoldFanAreaProps extends HoldAreaProps {}
@@ -55,80 +58,43 @@ interface HoldFanAreaProps extends HoldAreaProps {}
  * In place of the trigger, for an item with links, buttons or fields in it. A press on those stays their own, a hold anywhere opens the
  * actions. It is no button itself, so give keyboards a `HoldFan.Button` in it.
  */
-const HoldFanArea = (props: HoldFanAreaProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  return (
-    <HoldArea
-      {...rest}
-      class={composeSlotClassName(SLOTS.area, local.class)}
-      name="HoldFan"
-      slot="hold-fan-area"
-    />
-  );
-};
+const HoldFanArea: (props: HoldFanAreaProps) => JSX.Element = holdArea(
+  "HoldFan",
+  "hold-fan-area",
+  SLOTS.area,
+);
 
 /** Props of the button with three dots. */
 interface HoldFanButtonProps extends HoldButtonProps {}
 
 /** The way to the actions that can be seen, a button with three dots. It gets the focus back. */
-const HoldFanButton = (props: HoldFanButtonProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class"]);
-  return (
-    <HoldButton
-      {...rest}
-      class={composeSlotClassName(SLOTS.button, local.class)}
-      name="HoldFan"
-      slot="hold-fan-button"
-    />
-  );
-};
+const HoldFanButton: (props: HoldFanButtonProps) => JSX.Element = holdButton(
+  "HoldFan",
+  "hold-fan-button",
+  SLOTS.button,
+);
 
 /** Props of the box around the actions. */
-interface HoldFanMenuProps extends Omit<JSX.IntrinsicElements["div"], "class" | "children"> {
-  /** Added to our classes, and wins over them. */
-  class?: string;
+interface HoldFanMenuProps extends HoldActionsProps {
   /** The actions, three to five `HoldFan.Item`s. */
   children?: Content;
-  /** Name of the actions. Without it, the name of the trigger. */
-  "aria-label"?: string;
-  /** Added to the classes of the layer that dims the page behind the actions. */
-  backdropClass?: string;
 }
 
 /**
  * The actions around the finger. They are made only when somebody holds the item, so the server sends none of
  * them.
  */
-const HoldFanMenu = (props: HoldFanMenuProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["aria-label", "backdropClass", "children", "class"]);
-  const context = holdOf("HoldFan.Menu");
-  return (
-    <HoldLayer
-      slot="hold-fan-layer"
-      class={SLOTS.layer()}
-      backdropClass={composeSlotClassName(SLOTS.backdrop, local.backdropClass)}
-      before={
-        <>
-          <span class={SLOTS.dot()} data-hold-dot="" aria-hidden="true" />
-          <span class={SLOTS.word()} data-hold-word="" aria-hidden="true" />
-        </>
-      }
-    >
-      <div
-        data-slot="hold-fan"
-        {...rest}
-        class={composeSlotClassName(SLOTS.menu, local.class)}
-        data-hold-menu=""
-        role="menu"
-        tabIndex={-1}
-        aria-label={local["aria-label"]}
-        aria-labelledby={local["aria-label"] ? undefined : context.trigger()?.id}
-      >
-        {local.children}
-      </div>
-    </HoldLayer>
-  );
-};
+const HoldFanMenu: (props: HoldFanMenuProps) => JSX.Element = holdActions({
+  name: "HoldFan",
+  dataSlot: "hold-fan",
+  slots: SLOTS,
+  before: () => (
+    <>
+      <span class={SLOTS.dot()} data-hold-dot="" aria-hidden="true" />
+      <span class={SLOTS.word()} data-hold-word="" aria-hidden="true" />
+    </>
+  ),
+});
 
 /** Props of one round action. */
 interface HoldFanItemProps extends HoldItemProps {

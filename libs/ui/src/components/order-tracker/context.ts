@@ -1,5 +1,6 @@
 import type { OrderNoteView, OrderStatus, OrderStep, OrderView } from "@rivetjs/cdk/order-tracker";
 import { createContext, useContext } from "@rivetjs/reactivity";
+import { inside } from "../../utils/inside.ts";
 
 /** What a function child of `Title`, `Detail` and `Parcel` gets, and `useOrderTracker()`. */
 export interface OrderTrackerState {
@@ -42,11 +43,8 @@ export interface OrderTrackerContextValue {
 export const OrderTrackerContext = createContext<OrderTrackerContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useTracker = (part: string): OrderTrackerContextValue => {
-  const context = useContext(OrderTrackerContext);
-  if (!context) throw new Error(`${part} outside OrderTracker`);
-  return context;
-};
+export const useTracker = (part: string): OrderTrackerContextValue =>
+  inside(useContext(OrderTrackerContext), part, "OrderTracker");
 
 /** The state of the tracker, for a component of yours inside it. */
 export const useOrderTracker = (): OrderTrackerState => useTracker("useOrderTracker").state;

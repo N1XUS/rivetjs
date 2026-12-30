@@ -8,6 +8,7 @@ RAC `TextArea`: native `<textarea>` with the same state attributes as `Input`; f
 
 ## Layout
 - `index.tsx` - component + context
+- state shared with `../input/field.tsx` (`hoverStops: false`: RAC passes no `isDisabled` to the hover of a text area)
 - tests: `tests/slots.browser.test.tsx` (TextArea cases); story `tests-components/app/src/routes/slots.tsx` + `tests-components/slots.test.ts` (SSR + resume)
 - docs: `apps/cdk-docs/content/foundations/slots.md`
 

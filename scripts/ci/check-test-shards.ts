@@ -1,5 +1,5 @@
 // CI `test` matrix coverage: the shards in `scripts/ci/test-shards.json` (read by `.github/workflows/ci.yml`'s
-// `test-shards` job) must cover every nx project with a `test` target exactly once — or, for a project split with
+// `scope` job) must cover every nx project with a `test` target exactly once — or, for a project split with
 // `"args": "--shard=i/n"`, every i of 1..n once. A split shard holds that one project, and the project's `test`
 // target must be a single `vitest run` or `node scripts/vitest-seq.ts` command (nx appends the args to the command line).
 //   node scripts/ci/check-test-shards.ts      # status 1 + one line per problem

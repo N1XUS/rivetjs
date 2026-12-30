@@ -8,6 +8,7 @@ RAC `Input`: native `<input>` with hover / focus / focus-visible state (`data-ho
 
 ## Layout
 - `index.tsx` - component + context
+- `field.tsx` (internal, no export) - `textFieldState(merged, { className, hoverStops })` and `fieldAttributes(field, ref)`: hover, focus and validity, shared with `../text-area`. The element with its marks stays in each component, so both stay boundaries
 - `twin.ts` (internal, no export) - `twinOf(input, …)`: an inert copy of a field with its computed look, laid over or under it by the browser; `showText`, `isBare`. Used by `../password-reveal` and `../search-field/motion.ts`
 - tests: `tests/slots.browser.test.tsx` (Input cases); story `tests-components/app/src/routes/slots.tsx` + `tests-components/slots.test.ts` (SSR + resume)
 - docs: `apps/cdk-docs/content/foundations/slots.md` (example `parts-tailwind`)

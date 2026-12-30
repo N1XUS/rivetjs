@@ -10,7 +10,7 @@ import type { ColorSwatchVariants } from "../../../styles/src/components/color-s
 import { colorSwatchVariants } from "../../../styles/src/components/color-swatch/index.ts";
 import { colorProps } from "../../utils/color-value.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** A style as an object, the way our parts write it. */
 type StyleObject = Record<string, string | number | undefined>;
@@ -27,9 +27,7 @@ const ColorSwatchRoot = (props: ColorSwatchRootProps): JSX.Element => {
   /** The class of the swatch, ours and the app's together. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, colorSwatchVariants({ shape: local.shape, size: local.size }));
-  const cls = hasLiveProp(local, ["class", "shape", "size"])
-    ? (values: ColorSwatchRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ColorSwatchRenderProps>(hasLiveProp(local, ["class", "shape", "size"]), classOf);
   const style = local.style;
 
   return (

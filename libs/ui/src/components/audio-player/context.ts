@@ -5,6 +5,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { WaveformSpacing } from "../waveform/waveform-context.ts";
 import { DEFAULT_LABELS } from "./labels.ts";
 import type { AudioPlayerLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** Looks up a text: the one of the app, or ours. */
 type LabelOf = <K extends keyof AudioPlayerLabels>(key: K) => AudioPlayerLabels[K];
@@ -35,11 +36,8 @@ export const LookContext = createContext<AudioPlayerLook>({
 });
 
 /** Gives a part its player, and names the part when there is none. */
-export const usePlayer = (part: string): AudioPlayer => {
-  const player = useContext(AudioPlayerContext);
-  if (!player) throw new Error(`${part} outside AudioPlayer`);
-  return player;
-};
+export const usePlayer = (part: string): AudioPlayer =>
+  inside(useContext(AudioPlayerContext), part, "AudioPlayer");
 
 /** The player around a component of yours: what it plays, and `play`, `seek`, `setMuted`, `retry`, … */
 export const useAudioPlayer = (): AudioPlayer => usePlayer("useAudioPlayer");

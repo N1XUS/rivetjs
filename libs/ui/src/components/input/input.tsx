@@ -7,7 +7,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { InputVariants } from "../../../styles/src/components/input/index.ts";
 import { inputVariants } from "../../../styles/src/components/input/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ComboBoxContext } from "../combo-box/combo-box-context.ts";
 import { TextFieldContext } from "../textfield/textfield-context.ts";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
@@ -35,12 +35,12 @@ const InputRoot = (props: InputRootProps): JSX.Element => {
       local.class as never,
       inputVariants({ fullWidth: local.fullWidth, variant: variant() }),
     );
-  const cls =
+  const cls = liveClass<InputRenderProps>(
     hasLiveProp(local, STYLE_PROPS) ||
-    hasLiveProp(textFieldContext, ["variant"]) ||
-    hasLiveProp(comboBoxContext, ["variant"])
-      ? (values: InputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+      hasLiveProp(textFieldContext, ["variant"]) ||
+      hasLiveProp(comboBoxContext, ["variant"]),
+    classOf,
+  );
 
   // `object`: the cdk types refuse `r:slot`, an attribute that only the build writes.
   return <InputPrimitive class={cls as never} data-slot="input" {...(rest as object)} />;

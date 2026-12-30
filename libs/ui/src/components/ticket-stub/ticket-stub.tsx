@@ -11,6 +11,7 @@ import { appFirst } from "../../utils/app-first.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import { SpinnerRoot } from "../spinner/spinner.tsx";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = ticketStubVariants();
 
@@ -73,11 +74,8 @@ interface TicketStubContextValue {
 /** Connects the ticket with the parts inside. */
 const TicketStubContext = createContext<TicketStubContextValue | null>(null);
 /** What the ticket shares, for one of its parts. Outside of a ticket it throws and names the part. */
-const useTicket = (part: string): TicketStubContextValue => {
-  const context = useContext(TicketStubContext);
-  if (!context) throw new Error(`${part} outside TicketStub`);
-  return context;
-};
+const useTicket = (part: string): TicketStubContextValue =>
+  inside(useContext(TicketStubContext), part, "TicketStub");
 /** Where the ticket is and what can be done with it, for a component of yours inside. */
 const useTicketStub = (): TicketStubControls => useTicket("useTicketStub").controls;
 

@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import ts from "typescript";
+import { complexityOf } from "../../../../scripts/quality/load.ts";
 
 const FILE_LINES = 300;
 const FUNCTION_LINES = 60;
@@ -63,34 +64,6 @@ function documentedName(node, source) {
 }
 
 const isLoop = (node) => ts.isIterationStatement(node, false);
-const isLogical = (kind) => [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(kind);
-
-/** Cognitive complexity: one point per branch, loop or change of `&&` / `||`, one more for every level it is nested in. */
-function complexityOf(body) {
-  let points = 0;
-  const visit = (node, depth) => {
-    if (ts.isFunctionLike(node) && node.body) return;
-    if (ts.isIfStatement(node)) return visitIf(node, depth, false);
-    if (isLoop(node) || ts.isSwitchStatement(node) || ts.isCatchClause(node) || ts.isConditionalExpression(node)) {
-      points += 1 + depth;
-      ts.forEachChild(node, (child) => visit(child, depth + 1));
-      return;
-    }
-    if (ts.isBinaryExpression(node) && isLogical(node.operatorToken.kind) && node.parent.operatorToken?.kind !== node.operatorToken.kind) points += 1;
-    ts.forEachChild(node, (child) => visit(child, depth));
-  };
-  const visitIf = (node, depth, isElseIf) => {
-    points += isElseIf ? 1 : 1 + depth;
-    visit(node.expression, depth);
-    visit(node.thenStatement, depth + 1);
-    if (!node.elseStatement) return;
-    if (ts.isIfStatement(node.elseStatement)) return visitIf(node.elseStatement, depth, true);
-    points += 1;
-    visit(node.elseStatement, depth + 1);
-  };
-  ts.forEachChild(body, (child) => visit(child, 0));
-  return points;
-}
 
 /** A handler that reads at a glance: a name, or an arrow with one call in it. */
 function isShortHandler(attribute) {
@@ -161,7 +134,7 @@ function checkFile(file) {
     }
     if (ts.isFunctionLike(node) && node.body) {
       const name = node.name?.getText(source) ?? node.parent.name?.getText?.(source) ?? "(anonymous)";
-      const points = complexityOf(node.body);
+      const { points } = complexityOf(node.body);
       if (points > COMPLEXITY) report("complex", line, `${name}: ${points} points`);
       if (node.parameters.length > PARAMETERS) report("params", line, `${name}: ${node.parameters.length} parameters`);
     }

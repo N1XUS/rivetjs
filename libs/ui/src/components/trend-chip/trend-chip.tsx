@@ -8,6 +8,7 @@ import { trendChipVariants } from "../../../styles/src/components/trend-chip/ind
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import { rolledText } from "../../utils/rolled-text.ts";
+import { spanPart } from "../../utils/part.tsx";
 
 /** Which way a figure went, or that it stayed as it was. */
 type TrendDirection = "up" | "down" | "neutral";
@@ -94,18 +95,6 @@ interface TrendChipPartProps extends Omit<JSX.IntrinsicElements["span"], "class"
   class?: string;
 }
 
-/** Makes a plain part: a `span` with the class of its slot and your attributes. */
-const part =
-  (slot: "prefix" | "suffix" | "indicator", dataSlot: string) =>
-  (props: TrendChipPartProps): JSX.Element => {
-    const [local, rest] = splitLive(props, ["children", "class"]);
-    return (
-      <span class={composeSlotClassName(SLOTS[slot], local.class)} data-slot={dataSlot} {...rest}>
-        {local.children}
-      </span>
-    );
-  };
-
 /** Props of the number beside a prefix or suffix. */
 interface TrendChipValueProps extends TrendChipPartProps {
   /**
@@ -132,9 +121,9 @@ const TrendChipValue = (props: TrendChipValueProps): JSX.Element => {
 };
 
 /** Text before the value, such as a sign or a currency. */
-const TrendChipPrefix = part("prefix", "trend-chip-prefix");
+const TrendChipPrefix = spanPart(SLOTS.prefix, "trend-chip-prefix");
 /** Text after the value, such as "vs last week". */
-const TrendChipSuffix = part("suffix", "trend-chip-suffix");
+const TrendChipSuffix = spanPart(SLOTS.suffix, "trend-chip-suffix");
 /** An icon of yours in place of the arrow, which CSS hides while this one is there. */
 const TrendChipIndicator = (props: TrendChipPartProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);

@@ -11,6 +11,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { EnergyBehavior } from "./behavior.ts";
 import type { EnergyLabel } from "./labels.ts";
 import type { DayRange, HourMark } from "./range.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What is seen now, and what can be done. It changes with every picture while the time runs. */
 export interface EnergyFlowState {
@@ -59,11 +60,8 @@ export interface EnergyFlowContextValue {
 export const EnergyFlowContext = createContext<EnergyFlowContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useEnergy = (part: string): EnergyFlowContextValue => {
-  const context = useContext(EnergyFlowContext);
-  if (!context) throw new Error(`${part} outside EnergyFlow`);
-  return context;
-};
+export const useEnergy = (part: string): EnergyFlowContextValue =>
+  inside(useContext(EnergyFlowContext), part, "EnergyFlow");
 
 /** The moment that is seen and how to change it, for a component of yours inside. */
 export const useEnergyFlow = (): EnergyFlowState => useEnergy("useEnergyFlow").flow;

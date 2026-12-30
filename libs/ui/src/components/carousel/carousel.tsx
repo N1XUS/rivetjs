@@ -16,7 +16,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { CarouselVariants } from "../../../styles/src/components/carousel/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderClass, splitLive } from "../../utils/live.tsx";
 import { CarouselContext, join, slotsOf } from "./context.ts";
 import type { CarouselContextValue, CarouselOrientation, ClassValue } from "./context.ts";
 import { revealThumbnail } from "./reveal-thumbnail.ts";
@@ -58,9 +58,7 @@ export const CarouselRoot = (props: CarouselRootProps): JSX.Element => {
   };
   /** Our class and the one of the app. */
   const classOf = () => composeTwRenderProps(local.class as ClassValue<never>, slotsOf(context).base());
-  const cls = hasLiveProp(local, ["class", "size", "placement"])
-    ? (values: never) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class", "size", "placement"]), classOf);
   /** Shows the thumbnail of the new slide, then tells the app. */
   const select = (index: number) => {
     revealThumbnail(id, index);
@@ -105,6 +103,7 @@ export const CarouselContent = <T,>(props: CarouselContentProps<T>): JSX.Element
   /** Our class for the row and the one of the app. */
   const classOf = () => composeTwRenderProps(local.class as ClassValue<never>, slotsOf(context).content());
   const isLive = hasLiveProp(local, ["class", "viewportClass"]);
+  // Written out, not `liveClass`: a function in sight tells the build that the row follows the carousel.
   const cls = isLive ? (values: never) => renderClass(classOf(), values) : classOf();
   const viewportClass = isLive ? () => viewportClassOf() : viewportClassOf();
   return (
@@ -125,6 +124,7 @@ export const CarouselItem = (props: CarouselItemProps): JSX.Element => {
   const context = useContext(CarouselContext);
   /** Our class and the one of the app. */
   const classOf = () => composeTwRenderProps(local.class as ClassValue<never>, slotsOf(context).item());
+  // Written out, not `liveClass`: a function in sight tells the build that the slide follows the carousel.
   const cls = hasLiveProp(local, ["class"]) ? (values: never) => renderClass(classOf(), values) : classOf();
   return (
     <CarouselSlidePrimitive data-slot="carousel-item" {...rest} class={cls as never}>

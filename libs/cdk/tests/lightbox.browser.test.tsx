@@ -256,11 +256,41 @@ describe("Lightbox: swipe + pull (house motion)", () => {
       // The black between two pictures is 40 px: one of these points is always on a picture.
       const seen = [-60, 0, 60].some((x) => boxes.some((box) => box.left <= left + width / 2 + x && box.right >= left + width / 2 + x));
       if (!seen) empty++;
-      far = Math.max(far, Math.abs(Number(/translate3d\((-?[\d.]+)px/.exec(transform())?.[1] ?? 0)) / width);
       if (isLooking) requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
-    for (let i = 0; i < 12; i++) await drag(-140, 0, 2, 1);
+    // Both clocks are ours, or a busy machine swipes too slowly to leave anything behind: 4 ms from one event to the
+    // next, 20 from swipe to swipe.
+    let time = performance.now();
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => time);
+    const send = (type: string, x: number) => {
+      const event = new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        pointerType: "mouse",
+        buttons: type === "pointerup" ? 0 : 1,
+        clientX: x,
+        clientY: 200,
+      });
+      Object.defineProperty(event, "timeStamp", { value: (time += 4) });
+      q("[data-lightbox-slide][data-current]")!.dispatchEvent(event);
+    };
+    try {
+      for (let i = 0; i < 12; i++) {
+        const x = left + width / 2;
+        send("pointerdown", x);
+        for (const way of [70, 140]) send("pointermove", x - way);
+        // Where the track is can be read while a finger holds it.
+        far = Math.max(far, Math.abs(Number(/translate3d\((-?[\d.]+)px/.exec(transform())?.[1] ?? 0)) / width);
+        await new Promise(requestAnimationFrame);
+        send("pointerup", x - 140);
+        time += 4;
+        await flush();
+      }
+    } finally {
+      clock.mockRestore();
+    }
     await settled();
     isLooking = false;
     expect(far).toBeGreaterThan(2.6);

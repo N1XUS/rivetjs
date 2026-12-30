@@ -7,6 +7,7 @@ import { splitLive } from "../../utils/live.tsx";
 import { avatarVariants } from "../../../styles/src/components/avatar/index.ts";
 import { AvatarFallback, AvatarImage, AvatarRoot } from "../avatar/avatar.tsx";
 import type { AvatarRootProps } from "../avatar/avatar.tsx";
+import { divPart } from "../../utils/part.tsx";
 
 const SLOTS = chatMessageVariants();
 
@@ -158,24 +159,12 @@ const ChatMessageAvatar = (props: ChatMessageAvatarProps): JSX.Element => {
   );
 };
 
-/** Makes a part that is only a `div` with a class of ours. */
-const part =
-  (slot: "body" | "bubble" | "content" | "actions", dataSlot: string) =>
-  (props: DivProps): JSX.Element => {
-    const [local, rest] = splitLive(props, ["children", "class"]);
-    return (
-      <div class={composeSlotClassName(SLOTS[slot], local.class)} data-slot={dataSlot} {...rest}>
-        {local.children}
-      </div>
-    );
-  };
-
 /** The column beside the picture: the text, tools, sources and actions of an answer. */
-const ChatMessageBody = part("body", "chat-message-body");
+const ChatMessageBody = divPart(SLOTS.body, "chat-message-body");
 /** The bubble around the message of a person. */
-const ChatMessageBubble = part("bubble", "chat-message-bubble");
+const ChatMessageBubble = divPart(SLOTS.bubble, "chat-message-bubble");
 /** The text of the message. `ChatMessageActions.Copy` selects it when the browser refuses the clipboard. */
-const ChatMessageContent = part("content", "chat-message-content");
+const ChatMessageContent = divPart(SLOTS.content, "chat-message-content");
 /** Props of the message that is answered, shown above the answer. */
 interface ChatMessageQuoteProps extends Omit<JSX.IntrinsicElements["blockquote"], "class" | "children"> {
   /** Added to our classes, and wins over them. */
@@ -210,7 +199,7 @@ const ChatMessageQuote = (props: ChatMessageQuoteProps): JSX.Element => {
   );
 };
 /** The row for buttons under the message, usually `ChatMessageActions`. */
-const ChatMessageActionsRow = part("actions", "chat-message-actions-row");
+const ChatMessageActionsRow = divPart(SLOTS.actions, "chat-message-actions-row");
 /**
  * A small quiet line for a time, a model or a status. In a grouped conversation only the last message of a
  * group shows it.

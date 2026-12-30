@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 
 import type { SubagentsLabels } from "./labels.ts";
 import type { Subagent, SubagentStatus } from "./status.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What a component of yours inside `Subagents` can read. All of it is live. */
 export interface SubagentsState {
@@ -30,11 +31,8 @@ export interface SubagentsContextValue extends SubagentsState {
 export const SubagentsContext = createContext<SubagentsContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useSubagentsContext = (part: string): SubagentsContextValue => {
-  const context = useContext(SubagentsContext);
-  if (!context) throw new Error(`${part} outside Subagents`);
-  return context;
-};
+export const useSubagentsContext = (part: string): SubagentsContextValue =>
+  inside(useContext(SubagentsContext), part, "Subagents");
 
 /** State of the helpers, for your own parts inside a `Subagents`. */
 export const useSubagents = (): SubagentsState => useSubagentsContext("useSubagents()");

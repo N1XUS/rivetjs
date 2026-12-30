@@ -7,7 +7,7 @@ import { useContext } from "@rivetjs/reactivity";
 import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { Button } from "../button/index.ts";
 import type { ButtonRootProps } from "../button/index.ts";
 import { CloseButton } from "../close-button/index.ts";
@@ -86,7 +86,7 @@ export const ToastCloseButton = (props: ToastCloseButtonProps): JSX.Element => {
   const slots = () => slotsOf(context);
   /** Our class and the one of the app, which may depend on the state of the button. */
   const classOf = () => composeTwRenderProps(local.class as never, slots()?.close()) as ButtonClass;
-  const cls = hasLiveProp(local, ["class"]) ? (values: never) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
   return <CloseButton {...rest} class={cls as never} data-slot="toast-close" slot="close" />;
 };
 
@@ -101,7 +101,7 @@ export const ToastActionButton = (props: ToastActionButtonProps): JSX.Element =>
   const slots = () => slotsOf(context);
   /** Our class and the one of the app, which may depend on the state of the button. */
   const classOf = () => composeTwRenderProps(local.class as never, slots()?.action()) as ButtonClass;
-  const cls = hasLiveProp(local, ["class"]) ? (values: never) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
   return (
     <Button {...rest} class={cls as never} data-slot="toast-action-button">
       {local.children}

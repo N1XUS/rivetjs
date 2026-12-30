@@ -1,4 +1,5 @@
 import { createContext, useContext } from "@rivetjs/reactivity";
+import { inside } from "../../utils/inside.ts";
 
 /** The selection and the size of the grid, with the ways to change them. `useSelectGrid()` returns it. */
 export interface SelectGridState {
@@ -47,10 +48,7 @@ export const SelectGridContext = createContext<SelectGridContextValue | undefine
 /** Connects an item with its check mark. */
 export const SelectGridItemContext = createContext<SelectGridItemState | undefined>(undefined);
 /** What the grid shares, for one of its parts. Outside of a grid it throws and names the part. */
-export const useGrid = (part: string): SelectGridContextValue => {
-  const context = useContext(SelectGridContext);
-  if (!context) throw new Error(`${part} outside SelectGrid`);
-  return context;
-};
+export const useGrid = (part: string): SelectGridContextValue =>
+  inside(useContext(SelectGridContext), part, "SelectGrid");
 /** The selection and the number of columns, for your own parts inside a `SelectGrid`. */
 export const useSelectGrid = (): SelectGridState => useGrid("useSelectGrid()").state;

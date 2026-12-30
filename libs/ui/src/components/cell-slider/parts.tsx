@@ -24,7 +24,7 @@ import { useContext } from "@rivetjs/reactivity";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { StatusLine } from "../../utils/status-line.tsx";
 import { CellSliderContext, levelsOf, slotsOf } from "./context.ts";
 import { CellSliderGrab } from "./grab.tsx";
@@ -94,10 +94,10 @@ const CellSliderOutput = (props: CellSliderOutputProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: SliderRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context).output());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"])
-      ? (values: SliderRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<SliderRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]),
+    classOf,
+  );
   /** What the app wrote, else words that move, else plain text. */
   const contentOf = (): unknown => {
     if (local.children !== undefined) return local.children;
@@ -139,10 +139,10 @@ const CellSliderTrack = (props: CellSliderTrackProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: SliderTrackRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context).track());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"])
-      ? (values: SliderTrackRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<SliderTrackRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]),
+    classOf,
+  );
   if (cell && state)
     return (
       <SliderTrackPrimitive
@@ -189,10 +189,10 @@ const CellSliderFill = (props: CellSliderFillProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: SliderFillRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context).fill());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"])
-      ? (values: SliderFillRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<SliderFillRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]),
+    classOf,
+  );
   return <SliderFillPrimitive data-slot="cell-slider-fill" {...(rest as object)} class={cls as never} />;
 };
 
@@ -206,10 +206,10 @@ const CellSliderThumb = (props: CellSliderThumbProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: SliderThumbRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context).thumb());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"])
-      ? (values: SliderThumbRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<SliderThumbRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]),
+    classOf,
+  );
   return <SliderThumbPrimitive data-slot="cell-slider-thumb" {...(rest as object)} class={cls as never} />;
 };
 

@@ -6,6 +6,7 @@ import type { FirstPicture } from "./first-picture.ts";
 import type { CashflowMonth } from "./month.ts";
 import type { CashflowItem, CashflowLinePlan } from "./root-props.ts";
 import type { CashflowWords } from "./words.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useCashflowLine()` gives a component of yours inside. Everything follows a bill in the hand, day by day. */
 export interface CashflowLineState {
@@ -56,11 +57,8 @@ export interface CashflowContextValue {
 export const CashflowContext = createContext<CashflowContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useCashflow = (part: string): CashflowContextValue => {
-  const context = useContext(CashflowContext);
-  if (!context) throw new Error(`${part} outside CashflowLine`);
-  return context;
-};
+export const useCashflow = (part: string): CashflowContextValue =>
+  inside(useContext(CashflowContext), part, "CashflowLine");
 
 /** How the month comes out, for a component of yours inside. */
 export const useCashflowLine = (): CashflowLineState => useCashflow("useCashflowLine").state;

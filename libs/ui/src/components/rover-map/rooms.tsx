@@ -12,6 +12,7 @@ import { HOME_MAP, homeMapStyle } from "../home-plan/home-map.tsx";
 import { useRover } from "./context.ts";
 import { partOf } from "./plan-parts.ts";
 import type { RoverMapPart } from "./plan-parts.ts";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = roverMapVariants();
 
@@ -50,11 +51,7 @@ export interface RoverMapRoomState {
 const RoomContext = createContext<RoverMapRoomState | null>(null);
 
 /** Gives a piece the room it stands on, and names the piece when there is none. */
-const useRoom = (part: string): RoverMapRoomState => {
-  const room = useContext(RoomContext);
-  if (!room) throw new Error(`${part} outside RoverMap.Room`);
-  return room;
-};
+const useRoom = (part: string): RoverMapRoomState => inside(useContext(RoomContext), part, "RoverMap.Room");
 
 /** Props of `RoverMap.Room`, the button of one room. */
 export interface RoverMapRoomProps extends ElementProps<"button"> {

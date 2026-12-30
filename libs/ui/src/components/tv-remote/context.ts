@@ -4,6 +4,7 @@ import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { Words } from "./labels.ts";
 import type { Screens } from "./screens.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** The remote now, and what its keys do. While the television is off only `togglePower` does something. */
 export interface TvRemoteState {
@@ -80,11 +81,8 @@ export interface TvRemoteContextValue {
 export const TvRemoteContext = createContext<TvRemoteContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useRemote = (part: string): TvRemoteContextValue => {
-  const context = useContext(TvRemoteContext);
-  if (!context) throw new Error(`${part} outside TvRemote`);
-  return context;
-};
+export const useRemote = (part: string): TvRemoteContextValue =>
+  inside(useContext(TvRemoteContext), part, "TvRemote");
 
 /** The remote and what its keys do, for a component of yours inside. */
 export const useTvRemote = (): TvRemoteState => useRemote("useTvRemote").remote;

@@ -6,6 +6,7 @@ import { composeSlotClassName } from "../../utils/compose.tsx";
 import { styleOf } from "../../utils/given-style.ts";
 import { splitLive } from "../../utils/live.tsx";
 import { DEV } from "#dev";
+import { divPart } from "../../utils/part.tsx";
 
 const SLOTS = itemCardGroupVariants();
 
@@ -73,14 +74,7 @@ type ParagraphProps = Omit<JSX.IntrinsicElements["p"], "class"> & {
 };
 
 /** The block above the cards, which holds title and description. */
-const ItemCardGroupHeader = (props: DivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  return (
-    <div class={composeSlotClassName(SLOTS.header, local.class)} data-slot="item-card-group-header" {...rest}>
-      {local.children}
-    </div>
-  );
-};
+const ItemCardGroupHeader = divPart(SLOTS.header, "item-card-group-header");
 
 /** The title of the group. Give it an `id` and point `aria-labelledby` of the group to it. */
 const ItemCardGroupTitle = (props: HeadingProps): JSX.Element => {

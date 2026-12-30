@@ -13,7 +13,7 @@ import { hoverCardVariants } from "../../../styles/src/components/hover-card/ind
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { portalTheme } from "../../utils/portal-theme.ts";
 
 const SLOTS = hoverCardVariants();
@@ -111,9 +111,7 @@ const HoverCardContent = (props: HoverCardContentProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, SLOTS.content()) as
       string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   const motion = local.isAnimated === false ? undefined : attachPanelMotion;
   return (
     <PopoverPrimitive

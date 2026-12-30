@@ -14,14 +14,15 @@ import type { CalendarVariants } from "../../../styles/src/components/calendar/i
 import { cx } from "../../../styles/src/utils/tv.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { dateProps } from "../../utils/date-value.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { expansionOf, viewsOf } from "../calendar-view/use-views.ts";
 import type { CalendarExpandProps } from "../calendar-view/use-views.ts";
 import { YearPickerContext } from "../calendar-year-picker/year-picker-context.ts";
 import { createYearPicker } from "../calendar-year-picker/year-picker-state.ts";
 import { moveMonths } from "./calendar-motion.ts";
-import { CalendarContext, calendarSlots } from "./context.ts";
-import type { CalendarContextValue } from "./context.ts";
+import { calendarSlots } from "./context.ts";
+import { SharedCalendarContext } from "./shared-context.ts";
+import type { SharedCalendar } from "./shared-context.ts";
 import { boundsOf, DATE_KEYS, motionOptions } from "./shared-root.ts";
 import type { SharedRootProps } from "./shared-root.ts";
 
@@ -84,9 +85,9 @@ export function CalendarRoot<T extends DateValue = DateValue, M extends Calendar
     isAnimated,
   });
   const days = visibleDuration?.days;
-  const context: CalendarContextValue = {
+  const context: SharedCalendar = {
     dayView: days == null ? undefined : { days, firstDayOfWeek },
-    inCalendar: true,
+    slots: calendarSlots,
   };
   const motion = moveMonths(motionOptions(local, isAnimated, "[data-slot=calendar-heading]"));
   /** Our classes and the one of the app, which may depend on the state of the calendar. */
@@ -99,9 +100,7 @@ export function CalendarRoot<T extends DateValue = DateValue, M extends Calendar
         days != null && "calendar--day-view",
       ),
     );
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: CalendarRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<CalendarRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The calendar, in a function: JSX makes its elements at once, and the parts need both providers around them. */
   const content = () => (
     <CalendarPrimitive
@@ -125,7 +124,7 @@ export function CalendarRoot<T extends DateValue = DateValue, M extends Calendar
   );
   return (
     <Provider token={YearPickerContext} value={yearPicker}>
-      <Provider token={CalendarContext} value={context}>
+      <Provider token={SharedCalendarContext} value={context}>
         {content()}
       </Provider>
     </Provider>

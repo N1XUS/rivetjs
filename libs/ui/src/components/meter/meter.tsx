@@ -1,30 +1,15 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/meter/meter.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
 import type { MeterProps as MeterPrimitiveProps, MeterRenderProps } from "@rivetjs/cdk/meter";
 import { Meter as MeterPrimitive, progressMotion } from "@rivetjs/cdk/meter";
-import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
-import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
-import { isSlot } from "@rivetjs/runtime/slot";
+import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { MeterVariants } from "../../../styles/src/components/meter/index.ts";
 import { meterVariants } from "../../../styles/src/components/meter/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import type { DOMRenderProps } from "../../utils/dom.tsx";
-import { dom } from "../../utils/dom.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
-
-/** What the meter shares with its parts. Empty for parts that stand outside of a `Meter`. */
-interface MeterContext {
-  /** The color of the bar, as the meter says. */
-  color?: MeterVariants["color"];
-  /** How thick the bar is, as the meter says. */
-  size?: MeterVariants["size"];
-  /** The value as a share in percent and as a text, both as functions. Set inside of a `Meter`. */
-  state?: MeterRenderProps;
-}
-
-/** Connects the meter with the parts inside. */
-const MeterContext = createContext<MeterContext>({});
+import { composeTwRenderProps } from "../../utils/compose.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
+import type { AsElement, BarFillProps, BarOutputProps, BarTrackProps } from "../../utils/value-bar.tsx";
+import { BarContext, barFill, barOutput, barTrack } from "../../utils/value-bar.tsx";
 
 /** The functions that give the class of each part. */
 type MeterSlots = ReturnType<typeof meterVariants>;
@@ -33,13 +18,6 @@ const SLOTS: Record<string, MeterSlots> = {};
 /** The classes of all parts for one look, made once. */
 const slotsFor = (color: MeterVariants["color"], size: MeterVariants["size"]): MeterSlots =>
   (SLOTS[`${color}|${size}`] ??= meterVariants({ color, size }));
-
-/**
- * The classes for a part, `undefined` outside of a `Meter`. Read in the class of the part, so that a new look
- * reaches it.
- */
-const slotsOf = (context: MeterContext): MeterSlots | undefined =>
-  context.state === undefined ? undefined : slotsFor(context.color, context.size);
 
 /** Props of the meter, with the value and the range that it stands in. */
 interface MeterRootProps extends Omit<MeterPrimitiveProps, "motion">, MeterVariants {
@@ -73,9 +51,7 @@ const MeterRoot = (props: MeterRootProps): JSX.Element => {
   /** Our class and the one of the app, which may depend on the value. */
   const classOf = (): string | ((values: never) => string) =>
     composeTwRenderProps(local.class, slotsFor(local.color, local.size).base());
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: unknown) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass(hasLiveProp(local, STYLE_PROPS), classOf);
 
   return (
     <MeterPrimitive
@@ -99,12 +75,12 @@ const MeterRoot = (props: MeterRootProps): JSX.Element => {
             return local.size;
           },
           state: values,
+          /** The classes of the parts for the look of now. */
+          slots: () => slotsFor(local.color, local.size),
         };
         return (
-          <Provider token={MeterContext} value={context}>
-            {typeof local.children === "function" && !isSlot(local.children)
-              ? (local.children as (v: MeterRenderProps) => Content)(values)
-              : (local.children as Content)}
+          <Provider token={BarContext} value={context}>
+            {renderChildren(local.children, values)}
           </Provider>
         );
       }}
@@ -113,101 +89,33 @@ const MeterRoot = (props: MeterRootProps): JSX.Element => {
 };
 
 /** Props of the number above the bar. */
-interface MeterOutputProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
-  E,
-  undefined
-> {
-  /** A text of yours in place of the number, such as "3 of 5 GB". @default the value, such as "60%" */
-  children?: Content;
-  /** Added to our classes, and wins over them. */
-  class?: string;
-}
+interface MeterOutputProps<E extends keyof JSX.IntrinsicElements = "span"> extends BarOutputProps<E> {}
 
 /** Props of the number that is drawn as a `span`, the default. */
-type MeterOutputSpanProps = MeterOutputProps & Omit<JSX.IntrinsicElements["span"], keyof MeterOutputProps>;
+type MeterOutputSpanProps = AsElement<MeterOutputProps, "span">;
 
 /** The value in figures, above the end of the bar. Leave it out when the bar alone says enough. */
-const MeterOutput = <E extends keyof JSX.IntrinsicElements = "span">(
-  props: MeterOutputProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as MeterOutputSpanProps, ["children", "class"]);
-  const context = useContext(MeterContext);
-
-  return (
-    <dom.span
-      class={composeSlotClassName(slotsOf(context)?.output, local.class)}
-      data-slot="meter-output"
-      {...rest}
-    >
-      {local.children ?? context.state?.valueText()}
-    </dom.span>
-  );
-};
+const MeterOutput = barOutput("meter-output");
 
 /** Props of the ground that the bar lies on. */
-interface MeterTrackProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
-  E,
-  undefined
-> {
-  /** The `Meter.Fill`, which is the bar itself. */
-  children?: Content;
-  /** Added to our classes, and wins over them. */
-  class?: string;
-}
+interface MeterTrackProps<E extends keyof JSX.IntrinsicElements = "div"> extends BarTrackProps<E> {}
 
 /** Props of the ground that is drawn as a `div`, the default. */
-type MeterTrackDivProps = MeterTrackProps & Omit<JSX.IntrinsicElements["div"], keyof MeterTrackProps>;
+type MeterTrackDivProps = AsElement<MeterTrackProps, "div">;
 
 /** The ground of the bar over the whole width, which stands for the largest value. */
-const MeterTrack = <E extends keyof JSX.IntrinsicElements = "div">(
-  props: MeterTrackProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as MeterTrackDivProps, ["class"]);
-  const context = useContext(MeterContext);
-
-  return (
-    <dom.div
-      class={composeSlotClassName(slotsOf(context)?.track, local.class)}
-      data-slot="meter-track"
-      {...rest}
-    />
-  );
-};
+const MeterTrack = barTrack("meter-track");
 
 /** Props of the colored bar. */
-interface MeterFillProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<E, undefined> {
-  /** Content inside of the bar, which grows and shrinks with it. */
-  children?: Content;
-  /** Added to our classes, and wins over them. */
-  class?: string;
-  /** Styles of yours for the bar. How far it reaches is set by the value. */
-  style?: JSX.IntrinsicElements["div"]["style"];
-}
+interface MeterFillProps<E extends keyof JSX.IntrinsicElements = "div"> extends BarFillProps<E> {}
 
 /** Props of the colored bar that is drawn as a `div`, the default. */
-type MeterFillDivProps = MeterFillProps & Omit<JSX.IntrinsicElements["div"], keyof MeterFillProps>;
+type MeterFillDivProps = AsElement<MeterFillProps, "div">;
 
 /** The colored bar, which reaches as far as the value. */
-const MeterFill = <E extends keyof JSX.IntrinsicElements = "div">(
-  props: MeterFillProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as MeterFillDivProps, ["class", "style"]);
-  const context = useContext(MeterContext);
+const MeterFill = barFill("meter-fill", "--meter-value");
 
-  return (
-    <dom.div
-      class={composeSlotClassName(slotsOf(context)?.fill, local.class)}
-      data-slot="meter-fill"
-      style={{
-        ...local.style,
-        "--meter-value": context.state?.percentage() ?? 0,
-      }}
-      {...rest}
-    />
-  );
-};
-
-export { MeterRoot, MeterOutput, MeterTrack, MeterFill, MeterContext };
+export { MeterRoot, MeterOutput, MeterTrack, MeterFill, BarContext as MeterContext };
 
 export type {
   MeterRootProps,

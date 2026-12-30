@@ -13,6 +13,7 @@ import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.
 import { splitLive } from "../../utils/live.tsx";
 import { ButtonRoot } from "../button/button.tsx";
 import type { ButtonRootProps } from "../button/button.tsx";
+import { spanPart } from "../../utils/part.tsx";
 
 const SLOTS = dropZoneVariants();
 
@@ -92,18 +93,7 @@ const DropZoneLabel = (props: SpanProps): JSX.Element => {
 };
 
 /** The smaller text in the area, for the kinds and sizes of files you take. */
-const DropZoneDescription = (props: SpanProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <span
-      class={composeSlotClassName(SLOTS.description, local.class)}
-      data-slot="drop-zone-description"
-      {...rest}
-    >
-      {local.children}
-    </span>
-  );
-};
+const DropZoneDescription = spanPart(SLOTS.description, "drop-zone-description");
 
 /** Props of the hidden input that opens the file picker. */
 interface DropZoneInputProps {

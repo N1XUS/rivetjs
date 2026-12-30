@@ -19,7 +19,7 @@ import { radioVariants } from "../../../styles/src/components/radio/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { DEV } from "#dev";
 
@@ -66,7 +66,7 @@ const RadioRoot = (props: RadioRootProps): JSX.Element => {
   /** The class of the radio, ours and the app's together. */
   const classOf = (): string | ((values: RadioFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor().base());
-  const cls = live ? (values: RadioFieldRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass<RadioFieldRenderProps>(live, classOf);
 
   return (
     <RadioFieldPrimitive
@@ -108,9 +108,7 @@ const RadioContent = (props: RadioContentProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: RadioButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.content());
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: RadioButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<RadioButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <RadioButtonPrimitive data-slot="radio-content" {...(rest as object)} class={cls as never}>

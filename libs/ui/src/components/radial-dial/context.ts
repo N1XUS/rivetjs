@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { DialScale } from "./dial-scale.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** The dial now, and what can be done with it. */
 export interface RadialDialState {
@@ -34,11 +35,8 @@ export interface RadialDialContextValue {
 export const RadialDialContext = createContext<RadialDialContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useDial = (part: string): RadialDialContextValue => {
-  const context = useContext(RadialDialContext);
-  if (!context) throw new Error(`${part} outside RadialDial`);
-  return context;
-};
+export const useDial = (part: string): RadialDialContextValue =>
+  inside(useContext(RadialDialContext), part, "RadialDial");
 
 /** The dial and what can be done with it, for a component of yours inside. */
 export const useRadialDial = (): RadialDialState => useDial("useRadialDial").dial;

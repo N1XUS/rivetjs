@@ -4,6 +4,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { CurrencySwapLabels } from "./labels.ts";
 import type { CurrencyHoldControls, RateHold } from "./rate-hold.ts";
 import type { SwapState } from "./swap-state.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What a side is right now: the one that is paid, or the one that is received. */
 export type Role = "pay" | "get";
@@ -61,11 +62,8 @@ export interface CurrencySwapContextValue {
 export const CurrencySwapContext = createContext<CurrencySwapContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useSwap = (part: string): CurrencySwapContextValue => {
-  const context = useContext(CurrencySwapContext);
-  if (!context) throw new Error(`${part} outside CurrencySwap`);
-  return context;
-};
+export const useSwap = (part: string): CurrencySwapContextValue =>
+  inside(useContext(CurrencySwapContext), part, "CurrencySwap");
 
 /** The value, the rate, how long it is held, and the ways to change them, for a component of yours inside. */
 export const useCurrencySwap = (): CurrencySwapState => useSwap("useCurrencySwap").swap;

@@ -9,7 +9,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { CloseButton } from "../close-button/index.ts";
 import type { CloseButtonRootProps } from "../close-button/index.ts";
 import { AlertDialogContext, slotsOf, variantSlots } from "./context.ts";
@@ -165,7 +165,7 @@ export const AlertDialogCloseTrigger = (props: AlertDialogCloseTriggerProps): JS
   /** Our class and the one of the app, which may depend on the state of the button. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, closeTriggerClass(context)) as string | ((v: never) => string);
-  const cls = hasLiveProp(local, ["class"]) ? (values: never) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
 
   return <CloseButton class={cls as never} data-slot="alert-dialog-close-trigger" slot="close" {...rest} />;
 };

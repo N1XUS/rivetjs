@@ -6,7 +6,7 @@ import { clientEffect, ref as createRef } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { NumberStepperContext, slotsOf } from "./context.ts";
 import { keepFocus } from "./keep-focus.ts";
 import { isLast, isLowest } from "./lowest.ts";
@@ -28,7 +28,7 @@ export const NumberStepperGroup = (props: NumberStepperGroupProps): JSX.Element 
     composeTwRenderProps(local.class as never, slotsOf(context).group()) as
       string | ((values: GroupRenderProps) => string);
   const isLive = hasLiveProp(local, ["class"]) || hasLiveProp(context, ["size"]);
-  const cls = isLive ? (values: GroupRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass<GroupRenderProps>(isLive, classOf);
   if (isCollapsible)
     clientEffect(
       () => {

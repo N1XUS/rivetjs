@@ -8,6 +8,7 @@ import type { ChatListViewVariants } from "../../../styles/src/components/chat-l
 import { chatListViewVariants } from "../../../styles/src/components/chat-list-view/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { divPart, spanPart } from "../../utils/part.tsx";
 
 const SLOTS = chatListViewVariants();
 
@@ -110,42 +111,19 @@ const ChatListViewItem = (props: ChatListViewItemProps): JSX.Element => {
   );
 };
 
-/** Makes a part that is only a `span` with a class of ours. */
-const part =
-  (slot: "icon" | "itemContent" | "title" | "preview" | "meta" | "section", dataSlot: string) =>
-  (props: DivProps): JSX.Element => {
-    const [local, rest] = splitLive(props, ["children", "class"]);
-    return (
-      <span class={composeSlotClassName(SLOTS[slot], local.class)} data-slot={dataSlot} {...(rest as {})}>
-        {local.children}
-      </span>
-    );
-  };
-
 /** The place at the start, for an icon or a face. */
-const ChatListViewIcon = part("icon", "chat-list-view-icon");
+const ChatListViewIcon = spanPart(SLOTS.icon, "chat-list-view-icon");
 /** The column in the middle, for title and preview. */
-const ChatListViewItemContent = part("itemContent", "chat-list-view-item-content");
+const ChatListViewItemContent = spanPart(SLOTS.itemContent, "chat-list-view-item-content");
 /** The name of the conversation, the first line of the row. */
-const ChatListViewTitle = part("title", "chat-list-view-title");
+const ChatListViewTitle = spanPart(SLOTS.title, "chat-list-view-title");
 /** The quieter line under the title, as a rule the last message. */
-const ChatListViewPreview = part("preview", "chat-list-view-preview");
+const ChatListViewPreview = spanPart(SLOTS.preview, "chat-list-view-preview");
 /** The place at the end, for a time or a number of new messages. */
-const ChatListViewMeta = part("meta", "chat-list-view-meta");
+const ChatListViewMeta = spanPart(SLOTS.meta, "chat-list-view-meta");
 
 /** The heading above conversations that belong together, such as "Today" or "Last week". */
-const ChatListViewSection = (props: DivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  return (
-    <div
-      class={composeSlotClassName(SLOTS.section, local.class)}
-      data-slot="chat-list-view-section"
-      {...rest}
-    >
-      {local.children}
-    </div>
-  );
-};
+const ChatListViewSection = divPart(SLOTS.section, "chat-list-view-section");
 
 export {
   ChatListViewRoot,

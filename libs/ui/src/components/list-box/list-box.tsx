@@ -11,7 +11,7 @@ import type { ListBoxVariants } from "../../../styles/src/components/list-box/in
 import { listboxVariants } from "../../../styles/src/components/list-box/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { moveRows } from "../../utils/list-motion.ts";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ListMotionContext } from "../../utils/motion-context.ts";
 
 /** Props of the list of options. */
@@ -69,9 +69,7 @@ function ListBoxRoot<T extends object = object>(props: ListBoxRootProps<T>): JSX
   const classOf = () =>
     composeTwRenderProps(local.class as never, listboxVariants({ variant: local.variant })) as
       string | ((v: ListBoxRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (values: ListBoxRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ListBoxRenderProps>(hasLiveProp(local, ["class", "variant"]), classOf);
 
   const field = useContext(ListMotionContext);
   /** Whether options move, by the prop or by the field around the list. */

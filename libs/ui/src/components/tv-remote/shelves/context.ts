@@ -1,5 +1,6 @@
 import type { TvPlace } from "@rivetjs/cdk/tv-remote";
 import { createContext, useContext } from "@rivetjs/reactivity";
+import { inside } from "../../../utils/inside.ts";
 
 /** One picture, such as a film. Add what else you need: every function gets your own type. */
 export interface TvShelfItem {
@@ -63,8 +64,5 @@ export const ShelvesContext = createContext<ShelvesContextValue | null>(null);
 export const ShelfContext = createContext<(() => number) | null>(null);
 
 /** Gives a part what the shelves share, and names the part when there are none. */
-export const useShelves = (part: string): ShelvesContextValue => {
-  const context = useContext(ShelvesContext);
-  if (!context) throw new Error(`${part} outside TvRemote.Shelves`);
-  return context;
-};
+export const useShelves = (part: string): ShelvesContextValue =>
+  inside(useContext(ShelvesContext), part, "TvRemote.Shelves");

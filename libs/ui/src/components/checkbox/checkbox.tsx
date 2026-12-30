@@ -24,7 +24,7 @@ import { checkboxVariants } from "../../../styles/src/components/checkbox/index.
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { CheckboxGroupContext } from "../checkbox-group/context.ts";
 import { nativeProps } from "../../utils/native.ts";
@@ -174,7 +174,7 @@ const CheckboxRoot = (props: CheckboxRootProps): JSX.Element => {
   /** The class of the checkbox, ours and the app's together. */
   const classOf = (): string | ((values: CheckboxFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(variantOf()).base());
-  const cls = live ? (values: CheckboxFieldRenderProps) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass<CheckboxFieldRenderProps>(live, classOf);
 
   return (
     <CheckboxFieldPrimitive
@@ -246,10 +246,10 @@ const CheckboxContent = (props: CheckboxContentProps): JSX.Element => {
   /** The class of this part, ours and the app's together. */
   const classOf = (): string | ((values: CheckboxButtonRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.content());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"])
-      ? (values: CheckboxButtonRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<CheckboxButtonRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["variant"]),
+    classOf,
+  );
 
   return (
     <CheckboxButtonPrimitive data-slot="checkbox-content" {...(rest as object)} class={cls as never}>

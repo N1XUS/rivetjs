@@ -9,6 +9,7 @@ import { renderChildren, splitLive } from "../../utils/live.tsx";
 import type { ElementProps, PartChildren, PartProps } from "../../utils/part-props.ts";
 import { useTracker } from "./context.ts";
 import { indexes } from "./indexes.ts";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = orderTrackerVariants();
 
@@ -64,11 +65,8 @@ export interface OrderNoteState {
 const NoteContext = createContext<(() => OrderNoteView) | null>(null);
 
 /** Gives a part the note it stands in, and names the part when there is none. */
-const useNote = (part: string): (() => OrderNoteView) => {
-  const note = useContext(NoteContext);
-  if (!note) throw new Error(`${part} outside OrderTracker.Note`);
-  return note;
-};
+const useNote = (part: string): (() => OrderNoteView) =>
+  inside(useContext(NoteContext), part, "OrderTracker.Note");
 
 /** The props of one row with a note. */
 export interface OrderTrackerNoteProps extends ElementProps<"li"> {

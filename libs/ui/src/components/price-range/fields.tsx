@@ -13,6 +13,7 @@ import { useRange } from "./context.ts";
 import type { PriceRangeEnd } from "./context.ts";
 import { fieldFormat, fieldRoom, isSymbolFirst } from "./field-format.ts";
 import type { DivProps, SpanProps } from "./props.ts";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = priceRangeVariants();
 
@@ -126,8 +127,7 @@ export interface PriceRangeInputProps extends Omit<
 export const PriceRangeInput = (props: PriceRangeInputProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class", "disabled", "ref"]);
   const context = useRange("PriceRange.Input");
-  const end = useContext(EndContext);
-  if (!end) throw new Error("PriceRange.Input outside PriceRange.Field");
+  const end = inside(useContext(EndContext), "PriceRange.Input", "PriceRange.Field");
   const { isDisabled, label, money, range, scale } = context;
   const first = untrack(() => {
     const price = endsOf(range.value(), scale())[end === "from" ? 0 : 1];

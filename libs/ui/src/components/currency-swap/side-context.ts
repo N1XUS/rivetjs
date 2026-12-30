@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { Role } from "./context.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What the function child of `CurrencySwap.Side` gets. A side keeps its currency and changes its role. */
 export interface CurrencySideState {
@@ -32,11 +33,8 @@ export interface SideContextValue {
 export const SideContext = createContext<SideContextValue | null>(null);
 
 /** Gives a piece its side, and names the piece when it stands outside of one. */
-export const useSide = (part: string): SideContextValue => {
-  const side = useContext(SideContext);
-  if (!side) throw new Error(`${part} outside CurrencySwap.Side`);
-  return side;
-};
+export const useSide = (part: string): SideContextValue =>
+  inside(useContext(SideContext), part, "CurrencySwap.Side");
 
 /** Changes the picture of the app on a coin, by the element of its side. */
 export const faces = /* @__PURE__ */ new WeakMap<Element, (currency: string) => void>();

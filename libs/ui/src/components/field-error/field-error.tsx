@@ -7,7 +7,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { FieldErrorVariants } from "../../../styles/src/components/field-error/index.ts";
 import { fieldErrorVariants } from "../../../styles/src/components/field-error/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
 
 /** Props of the message under a field: its words, or a function that gets what the check found. */
@@ -30,7 +30,7 @@ const FieldErrorRoot = (props: FieldErrorRootProps): JSX.Element => {
   /** The class of the message, ours and the app's together. */
   const classOf = (): string | ((values: never) => string) =>
     composeTwRenderProps(local.class, fieldErrorVariants());
-  const cls = hasLiveProp(local, ["class"]) ? (values: unknown) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <FieldErrorPrimitive

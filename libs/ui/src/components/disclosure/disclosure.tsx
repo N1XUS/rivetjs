@@ -25,7 +25,7 @@ import { disclosureVariants } from "../../../styles/src/components/disclosure/in
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** What the disclosure tells its parts. Empty for parts that stand outside of a `Disclosure`. */
 type DisclosureContext = {
@@ -58,9 +58,7 @@ const DisclosureRoot = (props: DisclosureRootProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(ROOT_CONTEXT)!.base()) as
       string | ((v: DisclosureRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: DisclosureRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DisclosureRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The section itself, made inside of the provider so that its parts find the context. */
   const content = () => (
     <DisclosurePrimitive data-slot="disclosure" {...rest} class={cls as never}>
@@ -108,9 +106,7 @@ const DisclosureTrigger = (props: DisclosureTriggerProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
       string | ((v: ButtonRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <Button class={cls as never} data-slot="disclosure-trigger" slot="trigger" {...rest}>
@@ -131,9 +127,7 @@ const DisclosureContent = (props: DisclosureContentProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.content()) as
       string | ((v: DisclosurePanelRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: DisclosurePanelRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DisclosurePanelRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <DisclosurePanel

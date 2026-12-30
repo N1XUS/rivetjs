@@ -10,6 +10,7 @@ import type { Drawn } from "../context.ts";
 import { SLOTS } from "../slots.ts";
 import { ShelfContext, useShelves } from "./context.ts";
 import type { TvRemoteItemState, TvShelf, TvShelfItem } from "./context.ts";
+import { inside } from "../../../utils/inside.ts";
 
 /** Props of `TvRemote.Rows`, which has no element of its own. */
 export interface TvRemoteRowsProps<T extends TvShelfItem = TvShelfItem> {
@@ -83,8 +84,7 @@ export interface TvRemoteItemProps<T extends TvShelfItem = TvShelfItem> extends 
 export function TvRemoteItem<T extends TvShelfItem = TvShelfItem>(props: TvRemoteItemProps<T>): JSX.Element {
   const [local, rest] = splitLive(props, ["children", "class", "item", "style"]);
   const { isAwake, shelves } = useShelves("TvRemote.Item");
-  const focusedColumn = useContext(ShelfContext);
-  if (!focusedColumn) throw new Error("TvRemote.Item outside TvRemote.Shelf");
+  const focusedColumn = inside(useContext(ShelfContext), "TvRemote.Item", "TvRemote.Shelf");
   /** Whether this picture has the focus. */
   const isFocused = (): boolean => focusedColumn() >= 0 && shelves.item() === local.item;
   const isHidden = untrack(() => shelves.isOpen() && isFocused());

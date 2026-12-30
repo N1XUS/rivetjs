@@ -28,7 +28,7 @@ import { dropdownVariants } from "../../../styles/src/components/dropdown/index.
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { menuItemVariants } from "../../../styles/src/components/menu-item/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { KbdAbbr, KbdContent, KbdRoot } from "../kbd/kbd.tsx";
 import { kbdKeysMap } from "../kbd/kbd.constants.ts";
@@ -116,9 +116,7 @@ const DropdownTrigger = (props: DropdownTriggerProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
       string | ((v: ButtonRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: ButtonRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return <Button class={cls as never} data-slot="dropdown-trigger" {...(rest as ButtonProps)} />;
 };
@@ -150,9 +148,7 @@ const DropdownPopover = (props: DropdownPopoverProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.popover()) as
       string | ((v: PopoverRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: PopoverRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** The panel itself, made inside of the provider so that its parts find the context. */
   const content = () => (
     <PopoverPrimitive
@@ -199,9 +195,7 @@ function DropdownMenu<T extends object = object>(props: DropdownMenuProps<T>): J
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.menu()) as
       string | ((v: MenuRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: MenuRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<MenuRenderProps>(hasLiveProp(local, ["class"]), classOf);
   const rowMark = (popover.isAnimated ?? !context.isStill) === false ? undefined : attachRowMark;
   /** The list itself, made where the panel needs it. */
   const menu = () => (

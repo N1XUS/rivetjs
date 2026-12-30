@@ -14,6 +14,7 @@ import { appFirst } from "../../utils/app-first.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { accessorIfLive, splitLive } from "../../utils/live.tsx";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = swipeBackVariants();
 
@@ -48,11 +49,8 @@ const SwipeBackContext = createContext<SwipeBackContextValue | undefined>(undefi
 /** The `SwipeBack` whose page this one stands in. What lies in `Under` is shown on that page, so its back button goes back there. */
 const AroundContext = createContext<SwipeBackContextValue | undefined>(undefined);
 /** What the root shares, for one of its parts. Outside of a `SwipeBack` it throws and names the part. */
-const useSwipe = (part: string): SwipeBackContextValue => {
-  const context = useContext(SwipeBackContext);
-  if (!context) throw new Error(`${part} outside SwipeBack`);
-  return context;
-};
+const useSwipe = (part: string): SwipeBackContextValue =>
+  inside(useContext(SwipeBackContext), part, "SwipeBack");
 /** Whether the page is shown, and the way back, for your own parts inside a `SwipeBack`. */
 const useSwipeBack = (): SwipeBackState => useSwipe("useSwipeBack()").state;
 

@@ -33,11 +33,11 @@ import { FieldErrorContext } from "../form/field-error.tsx";
 import { LabelContext } from "../label/index.tsx";
 import { TextContext } from "../text/index.tsx";
 import { visuallyHidden } from "../a11y/index.ts";
-import { useFocusRing } from "../focus/focus-ring.tsx";
-import { hoverProps, type HoverEvents } from "../interactions/hover.tsx";
-import { mergeInto, mergeProps } from "../interactions/merge-props.tsx";
+import type { HoverEvents } from "../interactions/hover.tsx";
+import { mergeProps } from "../interactions/merge-props.tsx";
 import { type DOMRenderProps } from "../utils/render.ts";
 import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
+import { choiceAttributes, choiceButton } from "../utils/choice-button.tsx";
 import {
   Provider,
   contextProps,
@@ -480,37 +480,10 @@ const bootIndeterminate = (): void => {};
  * A checkbox button is the clickable area of a checkbox, including the indicator and label.
  */
 export function CheckboxButton(props: CheckboxButtonProps) {
-  const { labelProps, inputProps, isSelected, isDisabled, isReadOnly, isPressed, isInvalid, inputRef, defaultClassName, isIndeterminate, isRequired } =
-    useContext(InternalCheckboxContext)!;
-  const buttonRef = props.ref;
-  const { isFocused, isFocusVisible, focusProps } = useFocusRing();
-  const isInteractionDisabled = () => isDisabled() || isReadOnly();
-  const { onHoverStart, onHoverEnd, onHoverChange } = props;
-  const { hoverProps: hover, isHovered } = hoverProps({ onHoverStart, onHoverEnd, onHoverChange, isDisabled: isInteractionDisabled }, props);
+  const { inputRef, isIndeterminate, isRequired, ...parts } = useContext(InternalCheckboxContext)!;
   const indeterminate = () => !!read(isIndeterminate);
-  const required = () => !!read(isRequired);
-  const buttonValues = {
-    isSelected,
-    isIndeterminate: indeterminate,
-    isPressed,
-    isHovered,
-    isFocused,
-    isFocusVisible,
-    isDisabled,
-    isReadOnly,
-    isInvalid,
-    isRequired: required,
-  };
-  const rp = hasLive(props)
-    ? renderProps({ defaultClassName, values: buttonValues }, liveRenderProps(props) as never)
-    : renderProps({
-        ...props,
-        defaultClassName,
-        values: buttonValues,
-      });
-  // `globalDOMProps` returns a fresh bag: merged into in place (static path).
-  const dom = mergeInto(globalDOMProps(props, DOM_OWNED), labelProps, hover);
-  const input = mergeProps(inputProps, focusProps);
+  const button = choiceButton(props, { ...parts, isRequired: () => !!read(isRequired) }, DOM_OWNED, { isIndeterminate: indeterminate });
+  const { values, rp, dom, input } = button;
   // `prop:indeterminate` is a load-time DOM property write on a resumed page (a client effect: the runtime boots at
   // idle). Without an `isIndeterminate` (absent / plain `false`) the input keeps the property's default (`false`, RA's
   // effect writes the same), so it is bound only when given.
@@ -523,50 +496,33 @@ export function CheckboxButton(props: CheckboxButtonProps) {
     indeterminateGiven ? <input {...input} ref={inputRef as never} prop:indeterminate={indeterminate()} /> : <input {...input} ref={inputRef as never} />;
   const slot = untrack(() => props.slot) || undefined;
   const render = untrack(() => props.render);
-  if (render)
-    return render(
-      {
-        ...dom,
-        ref: buttonRef as never,
-        class: () => rp.class(),
-        style: () => rp.style(),
-        slot,
-        "data-selected": () => isSelected() || undefined,
-        "data-indeterminate": () => indeterminate() || undefined,
-        "data-pressed": () => isPressed() || undefined,
-        "data-hovered": () => isHovered() || undefined,
-        "data-focused": () => isFocused() || undefined,
-        "data-focus-visible": () => isFocusVisible() || undefined,
-        "data-disabled": () => isDisabled() || undefined,
-        "data-readonly": () => isReadOnly() || undefined,
-        "data-invalid": () => isInvalid() || undefined,
-        "data-required": () => required() || undefined,
-        children: () => (
-          <>
-            <span style={visuallyHidden}>{nativeInput()}</span>
-            {rp.children()}
-          </>
-        ),
-      } as never,
-      buttonValues as never,
+  if (render) {
+    const content = () => (
+      <>
+        <span style={visuallyHidden}>{nativeInput()}</span>
+        {rp.children()}
+      </>
     );
+    const attributes = { ...choiceAttributes(button, props.ref, slot, content), "data-indeterminate": () => indeterminate() || undefined };
+    return render(attributes as never, values as never);
+  }
   return (
     <label
       {...dom}
-      ref={buttonRef as never}
+      ref={props.ref as never}
       class={rp.class()}
       style={rp.style()}
       slot={slot}
-      data-selected={isSelected() || undefined}
+      data-selected={values.isSelected() || undefined}
       data-indeterminate={indeterminate() || undefined}
-      data-pressed={isPressed() || undefined}
-      data-hovered={isHovered() || undefined}
-      data-focused={isFocused() || undefined}
-      data-focus-visible={isFocusVisible() || undefined}
-      data-disabled={isDisabled() || undefined}
-      data-readonly={isReadOnly() || undefined}
-      data-invalid={isInvalid() || undefined}
-      data-required={required() || undefined}
+      data-pressed={values.isPressed() || undefined}
+      data-hovered={values.isHovered() || undefined}
+      data-focused={values.isFocused() || undefined}
+      data-focus-visible={values.isFocusVisible() || undefined}
+      data-disabled={values.isDisabled() || undefined}
+      data-readonly={values.isReadOnly() || undefined}
+      data-invalid={values.isInvalid() || undefined}
+      data-required={values.isRequired() || undefined}
     >
       <span style={visuallyHidden}>{nativeInput()}</span>
       {rp.children()}

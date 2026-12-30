@@ -8,6 +8,7 @@ import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.
 import { splitLive } from "../../utils/live.tsx";
 import { ButtonRoot } from "../button/button.tsx";
 import type { ButtonRootProps } from "../button/button.tsx";
+import { divPart } from "../../utils/part.tsx";
 
 const SLOTS = chatConversationVariants();
 
@@ -99,14 +100,7 @@ const ChatConversationContent = (props: ChatConversationContentProps): JSX.Eleme
 };
 
 /** A time or a day between two messages, which also ends a group. */
-const ChatConversationTime = (props: DivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <div class={composeSlotClassName(SLOTS.time, local.class)} data-slot="chat-conversation-time" {...rest}>
-      {local.children}
-    </div>
-  );
-};
+const ChatConversationTime = divPart(SLOTS.time, "chat-conversation-time");
 
 /** A mark without height at the end of the messages, for your own `scrollIntoView`. */
 const ChatConversationScrollAnchor = (props: Omit<DivProps, "children">): JSX.Element => {

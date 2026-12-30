@@ -10,9 +10,10 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { ListViewVariants } from "../../../styles/src/components/list-view/index.ts";
 import { listViewVariants } from "../../../styles/src/components/list-view/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
+import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import { CheckboxRoot } from "../checkbox/checkbox.tsx";
+import { divPart, spanPart } from "../../utils/part.tsx";
 
 const SLOTS = listViewVariants();
 
@@ -119,70 +120,19 @@ type SpanProps = Omit<JSX.IntrinsicElements["span"], "class" | "children"> & {
 };
 
 /** Holds title and description of a row below each other. */
-const ListViewItemContent = (props: DivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <div
-      class={composeSlotClassName(SLOTS.itemContent, local.class)}
-      data-slot="list-view-item-content"
-      {...rest}
-    >
-      {local.children}
-    </div>
-  );
-};
+const ListViewItemContent = divPart(SLOTS.itemContent, "list-view-item-content");
 
 /** The name of the row, in one line. */
-const ListViewTitle = (props: SpanProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <span class={composeSlotClassName(SLOTS.title, local.class)} data-slot="list-view-title" {...rest}>
-      {local.children}
-    </span>
-  );
-};
+const ListViewTitle = spanPart(SLOTS.title, "list-view-title");
 
 /** The quieter text below the name of the row, in one line. */
-const ListViewDescription = (props: SpanProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <span
-      class={composeSlotClassName(SLOTS.description, local.class)}
-      data-slot="list-view-description"
-      {...rest}
-    >
-      {local.children}
-    </span>
-  );
-};
+const ListViewDescription = spanPart(SLOTS.description, "list-view-description");
 
 /** The place at the end of a row for buttons or a menu. Tab reaches them. */
-const ListViewItemAction = (props: DivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <div
-      class={composeSlotClassName(SLOTS.itemAction, local.class)}
-      data-slot="list-view-item-action"
-      {...rest}
-    >
-      {local.children}
-    </div>
-  );
-};
+const ListViewItemAction = divPart(SLOTS.itemAction, "list-view-item-action");
 
 /** What stands in place of the rows when there are none. Return it from `renderEmptyState` of the list. */
-const ListViewEmptyState = (props: DivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <div
-      class={composeSlotClassName(SLOTS.emptyState, local.class)}
-      data-slot="list-view-empty-state"
-      {...rest}
-    >
-      {local.children}
-    </div>
-  );
-};
+const ListViewEmptyState = divPart(SLOTS.emptyState, "list-view-empty-state");
 
 export {
   ListViewRoot,

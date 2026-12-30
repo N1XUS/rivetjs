@@ -3,6 +3,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { SlideToConfirmLabels } from "./labels.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What `useSlideToConfirm()` and function children get. */
 export interface SlideToConfirmSlide {
@@ -41,11 +42,8 @@ interface SlideToConfirmContextValue {
 export const SlideToConfirmContext = createContext<SlideToConfirmContextValue | undefined>(undefined);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useBar = (part: string): SlideToConfirmContextValue => {
-  const context = useContext(SlideToConfirmContext);
-  if (!context) throw new Error(`${part} outside SlideToConfirm`);
-  return context;
-};
+export const useBar = (part: string): SlideToConfirmContextValue =>
+  inside(useContext(SlideToConfirmContext), part, "SlideToConfirm");
 
 /** The bar around a component of yours: how far the thumb is, what the answer was, and the way to confirm or start again. */
 export const useSlideToConfirm = (): SlideToConfirmSlide => useBar("useSlideToConfirm").slide;

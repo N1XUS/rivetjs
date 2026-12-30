@@ -5,6 +5,7 @@ import type { Cover } from "./cover-state.ts";
 import type { LabelOf, Moments } from "./moments.ts";
 import type { Talk } from "./talk-state.ts";
 import type { CameraTileRootProps, CameraTileState } from "./types.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What the server draws. From the first touch on, the controller writes these. */
 interface FirstPicture {
@@ -47,11 +48,8 @@ export interface CameraTileContextValue {
 export const CameraTileContext = createContext<CameraTileContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useTile = (part: string): CameraTileContextValue => {
-  const context = useContext(CameraTileContext);
-  if (!context) throw new Error(`${part} outside CameraTile`);
-  return context;
-};
+export const useTile = (part: string): CameraTileContextValue =>
+  inside(useContext(CameraTileContext), part, "CameraTile");
 
 /** The camera and what can be done with it, for a component of yours inside. */
 export const useCameraTile = (): CameraTileState => useTile("useCameraTile").camera;

@@ -5,7 +5,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { DescriptionVariants } from "../../../styles/src/components/description/index.ts";
 import { descriptionVariants } from "../../../styles/src/components/description/index.ts";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
 
 /** Props of the line of help, those of a cdk `Text`. */
@@ -18,7 +18,7 @@ const DescriptionRoot = (props: DescriptionRootProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class"]);
   /** The class of the help, ours and the app's together. */
   const classOf = (): string | ((values: never) => string) => descriptionVariants({ class: local.class });
-  const cls = hasLiveProp(local, ["class"]) ? (values: unknown) => renderClass(classOf(), values) : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <Text class={cls as string} data-slot="description" slot="description" {...rest}>

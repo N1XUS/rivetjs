@@ -5,7 +5,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { LabelVariants } from "../../../styles/src/components/label/index.ts";
 import { labelVariants } from "../../../styles/src/components/label/index.ts";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
 
 /**
@@ -32,9 +32,7 @@ const LabelRoot = (props: LabelRootProps): JSX.Element => {
       isInvalid: local.isInvalid,
       class: local.class,
     });
-  const cls = hasLiveProp(local, STYLE_PROPS)
-    ? (values: unknown) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass(hasLiveProp(local, STYLE_PROPS), classOf);
 
   return (
     <LabelPrimitive class={cls as string} data-slot="label" {...rest}>

@@ -16,7 +16,7 @@ import { listboxItemVariants } from "../../../styles/src/components/list-box-ite
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 
 /** What an option shares with the mark inside. Empty for a mark that stands outside of an option. */
 interface ListBoxItemContext {
@@ -49,9 +49,7 @@ const ListBoxItemRoot = <T extends object = object>(props: ListBoxItemRootProps<
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsFor(local.variant).item()) as
       string | ((v: ListBoxItemRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (values: ListBoxItemRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ListBoxItemRenderProps>(hasLiveProp(local, ["class", "variant"]), classOf);
 
   return (
     <ListBoxItemPrimitive

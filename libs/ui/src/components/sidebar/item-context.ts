@@ -4,6 +4,7 @@ import { createContext, untrack, useContext } from "@rivetjs/reactivity";
 
 import type { AppLayoutContextValue } from "../app-layout/context.ts";
 import { isPanelOpen } from "../app-layout/state.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What an item shares with its row, its arrow and its pages. */
 export interface ItemContextValue {
@@ -22,9 +23,7 @@ export const ItemContext = createContext<ItemContextValue | null>(null);
 
 /** Reads the item around a part, and names the part when there is none. */
 export function useItem(part: string): ItemContextValue {
-  const item = useContext(ItemContext);
-  if (!item) throw new Error(`${part} outside Sidebar.MenuItem`);
-  return item;
+  return inside(useContext(ItemContext), part, "Sidebar.MenuItem");
 }
 
 /** Says for screen readers whether the pages of an item can be seen. Below links on top nothing is open until the moving side opens it. */

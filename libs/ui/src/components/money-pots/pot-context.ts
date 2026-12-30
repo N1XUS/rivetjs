@@ -2,6 +2,7 @@ import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { MoneyPot } from "./pots-props.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** What the function child of `Pot` gets. */
 export interface MoneyPotState {
@@ -38,8 +39,5 @@ export interface PotContextValue extends MoneyPotState {
 export const PotContext = createContext<PotContextValue | null>(null);
 
 /** Gives a part the pot it stands in, and names the part when there is none. */
-export const usePot = (part: string): PotContextValue => {
-  const pot = useContext(PotContext);
-  if (!pot) throw new Error(`${part} outside MoneyPots.Pot`);
-  return pot;
-};
+export const usePot = (part: string): PotContextValue =>
+  inside(useContext(PotContext), part, "MoneyPots.Pot");

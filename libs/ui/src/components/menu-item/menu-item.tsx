@@ -13,7 +13,7 @@ import { menuItemVariants } from "../../../styles/src/components/menu-item/index
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import type { DOMRenderProps } from "../../utils/dom.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive, renderChildren } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 
 /** What an entry shares with the marks inside. Empty for marks that stand outside of an entry. */
 interface MenuItemContext {
@@ -46,9 +46,7 @@ const MenuItemRoot = <T extends object = object>(props: MenuItemRootProps<T>): J
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsFor(local.variant).item()) as
       string | ((v: MenuItemRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (values: MenuItemRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<MenuItemRenderProps>(hasLiveProp(local, ["class", "variant"]), classOf);
 
   return (
     <MenuItemPrimitive class={cls as never} data-slot="menu-item" {...(rest as MenuItemPrimitiveProps)}>

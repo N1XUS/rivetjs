@@ -11,6 +11,7 @@ import { renderChildren, splitLive } from "../../utils/live.tsx";
 import type { ElementProps, PartChildren, PartProps } from "../../utils/part-props.ts";
 import type { SplitBillPerson } from "./bill-props.ts";
 import { useBill } from "./context.ts";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = splitBillVariants();
 
@@ -37,11 +38,8 @@ export interface SplitBillPersonState {
 const PersonContext = createContext<SplitBillPersonState | null>(null);
 
 /** Gives a part the person it stands in, and names the part when there is none. */
-const usePerson = (part: string): SplitBillPersonState => {
-  const person = useContext(PersonContext);
-  if (!person) throw new Error(`${part} outside SplitBill.Person`);
-  return person;
-};
+const usePerson = (part: string): SplitBillPersonState =>
+  inside(useContext(PersonContext), part, "SplitBill.Person");
 
 /** The props of the button of one person. */
 export interface SplitBillPersonProps extends ElementProps<"button"> {

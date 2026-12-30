@@ -18,7 +18,7 @@ import { Search } from "lucide";
 import type { SearchFieldVariants } from "../../../styles/src/components/search-field/index.ts";
 import { searchFieldVariants } from "../../../styles/src/components/search-field/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { askSearchMotion, moveSearch } from "../../utils/search-motion.ts";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
@@ -116,9 +116,7 @@ const SearchFieldRoot = (props: SearchFieldRootProps): JSX.Element => {
   /** The class of the field, ours and the app's together. */
   const classOf = (): string | ((values: SearchFieldRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, local.variant).base());
-  const cls = hasLiveProp(local, ROOT_STYLE)
-    ? (values: SearchFieldRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SearchFieldRenderProps>(hasLiveProp(local, ROOT_STYLE), classOf);
 
   // The cdk root reads `data-*` once: a live value goes in as an accessor.
   /** The value of `data-pending`, which turns the glass into a ring that turns. */
@@ -169,10 +167,10 @@ const SearchFieldGroup = (props: SearchFieldGroupProps): JSX.Element => {
   /** The class of the box, ours and the app's together. */
   const classOf = (): string | ((values: GroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.group());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS)
-      ? (values: GroupRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<GroupRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS),
+    classOf,
+  );
 
   return (
     <GroupPrimitive class={cls as never} data-slot="search-field-group" {...(rest as object)}>
@@ -191,10 +189,10 @@ const SearchFieldInput = (props: SearchFieldInputProps): JSX.Element => {
   /** The class of the input, ours and the app's together. */
   const classOf = (): string | ((values: InputRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.input());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS)
-      ? (values: InputRenderProps) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass<InputRenderProps>(
+    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS),
+    classOf,
+  );
 
   return <InputPrimitive class={cls as never} data-slot="search-field-input" {...(rest as object)} />;
 };
@@ -248,10 +246,7 @@ const SearchFieldClearButton = (props: SearchFieldClearButtonProps): JSX.Element
   /** The class of the button, ours and the app's together. */
   const classOf = (): string | ((values: never) => string) =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.clearButton());
-  const cls =
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS)
-      ? (values: never) => renderClass(classOf(), values)
-      : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class"]) || hasLiveProp(context, CONTEXT_KEYS), classOf);
 
   // Named here, or the "Close" of the button hides the "Clear search" that the field gives in the language.
   return (

@@ -7,6 +7,7 @@ import { composeSlotClassName } from "../../utils/compose.tsx";
 import { renderChildren, splitLive } from "../../utils/live.tsx";
 import type { ElementProps, PartProps } from "../../utils/part-props.ts";
 import { usePromoContext } from "./context.ts";
+import { inside } from "../../utils/inside.ts";
 
 const SLOTS = promoCodeVariants();
 
@@ -25,11 +26,8 @@ export interface PromoDiscountState {
 const PromoDiscountContext = createContext<PromoDiscountState | null>(null);
 
 /** Gives a part the discount, and names the part when it stands outside the row. */
-const useDiscount = (part: string): PromoDiscountState => {
-  const discount = useContext(PromoDiscountContext);
-  if (!discount) throw new Error(`${part} outside PromoCode.Discount`);
-  return discount;
-};
+const useDiscount = (part: string): PromoDiscountState =>
+  inside(useContext(PromoDiscountContext), part, "PromoCode.Discount");
 
 /** Props of the discount row in the bill. */
 export interface PromoCodeDiscountProps extends ElementProps<"div"> {

@@ -9,7 +9,7 @@ import { DEV } from "#dev";
 
 import type { SelectVariants } from "../../../styles/src/components/select/index.ts";
 import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { accessorIfLive, hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { accessorIfLive, hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ListMotionContext, motionOf } from "../../utils/motion-context.ts";
 import { LabelRoot } from "../label/label.tsx";
 import { ListBoxRoot } from "../list-box/list-box.tsx";
@@ -107,9 +107,10 @@ export function SelectRoot<M extends "single" | "multiple" = "single", T extends
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(contextValue)?.base()) as
       string | ((v: SelectPartsRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "fullWidth", "variant"])
-    ? (values: SelectPartsRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SelectPartsRenderProps>(
+    hasLiveProp(local, ["class", "fullWidth", "variant"]),
+    classOf,
+  );
   // Parts as children win over `items`. Decided once: a later change of either does not switch the form.
   const compound = local.items !== undefined && isSlot(local.children);
   if (DEV && compound) DEV.itemsIgnored("Select");

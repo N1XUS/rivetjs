@@ -22,7 +22,7 @@ import { ChevronDown } from "lucide";
 import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { SurfaceContext } from "../surface/index.ts";
 import { AccordionContext, slotsFor, slotsOf, surfaceOf } from "./context.ts";
 import type { AccordionContextValue, AccordionVariant } from "./context.ts";
@@ -87,9 +87,7 @@ export const AccordionRoot = (props: AccordionRootProps): JSX.Element => {
       local.class as never,
       slotsFor(variant()).base(),
     ) as StateClass<DisclosureGroupRenderProps>;
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (state: DisclosureGroupRenderProps) => renderClass(classOf(), state)
-    : classOf();
+  const cls = liveClass<DisclosureGroupRenderProps>(hasLiveProp(local, ["class", "variant"]), classOf);
   /** A function, as JSX makes its elements at once and they have to be made inside the providers. */
   const content = () => (
     <DisclosureGroup class={cls as never} data-slot="accordion" {...rest}>
@@ -113,9 +111,7 @@ export const AccordionItem = (props: AccordionItemProps): JSX.Element => {
   /** Our class and the one of the app. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.item()) as StateClass<DisclosureRenderProps>;
-  const cls = hasLiveProp(local, ["class"])
-    ? (state: DisclosureRenderProps) => renderClass(classOf(), state)
-    : classOf();
+  const cls = liveClass<DisclosureRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** Takes the line below the item away in the css. */
   const hidesSeparator = () => (context.hideSeparator ? "true" : undefined);
   return (
@@ -186,9 +182,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps): JSX.Element => {
   /** Our class and the one of the app. */
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as StateClass<ButtonRenderProps>;
-  const cls = hasLiveProp(local, ["class"])
-    ? (state: ButtonRenderProps) => renderClass(classOf(), state)
-    : classOf();
+  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
   return (
     <Button class={cls as never} data-slot="accordion-trigger" slot="trigger" {...rest}>
       {local.children}
@@ -221,9 +215,7 @@ export const AccordionPanel = (props: AccordionPanelProps): JSX.Element => {
       local.class as never,
       slotsOf(context)?.panel(),
     ) as StateClass<DisclosurePanelRenderProps>;
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: DisclosurePanelRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<DisclosurePanelRenderProps>(hasLiveProp(local, ["class"]), classOf);
   /** Tells the css that the item is open. */
   const expanded = () => (state.isExpanded() ? "true" : undefined);
   return (

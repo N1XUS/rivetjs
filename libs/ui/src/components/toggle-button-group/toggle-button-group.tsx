@@ -1,9 +1,5 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/toggle-button-group/toggle-button-group.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-import { slottedContext } from "@rivetjs/cdk/slots";
-import {
-  ToggleButtonGroupContext as CdkToggleButtonGroupContext,
-  ToggleButtonGroup as ToggleButtonGroupPrimitive,
-} from "@rivetjs/cdk/toggle-button-group";
+import { ToggleButtonGroup as ToggleButtonGroupPrimitive } from "@rivetjs/cdk/toggle-button-group";
 import type {
   ToggleButtonGroupProps as ToggleButtonGroupPrimitiveProps,
   ToggleButtonGroupRenderProps,
@@ -15,16 +11,14 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { ToggleButtonVariants } from "../../../styles/src/components/toggle-button/index.ts";
 import type { ToggleButtonGroupVariants } from "../../../styles/src/components/toggle-button-group/index.ts";
 import { toggleButtonGroupVariants } from "../../../styles/src/components/toggle-button-group/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import type { DOMRenderProps } from "../../utils/dom.tsx";
-import { dom } from "../../utils/dom.tsx";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import type { Orientation, RowSeparatorProps, RowSeparatorSpanProps } from "../../utils/button-row.tsx";
+import { rowOrientation, rowSeparator } from "../../utils/button-row.tsx";
+import { composeTwRenderProps } from "../../utils/compose.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 import { TOGGLE_BUTTON_GROUP_CHILD, ToggleButtonGroupContext } from "./toggle-button-group-context.ts";
 import { moveToggles } from "./toggle-button-group-motion.ts";
 
-/** Whether the buttons stand side by side or one under the other. */
-type Orientation = "horizontal" | "vertical";
 /** The functions that give the class of each part. */
 type ToggleButtonGroupSlots = ReturnType<typeof toggleButtonGroupVariants>;
 
@@ -85,15 +79,7 @@ const ToggleButtonGroupRoot = (props: ToggleButtonGroupRootProps): JSX.Element =
     "orientation",
     "size",
   ]);
-  const racContext = slottedContext(CdkToggleButtonGroupContext) as
-    | {
-        /** The direction that a part around this group asks for. */
-        orientation?: Orientation;
-      }
-    | null
-    | undefined;
-  /** The direction of the group: its own, else the one a part around it asks for, else side by side. */
-  const orientation = (): Orientation => local.orientation ?? racContext?.orientation ?? "horizontal";
+  const orientation = rowOrientation(local);
   /** Whether the buttons stand apart. */
   const isDetached = (): boolean => local.isDetached ?? false;
 
@@ -133,9 +119,7 @@ const ToggleButtonGroupRoot = (props: ToggleButtonGroupRootProps): JSX.Element =
   /** The class of the group, ours and the app's together. */
   const classOf = (): string | ((values: ToggleButtonGroupRenderProps) => string) =>
     composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, isDetached(), orientation()).base());
-  const cls = hasLiveProp(props, STYLE_PROPS)
-    ? (values: ToggleButtonGroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ToggleButtonGroupRenderProps>(hasLiveProp(props, STYLE_PROPS), classOf);
 
   /** Whether what is chosen moves to its new button. */
   const isAnimated = () => local.isAnimated !== false;
@@ -172,31 +156,16 @@ const ToggleButtonGroupRoot = (props: ToggleButtonGroupRootProps): JSX.Element =
 /** Props of our own for the line between two buttons. */
 interface ToggleButtonGroupSeparatorProps<
   E extends keyof JSX.IntrinsicElements = "span",
-> extends DOMRenderProps<E, undefined> {
-  /** Added to our classes, and wins over them. */
-  class?: string;
-}
+> extends RowSeparatorProps<E> {}
 
 /** Props of the line, together with everything a `span` takes. */
-type ToggleButtonGroupSeparatorSpanProps = ToggleButtonGroupSeparatorProps &
-  Omit<JSX.IntrinsicElements["span"], keyof ToggleButtonGroupSeparatorProps>;
+type ToggleButtonGroupSeparatorSpanProps = RowSeparatorSpanProps;
 
 /** The thin line between two buttons of a joined group. It stands first inside of the second one. */
-const ToggleButtonGroupSeparator = <E extends keyof JSX.IntrinsicElements = "span">(
-  props: ToggleButtonGroupSeparatorProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as ToggleButtonGroupSeparatorSpanProps, ["class"]);
-  const context = useContext(ToggleButtonGroupContext);
-
-  return (
-    <dom.span
-      aria-hidden="true"
-      class={composeSlotClassName(slotsOf(context)?.separator, local.class)}
-      data-slot="toggle-button-group-separator"
-      {...rest}
-    />
-  );
-};
+const ToggleButtonGroupSeparator = rowSeparator(
+  () => slotsOf(useContext(ToggleButtonGroupContext)),
+  "toggle-button-group-separator",
+);
 
 export {
   ToggleButtonGroupRoot,

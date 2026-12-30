@@ -10,7 +10,7 @@ import type { JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { AlertDialogVariants } from "../../../styles/src/components/alert-dialog/index.ts";
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, renderChildren, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
 import { overlayMotion } from "../../utils/overlay-motion.ts";
 import { portalTheme } from "../../utils/portal-theme.ts";
 import { AlertDialogContext, slotsOf, variantSlots } from "./context.ts";
@@ -53,9 +53,7 @@ export const AlertDialogBackdrop = (props: AlertDialogBackdropProps): JSX.Elemen
   const classOf = () =>
     composeTwRenderProps(local.class as never, variantSlots({ variant: local.variant }).backdrop()) as
       string | ((v: ModalRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (values: ModalRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ModalRenderProps>(hasLiveProp(local, ["class", "variant"]), classOf);
   const onClick = local.onClick as ((event: MouseEvent) => void) | undefined;
   const motion = local.isAnimated === false ? undefined : attachDialogMotion;
 
@@ -96,9 +94,7 @@ export const AlertDialogContainer = (props: AlertDialogContainerProps): JSX.Elem
   const classOf = () =>
     composeTwRenderProps(local.class as never, variantSlots({ size: local.size }).container()) as
       string | ((v: ModalRenderProps) => string);
-  const cls = hasLiveProp(local, ["class", "size"])
-    ? (values: ModalRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<ModalRenderProps>(hasLiveProp(local, ["class", "size"]), classOf);
   const updated: AlertDialogContext = { inAlertDialog: true, placement, size: local.size };
 
   return (

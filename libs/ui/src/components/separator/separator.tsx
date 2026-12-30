@@ -6,7 +6,7 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { SeparatorVariants } from "../../../styles/src/components/separator/index.ts";
 import { separatorVariants } from "../../../styles/src/components/separator/index.ts";
-import { renderClass, hasLiveProp, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 /** Props of the line between two things. */
 interface SeparatorRootProps extends Omit<SeparatorPrimitiveProps, "orientation">, SeparatorVariants {
@@ -40,9 +40,7 @@ const SeparatorRoot = (props: SeparatorRootProps): JSX.Element => {
   /** Our class and the one of the app, which may depend on the state of the line. */
   const classOf = (): string | ((values: never) => string) =>
     separatorVariants({ orientation: resolvedOrientation, variant: local.variant, class: local.class });
-  const cls = hasLiveProp(local, ["class", "variant"])
-    ? (values: unknown) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass(hasLiveProp(local, ["class", "variant"]), classOf);
 
   return (
     <SeparatorPrimitive

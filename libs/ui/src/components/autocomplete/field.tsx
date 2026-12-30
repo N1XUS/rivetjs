@@ -22,7 +22,7 @@ import { X } from "lucide";
 
 import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
 import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, renderClass, splitLive } from "../../utils/live.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { ListMotionContext } from "../../utils/motion-context.ts";
 import { moveValue } from "../../utils/value-motion.ts";
 import { AutocompleteTags } from "./tags.tsx";
@@ -58,9 +58,7 @@ const AutocompleteTrigger = (props: AutocompleteTriggerProps): JSX.Element | nul
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.trigger()) as
       string | ((v: GroupRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: GroupRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<GroupRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   return (
     <GroupPrimitive
@@ -96,9 +94,7 @@ const AutocompleteValue = (props: AutocompleteValueProps): JSX.Element => {
   const classOf = () =>
     composeTwRenderProps(local.class as never, slotsOf(context)?.value()) as
       string | ((v: SelectValueRenderProps) => string);
-  const cls = hasLiveProp(local, ["class"])
-    ? (values: SelectValueRenderProps) => renderClass(classOf(), values)
-    : classOf();
+  const cls = liveClass<SelectValueRenderProps>(hasLiveProp(local, ["class"]), classOf);
 
   if (isMultiple && local.children === undefined)
     return (

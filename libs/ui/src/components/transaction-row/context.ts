@@ -1,6 +1,7 @@
 import type { TransactionRowController } from "@rivetjs/cdk/transaction-row";
 import { createContext, useContext } from "@rivetjs/reactivity";
 import type { Content } from "@rivetjs/runtime/jsx-runtime";
+import { inside } from "../../utils/inside.ts";
 
 /** Where a payment stands: on its way, through, or turned down. */
 export type TransactionRowStatus = "pending" | "settled" | "failed";
@@ -46,11 +47,8 @@ export interface RowContextValue extends TransactionRowState {
 export const RowContext = createContext<RowContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useRow = (part: string): RowContextValue => {
-  const context = useContext(RowContext);
-  if (!context) throw new Error(`${part} outside TransactionRow`);
-  return context;
-};
+export const useRow = (part: string): RowContextValue =>
+  inside(useContext(RowContext), part, "TransactionRow");
 
 /** The state of the row and its receipt, for a component of yours inside. */
 export const useTransactionRow = (): TransactionRowControls => useRow("useTransactionRow");

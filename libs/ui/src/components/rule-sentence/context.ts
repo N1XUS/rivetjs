@@ -4,6 +4,7 @@ import type { Content } from "@rivetjs/runtime/jsx-runtime";
 
 import type { RuleLabel } from "./labels.ts";
 import type { RuleRun, RuleSlot } from "./root-props.ts";
+import { inside } from "../../utils/inside.ts";
 
 /** A change that was asked for. */
 export interface AskedChange {
@@ -88,11 +89,8 @@ export interface RuleSentenceContextValue {
 export const RuleSentenceContext = createContext<RuleSentenceContextValue | null>(null);
 
 /** Gives a part what the root shares, and names the part when there is no root. */
-export const useRule = (part: string): RuleSentenceContextValue => {
-  const context = useContext(RuleSentenceContext);
-  if (!context) throw new Error(`${part} outside RuleSentence`);
-  return context;
-};
+export const useRule = (part: string): RuleSentenceContextValue =>
+  inside(useContext(RuleSentenceContext), part, "RuleSentence");
 
 /** The rule and what can be done with it, for a component of yours inside. */
 export const useRuleSentence = (): RuleSentenceState => useRule("useRuleSentence").rule;
