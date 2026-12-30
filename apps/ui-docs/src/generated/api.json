@@ -2500,7 +2500,6 @@
     "CheckboxButtonGroup",
     "CheckboxButtonGroup",
     "CheckboxButtonGroupContext",
-    "CheckboxButtonGroupContext",
     "CheckboxButtonGroupIndicator",
     "CheckboxButtonGroupIndicatorProps",
     "CheckboxButtonGroupIndicatorSpanProps",
@@ -2563,14 +2562,11 @@
    "symbols": [
     "RadioButtonGroup",
     "RadioButtonGroup",
-    "RadioButtonGroupContext",
-    "RadioButtonGroupContext",
     "RadioButtonGroupIndicator",
     "RadioButtonGroupIndicatorProps",
     "RadioButtonGroupIndicatorSpanProps",
     "RadioButtonGroupItem",
     "RadioButtonGroupItemContent",
-    "RadioButtonGroupItemContext",
     "RadioButtonGroupItemData",
     "RadioButtonGroupItemIcon",
     "RadioButtonGroupItemProps",
@@ -318152,48 +318148,11 @@
    "key": "@rivetjs/ui/checkbox-button-group#CheckboxButtonGroupContext",
    "entry": "@rivetjs/ui/checkbox-button-group",
    "name": "CheckboxButtonGroupContext",
-   "kind": "interface",
-   "summary": "What the root shares with the cards inside.",
-   "remarks": "What the root shares with the cards inside. Empty for parts that stand outside of a `CheckboxButtonGroup`.",
-   "signatures": [
-    "interface CheckboxButtonGroupContext"
-   ],
-   "params": [],
-   "members": [
-    {
-     "name": "inGroup",
-     "kind": "property",
-     "signature": "inGroup?: true",
-     "doc": "Set inside of a `CheckboxButtonGroup`, so a part can tell that it has a group around it.",
-     "optional": true
-    },
-    {
-     "name": "layout",
-     "kind": "property",
-     "signature": "layout?: \"block\" | \"inline\"",
-     "doc": "How the cards stand: side by side, or as rows over the full width.",
-     "optional": true
-    }
-   ],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 34,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L34"
-   },
-   "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupContext/"
-  },
-  {
-   "key": "@rivetjs/ui/checkbox-button-group#CheckboxButtonGroupContext",
-   "entry": "@rivetjs/ui/checkbox-button-group",
-   "name": "CheckboxButtonGroupContext",
    "kind": "variable",
-   "summary": "Connects the root with the cards inside.",
-   "remarks": "Connects the root with the cards inside.",
+   "summary": "Connects a group with the cards inside.",
+   "remarks": "Connects a group with the cards inside.",
    "signatures": [
-    "const CheckboxButtonGroupContext: Context<CheckboxButtonGroupContext>"
+    "const CheckboxButtonGroupContext: Context<ChoiceCards>"
    ],
    "params": [],
    "members": [],
@@ -318201,9 +318160,9 @@
    "status": "stable",
    "examples": [],
    "source": {
-    "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 34,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L34"
+    "file": "libs/ui/src/utils/choice-cards.tsx",
+    "line": 31,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/utils/choice-cards.tsx#L31"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupContext/"
   },
@@ -318211,29 +318170,21 @@
    "key": "@rivetjs/ui/checkbox-button-group#CheckboxButtonGroupIndicator",
    "entry": "@rivetjs/ui/checkbox-button-group",
    "name": "CheckboxButtonGroupIndicator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The mark in the corner that shows whether the card is chosen.",
    "remarks": "The mark in the corner that shows whether the card is chosen. Leave it out for cards without a mark.",
    "signatures": [
-    "function CheckboxButtonGroupIndicator(props: CheckboxButtonGroupIndicatorSpanProps): CompiledElement"
+    "const CheckboxButtonGroupIndicator: (props: CheckboxButtonGroupIndicatorSpanProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CheckboxButtonGroupIndicatorSpanProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 233,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L233"
+    "line": 200,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L200"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupIndicator/"
   },
@@ -318270,8 +318221,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 221,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L221"
+    "line": 188,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L188"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupIndicatorProps/"
   },
@@ -318292,8 +318243,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 229,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L229"
+    "line": 196,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L196"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupIndicatorSpanProps/"
   },
@@ -318322,8 +318273,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 189,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L189"
+    "line": 162,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L162"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupItem/"
   },
@@ -318331,29 +318282,21 @@
    "key": "@rivetjs/ui/checkbox-button-group#CheckboxButtonGroupItemContent",
    "entry": "@rivetjs/ui/checkbox-button-group",
    "name": "CheckboxButtonGroupItemContent",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The words of the card: its `Label`, and a `Description` under it.",
    "remarks": "The words of the card: its `Label`, and a `Description` under it.",
    "signatures": [
-    "function CheckboxButtonGroupItemContent(props: CheckboxButtonGroupPartSpanProps): CompiledElement"
+    "const CheckboxButtonGroupItemContent: (props: CheckboxButtonGroupPartSpanProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CheckboxButtonGroupPartSpanProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 279,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L279"
+    "line": 221,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L221"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupItemContent/"
   },
@@ -318365,7 +318308,7 @@
    "summary": "Hands the state of a card to its corner mark, which may draw itself from it.",
    "remarks": "Hands the state of a card to its corner mark, which may draw itself from it.",
    "signatures": [
-    "const CheckboxButtonGroupItemContext: Context<{ state?: CheckboxButtonRenderProps }>"
+    "const CheckboxButtonGroupItemContext: Context<ChoiceCard>"
    ],
    "params": [],
    "members": [],
@@ -318373,9 +318316,9 @@
    "status": "stable",
    "examples": [],
    "source": {
-    "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 45,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L45"
+    "file": "libs/ui/src/utils/choice-cards.tsx",
+    "line": 40,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/utils/choice-cards.tsx#L40"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupItemContext/"
   },
@@ -318432,8 +318375,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 62,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L62"
+    "line": 46,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L46"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupItemData/"
   },
@@ -318441,29 +318384,21 @@
    "key": "@rivetjs/ui/checkbox-button-group#CheckboxButtonGroupItemIcon",
    "entry": "@rivetjs/ui/checkbox-button-group",
    "name": "CheckboxButtonGroupItemIcon",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The small tile for an icon before the words.",
    "remarks": "The small tile for an icon before the words. Screen readers skip it.",
    "signatures": [
-    "function CheckboxButtonGroupItemIcon(props: CheckboxButtonGroupPartSpanProps): CompiledElement"
+    "const CheckboxButtonGroupItemIcon: (props: CheckboxButtonGroupPartSpanProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CheckboxButtonGroupPartSpanProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 294,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L294"
+    "line": 228,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L228"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupItemIcon/"
   },
@@ -319277,8 +319212,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 169,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L169"
+    "line": 142,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L142"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupItemProps/"
   },
@@ -319314,8 +319249,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 267,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L267"
+    "line": 209,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L209"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupPartProps/"
   },
@@ -319336,8 +319271,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 275,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L275"
+    "line": 217,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L217"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupPartSpanProps/"
   },
@@ -319366,8 +319301,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 99,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L99"
+    "line": 83,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L83"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupRoot/"
   },
@@ -320127,8 +320062,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx",
-    "line": 78,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L78"
+    "line": 62,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/checkbox-button-group/checkbox-button-group.tsx#L62"
    },
    "href": "/api/rivetjs/ui/checkbox-button-group/CheckboxButtonGroupRootProps/"
   },
@@ -691266,8 +691201,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/link/link.tsx",
-    "line": 75,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/link/link.tsx#L75"
+    "line": 76,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/link/link.tsx#L76"
    },
    "href": "/api/rivetjs/ui/link/LinkIcon/"
   },
@@ -691311,8 +691246,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/link/link.tsx",
-    "line": 64,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/link/link.tsx#L64"
+    "line": 65,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/link/link.tsx#L65"
    },
    "href": "/api/rivetjs/ui/link/LinkIconProps/"
   },
@@ -960722,91 +960657,24 @@
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroup/"
   },
   {
-   "key": "@rivetjs/ui/radio-button-group#RadioButtonGroupContext",
-   "entry": "@rivetjs/ui/radio-button-group",
-   "name": "RadioButtonGroupContext",
-   "kind": "interface",
-   "summary": "What the root shares with the cards inside.",
-   "remarks": "What the root shares with the cards inside. Empty for parts that stand outside of a `RadioButtonGroup`.",
-   "signatures": [
-    "interface RadioButtonGroupContext"
-   ],
-   "params": [],
-   "members": [
-    {
-     "name": "inGroup",
-     "kind": "property",
-     "signature": "inGroup?: true",
-     "doc": "Set inside of a `RadioButtonGroup`, so a part can tell that it has a group around it.",
-     "optional": true
-    },
-    {
-     "name": "layout",
-     "kind": "property",
-     "signature": "layout?: \"block\" | \"inline\"",
-     "doc": "How the cards stand: side by side, or as rows over the full width.",
-     "optional": true
-    }
-   ],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 32,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L32"
-   },
-   "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupContext/"
-  },
-  {
-   "key": "@rivetjs/ui/radio-button-group#RadioButtonGroupContext",
-   "entry": "@rivetjs/ui/radio-button-group",
-   "name": "RadioButtonGroupContext",
-   "kind": "variable",
-   "summary": "Connects the root with the cards inside.",
-   "remarks": "Connects the root with the cards inside.",
-   "signatures": [
-    "const RadioButtonGroupContext: Context<RadioButtonGroupContext>"
-   ],
-   "params": [],
-   "members": [],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 32,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L32"
-   },
-   "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupContext/"
-  },
-  {
    "key": "@rivetjs/ui/radio-button-group#RadioButtonGroupIndicator",
    "entry": "@rivetjs/ui/radio-button-group",
    "name": "RadioButtonGroupIndicator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The mark in the corner that shows whether the card is chosen.",
    "remarks": "The mark in the corner that shows whether the card is chosen. Leave it out for cards without a mark.",
    "signatures": [
-    "function RadioButtonGroupIndicator(props: RadioButtonGroupIndicatorSpanProps): CompiledElement"
+    "const RadioButtonGroupIndicator: (props: RadioButtonGroupIndicatorSpanProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RadioButtonGroupIndicatorSpanProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 227,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L227"
+    "line": 196,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L196"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupIndicator/"
   },
@@ -960843,8 +960711,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 215,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L215"
+    "line": 184,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L184"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupIndicatorProps/"
   },
@@ -960865,8 +960733,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 223,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L223"
+    "line": 192,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L192"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupIndicatorSpanProps/"
   },
@@ -960895,8 +960763,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 183,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L183"
+    "line": 158,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L158"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupItem/"
   },
@@ -960904,41 +960772,11 @@
    "key": "@rivetjs/ui/radio-button-group#RadioButtonGroupItemContent",
    "entry": "@rivetjs/ui/radio-button-group",
    "name": "RadioButtonGroupItemContent",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The words of the card: its `Label`, and a `Description` under it.",
    "remarks": "The words of the card: its `Label`, and a `Description` under it.",
    "signatures": [
-    "function RadioButtonGroupItemContent(props: RadioButtonGroupPartSpanProps): CompiledElement"
-   ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RadioButtonGroupPartSpanProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
-   "members": [],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 264,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L264"
-   },
-   "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupItemContent/"
-  },
-  {
-   "key": "@rivetjs/ui/radio-button-group#RadioButtonGroupItemContext",
-   "entry": "@rivetjs/ui/radio-button-group",
-   "name": "RadioButtonGroupItemContext",
-   "kind": "variable",
-   "summary": "Hands the state of a card to its corner mark, which may draw itself from it.",
-   "remarks": "Hands the state of a card to its corner mark, which may draw itself from it.",
-   "signatures": [
-    "const RadioButtonGroupItemContext: Context<{ state?: RadioButtonRenderProps }>"
+    "const RadioButtonGroupItemContent: (props: RadioButtonGroupPartSpanProps) => JSX.Element"
    ],
    "params": [],
    "members": [],
@@ -960947,10 +960785,10 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 43,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L43"
+    "line": 214,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L214"
    },
-   "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupItemContext/"
+   "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupItemContent/"
   },
   {
    "key": "@rivetjs/ui/radio-button-group#RadioButtonGroupItemData",
@@ -961005,8 +960843,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 60,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L60"
+    "line": 46,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L46"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupItemData/"
   },
@@ -961014,29 +960852,21 @@
    "key": "@rivetjs/ui/radio-button-group#RadioButtonGroupItemIcon",
    "entry": "@rivetjs/ui/radio-button-group",
    "name": "RadioButtonGroupItemIcon",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The small tile for an icon before the words.",
    "remarks": "The small tile for an icon before the words. Screen readers skip it.",
    "signatures": [
-    "function RadioButtonGroupItemIcon(props: RadioButtonGroupPartSpanProps): CompiledElement"
+    "const RadioButtonGroupItemIcon: (props: RadioButtonGroupPartSpanProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RadioButtonGroupPartSpanProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 279,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L279"
+    "line": 221,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L221"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupItemIcon/"
   },
@@ -961751,8 +961581,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 170,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L170"
+    "line": 145,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L145"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupItemProps/"
   },
@@ -961788,8 +961618,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 252,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L252"
+    "line": 202,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L202"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupPartProps/"
   },
@@ -961810,8 +961640,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 260,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L260"
+    "line": 210,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L210"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupPartSpanProps/"
   },
@@ -961840,8 +961670,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 95,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L95"
+    "line": 81,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L81"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupRoot/"
   },
@@ -962616,8 +962446,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/radio-button-group/radio-button-group.tsx",
-    "line": 74,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L74"
+    "line": 60,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/radio-button-group/radio-button-group.tsx#L60"
    },
    "href": "/api/rivetjs/ui/radio-button-group/RadioButtonGroupRootProps/"
   },

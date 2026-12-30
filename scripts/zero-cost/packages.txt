@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] f8e07d8f0431 1426492 css bc5081514816 2311196
-@rivetjs/ui [server] 1d7667de47cd 1245338 css bc5081514816 2311196
+@rivetjs/ui [dom] adb71587447a 1425485 css bc5081514816 2311196
+@rivetjs/ui [server] eb161afdc79b 1244660 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -93,8 +93,8 @@
 @rivetjs/ui/typography [server] 5750c8eb4ac0 5606 css e03256f9b041 2292085
 @rivetjs/ui/lightbox [dom] b917a1f4b78c 12687 css 35919b642829 34092
 @rivetjs/ui/lightbox [server] 8b7dbcc7d812 11420 css 35919b642829 34092
-@rivetjs/ui/link [dom] 65575241a8b4 5064 css e03256f9b041 2292085
-@rivetjs/ui/link [server] 6b5ad6017733 4883 css e03256f9b041 2292085
+@rivetjs/ui/link [dom] 8e1ecd16c040 5051 css e03256f9b041 2292085
+@rivetjs/ui/link [server] abbdd7f336ee 4870 css e03256f9b041 2292085
 @rivetjs/ui/button [dom] 197503249f2e 6359 css e03256f9b041 2292085
 @rivetjs/ui/button [server] e082d7ff95aa 6089 css e03256f9b041 2292085
 @rivetjs/ui/button-group [dom] a998c971ffce 5994 css e03256f9b041 2292085
@@ -141,8 +141,8 @@
 @rivetjs/ui/form [server] a79a8469c764 1222
 @rivetjs/ui/fieldset [dom] 1feec85644c8 6114 css e03256f9b041 2292085
 @rivetjs/ui/fieldset [server] 1b78e9e4360a 5733 css e03256f9b041 2292085
-@rivetjs/ui/breadcrumbs [dom] 99f45069db2c 6842 css e03256f9b041 2292085
-@rivetjs/ui/breadcrumbs [server] 263ae3d8e905 6331 css e03256f9b041 2292085
+@rivetjs/ui/breadcrumbs [dom] 48a4d984c175 6776 css e03256f9b041 2292085
+@rivetjs/ui/breadcrumbs [server] 86e59e458465 6267 css e03256f9b041 2292085
 @rivetjs/ui/toolbar [dom] 3b8848957bfe 4606 css e03256f9b041 2292085
 @rivetjs/ui/toolbar [server] a4dec820977b 4503 css e03256f9b041 2292085
 @rivetjs/ui/modal [dom] 24ca6a9bf45b 12362 css e03256f9b041 2292085
@@ -249,10 +249,10 @@
 @rivetjs/ui/segment [server] 5140bbedf13b 7098 css e03256f9b041 2292085
 @rivetjs/ui/native-select [dom] 24e83bd96276 9757 css e03256f9b041 2292085
 @rivetjs/ui/native-select [server] bca49229aedd 8784 css e03256f9b041 2292085
-@rivetjs/ui/checkbox-button-group [dom] 8000a614fbd2 10118 css e03256f9b041 2292085
-@rivetjs/ui/checkbox-button-group [server] 0ac6367d6f07 9152 css e03256f9b041 2292085
-@rivetjs/ui/radio-button-group [dom] ae9454fb2eda 10034 css e03256f9b041 2292085
-@rivetjs/ui/radio-button-group [server] 3c73ea52394d 9041 css e03256f9b041 2292085
+@rivetjs/ui/checkbox-button-group [dom] 8d098f56ea90 10037 css e03256f9b041 2292085
+@rivetjs/ui/checkbox-button-group [server] 43cecaccb6e2 9151 css e03256f9b041 2292085
+@rivetjs/ui/radio-button-group [dom] cfab9d6e5efb 9960 css e03256f9b041 2292085
+@rivetjs/ui/radio-button-group [server] 7a84698fdaf5 9047 css e03256f9b041 2292085
 @rivetjs/ui/number-stepper [dom] 9fac631f638b 12618 css e03256f9b041 2292085
 @rivetjs/ui/number-stepper [server] 9ac5da0c3e98 11698 css e03256f9b041 2292085
 @rivetjs/ui/cell-slider [dom] 5e7763c53c43 11926 css e03256f9b041 2292085

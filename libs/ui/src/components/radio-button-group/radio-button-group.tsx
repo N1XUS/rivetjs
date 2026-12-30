@@ -10,16 +10,22 @@ import type {
   RadioGroupRenderProps,
 } from "@rivetjs/cdk/radio-group";
 import { LabelContext } from "@rivetjs/cdk/label";
-import { createContext, useContext } from "@rivetjs/reactivity";
+import { useContext } from "@rivetjs/reactivity";
 import { For, Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
-import { isSlot } from "@rivetjs/runtime/slot";
 
 import type { RadioButtonGroupVariants } from "../../../styles/src/components/radio-button-group/index.ts";
 import { radioButtonGroupVariants } from "../../../styles/src/components/radio-button-group/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
+import {
+  cardClass,
+  cardMark,
+  cardPart,
+  ChoiceCardContext,
+  ChoiceCardsContext,
+  sharedLayout,
+} from "../../utils/choice-cards.tsx";
+import { composeSlotClassName } from "../../utils/compose.tsx";
+import { renderChildren, splitLive } from "../../utils/live.tsx";
 import { DescriptionRoot } from "../description/description.tsx";
 import { FieldErrorRoot, type FieldErrorRootProps } from "../field-error/field-error.tsx";
 import { LabelRoot } from "../label/label.tsx";
@@ -27,23 +33,6 @@ import { radioMotion } from "../radio-group/radio-motion.ts";
 import { DEV } from "#dev";
 
 const LABEL_SPAN_CONTEXT = { elementType: "span" as const };
-
-/** What the root shares with the cards inside. Empty for parts that stand outside of a `RadioButtonGroup`. */
-interface RadioButtonGroupContext {
-  /** Set inside of a `RadioButtonGroup`, so a part can tell that it has a group around it. */
-  inGroup?: true;
-  /** How the cards stand: side by side, or as rows over the full width. */
-  layout?: RadioButtonGroupVariants["layout"];
-}
-
-/** Connects the root with the cards inside. */
-const RadioButtonGroupContext = createContext<RadioButtonGroupContext>({});
-
-/** Hands the state of a card to its corner mark, which may draw itself from it. */
-const RadioButtonGroupItemContext = createContext<{
-  /** What the card knows of itself: chosen, pressed, under the pointer, in focus. */
-  state?: RadioButtonRenderProps;
-}>({});
 
 /** The functions that give the class of each part. */
 type Slots = ReturnType<typeof radioButtonGroupVariants>;
@@ -53,9 +42,6 @@ const SLOTS: Record<string, Slots> = {};
 /** Gives the classes of all parts for a `layout`, and makes them the first time it is asked. */
 const slotsFor = (layout: RadioButtonGroupVariants["layout"]): Slots =>
   (SLOTS[String(layout)] ??= radioButtonGroupVariants({ layout }));
-/** Gives a part its classes. Outside of a group they are the ones of the default layout. */
-const slotsOf = (context: RadioButtonGroupContext): Slots => slotsFor(context.layout);
-
 /** One card as data, for `items` of the group. */
 interface RadioButtonGroupItemData {
   /** Which choice this card is: the value of the group once it is chosen, also what the form sends. */
@@ -106,19 +92,8 @@ const RadioButtonGroupRoot = (props: RadioButtonGroupRootProps): JSX.Element => 
   ]);
   if (DEV && local.children !== undefined)
     DEV.shorthandIgnored("RadioButtonGroup", local, ["label", "description", "errorMessage", "items"]);
-  const contextValue: RadioButtonGroupContext = hasLiveProp(local, ["layout"])
-    ? {
-        inGroup: true,
-        /** Read by the parts when asked, so a live prop changes them in place. */
-        get layout() {
-          return local.layout;
-        },
-      }
-    : { inGroup: true, layout: local.layout };
-  /** The class of the group, ours and the app's together. */
-  const classOf = (): string | ((values: RadioGroupRenderProps) => string) =>
-    composeTwRenderProps(local.class as never, slotsFor(local.layout).base());
-  const cls = liveClass<RadioGroupRenderProps>(hasLiveProp(local, ["class", "layout"]), classOf);
+  const cards = sharedLayout(local);
+  const cls = cardClass<RadioGroupRenderProps>(local, cards, slotsFor, "base");
 
   const shorthand = local.children === undefined;
   const motion = radioMotion(local, { ring: "radio-button-group__ring" });
@@ -160,7 +135,7 @@ const RadioButtonGroupRoot = (props: RadioButtonGroupRootProps): JSX.Element => 
     </RadioGroupPrimitive>
   );
   return (
-    <Provider token={RadioButtonGroupContext} value={contextValue}>
+    <Provider token={ChoiceCardsContext} value={cards}>
       {content()}
     </Provider>
   );
@@ -182,25 +157,19 @@ interface RadioButtonGroupItemProps extends Omit<RadioFieldPrimitiveProps, "chil
 /** One card. All of it can be pressed, and a hidden radio button in it is what the form sends. */
 const RadioButtonGroupItem = (props: RadioButtonGroupItemProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["children", "class", "fieldClass"]);
-  const context = useContext(RadioButtonGroupContext);
-  /** The class of the card, ours and the app's together. */
-  const classOf = (): string | ((values: RadioButtonRenderProps) => string) =>
-    composeTwRenderProps(local.class as never, slotsOf(context).item());
-  const cls = liveClass<RadioButtonRenderProps>(
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["layout"]),
-    classOf,
-  );
+  const cards = useContext(ChoiceCardsContext);
+  const cls = cardClass<RadioButtonRenderProps>(local, cards, slotsFor, "item");
   const children = local.children;
 
   return (
     <RadioFieldPrimitive
       data-slot="radio-button-group-field"
       {...(rest as RadioFieldPrimitiveProps)}
-      class={composeSlotClassName(slotsOf(context).field, local.fieldClass)}
+      class={composeSlotClassName(slotsFor(cards.layout).field, local.fieldClass)}
     >
       <RadioButtonPrimitive data-slot="radio-button-group-item" data-radio-card="" class={cls as never}>
         {(state: RadioButtonRenderProps) => (
-          <Provider token={RadioButtonGroupItemContext} value={{ state }}>
+          <Provider token={ChoiceCardContext} value={{ state }}>
             <Provider token={LabelContext} value={LABEL_SPAN_CONTEXT}>
               {renderChildren(children, state)}
             </Provider>
@@ -224,29 +193,10 @@ type RadioButtonGroupIndicatorSpanProps = RadioButtonGroupIndicatorProps &
   Omit<JSX.IntrinsicElements["span"], keyof RadioButtonGroupIndicatorProps>;
 
 /** The mark in the corner that shows whether the card is chosen. Leave it out for cards without a mark. */
-const RadioButtonGroupIndicator = (props: RadioButtonGroupIndicatorSpanProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(RadioButtonGroupContext);
-  const item = useContext(RadioButtonGroupItemContext);
-  const children = local.children;
-  /** The mark of the app, or what its function gives for the state of the card. */
-  const content = () =>
-    typeof children === "function" && !isSlot(children)
-      ? (children as (v: RadioButtonRenderProps) => Content)(item.state ?? ({} as RadioButtonRenderProps))
-      : (children as Content);
-
-  return (
-    <dom.span
-      aria-hidden="true"
-      {...(rest as {})}
-      class={composeSlotClassName(slotsOf(context).indicator, local.class)}
-      data-slot="radio-button-group-indicator"
-      data-custom={children != null || undefined}
-    >
-      {children != null ? content() : <span class="radio-button-group__dot" data-radio-dot="" />}
-    </dom.span>
-  );
-};
+const RadioButtonGroupIndicator: (props: RadioButtonGroupIndicatorSpanProps) => JSX.Element =
+  cardMark<RadioButtonRenderProps>("radio-button-group-indicator", slotsFor, () => (
+    <span class="radio-button-group__dot" data-radio-dot="" />
+  ));
 
 /** Props of our own for the icon and the words of a card. */
 interface RadioButtonGroupPartProps {
@@ -261,35 +211,18 @@ type RadioButtonGroupPartSpanProps = RadioButtonGroupPartProps &
   Omit<JSX.IntrinsicElements["span"], keyof RadioButtonGroupPartProps>;
 
 /** The words of the card: its `Label`, and a `Description` under it. */
-const RadioButtonGroupItemContent = (props: RadioButtonGroupPartSpanProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(RadioButtonGroupContext);
-  return (
-    <dom.span
-      {...(rest as {})}
-      class={composeSlotClassName(slotsOf(context).itemContent, local.class)}
-      data-slot="radio-button-group-item-content"
-    >
-      {local.children}
-    </dom.span>
-  );
-};
+const RadioButtonGroupItemContent: (props: RadioButtonGroupPartSpanProps) => JSX.Element = cardPart(
+  "itemContent",
+  "radio-button-group-item-content",
+  slotsFor,
+);
 
 /** The small tile for an icon before the words. Screen readers skip it. */
-const RadioButtonGroupItemIcon = (props: RadioButtonGroupPartSpanProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(RadioButtonGroupContext);
-  return (
-    <dom.span
-      aria-hidden="true"
-      {...(rest as {})}
-      class={composeSlotClassName(slotsOf(context).itemIcon, local.class)}
-      data-slot="radio-button-group-item-icon"
-    >
-      {local.children}
-    </dom.span>
-  );
-};
+const RadioButtonGroupItemIcon: (props: RadioButtonGroupPartSpanProps) => JSX.Element = cardPart(
+  "itemIcon",
+  "radio-button-group-item-icon",
+  slotsFor,
+);
 
 export {
   RadioButtonGroupRoot,
@@ -297,8 +230,8 @@ export {
   RadioButtonGroupIndicator,
   RadioButtonGroupItemContent,
   RadioButtonGroupItemIcon,
-  RadioButtonGroupContext,
-  RadioButtonGroupItemContext,
+  ChoiceCardsContext as RadioButtonGroupContext,
+  ChoiceCardContext as RadioButtonGroupItemContext,
 };
 export type {
   RadioButtonGroupItemData,
