@@ -30,6 +30,7 @@ export const SITES = {
     ids: [
       "button-basic",
       "close-button-default",
+      "link-basic",
       "prompt-suggestion-basic",
       "prompt-input-basic",
       "chain-of-thought-basic",
@@ -46,6 +47,7 @@ export const TARGETS = {
   "tutorial-02": { jsGz: 0 },
   "button-basic": { jsGz: 0 },
   "close-button-default": { jsGz: 0 },
+  "link-basic": { jsGz: 0 },
   "resume-demo": { jsGz: 5120 },
   "tutorial-03": { jsGz: 5120 },
   "card-slots": { jsGz: 5120 },

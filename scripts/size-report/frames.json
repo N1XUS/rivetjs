@@ -138,6 +138,19 @@
    "/assets/tv.js"
   ]
  },
+ "link-basic": {
+  "site": "ui",
+  "html": 3385,
+  "holes": 0,
+  "records": 0,
+  "stateBytes": 0,
+  "inlineJsBytes": 2323,
+  "files": 0,
+  "jsRaw": 0,
+  "jsGz": 0,
+  "jsBr": 0,
+  "urls": []
+ },
  "prompt-input-basic": {
   "site": "ui",
   "html": 12077,
@@ -211,7 +224,7 @@
   "files": 20,
   "jsRaw": 332883,
   "jsGz": 119940,
-  "jsBr": 107897,
+  "jsBr": 107958,
   "urls": [
    "/assets/CalendarDate.js",
    "/assets/a11y.js",
@@ -244,8 +257,8 @@
   "inlineJsBytes": 7006,
   "files": 19,
   "jsRaw": 337314,
-  "jsGz": 114876,
-  "jsBr": 103644,
+  "jsGz": 114873,
+  "jsBr": 103638,
   "urls": [
    "/assets/button.js",
    "/assets/circle-alert.js",
@@ -276,9 +289,9 @@
   "stateBytes": 17346,
   "inlineJsBytes": 6358,
   "files": 23,
-  "jsRaw": 381470,
-  "jsGz": 127809,
-  "jsBr": 115319,
+  "jsRaw": 381465,
+  "jsGz": 127834,
+  "jsBr": 115313,
   "urls": [
    "/assets/a11y.js",
    "/assets/base.js",
