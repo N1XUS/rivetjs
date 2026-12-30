@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 465c873277e1 1419692 css bc5081514816 2311196
-@rivetjs/ui [server] d6393f87edd7 1240173 css bc5081514816 2311196
+@rivetjs/ui [dom] 219a8b7b9114 1419553 css bc5081514816 2311196
+@rivetjs/ui [server] 8a9a64f20355 1240082 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -97,12 +97,12 @@
 @rivetjs/ui/link [server] abbdd7f336ee 4870 css e03256f9b041 2292085
 @rivetjs/ui/button [dom] 197503249f2e 6359 css e03256f9b041 2292085
 @rivetjs/ui/button [server] e082d7ff95aa 6089 css e03256f9b041 2292085
-@rivetjs/ui/button-group [dom] a998c971ffce 5994 css e03256f9b041 2292085
-@rivetjs/ui/button-group [server] ba5b29073e38 5873 css e03256f9b041 2292085
+@rivetjs/ui/button-group [dom] 78f0fbfb1d29 6053 css e03256f9b041 2292085
+@rivetjs/ui/button-group [server] 3ecfb4bed30c 5926 css e03256f9b041 2292085
 @rivetjs/ui/toggle-button [dom] 94cd31d3386a 4621 css e03256f9b041 2292085
 @rivetjs/ui/toggle-button [server] d8145a84efd6 4414 css e03256f9b041 2292085
-@rivetjs/ui/toggle-button-group [dom] 037aeb5e0564 6747 css e03256f9b041 2292085
-@rivetjs/ui/toggle-button-group [server] 937ef305546a 6522 css e03256f9b041 2292085
+@rivetjs/ui/toggle-button-group [dom] 43b2a9cb50db 6810 css e03256f9b041 2292085
+@rivetjs/ui/toggle-button-group [server] a998bfa8a662 6575 css e03256f9b041 2292085
 @rivetjs/ui/close-button [dom] 18a2028612db 5637 css e03256f9b041 2292085
 @rivetjs/ui/close-button [server] 13930a79e7b3 5416 css e03256f9b041 2292085
 @rivetjs/ui/avatar [dom] 006053f40873 8186 css e03256f9b041 2292085
@@ -271,8 +271,8 @@
 @rivetjs/ui/morph [server] 5a041650b896 9900 css e03256f9b041 2292085
 @rivetjs/ui/compare [dom] f1d9d1b55a17 5504 css e03256f9b041 2292085
 @rivetjs/ui/compare [server] d24b415af419 5264 css e03256f9b041 2292085
-@rivetjs/ui/scheduler [dom] b27438fc2c5f 16341 css e03256f9b041 2292085
-@rivetjs/ui/scheduler [server] a47d47cbbe7d 15166 css e03256f9b041 2292085
+@rivetjs/ui/scheduler [dom] bc6ca610bcd8 16410 css e03256f9b041 2292085
+@rivetjs/ui/scheduler [server] c3948dd0265c 15229 css e03256f9b041 2292085
 @rivetjs/ui/masonry [dom] 4f9998d0254f 4410 css e03256f9b041 2292085
 @rivetjs/ui/masonry [server] 21490d238979 4246 css e03256f9b041 2292085
 @rivetjs/ui/item-morph [dom] f4bc0da8fd40 8451 css e03256f9b041 2292085

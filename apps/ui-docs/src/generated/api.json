@@ -147664,7 +147664,7 @@
    "summary": "Buttons that belong together, joined into one bar.",
    "remarks": "Buttons that belong together, joined into one bar.",
    "signatures": [
-    "const ButtonGroup: (props: ButtonGroupRootProps) => CompiledElement & { Root: (props: ButtonGroupRootProps) => CompiledElement; Separator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: ButtonGroupSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement }"
+    "const ButtonGroup: (props: ButtonGroupRootProps) => CompiledElement & { Root: (props: ButtonGroupRootProps) => CompiledElement; Separator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: RowSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -147783,8 +147783,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/button-group/button-group.tsx",
-    "line": 55,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/button-group/button-group.tsx#L55"
+    "line": 51,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/button-group/button-group.tsx#L51"
    },
    "href": "/api/rivetjs/ui/button-group/ButtonGroupRoot/"
   },
@@ -148530,8 +148530,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/button-group/button-group.tsx",
-    "line": 39,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/button-group/button-group.tsx#L39"
+    "line": 35,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/button-group/button-group.tsx#L35"
    },
    "href": "/api/rivetjs/ui/button-group/ButtonGroupRootProps/"
   },
@@ -148539,29 +148539,21 @@
    "key": "@rivetjs/ui/button-group#ButtonGroupSeparator",
    "entry": "@rivetjs/ui/button-group",
    "name": "ButtonGroupSeparator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The thin line between two buttons of the group.",
    "remarks": "The thin line between two buttons of the group. It stands first inside of the second one.",
    "signatures": [
-    "function ButtonGroupSeparator<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: ButtonGroupSeparatorProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const ButtonGroupSeparator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: RowSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "ButtonGroupSeparatorProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/button-group/button-group.tsx",
-    "line": 151,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/button-group/button-group.tsx#L151"
+    "line": 132,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/button-group/button-group.tsx#L132"
    },
    "href": "/api/rivetjs/ui/button-group/ButtonGroupSeparator/"
   },
@@ -148573,7 +148565,7 @@
    "summary": "Props of our own for the line between two buttons.",
    "remarks": "Props of our own for the line between two buttons.",
    "signatures": [
-    "interface ButtonGroupSeparatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface ButtonGroupSeparatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends RowSeparatorProps<E>"
    ],
    "params": [],
    "members": [
@@ -148604,8 +148596,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/button-group/button-group.tsx",
-    "line": 136,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/button-group/button-group.tsx#L136"
+    "line": 124,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/button-group/button-group.tsx#L124"
    },
    "href": "/api/rivetjs/ui/button-group/ButtonGroupSeparatorProps/"
   },
@@ -1294977,7 +1294969,7 @@
    "summary": "Buttons in a row that stay pressed, such as bold and italic, or left, centre and right.",
    "remarks": "Buttons in a row that stay pressed, such as bold and italic, or left, centre and right.",
    "signatures": [
-    "const ToggleButtonGroup: (props: ToggleButtonGroupRootProps) => CompiledElement & { Root: (props: ToggleButtonGroupRootProps) => CompiledElement; Separator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: ToggleButtonGroupSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement }"
+    "const ToggleButtonGroup: (props: ToggleButtonGroupRootProps) => CompiledElement & { Root: (props: ToggleButtonGroupRootProps) => CompiledElement; Separator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: RowSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -1295096,8 +1295088,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/toggle-button-group/toggle-button-group.tsx",
-    "line": 77,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/toggle-button-group/toggle-button-group.tsx#L77"
+    "line": 71,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/toggle-button-group/toggle-button-group.tsx#L71"
    },
    "href": "/api/rivetjs/ui/toggle-button-group/ToggleButtonGroupRoot/"
   },
@@ -1295810,8 +1295802,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/toggle-button-group/toggle-button-group.tsx",
-    "line": 55,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/toggle-button-group/toggle-button-group.tsx#L55"
+    "line": 49,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/toggle-button-group/toggle-button-group.tsx#L49"
    },
    "href": "/api/rivetjs/ui/toggle-button-group/ToggleButtonGroupRootProps/"
   },
@@ -1295819,29 +1295811,21 @@
    "key": "@rivetjs/ui/toggle-button-group#ToggleButtonGroupSeparator",
    "entry": "@rivetjs/ui/toggle-button-group",
    "name": "ToggleButtonGroupSeparator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The thin line between two buttons of a joined group.",
    "remarks": "The thin line between two buttons of a joined group. It stands first inside of the second one.",
    "signatures": [
-    "function ToggleButtonGroupSeparator<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: ToggleButtonGroupSeparatorProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const ToggleButtonGroupSeparator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: RowSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "ToggleButtonGroupSeparatorProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/toggle-button-group/toggle-button-group.tsx",
-    "line": 183,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/toggle-button-group/toggle-button-group.tsx#L183"
+    "line": 165,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/toggle-button-group/toggle-button-group.tsx#L165"
    },
    "href": "/api/rivetjs/ui/toggle-button-group/ToggleButtonGroupSeparator/"
   },
@@ -1295853,10 +1295837,17 @@
    "summary": "Props of our own for the line between two buttons.",
    "remarks": "Props of our own for the line between two buttons.",
    "signatures": [
-    "interface ToggleButtonGroupSeparatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface ToggleButtonGroupSeparatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends RowSeparatorProps<E>"
    ],
    "params": [],
    "members": [
+    {
+     "name": "children",
+     "kind": "property",
+     "signature": "children?: Children",
+     "doc": "As a rule nothing: the separator is a line drawn by styles.",
+     "optional": true
+    },
     {
      "name": "class",
      "kind": "property",
@@ -1295877,8 +1295868,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/toggle-button-group/toggle-button-group.tsx",
-    "line": 171,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/toggle-button-group/toggle-button-group.tsx#L171"
+    "line": 157,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/toggle-button-group/toggle-button-group.tsx#L157"
    },
    "href": "/api/rivetjs/ui/toggle-button-group/ToggleButtonGroupSeparatorProps/"
   },

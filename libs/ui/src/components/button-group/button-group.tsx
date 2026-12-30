@@ -1,8 +1,6 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/button-group/button-group.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
 import { Group } from "@rivetjs/cdk/group";
 import type { GroupProps, GroupRenderProps } from "@rivetjs/cdk/group";
-import { slottedContext } from "@rivetjs/cdk/slots";
-import { ToggleButtonGroupContext as CdkToggleButtonGroupContext } from "@rivetjs/cdk/toggle-button-group";
 import { useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
@@ -10,15 +8,13 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { ButtonVariants } from "../../../styles/src/components/button/index.ts";
 import type { ButtonGroupVariants } from "../../../styles/src/components/button-group/index.ts";
 import { buttonGroupVariants } from "../../../styles/src/components/button-group/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import type { DOMRenderProps } from "../../utils/dom.tsx";
-import { dom } from "../../utils/dom.tsx";
+import type { Orientation, RowSeparatorProps, RowSeparatorSpanProps } from "../../utils/button-row.tsx";
+import { rowOrientation, rowSeparator } from "../../utils/button-row.tsx";
+import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 
 import { BUTTON_GROUP_CHILD, ButtonGroupContext } from "./button-group-context.ts";
 
-/** Whether the buttons stand side by side or one under the other. */
-type Orientation = "horizontal" | "vertical";
 /** The functions that give the class of each part. */
 type ButtonGroupSlots = ReturnType<typeof buttonGroupVariants>;
 
@@ -62,15 +58,7 @@ const ButtonGroupRoot = (props: ButtonGroupRootProps): JSX.Element => {
     "size",
     "variant",
   ]);
-  const racContext = slottedContext(CdkToggleButtonGroupContext) as
-    | {
-        /** The direction that a part around this group asks for. */
-        orientation?: Orientation;
-      }
-    | null
-    | undefined;
-  /** The direction of the group: its own, else the one a part around it asks for, else side by side. */
-  const orientation = (): Orientation => local.orientation ?? racContext?.orientation ?? "horizontal";
+  const orientation = rowOrientation(local);
 
   // Getters only when a prop is live, so the buttons of a plain group take plain values.
   const context: ButtonGroupContext = hasLiveProp(props, CONTEXT_PROPS)
@@ -133,36 +121,18 @@ const ButtonGroupRoot = (props: ButtonGroupRootProps): JSX.Element => {
 };
 
 /** Props of our own for the line between two buttons. */
-interface ButtonGroupSeparatorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
-  E,
-  undefined
-> {
-  /** As a rule nothing: the separator is a line drawn by styles. */
-  children?: Content;
-  /** Added to our classes, and wins over them. */
-  class?: string;
-}
+interface ButtonGroupSeparatorProps<
+  E extends keyof JSX.IntrinsicElements = "span",
+> extends RowSeparatorProps<E> {}
 
 /** Props of the line, together with everything a `span` takes. */
-type ButtonGroupSeparatorSpanProps = ButtonGroupSeparatorProps &
-  Omit<JSX.IntrinsicElements["span"], keyof ButtonGroupSeparatorProps>;
+type ButtonGroupSeparatorSpanProps = RowSeparatorSpanProps;
 
 /** The thin line between two buttons of the group. It stands first inside of the second one. */
-const ButtonGroupSeparator = <E extends keyof JSX.IntrinsicElements = "span">(
-  props: ButtonGroupSeparatorProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as ButtonGroupSeparatorSpanProps, ["class"]);
-  const context = useContext(ButtonGroupContext);
-
-  return (
-    <dom.span
-      aria-hidden="true"
-      class={composeSlotClassName(slotsOf(context)?.separator, local.class)}
-      data-slot="button-group-separator"
-      {...rest}
-    />
-  );
-};
+const ButtonGroupSeparator = rowSeparator(
+  () => slotsOf(useContext(ButtonGroupContext)),
+  "button-group-separator",
+);
 
 export { ButtonGroupRoot, ButtonGroupSeparator, ButtonGroupContext, BUTTON_GROUP_CHILD };
 
