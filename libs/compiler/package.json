@@ -1,6 +1,6 @@
 {
   "name": "@rivetjs/compiler",
-  "version": "0.1.0-alpha.7",
+  "version": "0.1.0-alpha.8",
   "description": "Rivet compiler (Rust/oxc → WebAssembly) and Vite plugin: JSX to streaming server output and DOM templates, ?image / ?svg / ?jsx / ?peaks imports.",
   "license": "MIT",
   "private": true,
@@ -54,9 +54,9 @@
     "svgo": "4.1.0"
   },
   "peerDependencies": {
-    "@rivetjs/bridge": "0.1.0-alpha.7",
-    "@rivetjs/devtools": "0.1.0-alpha.7",
-    "@rivetjs/runtime": "0.1.0-alpha.7",
+    "@rivetjs/bridge": "0.1.0-alpha.8",
+    "@rivetjs/devtools": "0.1.0-alpha.8",
+    "@rivetjs/runtime": "0.1.0-alpha.8",
     "mpg123-decoder": "^1.0.3",
     "sharp": "^0.35.5",
     "vite": "^8.3.7"

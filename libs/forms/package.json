@@ -1,6 +1,6 @@
 {
   "name": "@rivetjs/forms",
-  "version": "0.1.0-alpha.7",
+  "version": "0.1.0-alpha.8",
   "description": "Resumable forms for Rivet: Standard Schema validation, progressive enhancement through route actions.",
   "license": "MIT",
   "private": true,
@@ -49,11 +49,11 @@
     }
   },
   "dependencies": {
-    "@rivetjs/reactivity": "0.1.0-alpha.7",
-    "@rivetjs/runtime": "0.1.0-alpha.7"
+    "@rivetjs/reactivity": "0.1.0-alpha.8",
+    "@rivetjs/runtime": "0.1.0-alpha.8"
   },
   "peerDependencies": {
-    "@rivetjs/router": "0.1.0-alpha.7"
+    "@rivetjs/router": "0.1.0-alpha.8"
   },
   "devDependencies": {
     "zod": "^4.6.7"

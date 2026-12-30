@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.1.0-alpha.8 (2026-12-30)
+
+### Breaking changes
+
+- **ui:** one app shell for AppLayout, Sidebar and Navbar, several choices in one line, readable components (840f6027)
+  AppLayout, Sidebar and Navbar have a new API. Removed: `SidebarProvider`, `SidebarInset`,
+  `SidebarMenuSubItem`, `AppLayoutMenuToggle`, `AppLayoutMobileAside`, `AppLayoutAsideTrigger`, `NavbarHeader`, `NavbarMenu` and
+  its parts, the `aside…` size props of AppLayout and `isMenuOpen` / `hideOnScroll` of Navbar. `Aside`, `whenScrolled` and one menu
+  for desktop and phone take their place. The label props of HoldButton and MorphButton moved into `labels`; `…RootProps` types of
+  the one-piece home components lost `Root`. The pages of the sidebar moved to `@rivetjs/cdk/sidebar/pages`.
+
+### Features
+
+- **cdk:** touch, voice, finance, shop and home behaviour, motion for the older components (377c63fe)
+- **ui:** new voice, touch, finance, shop and home components, refreshed older ones (6c00aa71)
+- **cdk:** app shell, coding agent and AI behaviour, big steps with Shift, one file per job (4d08f07f)
+- **ui:** one app shell for AppLayout, Sidebar and Navbar, several choices in one line, readable components (840f6027)
+
+### Fixes
+
+- **runtime,compiler:** cold shortcuts, live rows on woken pages, one byte decision for both builds (e855a49c)
+- **runtime:** first press on a cold page reaches what was pressed (128cd69e)
+- **cdk,ui:** undo countdown, camera steps, vertical slider, narrow menu (a123cdd7)
+- **runtime,ui:** slider keys, textarea selection and an app-opened menu on a page that just loaded (5244d194)
+- **cdk,ui:** price rows catch up with their order, a zoomed photo survives a late scroll event (3088ead6)
+- **runtime:** a tap no longer counts as a mouse over the page in WebKit (62f1a307)
+- **cdk:** a photo opened while the page still scrolls to it stays open (e0cdd642)
+- **cdk:** the package builds with TypeScript 5.9 again (9f7df5c5)
+- **ui:** the packages pass the release check again (8cdb7ab9)
+
+Not listed: 2 chore, 4 docs, 7 test, 1 style, 3 non-conventional.
+
 ## 0.1.0-alpha.7 (2026-12-23)
 
 ### Breaking changes
