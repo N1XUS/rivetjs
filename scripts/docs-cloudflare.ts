@@ -5,7 +5,10 @@ import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 
-/** Split UI output without changing URLs or the checked source build. Each Worker stays under the Free file limit. */
+/** Files that one Worker may hold on the Workers Paid plan (Free: 20,000). */
+export const FILE_LIMIT = 100_000;
+
+/** Split UI output without changing URLs or the checked source build. Each Worker stays under the file limit. */
 export async function stageUIAssets(root: string): Promise<{ site: number; assets: number }> {
   const client = resolve(root, "dist/client");
   const output = resolve(root, "dist/cloudflare");
@@ -21,9 +24,9 @@ export async function stageUIAssets(root: string): Promise<{ site: number; asset
   const count = async (name: string) => (await readdir(join(output, name), { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile()).length;
   const result = { site: await count("site"), assets: await count("assets") };
   for (const [worker, files] of Object.entries(result)) {
-    if (files > 20_000) throw new Error(`UI ${worker} Worker has ${files} files; Cloudflare Free allows 20,000. Repartition before deploying.`);
+    if (files > FILE_LIMIT) throw new Error(`UI ${worker} Worker has ${files} files; Cloudflare allows ${FILE_LIMIT}. Repartition before deploying.`);
   }
-  console.log(`Cloudflare UI: ${result.site} page files, ${result.assets} asset/search files (limit 20,000 per Worker)`);
+  console.log(`Cloudflare UI: ${result.site} page files, ${result.assets} asset/search files (limit ${FILE_LIMIT} per Worker)`);
   return result;
 }
 
