@@ -52,15 +52,15 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 3f9b72b34980 1417508 css bc5081514816 2311196
-@rivetjs/ui [server] 4ef3dbb8eeaa 1238751 css bc5081514816 2311196
+@rivetjs/ui [dom] 3dacda6dcd91 1417536 css bc5081514816 2311196
+@rivetjs/ui [server] 5ad0a6167aea 1238779 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
 @rivetjs/ui/card [dom] 296b5231883b 5914 css e03256f9b041 2292085
 @rivetjs/ui/card [server] a90e069d7c6d 5556 css e03256f9b041 2292085
-@rivetjs/ui/carousel [dom] 7f5c1586c31c 10255 css e03256f9b041 2292085
-@rivetjs/ui/carousel [server] ef9a81f09ec5 9714 css e03256f9b041 2292085
+@rivetjs/ui/carousel [dom] e42dc115b9f6 10334 css e03256f9b041 2292085
+@rivetjs/ui/carousel [server] 659c89f2b4f9 9793 css e03256f9b041 2292085
 @rivetjs/ui/data-grid [dom] cfaf27613da2 8745 css 1e2c60b4d0bc 70014
 @rivetjs/ui/data-grid [server] 53adbf46bdcb 8351 css 1e2c60b4d0bc 70014
 @rivetjs/ui/separator [dom] 442008304482 4760 css 63a9f2c8c604 1592

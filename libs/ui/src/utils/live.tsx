@@ -38,7 +38,10 @@ export function renderClass(c: string | ((values: never) => string), values: unk
 }
 
 /** The `class` for a cdk part. Live (`isLive`, from `hasLiveProp`): a function of the part's state that works `classOf` out anew each
- *  time. Else the class worked out once, so that the static path stays plain data. */
+ *  time. Else the class worked out once, so that the static path stays plain data.
+ *
+ *  Not for a part without handlers that shows state of a cdk component around it (a slide of a carousel): the build keeps such a
+ *  part awake only when it sees a function at its call site. Write `isLive ? (values) => renderClass(…) : classOf()` there. */
 export function liveClass<V = never>(isLive: boolean, classOf: () => string | ((values: V) => string)): string | ((values: V) => string) {
   if (!isLive) return classOf();
   // Written out, not through `renderClass`: most pages then ship this one helper only.
