@@ -222,9 +222,9 @@
   "stateBytes": 1828,
   "inlineJsBytes": 6163,
   "files": 20,
-  "jsRaw": 332968,
-  "jsGz": 120003,
-  "jsBr": 107937,
+  "jsRaw": 332817,
+  "jsGz": 119972,
+  "jsBr": 107944,
   "urls": [
    "/assets/CalendarDate.js",
    "/assets/a11y.js",

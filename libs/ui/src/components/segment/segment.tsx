@@ -21,9 +21,9 @@ import { isSlot } from "@rivetjs/runtime/slot";
 
 import type { SegmentVariants } from "../../../styles/src/components/segment/index.ts";
 import { segmentVariants } from "../../../styles/src/components/segment/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import type { DOMRenderProps } from "../../utils/dom.tsx";
-import { dom } from "../../utils/dom.tsx";
+import type { RowSeparatorProps, RowSeparatorSpanProps } from "../../utils/button-row.tsx";
+import { rowSeparator } from "../../utils/button-row.tsx";
+import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { moveSegment } from "./segment-motion.ts";
 
@@ -235,34 +235,15 @@ const SegmentItem = (props: SegmentItemProps): JSX.Element => {
 };
 
 /** Props of the thin line between two items. */
-interface SegmentSeparatorProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
-  E,
-  undefined
-> {
-  /** Added to our classes, and wins over them. */
-  class?: string;
-}
+interface SegmentSeparatorProps<
+  E extends keyof JSX.IntrinsicElements = "span",
+> extends RowSeparatorProps<E> {}
 
 /** Props of the thin line when it is drawn as a `span`, as it is without `render`. */
-type SegmentSeparatorSpanProps = SegmentSeparatorProps &
-  Omit<JSX.IntrinsicElements["span"], keyof SegmentSeparatorProps>;
+type SegmentSeparatorSpanProps = RowSeparatorSpanProps;
 
 /** A thin line between two items. Screen readers pass it. */
-const SegmentSeparator = <E extends keyof JSX.IntrinsicElements = "span">(
-  props: SegmentSeparatorProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as SegmentSeparatorSpanProps, ["class"]);
-  const context = useContext(SegmentContext);
-
-  return (
-    <dom.span
-      aria-hidden="true"
-      class={composeSlotClassName(slotsOf(context)?.separator, local.class)}
-      data-slot="segment-separator"
-      {...rest}
-    />
-  );
-};
+const SegmentSeparator = rowSeparator(() => slotsOf(useContext(SegmentContext)), "segment-separator");
 
 export { SegmentRoot, SegmentItem, SegmentSeparator, SegmentContext };
 export type {

@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 219a8b7b9114 1419553 css bc5081514816 2311196
-@rivetjs/ui [server] 8a9a64f20355 1240082 css bc5081514816 2311196
+@rivetjs/ui [dom] 68077b1dc62a 1417943 css bc5081514816 2311196
+@rivetjs/ui [server] b18be0de21aa 1239105 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -245,8 +245,8 @@
 @rivetjs/ui/autocomplete [server] aa3f929a1569 27889 css 10e27dfa4b0d 2300894
 @rivetjs/ui/accordion [dom] c99f668da4fb 11845 css e03256f9b041 2292085
 @rivetjs/ui/accordion [server] 4329ef98c6df 10782 css e03256f9b041 2292085
-@rivetjs/ui/segment [dom] 8a2c57ebec94 7448 css e03256f9b041 2292085
-@rivetjs/ui/segment [server] 5140bbedf13b 7098 css e03256f9b041 2292085
+@rivetjs/ui/segment [dom] c1e80067ac25 7501 css e03256f9b041 2292085
+@rivetjs/ui/segment [server] 78d1ab5a2961 7143 css e03256f9b041 2292085
 @rivetjs/ui/native-select [dom] 24e83bd96276 9757 css e03256f9b041 2292085
 @rivetjs/ui/native-select [server] bca49229aedd 8784 css e03256f9b041 2292085
 @rivetjs/ui/checkbox-button-group [dom] 8d098f56ea90 10037 css e03256f9b041 2292085
@@ -271,8 +271,8 @@
 @rivetjs/ui/morph [server] 5a041650b896 9900 css e03256f9b041 2292085
 @rivetjs/ui/compare [dom] f1d9d1b55a17 5504 css e03256f9b041 2292085
 @rivetjs/ui/compare [server] d24b415af419 5264 css e03256f9b041 2292085
-@rivetjs/ui/scheduler [dom] bc6ca610bcd8 16410 css e03256f9b041 2292085
-@rivetjs/ui/scheduler [server] c3948dd0265c 15229 css e03256f9b041 2292085
+@rivetjs/ui/scheduler [dom] 7c7a474a834b 16266 css e03256f9b041 2292085
+@rivetjs/ui/scheduler [server] 99c7a070b34d 15137 css e03256f9b041 2292085
 @rivetjs/ui/masonry [dom] 4f9998d0254f 4410 css e03256f9b041 2292085
 @rivetjs/ui/masonry [server] 21490d238979 4246 css e03256f9b041 2292085
 @rivetjs/ui/item-morph [dom] f4bc0da8fd40 8451 css e03256f9b041 2292085
@@ -447,10 +447,10 @@
 @rivetjs/ui/swipe-actions [server] 8ccbec145024 7018 css e03256f9b041 2292085
 @rivetjs/ui/pull-to-refresh [dom] 08f1b278c4d3 7297 css e03256f9b041 2292085
 @rivetjs/ui/pull-to-refresh [server] 4edbdc7b07bd 6623 css e03256f9b041 2292085
-@rivetjs/ui/hold-menu [dom] 3f138663a960 11647 css e03256f9b041 2292085
-@rivetjs/ui/hold-menu [server] 683f3cf0d9cf 10131 css e03256f9b041 2292085
-@rivetjs/ui/hold-fan [dom] 880a0c21ab0c 11753 css e03256f9b041 2292085
-@rivetjs/ui/hold-fan [server] 1dc6fc3bab0d 10223 css e03256f9b041 2292085
+@rivetjs/ui/hold-menu [dom] 38c76ffd532e 11211 css e03256f9b041 2292085
+@rivetjs/ui/hold-menu [server] dc13d29ec68f 9892 css e03256f9b041 2292085
+@rivetjs/ui/hold-fan [dom] ffb7fff9373c 11316 css e03256f9b041 2292085
+@rivetjs/ui/hold-fan [server] 03f1a7e70c01 9989 css e03256f9b041 2292085
 @rivetjs/ui/scrub-chart [dom] eba8acb87bfc 14319 css e03256f9b041 2292085
 @rivetjs/ui/scrub-chart [server] dc35c96f0265 12904 css e03256f9b041 2292085
 @rivetjs/ui/select-grid [dom] d1c81f70c8cb 8435 css e03256f9b041 2292085
@@ -499,10 +499,10 @@
 @rivetjs/ui/door-lock [server] f0bcd2586916 11454 css e03256f9b041 2292085
 @rivetjs/ui/scene-button [dom] 1ed3d48ed544 9670 css e03256f9b041 2292085
 @rivetjs/ui/scene-button [server] deeb2fd9a7d0 8923 css e03256f9b041 2292085
-@rivetjs/ui/light-pad [dom] ea613780aa5f 32162 css e03256f9b041 2292085
-@rivetjs/ui/light-pad [server] 4fe876445642 28849 css e03256f9b041 2292085
-@rivetjs/ui/home-plan [dom] 9bcdf9785702 45731 css e03256f9b041 2292085
-@rivetjs/ui/home-plan [server] 651e3b387fe3 39750 css e03256f9b041 2292085
+@rivetjs/ui/light-pad [dom] c58ba3539f6d 32189 css e03256f9b041 2292085
+@rivetjs/ui/light-pad [server] 12036a5060b5 28876 css e03256f9b041 2292085
+@rivetjs/ui/home-plan [dom] c745bd292ec4 45758 css e03256f9b041 2292085
+@rivetjs/ui/home-plan [server] c2899b6ada50 39777 css e03256f9b041 2292085
 @rivetjs/ui/sensor-tile [dom] 8d0915c14b0b 19810 css e03256f9b041 2292085
 @rivetjs/ui/sensor-tile [server] 983e61fb318e 17929 css e03256f9b041 2292085
 @rivetjs/ui/device-tile [dom] a6d399977519 17190 css e03256f9b041 2292085
@@ -517,8 +517,8 @@
 @rivetjs/ui/tv-remote [server] e35f84d3e582 21558 css e03256f9b041 2292085
 @rivetjs/ui/watering-zones [dom] c218eb1861ed 57068 css e03256f9b041 2292085
 @rivetjs/ui/watering-zones [server] 1c1d5e2dd405 51249 css e03256f9b041 2292085
-@rivetjs/ui/rover-map [dom] 7b44aa7aa6e7 33631 css e03256f9b041 2292085
-@rivetjs/ui/rover-map [server] 120b47ea5adc 30507 css e03256f9b041 2292085
+@rivetjs/ui/rover-map [dom] cc272e33a7d0 33658 css e03256f9b041 2292085
+@rivetjs/ui/rover-map [server] 73e96de44d85 30534 css e03256f9b041 2292085
 @rivetjs/ui/swipe-reply [dom] a1fabf706b9f 20082 css e03256f9b041 2292085
 @rivetjs/ui/swipe-reply [server] be2811d98036 17194 css e03256f9b041 2292085
 @rivetjs/ui/amount-input [dom] 087e2843a778 19017 css e03256f9b041 2292085
@@ -539,8 +539,8 @@
 @rivetjs/ui/price-range [server] 65ec07ebd483 18546 css e03256f9b041 2292085
 @rivetjs/ui/promo-code [dom] c10422049bac 17345 css e03256f9b041 2292085
 @rivetjs/ui/promo-code [server] 25917f9cc3cc 15251 css e03256f9b041 2292085
-@rivetjs/ui/delivery-picker [dom] 339b41d03fe7 24113 css e03256f9b041 2292085
-@rivetjs/ui/delivery-picker [server] 77ddf14babc0 21338 css e03256f9b041 2292085
+@rivetjs/ui/delivery-picker [dom] 9ca0771f9c49 24140 css e03256f9b041 2292085
+@rivetjs/ui/delivery-picker [server] 8d2ec7bff7a3 21365 css e03256f9b041 2292085
 @rivetjs/ui/effort-slider [dom] d34d014c6404 13919 css e03256f9b041 2292085
 @rivetjs/ui/effort-slider [server] e8c56c4bde36 13002 css e03256f9b041 2292085
 @rivetjs/ui/model-picker [dom] a8216e8dc5c3 32209 css e03256f9b041 2292085

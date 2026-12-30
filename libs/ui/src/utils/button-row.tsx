@@ -1,4 +1,4 @@
-// What `ButtonGroup` and `ToggleButtonGroup` have in common: the direction, what the buttons hear of the group, and the line between two of them.
+// What `ButtonGroup` and `ToggleButtonGroup` have in common: the direction, what the buttons hear of the group, and the line between two of them, which `Segment` draws too.
 import { slottedContext } from "@rivetjs/cdk/slots";
 import { ToggleButtonGroupContext } from "@rivetjs/cdk/toggle-button-group";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";

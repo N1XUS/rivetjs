@@ -560870,29 +560870,21 @@
    "key": "@rivetjs/ui/hold-fan#HoldFanArea",
    "entry": "@rivetjs/ui/hold-fan",
    "name": "HoldFanArea",
-   "kind": "function",
+   "kind": "variable",
    "summary": "In place of the trigger, for an item with links, buttons or fields in it.",
    "remarks": "In place of the trigger, for an item with links, buttons or fields in it. A press on those stays their own, a hold anywhere opens the\nactions. It is no button itself, so give keyboards a `HoldFan.Button` in it.",
    "signatures": [
-    "function HoldFanArea(props: HoldFanAreaProps): CompiledElement"
+    "const HoldFanArea: (props: HoldFanAreaProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "HoldFanAreaProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 58,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L58"
+    "line": 61,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L61"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanArea/"
   },
@@ -562573,8 +562565,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 52,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L52"
+    "line": 55,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L55"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanAreaProps/"
   },
@@ -562582,29 +562574,21 @@
    "key": "@rivetjs/ui/hold-fan#HoldFanButton",
    "entry": "@rivetjs/ui/hold-fan",
    "name": "HoldFanButton",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The way to the actions that can be seen, a button with three dots.",
    "remarks": "The way to the actions that can be seen, a button with three dots. It gets the focus back.",
    "signatures": [
-    "function HoldFanButton(props: HoldFanButtonProps): CompiledElement"
+    "const HoldFanButton: (props: HoldFanButtonProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "HoldFanButtonProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 74,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L74"
+    "line": 71,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L71"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanButton/"
   },
@@ -564385,8 +564369,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 71,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L71"
+    "line": 68,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L68"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanButtonProps/"
   },
@@ -564415,8 +564399,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 142,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L142"
+    "line": 108,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L108"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanItem/"
   },
@@ -566216,8 +566200,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 134,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L134"
+    "line": 100,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L100"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanItemProps/"
   },
@@ -566225,29 +566209,21 @@
    "key": "@rivetjs/ui/hold-fan#HoldFanMenu",
    "entry": "@rivetjs/ui/hold-fan",
    "name": "HoldFanMenu",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The actions around the finger.",
    "remarks": "The actions around the finger. They are made only when somebody holds the item, so the server sends none of\nthem.",
    "signatures": [
-    "function HoldFanMenu(props: HoldFanMenuProps): CompiledElement"
+    "const HoldFanMenu: (props: HoldFanMenuProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "HoldFanMenuProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 102,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L102"
+    "line": 87,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L87"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanMenu/"
   },
@@ -566259,7 +566235,7 @@
    "summary": "Props of the box around the actions.",
    "remarks": "Props of the box around the actions.",
    "signatures": [
-    "interface HoldFanMenuProps extends Omit<JSX.IntrinsicElements[\"div\"], \"class\" | \"children\">"
+    "interface HoldFanMenuProps extends HoldActionsProps"
    ],
    "params": [],
    "members": [
@@ -566288,7 +566264,7 @@
      "name": "backdropClass",
      "kind": "property",
      "signature": "backdropClass?: string",
-     "doc": "Added to the classes of the layer that dims the page behind the actions.",
+     "doc": "Added to the classes of the element between the page and the actions.",
      "optional": true
     },
     {
@@ -567942,8 +567918,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 87,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L87"
+    "line": 78,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L78"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanMenuProps/"
   },
@@ -567972,8 +567948,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 33,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L33"
+    "line": 42,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L42"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanRoot/"
   },
@@ -568023,8 +567999,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 30,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L30"
+    "line": 39,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L39"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanRootProps/"
   },
@@ -568067,8 +568043,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 24,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L24"
+    "line": 33,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L33"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanState/"
   },
@@ -568076,29 +568052,21 @@
    "key": "@rivetjs/ui/hold-fan#HoldFanTrigger",
    "entry": "@rivetjs/ui/hold-fan",
    "name": "HoldFanTrigger",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The item that is held, a button.",
    "remarks": "The item that is held, a button. For an item with links or buttons in it take `HoldFan.Area`.",
    "signatures": [
-    "function HoldFanTrigger(props: HoldFanTriggerProps): CompiledElement"
+    "const HoldFanTrigger: (props: HoldFanTriggerProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "HoldFanTriggerProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 39,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L39"
+    "line": 48,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L48"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanTrigger/"
   },
@@ -569870,8 +569838,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 36,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L36"
+    "line": 45,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L45"
    },
    "href": "/api/rivetjs/ui/hold-fan/HoldFanTriggerProps/"
   },
@@ -569937,8 +569905,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-fan/hold-fan.tsx",
-    "line": 27,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L27"
+    "line": 36,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-fan/hold-fan.tsx#L36"
    },
    "href": "/api/rivetjs/ui/hold-fan/useHoldFan/"
   },
@@ -570040,29 +570008,21 @@
    "key": "@rivetjs/ui/hold-menu#HoldMenuArea",
    "entry": "@rivetjs/ui/hold-menu",
    "name": "HoldMenuArea",
-   "kind": "function",
+   "kind": "variable",
    "summary": "In place of the trigger, for an item with links, buttons or fields in it.",
    "remarks": "In place of the trigger, for an item with links, buttons or fields in it. A press on those stays their own, a hold anywhere opens the\nactions. It is no button itself, so give keyboards a `HoldMenu.Button` in it.",
    "signatures": [
-    "function HoldMenuArea(props: HoldMenuAreaProps): CompiledElement"
+    "const HoldMenuArea: (props: HoldMenuAreaProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "HoldMenuAreaProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-menu/hold-menu.tsx",
-    "line": 58,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L58"
+    "line": 52,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L52"
    },
    "href": "/api/rivetjs/ui/hold-menu/HoldMenuArea/"
   },
@@ -571743,8 +571703,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-menu/hold-menu.tsx",
-    "line": 52,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L52"
+    "line": 46,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L46"
    },
    "href": "/api/rivetjs/ui/hold-menu/HoldMenuAreaProps/"
   },
@@ -571752,29 +571712,21 @@
    "key": "@rivetjs/ui/hold-menu#HoldMenuButton",
    "entry": "@rivetjs/ui/hold-menu",
    "name": "HoldMenuButton",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The way to the actions that can be seen.",
    "remarks": "The way to the actions that can be seen. It gets the focus back.",
    "signatures": [
-    "function HoldMenuButton(props: HoldMenuButtonProps): CompiledElement"
+    "const HoldMenuButton: (props: HoldMenuButtonProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "HoldMenuButtonProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-menu/hold-menu.tsx",
-    "line": 74,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L74"
+    "line": 62,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L62"
    },
    "href": "/api/rivetjs/ui/hold-menu/HoldMenuButton/"
   },
@@ -573555,8 +573507,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-menu/hold-menu.tsx",
-    "line": 71,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L71"
+    "line": 59,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L59"
    },
    "href": "/api/rivetjs/ui/hold-menu/HoldMenuButtonProps/"
   },
@@ -573585,8 +573537,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-menu/hold-menu.tsx",
-    "line": 136,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L136"
+    "line": 95,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L95"
    },
    "href": "/api/rivetjs/ui/hold-menu/HoldMenuItem/"
   },
@@ -575401,8 +575353,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-menu/hold-menu.tsx",
-    "line": 123,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L123"
+    "line": 82,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L82"
    },
    "href": "/api/rivetjs/ui/hold-menu/HoldMenuItemProps/"
   },
@@ -575410,29 +575362,21 @@
    "key": "@rivetjs/ui/hold-menu#HoldMenuMenu",
    "entry": "@rivetjs/ui/hold-menu",
    "name": "HoldMenuMenu",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The menu with the actions, on top of the page while it is needed.",
    "remarks": "The menu with the actions, on top of the page while it is needed.",
    "signatures": [
-    "function HoldMenuMenu(props: HoldMenuMenuProps): CompiledElement"
+    "const HoldMenuMenu: (props: HoldMenuMenuProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "HoldMenuMenuProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-menu/hold-menu.tsx",
-    "line": 97,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L97"
+    "line": 75,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L75"
    },
    "href": "/api/rivetjs/ui/hold-menu/HoldMenuMenu/"
   },
@@ -575444,7 +575388,7 @@
    "summary": "Props of the menu, which takes every attribute of a `div`.",
    "remarks": "Props of the menu, which takes every attribute of a `div`.",
    "signatures": [
-    "interface HoldMenuMenuProps extends PartProps<\"div\">"
+    "interface HoldMenuMenuProps extends HoldActionsProps"
    ],
    "params": [],
    "members": [
@@ -575459,7 +575403,7 @@
      "name": "aria-label",
      "kind": "property",
      "signature": "aria-label?: string",
-     "doc": "Name of the menu. Without it, the name of the trigger.",
+     "doc": "Name of the actions. Without it, the name of the trigger.",
      "optional": true
     },
     {
@@ -575473,7 +575417,7 @@
      "name": "backdropClass",
      "kind": "property",
      "signature": "backdropClass?: string",
-     "doc": "Classes for the element between the page and the menu.",
+     "doc": "Added to the classes of the element between the page and the actions.",
      "optional": true
     },
     {
@@ -577127,8 +577071,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/hold-menu/hold-menu.tsx",
-    "line": 87,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L87"
+    "line": 69,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/hold-menu/hold-menu.tsx#L69"
    },
    "href": "/api/rivetjs/ui/hold-menu/HoldMenuMenuProps/"
   },
@@ -577261,21 +577205,13 @@
    "key": "@rivetjs/ui/hold-menu#HoldMenuTrigger",
    "entry": "@rivetjs/ui/hold-menu",
    "name": "HoldMenuTrigger",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The button that is held, such as a photo.",
    "remarks": "The button that is held, such as a photo. A copy of it is lifted over the page.",
    "signatures": [
-    "function HoldMenuTrigger(props: HoldMenuTriggerProps): CompiledElement"
+    "const HoldMenuTrigger: (props: HoldMenuTriggerProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "HoldMenuTriggerProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
@@ -1069361,7 +1069297,7 @@
    "summary": "A row of a few options of which one is chosen.",
    "remarks": "A row of a few options of which one is chosen.",
    "signatures": [
-    "const Segment: (props: SegmentRootProps) => CompiledElement & { Item: (props: SegmentItemProps) => CompiledElement; Root: (props: SegmentRootProps) => CompiledElement; Separator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: SegmentSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement }"
+    "const Segment: (props: SegmentRootProps) => CompiledElement & { Item: (props: SegmentItemProps) => CompiledElement; Root: (props: SegmentRootProps) => CompiledElement; Separator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: RowSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -1070999,29 +1070935,21 @@
    "key": "@rivetjs/ui/segment#SegmentSeparator",
    "entry": "@rivetjs/ui/segment",
    "name": "SegmentSeparator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "A thin line between two items.",
    "remarks": "A thin line between two items. Screen readers pass it.",
    "signatures": [
-    "function SegmentSeparator<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: SegmentSeparatorProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const SegmentSeparator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: RowSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "SegmentSeparatorProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/segment/segment.tsx",
-    "line": 251,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/segment/segment.tsx#L251"
+    "line": 246,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/segment/segment.tsx#L246"
    },
    "href": "/api/rivetjs/ui/segment/SegmentSeparator/"
   },
@@ -1071033,10 +1070961,17 @@
    "summary": "Props of the thin line between two items.",
    "remarks": "Props of the thin line between two items.",
    "signatures": [
-    "interface SegmentSeparatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface SegmentSeparatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends RowSeparatorProps<E>"
    ],
    "params": [],
    "members": [
+    {
+     "name": "children",
+     "kind": "property",
+     "signature": "children?: Children",
+     "doc": "As a rule nothing: the separator is a line drawn by styles.",
+     "optional": true
+    },
     {
      "name": "class",
      "kind": "property",
@@ -1071070,7 +1071005,7 @@
    "summary": "Props of the thin line when it is drawn as a `span`, as it is without `render`.",
    "remarks": "Props of the thin line when it is drawn as a `span`, as it is without `render`.",
    "signatures": [
-    "type SegmentSeparatorSpanProps = SegmentSeparatorProps & Omit<JSX.IntrinsicElements[\"span\"], keyof SegmentSeparatorProps>"
+    "type SegmentSeparatorSpanProps = RowSeparatorSpanProps"
    ],
    "params": [],
    "members": [],
@@ -1071079,8 +1071014,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/segment/segment.tsx",
-    "line": 247,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/segment/segment.tsx#L247"
+    "line": 243,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/segment/segment.tsx#L243"
    },
    "href": "/api/rivetjs/ui/segment/SegmentSeparatorSpanProps/"
   },
