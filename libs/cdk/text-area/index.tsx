@@ -3,19 +3,13 @@
 // `data-focus-visible`, `data-disabled`, `data-invalid`); fields provide `TextAreaContext`.
 // Rivet: as `../input/index.tsx` (accessor render props, bindings over hover / focus-ring signals).
 // `render` (RAC DOMRenderProps): given, the attributes go to `render(attrs, InputRenderProps)` instead of the default element.
-import { createContext, untrack } from "@rivetjs/reactivity";
-import { hasLive, liveAt, liveOmit, readOnce } from "../utils/live.tsx";
-import { liveRenderProps, slottedContext } from "../slots/index.tsx";
+import { createContext } from "@rivetjs/reactivity";
+import { slottedContext } from "../slots/index.tsx";
 import { mergeIds } from "../utils/id.ts";
-import { useFocusRing } from "../focus/focus-ring.tsx";
-import { hoverProps } from "../interactions/hover.tsx";
-import { mergeProps } from "../interactions/merge-props.tsx";
-import { read, type MaybeAccessor } from "../interactions/utils.ts";
 import { type DOMRenderProps } from "../utils/render.ts";
 import type { InputRenderProps } from "../input/index.tsx";
 import {
   contextProps,
-  renderProps,
   type ClassNameOrFunction,
   type ContextValue,
   type AccessorProps,
@@ -28,6 +22,7 @@ import type { HoverEvents } from "../utils/types.ts";
 
 import { isHiddenPart } from "../collections/hidden.ts";
 import { slotProbing } from "#server";
+import { fieldAttributes, textFieldState } from "../input/field.tsx";
 
 export type { InputRenderProps } from "../input/index.tsx";
 
@@ -58,76 +53,21 @@ export function TextArea(props: TextAreaProps) {
   }
   if (isHiddenPart()) return null;
   const [merged, ref] = contextProps(props, props.ref, TextAreaContext);
-  // Live props (P5): read-once keys untracked, the rest forwarded unread (`liveOmit`); class / style from a live view.
-  const live = hasLive(merged);
-  const {
-    onHoverStart,
-    onHoverEnd,
-    onHoverChange,
-    class: className,
-    style,
-    slot,
-    render,
-  } = readOnce(merged as TextAreaProps & Record<string, unknown>, ["onHoverStart", "onHoverEnd", "onHoverChange", "class", "style", "slot", "render"] as const);
-  const rest = liveOmit(
-    merged as TextAreaProps & Record<string, unknown>,
-    ["onHoverStart", "onHoverEnd", "onHoverChange", "class", "style", "slot", "render"] as const,
-  ) as Record<string, unknown>;
-  // Context values may be accessors (fields provide reactive `aria-invalid`, `disabled`, …): read in bindings.
-  const disabledValue = liveAt(rest, "disabled");
-  const invalidValue = liveAt(rest, "aria-invalid");
-  const disabled = () => !!read(disabledValue);
-  const isInvalid = () => {
-    const v = read(invalidValue);
-    return !!v && v !== "false";
-  };
-  // RAC: hover props without `isDisabled` — the textarea's own `disabled` is not passed as `isDisabled`.
-  const hover = hoverProps({ onHoverStart, onHoverEnd, onHoverChange }, rest);
-  const isHovered = hover.isHovered;
-  const { isFocused, isFocusVisible, focusProps } = useFocusRing({
-    isTextInput: true,
-    autoFocus: untrack(() => read(rest.autoFocus as MaybeAccessor<boolean | undefined>)),
-  });
-  const rp = renderProps<InputRenderProps>(
-    {
-      class: className,
-      style,
-      values: { isHovered, isFocused, isFocusVisible, isDisabled: disabled, isInvalid },
-      defaultClassName: "rv-TextArea",
-    },
-    live ? (liveRenderProps(merged as object, ["class", "style"]) as never) : undefined,
-  );
-  // Accessor values are resolved by the element spread (ACCESSOR RULE).
-  const domProps = mergeProps(rest, focusProps, hover.hoverProps) as Record<string, unknown>;
-  const s = slot ?? undefined;
-  if (render)
-    return render(
-      {
-        ...domProps,
-        slot: s,
-        ref: ref as never,
-        class: () => rp.class(),
-        style: () => rp.style(),
-        "data-focused": () => isFocused() || undefined,
-        "data-disabled": () => disabled() || undefined,
-        "data-hovered": () => isHovered() || undefined,
-        "data-focus-visible": () => isFocusVisible() || undefined,
-        "data-invalid": () => isInvalid() || undefined,
-      } as never,
-      { isHovered, isFocused, isFocusVisible, isDisabled: disabled, isInvalid },
-    );
+  const field = textFieldState(merged as never, { className: "rv-TextArea", hoverStops: false });
+  const { domProps, slot, rp, values } = field;
+  if (field.render) return (field.render as NonNullable<TextAreaProps["render"]>)(fieldAttributes(field, ref as never) as never, values);
   return (
     <textarea
       {...domProps}
-      slot={s}
+      slot={slot}
       ref={ref as never}
       class={rp.class()}
       style={rp.style()}
-      data-focused={isFocused() || undefined}
-      data-disabled={disabled() || undefined}
-      data-hovered={isHovered() || undefined}
-      data-focus-visible={isFocusVisible() || undefined}
-      data-invalid={isInvalid() || undefined}
+      data-focused={values.isFocused() || undefined}
+      data-disabled={values.isDisabled() || undefined}
+      data-hovered={values.isHovered() || undefined}
+      data-focus-visible={values.isFocusVisible() || undefined}
+      data-invalid={values.isInvalid() || undefined}
     />
   );
 }
