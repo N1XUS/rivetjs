@@ -13,7 +13,8 @@ import type {
   ProgressBarRootProps,
   ProgressBarTrackDivProps,
 } from "../progress-bar/progress-bar.tsx";
-import type { DropZoneDivProps, DropZoneSpanProps } from "./drop-zone.tsx";
+import type { DropZoneSpanProps } from "./drop-zone.tsx";
+import { divPart, spanPart } from "../../utils/part.tsx";
 
 const SLOTS = dropZoneVariants();
 
@@ -109,34 +110,13 @@ const DropZoneFileFormatIcon = (props: DropZoneFileFormatIconProps): JSX.Element
 };
 
 /** The column for the name of the file and the text below it. */
-const DropZoneFileInfo = (props: DropZoneDivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <div class={composeSlotClassName(SLOTS.fileInfo, local.class)} data-slot="drop-zone-file-info" {...rest}>
-      {local.children}
-    </div>
-  );
-};
+const DropZoneFileInfo = divPart(SLOTS.fileInfo, "drop-zone-file-info");
 
 /** The name of the file in its row. */
-const DropZoneFileName = (props: DropZoneSpanProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <span class={composeSlotClassName(SLOTS.fileName, local.class)} data-slot="drop-zone-file-name" {...rest}>
-      {local.children}
-    </span>
-  );
-};
+const DropZoneFileName = spanPart(SLOTS.fileName, "drop-zone-file-name");
 
 /** The smaller text below the name, for the size or what went wrong. */
-const DropZoneFileMeta = (props: DropZoneSpanProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <span class={composeSlotClassName(SLOTS.fileMeta, local.class)} data-slot="drop-zone-file-meta" {...rest}>
-      {local.children}
-    </span>
-  );
-};
+const DropZoneFileMeta = spanPart(SLOTS.fileMeta, "drop-zone-file-meta");
 
 /** How far the upload of a file is, as a small bar. Give it a `value`, and track and fill as children. */
 const DropZoneFileProgress = (props: ProgressBarRootProps): JSX.Element => {

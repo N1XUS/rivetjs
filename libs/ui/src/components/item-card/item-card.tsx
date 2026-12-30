@@ -9,6 +9,7 @@ import { dom } from "../../utils/dom.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import { StatusRoot } from "../status/status.tsx";
 import { ITEM_CARD_ROW, ItemCardCollectionContext } from "./item-card-collection.ts";
+import { divPart, spanPart } from "../../utils/part.tsx";
 
 const SLOTS = itemCardVariants();
 
@@ -70,40 +71,16 @@ const ItemCardRoot = (props: ItemCardRootProps): JSX.Element => {
   );
 };
 
-/** Makes a part that is only a `div` with a class of ours. */
-const divPart =
-  (slot: "icon" | "content" | "action", dataSlot: string) =>
-  (props: DivProps): JSX.Element => {
-    const [local, rest] = splitLive(props, ["children", "class"]);
-    return (
-      <div class={composeSlotClassName(SLOTS[slot], local.class)} data-slot={dataSlot} {...rest}>
-        {local.children}
-      </div>
-    );
-  };
-
-/** Makes a part that is only a `span` with a class of ours. */
-const spanPart =
-  (slot: "title" | "description", dataSlot: string) =>
-  (props: SpanProps): JSX.Element => {
-    const [local, rest] = splitLive(props, ["children", "class"]);
-    return (
-      <span class={composeSlotClassName(SLOTS[slot], local.class)} data-slot={dataSlot} {...rest}>
-        {local.children}
-      </span>
-    );
-  };
-
 /** The place at the start, for an icon, a picture or a face. */
-const ItemCardIcon = divPart("icon", "item-card-icon");
+const ItemCardIcon = divPart(SLOTS.icon, "item-card-icon");
 /** The column in the middle, for title and description. */
-const ItemCardContent = divPart("content", "item-card-content");
+const ItemCardContent = divPart(SLOTS.content, "item-card-content");
 /** The place at the end, for a switch, a select or a button. */
-const ItemCardAction = divPart("action", "item-card-action");
+const ItemCardAction = divPart(SLOTS.action, "item-card-action");
 /** The name of the thing, the first line of the card. */
-const ItemCardTitle = spanPart("title", "item-card-title");
+const ItemCardTitle = spanPart(SLOTS.title, "item-card-title");
 /** The quieter line under the title, which says a little more. */
-const ItemCardDescription = spanPart("description", "item-card-description");
+const ItemCardDescription = spanPart(SLOTS.description, "item-card-description");
 /**
  * A mark at the card, such as unread, new or a number. Without children it is a dot. Draw it only while it
  * counts, and give a dot or an icon its name in `aria-label`, such as "Unread".

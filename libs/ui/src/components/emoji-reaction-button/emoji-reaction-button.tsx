@@ -13,6 +13,7 @@ import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.
 import { hop } from "../../utils/hop.ts";
 import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
 import { rolledText } from "../../utils/rolled-text.ts";
+import { spanPart } from "../../utils/part.tsx";
 
 const SLOTS = emojiReactionButtonVariants();
 
@@ -124,18 +125,7 @@ interface EmojiReactionButtonCountProps extends EmojiReactionButtonPartProps {
 }
 
 /** The emoji of the pill, which hops when you choose it. */
-const EmojiReactionButtonEmoji = (props: EmojiReactionButtonPartProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  return (
-    <span
-      class={composeSlotClassName(SLOTS.emoji, local.class)}
-      data-slot="emoji-reaction-button-emoji"
-      {...rest}
-    >
-      {local.children}
-    </span>
-  );
-};
+const EmojiReactionButtonEmoji = spanPart(SLOTS.emoji, "emoji-reaction-button-emoji");
 
 /** How many people chose this emoji. The digits roll to a new number. */
 const EmojiReactionButtonCount = (props: EmojiReactionButtonCountProps): JSX.Element => {

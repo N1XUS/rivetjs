@@ -4,6 +4,7 @@ import { holoCardVariants } from "../../../styles/src/components/holo-card/index
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
 import type { ElementProps, PartProps } from "../../utils/part-props.ts";
+import { divPart } from "../../utils/part.tsx";
 
 const SLOTS = holoCardVariants();
 
@@ -11,34 +12,13 @@ const SLOTS = holoCardVariants();
 export type HoloCardDivProps = PartProps<"div">;
 
 /** The layer that tilts in space. Everything that should move with the card stands inside. */
-export const HoloCardRotator = (props: HoloCardDivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <div class={composeSlotClassName(SLOTS.rotator, local.class)} data-slot="holo-card-rotator" {...rest}>
-      {local.children}
-    </div>
-  );
-};
+export const HoloCardRotator = divPart(SLOTS.rotator, "holo-card-rotator");
 
 /** The bounds of the card. It cuts what the tilt would move out of them. */
-export const HoloCardFrame = (props: HoloCardDivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <div class={composeSlotClassName(SLOTS.frame, local.class)} data-slot="holo-card-frame" {...rest}>
-      {local.children}
-    </div>
-  );
-};
+export const HoloCardFrame = divPart(SLOTS.frame, "holo-card-frame");
 
 /** The body of the card with its background and round corners. */
-export const HoloCardSurface = (props: HoloCardDivProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["class", "children"]);
-  return (
-    <div class={composeSlotClassName(SLOTS.surface, local.class)} data-slot="holo-card-surface" {...rest}>
-      {local.children}
-    </div>
-  );
-};
+export const HoloCardSurface = divPart(SLOTS.surface, "holo-card-surface");
 
 /** A thin line along the inside of the edge. */
 export const HoloCardInset = (props: ElementProps<"div">): JSX.Element => {

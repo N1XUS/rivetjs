@@ -9,6 +9,7 @@ import { rolledText } from "../../utils/rolled-text.ts";
 import { cachedIntl } from "@rivetjs/cdk/i18n/intl-cache";
 import { TrendChipRoot } from "../trend-chip/trend-chip.tsx";
 import type { TrendChipProps } from "../trend-chip/trend-chip.tsx";
+import { divPart } from "../../utils/part.tsx";
 
 const SLOTS = kpiVariants();
 
@@ -43,32 +44,20 @@ const KpiRoot = (props: KpiRootProps): JSX.Element => {
   );
 };
 
-/** Makes a plain part: a `div` with the class of its slot and your attributes. */
-const part =
-  (slot: "header" | "body" | "chart" | "description" | "footer" | "content" | "actions", dataSlot: string) =>
-  (props: DivProps): JSX.Element => {
-    const [local, rest] = splitLive(props, ["children", "class"]);
-    return (
-      <div class={composeSlotClassName(SLOTS[slot], local.class)} data-slot={dataSlot} {...rest}>
-        {local.children}
-      </div>
-    );
-  };
-
 /** The row at the top: title on one side, icon on the other. */
-const KpiHeader = part("header", "kpi-header");
+const KpiHeader = divPart(SLOTS.header, "kpi-header");
 /** Holds the figure and what stands beside it, on one line of text. */
-const KpiBody = part("body", "kpi-body");
+const KpiBody = divPart(SLOTS.body, "kpi-body");
 /** The place for a small chart, which reaches to the edges of the card. */
-const KpiChart = part("chart", "kpi-chart");
+const KpiChart = divPart(SLOTS.chart, "kpi-chart");
 /** The quiet text below the figure, such as "vs last month". */
-const KpiDescription = part("description", "kpi-description");
+const KpiDescription = divPart(SLOTS.description, "kpi-description");
 /** The row at the bottom for a link or a note. */
-const KpiFooter = part("footer", "kpi-footer");
+const KpiFooter = divPart(SLOTS.footer, "kpi-footer");
 /** Holds the figure and its trend side by side, centered on each other. */
-const KpiContent = part("content", "kpi-content");
+const KpiContent = divPart(SLOTS.content, "kpi-content");
 /** The corner at the top end of the card for a button or a menu of yours. */
-const KpiActions = part("actions", "kpi-actions");
+const KpiActions = divPart(SLOTS.actions, "kpi-actions");
 
 /** How the figure is doing: well, so that it needs a look, or badly. */
 type KpiStatus = "success" | "warning" | "danger";

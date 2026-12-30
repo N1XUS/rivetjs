@@ -8,6 +8,7 @@ import type { NumberValueVariants } from "../../../styles/src/components/number-
 import { numberValueVariants } from "../../../styles/src/components/number-value/index.ts";
 import { composeSlotClassName } from "../../utils/compose.tsx";
 import { splitLive } from "../../utils/live.tsx";
+import { spanPart } from "../../utils/part.tsx";
 
 /** The classes of all parts, made once. */
 const SLOTS = numberValueVariants();
@@ -147,24 +148,10 @@ type NumberValuePartProps = Omit<JSX.IntrinsicElements["span"], "class"> & {
 };
 
 /** Text before the number, smaller and quieter than it, for a place of its own among the parts. */
-const NumberValuePrefix = (props: NumberValuePartProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  return (
-    <span class={composeSlotClassName(SLOTS.prefix, local.class)} data-slot="number-value-prefix" {...rest}>
-      {local.children}
-    </span>
-  );
-};
+const NumberValuePrefix = spanPart(SLOTS.prefix, "number-value-prefix");
 
 /** Text after the number, smaller and quieter than it, for a place of its own among the parts. */
-const NumberValueSuffix = (props: NumberValuePartProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  return (
-    <span class={composeSlotClassName(SLOTS.suffix, local.class)} data-slot="number-value-suffix" {...rest}>
-      {local.children}
-    </span>
-  );
-};
+const NumberValueSuffix = spanPart(SLOTS.suffix, "number-value-suffix");
 
 /** The written number itself, for a `NumberValue` with parts of yours around it. */
 const NumberValueValue = (props: Omit<NumberValuePartProps, "children">): JSX.Element => {
