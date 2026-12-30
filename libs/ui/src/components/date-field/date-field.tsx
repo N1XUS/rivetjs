@@ -9,9 +9,9 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { DateFieldVariants } from "../../../styles/src/components/date-field/index.ts";
 import { dateFieldVariants } from "../../../styles/src/components/date-field/index.ts";
-import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { dateProps } from "../../utils/date-value.ts";
-import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
+import { fieldClass } from "../../utils/field-class.ts";
+import { splitLive } from "../../utils/live.tsx";
 
 /**
  * The props that hold dates. They go on as text, since a date object cannot be sent with a page from the
@@ -34,10 +34,7 @@ function DateFieldRoot<T extends DateValue = DateValue>(props: DateFieldRootProp
     "fullWidth",
     ...DATE_KEYS,
   ]);
-  /** The class of the field, ours and the app's together. */
-  const classOf = () =>
-    composeTwRenderProps(local.class as never, dateFieldVariants({ fullWidth: local.fullWidth }));
-  const cls = liveClass<DateFieldRenderProps>(hasLiveProp(local, ["class", "fullWidth"]), classOf);
+  const cls = fieldClass<DateFieldRenderProps>(local, dateFieldVariants);
 
   return (
     <DateFieldPrimitive

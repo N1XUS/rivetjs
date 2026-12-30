@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 4ace27ab885a 1428560 css bc5081514816 2311196
-@rivetjs/ui [server] 044ef4b00207 1246973 css bc5081514816 2311196
+@rivetjs/ui [dom] f8e07d8f0431 1426492 css bc5081514816 2311196
+@rivetjs/ui [server] 1d7667de47cd 1245338 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -135,8 +135,8 @@
 @rivetjs/ui/input [server] 9c5d662a8ff1 4259 css e03256f9b041 2292085
 @rivetjs/ui/textarea [dom] 0f6069169acf 4312 css e03256f9b041 2292085
 @rivetjs/ui/textarea [server] b35110b652bc 4250 css e03256f9b041 2292085
-@rivetjs/ui/textfield [dom] 52b4f9a453ed 7602 css e03256f9b041 2292085
-@rivetjs/ui/textfield [server] 38c9e4e97be6 6934 css e03256f9b041 2292085
+@rivetjs/ui/textfield [dom] 166c8ad4eb06 7634 css e03256f9b041 2292085
+@rivetjs/ui/textfield [server] fa968580cda6 6966 css e03256f9b041 2292085
 @rivetjs/ui/form [dom] 5a9450acd246 1433
 @rivetjs/ui/form [server] a79a8469c764 1222
 @rivetjs/ui/fieldset [dom] 1feec85644c8 6114 css e03256f9b041 2292085
@@ -147,8 +147,8 @@
 @rivetjs/ui/toolbar [server] a4dec820977b 4503 css e03256f9b041 2292085
 @rivetjs/ui/modal [dom] 24ca6a9bf45b 12362 css e03256f9b041 2292085
 @rivetjs/ui/modal [server] 4034fe721438 11180 css e03256f9b041 2292085
-@rivetjs/ui/input-group [dom] 8edbda4c06de 11937 css e03256f9b041 2292085
-@rivetjs/ui/input-group [server] b7b3aac6e254 11237 css e03256f9b041 2292085
+@rivetjs/ui/input-group [dom] 4b2b70313268 11583 css e03256f9b041 2292085
+@rivetjs/ui/input-group [server] abafeb510542 10928 css e03256f9b041 2292085
 @rivetjs/ui/search-field [dom] 9377349701bd 11050 css e03256f9b041 2292085
 @rivetjs/ui/search-field [server] 8bccc09e5e1c 9967 css e03256f9b041 2292085
 @rivetjs/ui/number-field [dom] 8b7a02212f5d 9618 css e03256f9b041 2292085
@@ -191,12 +191,12 @@
 @rivetjs/ui/range-calendar [server] a24b45874537 27780 css e03256f9b041 2292085
 @rivetjs/ui/input-otp [dom] 173189eccefb 18144 css e03256f9b041 2292085
 @rivetjs/ui/input-otp [server] 9061f9e6be62 15909 css e03256f9b041 2292085
-@rivetjs/ui/date-input-group [dom] cfb5c4c9e96e 6568 css e03256f9b041 2292085
-@rivetjs/ui/date-input-group [server] aed2cb588d3d 6309 css e03256f9b041 2292085
-@rivetjs/ui/date-field [dom] 9dd348a4437d 7306 css e03256f9b041 2292085
-@rivetjs/ui/date-field [server] 01dd1088455f 6975 css e03256f9b041 2292085
-@rivetjs/ui/time-field [dom] 102c9c326e92 7306 css e03256f9b041 2292085
-@rivetjs/ui/time-field [server] dd1905f2be8e 6975 css e03256f9b041 2292085
+@rivetjs/ui/date-input-group [dom] 7ca58d6f2c5b 6075 css e03256f9b041 2292085
+@rivetjs/ui/date-input-group [server] 43cf60cda2a4 5902 css e03256f9b041 2292085
+@rivetjs/ui/date-field [dom] b88fcb4b4a70 6843 css e03256f9b041 2292085
+@rivetjs/ui/date-field [server] e2558eaec551 6600 css e03256f9b041 2292085
+@rivetjs/ui/time-field [dom] 432e5de90f16 6843 css e03256f9b041 2292085
+@rivetjs/ui/time-field [server] 063171617ed2 6600 css e03256f9b041 2292085
 @rivetjs/ui/toast [dom] a24e610c2d98 27726 css e03256f9b041 2292085
 @rivetjs/ui/toast [server] 83036a3f9908 26153 css e03256f9b041 2292085
 @rivetjs/ui/checkbox [dom] dfaacfb7f7f7 9762 css e03256f9b041 2292085
@@ -229,10 +229,10 @@
 @rivetjs/ui/color-area [server] d62d5a1d37b9 5313 css e03256f9b041 2292085
 @rivetjs/ui/color-slider [dom] b3d03b16f41e 6368 css e03256f9b041 2292085
 @rivetjs/ui/color-slider [server] 183133006fe4 6172 css e03256f9b041 2292085
-@rivetjs/ui/color-input-group [dom] ea7ab0e4ed05 6013 css e03256f9b041 2292085
-@rivetjs/ui/color-input-group [server] c03b768aa024 5802 css e03256f9b041 2292085
-@rivetjs/ui/color-field [dom] 52b8b9802c0e 6721 css e03256f9b041 2292085
-@rivetjs/ui/color-field [server] 0834fd1a774a 6440 css e03256f9b041 2292085
+@rivetjs/ui/color-input-group [dom] 1303681c155b 5716 css e03256f9b041 2292085
+@rivetjs/ui/color-input-group [server] 9ca7e64a44bf 5545 css e03256f9b041 2292085
+@rivetjs/ui/color-field [dom] c25a2705ddfa 6456 css e03256f9b041 2292085
+@rivetjs/ui/color-field [server] 771fab8981fb 6213 css e03256f9b041 2292085
 @rivetjs/ui/color-swatch-picker [dom] 8db85bb35b89 7547 css e03256f9b041 2292085
 @rivetjs/ui/color-swatch-picker [server] e3fff82b1aea 7412 css e03256f9b041 2292085
 @rivetjs/ui/color-picker [dom] 2462d55cf7af 6151 css e03256f9b041 2292085
@@ -277,8 +277,8 @@
 @rivetjs/ui/masonry [server] 21490d238979 4246 css e03256f9b041 2292085
 @rivetjs/ui/item-morph [dom] f4bc0da8fd40 8451 css e03256f9b041 2292085
 @rivetjs/ui/item-morph [server] 1accd2b2cecb 7968 css e03256f9b041 2292085
-@rivetjs/ui/time-picker [dom] 09e3c2810646 8505 css e03256f9b041 2292085
-@rivetjs/ui/time-picker [server] f33a0934b26b 7887 css e03256f9b041 2292085
+@rivetjs/ui/time-picker [dom] 4a86ce9ebf5a 8537 css e03256f9b041 2292085
+@rivetjs/ui/time-picker [server] 74d364a8b138 7919 css e03256f9b041 2292085
 @rivetjs/ui/rating [dom] 85c43610c9e3 9280 css 8b28da6dbe2c 5818
 @rivetjs/ui/rating [server] 084a88deabbb 9301 css 8b28da6dbe2c 5818
 @rivetjs/ui/trend-chip [dom] f0b9aa1c9215 7101 css e03256f9b041 2292085
@@ -343,8 +343,8 @@
 @rivetjs/ui/radial-chart [server] 1fec8923b7c3 10221 css 65628c908889 20063
 @rivetjs/ui/composed-chart [dom] c6a20512cab7 15154 css 8dfa34e3dc8c 19941
 @rivetjs/ui/composed-chart [server] b9ba9f929a7a 16731 css 8dfa34e3dc8c 19941
-@rivetjs/ui/kanban [dom] 6b30de191792 28126 css e03256f9b041 2292085
-@rivetjs/ui/kanban [server] 3dcc31ad290f 24523 css e03256f9b041 2292085
+@rivetjs/ui/kanban [dom] f6e3dd2a0546 28158 css e03256f9b041 2292085
+@rivetjs/ui/kanban [server] 7116753fc5e7 24555 css e03256f9b041 2292085
 @rivetjs/ui/text-shimmer [dom] d5632c565fa9 3771 css 91b77d4ecd3a 1993
 @rivetjs/ui/text-shimmer [server] 93e981b150f3 3739 css 91b77d4ecd3a 1993
 @rivetjs/ui/streaming-text [dom] 0cbf6aee88d5 5279 css e03256f9b041 2292085

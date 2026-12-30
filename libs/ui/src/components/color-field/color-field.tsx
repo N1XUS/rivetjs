@@ -10,8 +10,8 @@ import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import type { ColorFieldVariants } from "../../../styles/src/components/color-field/index.ts";
 import { colorFieldVariants } from "../../../styles/src/components/color-field/index.ts";
 import { colorProps } from "../../utils/color-value.ts";
-import { composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
+import { fieldClass } from "../../utils/field-class.ts";
+import { splitLive } from "../../utils/live.tsx";
 
 /** Props of the field in which a color is typed. */
 interface ColorFieldRootProps extends ColorFieldPrimitiveProps, ColorFieldVariants {}
@@ -22,10 +22,7 @@ interface ColorFieldRootProps extends ColorFieldPrimitiveProps, ColorFieldVarian
  */
 function ColorFieldRoot(props: ColorFieldRootProps): JSX.Element {
   const [local, rest] = splitLive(props, ["children", "class", "fullWidth", "value", "defaultValue"]);
-  /** The class of the field, ours and the app's together. */
-  const classOf = () =>
-    composeTwRenderProps(local.class as never, colorFieldVariants({ fullWidth: local.fullWidth }));
-  const cls = liveClass<ColorFieldRenderProps>(hasLiveProp(local, ["class", "fullWidth"]), classOf);
+  const cls = fieldClass<ColorFieldRenderProps>(local, colorFieldVariants);
 
   return (
     <ColorFieldPrimitive

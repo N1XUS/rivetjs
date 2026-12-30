@@ -5,30 +5,17 @@ import { Input as InputPrimitive } from "@rivetjs/cdk/input";
 import type { InputProps as InputPrimitiveProps, InputRenderProps } from "@rivetjs/cdk/input";
 import { TextArea as TextAreaPrimitive } from "@rivetjs/cdk/text-area";
 import type { TextAreaProps as TextAreaPrimitiveProps } from "@rivetjs/cdk/text-area";
-import { createContext, useContext } from "@rivetjs/reactivity";
+import { useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { InputGroupVariants } from "../../../styles/src/components/input-group/index.ts";
 import { inputGroupVariants } from "../../../styles/src/components/input-group/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { dom } from "../../utils/dom.tsx";
-import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
+import type { InputFrame } from "../../utils/input-frame.tsx";
+import { frameClass, framePart, InputFrameContext } from "../../utils/input-frame.tsx";
+import { hasLiveProp, splitLive } from "../../utils/live.tsx";
 import { TextFieldContext } from "../textfield/textfield-context.ts";
 import { slotProbing } from "@rivetjs/cdk/slot-probe";
-
-/** What the root shares with the parts inside. Empty for parts that stand outside of an `InputGroup`. */
-type InputGroupContext = {
-  /** Set inside of an `InputGroup`: parts outside of one take only the classes of the app. */
-  inGroup?: true;
-  /** The field takes the whole width of its parent. */
-  fullWidth?: boolean;
-  /** The colour of the field: `primary` is white with a shadow, `secondary` grey without one. */
-  variant?: InputGroupVariants["variant"];
-};
-
-/** Connects the root with the input and what stands around it. */
-const InputGroupContext = createContext<InputGroupContext>({});
 
 /** The functions that give the class of each part. */
 type InputGroupSlots = ReturnType<typeof inputGroupVariants>;
@@ -38,10 +25,6 @@ const SLOTS: Record<string, InputGroupSlots> = {};
 /** Gives the classes of all parts for a look, and makes them the first time it is asked. */
 const slotsFor = (fullWidth: boolean | undefined, variant: InputGroupVariants["variant"]): InputGroupSlots =>
   (SLOTS[`${!!fullWidth}|${variant}`] ??= inputGroupVariants({ fullWidth, variant }));
-
-/** Gives a part its classes, or `undefined` when it stands outside of an `InputGroup`. */
-const slotsOf = (context: InputGroupContext): InputGroupSlots | undefined =>
-  context.inGroup ? slotsFor(context.fullWidth, context.variant) : undefined;
 
 /** Props of the whole field, the box around the input and what stands beside it. */
 interface InputGroupRootProps extends GroupPrimitiveProps, InputGroupVariants {
@@ -58,26 +41,11 @@ const InputGroupRoot = (props: InputGroupRootProps): JSX.Element => {
   /** The colour of the field: its own `variant`, else the one of the `TextField` around it. */
   const resolvedVariant = () => local.variant ?? textFieldContext.variant;
 
-  const isLive = hasLiveProp(local, ["fullWidth", "variant"]) || hasLiveProp(textFieldContext, ["variant"]);
-  // Getters only when a field is live, so parts of a plain group keep their class as a plain text.
-  const contextValue: InputGroupContext = isLive
-    ? {
-        inGroup: true,
-        /** Read by the parts when asked, so a live prop changes them in place. */
-        get fullWidth() {
-          return local.fullWidth;
-        },
-        /** Read by the parts when asked, so a live prop changes them in place. */
-        get variant() {
-          return resolvedVariant();
-        },
-      }
-    : { inGroup: true, fullWidth: local.fullWidth, variant: resolvedVariant() };
-
-  /** The class of the field, ours and the app's together. */
-  const classOf = (): string | ((values: GroupRenderProps) => string) =>
-    composeTwRenderProps(local.class as never, slotsFor(local.fullWidth, resolvedVariant()).base());
-  const cls = liveClass<GroupRenderProps>(isLive || hasLiveProp(local, ["class"]), classOf);
+  const frame: InputFrame = {
+    isLive: hasLiveProp(local, ["fullWidth", "variant"]) || hasLiveProp(textFieldContext, ["variant"]),
+    slots: () => slotsFor(local.fullWidth, resolvedVariant()),
+  };
+  const cls = frameClass<GroupRenderProps>(local, frame, "base");
 
   /** Puts the focus into the field when the click was beside it, then calls `onClick` of the app. */
   const handleClick = (e: MouseEvent) => {
@@ -100,7 +68,7 @@ const InputGroupRoot = (props: InputGroupRootProps): JSX.Element => {
   );
 
   return (
-    <Provider token={InputGroupContext} value={contextValue}>
+    <Provider token={InputFrameContext} value={frame}>
       {content()}
     </Provider>
   );
@@ -114,14 +82,7 @@ const InputGroupInput = (props: InputGroupInputProps): JSX.Element => {
   // The cdk Input answers for the field: it takes an `id` of its own for the Label and draws nothing.
   if (slotProbing) return InputPrimitive({ id: props.id, slot: props.slot } as InputPrimitiveProps) as never;
   const [local, rest] = splitLive(props, ["class"]);
-  const context = useContext(InputGroupContext);
-  /** The class of the input, ours and the app's together. */
-  const classOf = (): string | ((values: InputRenderProps) => string) =>
-    composeTwRenderProps(local.class as never, slotsOf(context)?.input());
-  const cls = liveClass<InputRenderProps>(
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"]),
-    classOf,
-  );
+  const cls = frameClass<InputRenderProps>(local, useContext(InputFrameContext), "input");
 
   return <InputPrimitive class={cls as never} data-slot="input-group-input" {...(rest as object)} />;
 };
@@ -135,20 +96,10 @@ interface InputGroupPrefixProps extends Omit<JSX.IntrinsicElements["div"], "clas
 }
 
 /** The place before the text, for an icon, a currency or the start of an address. */
-const InputGroupPrefix = (props: InputGroupPrefixProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(InputGroupContext);
-
-  return (
-    <dom.div
-      class={composeSlotClassName(slotsOf(context)?.prefix, local.class)}
-      data-slot="input-group-prefix"
-      {...rest}
-    >
-      {local.children}
-    </dom.div>
-  );
-};
+const InputGroupPrefix: (props: InputGroupPrefixProps) => JSX.Element = framePart(
+  "prefix",
+  "input-group-prefix",
+);
 
 /** Props of the text of several lines, the same as of a `TextArea`. */
 interface InputGroupTextAreaProps extends TextAreaPrimitiveProps {}
@@ -156,14 +107,7 @@ interface InputGroupTextAreaProps extends TextAreaPrimitiveProps {}
 /** A text of several lines in place of `InputGroup.Input`, for example a message with buttons beside it. */
 const InputGroupTextArea = (props: InputGroupTextAreaProps): JSX.Element => {
   const [local, rest] = splitLive(props, ["class"]);
-  const context = useContext(InputGroupContext);
-  /** The class of the text area, ours and the app's together. */
-  const classOf = (): string | ((values: InputRenderProps) => string) =>
-    composeTwRenderProps(local.class as never, slotsOf(context)?.input());
-  const cls = liveClass<InputRenderProps>(
-    hasLiveProp(local, ["class"]) || hasLiveProp(context, ["fullWidth", "variant"]),
-    classOf,
-  );
+  const cls = frameClass<InputRenderProps>(local, useContext(InputFrameContext), "input");
 
   return <TextAreaPrimitive class={cls as never} data-slot="input-group-textarea" {...(rest as object)} />;
 };
@@ -177,29 +121,12 @@ interface InputGroupSuffixProps extends Omit<JSX.IntrinsicElements["div"], "clas
 }
 
 /** The place after the text, for a unit, a spinner or a button such as copy or show password. */
-const InputGroupSuffix = (props: InputGroupSuffixProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(InputGroupContext);
+const InputGroupSuffix: (props: InputGroupSuffixProps) => JSX.Element = framePart(
+  "suffix",
+  "input-group-suffix",
+);
 
-  return (
-    <dom.div
-      class={composeSlotClassName(slotsOf(context)?.suffix, local.class)}
-      data-slot="input-group-suffix"
-      {...rest}
-    >
-      {local.children}
-    </dom.div>
-  );
-};
-
-export {
-  InputGroupRoot,
-  InputGroupInput,
-  InputGroupTextArea,
-  InputGroupPrefix,
-  InputGroupSuffix,
-  InputGroupContext,
-};
+export { InputGroupRoot, InputGroupInput, InputGroupTextArea, InputGroupPrefix, InputGroupSuffix };
 
 export type {
   InputGroupRootProps,
