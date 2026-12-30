@@ -2677,7 +2677,6 @@
     "DatePicker",
     "DatePicker",
     "DatePickerContext",
-    "DatePickerContext",
     "DatePickerPopover",
     "DatePickerPopoverProps",
     "DatePickerRoot",
@@ -2698,8 +2697,6 @@
    "symbols": [
     "DateRangePicker",
     "DateRangePicker",
-    "DateRangePickerContext",
-    "DateRangePickerContext",
     "DateRangePickerPopover",
     "DateRangePickerPopoverProps",
     "DateRangePickerRangeSeparator",
@@ -359001,29 +358998,21 @@
    "key": "@rivetjs/ui/color-picker#ColorPickerPopover",
    "entry": "@rivetjs/ui/color-picker",
    "name": "ColorPickerPopover",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The panel with the controls for the color.",
    "remarks": "The panel with the controls for the color. It opens under the trigger, at the left, unless `placement` says\notherwise.",
    "signatures": [
-    "function ColorPickerPopover(props: ColorPickerPopoverProps): CompiledElement"
+    "const ColorPickerPopover: (props: ColorPickerPopoverProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "ColorPickerPopoverProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/color-picker/color-picker.tsx",
-    "line": 108,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L108"
+    "line": 77,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L77"
    },
    "href": "/api/rivetjs/ui/color-picker/ColorPickerPopover/"
   },
@@ -359035,7 +359024,7 @@
    "summary": "Props of the panel with the controls for the color.",
    "remarks": "Props of the panel with the controls for the color.",
    "signatures": [
-    "interface ColorPickerPopoverProps extends Omit<PopoverPrimitiveProps, \"children\" | \"motion\" | \"drillIn\">"
+    "interface ColorPickerPopoverProps extends PickerPanelProps"
    ],
    "params": [],
    "members": [
@@ -359859,8 +359848,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/color-picker/color-picker.tsx",
-    "line": 94,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L94"
+    "line": 63,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L63"
    },
    "href": "/api/rivetjs/ui/color-picker/ColorPickerPopoverProps/"
   },
@@ -359889,8 +359878,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/color-picker/color-picker.tsx",
-    "line": 54,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L54"
+    "line": 35,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L35"
    },
    "href": "/api/rivetjs/ui/color-picker/ColorPickerRoot/"
   },
@@ -359954,8 +359943,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/color-picker/color-picker.tsx",
-    "line": 46,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L46"
+    "line": 27,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L27"
    },
    "href": "/api/rivetjs/ui/color-picker/ColorPickerRootProps/"
   },
@@ -359963,29 +359952,21 @@
    "key": "@rivetjs/ui/color-picker#ColorPickerTrigger",
    "entry": "@rivetjs/ui/color-picker",
    "name": "ColorPickerTrigger",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The button that opens the panel, mostly with a swatch and a label in it.",
    "remarks": "The button that opens the panel, mostly with a swatch and a label in it.",
    "signatures": [
-    "function ColorPickerTrigger(props: ColorPickerTriggerProps): CompiledElement"
+    "const ColorPickerTrigger: (props: ColorPickerTriggerProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "ColorPickerTriggerProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/color-picker/color-picker.tsx",
-    "line": 78,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L78"
+    "line": 59,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L59"
    },
    "href": "/api/rivetjs/ui/color-picker/ColorPickerTrigger/"
   },
@@ -360827,8 +360808,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/color-picker/color-picker.tsx",
-    "line": 75,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L75"
+    "line": 56,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/color-picker/color-picker.tsx#L56"
    },
    "href": "/api/rivetjs/ui/color-picker/ColorPickerTriggerProps/"
   },
@@ -418082,7 +418063,7 @@
    "summary": "A date to type or to pick from a calendar that opens at the field.",
    "remarks": "A date to type or to pick from a calendar that opens at the field.",
    "signatures": [
-    "const DatePicker: <T extends DateValue = DateValue>(props: DatePickerRootProps<T>) => CompiledElement & { Popover: (props: DatePickerPopoverProps) => CompiledElement; Root: <T extends DateValue = DateValue>(props: DatePickerRootProps<T>) => CompiledElement; Trigger: (props: DatePickerTriggerProps) => CompiledElement; TriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: DatePickerTriggerIndicatorProps<E> & IntrinsicElements[E]) => CompiledElement }"
+    "const DatePicker: <T extends DateValue = DateValue>(props: DatePickerRootProps<T>) => CompiledElement & { Popover: (props: DatePickerPopoverProps) => CompiledElement; Root: <T extends DateValue = DateValue>(props: DatePickerRootProps<T>) => CompiledElement; Trigger: (props: DatePickerTriggerProps) => CompiledElement; TriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: PickerMarkProps<E> & IntrinsicElements[E]) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -418100,41 +418081,11 @@
    "key": "@rivetjs/ui/date-picker#DatePickerContext",
    "entry": "@rivetjs/ui/date-picker",
    "name": "DatePickerContext",
-   "kind": "type",
-   "summary": "What the root shares with the parts inside.",
-   "remarks": "What the root shares with the parts inside. Empty for parts that stand outside of a `DatePicker`.",
-   "signatures": [
-    "type DatePickerContext = unknown"
-   ],
-   "params": [],
-   "members": [
-    {
-     "name": "inPicker",
-     "kind": "property",
-     "signature": "inPicker?: boolean",
-     "doc": "Set inside of a `DatePicker`: parts outside of one take only the classes of the app.",
-     "optional": true
-    }
-   ],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 39,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L39"
-   },
-   "href": "/api/rivetjs/ui/date-picker/DatePickerContext/"
-  },
-  {
-   "key": "@rivetjs/ui/date-picker#DatePickerContext",
-   "entry": "@rivetjs/ui/date-picker",
-   "name": "DatePickerContext",
    "kind": "variable",
-   "summary": "Connects the root with the button and the panel inside.",
-   "remarks": "Connects the root with the button and the panel inside.",
+   "summary": "Connects a picker with the parts inside.",
+   "remarks": "Connects a picker with the parts inside.",
    "signatures": [
-    "const DatePickerContext: Context<DatePickerContext>"
+    "const DatePickerContext: Context<Picker>"
    ],
    "params": [],
    "members": [],
@@ -418142,9 +418093,9 @@
    "status": "stable",
    "examples": [],
    "source": {
-    "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 39,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L39"
+    "file": "libs/ui/src/utils/picker-parts.tsx",
+    "line": 34,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/utils/picker-parts.tsx#L34"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerContext/"
   },
@@ -418152,29 +418103,21 @@
    "key": "@rivetjs/ui/date-picker#DatePickerPopover",
    "entry": "@rivetjs/ui/date-picker",
    "name": "DatePickerPopover",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The panel with the calendar.",
    "remarks": "The panel with the calendar. It comes out of the field, below it unless `placement` says otherwise.",
    "signatures": [
-    "function DatePickerPopover(props: DatePickerPopoverProps): CompiledElement"
+    "const DatePickerPopover: (props: DatePickerPopoverProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "DatePickerPopoverProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 175,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L175"
+    "line": 118,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L118"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerPopover/"
   },
@@ -418186,7 +418129,7 @@
    "summary": "Props of the panel with the calendar, which opens at the field.",
    "remarks": "Props of the panel with the calendar, which opens at the field.",
    "signatures": [
-    "interface DatePickerPopoverProps extends Omit<PopoverPrimitiveProps, \"children\" | \"motion\" | \"drillIn\">"
+    "interface DatePickerPopoverProps extends PickerPanelProps"
    ],
    "params": [],
    "members": [
@@ -419010,8 +418953,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 163,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L163"
+    "line": 106,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L106"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerPopoverProps/"
   },
@@ -419040,8 +418983,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 71,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L71"
+    "line": 52,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L52"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerRoot/"
   },
@@ -419894,8 +419837,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 62,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L62"
+    "line": 43,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L43"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerRootProps/"
   },
@@ -419903,29 +419846,21 @@
    "key": "@rivetjs/ui/date-picker#DatePickerTrigger",
    "entry": "@rivetjs/ui/date-picker",
    "name": "DatePickerTrigger",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The button in the field that opens the calendar, as a rule in the `Suffix`.",
    "remarks": "The button in the field that opens the calendar, as a rule in the `Suffix`.",
    "signatures": [
-    "function DatePickerTrigger(props: DatePickerTriggerProps): CompiledElement"
+    "const DatePickerTrigger: (props: DatePickerTriggerProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "DatePickerTriggerProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 114,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L114"
+    "line": 87,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L87"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerTrigger/"
   },
@@ -419933,29 +419868,21 @@
    "key": "@rivetjs/ui/date-picker#DatePickerTriggerIndicator",
    "entry": "@rivetjs/ui/date-picker",
    "name": "DatePickerTriggerIndicator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The icon in the button that opens the calendar.",
    "remarks": "The icon in the button that opens the calendar. Screen readers skip it.",
    "signatures": [
-    "function DatePickerTriggerIndicator<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: DatePickerTriggerIndicatorProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const DatePickerTriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: PickerMarkProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "DatePickerTriggerIndicatorProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 144,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L144"
+    "line": 99,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L99"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerTriggerIndicator/"
   },
@@ -419967,7 +419894,7 @@
    "summary": "Props of the icon in the button, whatever element it is drawn as.",
    "remarks": "Props of the icon in the button, whatever element it is drawn as.",
    "signatures": [
-    "interface DatePickerTriggerIndicatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface DatePickerTriggerIndicatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends PickerMarkProps<E>"
    ],
    "params": [],
    "members": [
@@ -419999,8 +419926,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 130,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L130"
+    "line": 91,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L91"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerTriggerIndicatorProps/"
   },
@@ -420842,8 +420769,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-picker/date-picker.tsx",
-    "line": 111,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L111"
+    "line": 84,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-picker/date-picker.tsx#L84"
    },
    "href": "/api/rivetjs/ui/date-picker/DatePickerTriggerProps/"
   },
@@ -420964,7 +420891,7 @@
    "summary": "A first and a last date to type or to pick from a calendar that opens at the field.",
    "remarks": "A first and a last date to type or to pick from a calendar that opens at the field.",
    "signatures": [
-    "const DateRangePicker: <T extends DateValue = DateValue>(props: DateRangePickerRootProps<T>) => CompiledElement & { Popover: (props: DateRangePickerPopoverProps) => CompiledElement; RangeSeparator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: DateRangePickerRangeSeparatorProps<E> & IntrinsicElements[E]) => CompiledElement; Root: <T extends DateValue = DateValue>(props: DateRangePickerRootProps<T>) => CompiledElement; Trigger: (props: DateRangePickerTriggerProps) => CompiledElement; TriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: DateRangePickerTriggerIndicatorProps<E> & IntrinsicElements[E]) => CompiledElement }"
+    "const DateRangePicker: <T extends DateValue = DateValue>(props: DateRangePickerRootProps<T>) => CompiledElement & { Popover: (props: DateRangePickerPopoverProps) => CompiledElement; RangeSeparator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: PickerMarkProps<E> & IntrinsicElements[E]) => CompiledElement; Root: <T extends DateValue = DateValue>(props: DateRangePickerRootProps<T>) => CompiledElement; Trigger: (props: DateRangePickerTriggerProps) => CompiledElement; TriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: PickerMarkProps<E> & IntrinsicElements[E]) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -420979,84 +420906,24 @@
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePicker/"
   },
   {
-   "key": "@rivetjs/ui/date-range-picker#DateRangePickerContext",
-   "entry": "@rivetjs/ui/date-range-picker",
-   "name": "DateRangePickerContext",
-   "kind": "type",
-   "summary": "What the root shares with the parts inside.",
-   "remarks": "What the root shares with the parts inside. Empty for parts that stand outside of a `DateRangePicker`.",
-   "signatures": [
-    "type DateRangePickerContext = unknown"
-   ],
-   "params": [],
-   "members": [
-    {
-     "name": "inRangePicker",
-     "kind": "property",
-     "signature": "inRangePicker?: boolean",
-     "doc": "Set inside of a `DateRangePicker`: parts outside of one take only the classes of the app.",
-     "optional": true
-    }
-   ],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 39,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L39"
-   },
-   "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerContext/"
-  },
-  {
-   "key": "@rivetjs/ui/date-range-picker#DateRangePickerContext",
-   "entry": "@rivetjs/ui/date-range-picker",
-   "name": "DateRangePickerContext",
-   "kind": "variable",
-   "summary": "Connects the root with the button and the panel inside.",
-   "remarks": "Connects the root with the button and the panel inside.",
-   "signatures": [
-    "const DateRangePickerContext: Context<DateRangePickerContext>"
-   ],
-   "params": [],
-   "members": [],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 39,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L39"
-   },
-   "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerContext/"
-  },
-  {
    "key": "@rivetjs/ui/date-range-picker#DateRangePickerPopover",
    "entry": "@rivetjs/ui/date-range-picker",
    "name": "DateRangePickerPopover",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The panel with the calendar.",
    "remarks": "The panel with the calendar. It comes out of the field, below it unless `placement` says otherwise.",
    "signatures": [
-    "function DateRangePickerPopover(props: DateRangePickerPopoverProps): CompiledElement"
+    "const DateRangePickerPopover: (props: DateRangePickerPopoverProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "DateRangePickerPopoverProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 211,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L211"
+    "line": 136,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L136"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerPopover/"
   },
@@ -421068,7 +420935,7 @@
    "summary": "Props of the panel with the calendar, which opens at the field.",
    "remarks": "Props of the panel with the calendar, which opens at the field.",
    "signatures": [
-    "interface DateRangePickerPopoverProps extends Omit<PopoverPrimitiveProps, \"children\" | \"motion\" | \"drillIn\">"
+    "interface DateRangePickerPopoverProps extends PickerPanelProps"
    ],
    "params": [],
    "members": [
@@ -421892,8 +421759,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 199,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L199"
+    "line": 124,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L124"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerPopoverProps/"
   },
@@ -421901,29 +421768,21 @@
    "key": "@rivetjs/ui/date-range-picker#DateRangePickerRangeSeparator",
    "entry": "@rivetjs/ui/date-range-picker",
    "name": "DateRangePickerRangeSeparator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The sign between the first and the last date in the field.",
    "remarks": "The sign between the first and the last date in the field. Screen readers skip it.",
    "signatures": [
-    "function DateRangePickerRangeSeparator<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: DateRangePickerRangeSeparatorProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const DateRangePickerRangeSeparator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: PickerMarkProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "DateRangePickerRangeSeparatorProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 180,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L180"
+    "line": 117,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L117"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerRangeSeparator/"
   },
@@ -421935,7 +421794,7 @@
    "summary": "Props of the sign between the two dates, whatever element it is drawn as.",
    "remarks": "Props of the sign between the two dates, whatever element it is drawn as.",
    "signatures": [
-    "interface DateRangePickerRangeSeparatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface DateRangePickerRangeSeparatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends PickerMarkProps<E>"
    ],
    "params": [],
    "members": [
@@ -421967,8 +421826,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 166,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L166"
+    "line": 109,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L109"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerRangeSeparatorProps/"
   },
@@ -421997,8 +421856,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 72,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L72"
+    "line": 53,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L53"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerRoot/"
   },
@@ -422865,8 +422724,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 62,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L62"
+    "line": 43,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L43"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerRootProps/"
   },
@@ -422874,29 +422733,21 @@
    "key": "@rivetjs/ui/date-range-picker#DateRangePickerTrigger",
    "entry": "@rivetjs/ui/date-range-picker",
    "name": "DateRangePickerTrigger",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The button in the field that opens the calendar, as a rule in the `Suffix`.",
    "remarks": "The button in the field that opens the calendar, as a rule in the `Suffix`.",
    "signatures": [
-    "function DateRangePickerTrigger(props: DateRangePickerTriggerProps): CompiledElement"
+    "const DateRangePickerTrigger: (props: DateRangePickerTriggerProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "DateRangePickerTriggerProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 117,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L117"
+    "line": 90,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L90"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerTrigger/"
   },
@@ -422904,29 +422755,21 @@
    "key": "@rivetjs/ui/date-range-picker#DateRangePickerTriggerIndicator",
    "entry": "@rivetjs/ui/date-range-picker",
    "name": "DateRangePickerTriggerIndicator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The icon in the button that opens the calendar.",
    "remarks": "The icon in the button that opens the calendar. Screen readers skip it.",
    "signatures": [
-    "function DateRangePickerTriggerIndicator<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: DateRangePickerTriggerIndicatorProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const DateRangePickerTriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: PickerMarkProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "DateRangePickerTriggerIndicatorProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 147,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L147"
+    "line": 102,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L102"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerTriggerIndicator/"
   },
@@ -422938,7 +422781,7 @@
    "summary": "Props of the icon in the button, whatever element it is drawn as.",
    "remarks": "Props of the icon in the button, whatever element it is drawn as.",
    "signatures": [
-    "interface DateRangePickerTriggerIndicatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface DateRangePickerTriggerIndicatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends PickerMarkProps<E>"
    ],
    "params": [],
    "members": [
@@ -422970,8 +422813,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 133,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L133"
+    "line": 94,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L94"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerTriggerIndicatorProps/"
   },
@@ -423813,8 +423656,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/date-range-picker/date-range-picker.tsx",
-    "line": 114,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L114"
+    "line": 87,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/date-range-picker/date-range-picker.tsx#L87"
    },
    "href": "/api/rivetjs/ui/date-range-picker/DateRangePickerTriggerProps/"
   },

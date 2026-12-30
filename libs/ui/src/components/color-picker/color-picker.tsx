@@ -1,46 +1,27 @@
 // Ported from HeroUI v3.2.6 packages/react/src/components/color-picker/color-picker.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
-import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
-import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@rivetjs/cdk/button";
+import type { ButtonProps as ButtonPrimitiveProps } from "@rivetjs/cdk/button";
 import { ColorPicker as ColorPickerPrimitive } from "@rivetjs/cdk/color-picker";
 import type { ColorPickerProps as ColorPickerPrimitiveProps } from "@rivetjs/cdk/color-picker";
 import { DialogTrigger as DialogTriggerPrimitive } from "@rivetjs/cdk/dialog";
 import { attachPanelMotion } from "@rivetjs/cdk/panel-motion";
-import { Popover as PopoverPrimitive } from "@rivetjs/cdk/popover";
-import type { PopoverProps as PopoverPrimitiveProps, PopoverRenderProps } from "@rivetjs/cdk/popover";
-import { createContext, useContext } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 
 import type { ColorPickerVariants } from "../../../styles/src/components/color-picker/index.ts";
 import { colorPickerVariants } from "../../../styles/src/components/color-picker/index.ts";
-import type { SurfaceVariants } from "../../../styles/src/components/surface/index.ts";
 import { colorProps } from "../../utils/color-value.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
-import { SurfaceContext } from "../surface/index.ts";
-import { portalTheme } from "../../utils/portal-theme.ts";
-
-/** What the picker shares with its trigger and its panel. */
-type ColorPickerContext = {
-  /** Set inside of a `ColorPicker`: parts outside of one take only the classes of the app. */
-  inPicker?: boolean;
-};
-
-/** Connects the picker with the parts inside. */
-const ColorPickerContext = createContext<ColorPickerContext>({});
+import { composeSlotClassName } from "../../utils/compose.tsx";
+import { splitLive } from "../../utils/live.tsx";
+import type { Picker, PickerPanelProps } from "../../utils/picker-parts.tsx";
+import { PickerContext, pickerPanel, pickerTrigger } from "../../utils/picker-parts.tsx";
 
 /** The functions that give the class of each part. */
 type ColorPickerSlots = ReturnType<typeof colorPickerVariants>;
 let SLOTS: ColorPickerSlots | undefined;
 /** The classes of all parts, made once for every picker on the page. */
 const rootSlots = (): ColorPickerSlots => (SLOTS ??= colorPickerVariants());
-/** The classes for a part, `undefined` outside of a `ColorPicker`. */
-const slotsOf = (context: ColorPickerContext): ColorPickerSlots | undefined =>
-  context.inPicker ? rootSlots() : undefined;
-
-const ROOT_CONTEXT: ColorPickerContext = { inPicker: true };
-/** The panel is a surface of its own, whatever the picker stands on. */
-const DEFAULT_SURFACE_CONTEXT = { variant: "default" as SurfaceVariants["variant"] };
+/** What every `ColorPicker` shares, the same for all because it has no choices. */
+const PICKER: Picker = { slots: rootSlots };
 
 /** Props of the picker, which holds the color for all controls inside. */
 interface ColorPickerRootProps extends Omit<ColorPickerPrimitiveProps, "children">, ColorPickerVariants {
@@ -65,7 +46,7 @@ const ColorPickerRoot = (props: ColorPickerRootProps): JSX.Element => {
   );
 
   return (
-    <Provider token={ColorPickerContext} value={ROOT_CONTEXT}>
+    <Provider token={PickerContext} value={PICKER}>
       {content()}
     </Provider>
   );
@@ -75,23 +56,11 @@ const ColorPickerRoot = (props: ColorPickerRootProps): JSX.Element => {
 interface ColorPickerTriggerProps extends ButtonPrimitiveProps {}
 
 /** The button that opens the panel, mostly with a swatch and a label in it. */
-const ColorPickerTrigger = (props: ColorPickerTriggerProps): JSX.Element => {
-  const [local, rest] = splitLive(props, ["children", "class"]);
-  const context = useContext(ColorPickerContext);
-  const trigger = slotsOf(context)?.trigger();
-  /** The class of the trigger, ours and the app's together. */
-  const classOf = () => composeTwRenderProps(local.class as never, trigger);
-  const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
-
-  return (
-    <ButtonPrimitive class={cls as never} data-slot="color-picker-trigger" {...(rest as object)}>
-      {local.children as Content}
-    </ButtonPrimitive>
-  );
-};
+const ColorPickerTrigger: (props: ColorPickerTriggerProps) => JSX.Element =
+  pickerTrigger("color-picker-trigger");
 
 /** Props of the panel with the controls for the color. */
-interface ColorPickerPopoverProps extends Omit<PopoverPrimitiveProps, "children" | "motion" | "drillIn"> {
+interface ColorPickerPopoverProps extends PickerPanelProps {
   /** The controls for the color: an area, sliders, a field, swatches to pick from. */
   children: Content;
   /**
@@ -105,35 +74,11 @@ interface ColorPickerPopoverProps extends Omit<PopoverPrimitiveProps, "children"
  * The panel with the controls for the color. It opens under the trigger, at the left, unless `placement` says
  * otherwise.
  */
-const ColorPickerPopover = (props: ColorPickerPopoverProps): JSX.Element => {
-  portalTheme();
-  const [local, rest] = splitLive(props, ["children", "class", "isAnimated", "placement"]);
-  const context = useContext(ColorPickerContext);
-  const popover = slotsOf(context)?.popover();
-  /** The class of the panel, ours and the app's together. */
-  const classOf = () =>
-    composeTwRenderProps(local.class as never, popover) as string | ((v: PopoverRenderProps) => string);
-  const cls = liveClass<PopoverRenderProps>(hasLiveProp(local, ["class"]), classOf);
-  /** A function, as JSX makes its elements at once and they have to be made inside the provider. */
-  const content = () => (
-    <PopoverPrimitive
-      shouldPush
-      {...(rest as object)}
-      class={cls as never}
-      data-slot="color-picker-popover"
-      motion={local.isAnimated === false ? undefined : attachPanelMotion}
-      placement={local.placement ?? "bottom left"}
-    >
-      {local.children}
-    </PopoverPrimitive>
-  );
-
-  return (
-    <Provider token={SurfaceContext} value={DEFAULT_SURFACE_CONTEXT}>
-      {content()}
-    </Provider>
-  );
-};
+const ColorPickerPopover: (props: ColorPickerPopoverProps) => JSX.Element = pickerPanel({
+  dataSlot: "color-picker-popover",
+  motion: attachPanelMotion,
+  placement: "bottom left",
+});
 
 export { ColorPickerRoot, ColorPickerTrigger, ColorPickerPopover };
 
