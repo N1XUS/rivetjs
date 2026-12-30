@@ -12,6 +12,9 @@ export interface HoldState {
   close: () => void;
 }
 
+/** The class of one part, as `tv` hands it out. */
+export type SlotClass = (args?: { class?: string }) => string;
+
 /** What the root shares with its parts, more than an app gets. */
 export interface HoldContextValue {
   /** Id of the trigger when the app gives none: the menu takes its name from there. */
