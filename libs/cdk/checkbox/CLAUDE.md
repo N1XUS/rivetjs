@@ -11,6 +11,7 @@ RAC Checkbox family: `CheckboxGroup`, `CheckboxField` + `CheckboxButton`, `Check
 
 ## Layout
 - `index.tsx` components; group composes `<Label>` (span), `<Checkbox value>` children, `<Text slot="description">`, `<FieldError>` via contexts
+- the state of the button part comes from `../utils/choice-button.tsx`, shared by radio, switch and checkbox
 - `behaviour.tsx` RA useToggle / useCheckbox / useCheckboxGroup / useCheckboxGroupItem; reused by `switch/`
 - input focus: delegated `onFocusIn` (target === input → `toggleFocus`); press via `pressProps` (enter / leave / dragstart bound only during a press); input props merged in one `mergeProps` pass (RA nests `mergeProps(pressProps, focusableProps)`: same result). 2 native listeners per checkbox left (`change`, `invalid`)
 - tests: `tests/checkbox.browser.test.tsx` (RAC Checkbox.test.js, 53), `tests/checkbox-group.browser.test.tsx` (RAC CheckboxGroup.test.js, 32), `tests/checkbox-group-behaviour.browser.test.tsx` (RA useCheckboxGroup.test.tsx, 12), `tests/checkbox-group-state.test.ts` (RS, 21); stories `tests-components/checkbox.test.ts` (route `checkbox.tsx`), `dom-events-forms`, `widgets` "form fields" + `axe` (route `forms.tsx`)

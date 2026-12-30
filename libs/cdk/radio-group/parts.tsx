@@ -35,12 +35,12 @@ import { LabelContext } from "../label/index.tsx";
 import { fieldProps } from "../label/behaviour.ts";
 import { TextContext } from "../text/index.tsx";
 import { visuallyHidden } from "../a11y/index.ts";
-import { useFocusRing } from "../focus/focus-ring.tsx";
-import { hoverProps, type HoverEvents } from "../interactions/hover.tsx";
+import type { HoverEvents } from "../interactions/hover.tsx";
 import { pressProps, type PressEvents } from "../interactions/press.tsx";
 import { mergeProps } from "../interactions/merge-props.tsx";
 import { type DOMRenderProps } from "../utils/render.ts";
 import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
+import { choiceAttributes, choiceButton } from "../utils/choice-button.tsx";
 import type { InputRef, PropBag } from "../checkbox/behaviour.tsx";
 import { mergeInputRefs } from "../checkbox/input-ref.tsx";
 import { SharedElementTransition } from "../shared-element-transition/transition.tsx";
@@ -681,72 +681,48 @@ export function RadioButton(props: RadioButtonProps) {
 }
 
 function radioButton(props: RadioButtonProps) {
-  const { labelProps, inputProps, isSelected, isDisabled, isPressed, defaultClassName, inputRef } = useContext(InternalRadioContext)!;
+  const { inputRef, ...parts } = useContext(InternalRadioContext)!;
   const state = useContext(RadioGroupStateContext)!;
-  const buttonRef = props.ref;
-  const { isFocused, isFocusVisible, focusProps } = useFocusRing();
-  const interactionDisabled = () => isDisabled() || isRadioGroupReadOnly(state);
-  const { onHoverStart, onHoverEnd, onHoverChange } = props;
-  const { hoverProps: hover, isHovered } = hoverProps({ onHoverStart, onHoverEnd, onHoverChange, isDisabled: interactionDisabled }, props);
-  const isInvalid = () => displayValidation(state.validation).isInvalid;
-  const buttonValues: RadioButtonRenderProps = {
-    isSelected,
-    isPressed,
-    isHovered,
-    isFocused,
-    isFocusVisible,
-    isDisabled,
-    isReadOnly: () => isRadioGroupReadOnly(state),
-    isInvalid,
-    isRequired: () => isRadioGroupRequired(state),
-  };
-  const rp = renderPropsOf(props, { defaultClassName, values: buttonValues });
+  const button = choiceButton(
+    props,
+    {
+      ...parts,
+      isReadOnly: () => isRadioGroupReadOnly(state),
+      isInvalid: () => displayValidation(state.validation).isInvalid,
+      isRequired: () => isRadioGroupRequired(state),
+    },
+    DOM_OWNED,
+  );
+  const { values, rp, input } = button;
   // `data-readonly` through the spread: an accessor while the group's `isReadOnly` is live.
-  const dom = mergeProps(globalDOMProps(props, DOM_OWNED), labelProps, hover, { "data-readonly": flagAttr(groupReadOnly(state)) });
-  const input = mergeProps(inputProps, focusProps);
+  const dom = mergeProps(button.dom, { "data-readonly": flagAttr(groupReadOnly(state)) });
   const slot = props.slot || undefined;
-  if (props.render)
-    return props.render(
-      {
-        ...dom,
-        ref: buttonRef as never,
-        class: () => rp.class(),
-        style: () => rp.style(),
-        slot,
-        "data-selected": () => isSelected() || undefined,
-        "data-pressed": () => isPressed() || undefined,
-        "data-hovered": () => isHovered() || undefined,
-        "data-focused": () => isFocused() || undefined,
-        "data-focus-visible": () => isFocusVisible() || undefined,
-        "data-disabled": () => isDisabled() || undefined,
-        "data-invalid": () => isInvalid() || undefined,
-        "data-required": () => isRadioGroupRequired(state) || undefined,
-        children: () => (
-          <>
-            <span style={visuallyHidden}>
-              <input {...input} ref={inputRef as never} />
-            </span>
-            {rp.children()}
-          </>
-        ),
-      } as never,
-      buttonValues as never,
+  if (props.render) {
+    const content = () => (
+      <>
+        <span style={visuallyHidden}>
+          <input {...input} ref={inputRef as never} />
+        </span>
+        {rp.children()}
+      </>
     );
+    return props.render(choiceAttributes(button, props.ref, slot, content) as never, values as never);
+  }
   return (
     <label
       {...dom}
-      ref={buttonRef as never}
+      ref={props.ref as never}
       class={rp.class()}
       style={rp.style()}
       slot={slot}
-      data-selected={isSelected() || undefined}
-      data-pressed={isPressed() || undefined}
-      data-hovered={isHovered() || undefined}
-      data-focused={isFocused() || undefined}
-      data-focus-visible={isFocusVisible() || undefined}
-      data-disabled={isDisabled() || undefined}
-      data-invalid={isInvalid() || undefined}
-      data-required={isRadioGroupRequired(state) || undefined}
+      data-selected={values.isSelected() || undefined}
+      data-pressed={values.isPressed() || undefined}
+      data-hovered={values.isHovered() || undefined}
+      data-focused={values.isFocused() || undefined}
+      data-focus-visible={values.isFocusVisible() || undefined}
+      data-disabled={values.isDisabled() || undefined}
+      data-invalid={values.isInvalid() || undefined}
+      data-required={values.isRequired() || undefined}
     >
       <span style={visuallyHidden}>
         <input {...input} ref={inputRef as never} />

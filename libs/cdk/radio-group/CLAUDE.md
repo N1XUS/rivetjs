@@ -11,6 +11,7 @@
 ## Layout
 - `index.tsx` - `<RadioGroup>`: no `items` → `RadioGroupParts` (RAC compound); `items` → `RadioGroupItems` (data-driven preset: `<For>` keyed by `value`, optional render slot `children(item)`)
 - `parts.tsx` - RAC compound port: group root (`role=radiogroup`, provides LabelContext `elementType: span`, TextContext description / errorMessage slots, FieldErrorContext, `RadioGroupStateContext`, SharedElementTransition), `RadioField` (label wrapper + context), `RadioButton` (native radio in an inline visually hidden span + render-prop content), `Radio` = RadioField + RadioButton in one label; `state.data` = `{ form, descriptionId, errorMessageId, validationBehavior }` (RA `radioGroupData`)
+- the state of the button part comes from `../utils/choice-button.tsx`, shared by radio, switch and checkbox
 - `behaviour.ts` - RA `useRadioGroup` / `useRadio` handlers (change, focus, focus-out, invalid, validity sync)
 - `../state/radio-group.ts` - React Stately `useRadioGroupState` (+ RA useRadio `radioTabIndex`, unused by the component: native tab stop)
 - deps: `state/form-validation.ts`, `form/` (`FieldError`, `FieldErrorContext` from `form/field-error.tsx`), `label/` (`fieldAria`), `text-field/fields.ts` (`errorText`, `fieldDescribedBy`)

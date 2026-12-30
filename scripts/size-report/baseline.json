@@ -616,17 +616,17 @@
     "starter-ui": {
       "totalJS": {
         "files": 52,
-        "min": 193250,
-        "br": 70762
+        "min": 193641,
+        "br": 70883
       },
       "serverJS": {
-        "min": 246225,
-        "br": 80563
+        "min": 246596,
+        "br": 80663
       },
       "routes": {
         "/": {
           "status": 200,
-          "htmlBr": 8540,
+          "htmlBr": 8538,
           "cssSheets": 1,
           "css": {
             "min": 51079,
@@ -636,8 +636,8 @@
           "inlineBytes": 3756,
           "eagerRequests": 30,
           "eagerJS": {
-            "min": 163666,
-            "br": 58742
+            "min": 164057,
+            "br": 58848
           },
           "eagerFiles": [
             "derived-runtime.js",
@@ -676,8 +676,8 @@
             "br": 24939
           },
           "pageJS": {
-            "min": 163666,
-            "br": 58742
+            "min": 164057,
+            "br": 58848
           },
           "interactionRequests": 0,
           "interactionJS": {

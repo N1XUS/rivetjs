@@ -243,9 +243,9 @@
   "stateBytes": 2615,
   "inlineJsBytes": 7006,
   "files": 19,
-  "jsRaw": 337208,
-  "jsGz": 114648,
-  "jsBr": 103445,
+  "jsRaw": 337275,
+  "jsGz": 114852,
+  "jsBr": 103639,
   "urls": [
    "/assets/button.js",
    "/assets/circle-alert.js",

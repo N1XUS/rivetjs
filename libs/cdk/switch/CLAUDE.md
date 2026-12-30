@@ -9,6 +9,7 @@ RAC `Switch`, `SwitchField` + `SwitchButton`: visually hidden `<input type=check
 
 ## Layout
 - `index.tsx` components; internal context
+- the state of the button part comes from `../utils/choice-button.tsx`, shared by radio, switch and checkbox
 - tests: `tests/switch.browser.test.tsx` (RAC Switch.test.js, 43); stories `tests-components/checkbox.test.ts` "switch:" (route `checkbox.tsx`), `widgets` "form fields" + `axe` (route `forms.tsx`)
 - docs examples: `apps/cdk-docs/examples/switch-*/` (`Switch` with a drawn track; `SwitchField` + `SwitchButton` for validation / `isInvalid`)
 
