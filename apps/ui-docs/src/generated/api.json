@@ -2785,7 +2785,6 @@
     "CellSelect",
     "CellSelect",
     "CellSelectContext",
-    "CellSelectContext",
     "CellSelectIndicator",
     "CellSelectIndicatorProps",
     "CellSelectItem",
@@ -2813,8 +2812,6 @@
    "symbols": [
     "InlineSelect",
     "InlineSelect",
-    "InlineSelectContext",
-    "InlineSelectContext",
     "InlineSelectIndicator",
     "InlineSelectIndicatorProps",
     "InlineSelectItem",
@@ -240212,48 +240209,11 @@
    "key": "@rivetjs/ui/cell-select#CellSelectContext",
    "entry": "@rivetjs/ui/cell-select",
    "name": "CellSelectContext",
-   "kind": "interface",
-   "summary": "What the cell shares with the parts inside.",
-   "remarks": "What the cell shares with the parts inside.",
-   "signatures": [
-    "interface CellSelectContext"
-   ],
-   "params": [],
-   "members": [
-    {
-     "name": "inCell",
-     "kind": "property",
-     "signature": "inCell?: true",
-     "doc": "Set inside of a `CellSelect`: parts outside of one take only the classes of the app.",
-     "optional": true
-    },
-    {
-     "name": "variant",
-     "kind": "property",
-     "signature": "variant?: \"default\" | \"secondary\"",
-     "doc": "A grey cell for the page, or one in the color of a card (`secondary`) for a grey container.",
-     "optional": true
-    }
-   ],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 40,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L40"
-   },
-   "href": "/api/rivetjs/ui/cell-select/CellSelectContext/"
-  },
-  {
-   "key": "@rivetjs/ui/cell-select#CellSelectContext",
-   "entry": "@rivetjs/ui/cell-select",
-   "name": "CellSelectContext",
    "kind": "variable",
-   "summary": "Connects the cell with the parts inside.",
-   "remarks": "Connects the cell with the parts inside.",
+   "summary": "Connects a select with the parts inside.",
+   "remarks": "Connects a select with the parts inside.",
    "signatures": [
-    "const CellSelectContext: Context<CellSelectContext>"
+    "const CellSelectContext: Context<SmallSelect>"
    ],
    "params": [],
    "members": [],
@@ -240261,9 +240221,9 @@
    "status": "stable",
    "examples": [],
    "source": {
-    "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 40,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L40"
+    "file": "libs/ui/src/utils/small-select.tsx",
+    "line": 37,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/utils/small-select.tsx#L37"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectContext/"
   },
@@ -240271,29 +240231,21 @@
    "key": "@rivetjs/ui/cell-select#CellSelectIndicator",
    "entry": "@rivetjs/ui/cell-select",
    "name": "CellSelectIndicator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The arrow at the end of the cell, which shows if the list is open.",
    "remarks": "The arrow at the end of the cell, which shows if the list is open.",
    "signatures": [
-    "function CellSelectIndicator(props: CellSelectIndicatorProps): CompiledElement"
+    "const CellSelectIndicator: (props: CellSelectIndicatorProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CellSelectIndicatorProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 233,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L233"
+    "line": 171,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L171"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectIndicator/"
   },
@@ -240305,7 +240257,7 @@
    "summary": "Props of the arrow at the end of the cell.",
    "remarks": "Props of the arrow at the end of the cell.",
    "signatures": [
-    "interface CellSelectIndicatorProps"
+    "interface CellSelectIndicatorProps extends SelectIconProps"
    ],
    "params": [],
    "members": [
@@ -240330,8 +240282,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 225,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L225"
+    "line": 165,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L165"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectIndicatorProps/"
   },
@@ -240352,8 +240304,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 312,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L312"
+    "line": 195,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L195"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectItem/"
   },
@@ -241096,8 +241048,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 309,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L309"
+    "line": 192,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L192"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectItemProps/"
   },
@@ -241126,8 +241078,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 184,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L184"
+    "line": 143,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L143"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectLabel/"
   },
@@ -242831,8 +242783,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 181,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L181"
+    "line": 140,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L140"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectLabelProps/"
   },
@@ -242840,29 +242792,21 @@
    "key": "@rivetjs/ui/cell-select#CellSelectPopover",
    "entry": "@rivetjs/ui/cell-select",
    "name": "CellSelectPopover",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The panel with the options.",
    "remarks": "The panel with the options. It opens under the end of the cell, unless `placement` says otherwise.",
    "signatures": [
-    "function CellSelectPopover(props: CellSelectPopoverProps): CompiledElement"
+    "const CellSelectPopover: (props: CellSelectPopoverProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CellSelectPopoverProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 278,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L278"
+    "line": 189,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L189"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectPopover/"
   },
@@ -242874,7 +242818,7 @@
    "summary": "Props of the panel with the options.",
    "remarks": "Props of the panel with the options.",
    "signatures": [
-    "interface CellSelectPopoverProps extends Omit<PopoverPrimitiveProps, \"children\" | \"motion\" | \"drillIn\">"
+    "interface CellSelectPopoverProps extends SelectPanelProps"
    ],
    "params": [],
    "members": [
@@ -242934,7 +242878,7 @@
      "name": "children",
      "kind": "property",
      "signature": "children: Children",
-     "doc": "The list to choose from, mostly a `ListBox`.",
+     "doc": "What stands in the panel, as a rule a `ListBox` with the options.",
      "optional": false
     },
     {
@@ -243015,9 +242959,9 @@
      "name": "isAnimated",
      "kind": "property",
      "signature": "isAnimated?: boolean",
-     "doc": "The panel comes out of the field and goes back into it. `false`: a short fade, as styles alone can do it. Read once.",
+     "doc": "The panel comes out of the select and goes back into it. `false`: a short fade, as styles alone can do it. Read once.",
      "optional": true,
-     "default": "`isAnimated` of the CellSelect, else true"
+     "default": "`isAnimated` of the select, else true"
     },
     {
      "name": "isEntering",
@@ -243698,8 +243642,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 267,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L267"
+    "line": 186,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L186"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectPopoverProps/"
   },
@@ -243728,8 +243672,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 102,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L102"
+    "line": 80,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L80"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectRoot/"
   },
@@ -243750,8 +243694,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 66,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L66"
+    "line": 44,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L44"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectRootProps/"
   },
@@ -243759,29 +243703,21 @@
    "key": "@rivetjs/ui/cell-select#CellSelectTrigger",
    "entry": "@rivetjs/ui/cell-select",
    "name": "CellSelectTrigger",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The whole cell as one button.",
    "remarks": "The whole cell as one button. A press opens the list.",
    "signatures": [
-    "function CellSelectTrigger(props: CellSelectTriggerProps): CompiledElement"
+    "const CellSelectTrigger: (props: CellSelectTriggerProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CellSelectTriggerProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 166,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L166"
+    "line": 136,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L136"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectTrigger/"
   },
@@ -244623,8 +244559,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 163,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L163"
+    "line": 133,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L133"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectTriggerProps/"
   },
@@ -244632,29 +244568,21 @@
    "key": "@rivetjs/ui/cell-select#CellSelectValue",
    "entry": "@rivetjs/ui/cell-select",
    "name": "CellSelectValue",
-   "kind": "function",
+   "kind": "variable",
    "summary": "What is chosen, at the end of the cell, or the placeholder.",
    "remarks": "What is chosen, at the end of the cell, or the placeholder. Give it a function as children to write it your\nway.",
    "signatures": [
-    "function CellSelectValue(props: CellSelectValueProps): CompiledElement"
+    "const CellSelectValue: (props: CellSelectValueProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CellSelectValueProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 203,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L203"
+    "line": 162,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L162"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectValue/"
   },
@@ -244666,7 +244594,7 @@
    "summary": "Props of the text that says what is chosen.",
    "remarks": "Props of the text that says what is chosen.",
    "signatures": [
-    "interface CellSelectValueProps extends Omit<SelectValuePrimitiveProps, \"motion\">"
+    "interface CellSelectValueProps extends SelectTextProps"
    ],
    "params": [],
    "members": [
@@ -246322,8 +246250,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/cell-select/cell-select.tsx",
-    "line": 197,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L197"
+    "line": 156,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/cell-select/cell-select.tsx#L156"
    },
    "href": "/api/rivetjs/ui/cell-select/CellSelectValueProps/"
   },
@@ -620356,84 +620284,24 @@
    "href": "/api/rivetjs/ui/inline-select/InlineSelect/"
   },
   {
-   "key": "@rivetjs/ui/inline-select#InlineSelectContext",
-   "entry": "@rivetjs/ui/inline-select",
-   "name": "InlineSelectContext",
-   "kind": "interface",
-   "summary": "What the root shares with the parts inside.",
-   "remarks": "What the root shares with the parts inside. Empty for parts that stand outside of an `InlineSelect`.",
-   "signatures": [
-    "interface InlineSelectContext"
-   ],
-   "params": [],
-   "members": [
-    {
-     "name": "inInline",
-     "kind": "property",
-     "signature": "inInline?: true",
-     "doc": "Set inside of an `InlineSelect`: parts outside of one take only the classes of the app.",
-     "optional": true
-    }
-   ],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 39,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L39"
-   },
-   "href": "/api/rivetjs/ui/inline-select/InlineSelectContext/"
-  },
-  {
-   "key": "@rivetjs/ui/inline-select#InlineSelectContext",
-   "entry": "@rivetjs/ui/inline-select",
-   "name": "InlineSelectContext",
-   "kind": "variable",
-   "summary": "Connects the root with the trigger, the value and the panel inside.",
-   "remarks": "Connects the root with the trigger, the value and the panel inside.",
-   "signatures": [
-    "const InlineSelectContext: Context<InlineSelectContext>"
-   ],
-   "params": [],
-   "members": [],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 39,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L39"
-   },
-   "href": "/api/rivetjs/ui/inline-select/InlineSelectContext/"
-  },
-  {
    "key": "@rivetjs/ui/inline-select#InlineSelectIndicator",
    "entry": "@rivetjs/ui/inline-select",
    "name": "InlineSelectIndicator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The small arrows after the value, which say that there is a list.",
    "remarks": "The small arrows after the value, which say that there is a list. Screen readers skip them.",
    "signatures": [
-    "function InlineSelectIndicator(props: InlineSelectIndicatorProps): CompiledElement"
+    "const InlineSelectIndicator: (props: InlineSelectIndicatorProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "InlineSelectIndicatorProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 209,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L209"
+    "line": 158,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L158"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectIndicator/"
   },
@@ -620445,7 +620313,7 @@
    "summary": "Props of the arrows after the value.",
    "remarks": "Props of the arrows after the value.",
    "signatures": [
-    "interface InlineSelectIndicatorProps"
+    "interface InlineSelectIndicatorProps extends SelectIconProps"
    ],
    "params": [],
    "members": [
@@ -620470,8 +620338,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 198,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L198"
+    "line": 149,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L149"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectIndicatorProps/"
   },
@@ -620492,8 +620360,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 289,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L289"
+    "line": 185,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L185"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectItem/"
   },
@@ -621236,8 +621104,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 286,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L286"
+    "line": 182,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L182"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectItemProps/"
   },
@@ -621245,29 +621113,21 @@
    "key": "@rivetjs/ui/inline-select#InlineSelectPopover",
    "entry": "@rivetjs/ui/inline-select",
    "name": "InlineSelectPopover",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The panel with the list.",
    "remarks": "The panel with the list. It comes out of the text, below the end of the trigger unless `placement` says\notherwise.",
    "signatures": [
-    "function InlineSelectPopover(props: InlineSelectPopoverProps): CompiledElement"
+    "const InlineSelectPopover: (props: InlineSelectPopoverProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "InlineSelectPopoverProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 255,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L255"
+    "line": 178,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L178"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectPopover/"
   },
@@ -621279,7 +621139,7 @@
    "summary": "Props of the panel with the list, which opens at the trigger.",
    "remarks": "Props of the panel with the list, which opens at the trigger.",
    "signatures": [
-    "interface InlineSelectPopoverProps extends Omit<PopoverPrimitiveProps, \"children\" | \"motion\" | \"drillIn\">"
+    "interface InlineSelectPopoverProps extends SelectPanelProps"
    ],
    "params": [],
    "members": [
@@ -621420,9 +621280,9 @@
      "name": "isAnimated",
      "kind": "property",
      "signature": "isAnimated?: boolean",
-     "doc": "The panel comes out of the text and goes back into it. `false`: a short fade, as styles alone can do it.\nRead once.",
+     "doc": "The panel comes out of the select and goes back into it. `false`: a short fade, as styles alone can do it. Read once.",
      "optional": true,
-     "default": "`isAnimated` of the InlineSelect, else true"
+     "default": "`isAnimated` of the select, else true"
     },
     {
      "name": "isEntering",
@@ -622103,8 +621963,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 240,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L240"
+    "line": 172,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L172"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectPopoverProps/"
   },
@@ -622133,8 +621993,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 97,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L97"
+    "line": 79,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L79"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectRoot/"
   },
@@ -622155,8 +622015,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 61,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L61"
+    "line": 46,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L46"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectRootProps/"
   },
@@ -622164,29 +622024,21 @@
    "key": "@rivetjs/ui/inline-select#InlineSelectTrigger",
    "entry": "@rivetjs/ui/inline-select",
    "name": "InlineSelectTrigger",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The button between the words of the text.",
    "remarks": "The button between the words of the text. It shows what is chosen, in the font of the text, and opens the\nlist.",
    "signatures": [
-    "function InlineSelectTrigger(props: InlineSelectTriggerProps): CompiledElement"
+    "const InlineSelectTrigger: (props: InlineSelectTriggerProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "InlineSelectTriggerProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 158,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L158"
+    "line": 136,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L136"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectTrigger/"
   },
@@ -623028,8 +622880,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 152,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L152"
+    "line": 130,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L130"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectTriggerProps/"
   },
@@ -623037,29 +622889,21 @@
    "key": "@rivetjs/ui/inline-select#InlineSelectValue",
    "entry": "@rivetjs/ui/inline-select",
    "name": "InlineSelectValue",
-   "kind": "function",
+   "kind": "variable",
    "summary": "What is chosen, or the placeholder while nothing is.",
    "remarks": "What is chosen, or the placeholder while nothing is. A long one is cut off at\n`--inline-select-value-max-width`.",
    "signatures": [
-    "function InlineSelectValue(props: InlineSelectValueProps): CompiledElement"
+    "const InlineSelectValue: (props: InlineSelectValueProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "InlineSelectValueProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 176,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L176"
+    "line": 146,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L146"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectValue/"
   },
@@ -623071,7 +622915,7 @@
    "summary": "Props of the text of what is chosen.",
    "remarks": "Props of the text of what is chosen. `children` may be a function that draws it another way.",
    "signatures": [
-    "interface InlineSelectValueProps extends Omit<SelectValuePrimitiveProps, \"motion\">"
+    "interface InlineSelectValueProps extends SelectTextProps"
    ],
    "params": [],
    "members": [
@@ -624727,8 +624571,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/inline-select/inline-select.tsx",
-    "line": 170,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L170"
+    "line": 140,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/inline-select/inline-select.tsx#L140"
    },
    "href": "/api/rivetjs/ui/inline-select/InlineSelectValueProps/"
   },

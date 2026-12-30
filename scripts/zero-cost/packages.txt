@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] adb71587447a 1425485 css bc5081514816 2311196
-@rivetjs/ui [server] eb161afdc79b 1244660 css bc5081514816 2311196
+@rivetjs/ui [dom] 1fb6b0b64fdd 1424308 css bc5081514816 2311196
+@rivetjs/ui [server] e0847e7afc1f 1243602 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -257,10 +257,10 @@
 @rivetjs/ui/number-stepper [server] 9ac5da0c3e98 11698 css e03256f9b041 2292085
 @rivetjs/ui/cell-slider [dom] 5e7763c53c43 11926 css e03256f9b041 2292085
 @rivetjs/ui/cell-slider [server] 2613e570e54d 10957 css e03256f9b041 2292085
-@rivetjs/ui/cell-select [dom] 1c57b1eb2616 11785 css e03256f9b041 2292085
-@rivetjs/ui/cell-select [server] f232ad4cd3fb 10853 css e03256f9b041 2292085
-@rivetjs/ui/inline-select [dom] 49675db19bee 11158 css e03256f9b041 2292085
-@rivetjs/ui/inline-select [server] 8f3e27fc9398 10384 css e03256f9b041 2292085
+@rivetjs/ui/cell-select [dom] 9cb9fada9f44 11831 css e03256f9b041 2292085
+@rivetjs/ui/cell-select [server] 67e3801fcd82 10772 css e03256f9b041 2292085
+@rivetjs/ui/inline-select [dom] 596f750c800d 11258 css e03256f9b041 2292085
+@rivetjs/ui/inline-select [server] 93a879e9f63f 10357 css e03256f9b041 2292085
 @rivetjs/ui/pagination [dom] 8dcd6372115f 12090 css e03256f9b041 2292085
 @rivetjs/ui/pagination [server] 5fad6c6a06a2 11041 css e03256f9b041 2292085
 @rivetjs/ui/table [dom] 1ce9db306f80 16680 css e03256f9b041 2292085
