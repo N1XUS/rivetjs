@@ -9,29 +9,18 @@
 //   the aria attributes and render props update in their bindings (the component runs once).
 // `render` (RAC DOMRenderProps): given, the attributes object (reactive entries are accessors) goes to `render(attrs, renderProps)` instead of the default element.
 import { createContext, untrack } from "@rivetjs/reactivity";
-import { hasLive, liveOptions, liveView } from "../utils/live.tsx";
-import { bindRef, Provider } from "@rivetjs/runtime/dom";
+import { Provider } from "@rivetjs/runtime/dom";
 import { type DOMRenderProps } from "../utils/render.ts";
-import { globalDOMProps, type GlobalDOMAttributes } from "../utils/dom-props.ts";
-import {
-  contextProps,
-  createSlot,
-  renderPropsOf,
-  type ContextValue,
-  type RefValue,
-  type ClassNameOrFunction,
-  type RenderProps,
-  type SlotProps,
-} from "../slots/index.tsx";
+import type { GlobalDOMAttributes } from "../utils/dom-props.ts";
+import { contextProps, type ContextValue, type RefValue, type ClassNameOrFunction, type RenderProps, type SlotProps } from "../slots/index.tsx";
 import { LabelContext } from "../label/index.tsx";
 import type { ProgressMotion } from "../progress-bar/motion.ts";
-import { meterProps, percentageOfProps, type AriaMeterProps } from "./behaviour.tsx";
+import { barAttributes, barState } from "../progress-bar/bar-state.tsx";
+import type { AriaMeterProps } from "./behaviour.tsx";
 
 export { progressMotion } from "../progress-bar/motion.ts";
 export type { ProgressMotion, ProgressMotionOptions } from "../progress-bar/motion.ts";
 export { meterProps, type AriaMeterProps, type MeterAria } from "./behaviour.tsx";
-
-const OWNED = ["style", "render"] as const;
 
 export interface MeterRenderProps {
   /** The value as a percentage between the minimum and maximum. */
@@ -77,85 +66,37 @@ export function Meter(props: MeterProps) {
   return untrack(() => meter(props));
 }
 
-const LIVE_KEYS = ["value", "minValue", "maxValue", "valueLabel", "isIndeterminate", "formatOptions"] as const;
-
 function meter(props: MeterProps) {
   const [ctxMerged, ref] = contextProps(props, props.ref, MeterContext);
-  const merged = hasLive(ctxMerged) ? liveOptions(ctxMerged, LIVE_KEYS as never) : ctxMerged;
-
-  const initialLabel = !merged["aria-label"] && !merged["aria-labelledby"];
-  const [labelRef, hasLabel] = createSlot(initialLabel);
-  // `children` left out: the bag's accessors (`aria-valuetext`, a render prop) must not capture them (resumed pages).
-  const { meterProps: attrs, labelProps, textAt } = meterProps({ ...merged, children: undefined, label: initialLabel } as AriaMeterProps);
-  const labelledBy = attrs["aria-labelledby"];
-
-  // Calculate the width of the progress bar as a percentage
-  // A narrow view of the range keys (not `merged`: the render props' `percentage` would capture the children too).
-  const range = liveView(merged, ["value", "minValue", "maxValue"]);
-  const percentage = () => percentageOfProps(range);
-  const valueText = attrs["aria-valuetext"];
-
-  const values = { percentage, valueText };
-  const rp = renderPropsOf(merged, { defaultClassName: "rv-Meter", values });
-
-  const dom = globalDOMProps(merged, OWNED);
-  const slot = merged.slot || undefined;
-  const { id, role } = attrs;
-  const ariaLabel = attrs["aria-label"];
-  const describedBy = attrs["aria-describedby"];
-  const details = attrs["aria-details"];
-  const mover = merged.motion?.();
-  // Told here: right before the value is written, whoever wrote it and also on the first run of a page that wakes up.
-  const valueNow = mover ? () => (mover.to(percentage(), textAt), attrs["aria-valuenow"]()) : attrs["aria-valuenow"];
-  const valueMin = attrs["aria-valuemin"];
-  const valueMax = attrs["aria-valuemax"];
-  const labelValue = { id: labelProps.id, ref: labelRef, elementType: "span" };
-  const own = mover ? (element: HTMLDivElement) => (mover.on(element), bindRef(element, ref as never)) : ref;
-  if (merged.render) {
-    const attrs = {
-      ...dom,
-      ref: own as never,
-      id,
-      role,
-      class: () => rp.class(),
-      style: () => rp.style(),
-      slot,
-      "aria-label": ariaLabel,
-      "aria-labelledby": () => (initialLabel ? (hasLabel() ? labelledBy : undefined) : labelledBy),
-      "aria-describedby": describedBy,
-      "aria-details": details,
-      "aria-valuenow": valueNow,
-      "aria-valuemin": valueMin,
-      "aria-valuemax": valueMax,
-      "aria-valuetext": valueText,
-      children: () => (
-        <Provider token={LabelContext} value={labelValue}>
-          {rp.children()}
-        </Provider>
-      ),
-    };
-    return merged.render(attrs as never, values);
-  }
+  const bar = barState(ctxMerged as never, ref, "rv-Meter");
+  const ariaLabel = bar.name;
+  const content = () => (
+    <Provider token={LabelContext} value={bar.labelValue}>
+      {bar.rp.children()}
+    </Provider>
+  );
+  const render = bar.merged.render;
+  if (render) return render(barAttributes(bar, { role: "meter", ariaLabel }, content) as never, bar.values as never);
   return (
     <div
-      {...dom}
-      ref={own as never}
-      id={id}
-      role={role}
-      class={rp.class()}
-      style={rp.style()}
-      slot={slot}
+      {...bar.dom}
+      ref={bar.ref as never}
+      id={bar.id}
+      role="meter"
+      class={bar.rp.class()}
+      style={bar.rp.style()}
+      slot={bar.slot}
       aria-label={ariaLabel}
-      aria-labelledby={initialLabel ? (hasLabel() ? labelledBy : undefined) : labelledBy}
-      aria-describedby={describedBy}
-      aria-details={details}
-      aria-valuenow={valueNow()}
-      aria-valuemin={valueMin()}
-      aria-valuemax={valueMax()}
-      aria-valuetext={valueText()}
+      aria-labelledby={bar.nameOfLabel()}
+      aria-describedby={bar.describedBy}
+      aria-details={bar.details}
+      aria-valuenow={bar.valueNow()}
+      aria-valuemin={bar.valueMin()}
+      aria-valuemax={bar.valueMax()}
+      aria-valuetext={bar.valueText()}
     >
-      <Provider token={LabelContext} value={labelValue}>
-        {rp.children()}
+      <Provider token={LabelContext} value={bar.labelValue}>
+        {bar.rp.children()}
       </Provider>
     </div>
   );
