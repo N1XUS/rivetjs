@@ -148845,7 +148845,7 @@
    "summary": "A calendar to choose days in.",
    "remarks": "A calendar to choose days in.",
    "signatures": [
-    "const Calendar: <T extends DateValue = DateValue, M extends CalendarSelectionMode = \"single\">(props: CalendarRootProps<T, M>) => CompiledElement & { Cell: (props: CalendarCellProps) => CompiledElement; CellIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarCellIndicatorProps<E> & IntrinsicElements[E]) => CompiledElement; ExpandTrigger: (props: CalendarExpandTriggerProps) => CompiledElement; Grid: (props: CalendarGridProps) => CompiledElement; GridBody: (props: CalendarGridBodyProps) => CompiledElement; GridHeader: (props: CalendarGridHeaderProps) => CompiledElement; Header: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"header\">(props: CalendarHeaderProps<E> & IntrinsicElements[E]) => CompiledElement; HeaderCell: (props: CalendarHeaderCellProps) => CompiledElement; Heading: (props: CalendarHeadingProps) => CompiledElement; MonthCell: (props: CalendarMonthCellProps) => CompiledElement; MonthGrid: (props: CalendarMonthGridProps) => CompiledElement; NavButton: (props: CalendarNavButtonProps) => CompiledElement; Root: <T extends DateValue = DateValue, M extends CalendarSelectionMode = \"single\">(props: CalendarRootProps<T, M>) => CompiledElement; ViewTrigger: (props: CalendarViewTriggerProps) => CompiledElement; YearCell: (props: CalendarYearCellProps) => CompiledElement; YearGrid: (props: CalendarYearGridProps) => CompiledElement; YearPickerCell: (props: CalendarYearPickerCellProps) => CompiledElement; YearPickerGrid: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: CalendarYearPickerGridProps<E> & IntrinsicElements[E]) => CompiledElement; YearPickerGridBody: (props: CalendarYearPickerGridBodyProps) => CompiledElement; YearPickerTrigger: (props: CalendarYearPickerTriggerProps) => CompiledElement; YearPickerTriggerHeading: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarYearPickerTriggerHeadingProps<…> & …[…] | HeadingElementProps) => CompiledElement; YearPickerTriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarYearPickerTriggerIndicatorProps<…> & …[…] | IndicatorElementProps) => CompiledElement }"
+    "const Calendar: <T extends DateValue = DateValue, M extends CalendarSelectionMode = \"single\">(props: CalendarRootProps<T, M>) => CompiledElement & { Cell: (props: CalendarCellProps) => CompiledElement; CellIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: SharedCellIndicatorProps<E> & IntrinsicElements[E]) => CompiledElement; ExpandTrigger: (props: CalendarExpandTriggerProps) => CompiledElement; Grid: (props: CalendarGridProps) => CompiledElement; GridBody: (props: CalendarGridBodyProps) => CompiledElement; GridHeader: (props: CalendarGridHeaderProps) => CompiledElement; Header: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"header\">(props: SharedHeaderProps<E> & IntrinsicElements[E]) => CompiledElement; HeaderCell: (props: CalendarHeaderCellProps) => CompiledElement; Heading: (props: CalendarHeadingProps) => CompiledElement; MonthCell: (props: CalendarMonthCellProps) => CompiledElement; MonthGrid: (props: CalendarMonthGridProps) => CompiledElement; NavButton: (props: CalendarNavButtonProps) => CompiledElement; Root: <T extends DateValue = DateValue, M extends CalendarSelectionMode = \"single\">(props: CalendarRootProps<T, M>) => CompiledElement; ViewTrigger: (props: CalendarViewTriggerProps) => CompiledElement; YearCell: (props: CalendarYearCellProps) => CompiledElement; YearGrid: (props: CalendarYearGridProps) => CompiledElement; YearPickerCell: (props: CalendarYearPickerCellProps) => CompiledElement; YearPickerGrid: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: CalendarYearPickerGridProps<E> & IntrinsicElements[E]) => CompiledElement; YearPickerGridBody: (props: CalendarYearPickerGridBodyProps) => CompiledElement; YearPickerTrigger: (props: CalendarYearPickerTriggerProps) => CompiledElement; YearPickerTriggerHeading: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarYearPickerTriggerHeadingProps<…> & …[…] | HeadingElementProps) => CompiledElement; YearPickerTriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarYearPickerTriggerIndicatorProps<…> & …[…] | IndicatorElementProps) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -148893,29 +148893,21 @@
    "key": "@rivetjs/ui/calendar#CalendarCellIndicator",
    "entry": "@rivetjs/ui/calendar",
    "name": "CalendarCellIndicator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "A dot under the number of a day that has something to it, such as an appointment.",
    "remarks": "A dot under the number of a day that has something to it, such as an appointment.",
    "signatures": [
-    "function CalendarCellIndicator<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarCellIndicatorProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const CalendarCellIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: SharedCellIndicatorProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CalendarCellIndicatorProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/cell.tsx",
-    "line": 52,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/cell.tsx#L52"
+    "line": 43,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/cell.tsx#L43"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarCellIndicator/"
   },
@@ -148927,7 +148919,7 @@
    "summary": "Props of the mark under a day.",
    "remarks": "Props of the mark under a day.",
    "signatures": [
-    "interface CalendarCellIndicatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface CalendarCellIndicatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends SharedCellIndicatorProps<E>"
    ],
    "params": [],
    "members": [
@@ -149545,21 +149537,35 @@
    "key": "@rivetjs/ui/calendar#CalendarGrid",
    "entry": "@rivetjs/ui/calendar",
    "name": "CalendarGrid",
-   "kind": "function",
+   "kind": "variable",
    "summary": "One month, or as many days as the calendar shows.",
    "remarks": "One month, or as many days as the calendar shows. `offset` makes it the month after.",
    "signatures": [
-    "function CalendarGrid(props: CalendarGridProps): CompiledElement"
+    "const CalendarGrid: (props: CalendarGridProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CalendarGridProps",
-     "optional": false,
-     "doc": ""
-    }
+   "params": [],
+   "members": [],
+   "runsOn": "both",
+   "status": "stable",
+   "examples": [],
+   "source": {
+    "file": "libs/ui/src/components/calendar/grid.tsx",
+    "line": 16,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L16"
+   },
+   "href": "/api/rivetjs/ui/calendar/CalendarGrid/"
+  },
+  {
+   "key": "@rivetjs/ui/calendar#CalendarGridBody",
+   "entry": "@rivetjs/ui/calendar",
+   "name": "CalendarGridBody",
+   "kind": "variable",
+   "summary": "The days, a row for each week.",
+   "remarks": "The days, a row for each week.",
+   "signatures": [
+    "const CalendarGridBody: (props: CalendarGridBodyProps) => JSX.Element"
    ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
@@ -149568,36 +149574,6 @@
     "file": "libs/ui/src/components/calendar/grid.tsx",
     "line": 29,
     "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L29"
-   },
-   "href": "/api/rivetjs/ui/calendar/CalendarGrid/"
-  },
-  {
-   "key": "@rivetjs/ui/calendar#CalendarGridBody",
-   "entry": "@rivetjs/ui/calendar",
-   "name": "CalendarGridBody",
-   "kind": "function",
-   "summary": "The days, a row for each week.",
-   "remarks": "The days, a row for each week.",
-   "signatures": [
-    "function CalendarGridBody(props: CalendarGridBodyProps): CompiledElement"
-   ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CalendarGridBodyProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
-   "members": [],
-   "runsOn": "both",
-   "status": "stable",
-   "examples": [],
-   "source": {
-    "file": "libs/ui/src/components/calendar/grid.tsx",
-    "line": 85,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L85"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarGridBody/"
   },
@@ -150166,8 +150142,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/grid.tsx",
-    "line": 82,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L82"
+    "line": 26,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L26"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarGridBodyProps/"
   },
@@ -150175,29 +150151,21 @@
    "key": "@rivetjs/ui/calendar#CalendarGridHeader",
    "entry": "@rivetjs/ui/calendar",
    "name": "CalendarGridHeader",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The names of the weekdays over the days.",
    "remarks": "The names of the weekdays over the days.",
    "signatures": [
-    "function CalendarGridHeader(props: CalendarGridHeaderProps): CompiledElement"
+    "const CalendarGridHeader: (props: CalendarGridHeaderProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CalendarGridHeaderProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/grid.tsx",
-    "line": 59,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L59"
+    "line": 22,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L22"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarGridHeader/"
   },
@@ -150766,8 +150734,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/grid.tsx",
-    "line": 56,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L56"
+    "line": 19,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L19"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarGridHeaderProps/"
   },
@@ -151351,8 +151319,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/grid.tsx",
-    "line": 26,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L26"
+    "line": 13,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L13"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarGridProps/"
   },
@@ -151360,29 +151328,21 @@
    "key": "@rivetjs/ui/calendar#CalendarHeader",
    "entry": "@rivetjs/ui/calendar",
    "name": "CalendarHeader",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The row over the days, with the title and the buttons that turn the page.",
    "remarks": "The row over the days, with the title and the buttons that turn the page.",
    "signatures": [
-    "function CalendarHeader<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"header\">(props: CalendarHeaderProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const CalendarHeader: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"header\">(props: SharedHeaderProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CalendarHeaderProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/header.tsx",
-    "line": 32,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L32"
+    "line": 14,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L14"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarHeader/"
   },
@@ -151390,29 +151350,21 @@
    "key": "@rivetjs/ui/calendar#CalendarHeaderCell",
    "entry": "@rivetjs/ui/calendar",
    "name": "CalendarHeaderCell",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The name of one weekday.",
    "remarks": "The name of one weekday.",
    "signatures": [
-    "function CalendarHeaderCell(props: CalendarHeaderCellProps): CompiledElement"
+    "const CalendarHeaderCell: (props: CalendarHeaderCellProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CalendarHeaderCellProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/grid.tsx",
-    "line": 111,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L111"
+    "line": 36,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L36"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarHeaderCell/"
   },
@@ -151988,8 +151940,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/grid.tsx",
-    "line": 108,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L108"
+    "line": 33,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/grid.tsx#L33"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarHeaderCellProps/"
   },
@@ -152001,7 +151953,7 @@
    "summary": "Props of the row over the days.",
    "remarks": "Props of the row over the days.",
    "signatures": [
-    "interface CalendarHeaderProps<E extends keyof JSX.IntrinsicElements = \"header\"> extends DOMRenderProps<E, undefined>"
+    "interface CalendarHeaderProps<E extends keyof JSX.IntrinsicElements = \"header\"> extends SharedHeaderProps<E>"
    ],
    "params": [],
    "members": [
@@ -152032,8 +151984,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/header.tsx",
-    "line": 18,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L18"
+    "line": 9,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L9"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarHeaderProps/"
   },
@@ -152041,29 +151993,21 @@
    "key": "@rivetjs/ui/calendar#CalendarHeading",
    "entry": "@rivetjs/ui/calendar",
    "name": "CalendarHeading",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The month and the year that are shown.",
    "remarks": "The month and the year that are shown.",
    "signatures": [
-    "function CalendarHeading(props: CalendarHeadingProps): CompiledElement"
+    "const CalendarHeading: (props: CalendarHeadingProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CalendarHeadingProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/header.tsx",
-    "line": 52,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L52"
+    "line": 20,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L20"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarHeading/"
   },
@@ -153767,8 +153711,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/header.tsx",
-    "line": 49,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L49"
+    "line": 17,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L17"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarHeadingProps/"
   },
@@ -153776,29 +153720,21 @@
    "key": "@rivetjs/ui/calendar#CalendarNavButton",
    "entry": "@rivetjs/ui/calendar",
    "name": "CalendarNavButton",
-   "kind": "function",
+   "kind": "variable",
    "summary": "Goes to the page before or after.",
    "remarks": "Goes to the page before or after. An arrow stands in it unless you give your own icon.",
    "signatures": [
-    "function CalendarNavButton(props: CalendarNavButtonProps): CompiledElement"
+    "const CalendarNavButton: (props: CalendarNavButtonProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "CalendarNavButtonProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/header.tsx",
-    "line": 72,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L72"
+    "line": 27,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L27"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarNavButton/"
   },
@@ -153810,7 +153746,7 @@
    "summary": "Props of the buttons that turn the page.",
    "remarks": "Props of the buttons that turn the page.",
    "signatures": [
-    "interface CalendarNavButtonProps extends ButtonProps"
+    "interface CalendarNavButtonProps extends SharedNavButtonProps"
    ],
    "params": [],
    "members": [
@@ -154640,8 +154576,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/header.tsx",
-    "line": 66,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L66"
+    "line": 24,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/header.tsx#L24"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarNavButtonProps/"
   },
@@ -154670,8 +154606,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/root.tsx",
-    "line": 46,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/root.tsx#L46"
+    "line": 47,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/root.tsx#L47"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarRoot/"
   },
@@ -155513,8 +155449,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/calendar/root.tsx",
-    "line": 29,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/root.tsx#L29"
+    "line": 30,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/calendar/root.tsx#L30"
    },
    "href": "/api/rivetjs/ui/calendar/CalendarRootProps/"
   },
@@ -963326,7 +963262,7 @@
    "summary": "A calendar to choose a range of days in, from its first to its last.",
    "remarks": "A calendar to choose a range of days in, from its first to its last.",
    "signatures": [
-    "const RangeCalendar: <T extends DateValue = DateValue>(props: RangeCalendarRootProps<T>) => CompiledElement & { Cell: (props: RangeCalendarCellProps) => CompiledElement; CellIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: RangeCalendarCellIndicatorProps<E> & IntrinsicElements[E]) => CompiledElement; Grid: (props: RangeCalendarGridProps) => CompiledElement; GridBody: (props: RangeCalendarGridBodyProps) => CompiledElement; GridHeader: (props: RangeCalendarGridHeaderProps) => CompiledElement; Header: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"header\">(props: RangeCalendarHeaderProps<E> & IntrinsicElements[E]) => CompiledElement; HeaderCell: (props: RangeCalendarHeaderCellProps) => CompiledElement; Heading: (props: RangeCalendarHeadingProps) => CompiledElement; MonthCell: (props: CalendarMonthCellProps) => CompiledElement; MonthGrid: (props: CalendarMonthGridProps) => CompiledElement; NavButton: (props: RangeCalendarNavButtonProps) => CompiledElement; Root: <T extends DateValue = DateValue>(props: RangeCalendarRootProps<T>) => CompiledElement; ViewTrigger: (props: CalendarViewTriggerProps) => CompiledElement; YearCell: (props: CalendarYearCellProps) => CompiledElement; YearGrid: (props: CalendarYearGridProps) => CompiledElement; YearPickerCell: (props: CalendarYearPickerCellProps) => CompiledElement; YearPickerGrid: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: CalendarYearPickerGridProps<E> & IntrinsicElements[E]) => CompiledElement; YearPickerGridBody: (props: CalendarYearPickerGridBodyProps) => CompiledElement; YearPickerTrigger: (props: CalendarYearPickerTriggerProps) => CompiledElement; YearPickerTriggerHeading: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarYearPickerTriggerHeadingProps<…> & …[…] | HeadingElementProps) => CompiledElement; YearPickerTriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarYearPickerTriggerIndicatorProps<…> & …[…] | IndicatorElementProps) => CompiledElement }"
+    "const RangeCalendar: <T extends DateValue = DateValue>(props: RangeCalendarRootProps<T>) => CompiledElement & { Cell: (props: RangeCalendarCellProps) => CompiledElement; CellIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: SharedCellIndicatorProps<E> & IntrinsicElements[E]) => CompiledElement; Grid: (props: RangeCalendarGridProps) => CompiledElement; GridBody: (props: RangeCalendarGridBodyProps) => CompiledElement; GridHeader: (props: RangeCalendarGridHeaderProps) => CompiledElement; Header: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"header\">(props: SharedHeaderProps<E> & IntrinsicElements[E]) => CompiledElement; HeaderCell: (props: RangeCalendarHeaderCellProps) => CompiledElement; Heading: (props: RangeCalendarHeadingProps) => CompiledElement; MonthCell: (props: CalendarMonthCellProps) => CompiledElement; MonthGrid: (props: CalendarMonthGridProps) => CompiledElement; NavButton: (props: RangeCalendarNavButtonProps) => CompiledElement; Root: <T extends DateValue = DateValue>(props: RangeCalendarRootProps<T>) => CompiledElement; ViewTrigger: (props: CalendarViewTriggerProps) => CompiledElement; YearCell: (props: CalendarYearCellProps) => CompiledElement; YearGrid: (props: CalendarYearGridProps) => CompiledElement; YearPickerCell: (props: CalendarYearPickerCellProps) => CompiledElement; YearPickerGrid: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: CalendarYearPickerGridProps<E> & IntrinsicElements[E]) => CompiledElement; YearPickerGridBody: (props: CalendarYearPickerGridBodyProps) => CompiledElement; YearPickerTrigger: (props: CalendarYearPickerTriggerProps) => CompiledElement; YearPickerTriggerHeading: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarYearPickerTriggerHeadingProps<…> & …[…] | HeadingElementProps) => CompiledElement; YearPickerTriggerIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: CalendarYearPickerTriggerIndicatorProps<…> & …[…] | IndicatorElementProps) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -963374,29 +963310,21 @@
    "key": "@rivetjs/ui/range-calendar#RangeCalendarCellIndicator",
    "entry": "@rivetjs/ui/range-calendar",
    "name": "RangeCalendarCellIndicator",
-   "kind": "function",
+   "kind": "variable",
    "summary": "A dot under the number of a day that has something to it, such as an appointment.",
    "remarks": "A dot under the number of a day that has something to it, such as an appointment.",
    "signatures": [
-    "function RangeCalendarCellIndicator<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: RangeCalendarCellIndicatorProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const RangeCalendarCellIndicator: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: SharedCellIndicatorProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RangeCalendarCellIndicatorProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/cell.tsx",
-    "line": 65,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/cell.tsx#L65"
+    "line": 56,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/cell.tsx#L56"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarCellIndicator/"
   },
@@ -963408,7 +963336,7 @@
    "summary": "Props of the mark under a day.",
    "remarks": "Props of the mark under a day.",
    "signatures": [
-    "interface RangeCalendarCellIndicatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface RangeCalendarCellIndicatorProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends SharedCellIndicatorProps<E>"
    ],
    "params": [],
    "members": [
@@ -964026,29 +963954,21 @@
    "key": "@rivetjs/ui/range-calendar#RangeCalendarGrid",
    "entry": "@rivetjs/ui/range-calendar",
    "name": "RangeCalendarGrid",
-   "kind": "function",
+   "kind": "variable",
    "summary": "One month, or as many days as the calendar shows.",
    "remarks": "One month, or as many days as the calendar shows. `offset` makes it the month after.",
    "signatures": [
-    "function RangeCalendarGrid(props: RangeCalendarGridProps): CompiledElement"
+    "const RangeCalendarGrid: (props: RangeCalendarGridProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RangeCalendarGridProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/grid.tsx",
-    "line": 29,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L29"
+    "line": 21,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L21"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarGrid/"
   },
@@ -964056,29 +963976,21 @@
    "key": "@rivetjs/ui/range-calendar#RangeCalendarGridBody",
    "entry": "@rivetjs/ui/range-calendar",
    "name": "RangeCalendarGridBody",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The days, a row for each week.",
    "remarks": "The days, a row for each week.",
    "signatures": [
-    "function RangeCalendarGridBody(props: RangeCalendarGridBodyProps): CompiledElement"
+    "const RangeCalendarGridBody: (props: RangeCalendarGridBodyProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RangeCalendarGridBodyProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/grid.tsx",
-    "line": 85,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L85"
+    "line": 35,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L35"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarGridBody/"
   },
@@ -964647,8 +964559,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/grid.tsx",
-    "line": 82,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L82"
+    "line": 32,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L32"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarGridBodyProps/"
   },
@@ -964656,29 +964568,21 @@
    "key": "@rivetjs/ui/range-calendar#RangeCalendarGridHeader",
    "entry": "@rivetjs/ui/range-calendar",
    "name": "RangeCalendarGridHeader",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The names of the weekdays over the days.",
    "remarks": "The names of the weekdays over the days.",
    "signatures": [
-    "function RangeCalendarGridHeader(props: RangeCalendarGridHeaderProps): CompiledElement"
+    "const RangeCalendarGridHeader: (props: RangeCalendarGridHeaderProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RangeCalendarGridHeaderProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/grid.tsx",
-    "line": 59,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L59"
+    "line": 28,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L28"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarGridHeader/"
   },
@@ -965247,8 +965151,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/grid.tsx",
-    "line": 56,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L56"
+    "line": 25,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L25"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarGridHeaderProps/"
   },
@@ -965832,8 +965736,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/grid.tsx",
-    "line": 26,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L26"
+    "line": 18,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L18"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarGridProps/"
   },
@@ -965841,29 +965745,21 @@
    "key": "@rivetjs/ui/range-calendar#RangeCalendarHeader",
    "entry": "@rivetjs/ui/range-calendar",
    "name": "RangeCalendarHeader",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The row over the days, with the title and the buttons that turn the page.",
    "remarks": "The row over the days, with the title and the buttons that turn the page.",
    "signatures": [
-    "function RangeCalendarHeader<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"header\">(props: RangeCalendarHeaderProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const RangeCalendarHeader: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"header\">(props: SharedHeaderProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RangeCalendarHeaderProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/header.tsx",
-    "line": 32,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L32"
+    "line": 14,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L14"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarHeader/"
   },
@@ -965871,29 +965767,21 @@
    "key": "@rivetjs/ui/range-calendar#RangeCalendarHeaderCell",
    "entry": "@rivetjs/ui/range-calendar",
    "name": "RangeCalendarHeaderCell",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The name of one weekday.",
    "remarks": "The name of one weekday.",
    "signatures": [
-    "function RangeCalendarHeaderCell(props: RangeCalendarHeaderCellProps): CompiledElement"
+    "const RangeCalendarHeaderCell: (props: RangeCalendarHeaderCellProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RangeCalendarHeaderCellProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/grid.tsx",
-    "line": 111,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L111"
+    "line": 42,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L42"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarHeaderCell/"
   },
@@ -966469,8 +966357,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/grid.tsx",
-    "line": 108,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L108"
+    "line": 39,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/grid.tsx#L39"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarHeaderCellProps/"
   },
@@ -966482,7 +966370,7 @@
    "summary": "Props of the row over the days.",
    "remarks": "Props of the row over the days.",
    "signatures": [
-    "interface RangeCalendarHeaderProps<E extends keyof JSX.IntrinsicElements = \"header\"> extends DOMRenderProps<E, undefined>"
+    "interface RangeCalendarHeaderProps<E extends keyof JSX.IntrinsicElements = \"header\"> extends SharedHeaderProps<E>"
    ],
    "params": [],
    "members": [
@@ -966513,8 +966401,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/header.tsx",
-    "line": 18,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L18"
+    "line": 9,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L9"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarHeaderProps/"
   },
@@ -966522,29 +966410,21 @@
    "key": "@rivetjs/ui/range-calendar#RangeCalendarHeading",
    "entry": "@rivetjs/ui/range-calendar",
    "name": "RangeCalendarHeading",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The month and the year that are shown.",
    "remarks": "The month and the year that are shown.",
    "signatures": [
-    "function RangeCalendarHeading(props: RangeCalendarHeadingProps): CompiledElement"
+    "const RangeCalendarHeading: (props: RangeCalendarHeadingProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RangeCalendarHeadingProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/header.tsx",
-    "line": 52,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L52"
+    "line": 20,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L20"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarHeading/"
   },
@@ -968248,8 +968128,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/header.tsx",
-    "line": 49,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L49"
+    "line": 17,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L17"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarHeadingProps/"
   },
@@ -968257,29 +968137,21 @@
    "key": "@rivetjs/ui/range-calendar#RangeCalendarNavButton",
    "entry": "@rivetjs/ui/range-calendar",
    "name": "RangeCalendarNavButton",
-   "kind": "function",
+   "kind": "variable",
    "summary": "Goes to the page before or after.",
    "remarks": "Goes to the page before or after. An arrow stands in it unless you give your own icon.",
    "signatures": [
-    "function RangeCalendarNavButton(props: RangeCalendarNavButtonProps): CompiledElement"
+    "const RangeCalendarNavButton: (props: RangeCalendarNavButtonProps) => JSX.Element"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "RangeCalendarNavButtonProps",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/header.tsx",
-    "line": 72,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L72"
+    "line": 27,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L27"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarNavButton/"
   },
@@ -968291,7 +968163,7 @@
    "summary": "Props of the buttons that turn the page.",
    "remarks": "Props of the buttons that turn the page.",
    "signatures": [
-    "interface RangeCalendarNavButtonProps extends ButtonProps"
+    "interface RangeCalendarNavButtonProps extends SharedNavButtonProps"
    ],
    "params": [],
    "members": [
@@ -969121,8 +968993,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/header.tsx",
-    "line": 66,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L66"
+    "line": 24,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/header.tsx#L24"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarNavButtonProps/"
   },
@@ -969151,8 +969023,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/root.tsx",
-    "line": 41,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/root.tsx#L41"
+    "line": 42,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/root.tsx#L42"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarRoot/"
   },
@@ -969980,8 +969852,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/range-calendar/root.tsx",
-    "line": 27,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/root.tsx#L27"
+    "line": 28,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/range-calendar/root.tsx#L28"
    },
    "href": "/api/rivetjs/ui/range-calendar/RangeCalendarRootProps/"
   },

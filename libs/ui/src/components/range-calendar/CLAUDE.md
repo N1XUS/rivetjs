@@ -6,15 +6,15 @@
 
 ## Files
 
-| File                       | What                                                    |
-| -------------------------- | ------------------------------------------------------- |
-| `root.tsx`                 | root: props, contexts, cdk range calendar               |
-| `header.tsx`               | header, heading, previous and next                      |
-| `grid.tsx`                 | grid, names of the weekdays, body                       |
-| `cell.tsx`                 | day with the band and its round button, dot under a day |
-| `context.ts`               | what the parts get from the root, classes per part      |
-| `range-calendar-motion.ts` | which module moves months and band                      |
-| `index.ts`                 | exports only                                            |
+| File                       | What                                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `root.tsx`                 | root: props, contexts, cdk range calendar                                                           |
+| `header.tsx`               | header, heading, previous and next                                                                  |
+| `grid.tsx`                 | grid, names of the weekdays, body                                                                   |
+| `cell.tsx`                 | day with the band and its round button, dot under a day                                             |
+| `context.ts`               | the classes of all parts, made once; grid, header, buttons and dot come from `../calendar/shared-*` |
+| `range-calendar-motion.ts` | which module moves months and band                                                                  |
+| `index.ts`                 | exports only                                                                                        |
 
 - From `../calendar`: `day-view.tsx`, `shared-root.ts`, `month-mover.ts`. From `../calendar-year-picker`: list of years, `contentOf`. From `../calendar-view`: months and years, without the handle of a week.
 - The other parts repeat those of `Calendar` on purpose: own `data-slot`, own classes, and a page with one calendar loads nothing of the other.

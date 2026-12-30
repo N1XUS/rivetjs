@@ -19,8 +19,9 @@ import type { SharedRootProps } from "../calendar/shared-root.ts";
 import { viewsOf } from "../calendar-view/use-views.ts";
 import { YearPickerContext } from "../calendar-year-picker/year-picker-context.ts";
 import { createYearPicker } from "../calendar-year-picker/year-picker-state.ts";
-import { RangeCalendarContext, rangeCalendarSlots } from "./context.ts";
-import type { RangeCalendarContextValue } from "./context.ts";
+import { rangeCalendarSlots } from "./context.ts";
+import { SharedCalendarContext } from "../calendar/shared-context.ts";
+import type { SharedCalendar } from "../calendar/shared-context.ts";
 import { moveRange } from "./range-calendar-motion.ts";
 
 /** Props of the calendar: the range, what is shown of it, and how it moves. */
@@ -74,9 +75,9 @@ export function RangeCalendarRoot<T extends DateValue = DateValue>(
     isAnimated,
   });
   const days = visibleDuration?.days;
-  const context: RangeCalendarContextValue = {
+  const context: SharedCalendar = {
     dayView: days == null ? undefined : { days, firstDayOfWeek },
-    inRangeCalendar: true,
+    slots: rangeCalendarSlots,
   };
   const motion = moveRange(motionOptions(local, isAnimated, "[data-slot=range-calendar-heading]"));
   /** Our classes and the one of the app, which may depend on the state of the calendar. */
@@ -113,7 +114,7 @@ export function RangeCalendarRoot<T extends DateValue = DateValue>(
   );
   return (
     <Provider token={YearPickerContext} value={yearPicker}>
-      <Provider token={RangeCalendarContext} value={context}>
+      <Provider token={SharedCalendarContext} value={context}>
         {content()}
       </Provider>
     </Provider>

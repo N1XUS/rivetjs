@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] ce03767d119c 1422120 css bc5081514816 2311196
-@rivetjs/ui [server] b14cde53b9a5 1241854 css bc5081514816 2311196
+@rivetjs/ui [dom] 465c873277e1 1419692 css bc5081514816 2311196
+@rivetjs/ui [server] d6393f87edd7 1240173 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -165,8 +165,8 @@
 @rivetjs/ui/tag-group [server] 9c266b692e1c 6768 css e03256f9b041 2292085
 @rivetjs/ui/alert-dialog [dom] cefe3381a1ac 12444 css e03256f9b041 2292085
 @rivetjs/ui/alert-dialog [server] 5213f247aec0 11487 css e03256f9b041 2292085
-@rivetjs/ui/calendar [dom] 4689b3d3ee19 31387 css e03256f9b041 2292085
-@rivetjs/ui/calendar [server] 295de0a039ea 29087 css e03256f9b041 2292085
+@rivetjs/ui/calendar [dom] c9f093b242ef 31343 css e03256f9b041 2292085
+@rivetjs/ui/calendar [server] 7ebcfcc68cf1 29142 css e03256f9b041 2292085
 @rivetjs/ui/calendar-year-picker [dom] 4acc8aec9c4b 15028 css e03256f9b041 2292085
 @rivetjs/ui/calendar-year-picker [server] 2905d8b0ec32 14490 css e03256f9b041 2292085
 @rivetjs/ui/calendar-view [dom] d5ae0f0dd7f9 13158 css e03256f9b041 2292085
@@ -187,8 +187,8 @@
 @rivetjs/ui/menu-section [server] 5986c0423392 3452 css 790832465a18 1149
 @rivetjs/ui/dropdown [dom] 77b93da0bd4c 13223 css e03256f9b041 2292085
 @rivetjs/ui/dropdown [server] 0260057a5869 11937 css e03256f9b041 2292085
-@rivetjs/ui/range-calendar [dom] 4805bf56092e 30064 css e03256f9b041 2292085
-@rivetjs/ui/range-calendar [server] a24b45874537 27780 css e03256f9b041 2292085
+@rivetjs/ui/range-calendar [dom] 7037d82d0759 29992 css e03256f9b041 2292085
+@rivetjs/ui/range-calendar [server] bb4170ea920d 27807 css e03256f9b041 2292085
 @rivetjs/ui/input-otp [dom] 173189eccefb 18144 css e03256f9b041 2292085
 @rivetjs/ui/input-otp [server] 9061f9e6be62 15909 css e03256f9b041 2292085
 @rivetjs/ui/date-input-group [dom] 7ca58d6f2c5b 6075 css e03256f9b041 2292085

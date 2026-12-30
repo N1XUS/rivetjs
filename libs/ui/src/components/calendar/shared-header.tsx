@@ -1,0 +1,92 @@
+// Ported from HeroUI v3.2.6 packages/react/src/components/calendar/calendar.tsx (Apache-2.0, © 2025 NextUI Inc.; modified).
+import { Button as ButtonPrimitive } from "@rivetjs/cdk/button";
+import type { ButtonProps as ButtonPrimitiveProps, ButtonRenderProps } from "@rivetjs/cdk/button";
+import { CalendarHeading as CalendarHeadingPrimitive } from "@rivetjs/cdk/calendar";
+import type { CalendarHeadingProps as CalendarHeadingPrimitiveProps } from "@rivetjs/cdk/calendar";
+import { Icon } from "@rivetjs/kit/icon";
+import { useContext } from "@rivetjs/reactivity";
+import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
+import { ChevronLeft, ChevronRight } from "lucide";
+
+import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
+import type { DOMRenderProps } from "../../utils/dom.tsx";
+import { dom } from "../../utils/dom.tsx";
+import { hasLiveProp, liveClass, splitLive } from "../../utils/live.tsx";
+import { SharedCalendarContext } from "./shared-context.ts";
+
+/** Props of the row over the days. */
+export interface SharedHeaderProps<E extends keyof JSX.IntrinsicElements = "header"> extends DOMRenderProps<
+  E,
+  undefined
+> {
+  /** The title and the buttons, in your order. */
+  children?: Content;
+  /** Added to our classes, and wins over them. */
+  class?: string;
+}
+
+/** The props of the header as the element takes them. */
+type HeaderElementProps = SharedHeaderProps & Omit<JSX.IntrinsicElements["header"], "children" | "class">;
+
+/** Makes the row over the days, with the title and the buttons that turn the page. */
+export const calendarHeader =
+  (dataSlot: string) =>
+  <E extends keyof JSX.IntrinsicElements = "header">(
+    props: SharedHeaderProps<E> & JSX.IntrinsicElements[E],
+  ): JSX.Element => {
+    const [local, rest] = splitLive(props as HeaderElementProps, ["children", "class"]);
+    const context = useContext(SharedCalendarContext);
+    return (
+      <dom.header
+        class={composeSlotClassName(context.slots?.().header, local.class)}
+        data-slot={dataSlot}
+        {...(rest as object)}
+      >
+        {local.children}
+      </dom.header>
+    );
+  };
+
+/** Makes the title over the days: the month and the year that are shown. */
+export const calendarHeading =
+  (dataSlot: string) =>
+  (props: CalendarHeadingPrimitiveProps): JSX.Element => {
+    const [local, rest] = splitLive(props, ["class", "format"]);
+    const context = useContext(SharedCalendarContext);
+    return (
+      <CalendarHeadingPrimitive
+        data-slot={dataSlot}
+        {...(rest as object)}
+        format={local.format ?? "months"}
+        class={composeSlotClassName(context.slots?.().heading, local.class as string)}
+      />
+    );
+  };
+
+/** Props of the buttons that turn the page. */
+export interface SharedNavButtonProps extends ButtonPrimitiveProps {
+  /** Which way the button goes: to the page before or to the page after. */
+  slot?: "previous" | "next";
+}
+
+/** Makes the buttons that turn the page. An arrow stands in them unless the app gives an icon of its own. */
+export const calendarNavButton =
+  (dataSlot: string) =>
+  (props: SharedNavButtonProps): JSX.Element => {
+    const [local, rest] = splitLive(props, ["children", "class", "slot"]);
+    const slots = useContext(SharedCalendarContext).slots?.();
+    const { slot } = local;
+    const arrow = slot === "previous" ? ChevronLeft : ChevronRight;
+    /** Our class and the one of the app, which may depend on the state of the button. */
+    const classOf = () => composeTwRenderProps(local.class as never, slots?.navButton());
+    const cls = liveClass<ButtonRenderProps>(hasLiveProp(local, ["class"]), classOf);
+    return (
+      <ButtonPrimitive data-slot={dataSlot} slot={slot} {...(rest as object)} class={cls as never}>
+        {local.children === undefined ? (
+          <Icon icon={arrow} size={16} class={slots?.navButtonIcon()} data-slot={dataSlot + "-icon"} />
+        ) : (
+          local.children
+        )}
+      </ButtonPrimitive>
+    );
+  };
