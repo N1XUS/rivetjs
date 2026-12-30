@@ -4,33 +4,20 @@ import type {
   ProgressBarRenderProps,
 } from "@rivetjs/cdk/progress-bar";
 import { ProgressBar as ProgressBarPrimitive, progressMotion } from "@rivetjs/cdk/progress-bar";
-import { createContext, useContext } from "@rivetjs/reactivity";
+import type { Context } from "@rivetjs/reactivity";
 import { Provider } from "@rivetjs/runtime/dom";
 import type { Content, JSX } from "@rivetjs/runtime/jsx-runtime";
 import { isSlot } from "@rivetjs/runtime/slot";
 
 import type { ProgressBarVariants } from "../../../styles/src/components/progress-bar/index.ts";
 import { progressBarVariants } from "../../../styles/src/components/progress-bar/index.ts";
-import { composeSlotClassName, composeTwRenderProps } from "../../utils/compose.tsx";
-import type { DOMRenderProps } from "../../utils/dom.tsx";
-import { dom } from "../../utils/dom.tsx";
+import { composeTwRenderProps } from "../../utils/compose.tsx";
 import { hasLiveProp, liveClass, renderChildren, splitLive } from "../../utils/live.tsx";
+import type { AsElement, BarFillProps, BarOutputProps, BarTrackProps } from "../../utils/value-bar.tsx";
+import { BarContext, barFill, barOutput, barTrack } from "../../utils/value-bar.tsx";
 
-/** What the progress bar shares with its parts. Empty for parts that stand outside of a `ProgressBar`. */
-interface ProgressBarContext {
-  /** The color of the bar, as the progress bar says. */
-  color?: ProgressBarVariants["color"];
-  /** How thick the bar is, as the progress bar says. */
-  size?: ProgressBarVariants["size"];
-  /**
-   * The value as a share in percent and as a text, and whether the end is unknown, all as functions. Set
-   * inside of a `ProgressBar`.
-   */
-  state?: ProgressBarRenderProps;
-}
-
-/** Connects the progress bar with the parts inside. */
-const ProgressBarContext = createContext<ProgressBarContext>({});
+/** Connects the progress bar with the parts inside: the one of all bars, which here also knows an unknown end. */
+const ProgressBarContext = BarContext as Context<BarContext & { state?: ProgressBarRenderProps }>;
 
 /** The functions that give the class of each part. */
 type ProgressBarSlots = ReturnType<typeof progressBarVariants>;
@@ -39,13 +26,6 @@ const SLOTS: Record<string, ProgressBarSlots> = {};
 /** The classes of all parts for one look, made once. */
 const slotsFor = (color: ProgressBarVariants["color"], size: ProgressBarVariants["size"]): ProgressBarSlots =>
   (SLOTS[`${color}|${size}`] ??= progressBarVariants({ color, size }));
-
-/**
- * The classes for a part, `undefined` outside of a `ProgressBar`. Read in the class of the part, so that a
- * new look reaches it.
- */
-const slotsOf = (context: ProgressBarContext): ProgressBarSlots | undefined =>
-  context.state === undefined ? undefined : slotsFor(context.color, context.size);
 
 /** Props of the progress bar, with the value and the range that it stands in. */
 interface ProgressBarRootProps extends Omit<ProgressBarPrimitiveProps, "motion">, ProgressBarVariants {
@@ -115,9 +95,11 @@ const ProgressBarRoot = (props: ProgressBarRootProps): JSX.Element => {
             return local.size;
           },
           state: values,
+          /** The classes of the parts for the look of now. */
+          slots: () => slotsFor(local.color, local.size),
         };
         return (
-          <Provider token={ProgressBarContext} value={context}>
+          <Provider token={BarContext} value={context}>
             {renderChildren(local.children, values)}
           </Provider>
         );
@@ -127,110 +109,34 @@ const ProgressBarRoot = (props: ProgressBarRootProps): JSX.Element => {
 };
 
 /** Props of the number above the bar. */
-interface ProgressBarOutputProps<E extends keyof JSX.IntrinsicElements = "span"> extends DOMRenderProps<
-  E,
-  undefined
-> {
-  /** A text of yours in place of the number, such as "3 of 5 files". @default the value, such as "60%" */
-  children?: Content;
-  /** Added to our classes, and wins over them. */
-  class?: string;
-}
+interface ProgressBarOutputProps<E extends keyof JSX.IntrinsicElements = "span"> extends BarOutputProps<E> {}
 
 /** Props of the number that is drawn as a `span`, the default. */
-type ProgressBarOutputSpanProps = ProgressBarOutputProps &
-  Omit<JSX.IntrinsicElements["span"], keyof ProgressBarOutputProps>;
+type ProgressBarOutputSpanProps = AsElement<ProgressBarOutputProps, "span">;
 
 /** The value in figures, above the end of the bar. Leave it out when the bar alone says enough. */
-const ProgressBarOutput = <E extends keyof JSX.IntrinsicElements = "span">(
-  props: ProgressBarOutputProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as ProgressBarOutputSpanProps, ["children", "class"]);
-  const context = useContext(ProgressBarContext);
-
-  return (
-    <dom.span
-      class={composeSlotClassName(slotsOf(context)?.output, local.class)}
-      data-slot="progress-bar-output"
-      {...rest}
-    >
-      {local.children ?? context.state?.valueText()}
-    </dom.span>
-  );
-};
+const ProgressBarOutput = barOutput("progress-bar-output");
 
 /** Props of the ground that the bar lies on. */
-interface ProgressBarTrackProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
-  E,
-  undefined
-> {
-  /** The `ProgressBar.Fill`, which is the bar itself. */
-  children?: Content;
-  /** Added to our classes, and wins over them. */
-  class?: string;
-}
+interface ProgressBarTrackProps<E extends keyof JSX.IntrinsicElements = "div"> extends BarTrackProps<E> {}
 
 /** Props of the ground that is drawn as a `div`, the default. */
-type ProgressBarTrackDivProps = ProgressBarTrackProps &
-  Omit<JSX.IntrinsicElements["div"], keyof ProgressBarTrackProps>;
+type ProgressBarTrackDivProps = AsElement<ProgressBarTrackProps, "div">;
 
 /** The ground of the bar over the whole width, which stands for finished work. */
-const ProgressBarTrack = <E extends keyof JSX.IntrinsicElements = "div">(
-  props: ProgressBarTrackProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as ProgressBarTrackDivProps, ["class"]);
-  const context = useContext(ProgressBarContext);
-
-  return (
-    <dom.div
-      class={composeSlotClassName(slotsOf(context)?.track, local.class)}
-      data-slot="progress-bar-track"
-      {...rest}
-    />
-  );
-};
+const ProgressBarTrack = barTrack("progress-bar-track");
 
 /** Props of the colored bar. */
-interface ProgressBarFillProps<E extends keyof JSX.IntrinsicElements = "div"> extends DOMRenderProps<
-  E,
-  undefined
-> {
-  /** Content inside of the bar, which grows and shrinks with it. */
-  children?: Content;
-  /** Added to our classes, and wins over them. */
-  class?: string;
-  /** Styles of yours for the bar. How far it reaches is set by the value. */
-  style?: JSX.IntrinsicElements["div"]["style"];
-}
+interface ProgressBarFillProps<E extends keyof JSX.IntrinsicElements = "div"> extends BarFillProps<E> {}
 
 /** Props of the colored bar that is drawn as a `div`, the default. */
-type ProgressBarFillDivProps = ProgressBarFillProps &
-  Omit<JSX.IntrinsicElements["div"], keyof ProgressBarFillProps>;
+type ProgressBarFillDivProps = AsElement<ProgressBarFillProps, "div">;
 
 /**
  * The colored bar, which reaches as far as the value. While the end is unknown a piece of it runs across
  * again and again.
  */
-const ProgressBarFill = <E extends keyof JSX.IntrinsicElements = "div">(
-  props: ProgressBarFillProps<E> & JSX.IntrinsicElements[E],
-): JSX.Element => {
-  const [local, rest] = splitLive(props as ProgressBarFillDivProps, ["class", "style"]);
-  const context = useContext(ProgressBarContext);
-
-  return (
-    <dom.div
-      class={composeSlotClassName(slotsOf(context)?.fill, local.class)}
-      data-slot="progress-bar-fill"
-      style={{
-        ...local.style,
-        "--progress-bar-value": context.state?.isIndeterminate()
-          ? undefined
-          : (context.state?.percentage() ?? 0),
-      }}
-      {...rest}
-    />
-  );
-};
+const ProgressBarFill = barFill("progress-bar-fill", "--progress-bar-value");
 
 export { ProgressBarRoot, ProgressBarOutput, ProgressBarTrack, ProgressBarFill, ProgressBarContext };
 

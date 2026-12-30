@@ -710685,7 +710685,7 @@
    "summary": "A bar that shows how much of something there is, such as used storage.",
    "remarks": "A bar that shows how much of something there is, such as used storage.",
    "signatures": [
-    "const Meter: (props: MeterRootProps) => CompiledElement & { Fill: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: MeterFillProps<E> & IntrinsicElements[E]) => CompiledElement; Output: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: MeterOutputProps<E> & IntrinsicElements[E]) => CompiledElement; Root: (props: MeterRootProps) => CompiledElement; Track: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: MeterTrackProps<E> & IntrinsicElements[E]) => CompiledElement }"
+    "const Meter: (props: MeterRootProps) => CompiledElement & { Fill: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: BarFillProps<E> & IntrinsicElements[E]) => CompiledElement; Output: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: BarOutputProps<E> & IntrinsicElements[E]) => CompiledElement; Root: (props: MeterRootProps) => CompiledElement; Track: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: BarTrackProps<E> & IntrinsicElements[E]) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -710703,29 +710703,21 @@
    "key": "@rivetjs/ui/meter#MeterFill",
    "entry": "@rivetjs/ui/meter",
    "name": "MeterFill",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The colored bar, which reaches as far as the value.",
    "remarks": "The colored bar, which reaches as far as the value.",
    "signatures": [
-    "function MeterFill<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: MeterFillProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const MeterFill: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: BarFillProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "MeterFillProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/meter/meter.tsx",
-    "line": 189,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L189"
+    "line": 116,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L116"
    },
    "href": "/api/rivetjs/ui/meter/MeterFill/"
   },
@@ -710737,7 +710729,7 @@
    "summary": "Props of the colored bar.",
    "remarks": "Props of the colored bar.",
    "signatures": [
-    "interface MeterFillProps<E extends keyof JSX.IntrinsicElements = \"div\"> extends DOMRenderProps<E, undefined>"
+    "interface MeterFillProps<E extends keyof JSX.IntrinsicElements = \"div\"> extends BarFillProps<E>"
    ],
    "params": [],
    "members": [
@@ -710775,8 +710767,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/meter/meter.tsx",
-    "line": 176,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L176"
+    "line": 110,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L110"
    },
    "href": "/api/rivetjs/ui/meter/MeterFillProps/"
   },
@@ -710784,29 +710776,21 @@
    "key": "@rivetjs/ui/meter#MeterOutput",
    "entry": "@rivetjs/ui/meter",
    "name": "MeterOutput",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The value in figures, above the end of the bar.",
    "remarks": "The value in figures, above the end of the bar. Leave it out when the bar alone says enough.",
    "signatures": [
-    "function MeterOutput<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: MeterOutputProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const MeterOutput: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: BarOutputProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "MeterOutputProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/meter/meter.tsx",
-    "line": 128,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L128"
+    "line": 98,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L98"
    },
    "href": "/api/rivetjs/ui/meter/MeterOutput/"
   },
@@ -710818,7 +710802,7 @@
    "summary": "Props of the number above the bar.",
    "remarks": "Props of the number above the bar.",
    "signatures": [
-    "interface MeterOutputProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface MeterOutputProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends BarOutputProps<E>"
    ],
    "params": [],
    "members": [
@@ -710850,8 +710834,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/meter/meter.tsx",
-    "line": 114,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L114"
+    "line": 92,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L92"
    },
    "href": "/api/rivetjs/ui/meter/MeterOutputProps/"
   },
@@ -710880,8 +710864,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/meter/meter.tsx",
-    "line": 71,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L71"
+    "line": 49,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L49"
    },
    "href": "/api/rivetjs/ui/meter/MeterRoot/"
   },
@@ -711553,8 +711537,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/meter/meter.tsx",
-    "line": 45,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L45"
+    "line": 23,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L23"
    },
    "href": "/api/rivetjs/ui/meter/MeterRootProps/"
   },
@@ -711562,29 +711546,21 @@
    "key": "@rivetjs/ui/meter#MeterTrack",
    "entry": "@rivetjs/ui/meter",
    "name": "MeterTrack",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The ground of the bar over the whole width, which stands for the largest value.",
    "remarks": "The ground of the bar over the whole width, which stands for the largest value.",
    "signatures": [
-    "function MeterTrack<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: MeterTrackProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const MeterTrack: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: BarTrackProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "MeterTrackProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/meter/meter.tsx",
-    "line": 160,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L160"
+    "line": 107,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L107"
    },
    "href": "/api/rivetjs/ui/meter/MeterTrack/"
   },
@@ -711596,7 +711572,7 @@
    "summary": "Props of the ground that the bar lies on.",
    "remarks": "Props of the ground that the bar lies on.",
    "signatures": [
-    "interface MeterTrackProps<E extends keyof JSX.IntrinsicElements = \"div\"> extends DOMRenderProps<E, undefined>"
+    "interface MeterTrackProps<E extends keyof JSX.IntrinsicElements = \"div\"> extends BarTrackProps<E>"
    ],
    "params": [],
    "members": [
@@ -711604,7 +711580,7 @@
      "name": "children",
      "kind": "property",
      "signature": "children?: Children",
-     "doc": "The `Meter.Fill`, which is the bar itself.",
+     "doc": "The `Fill`, which is the bar itself.",
      "optional": true
     },
     {
@@ -711627,8 +711603,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/meter/meter.tsx",
-    "line": 146,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L146"
+    "line": 101,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/meter/meter.tsx#L101"
    },
    "href": "/api/rivetjs/ui/meter/MeterTrackProps/"
   },
@@ -893900,7 +893876,7 @@
    "summary": "A bar that shows how far some work has come, or that it goes on.",
    "remarks": "A bar that shows how far some work has come, or that it goes on.",
    "signatures": [
-    "const ProgressBar: (props: ProgressBarRootProps) => CompiledElement & { Fill: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: ProgressBarFillProps<E> & IntrinsicElements[E]) => CompiledElement; Output: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: ProgressBarOutputProps<E> & IntrinsicElements[E]) => CompiledElement; Root: (props: ProgressBarRootProps) => CompiledElement; Track: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: ProgressBarTrackProps<E> & IntrinsicElements[E]) => CompiledElement }"
+    "const ProgressBar: (props: ProgressBarRootProps) => CompiledElement & { Fill: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: BarFillProps<E> & IntrinsicElements[E]) => CompiledElement; Output: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: BarOutputProps<E> & IntrinsicElements[E]) => CompiledElement; Root: (props: ProgressBarRootProps) => CompiledElement; Track: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: BarTrackProps<E> & IntrinsicElements[E]) => CompiledElement }"
    ],
    "params": [],
    "members": [],
@@ -893918,29 +893894,21 @@
    "key": "@rivetjs/ui/progress-bar#ProgressBarFill",
    "entry": "@rivetjs/ui/progress-bar",
    "name": "ProgressBarFill",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The colored bar, which reaches as far as the value.",
    "remarks": "The colored bar, which reaches as far as the value. While the end is unknown a piece of it runs across\nagain and again.",
    "signatures": [
-    "function ProgressBarFill<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: ProgressBarFillProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const ProgressBarFill: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: BarFillProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "ProgressBarFillProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/progress-bar/progress-bar.tsx",
-    "line": 214,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L214"
+    "line": 139,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L139"
    },
    "href": "/api/rivetjs/ui/progress-bar/ProgressBarFill/"
   },
@@ -893952,7 +893920,7 @@
    "summary": "Props of the colored bar.",
    "remarks": "Props of the colored bar.",
    "signatures": [
-    "interface ProgressBarFillProps<E extends keyof JSX.IntrinsicElements = \"div\"> extends DOMRenderProps<E, undefined>"
+    "interface ProgressBarFillProps<E extends keyof JSX.IntrinsicElements = \"div\"> extends BarFillProps<E>"
    ],
    "params": [],
    "members": [
@@ -893990,8 +893958,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/progress-bar/progress-bar.tsx",
-    "line": 194,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L194"
+    "line": 130,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L130"
    },
    "href": "/api/rivetjs/ui/progress-bar/ProgressBarFillProps/"
   },
@@ -893999,29 +893967,21 @@
    "key": "@rivetjs/ui/progress-bar#ProgressBarOutput",
    "entry": "@rivetjs/ui/progress-bar",
    "name": "ProgressBarOutput",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The value in figures, above the end of the bar.",
    "remarks": "The value in figures, above the end of the bar. Leave it out when the bar alone says enough.",
    "signatures": [
-    "function ProgressBarOutput<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: ProgressBarOutputProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const ProgressBarOutput: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"span\">(props: BarOutputProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "ProgressBarOutputProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/progress-bar/progress-bar.tsx",
-    "line": 145,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L145"
+    "line": 118,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L118"
    },
    "href": "/api/rivetjs/ui/progress-bar/ProgressBarOutput/"
   },
@@ -894033,7 +893993,7 @@
    "summary": "Props of the number above the bar.",
    "remarks": "Props of the number above the bar.",
    "signatures": [
-    "interface ProgressBarOutputProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends DOMRenderProps<E, undefined>"
+    "interface ProgressBarOutputProps<E extends keyof JSX.IntrinsicElements = \"span\"> extends BarOutputProps<E>"
    ],
    "params": [],
    "members": [
@@ -894041,7 +894001,7 @@
      "name": "children",
      "kind": "property",
      "signature": "children?: Children",
-     "doc": "A text of yours in place of the number, such as \"3 of 5 files\".",
+     "doc": "A text of yours in place of the number, such as \"3 of 5 GB\".",
      "optional": true,
      "default": "the value, such as \"60%\""
     },
@@ -894065,8 +894025,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/progress-bar/progress-bar.tsx",
-    "line": 130,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L130"
+    "line": 112,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L112"
    },
    "href": "/api/rivetjs/ui/progress-bar/ProgressBarOutputProps/"
   },
@@ -894095,8 +894055,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/progress-bar/progress-bar.tsx",
-    "line": 87,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L87"
+    "line": 67,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L67"
    },
    "href": "/api/rivetjs/ui/progress-bar/ProgressBarRoot/"
   },
@@ -894783,8 +894743,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/progress-bar/progress-bar.tsx",
-    "line": 51,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L51"
+    "line": 31,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L31"
    },
    "href": "/api/rivetjs/ui/progress-bar/ProgressBarRootProps/"
   },
@@ -894792,29 +894752,21 @@
    "key": "@rivetjs/ui/progress-bar#ProgressBarTrack",
    "entry": "@rivetjs/ui/progress-bar",
    "name": "ProgressBarTrack",
-   "kind": "function",
+   "kind": "variable",
    "summary": "The ground of the bar over the whole width, which stands for finished work.",
    "remarks": "The ground of the bar over the whole width, which stands for finished work.",
    "signatures": [
-    "function ProgressBarTrack<E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: ProgressBarTrackProps<E> & IntrinsicElements[E]): CompiledElement"
+    "const ProgressBarTrack: <E extends \"symbol\" | \"object\" | \"a\" | \"abbr\" | \"address\" | \"area\" | \"article\" | \"aside\" | \"audio\" | \"b\" | \"base\" | \"bdi\" | \"bdo\" | \"blockquote\" | \"body\" | \"br\" | \"button\" | \"canvas\" | \"caption\" | \"cite\" | \"code\" | \"col\" | \"colgroup\" | \"data\" | \"datalist\" | \"dd\" | \"del\" | \"details\" | \"dfn\" | \"dialog\" | \"div\" | \"dl\" | \"dt\" | \"em\" | \"embed\" | \"fieldset\" | \"figcaption\" | \"figure\" | \"footer\" | \"form\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"head\" | \"header\" | \"hgroup\" | \"hr\" | \"html\" | \"i\" | \"iframe\" | \"img\" | \"input\" | \"ins\" | \"kbd\" | \"label\" | \"legend\" | \"li\" | \"link\" | \"main\" | \"map\" | \"mark\" | \"menu\" | \"meta\" | \"meter\" | \"nav\" | \"noscript\" | \"ol\" | \"optgroup\" | \"option\" | \"output\" | \"p\" | \"picture\" | \"pre\" | \"progress\" | \"q\" | \"rp\" | \"rt\" | \"ruby\" | \"s\" | \"samp\" | \"script\" | \"search\" | \"section\" | \"select\" | \"slot\" | \"small\" | \"source\" | \"span\" | \"strong\" | \"style\" | \"sub\" | \"summary\" | \"sup\" | \"table\" | \"tbody\" | \"td\" | \"template\" | \"textarea\" | \"tfoot\" | \"th\" | \"thead\" | \"time\" | \"title\" | \"tr\" | \"track\" | \"u\" | \"ul\" | \"var\" | \"video\" | \"wbr\" | \"animate\" | \"animateMotion\" | \"animateTransform\" | \"circle\" | \"clipPath\" | \"defs\" | \"desc\" | \"ellipse\" | \"feBlend\" | \"feColorMatrix\" | \"feComponentTransfer\" | \"feComposite\" | \"feConvolveMatrix\" | \"feDiffuseLighting\" | \"feDisplacementMap\" | \"feDistantLight\" | \"feDropShadow\" | \"feFlood\" | \"feFuncA\" | \"feFuncB\" | \"feFuncG\" | \"feFuncR\" | \"feGaussianBlur\" | \"feImage\" | \"feMerge\" | \"feMergeNode\" | \"feMorphology\" | \"feOffset\" | \"fePointLight\" | \"feSpecularLighting\" | \"feSpotLight\" | \"feTile\" | \"feTurbulence\" | \"filter\" | \"foreignObject\" | \"g\" | \"image\" | \"line\" | \"linearGradient\" | \"marker\" | \"mask\" | \"metadata\" | \"mpath\" | \"path\" | \"pattern\" | \"polygon\" | \"polyline\" | \"radialGradient\" | \"rect\" | \"set\" | \"stop\" | \"svg\" | \"switch\" | \"text\" | \"textPath\" | \"tspan\" | \"use\" | \"view\" | \"annotation\" | \"maction\" | \"math\" | \"merror\" | \"mfrac\" | \"mi\" | \"mmultiscripts\" | \"mn\" | \"mo\" | \"mover\" | \"mpadded\" | \"mphantom\" | \"mprescripts\" | \"mroot\" | \"mrow\" | \"ms\" | \"mspace\" | \"msqrt\" | \"mstyle\" | \"msub\" | \"msubsup\" | \"msup\" | \"mtable\" | \"mtd\" | \"mtext\" | \"mtr\" | \"munder\" | \"munderover\" | \"semantics\" | `${string}-${string}` = \"div\">(props: BarTrackProps<E> & IntrinsicElements[E]) => CompiledElement"
    ],
-   "params": [
-    {
-     "name": "props",
-     "type": "ProgressBarTrackProps<E> & IntrinsicElements[E]",
-     "optional": false,
-     "doc": ""
-    }
-   ],
-   "returns": "CompiledElement",
+   "params": [],
    "members": [],
    "runsOn": "both",
    "status": "stable",
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/progress-bar/progress-bar.tsx",
-    "line": 178,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L178"
+    "line": 127,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L127"
    },
    "href": "/api/rivetjs/ui/progress-bar/ProgressBarTrack/"
   },
@@ -894826,7 +894778,7 @@
    "summary": "Props of the ground that the bar lies on.",
    "remarks": "Props of the ground that the bar lies on.",
    "signatures": [
-    "interface ProgressBarTrackProps<E extends keyof JSX.IntrinsicElements = \"div\"> extends DOMRenderProps<E, undefined>"
+    "interface ProgressBarTrackProps<E extends keyof JSX.IntrinsicElements = \"div\"> extends BarTrackProps<E>"
    ],
    "params": [],
    "members": [
@@ -894834,7 +894786,7 @@
      "name": "children",
      "kind": "property",
      "signature": "children?: Children",
-     "doc": "The `ProgressBar.Fill`, which is the bar itself.",
+     "doc": "The `Fill`, which is the bar itself.",
      "optional": true
     },
     {
@@ -894857,8 +894809,8 @@
    "examples": [],
    "source": {
     "file": "libs/ui/src/components/progress-bar/progress-bar.tsx",
-    "line": 163,
-    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L163"
+    "line": 121,
+    "url": "https://github.com/N1XUS/rivetjs/blob/main/libs/ui/src/components/progress-bar/progress-bar.tsx#L121"
    },
    "href": "/api/rivetjs/ui/progress-bar/ProgressBarTrackProps/"
   },

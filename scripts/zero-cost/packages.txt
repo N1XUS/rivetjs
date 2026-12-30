@@ -52,8 +52,8 @@
 @rivetjs/kit/transition [server] 12cce6077a07 4522
 @rivetjs/kit/icon [dom] 0cea8b43befe 2602
 @rivetjs/kit/icon [server] 8cd4042ffdf9 2426
-@rivetjs/ui [dom] 4cf960bfe3e8 1429196 css bc5081514816 2311196
-@rivetjs/ui [server] a11a74c53767 1247394 css bc5081514816 2311196
+@rivetjs/ui [dom] 4ace27ab885a 1428560 css bc5081514816 2311196
+@rivetjs/ui [server] 044ef4b00207 1246973 css bc5081514816 2311196
 @rivetjs/ui/tv-merge 9f4358347602 80
 @rivetjs/ui/surface [dom] 85b7869e4f44 4346 css b4c75617a0c6 1068
 @rivetjs/ui/surface [server] 84828abb5526 4228 css b4c75617a0c6 1068
@@ -109,12 +109,12 @@
 @rivetjs/ui/avatar [server] ffd6318e20cc 7917 css e03256f9b041 2292085
 @rivetjs/ui/avatar-group [dom] 60d0ac7a3207 10863 css e03256f9b041 2292085
 @rivetjs/ui/avatar-group [server] 514e6c3407d6 10368 css e03256f9b041 2292085
-@rivetjs/ui/progress-bar [dom] 6e3bb69f1587 6651 css e03256f9b041 2292085
-@rivetjs/ui/progress-bar [server] c9ed16292317 6319 css e03256f9b041 2292085
+@rivetjs/ui/progress-bar [dom] 437c57978471 6657 css e03256f9b041 2292085
+@rivetjs/ui/progress-bar [server] a2bb9b4905bf 6368 css e03256f9b041 2292085
 @rivetjs/ui/progress-circle [dom] 8433af16ff7f 8093 css e03256f9b041 2292085
 @rivetjs/ui/progress-circle [server] 4a16a9c359a8 7596 css e03256f9b041 2292085
-@rivetjs/ui/meter [dom] ec76d2c87727 6245 css e03256f9b041 2292085
-@rivetjs/ui/meter [server] 309c21c2b392 5974 css e03256f9b041 2292085
+@rivetjs/ui/meter [dom] baeed04704f3 6294 css e03256f9b041 2292085
+@rivetjs/ui/meter [server] 7088248a0e56 6064 css e03256f9b041 2292085
 @rivetjs/ui/resizable [dom] d636f425e4a8 5433 css 6fd0d30a41a7 8687
 @rivetjs/ui/resizable [server] 5d6fb8680ad2 5349 css 6fd0d30a41a7 8687
 @rivetjs/ui/scroll-area [dom] 42a800babccb 5905 css bb3c187fb12e 15651
@@ -319,8 +319,8 @@
 @rivetjs/ui/context-menu [server] 75f5ca05eeb0 14832 css e03256f9b041 2292085
 @rivetjs/ui/command [dom] f17a39ab9d16 19942 css e03256f9b041 2292085
 @rivetjs/ui/command [server] 99643d8c415f 18084 css e03256f9b041 2292085
-@rivetjs/ui/drop-zone [dom] ac79651cca5f 15477 css e03256f9b041 2292085
-@rivetjs/ui/drop-zone [server] b7cc142d8a5c 13869 css e03256f9b041 2292085
+@rivetjs/ui/drop-zone [dom] 1d5f23b167fd 15523 css e03256f9b041 2292085
+@rivetjs/ui/drop-zone [server] b9b563877544 13902 css e03256f9b041 2292085
 @rivetjs/ui/list-view [dom] e691a3fc39f7 12098 css e03256f9b041 2292085
 @rivetjs/ui/list-view [server] e1a40bc98dbf 11287 css e03256f9b041 2292085
 @rivetjs/ui/file-tree [dom] f606ba158b1b 15941 css e03256f9b041 2292085
@@ -409,8 +409,8 @@
 @rivetjs/ui/transcript [server] bab62b73cceb 7191 css e03256f9b041 2292085
 @rivetjs/ui/approval-card [dom] 3c8f85d7ff85 43960 css e03256f9b041 2292085
 @rivetjs/ui/approval-card [server] 02760188bf41 38505 css e03256f9b041 2292085
-@rivetjs/ui/agent-plan [dom] 391a0c611885 22398 css e03256f9b041 2292085
-@rivetjs/ui/agent-plan [server] 92af50eb6665 19453 css e03256f9b041 2292085
+@rivetjs/ui/agent-plan [dom] 68c533433127 22427 css e03256f9b041 2292085
+@rivetjs/ui/agent-plan [server] 29b6b281c9cc 19482 css e03256f9b041 2292085
 @rivetjs/ui/terminal [dom] 23256923145b 15202 css e03256f9b041 2292085
 @rivetjs/ui/terminal [server] d403ac54f604 13203 css e03256f9b041 2292085
 @rivetjs/ui/branches [dom] e83ae2dd5e2b 31937 css e03256f9b041 2292085
